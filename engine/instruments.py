@@ -1950,3 +1950,25 @@ def _psy(kind):
 
 DRUMS.update({k: _psy(k) for k in ("sleighbells", "zap")})
 ROUND_ROBIN = ROUND_ROBIN | {"sleighbells"}
+
+
+# ---------------------------------------------------------------- jazz: upright bass, jazz kit, archtop guitar
+# Additive block (2026-11-28, docs/MANUAL.md "Jazz, fitted"; code in engine/jazz.py, data in engine/jazz_data.json).
+# Used only when a track names them; they draw from the module RNG at call time.
+def _jazz(kind):
+    def f(*a):
+        import jazz as _j
+        return getattr(_j, kind)(*a)
+    f.__name__ = kind
+    return f
+
+
+def _jazz_body(p, x):
+    import jazz as _j
+    return _j.archtop_body(p, x)
+
+
+DRUMS.update({k: _jazz(k) for k in ("jazzride", "jazzhat", "jazzsnare", "brushes", "jazzkick", "jazztom")})
+ROUND_ROBIN = ROUND_ROBIN | {"jazzride", "jazzhat", "jazzsnare", "brushes", "jazztom"}
+TONAL.update({k: _jazz(k) for k in ("upright", "archtop")})
+POST["archtop"] = _jazz_body

@@ -50,6 +50,12 @@ BASS_TONAL = ("fmgrowl", "wavetable", "sampler")
 # orchestral and trailer voices (engine/orchestra.py; docs/MANUAL.md "Orchestra and trailer"): they read the note's
 # articulations ("/stab", "/sfz", "/swell", "/rip", "/fall", "/roll", "/cresc", "/dim")
 ORCH_TONAL = ("brass", "woodwind", "timpani", "suscymbal", "braam", "whoosh", "shepard", "accordion")
+# jazz rhythm section (engine/jazz.py; docs/MANUAL.md "Jazz, fitted"): the tonal voices read articulations ("/x",
+# "/sl") and slide on "~"; brushes reads the tempo (a sweep's length in beats)
+JAZZ_TONAL = ("upright", "archtop")
+JAZZ_DRUMS = ("brushes",)
+DEFAULT_GAIN.update({"upright": -9, "archtop": 0, "jazzride": -8, "jazzhat": -10, "jazzsnare": -8, "brushes": -2,
+                     "jazzkick": -14, "jazztom": -9})  # a trio balance at default levels [H]
 BASS_FX = ("multiband", "fold", "asym", "hardclip", "comb", "flanger", "resonator", "autofilter", "autopan", "vowel",
            "vocoder")
 
@@ -872,7 +878,7 @@ def render_track(name, tr, evs, holds, total_n, bpm):
             key = (round(e["vel"] * 24), round(e.get("ps", 0) * 4))
             if rr > 1:  # round-robin kit pieces: 12 velocity layers x rr variants
                 key = (2 * round(e["vel"] * 12), key[1], j % rr)
-            pe = p
+            pe = p if typ not in JAZZ_DRUMS else dict(p, _bpm=bpm)
             if autod:  # section automation of the instrument: this hit's params
                 pe, sig = _inst_at(p, owners, e["t"])
                 key = key + sig
@@ -912,7 +918,7 @@ def render_track(name, tr, evs, holds, total_n, bpm):
         fn = I.TONAL[typ]
         modern = typ == "polysynth" or (typ == "supersaw" and p.get("model", 1) == 2)
         bassv = typ in BASS_TONAL                              # bass-music voices (engine/bass.py)
-        slide = (modern and p.get("glide_ms") is not None) or bassv   # opt-in on polysynth / supersaw model 2
+        slide = (modern and p.get("glide_ms") is not None) or bassv or typ in JAZZ_TONAL  # opt-in on polysynth / supersaw model 2
         accent = modern and bool(p.get("accent"))              # opt-in: `!` deepens the filter envelope
         synced = modern and any(isinstance(L.get("rate"), str) for L in (p.get("lfo") or []))
         sevs = sorted(evs, key=lambda e: e["t"]) if slide else None
@@ -923,7 +929,7 @@ def render_track(name, tr, evs, holds, total_n, bpm):
                 pe = _inst_at(p, owners, e["t"])[0]
             if bassv or synced or (modern and e.get("art")):  # tempo, onset and per-note tokens for synced mods
                 pe = dict(pe, _bpm=bpm, _t0=e["t"], _art=e.get("art"))
-            elif typ in ORCH_TONAL and e.get("art"):
+            elif (typ in ORCH_TONAL or typ in JAZZ_TONAL) and e.get("art"):
                 pe = dict(pe, _art=e["art"])
             if src is not None:
                 pe = dict(pe, _src=src)

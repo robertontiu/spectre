@@ -1,0 +1,45 @@
+{
+ "title": "jazz test",
+ "about": "Eight bars of medium swing at 120 bpm for the jazz rhythm section (engine/jazz.py; docs/MANUAL.md \"Jazz, fitted\"): ride spang-a-lang, hi-hat foot on 2 and 4, feathered bop kick, brushes (bars 1-4) then stick snare ghost notes (bars 5-8), walking upright, archtop four to the bar, piano comping. swing8 per track: ride 0.68 (about 2.1:1, drummers at medium tempo, Friberg & Sundstrom 2002), compers and bass 0.6.",
+ "bpm": 120,
+ "swing": 0.5,
+ "seed": 7,
+ "tracks": {
+  "ride": {"inst": {"type": "jazzride"}, "swing8": 0.68, "humanize_ms": 4, "pan": 0.3, "send_reverb": 0.12},
+  "hatfoot": {"inst": {"type": "jazzhat", "stroke": "foot"}, "swing8": 0.68, "humanize_ms": 4, "pan": 0.35},
+  "kick": {"inst": {"type": "jazzkick", "size": 18}, "humanize_ms": 5, "gain_db": -2},
+  "sweep": {"inst": {"type": "brushes", "stroke": "sweep", "beats": 2, "circle": 0.6}, "humanize_ms": 6, "pan": -0.15, "send_reverb": 0.1},
+  "brushtap": {"inst": {"type": "brushes", "stroke": "tap"}, "swing8": 0.68, "humanize_ms": 5, "pan": -0.15, "send_reverb": 0.1},
+  "snare": {"inst": {"type": "jazzsnare"}, "swing8": 0.68, "humanize_ms": 5, "pan": -0.15, "send_reverb": 0.12},
+  "bass": {"inst": {"type": "upright"}, "swing8": 0.6, "humanize_ms": 5, "push_ms": -4, "legato": 0.92, "vel_jitter": 0.05},
+  "guitar": {"inst": {"type": "archtop", "chop": 0.7}, "swing8": 0.6, "humanize_ms": 5, "pan": -0.4, "send_reverb": 0.1},
+  "piano": {"inst": {"type": "piano"}, "swing8": 0.6, "humanize_ms": 7, "push_ms": 6, "pan": 0.2, "send_reverb": 0.15}
+ },
+ "patterns": {
+  "drumsBrush": {"bars": 4,
+   "ride": "6.856.85|6.856.85|6.856.85|6.856.85",
+   "hatfoot": "..x...x.|..x...x.|..x...x.|..x...x.",
+   "kick": "g.g.g.g.|g.g.g.g.|g.g.g.g.|g.g.g.g.",
+   "sweep": "x...x...|x...x...|x...x...|x...x...",
+   "brushtap": "..o...o.|..o...o.|..o...o.|..o...oo"},
+  "drumsStick": {"bars": 4,
+   "ride": "6.856.85|6.856.85|6.856.85|6.856.85",
+   "hatfoot": "..x...x.|..x...x.|..x...x.|..x...x.",
+   "kick": "g.g.g.g.|g.g.g.g.|g.g.g.go|g.g.g.g.",
+   "snare": "...g..2.|.2...g..|...2..g.|.g.3.x.x"},
+  "bassA": {"bars": 4, "bass": "0:Bb1:4 4:C2:4 8:D2:4 12:F#2:4 16:G2:4 20:F2:4 24:D2:4 28:B1:4 32:C2:4/sl 36:D2:4 40:Eb2:4 44:E2:4 48:F2:4 52:A1:4 56:C2:4 60:C#2:4"},
+  "bassB": {"bars": 4, "bass": "0:D2:4 4:A1:4 8:G1:4 12:B1:4 16:C2:4 20:G1:4 24:F1:2 26:A1:2/x:0.5 28:A1:4 32:Bb1:4~ 36:D2:4 40:F2:4 44:G2:4 48:F2:4 52:C2:4 56:A1:4 60:B1:4"},
+  "compA": {"bars": 4,
+   "guitar": {"chords": "Bbmaj7:16 G7:16 Cm7:16 F7:16", "style": "stabs", "rhythm": "x.x.x.x.", "stab_len": 3, "voicing": "shell", "register": "A2", "strum": "down", "strum_ms": 9, "vel": 0.6},
+   "piano": {"chords": "Bbmaj7:16 G7:16 Cm7:16 F7:16", "style": "stabs", "rhythm": "x..x....", "stab_len": 3, "voicing": "close", "register": "D4", "vel": 0.5}},
+  "compB": {"bars": 4,
+   "guitar": {"chords": "Dm7:8 G7:8 Cm7:8 F7:8 Bb6:16 F7:16", "style": "stabs", "rhythm": "x.x.x.x.", "stab_len": 3, "voicing": "shell", "register": "A2", "strum": "down", "strum_ms": 9, "vel": 0.6},
+   "piano": {"chords": "Dm7:8 G7:8 Cm7:8 F7:8 Bb6:16 F7:16", "style": "stabs", "rhythm": "x..x....", "stab_len": 3, "voicing": "close", "register": "D4", "vel": 0.5}}
+ },
+ "arrangement": [
+  {"name": "brushes", "bars": 4, "play": ["drumsBrush", "bassA", "compA"]},
+  {"name": "sticks", "bars": 4, "play": ["drumsStick", "bassB", "compB"]}
+ ],
+ "mix": {"reverb": {"size": 0.45}},
+ "master": {"lufs": -16, "sat": 0.0, "tape": 0.0}
+}

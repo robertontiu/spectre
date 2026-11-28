@@ -65,6 +65,10 @@ def fixed_voicing(root, ivs, center, style, bass_pc=None):
     fifth = next((i for i in (7, 6, 8) if i in ivs), 7)
     if style == "power":
         return sorted({low, r + fifth, r + 12})
+    if style == "shell":  # jazz guitar shell (Freddie Green): root, seventh (or sixth) and third an octave up
+        third = next((i for i in (4, 3, 5, 2) if i in ivs), 4)
+        sev = next((i for i in (10, 11, 9) if i in ivs), None)
+        return sorted({low, r + (sev if sev is not None else 12), r + 12 + third})
     third = next((i for i in (4, 3, 2, 5) if i in ivs), None)
     ext = [i % 12 for i in ivs if i not in (0, 2, 3, 4, 5, 6, 7, 8)]
     notes = {low, r + fifth, r + 12}
@@ -78,7 +82,7 @@ def fixed_voicing(root, ivs, center, style, bass_pc=None):
     return sorted(notes)[:6]
 
 
-FIXED_VOICINGS = ("root", "octave", "power", "guitar")
+FIXED_VOICINGS = ("root", "octave", "power", "guitar", "shell")
 
 
 def voice_chord(root, ivs, center, prev, style, bass_pc=None):
@@ -136,8 +140,16 @@ class Hand:
     def bar_sec(self):
         return self.beat * 4
 
-    def step_time(self, step16, swing=None):
-        """step16: position in 16ths (float). Applies swing to odd 16ths."""
+    def step_time(self, step16, swing=None, swing8=None):
+        """step16: position in 16ths (float). Applies swing to odd 16ths.
+        `swing8` (opt-in, jazz): the fraction of the beat where the off-beat 8th falls (0.5 straight, 0.667 triplet;
+        a swing ratio r is r/(1+r)). It warps time within each beat piecewise-linearly (the first 8th stretched, the
+        second squeezed), so 8th-note grids and notes in between swing too; it replaces the 16th swing when given."""
+        if swing8 is not None:
+            b = int(np.floor(step16 / 4.0 + 1e-9))
+            f = step16 / 4.0 - b
+            f = f * 2 * swing8 if f < 0.5 else swing8 + (f - 0.5) * 2 * (1 - swing8)
+            return (b + f) * self.beat
         s = self.swing if swing is None else swing
         base = step16 * self.six
         whole = int(np.floor(step16 + 1e-6))
@@ -173,6 +185,7 @@ class Hand:
         grid = len(s) // bars
         unit16 = 16.0 / grid  # how many 16ths one step spans
         swing = tr.get("swing", self.swing) if grid in (8, 16, 32) else 0.5
+        s8 = tr.get("swing8") if grid in (8, 16) else None
         rp = tr.get("roll_pitch", 0)
         ev = []
         for i, ch in enumerate(s):
@@ -181,12 +194,12 @@ class Hand:
             pos16 = i * unit16
             if ch in VEL_CHARS or ch.isdigit():
                 v = VEL_CHARS.get(ch, (int(ch) / 9.0) if ch.isdigit() else 0.8)
-                t = self.step_time(pos16, swing) if grid in (8, 16) else pos16 * self.six
+                t = self.step_time(pos16, swing, s8) if grid in (8, 16) else pos16 * self.six
                 ev.append(dict(t=t0 + self.humanize(t, tr), vel=self.vel(v, tr, pos16 if grid == 16 else None), ps=0.0))
             elif ch.lower() in ROLL_CHARS:
                 k = ROLL_CHARS[ch.lower()]
                 ramp = ch.isupper()  # uppercase = crescendo roll
-                base = self.step_time(pos16, swing) if grid in (8, 16) else pos16 * self.six
+                base = self.step_time(pos16, swing, s8) if grid in (8, 16) else pos16 * self.six
                 for j in range(k):
                     tt = base + j * unit16 * self.six / k
                     vv = (0.45 + 0.5 * (j + 1) / k) if ramp else 0.72 - 0.08 * (j % 2)
@@ -216,7 +229,7 @@ class Hand:
             v = 0.85 * accent
             if len(parts) > 3:
                 v = float(parts[3])
-            t = self.humanize(self.step_time(step, tr.get("swing", self.swing)), tr)
+            t = self.humanize(self.step_time(step, tr.get("swing", self.swing), tr.get("swing8")), tr)
             ev.append(dict(t=t0 + t, midi=note_to_midi(parts[1]), dur=ln * self.six * tr.get("legato", 0.95),
                            vel=self.vel(v, tr), glide=glide))
             if art:
@@ -286,7 +299,7 @@ class Hand:
                 raise ValueError(f"unknown chord style '{style}'")
             strum = spec.get("strum") if style == "stabs" else spec.get("strum_dir") if style == "strum" else None
             for (hp_, hl) in hits:
-                base = self.humanize(self.step_time(hp_), tr)
+                base = self.humanize(self.step_time(hp_, None, tr.get("swing8")), tr)
                 if strum:  # guitar strumming: down (low to high) or up (high to low, top strings only, lighter)
                     if strum == "alt":
                         up = int(round(hp_ / (16.0 / spec.get("strum_grid", 8)))) % 2 == 1

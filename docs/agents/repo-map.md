@@ -61,6 +61,10 @@ engine/
                   -> reverb -> distortion -> low-pass, ducked on the kick's hits) and a track's `"rumble"` helper,
                   free-running patterns (`"free": true`); presets `hardkick`, `hoover` in techno_presets.json (fitted by
                   examples/production/techno/)
+  jazz.py         the jazz rhythm section fitted to Iowa MIS recordings (2026-11-28): `upright` (pizzicato), `jazzride`,
+                  `jazzhat` (foot, stick), `jazzsnare` (stick, rimshot, cross-stick), `brushes` (sweep, tap, slap),
+                  `jazzkick`, `jazztom`, `archtop`; data in jazz_data.json (fitted by examples/production/jazz/fit.py);
+                  docs/MANUAL.md "Jazz, fitted"
   orchestra.py    the cinematic orchestra and trailer sounds: `brass` and `woodwind` (measured additive model, data in
                   orchestra_winds.json from examples/production/cinematic/fit_winds.py), `timpani`, `bassdrum`, `taiko`,
                   `suscymbal` (fitted by fit_drums.py), `braam`, `impact`, `whoosh`, `shepard`, `vox2choir`, `accordion`;
@@ -117,6 +121,8 @@ examples/
                   mastertest.py, README with the numbers); dubstep/: the bass-music tools as A/Bs and a drop (build.py), the master test (mastertest.py); modern/: the modern-strand tools (shimmer, granular,
                   acid, 909, slide and accent, automated sounds, suppress) as short A/Bs (build.py) and the 909 fit
                   (measure909.py)
+  production/jazz/  the jazz fit (fit.py: band tables, partials, upright decays) and check (check.py: synth against the
+                  references, the piano for comping, spectrograms with --plots)
   joc/            lăutar band A/B (old fiddle vs violin, the violin's articulations, acguitar, toba, a tempo ramp; build.py)
   vocals/         svs/: the singer's voices (auditions in voices/, voices.py; male.py for the male ones), the DiffSinger trial (dsinger.py, build.py),
                   the mix study (blend.py), choir and vibrato tests (vibrato.py), Spanish and Romanian checks; the
@@ -127,6 +133,8 @@ examples/
                   vowel, multiband, fold, hardclip, flanger, resonator, autofilter, a gated reverb return)
   techno-test.json  a small project that exercises the techno sounds (hardkick and its rumble, the 909 kick, hats, toms,
                   rim, congas and bongos with strokes, free-running 3- and 5-step loops, acid, the hoover preset)
+  jazz-test.json  eight bars of medium swing at 120 bpm: ride, hat foot, brushes and stick snare, bop kick, walking
+                  upright, archtop and piano comping, per-track `swing8`
   trance-modern-test.json  a small project that exercises acid, the 909 drums, shimmer and granular returns, suppress,
                   polysynth slide and accent, and section automation of instrument, fx and return parameters
 ```

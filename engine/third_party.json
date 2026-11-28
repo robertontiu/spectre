@@ -3306,6 +3306,177 @@
      "role": "ride909"
     }
    ]
+  },
+  {
+   "id": "refs-jazz-iowa",
+   "kind": "files",
+   "required": false,
+   "for": "examples/production/jazz/ (fit.py, check.py): double-bass pizzicato (`upright`), a 21-inch ride struck with a stick on the bow and the bell (`jazzride`), hi-hat foot close and stick (`jazzhat`), piano at pp/mf/ff (the `piano` check); the jazz instruments of engine/jazz.py were fitted or checked against them; analysed only, never used in a track",
+   "licence": {
+    "name": "University of Iowa Electronic Music Studios, Musical Instrument Samples",
+    "terms": "'may be downloaded and used for any projects, without restrictions'"
+   },
+   "page": "https://theremin.music.uiowa.edu/MIS.html",
+   "root": "cache",
+   "path": "refs/jazz",
+   "size": 92299842,
+   "search_hint": "University of Iowa MIS: double bass pizzicato from the per-pitch sets (MIS-Pitches-2012/MISDoubleBass2012.html, 'MIS Pitches - 2014' folder), cymbals and hi-hat from MIScymbals.html, piano from MISpiano.html; each file goes to the path given.",
+   "files": [
+    {
+     "path": "refs/jazz/bass/Bass.pizz.ff.sulA.A1.stereo.aif",
+     "size": 2403004,
+     "sha256": "178ad88c9c36823c6fca75df195405691abd714990b3226d3daa44e9e81ecf0a",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Double%20Bass/Bass.pizz.ff.sulA.A1.stereo.aif",
+     "role": "upright"
+    },
+    {
+     "path": "refs/jazz/bass/Bass.pizz.ff.sulD.D2.stereo.aif",
+     "size": 2854870,
+     "sha256": "c8cbb04753fb8482351bd7b7d709c8d68286081402af67c5fd007495c1a1018d",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Double%20Bass/Bass.pizz.ff.sulD.D2.stereo.aif",
+     "role": "upright"
+    },
+    {
+     "path": "refs/jazz/bass/Bass.pizz.ff.sulE.E1.stereo.aif",
+     "size": 1447786,
+     "sha256": "e74ee4be31d4afa9b41ce0222af477cc320bede4373a269bc649009555ac6f7a",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Double%20Bass/Bass.pizz.ff.sulE.E1.stereo.aif",
+     "role": "upright"
+    },
+    {
+     "path": "refs/jazz/bass/Bass.pizz.ff.sulG.C3.stereo.aif",
+     "size": 1376284,
+     "sha256": "b9641d565fb086a742c9750cba153491e2169ed62a848363f97ef3fe70068491",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Double%20Bass/Bass.pizz.ff.sulG.C3.stereo.aif",
+     "role": "upright"
+    },
+    {
+     "path": "refs/jazz/bass/Bass.pizz.ff.sulG.G2.stereo.aif",
+     "size": 1038814,
+     "sha256": "8ca42c590b2625bdae81829141f27de68f104b76e34d9233e11c384fd556f6ea",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS%20Pitches%20-%202014/Strings/Double%20Bass/Bass.pizz.ff.sulG.G2.stereo.aif",
+     "role": "upright"
+    },
+    {
+     "path": "refs/jazz/ride/21ride.stick.bell.ff.aif",
+     "size": 3903568,
+     "sha256": "612d0c8db0483c055a9e92df419507f1c8f616f5c82dcff83c083939fdc4c415",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Percussion/cymbals/suspended%20cymbals/stick/21ride.stick.bell.ff.aif",
+     "role": "jazzride"
+    },
+    {
+     "path": "refs/jazz/ride/21ride.stick.bell.mf.aif",
+     "size": 3763978,
+     "sha256": "bb07ddebdcb14cfba9e6134daa1edcd2e306d8e9a2dd25c26474f07e134ca64f",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Percussion/cymbals/suspended%20cymbals/stick/21ride.stick.bell.mf.aif",
+     "role": "jazzride"
+    },
+    {
+     "path": "refs/jazz/ride/21ride.stick.normal.ff.aif",
+     "size": 5334340,
+     "sha256": "ec8536d13e91094e179f404f3bdb5d7289e0a64f200481b603770cdfd24343a4",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Percussion/cymbals/suspended%20cymbals/stick/21ride.stick.normal.ff.aif",
+     "role": "jazzride"
+    },
+    {
+     "path": "refs/jazz/ride/21ride.stick.normal.mf.aif",
+     "size": 5925928,
+     "sha256": "925fd060e6575170a64ab574af6be34714ef3d0b57ba743a971dffaafedff182",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Percussion/cymbals/suspended%20cymbals/stick/21ride.stick.normal.mf.aif",
+     "role": "jazzride"
+    },
+    {
+     "path": "refs/jazz/ride/21ride.stick.normal.pp.aif",
+     "size": 4367200,
+     "sha256": "958d6935fd290071c4a78ccabc8bbd850ad36bd874cc80dd2f0c554407e75c8d",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Percussion/cymbals/suspended%20cymbals/stick/21ride.stick.normal.pp.aif",
+     "role": "jazzride"
+    },
+    {
+     "path": "refs/jazz/hat/hihat.footclose.ff.aif",
+     "size": 196390,
+     "sha256": "38d2678f0004205216ec51dde1613b424df1fe75b2d4935915237690ae09f064",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Percussion/cymbals/hihat/hihat.footclose.ff.aif",
+     "role": "jazzhat"
+    },
+    {
+     "path": "refs/jazz/hat/hihat.footclose.mf.aif",
+     "size": 254278,
+     "sha256": "0efdae5e3e366b94ada5b6695e7a4d659dbf8164fa8f4457345a06d9e658e4e0",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Percussion/cymbals/hihat/hihat.footclose.mf.aif",
+     "role": "jazzhat"
+    },
+    {
+     "path": "refs/jazz/hat/hihat.normal.mf.aif",
+     "size": 949456,
+     "sha256": "7d28efdc651d3fad3552871dde6c41ad67c70b221377575c614e43e0d3b80145",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Percussion/cymbals/hihat/hihat.normal.mf.aif",
+     "role": "jazzhat"
+    },
+    {
+     "path": "refs/jazz/piano/Piano.ff.C2.aiff",
+     "size": 9257398,
+     "sha256": "647d72cdcc351e25e2f22048f2c04f35b833960af8d6f115f1d88ac220aec1cc",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Piano_Other/piano/Piano.ff.C2.aiff",
+     "role": "piano"
+    },
+    {
+     "path": "refs/jazz/piano/Piano.ff.C4.aiff",
+     "size": 6353718,
+     "sha256": "92f65bcbfb326257869017ea88da346bda98285183f13a78394f5d1c83218e0f",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Piano_Other/piano/Piano.ff.C4.aiff",
+     "role": "piano"
+    },
+    {
+     "path": "refs/jazz/piano/Piano.ff.C5.aiff",
+     "size": 6470654,
+     "sha256": "732d634c8cc9d57b3281e1bc0c57b8418d8bc3e7a6bd715ebaf4f7692814dfe1",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Piano_Other/piano/Piano.ff.C5.aiff",
+     "role": "piano"
+    },
+    {
+     "path": "refs/jazz/piano/Piano.mf.C2.aiff",
+     "size": 9033438,
+     "sha256": "a794e41d4a1f67265e6e67c1a91ef7e0ea5d85cf9cfebdb772c43c27c355ba5f",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Piano_Other/piano/Piano.mf.C2.aiff",
+     "role": "piano"
+    },
+    {
+     "path": "refs/jazz/piano/Piano.mf.C4.aiff",
+     "size": 5453058,
+     "sha256": "1a7d8ddea94a3639fa58d79ebcc0b09b170b9c324811d2b705f97e278fdefac2",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Piano_Other/piano/Piano.mf.C4.aiff",
+     "role": "piano"
+    },
+    {
+     "path": "refs/jazz/piano/Piano.mf.C5.aiff",
+     "size": 4355518,
+     "sha256": "68c231a437a0d54004427c723d136814358deea8f913516bee6095ea6c407937",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Piano_Other/piano/Piano.mf.C5.aiff",
+     "role": "piano"
+    },
+    {
+     "path": "refs/jazz/piano/Piano.pp.C2.aiff",
+     "size": 8298822,
+     "sha256": "7ff5b7bd53e73ea7da25129d94a90998256a59aef65560caf8d324d36383a0ed",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Piano_Other/piano/Piano.pp.C2.aiff",
+     "role": "piano"
+    },
+    {
+     "path": "refs/jazz/piano/Piano.pp.C4.aiff",
+     "size": 5195362,
+     "sha256": "94540df460e6f4b1517d9ae0bb1a1cc5b4b28ffd61106eda3e89475544ee545d",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Piano_Other/piano/Piano.pp.C4.aiff",
+     "role": "piano"
+    },
+    {
+     "path": "refs/jazz/piano/Piano.pp.C5.aiff",
+     "size": 4065978,
+     "sha256": "7971a111ee9ca5940327f239e5971c8c96fcf28b3a823ee80f85770d228b8862",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Piano_Other/piano/Piano.pp.C5.aiff",
+     "role": "piano"
+    }
+   ]
   }
  ]
 }
