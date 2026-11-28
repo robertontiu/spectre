@@ -94,6 +94,8 @@ tools/
                   reference masters (analysis only); n, spread, provenance (docs/MASTERING.md "Era targets")
   catalogue_stats.py  the genre docs' catalogue numbers (album lengths, tempos, keys, est. loudness; trance radio
                   edits; era rows; the ReplayGain-to-LUFS calibration) and the commands that rebuild engine/targets.json
+  docsec.py       reads docs by section (toc, read, tail of a journal), so a stage agent loads only what its
+                  stage needs (prompts/producer.md "READING MAP")
   humanref.py     measures how human singers time English syllables in the GTSinger corpus (the evidence in
                   docs/voice/GENERAL.md "Timing"; data cached in ~/.cache/spectre/refs, never committed)
 data/
