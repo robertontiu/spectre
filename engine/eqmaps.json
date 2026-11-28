@@ -219,5 +219,22 @@
       "lead": {"hp": [150, 250], "cut": [[250, 400]], "own": [[1000, 4000]]},
       "fx": {"hp": [150, 300], "own": [[2000, 12000]]}
     }
+  },
+  "jazz": {
+    "source": "docs/JAZZ.md 'Layer roles and the EQ map': Senior, Sound On Sound Mix Rescue jazz trio 2008 (bass, kick, overheads, return); White, Sound On Sound Mix Rescue 2019 (voice, bass, guitar, return); the engine voice chain (MANUAL blend-d); band edges [H]; gentle, broad moves",
+    "tolerance_db": 9,
+    "core": ["vocal|lead", "bass", "guitar|keys", "cymbals|hats"],
+    "roles": {
+      "vocal": {"hp": [100, 140], "cut": [[200, 400]], "own": [[1000, 4000], [7000, 10000]]},
+      "lead": {"hp": [100, 140], "cut": [[200, 400]], "own": [[1000, 4000]]},
+      "bass": {"hp": [35, 40], "cut": [[300, 400], [1800, 2200]], "own": [[50, 200], [800, 1500]]},
+      "kick": {"hp": [40, 40], "cut": [[90, 110]], "own": [[60, 80]]},
+      "snare": {"hp": [100, 100], "cut": [[300, 500]], "own": [[150, 250], [2000, 5000]]},
+      "cymbals": {"hp": [150, 200], "cut": [[160, 190]], "own": [[3000, 12000]]},
+      "hats": {"hp": [150, 200], "cut": [[160, 190]], "own": [[3000, 12000]]},
+      "guitar": {"hp": [75, 100], "lp": [2600, 5000], "cut": [[200, 300]], "own": [[200, 2000]]},
+      "keys": {"hp": [60, 80], "cut": [[200, 400]], "own": [[500, 4000]]},
+      "return": {"hp": [200, 200], "lp": [4800, 8000], "cut": [[300, 500]]}
+    }
   }
 }

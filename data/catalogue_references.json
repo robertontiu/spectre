@@ -1675,6 +1675,237 @@
      "ab_tracks": 20
     }
    ]
+  },
+  "jazz": {
+   "source": "docs/JAZZ.md 'Catalogue measurements' (2026-11-28); modern vocal-jazz albums by strand (combo = small combo or trio with voice 2013-2021, bigband = big band or crooner orchestra 2011-2017, xmas = jazz Christmas albums 2003-2020, classic = two classic jazz Christmas albums in later reissues, for contrast); ab_tracks = tracks with AcousticBrainz data (0 = no data, kept so the selection is visible)",
+   "fold": {
+    "*": [
+     80,
+     240
+    ]
+   },
+   "min_length": {
+    "curves": 60,
+    "tables": 90
+   },
+   "releases": [
+    {
+     "strand": "combo",
+     "artist": "Cécile McLorin Salvant",
+     "album": "WomanChild",
+     "year": 2013,
+     "release": "3b59681a-bc29-4a18-969a-28a24f446e8b",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "combo",
+     "artist": "Cécile McLorin Salvant",
+     "album": "For One to Love",
+     "year": 2015,
+     "release": "ce65435f-c037-48b4-9d95-133d563f2bab",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "combo",
+     "artist": "Cécile McLorin Salvant",
+     "album": "Dreams and Daggers",
+     "year": 2017,
+     "release": "291a793e-15a2-4361-8fc3-e944ff983aac",
+     "ab_tracks": 23
+    },
+    {
+     "strand": "combo",
+     "artist": "Samara Joy",
+     "album": "Samara Joy",
+     "year": 2021,
+     "release": "5865256a-4673-4979-986b-842cbd2376d6",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "combo",
+     "artist": "Veronica Swift",
+     "album": "Confessions",
+     "year": 2019,
+     "release": "aaedc7b6-2401-4118-b096-e2538e2726ab",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "combo",
+     "artist": "Jazzmeia Horn",
+     "album": "A Social Call",
+     "year": 2017,
+     "release": "fcfda1a0-3d71-46bf-b125-2f4fc2da93bf",
+     "ab_tracks": 10
+    },
+    {
+     "strand": "combo",
+     "artist": "Gregory Porter",
+     "album": "Liquid Spirit",
+     "year": 2013,
+     "release": "4a4bdf52-914d-444a-9f99-94699f76e938",
+     "ab_tracks": 16
+    },
+    {
+     "strand": "combo",
+     "artist": "Gregory Porter",
+     "album": "Take Me to the Alley",
+     "year": 2016,
+     "release": "c11978ea-6885-475f-a159-74d33a405efc",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "combo",
+     "artist": "Kurt Elling",
+     "album": "The Questions",
+     "year": 2018,
+     "release": "f587d9a7-f0e1-4722-a2ab-e10fe658a590",
+     "ab_tracks": 1
+    },
+    {
+     "strand": "combo",
+     "artist": "Diana Krall",
+     "album": "Turn Up the Quiet",
+     "year": 2017,
+     "release": "76508aaf-764e-4a55-805b-98a5e5b4b700",
+     "ab_tracks": 11
+    },
+    {
+     "strand": "combo",
+     "artist": "Catherine Russell",
+     "album": "Harlem on My Mind",
+     "year": 2016,
+     "release": "d3200948-0853-402d-8d82-d6e560b96503",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "combo",
+     "artist": "Cyrille Aimée",
+     "album": "It's a Good Day",
+     "year": 2014,
+     "release": "8b9d6d2d-a39d-47fb-94f3-e8aba3883bc0",
+     "ab_tracks": 13
+    },
+    {
+     "strand": "combo",
+     "artist": "Cyrille Aimée",
+     "album": "Let's Get Lost",
+     "year": 2016,
+     "release": "9e9a22bd-b412-4288-aa6b-409f5cccb60a",
+     "ab_tracks": 13
+    },
+    {
+     "strand": "combo",
+     "artist": "Stacey Kent",
+     "album": "The Changing Lights",
+     "year": 2013,
+     "release": "2cceddaa-bca0-4562-8b0c-72b14bb95c6c",
+     "ab_tracks": 13
+    },
+    {
+     "strand": "bigband",
+     "artist": "Michael Bublé",
+     "album": "To Be Loved",
+     "year": 2013,
+     "release": "ad584957-841b-43d3-a03c-a5e7b0012c7d",
+     "ab_tracks": 17
+    },
+    {
+     "strand": "bigband",
+     "artist": "Tony Bennett & Lady Gaga",
+     "album": "Cheek to Cheek",
+     "year": 2014,
+     "release": "765f7222-a933-4bff-bd30-f869905873c8",
+     "ab_tracks": 11
+    },
+    {
+     "strand": "bigband",
+     "artist": "Seth MacFarlane",
+     "album": "Music Is Better Than Words",
+     "year": 2011,
+     "release": "7c58beff-ce8c-4046-aac0-8104e5ee62d1",
+     "ab_tracks": 13
+    },
+    {
+     "strand": "bigband",
+     "artist": "Gregory Porter",
+     "album": "Nat King Cole & Me",
+     "year": 2017,
+     "release": "dede8a53-2e49-4859-a25f-7277403d29e2",
+     "ab_tracks": 15
+    },
+    {
+     "strand": "bigband",
+     "artist": "Michael Bublé",
+     "album": "Nobody but Me",
+     "year": 2016,
+     "release": "a48249e9-4f95-47ac-8b0e-9212c3ca936d",
+     "ab_tracks": 10
+    },
+    {
+     "strand": "xmas",
+     "artist": "Michael Bublé",
+     "album": "Christmas",
+     "year": 2011,
+     "release": "a8e3dc79-ea82-4232-9713-7ecbdfbb576a",
+     "ab_tracks": 16
+    },
+    {
+     "strand": "xmas",
+     "artist": "Diana Krall",
+     "album": "Christmas Songs",
+     "year": 2005,
+     "release": "5fad0797-9167-4b8b-813a-03c91a28fd12",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "xmas",
+     "artist": "Harry Connick, Jr.",
+     "album": "Harry for the Holidays",
+     "year": 2003,
+     "release": "a8bbfcd5-d7da-4d0e-8585-56e950533132",
+     "ab_tracks": 16
+    },
+    {
+     "strand": "xmas",
+     "artist": "Jazz at Lincoln Center Orchestra",
+     "album": "Big Band Holidays",
+     "year": 2015,
+     "release": "640da0ec-9e27-46f1-ade1-080f595ad77f",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "xmas",
+     "artist": "Kurt Elling",
+     "album": "The Beautiful Day",
+     "year": 2016,
+     "release": "3d477bca-0103-4d76-a848-3af70635b0d3",
+     "ab_tracks": 14
+    },
+    {
+     "strand": "xmas",
+     "artist": "Jamie Cullum",
+     "album": "The Pianoman at Christmas",
+     "year": 2020,
+     "release": "0fb0a90c-f82b-4b55-a296-a99a012f51d9",
+     "ab_tracks": 10
+    },
+    {
+     "strand": "classic",
+     "artist": "Vince Guaraldi Trio",
+     "album": "A Charlie Brown Christmas",
+     "year": 1965,
+     "release": "5a60b0fe-5f67-4b23-9277-b93e60a4e5d2",
+     "ab_tracks": 11
+    },
+    {
+     "strand": "classic",
+     "artist": "Ella Fitzgerald",
+     "album": "Ella Wishes You a Swinging Christmas",
+     "year": 1960,
+     "release": "ff5a27cf-d2cf-3eb8-bb83-e0a5366c3941",
+     "ab_tracks": 0
+    }
+   ]
   }
  },
  "targets": {
@@ -2054,6 +2285,19 @@
    ],
    "limit": 60,
    "note": "artist names as passed to refcurve.py (resolved by MusicBrainz search, 2026-11-26)"
+  },
+  "jazz_combo": {
+   "albums": "jazz",
+   "strands": [
+    "combo"
+   ]
+  },
+  "jazz_bigband": {
+   "albums": "jazz",
+   "strands": [
+    "bigband",
+    "xmas"
+   ]
   }
  },
  "latinpop_granularity": {
