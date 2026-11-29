@@ -36,6 +36,7 @@ const CULTURE_RANK: Record<string, number> = {
   "Ukrainian folk trap": 2,
   "Romanian boom-bap": 3,
   "Romanian folk trap": 3,
+  "Jazz carol": 3,
   "Latvian folk trap": 4,
 };
 const cultureRank = (g: string) => CULTURE_RANK[g] ?? 0;
