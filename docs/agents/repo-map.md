@@ -102,6 +102,8 @@ tools/
                   stage needs (prompts/producer.md "READING MAP")
   humanref.py     measures how human singers time English syllables in the GTSinger corpus (the evidence in
                   docs/voice/GENERAL.md "Timing"; data cached in ~/.cache/spectre/refs, never committed)
+  vocal_ref.py    a Romanian reference take (sung or spoken) -> phoneme timing per note for a voice part's `phon_ref`, and a
+                  consonant/vowel report against our voice (Romanian wav2vec2 CTC, `w2v2-ro`; map / report / text / selftest)
 data/
   catalogue_references.json  the reference lists behind the catalogue numbers and the era targets (MusicBrainz
                   release ids per genre and strand, tags and years; identifiers only, no audio; data/README.md)

@@ -3567,6 +3567,53 @@
      "licence": "Public Domain Mark 1.0 (LibriVox)"
     }
    ]
+  },
+  {
+   "id": "w2v2-ro",
+   "kind": "hf_model",
+   "required": false,
+   "for": "tools/vocal_ref.py: phoneme-level forced alignment of Romanian sung or spoken audio to its lyrics (CTC over Romanian letters, run with onnxruntime; no GPU, no torch), for per-note phoneme timing (`phon_ref` on a svs voice part) and the consonant report",
+   "licence": {
+    "name": "Apache-2.0",
+    "terms": "anton-l/wav2vec2-large-xlsr-53-romanian (Apache-2.0; XLSR-53 fine-tuned on Common Voice Romanian), exported to ONNX by XDcobra (Apache-2.0); keep the licence notice"
+   },
+   "page": "https://huggingface.co/XDcobra/wav2vec2-large-xlsr-53-romanian-ONNX",
+   "repo": "XDcobra/wav2vec2-large-xlsr-53-romanian-ONNX",
+   "revision": "b7bb8aa46f7dfabfc4e9ed81a1eaaaa051e42abb",
+   "files": [
+    {
+     "name": "config.json",
+     "size": 2245,
+     "sha256": "28d150013191da04bf350a5c3bd236eb4a506f8f44cd934154c831cd1c7fcb15"
+    },
+    {
+     "name": "vocab.json",
+     "size": 452,
+     "sha256": "17f987242346b3e763e179e111cb1ee4008923738dc3458e7383935b2e8c9e2d"
+    },
+    {
+     "name": "preprocessor_config.json",
+     "size": 214,
+     "sha256": "60ca5a31e13f69ee2fbf147504c8676db5f6398fd7a6b12294341dff838edfcf"
+    },
+    {
+     "name": "LICENSE",
+     "size": 12624,
+     "sha256": "609e2cb599f84aaa41d8ef29d8fdb04d164fab22e8d9292ca34a599d0f56a338"
+    },
+    {
+     "name": "onnx/model.onnx",
+     "size": 1262320208,
+     "sha256": "06f0c1cf177434b5248dac76f3b6362725b809a147e3cd62c0bdb46b0fcf2363"
+    }
+   ],
+   "size": 1262335743,
+   "root": "hf",
+   "path": "hub/models--XDcobra--wav2vec2-large-xlsr-53-romanian-ONNX",
+   "unpack": {
+    "note": "Hugging Face cache layout: hub/models--XDcobra--wav2vec2-large-xlsr-53-romanian-ONNX/snapshots/<revision>/<file> plus refs/main"
+   },
+   "search_hint": "Hugging Face model XDcobra/wav2vec2-large-xlsr-53-romanian-ONNX (fp32 onnx/model.onnx, vocab.json). If it is gone, export anton-l/wav2vec2-large-xlsr-53-romanian (or gigant/romanian-wav2vec2, Apache-2.0) to ONNX with optimum-cli export onnx, record sizes and sha256 here; vocal_ref.py reads vocab.json and expects inputs input_values and outputs logits."
   }
  ]
 }

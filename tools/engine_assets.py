@@ -262,6 +262,7 @@ def install_hf(r):
     os.makedirs(snap, exist_ok=True)
     for f in r["files"]:
         dst = os.path.join(snap, f["name"])
+        os.makedirs(os.path.dirname(dst), exist_ok=True)  # a file in a subfolder (onnx/model.onnx)
         if not file_ok(dst, f, False):
             fetch(f"https://huggingface.co/{r['repo']}/resolve/{r['revision']}/{f['name']}", dst, f["size"], f["sha256"])
     os.makedirs(os.path.join(where(r), "refs"), exist_ok=True)

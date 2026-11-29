@@ -325,7 +325,7 @@ class Bank:
     # -------------------------------------------------------------------------------------------- one phrase
     def render(self, sylls, notes, mode, seed, steps=20, pitch_steps=10, gender=0.0, velocity=1.0, breath=False,
                tail_sp_ms=300.0, detune_cents=0.0, mix=None, vibrato=1.0, f0_shift=0.0, hold="model",
-               fric_min=None):
+               fric_min=None, ph_ref=None, ref_fit="scale"):
         """sylls: [phonemes per syllable]; notes: [(start_ms, dur_ms, midi, syllable index)] contiguous, in order
         (melisma notes repeat the syllable index). Returns (wave, t0_ms, phones).
         vibrato: scales the pitch model's vibrato and other fast pitch movement inside held notes (transitions
@@ -339,7 +339,13 @@ class Bank:
         nucleus) takes the rest, so a held note sustains the vowel and not the i/u of a diphthong or a coda
         (`hanami-ro2`).
         fric_min: {phoneme: ms}, the shortest those phonemes may last (also in the phrase's first onset, which
-        then starts earlier); None = off (bit-identical)."""
+        then starts earlier); None = off (bit-identical).
+        ph_ref: per syllable, a list of phoneme lengths in ms (in the syllable's phoneme order) or None: a reference
+        singer's lengths (tools/vocal_ref.py, `phon_ref` on the part) replace the duration model's for those
+        phonemes; the hold caps and fric_min floors are skipped for them. Between two note onsets the lengths are
+        scaled to fit the span (ref_fit "scale": every phoneme by the same ratio; "nucleus": the non-vowels keep the
+        reference ms, at most 1 - FRIC_NUC_FLOOR of the span, and the vowel takes the rest). The phrase's first
+        onset keeps the reference ms and ends on the first note. None = off (bit-identical)."""
         fm = self.frame_ms
         rng = np.random.default_rng(seed)
         first_note = {}
@@ -372,11 +378,15 @@ class Bank:
                 "spk_embed": np.tile(e[None, None, :], (1, len(flat), 1)), "word_div": word_div, "word_dur": word_dur}
         names = [i.name for i in dur.get_inputs()]
         dpred = dur.run(None, {k: v for k, v in feed.items() if k in names})[0][0].astype(np.float64)
+        refv = _ref_lengths(flat, ph_ref) if ph_ref else None  # reference ms per flat phoneme, or None
         # OpenUtau alignment: the first group keeps its predicted lengths and ends on the first note
         n0 = len(groups[0])
         g0 = dpred[1:n0]
         if fric_min:  # the phrase's first onset (Și at a phrase start): never shorter than the minimum
-            g0 = np.array([max(d0, fric_min.get(x, 0.0) / fm) for d0, (x, _, _) in zip(g0, groups[0][1:])])
+            g0 = np.array([max(d0, fric_min.get(x, 0.0) / fm) if not (refv and refv[1 + q] is not None) else d0
+                           for q, (d0, (x, _, _)) in enumerate(zip(g0, groups[0][1:]))])
+        if refv:
+            g0 = np.array([refv[1 + q] / fm if refv[1 + q] is not None else d0 for q, d0 in enumerate(g0)])
         starts = list(pos[1] - g0.sum() * fm + np.concatenate([[0], np.cumsum(g0 * fm)])[:-1])
         i = n0
         for k in range(1, len(groups)):
@@ -385,6 +395,14 @@ class Bank:
             r = span / max(g.sum(), 1e-6)
             d = g * r
             nuc = None
+            gr = refv[i:i + len(groups[k])] if refv else None
+            if gr and any(x is not None for x in gr):  # reference lengths (tools/vocal_ref.py): fit them to the span
+                d = _fit_ref(np.array([x if x is not None else g[q] * fm for q, x in enumerate(gr)]), span,
+                             next((q for q, (x, _, part) in enumerate(groups[k]) if part == "nu"
+                                   and self.types.get(x) == "vowel"), None) if ref_fit == "nucleus" else None)
+                starts += list(pos[k] + np.concatenate([[0], np.cumsum(d)])[:-1])
+                i += len(groups[k])
+                continue
             if hold == "nucleus":
                 nuc = next((q for q, (x, _, part) in enumerate(groups[k]) if part == "nu" and x not in ("SP", "AP")
                             and self.types.get(x) == "vowel"), None)
@@ -478,6 +496,51 @@ class Bank:
         while 1000 % sp and sp > 1:
             sp -= 1
         return np.array(1000, np.int64), np.array(sp, np.int64)
+
+
+def _ref_lengths(flat, ph_ref):
+    """Bank.render's flat phoneme list -> each phoneme's reference length in ms (ph_ref: per syllable, a list of ms in
+    the syllable's phoneme order, or None), None where there is none (pads, syllables without a reference)."""
+    out, cnt = [], {}
+    for x, k, part in flat:
+        if k < 0 or part == "pad":
+            out.append(None)
+            continue
+        q = cnt.get(k, 0)
+        cnt[k] = q + 1
+        r = ph_ref[k] if k < len(ph_ref) else None
+        out.append(float(r[q]) if r is not None and q < len(r) else None)
+    return out
+
+
+def _fit_ref(ms, span, nuc=None):
+    """Reference lengths (ms) fitted to a span between two note onsets: scaled by one ratio, or, with nuc (the vowel's
+    index), the other phonemes keep their ms (shrunk together if they would leave the vowel under FRIC_NUC_FLOOR of
+    the span) and the vowel takes the rest."""
+    ms = np.maximum(np.asarray(ms, dtype=np.float64), 1.0)
+    if nuc is None:
+        return ms * (span / ms.sum())
+    rest = ms.sum() - ms[nuc]
+    f = min(1.0, span * (1 - FRIC_NUC_FLOOR) / max(rest, 1e-6))
+    d = ms * f
+    d[nuc] = span - (d.sum() - d[nuc])
+    return d
+
+
+def load_phon_ref(spec):
+    """A part's `phon_ref`: a path (absolute, or relative to the working directory or the repo root) to a
+    tools/vocal_ref.py file, or the same JSON inline. Returns {note index: entry} or None."""
+    if not spec:
+        return None
+    if isinstance(spec, str):
+        path = os.path.expanduser(spec)
+        if not os.path.isabs(path) and not os.path.exists(path):
+            path = os.path.join(HERE, "..", path)
+        if not os.path.exists(path):
+            _warn(f"phon_ref {spec!r} not found; the duration model's lengths are used")
+            return None
+        spec = json.load(open(path, encoding="utf-8"))
+    return {int(e["i"]): e for e in spec.get("notes", []) if e.get("dur_ms")}
 
 
 def scale_vibrato(curve, spans, frame_ms, amount, sigma_ms=70.0, edge_ms=100.0, ramp_ms=50.0):
@@ -593,6 +656,12 @@ def take(p, notes, total_n, seed, jitter_ms=0.0, detune_cents=0.0):
     fric_names = set(p.get("fric_phonemes", v.get("fric_phonemes", list(fric_min or {}))))
     r_db = float(p.get("r_gain_db", v.get("r_gain_db", 0.0)))  # whole-band gain over the r phonemes, dB
     r_names = set(p.get("r_phonemes", v.get("r_phonemes", ["rr"])))
+    # reference phoneme lengths per note (tools/vocal_ref.py; opt-in): `phon_ref` a file or inline JSON,
+    # `phon_ref_fit` "scale" or "nucleus" (Bank.render ref_fit), `phon_ref_onset` 0-1: the share of the reference's
+    # vowel-onset offset (its `onset_ms` against the engine's note) applied to the note's start
+    pref = load_phon_ref(p.get("phon_ref"))
+    ref_fit = str(p.get("phon_ref_fit", "scale"))
+    ref_on = float(p.get("phon_ref_onset", 0.0))
     groups = _groups(p, notes)
     lang = str(p.get("lang") or v.get("lang") or "en")
     if lang != "en" and lang not in info.get("languages", ["en"]) + info.get("languages_mapped", []):
@@ -611,6 +680,21 @@ def take(p, notes, total_n, seed, jitter_ms=0.0, detune_cents=0.0):
             for j in idx:
                 nt = notes[j]
                 ns.append([nt["t0"] / SR * 1000, nt["n"] / SR * 1000, 69 + 12 * np.log2(nt["f"] / 440.0), k])
+        ref_k = None
+        if pref:  # the reference's lengths for each syllable of this phrase, keyed by its first note's index
+            ref_k = [pref.get(idx[0]) for _, idx in ph]
+            if ref_on:  # move each syllable's first note by a share of the reference's onset offset
+                end0 = ns[-1][0] + ns[-1][1]
+                firsts = {idx[0]: k for k, (_, idx) in enumerate(ph)}
+                j = 0
+                for k, (_, idx) in enumerate(ph):
+                    for jj in idx:
+                        e = pref.get(jj) if jj in firsts else None
+                        if e and e.get("onset_ms") is not None:
+                            lim = 0.4 * ns[j][1]
+                            ns[j][0] += float(np.clip(ref_on * float(e["onset_ms"]), -lim, lim))
+                        j += 1
+                ns[-1][1] = end0 - ns[-1][0]
         for a, b in zip(ns, ns[1:]):  # legato: each note lasts to the next onset
             a[1] = b[0] - a[0]
         ns = [(a, d, int(round(m)), k) for a, d, m, k in ns]
@@ -628,7 +712,9 @@ def take(p, notes, total_n, seed, jitter_ms=0.0, detune_cents=0.0):
                    *(() if not ro_vowels else ("ro_vowels", sorted(ro_vowels.items()))),
                    *(() if not fric_min else ("fric_min", sorted(fric_min.items()), FRIC_NUC_FLOOR)),
                    *(() if not fric_db else ("fric_gain", fric_db, fric_hp, sorted(fric_names))),
-                   *(() if not r_db else ("r_gain", r_db, sorted(r_names))))
+                   *(() if not r_db else ("r_gain", r_db, sorted(r_names))),
+                   *(() if not (ref_k and any(ref_k)) else ("phon_ref", ref_fit, [(e or {}).get("ph") for e in ref_k],
+                                                            [(e or {}).get("dur_ms") for e in ref_k])))
         path = os.path.join(PHRASES, key[:2], key + ".npz")
         if os.path.exists(path):
             z = np.load(path)
@@ -652,15 +738,23 @@ def take(p, notes, total_n, seed, jitter_ms=0.0, detune_cents=0.0):
                     done[kk] = (bank.syllables(word, n, lang, prev, ro_vowels) if ro_vowels
                                 else bank.syllables(word, n, lang, prev))
                 phs.append(done[kk][si])
+            ph_ref = None
+            if ref_k and any(ref_k):  # a reference entry counts only where its phonemes are the ones sung here
+                ph_ref = []
+                for k, e in enumerate(ref_k):
+                    ok = e is not None and list(e.get("ph") or []) == list(phs[k]) and len(e["dur_ms"]) == len(phs[k])
+                    if e is not None and not ok:
+                        _warn(f"phon_ref: note {ph[k][1][0]} has {e.get('ph')} but sings {phs[k]}; not used")
+                    ph_ref.append(e["dur_ms"] if ok else None)
             if up:  # sung `up` semitones higher (the bank's trained register), moved back down in the synthesizer
                 wav, t0, phones = bank.render(phs, [(a, d, m + up, k) for a, d, m, k in ns], mode, pseed,
                                               steps=steps, gender=gender, velocity=velocity, breath=br,
                                               detune_cents=detune_cents, mix=mix, vibrato=vib, f0_shift=-float(up),
-                                              hold=hold, fric_min=fric_min)
+                                              hold=hold, fric_min=fric_min, ph_ref=ph_ref, ref_fit=ref_fit)
             else:
                 wav, t0, phones = bank.render(phs, ns, mode, pseed, steps=steps, gender=gender, velocity=velocity,
                                               breath=br, detune_cents=detune_cents, mix=mix, vibrato=vib, hold=hold,
-                                              fric_min=fric_min)
+                                              fric_min=fric_min, ph_ref=ph_ref, ref_fit=ref_fit)
             if fric_db:
                 wav = fric_emphasis(wav, t0, phones, fric_names, fric_db, fric_hp)
             if r_db:
