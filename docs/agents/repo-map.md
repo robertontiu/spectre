@@ -65,6 +65,10 @@ engine/
                   `jazzhat` (foot, stick), `jazzsnare` (stick, rimshot, cross-stick), `brushes` (sweep, tap, slap),
                   `jazzkick`, `jazztom`, `archtop`, `jazzpiano`; data in jazz_data.json (fitted by examples/production/jazz/fit.py) and jazzpiano_data.json (piano_fit.py);
                   docs/MANUAL.md "Jazz, fitted"
+  sax.py          `sax`, the solo jazz saxophone (tenor, alto; 2026-11-29): an additive line, one oscillator bank per
+                  phrase (slurs without re-attack, scoops, falls, doits, grace notes, late vibrato, breath, subtone,
+                  growl); data in sax_data.json (fitted by examples/production/jazz/sax_fit.py); registered in
+                  instruments.py as a MONO voice; docs/MANUAL.md "Jazz, fitted"
   orchestra.py    the cinematic orchestra and trailer sounds: `brass` and `woodwind` (measured additive model, data in
                   orchestra_winds.json from examples/production/cinematic/fit_winds.py), `timpani`, `bassdrum`, `taiko`,
                   `suscymbal` (fitted by fit_drums.py), `braam`, `impact`, `whoosh`, `shepard`, `vox2choir`, `accordion`;
@@ -124,7 +128,9 @@ examples/
                   acid, 909, slide and accent, automated sounds, suppress) as short A/Bs (build.py) and the 909 fit
                   (measure909.py)
   production/jazz/  the jazz fit (fit.py: band tables, partials, upright decays) and check (check.py: synth against the
-                  references, the piano for comping, spectrograms with --plots)
+                  references, the piano for comping, spectrograms with --plots); piano_fit.py / piano_check.py
+                  (`jazzpiano`); sax_fit.py / sax_check.py (`sax`: fit to refs-sax, distances against the clarinet
+                  and trumpet stand-ins)
   joc/            lăutar band A/B (old fiddle vs violin, the violin's articulations, acguitar, toba, a tempo ramp; build.py)
   vocals/         svs/: the singer's voices (auditions in voices/, voices.py; male.py for the male ones), the DiffSinger trial (dsinger.py, build.py),
                   the mix study (blend.py), choir and vibrato tests (vibrato.py), Spanish and Romanian checks; the

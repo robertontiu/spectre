@@ -57,6 +57,7 @@ JAZZ_DRUMS = ("brushes",)
 DEFAULT_GAIN.update({"upright": -9, "archtop": 0, "jazzride": -8, "jazzhat": -10, "jazzsnare": -8, "brushes": -2,
                      "jazzkick": -14, "jazztom": -9})  # a trio balance at default levels [H]
 DEFAULT_GAIN["jazzpiano"] = -3  # engine/jazz.py: the acoustic piano fitted to the Iowa piano; level with `piano` at vel 0.6 [H]
+DEFAULT_GAIN["sax"] = -6  # engine/sax.py: the solo saxophone; level with `jazzpiano` at vel 0.6 [H]
 BASS_FX = ("multiband", "fold", "asym", "hardclip", "comb", "flanger", "resonator", "autofilter", "autopan", "vowel",
            "vocoder")
 

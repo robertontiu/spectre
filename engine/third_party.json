@@ -3479,6 +3479,1281 @@
    ]
   },
   {
+   "id": "refs-sax",
+   "kind": "files",
+   "required": false,
+   "for": "examples/production/jazz/ (sax_fit.py, sax_check.py): the tenor (MTG Good-sounds, every semitone G#2-E5, two takes) and alto (Iowa MIS, Db3-Ab5 at pp/mf/ff, vibrato and none) saxophones that `sax` (engine/sax.py, engine/sax_data.json) was fitted to and checked against; analysed only, never used in a track",
+   "licence": {
+    "name": "MTG files: Creative Commons Attribution 3.0 (MTG, Universitat Pompeu Fabra, Good-sounds dataset on Freesound); Iowa files: University of Iowa Electronic Music Studios, Musical Instrument Samples",
+    "terms": "MTG: CC BY 3.0, credit MTG / Universitat Pompeu Fabra; Iowa: 'may be downloaded and used for any projects, without restrictions'"
+   },
+   "page": "https://freesound.org/people/MTG/",
+   "root": "cache",
+   "path": "refs/sax",
+   "size": 103446862,
+   "search_hint": "Tenor: Freesound user MTG, sounds 359181-359246 ('Sax Tenor - <note>', the Good-sounds single notes; the HQ mp3 previews); alto: University of Iowa MIS woodwinds page (MISaltosaxophone), AltoSax.{NoVib,Vib}.{pp,mf,ff}.{Db3B3,C4B4,C5Ab5}.aiff; each file goes to the path given.",
+   "files": [
+    {
+     "path": "refs/sax/tenor-mtg/359181.mp3",
+     "size": 188256,
+     "sha256": "681fafde7858c065198d43d7e30de5def3e2f7fc439dc5dbfb0d7be5a672a5e2",
+     "url": "https://cdn.freesound.org/previews/359/359181_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359181/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359182.mp3",
+     "size": 162528,
+     "sha256": "ab79e99b3789d199228e72cff1f43cadb2e604cff023d8acada08a6a235e9077",
+     "url": "https://cdn.freesound.org/previews/359/359182_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359182/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359183.mp3",
+     "size": 184512,
+     "sha256": "093048c3967be2310141965a9e98a59aad088f87351c6936918a43f9ba739106",
+     "url": "https://cdn.freesound.org/previews/359/359183_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359183/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359184.mp3",
+     "size": 180960,
+     "sha256": "21a09896013246aa9f6134c442dd68fbeae6b53a6a4bedde7344ba603bcb1770",
+     "url": "https://cdn.freesound.org/previews/359/359184_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359184/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359185.mp3",
+     "size": 174816,
+     "sha256": "a3c95c15820ef5fd70b93ee7b52cdd108f6ccedc671ed8f1fa200d58311ee5b7",
+     "url": "https://cdn.freesound.org/previews/359/359185_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359185/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359186.mp3",
+     "size": 170352,
+     "sha256": "d9ac54d12bae141e9288ed100f065f8449a249da305b1e1e4b318212adbb335a",
+     "url": "https://cdn.freesound.org/previews/359/359186_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359186/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359187.mp3",
+     "size": 154032,
+     "sha256": "fc18244187ea5544b7908b2ca272cd77ba87cca2cd28495b6ffd889c08eaa802",
+     "url": "https://cdn.freesound.org/previews/359/359187_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359187/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359188.mp3",
+     "size": 147456,
+     "sha256": "18f9c089f52fcfd328f44ad248bb2848dea44959a69c20e3aa086aa13198ec45",
+     "url": "https://cdn.freesound.org/previews/359/359188_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359188/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359189.mp3",
+     "size": 137088,
+     "sha256": "d14979dcd886e36b9c7d5a96469a83fe9f167ee6063f4ba927cc354594ac72b8",
+     "url": "https://cdn.freesound.org/previews/359/359189_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359189/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359190.mp3",
+     "size": 151968,
+     "sha256": "b53ad49affa346bf642350f563982604c7f49ac4a473856a50047d87c0583d94",
+     "url": "https://cdn.freesound.org/previews/359/359190_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359190/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359191.mp3",
+     "size": 150240,
+     "sha256": "c41f59341c6da29d3981f54ba04ac161b2ec28ede91623bc93eab444b085f7a5",
+     "url": "https://cdn.freesound.org/previews/359/359191_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359191/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359192.mp3",
+     "size": 148128,
+     "sha256": "35ae78f1b3eac5bb9170cc32468566351e2c95a7f4a0723344fe5b2d1a28f051",
+     "url": "https://cdn.freesound.org/previews/359/359192_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359192/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359193.mp3",
+     "size": 144192,
+     "sha256": "f301baa0f917845ad002162eb8fb823f63002f9adedc26d4e493559983ff10c7",
+     "url": "https://cdn.freesound.org/previews/359/359193_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359193/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359194.mp3",
+     "size": 145824,
+     "sha256": "e6497219b82f368c189ff16295427c271e7d64cc95e3a38945c203aa92ff0522",
+     "url": "https://cdn.freesound.org/previews/359/359194_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359194/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359195.mp3",
+     "size": 134064,
+     "sha256": "b9ae4d5afea16e29469ba2c1dba77283bbddce15bfbd3c47a4904c42524cd0d4",
+     "url": "https://cdn.freesound.org/previews/359/359195_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359195/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359196.mp3",
+     "size": 140496,
+     "sha256": "e4c25e4e61e2d68a8237385b7ef2cb78f029e044ed89b830809af0eb28e3168d",
+     "url": "https://cdn.freesound.org/previews/359/359196_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359196/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359197.mp3",
+     "size": 134880,
+     "sha256": "d4402c970c43efaa46140eae046e82304e687985a6723e5ecc68e324caa9b399",
+     "url": "https://cdn.freesound.org/previews/359/359197_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359197/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359198.mp3",
+     "size": 136416,
+     "sha256": "e00a17727e58cf9e4545277d354706aa3f067ab6452cb428e0f3d372a19f27cd",
+     "url": "https://cdn.freesound.org/previews/359/359198_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359198/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359199.mp3",
+     "size": 145824,
+     "sha256": "6dcb2636513940e6b17eef04166c3849d390e604c2485aa6e1ae3a23ea35319f",
+     "url": "https://cdn.freesound.org/previews/359/359199_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359199/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359200.mp3",
+     "size": 142464,
+     "sha256": "ecf5842790d295996c25eee69a820f5b156a7325d0f0687d9857d245c487adf0",
+     "url": "https://cdn.freesound.org/previews/359/359200_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359200/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359201.mp3",
+     "size": 167904,
+     "sha256": "1811b44eedb93a4f45be5f1205724d915978b8a6432302786010f2c7bdf7cedd",
+     "url": "https://cdn.freesound.org/previews/359/359201_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359201/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359202.mp3",
+     "size": 156768,
+     "sha256": "8fac7b79e390c3e13fe3c5fa99115be2bace8cfbb9848c2714a56ad635dbdd11",
+     "url": "https://cdn.freesound.org/previews/359/359202_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359202/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359203.mp3",
+     "size": 143712,
+     "sha256": "c1f18ffe69e63e1c856ea99d325525cc63eb8223c5a850a5ce950097bc164748",
+     "url": "https://cdn.freesound.org/previews/359/359203_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359203/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359204.mp3",
+     "size": 156960,
+     "sha256": "49926b42808d8537e794044e51af60e5da1105153beb74abe313fce473b58b05",
+     "url": "https://cdn.freesound.org/previews/359/359204_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359204/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359205.mp3",
+     "size": 145440,
+     "sha256": "80b83b3844da5989bbfb9be4e5d9797231cc5a4c6ad9d29b6875ac0bf20ec170",
+     "url": "https://cdn.freesound.org/previews/359/359205_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359205/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359206.mp3",
+     "size": 147072,
+     "sha256": "05a025ccc90718aabe227d8bd0bd9b07eef6d0ab92ac8ba88da3baed3aebb9f3",
+     "url": "https://cdn.freesound.org/previews/359/359206_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359206/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359207.mp3",
+     "size": 146928,
+     "sha256": "a7c017819fe1f67f7fd5762a45a267860802779ec242ee4d7dc30338b2201aea",
+     "url": "https://cdn.freesound.org/previews/359/359207_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359207/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359208.mp3",
+     "size": 143616,
+     "sha256": "5507098027fc7ddd636eedaf264dc26dea854b8fc6f8c857ffc15ba8114b26cc",
+     "url": "https://cdn.freesound.org/previews/359/359208_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359208/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359209.mp3",
+     "size": 136176,
+     "sha256": "5f7fe24e7f07b21590ced51e86107bf08f5a9d803b103895db9b9f342a707be8",
+     "url": "https://cdn.freesound.org/previews/359/359209_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359209/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359210.mp3",
+     "size": 139440,
+     "sha256": "820ddb5032297b7b734bebdbb5dc2ebf10f6da4ccbe736207926be9276dc714d",
+     "url": "https://cdn.freesound.org/previews/359/359210_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359210/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359211.mp3",
+     "size": 112176,
+     "sha256": "e526641fd801ee276306eae762a12cb248de963a925882b20d344a7ef9a344eb",
+     "url": "https://cdn.freesound.org/previews/359/359211_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359211/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359212.mp3",
+     "size": 116016,
+     "sha256": "f9f2ab3c956bf91d2819725e3ecd66407c5dee2d2370ceeee48e24f993f6e678",
+     "url": "https://cdn.freesound.org/previews/359/359212_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359212/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359213.mp3",
+     "size": 120240,
+     "sha256": "2f9e2abb94fde1eb141364421a063fe9a732b75c5e018a3d3a5ee2508a881b98",
+     "url": "https://cdn.freesound.org/previews/359/359213_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359213/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359214.mp3",
+     "size": 134496,
+     "sha256": "bd6d853882a047bb1e2df0c9008124c0cd50a1fb9cda8c1b5d64afdafa594321",
+     "url": "https://cdn.freesound.org/previews/359/359214_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359214/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359215.mp3",
+     "size": 150624,
+     "sha256": "060ec482eee01145466ca172ffa7b902b99904bd40a3d572914ea48e0433c28f",
+     "url": "https://cdn.freesound.org/previews/359/359215_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359215/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359216.mp3",
+     "size": 167328,
+     "sha256": "0872b6b4bd4bed04c8830c259e080e0527eb0cff32734b4b3d9b161771dc9ff5",
+     "url": "https://cdn.freesound.org/previews/359/359216_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359216/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359217.mp3",
+     "size": 119520,
+     "sha256": "7a58fc28171465c969c3763c062709eeceeffaf4b83bef83c3a8b30f8e02ee47",
+     "url": "https://cdn.freesound.org/previews/359/359217_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359217/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359218.mp3",
+     "size": 146976,
+     "sha256": "7bd8c44d7fb5ecf5ad7baf91e9371021b03305c187781fadd6389b124b028b56",
+     "url": "https://cdn.freesound.org/previews/359/359218_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359218/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359219.mp3",
+     "size": 149280,
+     "sha256": "aa695f613cd27e337cfe7ac87c97fee935db88c612a20476879b51ad5900e475",
+     "url": "https://cdn.freesound.org/previews/359/359219_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359219/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359220.mp3",
+     "size": 146832,
+     "sha256": "4912bbf369ee46af59a856208b96083b151d55eb3fecc847e8c9f2b905174c46",
+     "url": "https://cdn.freesound.org/previews/359/359220_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359220/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359221.mp3",
+     "size": 108000,
+     "sha256": "9aa555a2139d25ddeac7788196d111f31cf4c027e2369d897ed21d916c78889f",
+     "url": "https://cdn.freesound.org/previews/359/359221_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359221/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359222.mp3",
+     "size": 114528,
+     "sha256": "414c83a64890e2df68ce3c6b310816377dcea9726fdc87a59b16cbbc900acd17",
+     "url": "https://cdn.freesound.org/previews/359/359222_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359222/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359223.mp3",
+     "size": 137280,
+     "sha256": "289b77b50852545a97e19b92000a54641f37af63009fec635380edb1ef36a41f",
+     "url": "https://cdn.freesound.org/previews/359/359223_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359223/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359224.mp3",
+     "size": 123312,
+     "sha256": "445c4c3f58b0ae89c996afc755a0aeb18e3fe4560d189af793f7d927708d6137",
+     "url": "https://cdn.freesound.org/previews/359/359224_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359224/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359225.mp3",
+     "size": 135552,
+     "sha256": "42c4e16c15edf0a067569b240c20ea430e6d9bead60d37c462aa2aef25b22ac5",
+     "url": "https://cdn.freesound.org/previews/359/359225_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359225/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359226.mp3",
+     "size": 130128,
+     "sha256": "ad76b86eb8d1a88fe0b2610b081e40524a038a62687b6cd42865b89cfedc3eaf",
+     "url": "https://cdn.freesound.org/previews/359/359226_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359226/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359227.mp3",
+     "size": 147312,
+     "sha256": "74b22a0c9e42f4ec84b7e693b7aa8ebe2ef50c6cfea020ef0a4c84d1830b98dd",
+     "url": "https://cdn.freesound.org/previews/359/359227_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359227/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359228.mp3",
+     "size": 134064,
+     "sha256": "788aea7eed5c650c3f8dcb66474d4aa5c38e0b3e6b59e5eeb67acfcafca561a8",
+     "url": "https://cdn.freesound.org/previews/359/359228_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359228/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359229.mp3",
+     "size": 130656,
+     "sha256": "1a0872174fda99d01ec54c4bf1ab78d939067c535d1c63b9cb5b20b25e67c2bc",
+     "url": "https://cdn.freesound.org/previews/359/359229_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359229/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359230.mp3",
+     "size": 130368,
+     "sha256": "ad7ef5fde39c5d234ab9a7311d2cd16f2811e0ca60b98aa4ab317ad5d1e20efd",
+     "url": "https://cdn.freesound.org/previews/359/359230_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359230/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359231.mp3",
+     "size": 133920,
+     "sha256": "bb9306917874c2b3b55a9560ca5589d64e31ddbd8d405136b7a5284045acb5e8",
+     "url": "https://cdn.freesound.org/previews/359/359231_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359231/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359232.mp3",
+     "size": 134208,
+     "sha256": "49830d03f1c554c8c89ec64e870a4c7d6254c8ba4e8d150127dfd62241450477",
+     "url": "https://cdn.freesound.org/previews/359/359232_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359232/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359233.mp3",
+     "size": 135072,
+     "sha256": "e27cbff6c201d9ed60f269a316c9521cb2f4046e12878279067c306d6576149e",
+     "url": "https://cdn.freesound.org/previews/359/359233_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359233/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359234.mp3",
+     "size": 124800,
+     "sha256": "3ff430d3fbaedcd33aaa374ddd6796389a33acdf709f1e03feecf137d999384d",
+     "url": "https://cdn.freesound.org/previews/359/359234_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359234/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359235.mp3",
+     "size": 132528,
+     "sha256": "dcd6468677d5d44c20f3ec502fc6df406e13988db456188fd72a2a426306e797",
+     "url": "https://cdn.freesound.org/previews/359/359235_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359235/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor - F4",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359236.mp3",
+     "size": 140112,
+     "sha256": "3b22e799e8b96408fa20f2fbcb74bf9e09cf2882c9e4094f44251abac915f891",
+     "url": "https://cdn.freesound.org/previews/359/359236_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359236/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor - F#4",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359237.mp3",
+     "size": 142944,
+     "sha256": "3db3fcc2e570b871737622d8817c233507f21a448ea1bc549d6685a11405191e",
+     "url": "https://cdn.freesound.org/previews/359/359237_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359237/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor - G4",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359238.mp3",
+     "size": 150576,
+     "sha256": "044abec8ef4f8380ab8327cac4274a0353debed361469dcfe244dbcbbc9cbcd1",
+     "url": "https://cdn.freesound.org/previews/359/359238_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359238/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor - G#4",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359239.mp3",
+     "size": 144192,
+     "sha256": "b45fbd1d3651facbf06e312b70943e424d9a635b09cc299c2293a15509a6a31f",
+     "url": "https://cdn.freesound.org/previews/359/359239_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359239/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor - A4",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359240.mp3",
+     "size": 137328,
+     "sha256": "91484ebfc0f5940937299a0eb04ad8f62f48ba7db0fbd7cb5467a2c404363329",
+     "url": "https://cdn.freesound.org/previews/359/359240_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359240/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor - A#4",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359241.mp3",
+     "size": 129504,
+     "sha256": "8826bd21bff5d0fa6a471e3f0ae41be04bf1ef0e6cb910d0bc9483539ac17d32",
+     "url": "https://cdn.freesound.org/previews/359/359241_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359241/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor - B4",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359242.mp3",
+     "size": 142752,
+     "sha256": "71fa09caab6d1afc19afb67004921c91d28fc4314f69f5a07cc152a277ec3c11",
+     "url": "https://cdn.freesound.org/previews/359/359242_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359242/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor - C5",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359243.mp3",
+     "size": 136992,
+     "sha256": "02d7adf2b5ac82b05833601c768ed25840fb685882ff9f1e461b2b3195c0e102",
+     "url": "https://cdn.freesound.org/previews/359/359243_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359243/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor - C#5",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359244.mp3",
+     "size": 120384,
+     "sha256": "4456f16de8eb72e36576d8ed1781f72238582bcb1fa1516f0c441313173a2a1b",
+     "url": "https://cdn.freesound.org/previews/359/359244_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359244/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor - D5",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359245.mp3",
+     "size": 113520,
+     "sha256": "0b88f82c2e768d930fd4aac936cf8d431c0a7642e8dc7348d7012bd54a0aefaa",
+     "url": "https://cdn.freesound.org/previews/359/359245_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359245/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor - D#5",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/tenor-mtg/359246.mp3",
+     "size": 103584,
+     "sha256": "7bf135434ba5b5cd1788605fee85d543a1a906d615c5175138fcd6f9579d86bc",
+     "url": "https://cdn.freesound.org/previews/359/359246_6552981-hq.mp3",
+     "page": "https://freesound.org/people/MTG/sounds/359246/",
+     "author": "MTG (Universitat Pompeu Fabra)",
+     "title": "Sax Tenor - E5",
+     "role": "sax tenor"
+    },
+    {
+     "path": "refs/sax/alto-iowa/AltoSax.NoVib.ff.C4B4.aiff",
+     "size": 5561894,
+     "sha256": "3939aacad5284856a372c1acf9e56144d13fc43dc313d2fe79ca5c6cb431b214",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/altosaxophone/AltoSax.NoVib.ff.C4B4.aiff",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-iowa/AltoSax.NoVib.ff.C5Ab5.aiff",
+     "size": 4349472,
+     "sha256": "a59385385290a3c7caad43f9a29af4f08ef7a4d91b6df95150f47d8361dc088b",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/altosaxophone/AltoSax.NoVib.ff.C5Ab5.aiff",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-iowa/AltoSax.NoVib.ff.Db3B3.aiff",
+     "size": 4930084,
+     "sha256": "07bb7492a4137720a9bac1302467c4e227e6d64aa6e883a7e9f008f3fbdbc01c",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/altosaxophone/AltoSax.NoVib.ff.Db3B3.aiff",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-iowa/AltoSax.NoVib.mf.C4B4.aiff",
+     "size": 5410854,
+     "sha256": "ddbd1ac97adcc68bf89c14c6fea621a841a29d79c8a2629b3f3f42f3c9e7a34a",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/altosaxophone/AltoSax.NoVib.mf.C4B4.aiff",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-iowa/AltoSax.NoVib.mf.C5Ab5.aiff",
+     "size": 4043296,
+     "sha256": "976cba709716f326f99ae40f8efc71f52946d60e466fe2f34e7308260ec5330e",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/altosaxophone/AltoSax.NoVib.mf.C5Ab5.aiff",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-iowa/AltoSax.NoVib.mf.Db3B3.aiff",
+     "size": 5079588,
+     "sha256": "2b56ee8118143731db124aecaa8f5670934051de8e92192cb17995756dc1bae3",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/altosaxophone/AltoSax.NoVib.mf.Db3B3.aiff",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-iowa/AltoSax.NoVib.pp.C4B4.aiff",
+     "size": 6256798,
+     "sha256": "e5b2b1321a257ea6647b9e121edcbf3ff2e6422414ddf9ccb0b93f799c566247",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/altosaxophone/AltoSax.NoVib.pp.C4B4.aiff",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-iowa/AltoSax.NoVib.pp.C5Ab5.aiff",
+     "size": 4462168,
+     "sha256": "3ab0d8bc33959463a07c446ed936f85531922f06145aab84d4e40f1f71b40fa7",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/altosaxophone/AltoSax.NoVib.pp.C5Ab5.aiff",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-iowa/AltoSax.NoVib.pp.Db3B3.aiff",
+     "size": 6002192,
+     "sha256": "2de2b2c22a25fd0ce862ba642e6784f2b87cb1600d8c99e8f3a9f821279f7d39",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/altosaxophone/AltoSax.NoVib.pp.Db3B3.aiff",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-iowa/AltoSax.Vib.ff.C4B4.aiff",
+     "size": 6174246,
+     "sha256": "b14a5bdb17ba3957a1b289d2c9fbbecdac5977f7bcdc3bda69749bfdad591f63",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/altosaxophone/AltoSax.Vib.ff.C4B4.aiff",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-iowa/AltoSax.Vib.ff.C5Ab5.aiff",
+     "size": 4798496,
+     "sha256": "c6a8a1f88fb8681ef974e9cf530e6905f53a22951703f5af922cafe318696206",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/altosaxophone/AltoSax.Vib.ff.C5Ab5.aiff",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-iowa/AltoSax.Vib.ff.Db3B3.aiff",
+     "size": 5662500,
+     "sha256": "8fb85274734195e20cd521a81f99ff7b09a36fb8c22eee3852042876f81799d6",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/altosaxophone/AltoSax.Vib.ff.Db3B3.aiff",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-iowa/AltoSax.Vib.mf.C4B4.aiff",
+     "size": 5893414,
+     "sha256": "b19146eac3665ee82a5200fefd56c33a87d80bf946be734377f5347585f896ee",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/altosaxophone/AltoSax.Vib.mf.C4B4.aiff",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-iowa/AltoSax.Vib.mf.C5Ab5.aiff",
+     "size": 4416032,
+     "sha256": "13d02921eaf5a5316e8cfc154995eed3619d7c006e7c9e4d8f7dc526ecd20012",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/altosaxophone/AltoSax.Vib.mf.C5Ab5.aiff",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-iowa/AltoSax.Vib.mf.Db3B3.aiff",
+     "size": 5498916,
+     "sha256": "0d76a7801c67a556d785c4684f9349e1fe9344bc1e4f53a1b4dc03a6fb19196e",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/altosaxophone/AltoSax.Vib.mf.Db3B3.aiff",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-iowa/AltoSax.Vib.pp.C4B4.aiff",
+     "size": 6086950,
+     "sha256": "b026bd4af78189ce6b139778d1df78de06a213612eb6cc5029f86dc4dc89c2dd",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/altosaxophone/AltoSax.Vib.pp.C4B4.aiff",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-iowa/AltoSax.Vib.pp.C5Ab5.aiff",
+     "size": 4812576,
+     "sha256": "121630ee02d681d00adb3d88c88fec24cf2f548e0973e1ff86bc3208d645aee9",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/altosaxophone/AltoSax.Vib.pp.C5Ab5.aiff",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-iowa/AltoSax.Vib.pp.Db3B3.aiff",
+     "size": 4671770,
+     "sha256": "c5de34fbecf8c2ff79b659e7c40740fc327df5a033417c3b290b82971f2102ac",
+     "url": "https://theremin.music.uiowa.edu/sound%20files/MIS/Woodwinds/altosaxophone/AltoSax.Vib.pp.Db3B3.aiff",
+     "role": "sax alto"
+    }
+   ]
+  },
+  {
+   "id": "refs-sax-phil",
+   "kind": "files",
+   "required": false,
+   "for": "examples/production/jazz/sax_fit.py and sax_check.py: Philharmonia Orchestra alto saxophone samples (legato and tongued-slur phrases, pianissimo subtone and normal pairs, crescendo-decrescendo notes, 1 s forte notes held out from the fit); measured for the slur, subtone and crescendo behaviour of `sax`; analysed only, never used in a track",
+   "licence": {
+    "name": "Philharmonia Orchestra sound samples",
+    "terms": "free to use in your own work; not to be sold or distributed as samples (so never mirrored or committed)"
+   },
+   "page": "https://philharmonia.co.uk/resources/sound-samples/",
+   "root": "cache",
+   "path": "refs/sax/alto-phil",
+   "size": 3288837,
+   "manual": [
+    "Download the woodwind archive from the Philharmonia sound-samples page (Woodwind.zip, https://philharmonia-assets.s3-eu-west-1.amazonaws.com/uploads/2020/02/12112005/Woodwind.zip; read the terms there).",
+    "Inside it, open the saxophone zip and copy the files listed here into ~/.cache/spectre/refs/sax/alto-phil/ (the names are unchanged).",
+    "python3 tools/engine_assets.py status --verify refs-sax-phil  (checks sizes and sha256)"
+   ],
+   "search_hint": "philharmonia.co.uk sound samples, woodwind, saxophone: files named saxophone_<note>_<length>_<dynamic>_<articulation>.mp3.",
+   "files": [
+    {
+     "path": "refs/sax/alto-phil/saxophone_A3_1_forte_normal.mp3",
+     "size": 9679,
+     "sha256": "14f5ec182606dd0e4f92e75801d27cf290945c5e9b3d5cf74986f20749faabf1",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_A3_phrase_mezzo-forte_legato.mp3",
+     "size": 105550,
+     "sha256": "3632dceaff758aa37e3ecf8200d8f0387fd1393fef76c87444467f8dfaf95bf5",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_A4_1_forte_normal.mp3",
+     "size": 8896,
+     "sha256": "d4ef5aa04f7c303d142d8b71db1a30da45ac2dae1d22381a53ce99ec0fcd0349",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_A4_phrase_mezzo-forte_legato.mp3",
+     "size": 123574,
+     "sha256": "7ac0b15e524ed65107e821113f845ae7f52ac43da55f7287a5ab09ee813dea31",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_A4_very-long_cresc-decresc_normal.mp3",
+     "size": 100585,
+     "sha256": "68b97a4663113d4cc5507e1995dab4ec15caaa6acfebbd00a5e349ed8386634d",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_A5_1_forte_normal.mp3",
+     "size": 8896,
+     "sha256": "f32924691c7874a41be2988ec9ebc3c45624b76241c4e9b1e0154bfce5cbb64f",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_A5_very-long_cresc-decresc_normal.mp3",
+     "size": 96145,
+     "sha256": "a5d37f0883619621f2d1f5819ab6a899db67f8f6a4f0c36cc5a8c0c56d7bca8a",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_As3_1_forte_normal.mp3",
+     "size": 10985,
+     "sha256": "9e4fbe00c1a346caafcbb5dd336902352a379ca71eb6ee2b700ac65a1f387e69",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_As3_phrase_mezzo-forte_tongued-slur.mp3",
+     "size": 110774,
+     "sha256": "41ed9df43baaca36874882d5b6136f0eff045b18f33c40a0d51d86cc3dfc0bcf",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_As4_1_forte_normal.mp3",
+     "size": 9157,
+     "sha256": "f35cbb608c3eb3fcf8bbfa665ea99943908b7ffe5ff3025c9e5946bc935490e2",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_As4_phrase_mezzo-forte_tongued-slur.mp3",
+     "size": 109990,
+     "sha256": "e50e002226a930992665cb38d78af7ff09eed3faec5051ac49409e2b9210f101",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_As5_1_forte_normal.mp3",
+     "size": 8112,
+     "sha256": "91a3f34ad405ce514e78d2997b314dc5dd611db526cb954085105c83078bdf9b",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_B3_1_forte_normal.mp3",
+     "size": 9157,
+     "sha256": "c947d5fc8f1dc8c6424b678e2b8d12070011213e96504b39734c3f5d4de4dc5c",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_B3_very-long_cresc-decresc_normal.mp3",
+     "size": 116781,
+     "sha256": "522ea9d13eee2e5a7d99c5f6564463f54c33d4e57784c0a7e63ac4f0b5e9e9ea",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_B4_1_forte_normal.mp3",
+     "size": 9418,
+     "sha256": "eccba67adf99cb500985457843762d8254b36069ab01a44027cd3c135d01136d",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_B5_1_forte_normal.mp3",
+     "size": 8112,
+     "sha256": "70faf8e2ade627517db86aa02e06c5ff5230ee4306923d48bee47f4c3707fc23",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_C4_1_forte_normal.mp3",
+     "size": 9940,
+     "sha256": "383d06b8e819a3737dfa716b59f07f661b1355a767609c69b9622a68e045f8b2",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_C5_1_forte_normal.mp3",
+     "size": 12553,
+     "sha256": "b09b0b8284e5f5540860188490ce85edabba0f065d96aa2d0d3a3a397eabc57f",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_C5_phrase_mezzo-forte_legato.mp3",
+     "size": 101892,
+     "sha256": "2320977bc76ed5d2be69a38e24d7c04772db8392f1722fd48d4bb68c69b875ec",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_C5_phrase_mezzo-forte_tongued-slur.mp3",
+     "size": 105550,
+     "sha256": "78d337309e23cce1ce3eb82ab184414913c977ae37a370217ffcf90ce730a2df",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_C5_very-long_cresc-decresc_normal.mp3",
+     "size": 122789,
+     "sha256": "539d21ffe96a22a97f9e209d23a37624a5c337b26d1ab4f494cdad6e30b988df",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_C6_very-long_cresc-decresc_normal.mp3",
+     "size": 113908,
+     "sha256": "b10ca430a4331ab6e7a9a76d9a7a855e0d7a6050fda90f10ef5b92279769d8eb",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Cs4_05_pianissimo_normal.mp3",
+     "size": 9418,
+     "sha256": "c3c220af4788197c7c653402d006ae769d8f23b7a4acc8d72969d841b13d3760",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Cs4_05_pianissimo_subtone.mp3",
+     "size": 7329,
+     "sha256": "570d0c29f3b6730841805253d1c01431d109645e4be9476f3908d9d492e8c569",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Cs4_1_forte_normal.mp3",
+     "size": 9157,
+     "sha256": "3604bd6719e730f29ab5589ad0a2429efc507f9f4addfd0f2f3ef9851c8f6401",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Cs4_1_pianissimo_normal.mp3",
+     "size": 11508,
+     "sha256": "acfde312932c0548126e28d1c12d88fdfc5f4c640912a2e14521f5247d0403d3",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Cs5_1_forte_normal.mp3",
+     "size": 8896,
+     "sha256": "9c57deb2a3db56aaa39d929acf902a66c939801e3279565744dcb97f5ef5c17e",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_D4_05_pianissimo_normal.mp3",
+     "size": 9678,
+     "sha256": "30fdcdc6c3576e1f6e5ccda330483131accf01ee466938f6d72f56f5f2ce7361",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_D4_05_pianissimo_subtone.mp3",
+     "size": 5762,
+     "sha256": "711801d89d642eda11f9edd51bab2bcb2519ce6a46d02650e7e43cde77f588a8",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_D4_1_forte_normal.mp3",
+     "size": 8634,
+     "sha256": "e5c3dac35e7b03b678287081164c6bba547c310d3fa3b7bd5afdadd509d74dfa",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_D4_1_pianissimo_normal.mp3",
+     "size": 14642,
+     "sha256": "52cd910c0213f9977128ebe0cb6f59cd7fca853f3bae468cd1682f6b58a8533d",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_D4_1_pianissimo_subtone.mp3",
+     "size": 6807,
+     "sha256": "573ea370bc31cfe6082a2fdc8848dfa592d9986616cffe56d056c0e9021a302c",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_D4_phrase_mezzo-forte_legato.mp3",
+     "size": 105550,
+     "sha256": "cb5a3fc4702454b248a89b70a23227047bb9e1080a6b1c767c56e503f86b4cfe",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_D4_very-long_cresc-decresc_normal.mp3",
+     "size": 103459,
+     "sha256": "60e69d4b08616ddb1e451fed11fadf26d64550404181fc712ddc685be43388d8",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_D5_1_forte_normal.mp3",
+     "size": 15687,
+     "sha256": "1318efc35e2c296b953e385f6c95e93670f561001a358089d1fd634aec2b2205",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Ds3_1_forte_normal.mp3",
+     "size": 15687,
+     "sha256": "c843debd16920ded79a68a77cbebcb7f2315f10f321abd6ee8ae916b9563e91f",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Ds3_phrase_mezzo-forte_legato.mp3",
+     "size": 33713,
+     "sha256": "8797dc84af4a40a2d2cc6a400cfab9aef65f683821590964c597dffeeaed5a3b",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Ds3_very-long_cresc-decresc_normal.mp3",
+     "size": 105810,
+     "sha256": "155973d33e7123a723848e9841c95cc00f3d71019cc1f1e8f5cf7dc31d05d3c4",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Ds4_05_pianissimo_normal.mp3",
+     "size": 10202,
+     "sha256": "9c4cbc23a68b6caf2348fc9cbf2ce74f0aa9a35c0d0e90778e223d053652f8a0",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Ds4_05_pianissimo_subtone.mp3",
+     "size": 5762,
+     "sha256": "b0d82ca87d9a4f336aa99dd0ce54b79a5695658f5c70871b0e9d27e21c659ef3",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Ds4_1_forte_normal.mp3",
+     "size": 14120,
+     "sha256": "6c2f2723c00042594d3be5686688da3c47e46e78ae557da6b8858b2b56c215ab",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Ds4_1_pianissimo_normal.mp3",
+     "size": 10985,
+     "sha256": "4a81f88a471e0930138ac8eb0351f6055ab24d266e8d12ac20d3f8ea56d369c8",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Ds4_1_pianissimo_subtone.mp3",
+     "size": 8635,
+     "sha256": "12a6ed6279a25393e65fb4aab4ca84df3cbec49cc54bd294390d8191fac5e134",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Ds4_phrase_mezzo-forte_tongued-slur.mp3",
+     "size": 113386,
+     "sha256": "5f21d4d6c3d9e5e6d6979e74c8b090d49d1ea1d91b278ae5faaee1a1ddbe0d0e",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Ds5_1_forte_normal.mp3",
+     "size": 9418,
+     "sha256": "374294c40b5eb71b4f8785ac16e31b9f13755a9812985126e6de137c1ee36c33",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Ds5_very-long_cresc-decresc_normal.mp3",
+     "size": 114430,
+     "sha256": "b141f98431ef74f18302161324050d4445f4729c36125a37f7bc4099ce772888",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_E3_1_forte_normal.mp3",
+     "size": 10463,
+     "sha256": "4982fafef39bbd2473982917c7aede51edfc43cb0be7087c3ccbe2f8c1564912",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_E3_phrase_mezzo-forte_tongued-slur.mp3",
+     "size": 61664,
+     "sha256": "2ceb757dae8e1907d7fd01334022ec7a6df317c227bdd3dddb98f0b5bc3fe890",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_E4_05_pianissimo_normal.mp3",
+     "size": 10201,
+     "sha256": "126bdf55313f2e6a408b574b2ab4c0108f18df9d4711385d78a5d30dbb09a283",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_E4_05_pianissimo_subtone.mp3",
+     "size": 5239,
+     "sha256": "7ae567024de4c44ddb02645a6195914d910498729a8c75b2d0cf3052b0d8ef62",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_E4_1_forte_normal.mp3",
+     "size": 15949,
+     "sha256": "847daf2cba1aa8a558677f4f3ea6eea0ea5bf3e5987188c974d934a1aa90487d",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_E4_1_pianissimo_normal.mp3",
+     "size": 12553,
+     "sha256": "de8f143759ce353f9098e9ebbbf8301c45b5a3634b8fe9218c766246000e2687",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_E4_1_pianissimo_subtone.mp3",
+     "size": 8635,
+     "sha256": "166a2ae649f301be56b60116e3c2bb254ef341ce23b14800faf83d85f72422e3",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_E5_1_forte_normal.mp3",
+     "size": 9157,
+     "sha256": "0e586beaa3829aa08be3bf9e14acd643f03827dc12571430c1fa6cc667a08240",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_F3_1_forte_normal.mp3",
+     "size": 14642,
+     "sha256": "f7ed2f29e53a4b6a0737d1064e95ed0fbec3139278d4dad652e70cef00dbd892",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_F3_very-long_cresc-decresc_normal.mp3",
+     "size": 119655,
+     "sha256": "5df86d446020a469b203fbd5010f52f139497e7bf8622178e9a0174f2c0de9a2",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_F4_1_forte_normal.mp3",
+     "size": 9418,
+     "sha256": "7822cb90be8c45bbb0bbe398dbada0cdac1c98087575e931f605534f3fa206be",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_F4_phrase_mezzo-forte_legato.mp3",
+     "size": 101370,
+     "sha256": "268c57679be37032dbecf34fde030b6d9f2d85e6d6d7431e31dc49617a857e93",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_F4_phrase_mezzo-forte_tongued-slur.mp3",
+     "size": 115215,
+     "sha256": "28a8eb4bc9bbda80cddf41958679eb5ba3843943bd23f5f3a98ffef9e75a6399",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_F4_very-long_cresc-decresc_normal.mp3",
+     "size": 93010,
+     "sha256": "e78d67f451722bdc19778afa607c9465d00c71bae688e6bfe7c6ae170d4aa795",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_F5_1_forte_normal.mp3",
+     "size": 10202,
+     "sha256": "9c354dabb1f60b928834d80333bfd988a153ee1247aadbaffd5f83ee4b1e26ee",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_F5_phrase_mezzo-forte_legato.mp3",
+     "size": 105027,
+     "sha256": "a4a947260244123ce7bad26f3cef8dd48375aac74adc28385369e846d3c82652",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_F5_phrase_mezzo-forte_tongued-slur.mp3",
+     "size": 114431,
+     "sha256": "3552aa7843b43a4ea9b761151661db8f59151f02b4d0bfce88a3693b3eb97c80",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Fs3_1_forte_normal.mp3",
+     "size": 14642,
+     "sha256": "17ca5641845dede50c281b1948ad341624e765a6b36cacef61a980a6c714ee52",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Fs4_1_forte_normal.mp3",
+     "size": 8896,
+     "sha256": "8995aacb922c359d4cc79131cca521f1e023bd799a2500e50bee49799af8c6e7",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Fs5_1_forte_normal.mp3",
+     "size": 8896,
+     "sha256": "cef354fb55aea65757b2832276b345171dda6694f27f3d4395b9c33182cd6b1c",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Fs5_very-long_cresc-decresc_normal.mp3",
+     "size": 106855,
+     "sha256": "2f81bf5e03e271295dd27e6c808577ffa7c446e11eac13902209ba066cbe5466",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_G3_1_forte_normal.mp3",
+     "size": 16471,
+     "sha256": "d5d410c77b2081cb4848e27ffaa08832dc05110ebb84055d6826f77cdabb393d",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_G3_phrase_mezzo-forte_legato.mp3",
+     "size": 80211,
+     "sha256": "22bc393bf1283c7511062a768c89f1e0319e4b450f9a2cc63b8708713fb58b08",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_G4_1_forte_normal.mp3",
+     "size": 9157,
+     "sha256": "286fa4477bcaff91c16b6a61ef47f75ed2fbc42d812f0d1461917b8ca6bd4b73",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_G5_1_forte_normal.mp3",
+     "size": 8112,
+     "sha256": "99cfe399c1f193ccc0316d85ea2665bb19d036a63fe8cd320ee54ee9bb5a812d",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Gs3_1_forte_normal.mp3",
+     "size": 16210,
+     "sha256": "f507cb1dd3dddd23e1a8e6d7d93be14601597bc67f0c30d8ca110095001ba9c5",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Gs3_very-long_cresc-decresc_normal.mp3",
+     "size": 113908,
+     "sha256": "f189f5959e85df557d0a8f78ddad7983fa2f6c070be368d1725b73cbcbbc1db3",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Gs4_1_forte_normal.mp3",
+     "size": 9157,
+     "sha256": "8f04cd1a27d92042a0bcd9fddc3fd90692b2e54b61c10f94fc0f058be3a34e64",
+     "role": "sax alto"
+    },
+    {
+     "path": "refs/sax/alto-phil/saxophone_Gs5_1_forte_normal.mp3",
+     "size": 8373,
+     "sha256": "22b1c69aaa7d06f51059d665fbcf74c00e14b514a8a64031602d82fb6e111a24",
+     "role": "sax alto"
+    }
+   ]
+  },
+  {
    "id": "refs-romanian",
    "kind": "files",
    "required": false,

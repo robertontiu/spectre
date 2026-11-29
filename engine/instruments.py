@@ -1972,3 +1972,19 @@ DRUMS.update({k: _jazz(k) for k in ("jazzride", "jazzhat", "jazzsnare", "brushes
 ROUND_ROBIN = ROUND_ROBIN | {"jazzride", "jazzhat", "jazzsnare", "brushes", "jazztom"}
 TONAL.update({k: _jazz(k) for k in ("upright", "archtop", "jazzpiano")})
 POST["archtop"] = _jazz_body
+
+
+# ---------------------------------------------------------------- jazz: solo saxophone (tenor, alto)
+# Additive block (2026-11-29, docs/MANUAL.md "Jazz, fitted", `sax`; code in engine/sax.py, data in engine/sax_data.json).
+# Used only when a track names it; it draws from its own seeded generator, never from the module RNG.
+_mono_voice_choir = mono_voice
+
+
+def mono_voice(kind, p, notes, total_n):  # noqa: F811  (extends the chain with the saxophone)
+    if kind == "sax":
+        import sax as _sax
+        return _sax.sax_line(p, notes, total_n)
+    return _mono_voice_choir(kind, p, notes, total_n)
+
+
+MONO.add("sax")
