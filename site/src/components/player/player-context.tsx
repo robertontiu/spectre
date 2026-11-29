@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Track } from "@/lib/tracks";
 import { PlayerStore, type PlayerState } from "./player-store";
+import { useWakeLock } from "./use-wake-lock";
 
 const PlayerContext = createContext<PlayerStore | null>(null);
 
@@ -30,6 +31,10 @@ export function PlayerProvider({ tracks, initial = 0, autoplay = false, children
       document.removeEventListener("keydown", store.handleKey);
     };
   }, [store]);
+
+  // The screen stays on while a track plays, so the visualizer and controls stay up.
+  const playing = useSyncExternalStore(store.subscribe, () => store.getState().playing, () => false);
+  useWakeLock(playing);
 
   return (
     <PlayerContext value={store}>
