@@ -1263,6 +1263,16 @@ def _process_return(rn, cfg, x, beat, duck_env):
     return (wet * db(cfg.get("return_db", 0 if typ == "rumble" else -4))).astype(np.float32)
 
 
+def performed(P):
+    """The project as the render performs it: -> (P prepared (presets, rumble, stacks, voice defaults filled in), the
+    hand, (events, holds, sections, total)). `events[track]` are the performed note events after the arrangement,
+    swing, humanizing, chords, strums and the tempo map (dicts t, dur, midi, vel, glide, art, syl...; drum hits t,
+    vel, ps), the same draws `render` makes. `render` starts with it; tools/export_midi.py reads it."""
+    P = _voice_defaults(_prepare(_rumble_setup(_presets(P))))
+    hand = Hand(P["bpm"], P.get("swing", 0.5), P.get("seed", 1))
+    return P, hand, schedule(P, hand)
+
+
 def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=None, pre_roll=None, layer_hook=None):
     """Render a project. `stem_hook(name, st)` (optional) is called with every track's final stereo signal as it goes
     into the mix, and with the returns "(reverb)", "(delay)" and "(fx)"; it must not change them. `window=(t0, t1)`
@@ -1270,9 +1280,7 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
     starts `meta["window_offset"]` seconds into the track, has no quick master, and its random draws differ from a
     full render (the stems are the same sounds, not the same samples)."""
     t_start = time.time()
-    P = _voice_defaults(_prepare(_rumble_setup(_presets(P))))
-    hand = Hand(P["bpm"], P.get("swing", 0.5), P.get("seed", 1))
-    events, holds, sections, total = schedule(P, hand)
+    P, hand, (events, holds, sections, total) = performed(P)
     whole, offset = None, 0.0
     if window is not None:
         whole = dict(events=events, holds=holds, total=total)

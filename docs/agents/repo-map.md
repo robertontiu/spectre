@@ -24,8 +24,9 @@ engine/
   third_party.json  every third-party resource (voicebanks, vocoder, Whisper models, reference recordings): licence,
                   official link or manual steps, size, sha256, install location, search hint (tools/engine_assets.py)
   hand.py         the hand: step/note/chord notation parser, swing, humanization, voicing, rolls, arps
-  studio.py       project loader, arrangement scheduler, track rendering, fx, sends, sidechain, section
-                  automation and transitions, quick master, CLI (render / listen / master)
+  studio.py       project loader, arrangement scheduler (`performed`: the performed note events, also read by
+                  tools/export_midi.py), track rendering, fx, sends, sidechain, section automation and transitions,
+                  quick master, CLI (render / listen / master)
   ear.py          the ears: arrangement lanes, mel spectrogram, band energy, loudness, per-section stats,
                   warnings; zoom view with onset grid and timing roll
   clarity.py      ears for stems (`listen --clarity`): a section re-rendered in memory, layer census, masked and own
@@ -102,6 +103,9 @@ tools/
                   reference masters (analysis only); n, spread, provenance (docs/MASTERING.md "Era targets")
   catalogue_stats.py  the genre docs' catalogue numbers (album lengths, tempos, keys, est. loudness; trance radio
                   edits; era rows; the ReplayGain-to-LUFS calibration) and the commands that rebuild engine/targets.json
+  export_midi.py  a project -> Standard MIDI File (format 1, one MIDI track per track, GM programs, drums on
+                  channel 10, tempo map), from the events the render performs (`studio.performed`); what MIDI leaves
+                  out in its docstring
   docsec.py       reads docs by section (toc, read, tail of a journal), so a stage agent loads only what its
                   stage needs (prompts/producer.md "READING MAP")
   humanref.py     measures how human singers time English syllables in the GTSinger corpus (the evidence in
