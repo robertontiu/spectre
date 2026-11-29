@@ -102,6 +102,25 @@ Tried and not used: Wikimedia Commons (a 2017 colind de casă, CC BY-SA 4.0, and
 
 B hears "Și vă duc pe Dumnezeu" where A heard "v-a dupt", and "boieri mari" as "poi e rimar" (the final i of "mari" is now a short palatal release, [marʲ], as in native speech). **Proposed:** `hanami-ro2` as the Romanian default (or `hanami-ro2-dark` if the owner wants it less acute in the same octave), once the owner approves by ear; until then `hanami-ro` stays the approved voice.
 
+## ș and the fricatives (2026-11-29; proposed, waiting for the owner's ear)
+The owner heard "Și" sung as "Si" and z and ș "not very sharp as in Romanian" (track 021 v037, the A-D audition). Measured on the two LibriVox readers (words with one sibilant, Whisper word times, frames where the band above 2 kHz is twice the band below 1.5 kHz; level against the word's loudest 50 ms; female / male reader) and on Hanami (the `hanami-male-ro` configuration, notes an octave down; a vowel-fricative-vowel probe and the audition lines):
+
+| | ms | centroid | peak | level |
+|---|---|---|---|---|
+| native s | 60 / 112 | 7.1 / 5.0 kHz | 6.9 / 4.6 kHz | -13 / -16 dB |
+| native ș | 75 / 90 | 5.0 / 3.0 kHz | 4.0 / 2.8 kHz | -10 / -15 dB |
+| native z | 50 / 50 | 5.8 / 6.1 kHz | 5.4 / 5.3 kHz | -16 / -20 dB |
+| Hanami `s` | 180 | 7.2 kHz | 7.4-8.1 kHz | -11 dB |
+| Hanami `sh` (the old ș, "Și" at a phrase start) | 186 | 5.6 kHz | 5.2-5.5 kHz | -11 dB |
+| **Hanami `sh1`** (Mandarin sh, retroflex) | 190 | 4.3 kHz | 2.6-3.4 kHz | -9 dB |
+| Hanami `z` | 94-110 | 4.7-5.1 kHz | 1.7 kHz (voicing) | frication -18 to -21 dB |
+
+- **ș is `sh1`** (`ro_consonants` {"ș": "sh1"}): the only Hanami phoneme whose frication peak lands in the native ș range (2.5-4 kHz). `sh` (Japanese し, French ch) peaks at 5.2-5.5 kHz, close to Hanami's own s, which is why "Și" was heard as "Si". The ș/s peak ratio is 0.57-0.60 native, 0.75 with `sh`, 0.46 with `sh1`. Japanese `x1` (Mandarin xi) is higher still (6.3 kHz). ș was never dropped: the "Și" onset lasted 186 ms before and 190 ms after.
+- **j stays `zh`**: `zh1` is an affricate in Hanami's dictionary.
+- **Durations were not the problem.** The `hold: nucleus` cap (110 ms) leaves Hanami's fricatives at 90-190 ms, above the native medians. `fric_min_ms` (s 110, ș 90, ț 100, z 50, j 55: the longer reader's medians) is only a floor so a fricative is never squeezed below native length, at a phrase start too (the onset then starts earlier). The vowel keeps at least 35% of its note (hand-tuned).
+- **z had too little frication**: Hanami's z is mostly voicing (peak 1.7 kHz, the band above 2 kHz 11-12 dB under the whole z), where the native z is frication (peak 5.3 kHz). `fric_gain_db` 6 lifts the band above 2.5 kHz over z and j only, by phoneme timing (10 ms ramps): z then peaks at 6.8-8.1 kHz, its frication 12.6 dB under the syllable's peak (-18 to -21 before). The 6 dB is hand-tuned: above the native readers' level (-16 / -21 dB), aimed at the owner's "sharper". The lift is not used on ș: on `sh1` it pulled the peak back up to 5.1 kHz, towards s; `sh1` alone sits at the native ș level (-9 dB).
+- Misses: Whisper is no help on these sung lines ("Și v-aduc" is read as "Sima după Dumnezeu" after and as nothing before), so the ș/s check is the spectrum only. The references are speech at 64 kbps; no sung native fricatives were measurable in the colinde (field recordings, too much reverberation). `sh1` is a retroflex ʂ, not the Romanian post-alveolar ʃ: closer by peak, but its colour is darker than ʃ and the owner's ear decides.
+
 ## Still open
 - Done 2026-11-26: the owner's ear approved the experiment ("good enough") and the mapping is wired as `"lang": "ro"` (`engine/lang_ro.py`, voice `hanami-ro`). Still open there: phrase-level elision across words, a stress-aware warning, and a native speaker's check of a full line in a mix.
 - Romanian intonation and phrase-final lengthening (measured studies not read in this pass), Romanian sung diction in the classical and lăutar traditions (no peer-reviewed source found), and the regional pronunciation of oa as [ɒ].

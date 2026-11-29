@@ -325,14 +325,31 @@
      "political subjects (forbidden by the licence)"
     ]
    },
-   "settings": "hanami-ro with the 2026-11-29 fixes after the owner heard track 021 (\"like a foreigner singing in Romanian\"): held notes sustain the vowel (`\"hold\": \"nucleus\"`: glides, offglides and consonants kept to their native lengths, engine/svs.py HOLD_CAP_MS) and ă = `eo`, î/â = `i0` (`ro_vowels`, picked by formants against native Romanian values). Opt-in: hanami-ro stays bit-identical. PROPOSED, not yet approved by the owner's ear; see docs/voice/languages/ro.md \"Native references\". Never a political subject (Lotte V's terms)",
+   "settings": "hanami-ro with the 2026-11-29 fixes after the owner heard track 021 (\"like a foreigner singing in Romanian\"): held notes sustain the vowel (`\"hold\": \"nucleus\"`: glides, offglides and consonants kept to their native lengths, engine/svs.py HOLD_CAP_MS) and ă = `eo`, î/â = `i0` (`ro_vowels`, picked by formants against native Romanian values). Opt-in: hanami-ro stays bit-identical. PROPOSED, not yet approved by the owner's ear; see docs/voice/languages/ro.md \"Native references\". Never a political subject (Lotte V's terms). ș = `sh1` (`ro_consonants`: frication peak 2.6-3.4 kHz as a native ș; `sh` was heard as s), fricatives never shorter than native (`fric_min_ms`) and z/j's frication lifted 6 dB (`fric_gain_db`), after the owner's second hearing; docs/voice/languages/ro.md \"ș and the fricatives\"",
    "audition": "pending: the A-D audition sent to the owner (B)",
    "hold": "nucleus",
    "ro_vowels": {
     "ă": "eo",
     "â": "i0",
     "î": "i0"
-   }
+   },
+   "ro_consonants": {
+    "ș": "sh1",
+    "ş": "sh1"
+   },
+   "fric_min_ms": {
+    "s": 110,
+    "sh1": 90,
+    "ts": 100,
+    "z": 50,
+    "zh": 55
+   },
+   "fric_gain_db": 6.0,
+   "fric_hp_hz": 2500,
+   "fric_phonemes": [
+    "z",
+    "zh"
+   ]
   },
   {
    "id": "hanami-ro2-dark",
@@ -373,7 +390,7 @@
      "political subjects (forbidden by the licence)"
     ]
    },
-   "settings": "hanami-ro2 with Hanami's Root and Nectar modes blended 50/50 and gender -0.15: the darker, less acute colour the owner asked for, same key and register. Chosen over gender -0.1/-0.2/-0.3 alone by Whisper and tilt (docs/voice/languages/ro.md). A track's `gender` overrides the voice's: leave it out of the inst. PROPOSED, not yet approved",
+   "settings": "hanami-ro2 with Hanami's Root and Nectar modes blended 50/50 and gender -0.15: the darker, less acute colour the owner asked for, same key and register. Chosen over gender -0.1/-0.2/-0.3 alone by Whisper and tilt (docs/voice/languages/ro.md). A track's `gender` overrides the voice's: leave it out of the inst. PROPOSED, not yet approved. ș = `sh1` (`ro_consonants`: frication peak 2.6-3.4 kHz as a native ș; `sh` was heard as s), fricatives never shorter than native (`fric_min_ms`) and z/j's frication lifted 6 dB (`fric_gain_db`), after the owner's second hearing; docs/voice/languages/ro.md \"ș and the fricatives\"",
    "audition": "pending: the A-D audition sent to the owner (C)",
    "hold": "nucleus",
    "ro_vowels": {
@@ -384,7 +401,24 @@
    "mix": {
     "Root": 0.5,
     "Nectar": 0.5
-   }
+   },
+   "ro_consonants": {
+    "ș": "sh1",
+    "ş": "sh1"
+   },
+   "fric_min_ms": {
+    "s": 110,
+    "sh1": 90,
+    "ts": 100,
+    "z": 50,
+    "zh": 55
+   },
+   "fric_gain_db": 6.0,
+   "fric_hp_hz": 2500,
+   "fric_phonemes": [
+    "z",
+    "zh"
+   ]
   },
   {
    "id": "hanami-es-soft",
@@ -638,7 +672,7 @@
     "timbre_note": "approved by the owner by ear, 2026-11-25 (\"it is more clear\"); the timbre words are read from measurements",
     "language": "Romanian (hanami-ro2's mapping)"
    },
-   "settings": "hanami-male singing Romanian with hanami-ro2's fixes (held notes sustain the vowel (`\"hold\": \"nucleus\"`: glides, offglides and consonants kept to their native lengths, engine/svs.py HOLD_CAP_MS) and ă = `eo`, î/â = `i0` (`ro_vowels`, picked by formants against native Romanian values)): write the line an octave below hanami-ro2 (B2-E4). PROPOSED, not yet approved. Never a political subject",
+   "settings": "hanami-male singing Romanian with hanami-ro2's fixes (held notes sustain the vowel (`\"hold\": \"nucleus\"`: glides, offglides and consonants kept to their native lengths, engine/svs.py HOLD_CAP_MS) and ă = `eo`, î/â = `i0` (`ro_vowels`, picked by formants against native Romanian values)): write the line an octave below hanami-ro2 (B2-E4). PROPOSED, not yet approved. Never a political subject. ș = `sh1` (`ro_consonants`: frication peak 2.6-3.4 kHz as a native ș; `sh` was heard as s), fricatives never shorter than native (`fric_min_ms`) and z/j's frication lifted 6 dB (`fric_gain_db`), after the owner's second hearing; docs/voice/languages/ro.md \"ș and the fricatives\"",
    "audition": "pending: the A-D audition sent to the owner (D)",
    "lang": "ro",
    "hold": "nucleus",
@@ -646,7 +680,24 @@
     "ă": "eo",
     "â": "i0",
     "î": "i0"
-   }
+   },
+   "ro_consonants": {
+    "ș": "sh1",
+    "ş": "sh1"
+   },
+   "fric_min_ms": {
+    "s": 110,
+    "sh1": 90,
+    "ts": 100,
+    "z": 50,
+    "zh": 55
+   },
+   "fric_gain_db": 6.0,
+   "fric_hp_hz": 2500,
+   "fric_phonemes": [
+    "z",
+    "zh"
+   ]
   },
   {
    "id": "hanami-male-es",
@@ -706,6 +757,9 @@
   "lang": "\"en\" (default) or \"es\" (Hanami only): the language the lyrics are read in. A voice id may set it (hanami-es, hanami-es-soft); a track's `lang` overrides it. Spanish: engine/lang_es.py, docs/voice/languages/es.md",
   "sing_up": "hanami-male, hanami-male-es: a voice entry's \"sing_up\" (semitones) makes the bank's duration and pitch models sing that far above the written notes, inside its trained register; the pitch curve is moved back down before the acoustic model and the vocoder (no other model), and the voice's `gender` (-0.2) lowers the formants. Lotte V's terms name this as allowed: a derivative voice made with the synthesizer's own settings.",
   "hold": "a voice entry's (or a track's `svs_hold`) \"model\" (default, as OpenUtau: every phoneme between two note onsets stretched by one ratio) or \"nucleus\" (hanami-ro2: the non-vowels keep at most their native lengths, engine/svs.py HOLD_CAP_MS, and the vowel takes the rest of the note)",
-  "ro_vowels": "a voice entry's (or a track's) Romanian vowel overrides for lang ro, e.g. {\"ă\": \"eo\", \"â\": \"i0\", \"î\": \"i0\"} (hanami-ro2); none keeps the approved mapping"
+  "ro_vowels": "a voice entry's (or a track's) Romanian vowel overrides for lang ro, e.g. {\"ă\": \"eo\", \"â\": \"i0\", \"î\": \"i0\"} (hanami-ro2); none keeps the approved mapping",
+  "ro_consonants": "a voice entry's (or a track's) Romanian consonant overrides for lang ro, e.g. {\"ș\": \"sh1\"} (hanami-ro2: the most post-alveolar ș, engine/lang_ro.py); none keeps the approved mapping",
+  "fric_min_ms": "a voice entry's (or a track's) shortest length per fricative or affricate phoneme, ms, also at a phrase start, e.g. {\"sh1\": 90, \"z\": 50} (hanami-ro2; the vowel keeps at least FRIC_NUC_FLOOR of its note, engine/svs.py); with hold \"nucleus\" only, except at a phrase start",
+  "fric_gain_db": "a voice entry's (or a track's) lift of the frication band above `fric_hp_hz` (default 2500) over the `fric_phonemes` (default: the fric_min_ms keys) only, by their timing (engine/svs.py fric_emphasis); 0 = off. hanami-ro2: 6 dB on z and zh (j) only: on sh1 it pulls the peak up to 5 kHz, back towards s"
  }
 }

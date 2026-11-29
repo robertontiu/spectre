@@ -14,13 +14,17 @@ V = _V
 GL = {"e": "y", "i": "y", "o": "w", "u": "w"}
 OFF = {"i": "I1", "u": "U1"}
 JE = {"e", "el", "ea", "ei", "ele", "eu", "este", "ești", "era", "eram", "erai", "erau"}
-C = {"b": ["b"], "d": ["d"], "f": ["f"], "v": ["v"], "s": ["s"], "z": ["z"], "l": ["l1"], "m": ["m"], "n": ["n"], "p": ["px"],
+_C = {"b": ["b"], "d": ["d"], "f": ["f"], "v": ["v"], "s": ["s"], "z": ["z"], "l": ["l1"], "m": ["m"], "n": ["n"], "p": ["px"],
      "t": ["tx"], "ș": ["sh"], "ş": ["sh"], "ț": ["ts"], "ţ": ["ts"], "j": ["zh"], "r": ["rx"], "x": ["kx", "s"],
      "k": ["kx"], "q": ["kx"], "w": ["v"], "y": ["y"]}
+C = _C
 def g2p_ro(word, vowels=None):
-    """vowels: optional overrides of the vowel map, e.g. {"ă": "eo", "â": "i0", "î": "i0"} (the `ro_vowels` of a voice
-    such as `hanami-ro2`); None keeps the approved mapping (bit-identical)."""
-    V = dict(_V, **vowels) if vowels else _V
+    """vowels: optional overrides of the letter map, e.g. {"ă": "eo", "â": "i0", "î": "i0", "ș": "sh1"} (a voice's
+    `ro_vowels` and `ro_consonants`, as in `hanami-ro2`); None keeps the approved mapping (bit-identical)."""
+    V, C = _V, _C
+    if vowels:
+        V = dict(_V, **{k: x for k, x in vowels.items() if k in _V})
+        C = dict(_C, **{k: ([x] if isinstance(x, str) else list(x)) for k, x in vowels.items() if k not in _V})
     parts = [p for p in word.lower().split("-") if p]
     letters = [(ch, k) for k, p in enumerate(parts) for ch in p]
     out = [[] for _ in parts]

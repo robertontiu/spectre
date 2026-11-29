@@ -38,6 +38,11 @@ HEAD_FR = TAIL_FR = 8
 # stops, nasals and the rest are hand-tuned.
 HOLD_CAP_MS = {"semivowel": 80.0, "tap": 60.0, "fricative": 110.0, "affricate": 110.0, "trill": 90.0, "stop": 90.0,
                "nasal": 110.0, "aspirate": 110.0, "glottal": 60.0}
+# fricative emphasis (opt-in, `hanami-ro2`, `hanami-ro2-dark`, `hanami-male-ro`; docs/voice/languages/ro.md
+# "ș and the fricatives"): a voice's `fric_min_ms` {phoneme: ms} is the shortest a fricative or affricate may
+# last, also at a phrase start (Bank.render `fric_min`), and `fric_gain_db` lifts the band above `fric_hp_hz`
+# over those phonemes only, by their timing (fric_emphasis). The nucleus keeps at least FRIC_NUC_FLOOR of its span.
+FRIC_NUC_FLOOR = 0.35
 VERSION = 2  # bump when the rendering changes: part of every phrase cache key
 LANG_VERSION = 1  # bump when a non-English G2P (lang_es.py) changes: part of those phrases' cache keys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -319,7 +324,8 @@ class Bank:
 
     # -------------------------------------------------------------------------------------------- one phrase
     def render(self, sylls, notes, mode, seed, steps=20, pitch_steps=10, gender=0.0, velocity=1.0, breath=False,
-               tail_sp_ms=300.0, detune_cents=0.0, mix=None, vibrato=1.0, f0_shift=0.0, hold="model"):
+               tail_sp_ms=300.0, detune_cents=0.0, mix=None, vibrato=1.0, f0_shift=0.0, hold="model",
+               fric_min=None):
         """sylls: [phonemes per syllable]; notes: [(start_ms, dur_ms, midi, syllable index)] contiguous, in order
         (melisma notes repeat the syllable index). Returns (wave, t0_ms, phones).
         vibrato: scales the pitch model's vibrato and other fast pitch movement inside held notes (transitions
@@ -331,7 +337,9 @@ class Bank:
         as OpenUtau does) or "nucleus": between two note onsets the glides, offglides and consonants are kept to
         at most their length in native Romanian singing and speech (HOLD_CAP_MS) and the syllable's vowel (its
         nucleus) takes the rest, so a held note sustains the vowel and not the i/u of a diphthong or a coda
-        (`hanami-ro2`)."""
+        (`hanami-ro2`).
+        fric_min: {phoneme: ms}, the shortest those phonemes may last (also in the phrase's first onset, which
+        then starts earlier); None = off (bit-identical)."""
         fm = self.frame_ms
         rng = np.random.default_rng(seed)
         first_note = {}
@@ -367,6 +375,8 @@ class Bank:
         # OpenUtau alignment: the first group keeps its predicted lengths and ends on the first note
         n0 = len(groups[0])
         g0 = dpred[1:n0]
+        if fric_min:  # the phrase's first onset (Și at a phrase start): never shorter than the minimum
+            g0 = np.array([max(d0, fric_min.get(x, 0.0) / fm) for d0, (x, _, _) in zip(g0, groups[0][1:])])
         starts = list(pos[1] - g0.sum() * fm + np.concatenate([[0], np.cumsum(g0 * fm)])[:-1])
         i = n0
         for k in range(1, len(groups)):
@@ -382,6 +392,13 @@ class Bank:
                 for q, (x, _, _) in enumerate(groups[k]):
                     if q != nuc:
                         d[q] = min(d[q], HOLD_CAP_MS.get(x, HOLD_CAP_MS.get(self.types.get(x), d[q])))
+                if fric_min:
+                    lo = {q: fric_min[x] for q, (x, _, _) in enumerate(groups[k]) if q != nuc and x in fric_min}
+                    room = span * (1 - FRIC_NUC_FLOOR) - sum(d[q] for q in range(len(d)) if q != nuc and q not in lo)
+                    need = sum(max(d[q], m) for q, m in lo.items())
+                    f = min(1.0, max(room, 0.0) / need) if need > 0 else 1.0
+                    for q, m in lo.items():
+                        d[q] = max(d[q], max(d[q], m) * f)
                 d[nuc] = span - (d.sum() - d[nuc])
             starts += list(pos[k] + np.concatenate([[0], np.cumsum(d)])[:-1])
             i += len(groups[k])
@@ -528,6 +545,28 @@ def _key(*parts):
     return hashlib.sha1(json.dumps(parts, sort_keys=True, default=str).encode()).hexdigest()[:20]
 
 
+def fric_emphasis(wav, t0, phones, names, gain_db, hp_hz=2500.0, ramp_ms=10.0):
+    """Lift the frication band (above hp_hz) by gain_db over the phones named in `names` only, by their timing
+    (Bank.render's phones, ms; the wave starts at t0 ms), with ramp_ms fades. Mono float32."""
+    from scipy.signal import butter, sosfiltfilt
+    env = np.zeros(len(wav))
+    r = max(1, int(ramp_ms / 1000 * SR))
+    for x, a, b, _, _ in phones:
+        if x not in names:
+            continue
+        i, j = int((a - t0) / 1000 * SR), int((b - t0) / 1000 * SR)
+        i0, j1 = max(0, i - r), min(len(wav), j + r)
+        if j1 <= i0:
+            continue
+        t = np.arange(i0, j1)
+        e = np.clip(np.minimum((t - (i - r)) / r, ((j + r) - t) / r), 0, 1)
+        env[i0:j1] = np.maximum(env[i0:j1], e)
+    if not env.any():
+        return wav
+    hi = sosfiltfilt(butter(4, hp_hz, "highpass", fs=SR, output="sos"), wav.astype(np.float64))
+    return (wav + (10 ** (gain_db / 20) - 1) * hi * env).astype(np.float32)
+
+
 def take(p, notes, total_n, seed, jitter_ms=0.0, detune_cents=0.0):
     """One take of the line: every phrase rendered (or loaded from the phrase cache) and placed. Mono float32."""
     v, banks = voice_spec(p)
@@ -544,6 +583,13 @@ def take(p, notes, total_n, seed, jitter_ms=0.0, detune_cents=0.0):
     up = int(v.get("sing_up", 0))
     hold = str(p.get("svs_hold", v.get("hold", "model")))  # "nucleus": held notes sustain the vowel (Bank.render)
     ro_vowels = p.get("ro_vowels", v.get("ro_vowels"))  # Romanian vowel overrides (lang_ro.g2p_ro; hanami-ro2)
+    ro_cons = p.get("ro_consonants", v.get("ro_consonants"))  # Romanian consonant overrides (ș -> sh1)
+    if ro_cons:
+        ro_vowels = dict(ro_vowels or {}, **ro_cons)
+    fric_min = p.get("fric_min_ms", v.get("fric_min_ms"))  # fricative minimum lengths, ms (FRIC_NUC_FLOOR)
+    fric_db = float(p.get("fric_gain_db", v.get("fric_gain_db", 0.0)))  # frication-band lift, dB (fric_emphasis)
+    fric_hp = float(p.get("fric_hp_hz", v.get("fric_hp_hz", 2500.0)))
+    fric_names = set(p.get("fric_phonemes", v.get("fric_phonemes", list(fric_min or {}))))
     groups = _groups(p, notes)
     lang = str(p.get("lang") or v.get("lang") or "en")
     if lang != "en" and lang not in info.get("languages", ["en"]) + info.get("languages_mapped", []):
@@ -576,7 +622,9 @@ def take(p, notes, total_n, seed, jitter_ms=0.0, detune_cents=0.0):
                    *(() if vib == 1.0 else ("vib", vib)),
                    *(() if not up else ("sing_up", up)),
                    *(() if hold == "model" else ("hold", hold, sorted(HOLD_CAP_MS.items()))),
-                   *(() if not ro_vowels else ("ro_vowels", sorted(ro_vowels.items()))))
+                   *(() if not ro_vowels else ("ro_vowels", sorted(ro_vowels.items()))),
+                   *(() if not fric_min else ("fric_min", sorted(fric_min.items()), FRIC_NUC_FLOOR)),
+                   *(() if not fric_db else ("fric_gain", fric_db, fric_hp, sorted(fric_names))))
         path = os.path.join(PHRASES, key[:2], key + ".npz")
         if os.path.exists(path):
             z = np.load(path)
@@ -601,12 +649,20 @@ def take(p, notes, total_n, seed, jitter_ms=0.0, detune_cents=0.0):
                                 else bank.syllables(word, n, lang, prev))
                 phs.append(done[kk][si])
             if up:  # sung `up` semitones higher (the bank's trained register), moved back down in the synthesizer
-                wav, t0, _ = bank.render(phs, [(a, d, m + up, k) for a, d, m, k in ns], mode, pseed, steps=steps,
-                                         gender=gender, velocity=velocity, breath=br, detune_cents=detune_cents,
-                                         mix=mix, vibrato=vib, f0_shift=-float(up), hold=hold)
+                wav, t0, phones = bank.render(phs, [(a, d, m + up, k) for a, d, m, k in ns], mode, pseed,
+                                              steps=steps, gender=gender, velocity=velocity, breath=br,
+                                              detune_cents=detune_cents, mix=mix, vibrato=vib, f0_shift=-float(up),
+                                              hold=hold, fric_min=fric_min)
             else:
-                wav, t0, _ = bank.render(phs, ns, mode, pseed, steps=steps, gender=gender, velocity=velocity,
-                                         breath=br, detune_cents=detune_cents, mix=mix, vibrato=vib, hold=hold)
+                wav, t0, phones = bank.render(phs, ns, mode, pseed, steps=steps, gender=gender, velocity=velocity,
+                                              breath=br, detune_cents=detune_cents, mix=mix, vibrato=vib, hold=hold,
+                                              fric_min=fric_min)
+            if fric_db:
+                wav = fric_emphasis(wav, t0, phones, fric_names, fric_db, fric_hp)
+            if os.environ.get("SPECTRE_SVS_PHONES"):  # debugging: the phone timings of each phrase, appended
+                with open(os.environ["SPECTRE_SVS_PHONES"], "a") as f:
+                    f.write(json.dumps({"t0": float(t0), "words": [w for w, _, _ in words],
+                                        "phones": [(x, float(a), float(b)) for x, a, b, _, _ in phones]}) + "\n")
             os.makedirs(os.path.dirname(path), exist_ok=True)
             _atomic_save(path, lambda t: np.savez(open(t, "wb"), wav=wav, t0=t0))
         wav = wav.copy()
