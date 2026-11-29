@@ -277,11 +277,11 @@ class Bank:
         parts = [x for x in word.split("-") if x]
         if lang == "ro":  # Romanian by phoneme mapping (engine/lang_ro.py; Hanami only)
             import lang_ro
-            cut = lang_ro.syllables(word, n, ro_vowels)
+            cut = lang_ro.syllables(word, n, ro_vowels, prev if ro_vowels and "r-" in ro_vowels else None)
             if cut:
                 return cut
             _warn(f"word {word!r}: {n} notes but the Romanian syllables don't match; hyphenate it (pri-mă-va-ră)")
-            out = lang_ro.g2p_ro("-".join(parts), ro_vowels)[:n]
+            out = lang_ro.g2p_ro("-".join(parts), ro_vowels, prev if ro_vowels and "r-" in ro_vowels else None)[:n]
             return out + [["a"]] * (n - len(out))
         if lang == "es":
             import lang_es
@@ -546,8 +546,8 @@ def _key(*parts):
 
 
 def fric_emphasis(wav, t0, phones, names, gain_db, hp_hz=2500.0, ramp_ms=10.0):
-    """Lift the frication band (above hp_hz) by gain_db over the phones named in `names` only, by their timing
-    (Bank.render's phones, ms; the wave starts at t0 ms), with ramp_ms fades. Mono float32."""
+    """Lift the frication band (above hp_hz; hp_hz 0 = the whole band) by gain_db over the phones named in `names`
+    only, by their timing (Bank.render's phones, ms; the wave starts at t0 ms), with ramp_ms fades. Mono float32."""
     from scipy.signal import butter, sosfiltfilt
     env = np.zeros(len(wav))
     r = max(1, int(ramp_ms / 1000 * SR))
@@ -563,7 +563,8 @@ def fric_emphasis(wav, t0, phones, names, gain_db, hp_hz=2500.0, ramp_ms=10.0):
         env[i0:j1] = np.maximum(env[i0:j1], e)
     if not env.any():
         return wav
-    hi = sosfiltfilt(butter(4, hp_hz, "highpass", fs=SR, output="sos"), wav.astype(np.float64))
+    hi = (sosfiltfilt(butter(4, hp_hz, "highpass", fs=SR, output="sos"), wav.astype(np.float64)) if hp_hz > 0
+          else wav.astype(np.float64))
     return (wav + (10 ** (gain_db / 20) - 1) * hi * env).astype(np.float32)
 
 
@@ -590,6 +591,8 @@ def take(p, notes, total_n, seed, jitter_ms=0.0, detune_cents=0.0):
     fric_db = float(p.get("fric_gain_db", v.get("fric_gain_db", 0.0)))  # frication-band lift, dB (fric_emphasis)
     fric_hp = float(p.get("fric_hp_hz", v.get("fric_hp_hz", 2500.0)))
     fric_names = set(p.get("fric_phonemes", v.get("fric_phonemes", list(fric_min or {}))))
+    r_db = float(p.get("r_gain_db", v.get("r_gain_db", 0.0)))  # whole-band gain over the r phonemes, dB
+    r_names = set(p.get("r_phonemes", v.get("r_phonemes", ["rr"])))
     groups = _groups(p, notes)
     lang = str(p.get("lang") or v.get("lang") or "en")
     if lang != "en" and lang not in info.get("languages", ["en"]) + info.get("languages_mapped", []):
@@ -624,7 +627,8 @@ def take(p, notes, total_n, seed, jitter_ms=0.0, detune_cents=0.0):
                    *(() if hold == "model" else ("hold", hold, sorted(HOLD_CAP_MS.items()))),
                    *(() if not ro_vowels else ("ro_vowels", sorted(ro_vowels.items()))),
                    *(() if not fric_min else ("fric_min", sorted(fric_min.items()), FRIC_NUC_FLOOR)),
-                   *(() if not fric_db else ("fric_gain", fric_db, fric_hp, sorted(fric_names))))
+                   *(() if not fric_db else ("fric_gain", fric_db, fric_hp, sorted(fric_names))),
+                   *(() if not r_db else ("r_gain", r_db, sorted(r_names))))
         path = os.path.join(PHRASES, key[:2], key + ".npz")
         if os.path.exists(path):
             z = np.load(path)
@@ -659,6 +663,8 @@ def take(p, notes, total_n, seed, jitter_ms=0.0, detune_cents=0.0):
                                               fric_min=fric_min)
             if fric_db:
                 wav = fric_emphasis(wav, t0, phones, fric_names, fric_db, fric_hp)
+            if r_db:
+                wav = fric_emphasis(wav, t0, phones, r_names, r_db, 0.0, ramp_ms=6.0)
             if os.environ.get("SPECTRE_SVS_PHONES"):  # debugging: the phone timings of each phrase, appended
                 with open(os.environ["SPECTRE_SVS_PHONES"], "a") as f:
                     f.write(json.dumps({"t0": float(t0), "words": [w for w, _, _ in words],

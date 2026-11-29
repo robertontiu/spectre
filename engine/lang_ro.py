@@ -18,13 +18,14 @@ _C = {"b": ["b"], "d": ["d"], "f": ["f"], "v": ["v"], "s": ["s"], "z": ["z"], "l
      "t": ["tx"], "ș": ["sh"], "ş": ["sh"], "ț": ["ts"], "ţ": ["ts"], "j": ["zh"], "r": ["rx"], "x": ["kx", "s"],
      "k": ["kx"], "q": ["kx"], "w": ["v"], "y": ["y"]}
 C = _C
-def g2p_ro(word, vowels=None):
-    """vowels: optional overrides of the letter map, e.g. {"ă": "eo", "â": "i0", "î": "i0", "ș": "sh1"} (a voice's
+def g2p_ro(word, vowels=None, prev=None):
+    """vowels: optional overrides of the letter map, e.g. {"ă": "eo", "â": "i0", "î": "i0", "ș": "sh1", "r-": "rr"} (a voice's
     `ro_vowels` and `ro_consonants`, as in `hanami-ro2`); None keeps the approved mapping (bit-identical)."""
     V, C = _V, _C
     if vowels:
         V = dict(_V, **{k: x for k, x in vowels.items() if k in _V})
         C = dict(_C, **{k: ([x] if isinstance(x, str) else list(x)) for k, x in vowels.items() if k not in _V})
+    vowelish = set(_V.values()) | set(V.values()) | {"I1", "U1", "y", "w"}
     parts = [p for p in word.lower().split("-") if p]
     letters = [(ch, k) for k, p in enumerate(parts) for ch in p]
     out = [[] for _ in parts]
@@ -68,6 +69,11 @@ def g2p_ro(word, vowels=None):
             out[k].append("x" if (n1 == "" or n1 not in V) else "hh"); i += 1; continue
         if ch == "n" and n1 in ("c", "g") and nxt(i + 2) not in ("e", "i"):
             out[k].append("ng"); i += 1; continue
+        if ch == "r" and "r-" in C and ((i == 0 and prev not in vowelish) or (i and letters[i - 1][0] in "nls")):
+            # an override "r-": the r after n, l, s and at a word start that follows a pause or a consonant
+            # (`prev`: the last phoneme of the word before), where Romanian trills it (hanami-ro2); a word-initial
+            # r after a vowel stays a tap, because lyrics split words into syllables ("a de vă rat")
+            out[k] += C["r-"]; i += 1; continue
         if ch in C:
             out[k] += C[ch]; i += 1; continue
         i += 1
@@ -79,12 +85,12 @@ def g2p_ro(word, vowels=None):
     return out
 
 
-def syllables(word, n, vowels=None):
+def syllables(word, n, vowels=None, prev=None):
     """The word's phonemes as n syllables (one per hyphen part), or None when the hyphenation does not give n."""
     parts = [p for p in word.lower().strip(",.!?;:'\"()«»„”").split("-") if p]
     if not parts:
         return None
-    out = g2p_ro("-".join(parts), vowels)
+    out = g2p_ro("-".join(parts), vowels, prev)
     if len(out) != n or any(not s for s in out):
         return None
     return out

@@ -32,7 +32,7 @@ The Romanian profile (standing rule 10), written 2026-11-24 (queue item 5b) for 
 ## Consonants
 - **Spelling to sound** (Chițoran 2002; Wikipedia summary above): c and g are /k g/ except before e and i, where they are /tʃ dʒ/ ("cer", "ger"); ch and gh before e/i are /k g/ ("chem", "ghem"), palatalized; in ce, ci, ge, gi before another vowel the e/i is only a spelling mark ("ceas" /tʃas/, "giulgiu"); **ș** /ʃ/, **ț** /ts/, **j** /ʒ/; **h** /h/, [x] at a word end and before consonants ("duh", "hrean"), [ç] before i.
 - **Voiceless stops are unaspirated** (as in Spanish and Italian), and b d g stay stops after vowels (no Spanish-style softening): the svs mapping uses `px tx kx` and plain `b d g`.
-- **r** is described as an alveolar trill (Chițoran 2002); the mapping uses the Spanish tap `rx` everywhere. Between vowels the native readers tap it (65 / 45 ms; "Native references" below). l is clear (`l1`).
+- **r** is described as an alveolar trill (Chițoran 2002); the mapping uses the Spanish tap `rx` everywhere. Between vowels the native readers tap it (65 / 45 ms; "Native references" below); `hanami-ro2` trills it after a pause, a consonant and n/l/s ("r" below). l is clear (`l1`).
 - **Final non-syllabic i and secondary palatalization:** a word-final i after a consonant is not a syllable but palatalizes the consonant (plural "pomi" [pomʲ], "lupi", 2nd person "rupi", "roți" [rotsʲ]); it marks plurals and the 2nd person, so it carries meaning. Acoustically the contrast is larger for labials and dorsals than for coronals ([Spinu, Vogel & Bunnell 2012, Journal of Phonetics 40, 54-66, doi:10.1016/j.wocn.2011.08.001](https://doi.org/10.1016/j.wocn.2011.08.001); fricatives, 31 speakers). **For singing:** never give it a note; it is a brief i-coloured release at the end of the syllable (the mapping's `I1`). Where the plural matters ("ochi" vs "ochii", "eyes" vs "the eyes"), the double ii is one syllable with a full i ([o.kʲij]).
 - **Initial e as [je]** in the personal pronouns and forms of "a fi" ("eu" [jew], "el", "ea", "ei", "ele", "e", "este", "ești", "era"): the standard pronunciation (the normative dictionary DOOM2, Academia Română 2005, not read here; the Wikipedia summary above transcribes "eu" as /jew/). The mapping adds the glide.
 
@@ -120,6 +120,32 @@ The owner heard "Și" sung as "Si" and z and ș "not very sharp as in Romanian" 
 - **Durations were not the problem.** The `hold: nucleus` cap (110 ms) leaves Hanami's fricatives at 90-190 ms, above the native medians. `fric_min_ms` (s 110, ș 90, ț 100, z 50, j 55: the longer reader's medians) is only a floor so a fricative is never squeezed below native length, at a phrase start too (the onset then starts earlier). The vowel keeps at least 35% of its note (hand-tuned).
 - **z had too little frication**: Hanami's z is mostly voicing (peak 1.7 kHz, the band above 2 kHz 11-12 dB under the whole z), where the native z is frication (peak 5.3 kHz). `fric_gain_db` 6 lifts the band above 2.5 kHz over z and j only, by phoneme timing (10 ms ramps): z then peaks at 6.8-8.1 kHz, its frication 12.6 dB under the syllable's peak (-18 to -21 before). The 6 dB is hand-tuned: above the native readers' level (-16 / -21 dB), aimed at the owner's "sharper". The lift is not used on ș: on `sh1` it pulled the peak back up to 5.1 kHz, towards s; `sh1` alone sits at the native ș level (-9 dB).
 - Misses: Whisper is no help on these sung lines ("Și v-aduc" is read as "Sima după Dumnezeu" after and as nothing before), so the ș/s check is the spectrum only. The references are speech at 64 kbps; no sung native fricatives were measurable in the colinde (field recordings, too much reverberation). `sh1` is a retroflex ʂ, not the Romanian post-alveolar ʃ: closer by peak, but its colour is darker than ʃ and the owner's ear decides.
+
+## r (2026-11-29; proposed, waiting for the owner's ear)
+The owner heard r as barely audible, most of all in "raze" ("Soare-n raze"). Measured on the LibriVox readers with the same envelope (100-4000 Hz, 6 ms windows; a closure is a dip of at least 4 dB; depth is the deepest dip under the lower neighbouring peak; width is the time it stays 3 dB under that peak; female / male reader). Word positions come from Whisper word times, so the intervocalic window is approximate:
+
+| | n | closures (most common) | depth | width |
+|---|---|---|---|---|
+| native r between vowels | 128 / 15 | 1-3 / 2-3 | 21 / 15 dB | 84 / 38 ms |
+| native word-initial r after a vowel | 21 / 4 | 1 / 1 | 19 / 12 dB | 66 / 28 ms |
+| native word-initial r after a consonant | 7 / 2 | 2 / 2 | 21 / 19 dB | 106 / 116 ms |
+
+Hanami's r-like phonemes in the `hanami-male-ro` configuration, a-r-a and a-n r-a probes (three pitches):
+
+| phoneme | between vowels: ms, depth | after n: ms, closures, depth |
+|---|---|---|
+| `rx` (Spanish r, Japanese r: a tap) | 38, 18 dB | 35, 0-1, 4 dB |
+| `rr` (Spanish rr: the bank's only trill) | 90, 18 dB | 68, 1-2, 11 dB |
+| `ry` (Japanese palatal r) | 60, 20 dB | 56, 1, 9 dB |
+| `r` (English and Vietnamese r) | 90, 7 dB | 50, 0-1, 7 dB |
+| `rh` (French uvular r) | 66, 28 dB | 51, 1, 14 dB (the wrong place: uvular) |
+
+- **After n the tap disappears**: the n and the tap are both voiced, and `rx` breaks the sound by 4 dB where a native r breaks it by about 20. Between vowels `rx` behaves like a native tap. In the lines it lasted 25-31 ms ("ren", "ra"): the model's own length, not the 60 ms `hold: nucleus` cap.
+- **The trill is `rr`** (`ro_consonants` "r-": "rr"). It is used at a word start after a pause or a consonant, and after n, l and s inside a word. A word-initial r after a vowel stays a tap. The native readers mostly give it one closure, and 021's lyrics split words into syllables ("a de vă _ rat"), so a syllable can't be told from a word. Write lyrics hyphenated where a word allows it ("Soa-ren").
+- **Floors** (`fric_min_ms`): `rx` 45 ms (the male reader's tap) and `rr` 100 ms (the native width after a consonant, 106-116).
+- **Level**: `r_gain_db` -10 over rr and rx by phoneme timing deepens the break. The value is hand-tuned; -14 measured the same after the voice chain's levelling.
+- **Result** in "Soare-n raze" (021's notes, the full voice chain): the r of "raze" went from a 25 ms tap with no break (6.6 dB) to a 100 ms trill with 2 closures, 12.5 dB deep and 110 ms wide. The taps in "ren", "de rău" and "adevărat" went to 8-13 dB.
+- **Misses**: these depths are still under the native 15-21 dB. `rr` comes from Spanish data and is not a Romanian trill. The intervocalic native numbers rest on approximate positions. The owner's ear decides.
 
 ## Still open
 - Done 2026-11-26: the owner's ear approved the experiment ("good enough") and the mapping is wired as `"lang": "ro"` (`engine/lang_ro.py`, voice `hanami-ro`). Still open there: phrase-level elision across words, a stress-aware warning, and a native speaker's check of a full line in a mix.
