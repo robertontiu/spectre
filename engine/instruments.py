@@ -1970,5 +1970,5 @@ def _jazz_body(p, x):
 
 DRUMS.update({k: _jazz(k) for k in ("jazzride", "jazzhat", "jazzsnare", "brushes", "jazzkick", "jazztom")})
 ROUND_ROBIN = ROUND_ROBIN | {"jazzride", "jazzhat", "jazzsnare", "brushes", "jazztom"}
-TONAL.update({k: _jazz(k) for k in ("upright", "archtop")})
+TONAL.update({k: _jazz(k) for k in ("upright", "archtop", "jazzpiano")})
 POST["archtop"] = _jazz_body

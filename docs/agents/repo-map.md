@@ -63,7 +63,7 @@ engine/
                   examples/production/techno/)
   jazz.py         the jazz rhythm section fitted to Iowa MIS recordings (2026-11-28): `upright` (pizzicato), `jazzride`,
                   `jazzhat` (foot, stick), `jazzsnare` (stick, rimshot, cross-stick), `brushes` (sweep, tap, slap),
-                  `jazzkick`, `jazztom`, `archtop`; data in jazz_data.json (fitted by examples/production/jazz/fit.py);
+                  `jazzkick`, `jazztom`, `archtop`, `jazzpiano`; data in jazz_data.json (fitted by examples/production/jazz/fit.py) and jazzpiano_data.json (piano_fit.py);
                   docs/MANUAL.md "Jazz, fitted"
   orchestra.py    the cinematic orchestra and trailer sounds: `brass` and `woodwind` (measured additive model, data in
                   orchestra_winds.json from examples/production/cinematic/fit_winds.py), `timpani`, `bassdrum`, `taiko`,

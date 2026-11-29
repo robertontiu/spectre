@@ -464,3 +464,184 @@ def archtop_body(p, x):
     y = signal.sosfilt(_sos("high", 90), y)
     y = signal.sosfilt(_sos("low", 7000 + 3000 * mic), y)
     return y.astype(np.float32)
+
+
+# ---------------------------------------------------------------- jazzpiano: an acoustic piano fitted to the Iowa MIS piano
+# (2026-11-29; docs/MANUAL.md "Jazz, fitted", `jazzpiano`; data engine/jazzpiano_data.json from
+# examples/production/jazz/piano_fit.py, checked by examples/production/jazz/piano_check.py). Additive: every partial
+# k at f0 k sqrt(1 + B k^2) is two components, the prompt sound (falling at r1 dB/s) and the aftersound (a2 dB under it,
+# falling at r2), a fraction of a cent apart, so they beat as coupled unison strings do (Weinreich 1977, JASA 62:1474).
+# Levels per partial come from the reference at pp/mf/ff on C2/C4/C5, interpolated over velocity (0.3/0.6/1.0) and
+# pitch (by partial number; clamped below C2 and above C5). The notes draw from their own seeded generator (the
+# module RNG is never touched) and the undamped string is cached per (pitch, velocity step).
+_PDATA = None
+_PCACHE = {}
+_PROOM = {}
+_PANCH = ((36, "C2"), (60, "C4"), (72, "C5"))
+_PDYN = ((0.3, "pp"), (0.6, "mf"), (1.0, "ff"))
+
+
+def _pdata():
+    global _PDATA
+    if _PDATA is None:
+        with open(os.path.join(_HERE, "jazzpiano_data.json")) as fh:
+            _PDATA = json.load(fh)
+    return _PDATA
+
+
+def _pad(v, K, last=None):
+    v = list(v)[:K]
+    return np.array(v + [v[-1] if last is None else last] * (K - len(v)), dtype=float)
+
+
+def _piano_tables(midi, vel, K):
+    """Partial levels (dB re the loudest), r1, r2 (dB/s), a2 (dB) and B for a pitch and a velocity."""
+    D = _pdata()
+    m = float(np.clip(midi, 36, 72))
+    i = 0 if m <= 60 else 1
+    (ma, na), (mb, nb) = _PANCH[i], _PANCH[i + 1]
+    w = (m - ma) / (mb - ma)
+    v = float(np.clip(vel, 0.3, 1.0))
+    j = 0 if v <= 0.6 else 1
+    (va, da), (vb, db_) = _PDYN[j], _PDYN[j + 1]
+    u = (v - va) / (vb - va)
+
+    def lev(n):
+        return (1 - u) * _pad(D["levels"][f"{n}.{da}"], K, -100.0) + u * _pad(D["levels"][f"{n}.{db_}"], K, -100.0)
+
+    L = (1 - w) * lev(na) + w * lev(nb)
+    dec = {q: (1 - w) * _pad(D["decay"][na][q], K) + w * _pad(D["decay"][nb][q], K) for q in ("r1", "r2", "a2")}
+    lb = [np.log(D["notes"][n]["B"]) for _, n in _PANCH]
+    # log B linear in pitch between the anchors; above C5 on the C4-C5 slope (clamped at C7), below C2 held
+    mm = float(np.clip(midi, 36, 96))
+    lB = np.interp(mm, [36, 60, 72], lb) if mm <= 72 else lb[2] + (lb[2] - lb[1]) * (mm - 72) / 12
+    return L, dec["r1"], dec["r2"], dec["a2"], float(np.exp(lB))
+
+
+def _piano_string(midi, f, vq, n, hammer):
+    """The undamped note (mono float64, n samples) at velocity step vq: partials plus the hammer's knock."""
+    rng = np.random.default_rng(int(round(midi * 100)) * 1000 + int(round(vq * 100)))
+    nyq = min(16000.0, SR * 0.45)
+    K = int(max(1, min(160, nyq / f)))
+    L, r1, r2, a2, B = _piano_tables(midi, vq, K)
+    if midi > 72:  # above the highest reference: the treble rings shorter (rates x (f/C5)^0.5 [H])
+        s = (f / 523.25) ** 0.5
+        r1, r2 = r1 * s, r2 * s
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    for k in range(1, K + 1):
+        fk = k * f * np.sqrt(1 + B * k * k)
+        lk = L[k - 1]
+        if fk > nyq or lk < -80:
+            continue
+        A = 10 ** (lk / 20)
+        Aa = A * 10 ** (a2[k - 1] / 20)
+        # where both components are 90 dB under the note's peak, stop computing the partial
+        tend = max((90 + lk) / max(r1[k - 1], 1e-3), (90 + lk + a2[k - 1]) / max(r2[k - 1], 0.3))
+        m = min(n, int(tend * SR) + 1)
+        tt = t[:m]
+        det = rng.uniform(0.3, 1.2) * rng.choice((-1, 1)) / 1200 * np.log(2)  # unison mistuning 0.3-1.2 cents [H]
+        ph1, ph2 = rng.uniform(0, 2 * np.pi, 2)
+        x[:m] += A * np.exp(-r1[k - 1] / 8.686 * tt) * np.sin(2 * np.pi * fk * (1 - det / 2) * tt + ph1)
+        x[:m] += Aa * np.exp(-r2[k - 1] / 8.686 * tt) * np.sin(2 * np.pi * fk * (1 + det / 2) * tt + ph2)
+    # hammer-string contact: the attack rises over half the contact time, ~3.3 ms at pp to ~1.5 ms at ff near C4,
+    # longer in the bass (Askenfelt & Jansson 1990, JASA 88:52; the pitch scaling (262/f)^0.3 [H])
+    rise = (4.0 - 2.5 * vq) * 1e-3 * np.clip((262.0 / f) ** 0.3, 0.6, 1.6) / 2
+    x *= np.minimum(t / rise, 1.0) ** 2
+    if hammer > 0:  # the knock: felt on string and the key bottoming, a short broadband thump [H level, fitted to crest]
+        kn = int(0.06 * SR)
+        e = rng.standard_normal(kn)
+        e = signal.sosfilt(_sos("low", min(1200 + 5000 * vq, SR * 0.45)), e)
+        tk = t[:kn]
+        body = sum(g * np.sin(2 * np.pi * fr * tk + rng.uniform(0, 6.28)) * np.exp(-tk / d)
+                   for fr, g, d in ((95, 1.0, 0.025), (170, 0.8, 0.02), (290, 0.6, 0.015), (520, 0.4, 0.01)))
+        knock = (0.5 * e * np.exp(-tk / 0.004) + body) * np.minimum(tk / 0.0005, 1)
+        knock *= hammer * 0.06 * vq * np.sqrt(np.clip(f / 262.0, 0.25, 4))  # the knock stands out more in the treble
+        x[:kn] += knock
+    return x
+
+
+def _piano_room(size, seed=4417):
+    """A stereo room impulse response (no direct sound): early reflections in 3-25 ms and a diffuse tail with an
+    RT60 of `size` s, darkened by the furnishings [H: a small café room, RT60 0.4-0.6 s]."""
+    key = round(size, 3)
+    if key not in _PROOM:
+        rng = np.random.default_rng(seed)
+        n = int(min(3.0, max(0.1, size * 1.3)) * SR)
+        t = np.arange(n) / SR
+        ir = np.zeros((2, n))
+        for c in range(2):
+            for _ in range(8):
+                d = int(rng.uniform(0.003, 0.025) * SR)
+                ir[c, d] += rng.uniform(0.3, 0.7) * rng.choice((-1, 1))
+            tail = rng.standard_normal(n) * np.exp(-6.908 * t / size) * np.minimum(t / 0.02, 1)
+            tail = signal.sosfilt(_sos("low", 5000), tail)
+            ir[c] += tail * 0.06
+        ir = signal.sosfilt(_sos("high", 120), ir, axis=1)
+        ir /= np.sqrt((ir ** 2).sum() / 2)
+        _PROOM[key] = ir
+    return _PROOM[key]
+
+
+def jazzpiano(p, f, vel, dur):
+    """Acoustic piano (stereo), fitted to the Iowa MIS piano. See docs/MANUAL.md "Jazz, fitted"."""
+    midi = 69 + 12 * np.log2(f / 440.0)
+    D = _pdata()
+    # the release: the note's length, held further by `ring` seconds, or to the next pedal change every `pedal` beats
+    hold = dur + float(p.get("ring", 0.0))
+    pedal = float(p.get("pedal", 0) or 0)
+    pedalled = False
+    if pedal > 0 and "_t0" in p:
+        per = pedal * 60.0 / float(p.get("_bpm", 120))
+        t0 = float(p["_t0"])
+        # syncopated (legato) pedalling: the pedal comes up just after the next change's downbeat, so the old chord
+        # overlaps the new one by `pedal_lag` s (0.06 [H]) and nothing falls silent between them
+        end = (np.floor((t0 + dur) / per + 1e-6) + 1) * per + float(p.get("pedal_lag", 0.06))
+        if end > t0 + hold:
+            hold, pedalled = end - t0, True
+    # dampers: a time constant of ~35 ms near C4, longer in the bass; none above F6 (midi 89) [H]
+    tau_d = 0.035 * np.clip(261.6 / f, 0.5, 4) ** 0.5
+    damp = midi <= 89
+    tail = 7 * tau_d if damp else 6.0
+    n = int(min(hold + tail, float(p.get("max_len", 12.0))) * SR)
+    vq = round(float(np.clip(vel, 0.05, 1.0)) * 40) / 40
+    hammer = float(p.get("hammer", 1.0))
+    key = (round(midi, 2), vq, round(hammer, 3))
+    cached = _PCACHE.get(key)
+    if cached is None or len(cached) < n:
+        n_c = max(n, int(4.0 * SR))
+        _PCACHE[key] = cached = _piano_string(midi, f, vq, n_c, hammer)
+        if len(_PCACHE) > 400:  # keep the cache bounded
+            _PCACHE.pop(next(iter(_PCACHE)))
+    x = cached[:n].copy()
+    if pedalled and float(p.get("sympathy", 0.5)) > 0:  # dampers up: the other strings answer the note's partials
+        rng = np.random.default_rng(int(round(midi * 100)) + 7)
+        sy = float(p.get("sympathy", 0.5))
+        t = np.arange(n) / SR
+        for k in range(1, 9):
+            fk = k * f
+            if fk > 6000:
+                break
+            g = sy * 0.02 / k * (1 - np.exp(-t / 0.15))  # builds up as energy flows over the bridge [H level]
+            x += g * np.exp(-1.5 / 8.686 * t) * np.sin(2 * np.pi * fk * (1 + rng.uniform(-3, 3) / 1731) * t
+                                                         + rng.uniform(0, 6.28))
+    h = int(hold * SR)
+    if damp and h < n:
+        x[h:] *= np.exp(-np.arange(n - h) / (tau_d * SR))
+    # timbre: `bright` tilts the partial levels (dB per octave above 1 kHz, 0 = as measured) [H]
+    tone = float(p.get("bright", 0.0))
+    if tone:
+        sos = signal.butter(1, 1000, btype="high", fs=SR, output="sos")
+        x = x + (10 ** (tone / 20) - 1) * signal.sosfilt(sos, x)
+    gain = vel ** (1 + (D["gain"]["p"] - 1) * float(p.get("dynamics", 1.0))) * 0.5
+    x = x * gain
+    # stereo: the player's view, bass left, treble right (`spread` 0-1 [H]); then the room (`room` 0-1 wet [H])
+    pan = float(p.get("spread", 0.4)) * float(np.clip((midi - 60) / 30, -1, 1))
+    a = (pan + 1) * np.pi / 4
+    st = np.vstack([x * np.cos(a), x * np.sin(a)]) * np.sqrt(2)
+    room = float(p.get("room", 0.25))
+    if room > 0:
+        ir = _piano_room(float(p.get("room_rt", 0.5)))
+        wet = signal.oaconvolve(np.vstack([x, x]), ir, axes=1) * room * 0.35  # the room rings past the note
+        st = np.pad(st, ((0, 0), (0, wet.shape[1] - n))) + wet
+    return st.astype(np.float32)

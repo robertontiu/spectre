@@ -56,6 +56,7 @@ JAZZ_TONAL = ("upright", "archtop")
 JAZZ_DRUMS = ("brushes",)
 DEFAULT_GAIN.update({"upright": -9, "archtop": 0, "jazzride": -8, "jazzhat": -10, "jazzsnare": -8, "brushes": -2,
                      "jazzkick": -14, "jazztom": -9})  # a trio balance at default levels [H]
+DEFAULT_GAIN["jazzpiano"] = -3  # engine/jazz.py: the acoustic piano fitted to the Iowa piano; level with `piano` at vel 0.6 [H]
 BASS_FX = ("multiband", "fold", "asym", "hardclip", "comb", "flanger", "resonator", "autofilter", "autopan", "vowel",
            "vocoder")
 
@@ -931,6 +932,8 @@ def render_track(name, tr, evs, holds, total_n, bpm):
                 pe = dict(pe, _bpm=bpm, _t0=e["t"], _art=e.get("art"))
             elif (typ in ORCH_TONAL or typ in JAZZ_TONAL) and e.get("art"):
                 pe = dict(pe, _art=e["art"])
+            if typ == "jazzpiano":  # the sustain pedal changes on the beat grid: the note's onset and the tempo
+                pe = dict(pe, _bpm=bpm, _t0=e["t"])
             if src is not None:
                 pe = dict(pe, _src=src)
             if slide and e.get("glide"):

@@ -3311,7 +3311,7 @@
    "id": "refs-jazz-iowa",
    "kind": "files",
    "required": false,
-   "for": "examples/production/jazz/ (fit.py, check.py): double-bass pizzicato (`upright`), a 21-inch ride struck with a stick on the bow and the bell (`jazzride`), hi-hat foot close and stick (`jazzhat`), piano at pp/mf/ff (the `piano` check); the jazz instruments of engine/jazz.py were fitted or checked against them; analysed only, never used in a track",
+   "for": "examples/production/jazz/ (fit.py, check.py): double-bass pizzicato (`upright`), a 21-inch ride struck with a stick on the bow and the bell (`jazzride`), hi-hat foot close and stick (`jazzhat`), piano at pp/mf/ff (`jazzpiano`, fitted by piano_fit.py; the old `piano` checked); the jazz instruments of engine/jazz.py were fitted or checked against them; analysed only, never used in a track",
    "licence": {
     "name": "University of Iowa Electronic Music Studios, Musical Instrument Samples",
     "terms": "'may be downloaded and used for any projects, without restrictions'"
