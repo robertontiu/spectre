@@ -32,7 +32,7 @@ The Romanian profile (standing rule 10), written 2026-11-24 (queue item 5b) for 
 ## Consonants
 - **Spelling to sound** (Chițoran 2002; Wikipedia summary above): c and g are /k g/ except before e and i, where they are /tʃ dʒ/ ("cer", "ger"); ch and gh before e/i are /k g/ ("chem", "ghem"), palatalized; in ce, ci, ge, gi before another vowel the e/i is only a spelling mark ("ceas" /tʃas/, "giulgiu"); **ș** /ʃ/, **ț** /ts/, **j** /ʒ/; **h** /h/, [x] at a word end and before consonants ("duh", "hrean"), [ç] before i.
 - **Voiceless stops are unaspirated** (as in Spanish and Italian), and b d g stay stops after vowels (no Spanish-style softening): the svs mapping uses `px tx kx` and plain `b d g`.
-- **r** is described as an alveolar trill (Chițoran 2002); the mapping uses the Spanish tap `rx` everywhere, which a native ear should check. l is clear (`l1`).
+- **r** is described as an alveolar trill (Chițoran 2002); the mapping uses the Spanish tap `rx` everywhere. Between vowels the native readers tap it (65 / 45 ms; "Native references" below). l is clear (`l1`).
 - **Final non-syllabic i and secondary palatalization:** a word-final i after a consonant is not a syllable but palatalizes the consonant (plural "pomi" [pomʲ], "lupi", 2nd person "rupi", "roți" [rotsʲ]); it marks plurals and the 2nd person, so it carries meaning. Acoustically the contrast is larger for labials and dorsals than for coronals ([Spinu, Vogel & Bunnell 2012, Journal of Phonetics 40, 54-66, doi:10.1016/j.wocn.2011.08.001](https://doi.org/10.1016/j.wocn.2011.08.001); fricatives, 31 speakers). **For singing:** never give it a note; it is a brief i-coloured release at the end of the syllable (the mapping's `I1`). Where the plural matters ("ochi" vs "ochii", "eyes" vs "the eyes"), the double ii is one syllable with a full i ([o.kʲij]).
 - **Initial e as [je]** in the personal pronouns and forms of "a fi" ("eu" [jew], "el", "ea", "ei", "ele", "e", "este", "ești", "era"): the standard pronunciation (the normative dictionary DOOM2, Academia Română 2005, not read here; the Wikipedia summary above transcribes "eu" as /jew/). The mapping adds the glide.
 
@@ -54,6 +54,53 @@ The Romanian profile (standing rule 10), written 2026-11-24 (queue item 5b) for 
 - Never a note for the final palatal i; hyphenated elisions ("într-o", "s-a") are one note.
 - Avoid lines that depend on a plural or a 2nd-person -i the listener might miss in a mix.
 - No political subjects with the Lotte V voices.
+
+## Native references and `hanami-ro2` (2026-11-29; proposed, waiting for the owner's ear)
+
+**Why:** on track 021 the owner, a native speaker, heard "a foreigner singing in Romanian": wrong vowels stretched on held notes, ă (and î) butchered, a very acute voice. Three fixes, all opt-in (`hanami-ro` and every earlier render stay bit-identical: the 021 audition lines rendered with this engine and with the previous commit are sample-identical):
+
+1. **Held notes sustain the vowel.** The cause was measured, not guessed: the duration model (as in OpenUtau) stretches every phoneme between two note onsets by one ratio, so on track 021 the offglide of "bo-ieri" lasted 330 ms (`I1`), "mari" 240 ms, "zău" 194 ms (`U1`), the ț of "lați" 224 ms. With `"hold": "nucleus"` (engine/svs.py, `HOLD_CAP_MS`) every non-vowel between two onsets keeps at most its native length and the vowel takes the rest: "ieri" now e 1.47 s, rx 60, `I1` 80 ms; "zău" e 0.94 s, `U1` 80 ms; "lați" a 0.89 s, ț 110, `I1` 80 ms.
+2. **ă = `eo`, î/â = `i0`** (`ro_vowels`, engine/lang_ro.py), picked by formants from every candidate vowel in Hanami's dictionaries (Praat Burg, the vowel held 1.5 s on G3, C4 and F4; the median of G3/C4 used, F4 is too sparse in harmonics to read):
+
+   | Hanami phoneme (dictionary) | F1 / F2 Hz | target |
+   |---|---|---|
+   | `ax` (German schwa; the old ă) | 568-658 / 1857-1864 | ă about 570 / 1410 (Recasens & Sánchez-Miret 2025) |
+   | **`eo`** (Korean ㅓ) | 606-728 / 1359-1380 | ă: F2 within 50 Hz |
+   | `ao`, `ah`, `e1`, `e2`, `er`, `ex`, `oe` | 520-736 / 1248-1840 | |
+   | `eu` (Korean ㅡ; the old î/â) | 369-511 / 1822-1854 | î about 415 / 1490 |
+   | **`i0`** (Vietnamese ư) | 392-498 / 1570-1682 | î: within 30-100 Hz |
+   | `uh`, `ir`, `ih`, `yy`, `eu1` | 344-577 / 1149-2237 | |
+
+   Against Hanami's own corner vowels (G3: a 770/1789, e 598/2231, i 382/2542, o 405/1138, u 288/1009) the old `ax` and `eu` sit at 53-56 % of the way from u to i on F2, i.e. front vowels like e and i: that is the "foreign" ă and î. `eo` sits at 24 % (ă: 29 % in the cross-study averages) and `i0` at 37 % with F1 near i (î: 34 %, and 33 % in the native male reader below).
+3. **A darker colour:** `hanami-ro2-dark` (Root and Nectar 50/50, gender -0.15) and `hanami-male-ro` (hanami-male with these fixes, an octave down). Gender alone was worse for words (below).
+
+**Native references (analysis only).** Registered in engine/third_party.json as `refs-romanian` (optional; `~/.cache/spectre/refs/romanian/`), measured only: never in the repo or a track, never training data, never voice conversion; Hanami's model is not retrained (Lotte V's terms allow derivative voices only through synth settings, and training on another singer would import that voice):
+
+| reference | what | licence |
+|---|---|---|
+| [1977 Crăciun în satul Lucăcești, jud. Maramureș](https://archive.org/details/1977CraciunInSatulLucacestiJudetulMaramuresTransilvaniaRomania) (archive.org, uploaded by George Motoc) | 7 home recordings of colinde and songs, Christmas Eve 1977, women's voices solo and in a group, 13 min | CC0 1.0 |
+| [LibriVox: Macedonski, *Cartea de aur*, ch. 4](https://archive.org/details/carteadeaur_2110_librivox) | read by a female reader, first 5 min | Public Domain Mark 1.0 |
+| [LibriVox: Coșbuc, *Balade și idile*, 1](https://archive.org/details/balade_si_idile_1908_librivox) | read by a male reader, 2:44 | Public Domain Mark 1.0 |
+
+Tried and not used: Wikimedia Commons (a 2017 colind de casă, CC BY-SA 4.0, and the Lingua Libre word recordings) refused this sandbox's downloads (HTTP 429); Common Voice needs a login; a "PD" church-choir item on archive.org has a doubtful licence.
+
+**What was measured** (Whisper medium for word times, Praat for formants; scripts in the session scratch, not kept):
+- **Held diphthongs in the colinde** (52 diphthongs on held notes of at least 180 ms, pitch steady within 0.6 st): the singers hold the nucleus; in about 70 % of them F2 shows no glide inside the held part at all (it happens in the move to the next note), and where it shows it takes 20-125 ms (median 82 ms), about 3-15 % of a note of 280 ms or longer ("eu" 61 ms of 490, "ei" 40 of 280, "ia" 20 of 775); only short notes (about 200 ms) give it 40-67 %. Hence the glide cap: 80 ms.
+- **Consonants in the speech** (high-band runs for s ș ț, the energy dip for r between vowels): s 70 / 105 ms (female / male reader, medians; upper quartiles 98 / 135), ș 60 / 53, ț 50 / 90, r 65 / 45 ms (a tap, not a trill, between vowels: 30 taps). Hence the caps: tap 60, fricatives and affricates 110; stops 90 and nasals 110 are hand-tuned.
+- **Misses, honestly:** the 1977 recordings are reverberant, noisy and in the Maramureș dialect, and Whisper's word labels on them are often wrong; their vowel formants did not separate (i and e read with F2 near 1100-1250 Hz), so they were used for timing only. The LibriVox vowels were read from one-syllable words, mostly reduced function words, and Whisper's word times are about ±0.1 s, so only the male reader's î (F1 277 / F2 1585, 6 words) was clean enough to use; the ă/î targets rest on the published averages above. No measurement here judges ă/î at the song's pitch (G4-B♭4: too few harmonics); the owner's ear does.
+
+**Whisper on the two audition lines** (medium, Romanian, characters right with diacritics and spaces ignored; Whisper drops diacritics, so this says nothing about ă/î; one take each, so a few points are noise):
+
+| render | characters | tilt (2-5 kHz vs 0.2-1 kHz) |
+|---|---|---|
+| A `hanami-ro` (track 021 as is) | 0.84 | -11.5 dB |
+| vowels only (`ro_vowels`, old timing) | 0.93 | -11.0 dB |
+| **B `hanami-ro2`** (vowels and held nucleus) | 0.85 | -11.1 dB |
+| gender -0.1 / -0.2 / -0.3 | 0.77 / 0.84 / 0.71 | -12.7 / -16.9 / -20.8 dB |
+| **C `hanami-ro2-dark`** (Root+Nectar, gender -0.15) | 0.90 | -19.0 dB |
+| **D `hanami-male-ro`** (an octave down) | 0.94 | -20.4 dB |
+
+B hears "Și vă duc pe Dumnezeu" where A heard "v-a dupt", and "boieri mari" as "poi e rimar" (the final i of "mari" is now a short palatal release, [marʲ], as in native speech). **Proposed:** `hanami-ro2` as the Romanian default (or `hanami-ro2-dark` if the owner wants it less acute in the same octave), once the owner approves by ear; until then `hanami-ro` stays the approved voice.
 
 ## Still open
 - Done 2026-11-26: the owner's ear approved the experiment ("good enough") and the mapping is wired as `"lang": "ro"` (`engine/lang_ro.py`, voice `hanami-ro`). Still open there: phrase-level elision across words, a stress-aware warning, and a native speaker's check of a full line in a mix.

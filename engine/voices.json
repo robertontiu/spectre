@@ -19,7 +19,9 @@
     "zh",
     "fr"
    ],
-   "languages_mapped": ["ro"],
+   "languages_mapped": [
+    "ro"
+   ],
    "languages_note": "Romanian is mapped, not recorded: `\"lang\": \"ro\"` (engine/lang_ro.py; approved by the owner's ear 2026-11-26). Recorded data per the bank's readme: English about 2 h, Japanese 40 min, German 17 min, Korean 11 min, Spanish 7 min, Mandarin 6 min, French 3 min (Latin 5 min without a dictionary); Spanish via `\"lang\": \"es\"` (engine/lang_es.py plus the bank's dsdict-es.yaml, MIT); other languages are not wired in the engine"
   },
   "leona": {
@@ -284,6 +286,107 @@
    "audition": "examples/vocals/svs/romanian-hanami-experiment.mp3"
   },
   {
+   "id": "hanami-ro2",
+   "bank": "hanami",
+   "mode": "Root",
+   "gender": 0.0,
+   "lang": "ro",
+   "range": "A3-D5 (usable G3-F5; most data G3-D5, peak G4)",
+   "range_midi": [
+    55,
+    77
+   ],
+   "tags": {
+    "gender": "female",
+    "register": "mezzo-soprano / pop alto-soprano",
+    "language": "Romanian (mapped from Hanami's other languages; no Romanian training data)",
+    "timbre": [
+     "warm",
+     "clear",
+     "natural",
+     "medium-bright"
+    ],
+    "emotions": [
+     "tender",
+     "sincere",
+     "warm",
+     "nostalgic",
+     "hopeful"
+    ],
+    "genres": [
+     "Romanian folk and pop lines",
+     "joc and fusion hooks",
+     "ballad"
+    ],
+    "bad_at": [
+     "a native accent: still Hanami with no Romanian data (closer than hanami-ro: ă and î measured against native values, held diphthongs fixed)",
+     "male parts",
+     "grit",
+     "political subjects (forbidden by the licence)"
+    ]
+   },
+   "settings": "hanami-ro with the 2026-11-29 fixes after the owner heard track 021 (\"like a foreigner singing in Romanian\"): held notes sustain the vowel (`\"hold\": \"nucleus\"`: glides, offglides and consonants kept to their native lengths, engine/svs.py HOLD_CAP_MS) and ă = `eo`, î/â = `i0` (`ro_vowels`, picked by formants against native Romanian values). Opt-in: hanami-ro stays bit-identical. PROPOSED, not yet approved by the owner's ear; see docs/voice/languages/ro.md \"Native references\". Never a political subject (Lotte V's terms)",
+   "audition": "pending: the A-D audition sent to the owner (B)",
+   "hold": "nucleus",
+   "ro_vowels": {
+    "ă": "eo",
+    "â": "i0",
+    "î": "i0"
+   }
+  },
+  {
+   "id": "hanami-ro2-dark",
+   "bank": "hanami",
+   "gender": -0.15,
+   "lang": "ro",
+   "range": "A3-D5 (usable G3-F5; most data G3-D5, peak G4)",
+   "range_midi": [
+    55,
+    77
+   ],
+   "tags": {
+    "gender": "female",
+    "register": "mezzo-soprano / pop alto-soprano",
+    "language": "Romanian (mapped from Hanami's other languages; no Romanian training data)",
+    "timbre": [
+     "darker (tilt -19 dB against -11 for hanami-ro2)",
+     "warm",
+     "softer",
+     "less acute"
+    ],
+    "emotions": [
+     "tender",
+     "sincere",
+     "warm",
+     "nostalgic",
+     "hopeful"
+    ],
+    "genres": [
+     "Romanian folk and pop lines",
+     "joc and fusion hooks",
+     "ballad"
+    ],
+    "bad_at": [
+     "a native accent: still Hanami with no Romanian data (closer than hanami-ro: ă and î measured against native values, held diphthongs fixed)",
+     "male parts",
+     "grit",
+     "political subjects (forbidden by the licence)"
+    ]
+   },
+   "settings": "hanami-ro2 with Hanami's Root and Nectar modes blended 50/50 and gender -0.15: the darker, less acute colour the owner asked for, same key and register. Chosen over gender -0.1/-0.2/-0.3 alone by Whisper and tilt (docs/voice/languages/ro.md). A track's `gender` overrides the voice's: leave it out of the inst. PROPOSED, not yet approved",
+   "audition": "pending: the A-D audition sent to the owner (C)",
+   "hold": "nucleus",
+   "ro_vowels": {
+    "ă": "eo",
+    "â": "i0",
+    "î": "i0"
+   },
+   "mix": {
+    "Root": 0.5,
+    "Nectar": 0.5
+   }
+  },
+  {
    "id": "hanami-es-soft",
    "bank": "hanami",
    "mode": "Nectar",
@@ -490,6 +593,62 @@
    "audition": "examples/vocals/svs/voices/hanami-male.mp3"
   },
   {
+   "id": "hanami-male-ro",
+   "bank": "hanami",
+   "mode": "Root",
+   "gender": -0.2,
+   "sing_up": 12,
+   "audition_transpose": -12,
+   "range": "B2-E4 (tested; Hanami sings the line an octave higher, inside her trained range, and the synthesizer moves it down)",
+   "range_midi": [
+    45,
+    65
+   ],
+   "tags": {
+    "gender": "male (Hanami's model an octave down with its formants lowered: no male singer was recorded)",
+    "register": "baritone / low tenor colour",
+    "timbre": [
+     "dark (tilt -20 dB)",
+     "soft",
+     "a little breathy (0.14)",
+     "even",
+     "Hanami's vibrato and phrasing"
+    ],
+    "emotions": [
+     "tender",
+     "calm",
+     "sincere",
+     "intimate"
+    ],
+    "genres": [
+     "ballad",
+     "folk",
+     "lo-fi",
+     "Latin pop lines (hanami-male-es)",
+     "choir tenor and bass under Hanami and LEONA",
+     "low doubles of a female line"
+    ],
+    "bad_at": [
+     "brightness and bite (tilt -20 dB against -8.6 for hanami): give it the 8 kHz shelf",
+     "grit, shouting",
+     "a trained male singer's ring: no male singer is in it",
+     "gender below -0.4: words fail",
+     "one take in four blurs a word boundary for Whisper (6 of 8 seeds read the audition line in full): check the line, change `seed`"
+    ],
+    "timbre_note": "approved by the owner by ear, 2026-11-25 (\"it is more clear\"); the timbre words are read from measurements",
+    "language": "Romanian (hanami-ro2's mapping)"
+   },
+   "settings": "hanami-male singing Romanian with hanami-ro2's fixes (held notes sustain the vowel (`\"hold\": \"nucleus\"`: glides, offglides and consonants kept to their native lengths, engine/svs.py HOLD_CAP_MS) and ă = `eo`, î/â = `i0` (`ro_vowels`, picked by formants against native Romanian values)): write the line an octave below hanami-ro2 (B2-E4). PROPOSED, not yet approved. Never a political subject",
+   "audition": "pending: the A-D audition sent to the owner (D)",
+   "lang": "ro",
+   "hold": "nucleus",
+   "ro_vowels": {
+    "ă": "eo",
+    "â": "i0",
+    "î": "i0"
+   }
+  },
+  {
    "id": "hanami-male-es",
    "bank": "hanami",
    "mode": "Root",
@@ -545,6 +704,8 @@
   "mix": "a voice entry may give \"mix\": {mode: weight} instead of \"mode\" to blend vocal modes (speaker embeddings interpolated)",
   "not available": "these banks have no breathiness, tension, voicing or energy controls (their models were trained without them)",
   "lang": "\"en\" (default) or \"es\" (Hanami only): the language the lyrics are read in. A voice id may set it (hanami-es, hanami-es-soft); a track's `lang` overrides it. Spanish: engine/lang_es.py, docs/voice/languages/es.md",
-  "sing_up": "hanami-male, hanami-male-es: a voice entry's \"sing_up\" (semitones) makes the bank's duration and pitch models sing that far above the written notes, inside its trained register; the pitch curve is moved back down before the acoustic model and the vocoder (no other model), and the voice's `gender` (-0.2) lowers the formants. Lotte V's terms name this as allowed: a derivative voice made with the synthesizer's own settings."
+  "sing_up": "hanami-male, hanami-male-es: a voice entry's \"sing_up\" (semitones) makes the bank's duration and pitch models sing that far above the written notes, inside its trained register; the pitch curve is moved back down before the acoustic model and the vocoder (no other model), and the voice's `gender` (-0.2) lowers the formants. Lotte V's terms name this as allowed: a derivative voice made with the synthesizer's own settings.",
+  "hold": "a voice entry's (or a track's `svs_hold`) \"model\" (default, as OpenUtau: every phoneme between two note onsets stretched by one ratio) or \"nucleus\" (hanami-ro2: the non-vowels keep at most their native lengths, engine/svs.py HOLD_CAP_MS, and the vowel takes the rest of the note)",
+  "ro_vowels": "a voice entry's (or a track's) Romanian vowel overrides for lang ro, e.g. {\"ă\": \"eo\", \"â\": \"i0\", \"î\": \"i0\"} (hanami-ro2); none keeps the approved mapping"
  }
 }

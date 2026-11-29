@@ -31,6 +31,13 @@ import numpy as np
 SR = 44100
 PAD_MS = 500.0  # OpenUtau: room for the consonants before the first note
 HEAD_FR = TAIL_FR = 8
+# hold "nucleus" (Bank.render; `hanami-ro2`): the longest a non-vowel phoneme between two note onsets may last, ms,
+# by phoneme or by its dsdict type. Measured on native references (docs/voice/languages/ro.md "Native references"):
+# glides 80 (median glide of held notes in the Lucăcești colinde), tap 60 (r between vowels, LibriVox speech,
+# median 65 / 45 ms), fricatives and affricates 110 (s ș ț in speech: medians 50-105, upper quartiles 62-135);
+# stops, nasals and the rest are hand-tuned.
+HOLD_CAP_MS = {"semivowel": 80.0, "tap": 60.0, "fricative": 110.0, "affricate": 110.0, "trill": 90.0, "stop": 90.0,
+               "nasal": 110.0, "aspirate": 110.0, "glottal": 60.0}
 VERSION = 2  # bump when the rendering changes: part of every phrase cache key
 LANG_VERSION = 1  # bump when a non-English G2P (lang_es.py) changes: part of those phrases' cache keys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -258,18 +265,18 @@ class Bank:
             return None
         return ["".join(c for c in ph if not c.isdigit()).lower() for ph in prons[0]]
 
-    def syllables(self, word, n, lang="en", prev=None):
+    def syllables(self, word, n, lang="en", prev=None, ro_vowels=None):
         """A word's phonemes cut into n syllables (one vowel each). Consonants between two vowels: one goes to the
         next syllable, the rest stay with the previous one (Spanish: lang_es.syllables). Falls back to each hyphen
         part spelled on its own."""
         parts = [x for x in word.split("-") if x]
         if lang == "ro":  # Romanian by phoneme mapping (engine/lang_ro.py; Hanami only)
             import lang_ro
-            cut = lang_ro.syllables(word, n)
+            cut = lang_ro.syllables(word, n, ro_vowels)
             if cut:
                 return cut
             _warn(f"word {word!r}: {n} notes but the Romanian syllables don't match; hyphenate it (pri-mă-va-ră)")
-            out = lang_ro.g2p_ro("-".join(parts))[:n]
+            out = lang_ro.g2p_ro("-".join(parts), ro_vowels)[:n]
             return out + [["a"]] * (n - len(out))
         if lang == "es":
             import lang_es
@@ -312,14 +319,19 @@ class Bank:
 
     # -------------------------------------------------------------------------------------------- one phrase
     def render(self, sylls, notes, mode, seed, steps=20, pitch_steps=10, gender=0.0, velocity=1.0, breath=False,
-               tail_sp_ms=300.0, detune_cents=0.0, mix=None, vibrato=1.0, f0_shift=0.0):
+               tail_sp_ms=300.0, detune_cents=0.0, mix=None, vibrato=1.0, f0_shift=0.0, hold="model"):
         """sylls: [phonemes per syllable]; notes: [(start_ms, dur_ms, midi, syllable index)] contiguous, in order
         (melisma notes repeat the syllable index). Returns (wave, t0_ms, phones).
         vibrato: scales the pitch model's vibrato and other fast pitch movement inside held notes (transitions
         between notes are kept). 1.0 = as the model sings it (bit-identical).
         f0_shift: semitones added to the pitch curve after the pitch model, before the acoustic model and the
         vocoder: the duration and pitch models work at the written register (where the bank was trained), the sound is
-        made lower or higher (the `hanami-male` voices: a voice's `sing_up`). 0 = off (bit-identical)."""
+        made lower or higher (the `hanami-male` voices: a voice's `sing_up`). 0 = off (bit-identical).
+        hold: "model" (default, bit-identical: every phoneme between two note onsets is stretched by the same ratio,
+        as OpenUtau does) or "nucleus": between two note onsets the glides, offglides and consonants are kept to
+        at most their length in native Romanian singing and speech (HOLD_CAP_MS) and the syllable's vowel (its
+        nucleus) takes the rest, so a held note sustains the vowel and not the i/u of a diphthong or a coda
+        (`hanami-ro2`)."""
         fm = self.frame_ms
         rng = np.random.default_rng(seed)
         first_note = {}
@@ -359,8 +371,19 @@ class Bank:
         i = n0
         for k in range(1, len(groups)):
             g = dpred[i:i + len(groups[k])]
-            r = (pos[k + 1] - pos[k]) / max(g.sum(), 1e-6)
-            starts += list(pos[k] + np.concatenate([[0], np.cumsum(g * r)])[:-1])
+            span = pos[k + 1] - pos[k]
+            r = span / max(g.sum(), 1e-6)
+            d = g * r
+            nuc = None
+            if hold == "nucleus":
+                nuc = next((q for q, (x, _, part) in enumerate(groups[k]) if part == "nu" and x not in ("SP", "AP")
+                            and self.types.get(x) == "vowel"), None)
+            if nuc is not None:  # the other phonemes keep at most their native length; the vowel takes the rest
+                for q, (x, _, _) in enumerate(groups[k]):
+                    if q != nuc:
+                        d[q] = min(d[q], HOLD_CAP_MS.get(x, HOLD_CAP_MS.get(self.types.get(x), d[q])))
+                d[nuc] = span - (d.sum() - d[nuc])
+            starts += list(pos[k] + np.concatenate([[0], np.cumsum(d)])[:-1])
             i += len(groups[k])
         ends = starts[1:] + [pos[-1]]
         phones = [(x, s, en, k, part) for (x, k, part), s, en in zip(flat[1:], starts, ends)
@@ -519,6 +542,8 @@ def take(p, notes, total_n, seed, jitter_ms=0.0, detune_cents=0.0):
     # the bank sings `up` semitones above the written notes and the pitch curve is moved back down inside the
     # synthesizer (the male voices: hanami-male; module docstring)
     up = int(v.get("sing_up", 0))
+    hold = str(p.get("svs_hold", v.get("hold", "model")))  # "nucleus": held notes sustain the vowel (Bank.render)
+    ro_vowels = p.get("ro_vowels", v.get("ro_vowels"))  # Romanian vowel overrides (lang_ro.g2p_ro; hanami-ro2)
     groups = _groups(p, notes)
     lang = str(p.get("lang") or v.get("lang") or "en")
     if lang != "en" and lang not in info.get("languages", ["en"]) + info.get("languages_mapped", []):
@@ -549,7 +574,9 @@ def take(p, notes, total_n, seed, jitter_ms=0.0, detune_cents=0.0):
                    words, [(round(a, 1), round(d, 1), m, k) for a, d, m, k in ns], pseed,
                    *(() if lang == "en" else ("lang", lang, LANG_VERSION)),
                    *(() if vib == 1.0 else ("vib", vib)),
-                   *(() if not up else ("sing_up", up)))
+                   *(() if not up else ("sing_up", up)),
+                   *(() if hold == "model" else ("hold", hold, sorted(HOLD_CAP_MS.items()))),
+                   *(() if not ro_vowels else ("ro_vowels", sorted(ro_vowels.items()))))
         path = os.path.join(PHRASES, key[:2], key + ".npz")
         if os.path.exists(path):
             z = np.load(path)
@@ -570,15 +597,16 @@ def take(p, notes, total_n, seed, jitter_ms=0.0, detune_cents=0.0):
                     prev = phs[-1][-1] if phs and phs[-1] else prev
                 kk = (word, n, prev)
                 if kk not in done:
-                    done[kk] = bank.syllables(word, n, lang, prev)
+                    done[kk] = (bank.syllables(word, n, lang, prev, ro_vowels) if ro_vowels
+                                else bank.syllables(word, n, lang, prev))
                 phs.append(done[kk][si])
             if up:  # sung `up` semitones higher (the bank's trained register), moved back down in the synthesizer
                 wav, t0, _ = bank.render(phs, [(a, d, m + up, k) for a, d, m, k in ns], mode, pseed, steps=steps,
                                          gender=gender, velocity=velocity, breath=br, detune_cents=detune_cents,
-                                         mix=mix, vibrato=vib, f0_shift=-float(up))
+                                         mix=mix, vibrato=vib, f0_shift=-float(up), hold=hold)
             else:
                 wav, t0, _ = bank.render(phs, ns, mode, pseed, steps=steps, gender=gender, velocity=velocity,
-                                         breath=br, detune_cents=detune_cents, mix=mix, vibrato=vib)
+                                         breath=br, detune_cents=detune_cents, mix=mix, vibrato=vib, hold=hold)
             os.makedirs(os.path.dirname(path), exist_ok=True)
             _atomic_save(path, lambda t: np.savez(open(t, "wb"), wav=wav, t0=t0))
         wav = wav.copy()

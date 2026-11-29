@@ -3477,6 +3477,96 @@
      "role": "piano"
     }
    ]
+  },
+  {
+   "id": "refs-romanian",
+   "kind": "files",
+   "required": false,
+   "for": "hanami-ro2 (engine/lang_ro.py vowel overrides, engine/svs.py HOLD_CAP_MS): native Romanian references for how sung vowels, held diphthongs and consonants are timed and coloured (docs/voice/languages/ro.md 'Native references'); analysed only, never used in a track, never training data, never voice conversion",
+   "licence": {
+    "name": "CC0 1.0 (the sung field recordings) and Public Domain Mark 1.0 (LibriVox readings)",
+    "terms": "public domain; measured only (formants, glide and consonant timing), nothing copied into the repo or a track"
+   },
+   "page": "https://archive.org/details/1977CraciunInSatulLucacestiJudetulMaramuresTransilvaniaRomania",
+   "root": "cache",
+   "path": "refs/romanian",
+   "size": 46781445,
+   "search_hint": "archive.org: the 1977 Christmas colinde recorded in Lucăcești, Maramureș (item 1977CraciunInSatulLucacestiJudetulMaramuresTransilvaniaRomania, CC0; the .flac files) and two LibriVox Romanian readings (items carteadeaur_2110_librivox, female reader, and balade_si_idile_1908_librivox, male reader; the 64kb mp3s). Each file goes to the path given.",
+   "mirror": "refs.tar",
+   "files": [
+    {
+     "path": "refs/romanian/lucacesti-1977/FemeieInRaiulCelLuminos.flac",
+     "size": 3140450,
+     "sha256": "3a6ead347f85bad78c347be0f2d3494a696a9e5b5ffd328f11a8548b968cd4ab",
+     "url": "https://archive.org/download/1977CraciunInSatulLucacestiJudetulMaramuresTransilvaniaRomania/FemeieInRaiulCelLuminos.flac",
+     "role": "sung",
+     "licence": "CC0 1.0"
+    },
+    {
+     "path": "refs/romanian/lucacesti-1977/GrupFemeiInceagradinacunalba.flac",
+     "size": 8830199,
+     "sha256": "6472d8f6869709eadf749b7fc1605ade9dd7d3ff311c0400d068c3156a25270b",
+     "url": "https://archive.org/download/1977CraciunInSatulLucacestiJudetulMaramuresTransilvaniaRomania/GrupFemeiInceagradinacunalba.flac",
+     "role": "sung",
+     "licence": "CC0 1.0"
+    },
+    {
+     "path": "refs/romanian/lucacesti-1977/MamucaHuibuifirule.flac",
+     "size": 8294888,
+     "sha256": "71461f55ceefd72a5941d98470974ee2c112e47eae74246da421fca8f5394f58",
+     "url": "https://archive.org/download/1977CraciunInSatulLucacestiJudetulMaramuresTransilvaniaRomania/MamucaHuibuifirule.flac",
+     "role": "sung",
+     "licence": "CC0 1.0"
+    },
+    {
+     "path": "refs/romanian/lucacesti-1977/MamucaIaraDara.flac",
+     "size": 8095573,
+     "sha256": "7ec0477c688bb777a5dd07567620919d728b0dc10536cc8f370063a30d9fbe22",
+     "url": "https://archive.org/download/1977CraciunInSatulLucacestiJudetulMaramuresTransilvaniaRomania/MamucaIaraDara.flac",
+     "role": "sung",
+     "licence": "CC0 1.0"
+    },
+    {
+     "path": "refs/romanian/lucacesti-1977/MamucaScoalateteioane.flac",
+     "size": 2158193,
+     "sha256": "4758377f374f4a1c3f38b1a5ffd2eb673b253650a85333ce7d0c0d69a6d04cc8",
+     "url": "https://archive.org/download/1977CraciunInSatulLucacestiJudetulMaramuresTransilvaniaRomania/MamucaScoalateteioane.flac",
+     "role": "sung",
+     "licence": "CC0 1.0"
+    },
+    {
+     "path": "refs/romanian/lucacesti-1977/MamucaSusinpoartacerului.flac",
+     "size": 4025741,
+     "sha256": "cdda8081193b830814716b23bb70a31f1d1adf001625fd56bb0117d83e7386b5",
+     "url": "https://archive.org/download/1977CraciunInSatulLucacestiJudetulMaramuresTransilvaniaRomania/MamucaSusinpoartacerului.flac",
+     "role": "sung",
+     "licence": "CC0 1.0"
+    },
+    {
+     "path": "refs/romanian/lucacesti-1977/MamucaTatucaN-ativazutvazut.flac",
+     "size": 3492529,
+     "sha256": "11b69e9bd5486f4dbc9c67985c4c3370ff42acc390a720010e0b7f8280526f9c",
+     "url": "https://archive.org/download/1977CraciunInSatulLucacestiJudetulMaramuresTransilvaniaRomania/MamucaTatucaN-ativazutvazut.flac",
+     "role": "sung",
+     "licence": "CC0 1.0"
+    },
+    {
+     "path": "refs/romanian/librivox/carteadeaur_04_macedonski_64kb.mp3",
+     "size": 7428302,
+     "sha256": "a56d4b395e82cd947a2f3c78561b771955590ef7f59c37fc238bfb6fdb0a066d",
+     "url": "https://archive.org/download/carteadeaur_2110_librivox/carteadeaur_04_macedonski_64kb.mp3",
+     "role": "speech",
+     "licence": "Public Domain Mark 1.0 (LibriVox)"
+    },
+    {
+     "path": "refs/romanian/librivox/baladesiidile_01_cosbuc_64kb.mp3",
+     "size": 1315570,
+     "sha256": "c5ebc922b4206404511615d1c1cdd2ba4c361874048d231d5294e698edb98eb6",
+     "url": "https://archive.org/download/balade_si_idile_1908_librivox/baladesiidile_01_cosbuc_64kb.mp3",
+     "role": "speech",
+     "licence": "Public Domain Mark 1.0 (LibriVox)"
+    }
+   ]
   }
  ]
 }

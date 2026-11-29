@@ -9,14 +9,18 @@ ch/gh before e/i; glides for the diphthongs and offglides `I1`/`U1`; a final non
 syllable and one note. Lotte V's terms forbid political use: never in a track with a political subject.
 """
 
-V = {"a": "a", "e": "e", "i": "i", "o": "o", "u": "u1", "ă": "ax", "â": "eu", "î": "eu"}
+_V = {"a": "a", "e": "e", "i": "i", "o": "o", "u": "u1", "ă": "ax", "â": "eu", "î": "eu"}
+V = _V
 GL = {"e": "y", "i": "y", "o": "w", "u": "w"}
 OFF = {"i": "I1", "u": "U1"}
 JE = {"e", "el", "ea", "ei", "ele", "eu", "este", "ești", "era", "eram", "erai", "erau"}
 C = {"b": ["b"], "d": ["d"], "f": ["f"], "v": ["v"], "s": ["s"], "z": ["z"], "l": ["l1"], "m": ["m"], "n": ["n"], "p": ["px"],
      "t": ["tx"], "ș": ["sh"], "ş": ["sh"], "ț": ["ts"], "ţ": ["ts"], "j": ["zh"], "r": ["rx"], "x": ["kx", "s"],
      "k": ["kx"], "q": ["kx"], "w": ["v"], "y": ["y"]}
-def g2p_ro(word):
+def g2p_ro(word, vowels=None):
+    """vowels: optional overrides of the vowel map, e.g. {"ă": "eo", "â": "i0", "î": "i0"} (the `ro_vowels` of a voice
+    such as `hanami-ro2`); None keeps the approved mapping (bit-identical)."""
+    V = dict(_V, **vowels) if vowels else _V
     parts = [p for p in word.lower().split("-") if p]
     letters = [(ch, k) for k, p in enumerate(parts) for ch in p]
     out = [[] for _ in parts]
@@ -71,12 +75,12 @@ def g2p_ro(word):
     return out
 
 
-def syllables(word, n):
+def syllables(word, n, vowels=None):
     """The word's phonemes as n syllables (one per hyphen part), or None when the hyphenation does not give n."""
     parts = [p for p in word.lower().strip(",.!?;:'\"()«»„”").split("-") if p]
     if not parts:
         return None
-    out = g2p_ro("-".join(parts))
+    out = g2p_ro("-".join(parts), vowels)
     if len(out) != n or any(not s for s in out):
         return None
     return out
