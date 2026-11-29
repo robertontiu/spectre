@@ -37,12 +37,16 @@ measurements (no audio, no transcript, no file name: the output names the take b
 Usage (run tools/remix/waitfree.sh whisper first: the model is a heavy job; `report` and `selftest` also render:
 waitfree.sh render):
   python3 tools/vocal_ref.py map TAKE.wav --project sessions/021-sculati/project.json --out sessions/021-sculati/phon_ref.json
-        [--track voice] [--sections c1,c2] [--offset S] [--band S] [--start S --end S]
+        [--track voice] [--sections c1,c2] [--offset S] [--band S] [--start S --end S] [--window A:B]
       align the take to the voice part's lyrics (all its sections in arrangement order, or --sections), find where
       the song's 0:00 sits in the take (--offset to give it), and write per note: the phonemes and their reference
       lengths (`dur_ms`, for `phon_ref`), the vowel-onset offset against the engine's note and the written grid,
       consonant lengths and levels against the vowel, the flow (vowel-to-vowel and glide transitions: where they
       fall against the note onset, F2 transition time) and per-phoneme measurements for the report.
+      --window A:B (song seconds) maps only the syllables sung there: a take of one line (per-line takes).
+  python3 tools/vocal_ref.py spread LINE1.json LINE2.json ... --project P --out phon_ref.json
+      per-line maps -> one phon_ref file: each line's entries copied onto every repeat of the same syllables
+      (refrains, a repeated closing line), with that place's note indices; a later map wins on overlap.
   python3 tools/vocal_ref.py report sessions/021-sculati/phon_ref.json [--project P] [--ours VOICE.wav] [--out R.json]
       render our voice for the same notes (dry, through the phrase cache; or --ours, a dry voice render starting at
       the song's 0:00), align it the same way and compare r, ș, ț, z, j, s and ă, î, e, o with the reference:
@@ -732,6 +736,9 @@ def print_summary(ref, ours=None):
 # ------------------------------------------------------------------------------------------------ commands
 def cmd_map(a):
     L = line(a.project, a.track, a.sections.split(",") if a.sections else None)
+    if a.window:  # one line of the song: a take of that line alone (per-line takes, `spread` copies it to its repeats)
+        w0, w1 = (float(x) for x in a.window.split(":"))
+        L["sylls"] = [s for s in L["sylls"] if w0 <= s["engine_ms"] / 1000 < w1]
     if not L["sylls"]:
         sys.exit("vocal_ref: no sung syllables in the selected sections")
     al = Aligner()
@@ -747,7 +754,7 @@ def cmd_map(a):
                take=dict(sha1=short_hash(a.take), start_s=a.start, end_s=a.end, offset_s=round(off + (a.start or 0), 3),
                          band_hz=round(hi)),
                project=os.path.relpath(os.path.abspath(a.project), ROOT), track=L["track"], voice=L["voice"],
-               sections=a.sections.split(",") if a.sections else None,
+               sections=a.sections.split(",") if a.sections else None, window=a.window,
                notes=notes, flow=fl, phones=[_round(p) for p in phones], summary=summary(phones))
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     json.dump(out, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -758,6 +765,37 @@ def cmd_map(a):
           f"{np.median([n['onset_grid_ms'] for n in notes]):+.0f} ms")
     print_summary(out["summary"])
     print(f"wrote {a.out}")
+
+
+def cmd_spread(a):
+    """Per-line maps (`map --window`) -> one phon_ref file: each line's entries copied onto every place in the voice
+    part where the same syllables (text and phonemes, consecutive) are sung again (a refrain, a repeated line), with
+    the note indices and engine times of that place. A later map wins where two cover the same notes."""
+    L = line(a.project, a.track)
+    sy = L["sylls"]
+    out, used = {}, []
+    for path in a.maps:
+        m = json.load(open(path, encoding="utf-8"))
+        seq = [(n["syl"], tuple(n["ph"])) for n in m["notes"]]
+        hits = [k for k in range(len(sy) - len(seq) + 1)
+                if all((sy[k + q]["text"], tuple(sy[k + q]["ph"])) == seq[q] for q in range(len(seq)))]
+        for k in hits:
+            for q, n in enumerate(m["notes"]):
+                s = sy[k + q]
+                e = dict(n, i=s["i"], notes=s["notes"], section=s["section"], engine_ms=round(s["engine_ms"], 1),
+                         grid_ms=round(s["grid_ms"], 1), src=m["take"]["sha1"])
+                e.pop("t_ms", None)
+                out[s["i"]] = e
+        used.append((m["take"]["sha1"], len(seq), [sy[k]["section"] + f"@{sy[k]['engine_ms'] / 1000:.2f}" for k in hits]))
+    for h, n, where in used:
+        print(f"take {h}: {n} syllables -> {len(where)} place(s): {', '.join(where) or 'NONE (phonemes differ?)'}")
+    res = dict(about="tools/vocal_ref.py spread: per-line reference timing copied onto each repeat of the line; "
+                     "no audio. Read by a svs voice part's \"phon_ref\".",
+               project=os.path.relpath(os.path.abspath(a.project), ROOT), track=L["track"], voice=L["voice"],
+               notes=[out[i] for i in sorted(out)])
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    json.dump(res, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"{len(out)} of {len(sy)} sung syllables have a reference; wrote {a.out}")
 
 
 def _shift(y, off_s):
@@ -948,6 +986,12 @@ def main():
     m.add_argument("--band", type=float, default=0.6, help="seconds a syllable may sit off its note (default 0.6)")
     m.add_argument("--start", type=float, help="use the take from this second")
     m.add_argument("--end", type=float, help="use the take up to this second")
+    m.add_argument("--window", help="A:B song seconds: map only the syllables sung there (a take of one line)")
+    sp = sub.add_parser("spread", help="per-line maps -> one phon_ref file covering every repeat of each line")
+    sp.add_argument("maps", nargs="+")
+    sp.add_argument("--project", required=True)
+    sp.add_argument("--out", required=True)
+    sp.add_argument("--track")
     r = sub.add_parser("report", help="compare the reference's consonants and vowels with our voice")
     r.add_argument("ref")
     r.add_argument("--project")
@@ -964,7 +1008,7 @@ def main():
     s = sub.add_parser("selftest", help="the round trip on a render of two lines of track 021")
     s.add_argument("--keep", help="folder for the test files (default: a new temporary folder)")
     a = ap.parse_args()
-    {"map": cmd_map, "report": cmd_report, "text": cmd_text, "selftest": cmd_selftest}[a.cmd](a)
+    {"map": cmd_map, "spread": cmd_spread, "report": cmd_report, "text": cmd_text, "selftest": cmd_selftest}[a.cmd](a)
 
 
 if __name__ == "__main__":
