@@ -24,10 +24,21 @@ One step (one unit: a library step or a sanctioned merge)
         why and which lock it breaks (V2 section 7)
   own-check S [--revert]           the ownership diff so far (exit 1 on a violation; --revert reverts them)
   step-end S [--allow L<n> ...] [--tokens-in N] [--tokens-out N] [--cost USD] [--note TEXT] [--abort]
+            [--no-checks] [--no-audio]
         close the step: scope.layer_ownership (non-owned changes reverted, the step fails), the layers validate,
         the locks hold (--allow: lock ids a queued request sanctioned), ledger.block_shape (exactly one new block of
         the fixed shape under the cap). Exit 1 on failure; the step stays open to be fixed. --abort restores the
         snapshot and closes the step as aborted
+
+Checks and views (engine/checks; docs/MANUAL.md "Checks"; V2 6, 6.1)
+  check S [STEP|UNIT] [--id ID ...] [--no-audio] [--json]
+        run the configured checks of a step (default: the open step) against the current layers, with the genre's
+        engine/genres/<genre>/checks.json; one line per check: pass/fail/warn/skip/off, the value against the
+        threshold. Exit 1 when an error-level check fails (what step-end would refuse)
+  check --list [STEP] [--genre G]  the registry: ids, steps, severities, thresholds and sources
+  view S [STEP] [--view NAME ...] [--no-png] [--json]
+        write the step's views (steps.json `views`, overridable per genre) to <session>/renders/views/<step>/:
+        a compact JSON of numbers beside each PNG; prints the JSON paths and the numbers
 
 Ledger (ledger.json)
   ledger add S --decision TEXT ... --lock TEXT[@layer:/json/pointer] ... --open TEXT ...
@@ -182,7 +193,7 @@ def cmd_step_end(a):
             print(f"allowed by the queue item or a ruling: {', '.join(auto)}")
         allow += auto
     r = SS.step_end(sdir, allow=allow, tokens_in=a.tokens_in, tokens_out=a.tokens_out,
-                    cost_usd=a.cost, note=a.note, abort=a.abort)
+                    cost_usd=a.cost, note=a.note, abort=a.abort, checks=not a.no_checks, audio=not a.no_audio)
     if r.get("aborted"):
         print(f"step {r['unit']} aborted; restored {r['reverted'] or 'nothing'}")
         return 1
@@ -192,6 +203,70 @@ def cmd_step_end(a):
         print(f"FAIL {f}")
     print(f"step {r['unit']}: {'passed, closed' if r['ok'] else 'failed, still open (fix and step-end again, or --abort)'}")
     return 0 if r["ok"] else 1
+
+
+def _step_arg(a, sdir):
+    if a.step:
+        return a.step
+    cur = SS.load_state(sdir).get("current")
+    if not cur:
+        raise SS.SessionError("no step is open: name the step (tools/v2.py check S STEP)")
+    return cur["unit"]
+
+
+def cmd_check(a):
+    import checks as CK
+    from checks import config as CF
+    if a.list:
+        rows = []
+        st1 = a.step or a.session  # with --list the one positional is the step
+        steps = [st1] if st1 else None
+        for cid in CK.ids():
+            c = CF.base()["checks"].get(cid, {})
+            sts = steps or (c.get("steps") or ["(genre)"])
+            for st in sts:
+                if steps and cid not in CF.ids_for(steps, a.genre):
+                    continue
+                eff = CF.effective(cid, st if st != "(genre)" else None, a.genre)
+                rows.append({"id": cid, "step": st, "severity": eff["severity"], "params": eff["params"],
+                             "source": eff["source"], "needs": list(CK.get(cid).needs)})
+        if a.json:
+            print(json.dumps(rows, indent=1))
+        else:
+            for r in rows:
+                print(f"{r['id']:<34} {r['step']:<12} {r['severity']:<5} {json.dumps(r['params'])[:70]}  "
+                      f"[{r['source'] or '-'}]")
+        return 0
+    if not a.session:
+        raise SS.SessionError("name a session, or use --list")
+    sdir = _sess(a)
+    unit = _step_arg(a, sdir)
+    wf = SS.workflow_of(SS.load_state(sdir))
+    steps = next((list(u["steps"]) for u in W.units(wf) if u["id"] == unit), [unit])
+    res = CK.run_unit(sdir, unit, steps=steps, ids=a.id or None, audio=not a.no_audio, wf=wf,
+                      genre=wf.get("genre"))
+    if a.json:
+        print(json.dumps(res, indent=1, default=str))
+    else:
+        for r in res:
+            print(f"{r['result'].upper():<4}  [{r['severity']}] {r['message']}")
+        sm = CK.summary(res)
+        print(f"{unit}: {sm['pass']} pass, {sm['fail']} fail, {sm['warn']} warn, {sm['skip']} skip, {sm['off']} off")
+    return 1 if any(r["result"] == "fail" for r in res) else 0
+
+
+def cmd_view(a):
+    from checks import views as VW
+    sdir = _sess(a)
+    step = _step_arg(a, sdir)
+    res = VW.run(sdir, step, names=a.view or None, png=not a.no_png)
+    if a.json:
+        print(json.dumps({k: v["data"] for k, v in res.items()}, indent=1, default=str))
+    else:
+        for n, v in res.items():
+            print(f"{n}: {v['json'] or '-'}" + (f"  (+ {os.path.basename(v['png'])})" if v["png"] else ""))
+            print("  " + json.dumps(v["data"], default=str)[:400])
+    return 0
 
 
 def cmd_ledger(a):
@@ -574,7 +649,25 @@ def main(argv=None):
     p.add_argument("--cost", type=float, help="USD")
     p.add_argument("--note")
     p.add_argument("--abort", action="store_true")
+    p.add_argument("--no-checks", action="store_true", help="skip the registry checks (tests only)")
+    p.add_argument("--no-audio", action="store_true", help="skip the registry checks that read a render")
     p.set_defaults(fn=cmd_step_end)
+    p = sub.add_parser("check", help="run a step's registry checks")
+    p.add_argument("session", nargs="?", help="NNN-name under sessions/, or a path")
+    p.add_argument("step", nargs="?", help="a library step or unit (default: the open step)")
+    p.add_argument("--root", help="the sessions folder (default: sessions/)")
+    p.add_argument("--id", action="append", help="run only this check id (repeat)")
+    p.add_argument("--no-audio", action="store_true", help="skip the checks that read a render")
+    p.add_argument("--list", action="store_true", help="list the registry instead")
+    p.add_argument("--genre", help="with --list: the genre whose checks.json applies")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_check)
+    p = sess(sub.add_parser("view", help="write a step's views (JSON numbers + PNG)"))
+    p.add_argument("step", nargs="?", help="default: the open step")
+    p.add_argument("--view", action="append", help="only this view (repeat)")
+    p.add_argument("--no-png", action="store_true")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_view)
     p = sub.add_parser("ledger", help="the track ledger")
     p.add_argument("action", choices=("add", "show", "check"))
     sess(p)

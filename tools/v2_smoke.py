@@ -197,6 +197,7 @@ def test_ownership_and_ledger(tmp):
                      skip=["detail"], tempo_layer="harmony")[0]
     pdir = os.path.join(sdir, "project")
     R = ["--root", root]
+    RE = R + ["--no-checks"]  # the registry checks are tested in tools/test_checks.py
 
     def put(ly):
         LY.write_layers(pdir, {ly: split[ly]})
@@ -208,7 +209,7 @@ def test_ownership_and_ledger(tmp):
     v2cli("step-begin", "901-own", *R, "brief")
     put("brief")
     block("--decision", "swing at 120")
-    rc, out = v2cli("step-end", "901-own", *R)
+    rc, out = v2cli("step-end", "901-own", *RE)
     check("3. brief step passes", rc == 0, out.strip().splitlines()[-1])
     # palette writes mix.json too: a violation, reverted
     v2cli("step-begin", "901-own", *R, "palette")
@@ -216,19 +217,19 @@ def test_ownership_and_ledger(tmp):
     put("mix")
     rc_own, out_own = v2cli("own-check", "901-own", *R)
     block("--decision", "the quintet")
-    rc, out = v2cli("step-end", "901-own", *R)
+    rc, out = v2cli("step-end", "901-own", *RE)
     reverted = not os.path.exists(os.path.join(pdir, "mix.json"))
     check("3. ownership diff: palette writing mix.json fails step-end", rc_own == 1 and rc == 1 and
           "scope.layer_ownership" in out, "own-check exit 1, step-end exit 1")
     check("3. ownership diff: the non-owned change is reverted, the owned one kept", reverted and
           os.path.exists(os.path.join(pdir, "palette.json")), "mix.json removed, palette.json kept")
-    rc, out = v2cli("step-end", "901-own", *R)
+    rc, out = v2cli("step-end", "901-own", *RE)
     check("3. palette passes once the violation is gone", rc == 0, out.strip().splitlines()[-1])
     # harmony locks the tempo
     v2cli("step-begin", "901-own", *R, "harmony")
     put("harmony")
     rc, out = block("--decision", "rhythm changes in Bb", "--lock", "tempo 120@harmony:/bpm")
-    rc, out = v2cli("step-end", "901-own", *R)
+    rc, out = v2cli("step-end", "901-own", *RE)
     check("3. harmony passes and locks the tempo", rc == 0 and "L1" in v2cli("ledger", "show", "901-own", *R)[1], "")
     # melody may not touch harmony; skipping ahead to holistic needs --out-of-order
     rc, out = v2cli("step-begin", "901-own", *R, "holistic")
@@ -240,11 +241,11 @@ def test_ownership_and_ledger(tmp):
     H["bpm"] = 132
     json.dump(H, open(os.path.join(pdir, "harmony.json"), "w"))
     block("--decision", "everything at once, tempo up")
-    rc, out = v2cli("step-end", "901-own", *R)
+    rc, out = v2cli("step-end", "901-own", *RE)
     check("3. holistic owns every layer: no ownership violation", "scope.layer_ownership" not in out, "")
     check("3. lock check: the holistic pass changing the locked tempo fails", rc == 1 and "lock L1 broken" in out,
           [x for x in out.splitlines() if "L1" in x][0][:100] if "L1" in out else out[-200:])
-    rc, out = v2cli("step-end", "901-own", *R, "--allow", "L1")
+    rc, out = v2cli("step-end", "901-own", *RE, "--allow", "L1")
     check("3. lock check: --allow L1 (a queued request) passes", rc == 0, out.strip().splitlines()[-1])
     # a ruling at priority 1 locks 132; a later ordinary lock at 120 on the same path does not supersede it
     rc, out = v2cli("ledger", "add", "901-own", *R, "--ruling", "R1", "--priority", "1", "--decision",
@@ -268,7 +269,7 @@ def test_ownership_and_ledger(tmp):
     L["blocks"].append(big)
     L["blocks"][0]["decisions"] = ["rewritten history"]
     LG.save(os.path.join(sdir, "ledger.json"), L)
-    rc, out = v2cli("step-end", "901-own", *R)
+    rc, out = v2cli("step-end", "901-own", *RE)
     L2 = LG.load(os.path.join(sdir, "ledger.json"))
     check("4. ledger cap: a hand-written oversize block fails step-end", rc == 1 and "over the cap" in out,
           f"block ~{LG.tokens(big)} tokens vs cap {LG.CAP}")
@@ -277,7 +278,7 @@ def test_ownership_and_ledger(tmp):
     L2["blocks"].pop()
     LG.save(os.path.join(sdir, "ledger.json"), L2)
     rc, out = block("--decision", "release master for the combo")
-    rc, out = v2cli("step-end", "901-own", *R)
+    rc, out = v2cli("step-end", "901-own", *RE)
     check("4. a block under the cap passes", rc == 0, out.strip().splitlines()[-1])
     S = SC.load(os.path.join(sdir, "scorecard.json"))
     sm = SC.summary(S)

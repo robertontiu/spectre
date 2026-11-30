@@ -26,6 +26,9 @@ The lifecycle of one step (one unit of the genre's workflow: a library step or a
                         3. the locks hold (ledger.check_locks); `allow` = lock ids a queued request sanctioned
                         4. ledger.block_shape: earlier blocks unchanged (restored if not), exactly one new block,
                            for this unit, of the fixed shape, under the cap
+                        5. the unit's registry checks (engine/checks; docs/MANUAL.md "Checks"), with the genre's
+                           checks.json: a failing `error` check fails the step, a `warn` is a warning for the
+                           reviewer; checks=False skips them (tests), audio=False skips the ones that read a render
                         A failed step-end leaves the step open (fix and call again); abort=True restores the
                         snapshot and closes the step as aborted. Every check result goes to the scorecard.
 """
@@ -35,6 +38,7 @@ import json
 import os
 import re
 import shutil
+import sys
 
 from . import REPO
 from . import layers as LY
@@ -272,7 +276,8 @@ def own_check(sdir, revert_violations=False):
     return d
 
 
-def step_end(sdir, allow=(), tokens_in=None, tokens_out=None, cost_usd=None, note=None, abort=False):
+def step_end(sdir, allow=(), tokens_in=None, tokens_out=None, cost_usd=None, note=None, abort=False, checks=True,
+             audio=True):
     st = load_state(sdir)
     wf = workflow_of(st)
     cur = st.get("current")
@@ -349,6 +354,10 @@ def step_end(sdir, allow=(), tokens_in=None, tokens_out=None, cost_usd=None, not
     rep["failures"] += [f"ledger.block_shape: {e}" for e in lerr]
     SC.add(S, kind="ledger", id="ledger.block_shape", role="tool", result="fail" if lerr else "pass",
            value=LG.tokens(new[0]) if len(new) == 1 else None, threshold=LG.CAP, **base)
+    # 5. the step's registry checks (engine/checks, docs/MANUAL.md "Checks"): an error that fails keeps the step
+    # open; every result goes to the scorecard; warns are the reviewer's context
+    if checks and layers and not errs:
+        rep["checks"] = run_checks(sdir, cur["unit"], wf, layers, S, base, rep, audio=audio)
     rep["ok"] = not rep["failures"]
     SC.add(S, kind="step", role="creative", result="pass" if rep["ok"] else "fail", note=note, tokens_in=tokens_in,
            tokens_out=tokens_out, cost_usd=cost_usd, **base)
@@ -359,6 +368,40 @@ def step_end(sdir, allow=(), tokens_in=None, tokens_out=None, cost_usd=None, not
         save_state(sdir, st)
         shutil.rmtree(P["snap"])
     return rep
+
+
+def run_checks(sdir, unit, wf, layers, S, base, rep, audio=True):
+    """Run the unit's configured checks; add each result to the scorecard S and failures and warnings to rep."""
+    import importlib
+    from . import ENGINE
+    if ENGINE not in sys.path:
+        sys.path.insert(0, ENGINE)
+    try:
+        CK = importlib.import_module("checks")
+        steps = next((list(u["steps"]) for u in W.units(wf) if u["id"] == unit), [unit])
+        res = CK.run_unit(sdir, unit, steps=steps, layers=layers, genre=wf.get("genre"), wf=wf, audio=audio)
+    except Exception as e:  # a broken registry is reported, never a silent pass
+        rep["failures"].append(f"checks: the registry raised {type(e).__name__}: {e}")
+        return {"error": str(e)}
+    for r in res:
+        if r["result"] == "off":
+            continue
+        SC.add(S, kind="check", id=r["id"], role="tool", result=r["result"], value=_jsonable(r.get("value")),
+               threshold=_jsonable(r.get("threshold")), items=r.get("items") or None,
+               note=r.get("note"), **base)
+        if r["result"] == "fail":
+            rep["failures"].append(r["message"])
+        elif r["result"] == "warn":
+            rep["warnings"].append(r["message"])
+    return CK.summary(res)
+
+
+def _jsonable(v):
+    try:
+        json.dumps(v)
+        return v
+    except TypeError:
+        return json.loads(json.dumps(v, default=str))
 
 
 def status(sdir):
