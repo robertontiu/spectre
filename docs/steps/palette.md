@@ -55,6 +55,14 @@ Conventions: [README.md](README.md). Background this doc condenses: [PRODUCTION.
 - **palette.general.R17** [guide] Judge a tonal layer on a sustained cymbal, and any air layer, between the hits and on the phone view, not by the band average. *Source:* LESSONS.md, remix pass, session 008 [R].
 - **palette.general.R18** [guide] Fewer sounds, each doing more, beats many sounds each doing little. Spectre's v1 arrangements measured thin (1-2.5 sources per band), so the usual fault is an empty role, not a crowd; but add a layer only to fill a named gap, and take it out again if the census does not change. *Source:* PRODUCTION.md 1 and section 6, process item 3 [R].
 
+## Rule room
+
+**Fixed 75% / free 25%.** First value; evidence: inferred.
+
+The fixed share is the genre's pool, the roles and hard caps on sounds known to fail (the control's static-guard filters and its 12 dB margin held in 4 of 4 runs and removed the fault they were written for). Free: the choice inside the pool, layering, and every tone parameter of an instrument.
+
+The control fixed about 90% of this step and only one run of four shaped its sounds at all; the value is loosened for that reason. A config that fixes an instrument list still leaves its tone parameters free. A genre config states its own value; one above this needs a reason line. Derivation and limits: [control-run1-analysis.md](../v2/control-run1-analysis.md), section 7.
+
 ## Common failures
 
 - **Preset first, feeling second.** The sound is fine and says the wrong thing.

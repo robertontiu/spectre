@@ -55,6 +55,14 @@ Conventions: [README.md](README.md). In loop-first genres this step runs inside 
 - **groove.general.R19** [guide] Look for the rhythm that carries the subject: an asymmetric folk cell folded into a straight grid, a 3-cycle against 4 living in several instruments. *Source:* LESSONS.md sessions 004, 009 [R].
 - **groove.general.R20** [guide] Tempo is found with the groove. If the brief's proposed tempo makes the pattern rush or drag, say so and lock the tempo that works, inside the genre's range. *Source:* producer-workflow.md 7, point 10 [I there].
 
+## Rule room
+
+**Fixed 50% / free 50%.** First value; evidence: inferred.
+
+The fixed share is the feel (swing ratio, placement per player), who keeps time in which section, and caps (fills per phrase, roll rate). Free: the bar-to-bar pattern, the fills, accents and every velocity. A config does not write a pattern "throughout" without leaving velocities and variation free.
+
+The control fixed about 75%, including literal hat and sweep patterns; those are one bar repeated 100 times in all four tracks, against what R10 asks of each main pattern (the full-track loop check stayed silent only because other parts moved). Variety in the free part (ride patterns 4, 2, 8, 17) followed the owner's ranking. Hence the looser value. A genre config states its own value; one above this needs a reason line. Derivation and limits: [control-run1-analysis.md](../v2/control-run1-analysis.md), section 7.
+
 ## Common failures
 
 - **Everything at one velocity, dead on the grid, in a genre that is played.**

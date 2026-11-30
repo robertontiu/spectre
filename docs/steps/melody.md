@@ -53,6 +53,14 @@ Conventions: [README.md](README.md). Written together with the chords, this step
 - **melody.general.R18** [guide] A subject can live in the line itself: two motifs approaching one note from opposite sides, a hook that loses notes each pass. Look for the shape that already is the brief's subject. *Source:* LESSONS.md sessions 010, 012, 013 [R].
 - **melody.general.R19** [guide] Leave the lead's register to the lead: write the theme where the palette says the instrument speaks best, and tell Parts which octave to keep clear. *Source:* [I]; PRODUCTION.md 2, "arrangement first" [R].
 
+## Rule room
+
+**Fixed 25% / free 75%.** First value; evidence: tested.
+
+The fixed share is bounds only: range, run and phrase-gap limits (R1, R5), the peak's placement (R9), a repetition scheme where the genre has one. The line itself (pitches, rhythm, motif, where it rests) is never fixed, except a given tune (R7), which a genre or brief states as 100%.
+
+In the control all four runs held every melodic bound at no visible cost, and the free line carried the largest measured differences between them: the lead sounded 95% of the time in the weakest run and 68-77% in the others. R5 is the floor that case needs. A genre config states its own value; one above this needs a reason line. Derivation and limits: [control-run1-analysis.md](../v2/control-run1-analysis.md), section 7.
+
 ## Common failures
 
 - **A run of notes with no phrase**: no rests, no cadence notes, nothing a listener can sing back.

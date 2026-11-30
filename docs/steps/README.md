@@ -27,15 +27,16 @@ A merged step reads its merge doc **and** the docs of every step it merges. The 
 
 ## The shape of a step doc
 
-Every knowledge doc has the same sections, in this order:
+Every knowledge doc has the same sections, in this order (a merge doc has no "Common failures"):
 1. **What the step owns** (its layer), what it reads, what it must not touch.
 2. **How to work** (method: mechanics and intuition).
 3. **Rules** (each with an ID and one tag).
-4. **Common failures.**
-5. **Ledger block** (what the step hands on: decisions, locks, open items, render and readout; [V2.md](../V2.md) section 4).
-6. **Views** (the visualization set of V2 6.1 that applies).
-7. **Checks needed** (one row per mechanical check the `[tool]` rules need).
-8. **Sources.**
+4. **Rule room** (how much the step fixes and how much it leaves free; see "Rule room" below).
+5. **Common failures.**
+6. **Ledger block** (what the step hands on: decisions, locks, open items, render and readout; [V2.md](../V2.md) section 4).
+7. **Views** (the visualization set of V2 6.1 that applies).
+8. **Checks needed** (one row per mechanical check the `[tool]` rules need).
+9. **Sources.**
 
 Design constraint (V2 7.3): a step doc is read whole by the producer and by the conflict resolver, so each stays small: most are 1,500-2,700 words, and the longest (Performance, the step that carries the "lifeless" risk) is about 4,300. Detail that only one genre needs belongs in that genre's config.
 
@@ -66,7 +67,37 @@ The `[guide]` tier is deliberate. Tight rules plus compliance review can produce
 
 **How many.** At most 8-10 `[judge]` rules per step, shared and genre together (V2 3.2). The shared docs use 3-6 each, to leave the genres room.
 
-**Rule room** (V2 3.4). The share of a step that is fixed is its `[tool]` and `[judge]` rules; everything else is free. The first numeric values of that room are to come from the 75/25 experiment (sessions 024-027). Its results are not written up in this repository as of this date, so these docs set no percentage: see "Open issues" below.
+## Rule room
+
+V2 3.4: each step config states how much it fixes and how much it leaves free, and the first values come from the 75/25 control (sessions 024-027). The analysis and the derivation are in [docs/v2/control-run1-analysis.md](../v2/control-run1-analysis.md); each step doc carries its value in a "Rule room" section.
+
+**What a value means.** "Fixed N%" is the largest share of the step's own decisions (what its layer holds) that the shared doc and a genre config together should settle in advance through `[tool]` and `[judge]` rules, as content or as bounds. The rest is `[guide]` and belongs to the step agent. It is an estimate, counted decision by decision as the control brief was, in steps of 25; no tool computes it. What earlier steps locked is a step's givens, not part of its share.
+
+| Step | Fixed / free | Evidence |
+|---|---|---|
+| Brief | 75 / 25 | hand-tuned |
+| Palette | 75 / 25 | inferred |
+| Harmony | 50 / 50 | hand-tuned |
+| Melody | 25 / 75 | tested |
+| Groove | 50 / 50 | inferred |
+| Form | 75 / 25 | tested (fixed share), inferred (free quarter) |
+| Parts | 50 / 50 | tested as bounds |
+| Performance | 25 / 75 | tested |
+| Detail | 25 / 75 | hand-tuned |
+| Mix | 50 / 50 | tested |
+| Holistic pass | 100 / 0 on scope | hand-tuned |
+| Master | 100 / 0 | tested |
+| Song, Loop | the values of the steps they merge | hand-tuned for the merge |
+
+Evidence: **tested** means the control ran the step near this share and the result is measured; **inferred** means the value moves away from the control's share for a stated reason; **hand-tuned** means sessions 024-027 say nothing usable about the step. No value is an optimum: the control varied the model, not the room, with one run per model.
+
+**Four rules of room for whoever writes a genre config** (each from a measured case in the analysis):
+1. **Fix bounds, not bars.** A hard rule fixes a range, a cap, an order, a placement or a margin. It does not write a pattern "throughout" unless velocities and bar-to-bar variation stay free.
+2. **A hard rule says what is measured** (a level budget counts track gain plus section automation; a fixed pattern says whether a fill may break it).
+3. **A given that sets off a check carries its exemption.** When a brief, a genre config or a lock makes a `[tool]` check fire by construction, the same config switches that check to `warn` or off for the case, with the reason.
+4. **Floors go where a run fell through.** A fault that the weakest control run shows and the others pass (a lead that never rests, one velocity per section) is worth a `[tool]` floor. Everything above the floor stays `[guide]`.
+
+**In a genre config.** The config's step file states its own value in the same form (`**Fixed N% / free M%.**`). A value above the shared one needs a reason line, as an override does (a given tune fixes Melody at 100%). A value below needs none.
 
 ## Evidence labels
 
@@ -137,7 +168,7 @@ Fixed shape (V2 section 4), about 300 tokens at most:
 
 ## Open issues for the build
 
-1. **Rule room has no numbers.** V2 3.4 takes the first values from sessions 024-027; no write-up of those results is in the repository. Until it is, the room is "everything tagged `[guide]`".
+1. **Rule room has first values, not tested optima.** They are stated per step ("Rule room" above and in each step doc) and derived in [docs/v2/control-run1-analysis.md](../v2/control-run1-analysis.md). Four of the twelve are hand-tuned (Brief, Harmony, Detail, Holistic pass), because the control fixed those steps completely or never ran them, and two more (Palette, Groove) move away from the control's share by inference. The control varied the model and not the room (one run per model, one genre), so no value is shown to be better than its neighbours. Revise them after control run 2 (the same brief through the v2 workflow). The same analysis lists the checks that collided with fixed items in the control (`coherence.two_songs`, `events.drought_bars`, `master.eq_at_limit` at 31.5 Hz): the `jazz_swing_combo` config has to settle those before run 2.
 2. **Thresholds are mostly hand-tuned.** The calibrated ones are those v1 calibrated on the owner's verdicts (seams, coherence, events, loops, ring, tension: [PRODUCTION.md](../PRODUCTION.md) 4b, 4c). Every new note-level check (`melody.*`, `parts.*`, `performance.*`) needs a calibration run over published sessions before it is set to `error`; the tables propose `warn` where the risk of a false alarm is highest.
 3. **Override syntax and rule-line format** above are proposals for the docs lint, not agreed formats.
 4. **The Performance layer's schema** decides what several `performance.*` checks can read (per-note timing offsets, velocities, articulation marks, curves). The checks are specified against the performed events (`studio.performed`), which exist today.

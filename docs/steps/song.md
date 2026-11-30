@@ -31,6 +31,12 @@ Conventions: [README.md](README.md). **Read first:** [harmony.md](harmony.md) an
 - **song.general.R7** [guide] One of the two is the simple one. *Source:* PRODUCTION.md 4 [R]; [I].
 - **song.general.R8** [guide] Write the hook first and make everything else lead to it; withhold it where the form will want to. *Source:* LESSONS.md session 007 [R].
 
+## Rule room
+
+The merge adds no room of its own: the harmony layer is written under Harmony's value (fixed 50% / free 50%, hand-tuned) and the melody layer under Melody's (fixed 25% / free 75%, tested). Evidence for the merge itself: hand-tuned.
+
+One indirect point from the control, where the chart was given and the tune was free: three of four runs found the tune's idea (a common tone) in the chart, which supports writing the two together. Derivation and limits: [control-run1-analysis.md](../v2/control-run1-analysis.md), section 7.
+
 ## Ledger block
 
 One block, with the contents of both steps' blocks ([harmony.md](harmony.md), [melody.md](melody.md)), plus: the hook (bars, notes, chords) and how the section forms contrast. The size cap is one block's (about 300 tokens), so keep each line to what a later step needs.

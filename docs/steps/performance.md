@@ -140,6 +140,14 @@ Where the genre is grid-tight by nature (techno, most trance and psytrance), do 
 - **performance.general.R23** [guide] In machine genres keep the grid and perform the sound: long rides, accents, slides, drift. *Source:* PRODUCTION.md 4, point 4 [R].
 - **performance.general.R24** [guide] Use the instrument's whole dynamic and colour range once in the track, at the form's extremes. *Source:* LESSONS.md session 021 [R].
 
+## Rule room
+
+**Fixed 25% / free 75%.** First value; evidence: tested.
+
+The fixed share is floors only: shaped dynamics (R1), breath and rests (R4), repeats that are not copies (R14), a solo's shape (R16). How a phrase is played is never fixed.
+
+The control fixed about 30% here. The measured differences between the four runs are largest in this step, and the weakest run fails exactly these floors (one written velocity per section, a solo line on every beat) while the other three pass them. Calibrate R1 and R4 on sessions 024-027 before setting them to `error`. A genre config states its own value; one above this needs a reason line. Derivation and limits: [control-run1-analysis.md](../v2/control-run1-analysis.md), section 7.
+
 ## Common failures
 
 - **Deadpan:** every note at one velocity, on the grid, the same length, the same tone. The default output, and the reason for this step.

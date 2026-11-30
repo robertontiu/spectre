@@ -51,6 +51,14 @@ Conventions: [README.md](README.md). Background this doc condenses: [PRODUCTION.
 - **mix.general.R24** [guide] Shape noise sources in the mix (lower, low-passed), not in the master: the master cannot turn down one noise in one section. *Source:* LESSONS.md [R].
 - **mix.general.R25** [guide] Aggression without volume: keep the harder tone, pull the level back to the clean sound's. *Source:* LESSONS.md session 011 [R].
 
+## Rule room
+
+**Fixed 50% / free 50%.** First value; evidence: tested.
+
+The fixed share is the genre target, the lead's margin, headroom, locked dynamics and any level budget a brief sets. Free: the balance inside the budget, the space, EQ and bus choices, and pans unless the genre fixes a stage layout.
+
+The control ran this step at about 50%: 4 of 4 clean masters. Two findings shape the value. Its fixed pans narrowed every mix (side minus mid -16.7 to -17.8 LU). And its "within ±3 dB" budget was read two ways, with two runs exceeding it through section automation: a level budget must say that it counts track gain plus automation. A genre config states its own value; one above this needs a reason line. Derivation and limits: [control-run1-analysis.md](../v2/control-run1-analysis.md), section 7.
+
 ## Common failures
 
 - **Mixing over an arrangement problem**: a 9 dB notch where a part should move an octave.

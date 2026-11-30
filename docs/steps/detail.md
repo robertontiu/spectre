@@ -50,6 +50,14 @@ Conventions: [README.md](README.md). Background this doc condenses: [PRODUCTION.
 - **detail.general.R18** [guide] The emotional reading of transitions: build and release reads as hope; a drop-out with no return as loss; endlessly delayed resolution as longing; abrupt cuts as shock; elements leaving one by one as fading. Choose by the brief. *Source:* CRAFT.md 7 [R].
 - **detail.general.R19** [guide] Less in acoustic genres: where the workflow keeps this step at all, it is a cymbal swell or a room change, not a riser. *Source:* producer-workflow.md 3 [R].
 
+## Rule room
+
+**Fixed 25% / free 75%.** First value; evidence: hand-tuned.
+
+The fixed share is caps and safety: no bare freeze, no buried lead, no new material (R1-R3, R7-R9, R13). Which devices, where and how many stay free.
+
+The control's genre (jazz) skips this step and no run used an engine device, so 024-027 give no value. One indirect point: six renders aimed at the event meter in session 024 produced no gain their own agent could measure, which supports keeping R4 genre-enabled only. A genre config states its own value; one above this needs a reason line. Derivation and limits: [control-run1-analysis.md](../v2/control-run1-analysis.md), section 7.
+
 ## Common failures
 
 - **A riser on every boundary**, the same one.

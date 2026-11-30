@@ -48,6 +48,14 @@ Conventions: [README.md](README.md). Written together with a melody, this step r
 - **harmony.general.R18** [guide] In modal and static harmony, keep out the chords that would turn the mode into a key (a strong dominant drags a Dorian vamp to minor). Movement then comes from the bass, the upper structure and the texture, not from the changes. *Source:* [B: Levine 1995, modal harmony]; [I].
 - **harmony.general.R19** [guide] Where the tune is given, harmonise under its strong beats, keep the roots and functions the tradition expects on their bars, and colour inside that. *Source:* JAZZ.md "Harmony: keeping the chords and re-voicing them" [R].
 
+## Rule room
+
+**Fixed 50% / free 50%.** First value; evidence: hand-tuned.
+
+The fixed share is the genre's harmonic frame (chord vocabulary, harmonic rhythm band, the section form's length) and the chart's formal validity. Free: the progression itself, the key plan and where the one surprise falls.
+
+The control gave the whole chart, so 024-027 say nothing about writing one. They do show that a given chart is held exactly (4 of 4), so locking this layer for later steps is safe. A genre config states its own value; one above this needs a reason line. Derivation and limits: [control-run1-analysis.md](../v2/control-run1-analysis.md), section 7.
+
 ## Common failures
 
 - **A chord per bar, all root position, forever**: nothing for the form to work with.

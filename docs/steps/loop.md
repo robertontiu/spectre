@@ -36,6 +36,12 @@ Conventions: [README.md](README.md). **Read first:** [palette.md](palette.md) an
 - **loop.general.R12** [guide] Keep the core bare and articulate; put width and grit in separate layers. *Source:* LESSONS.md session 017 [R].
 - **loop.general.R13** [guide] Low-end activity is part of groove: build the 50-100 Hz band in the loop; do not leave it for the master. *Source:* PRODUCTION.md 4 (Lustig & Tan 2019) [R].
 
+## Rule room
+
+The merge adds no room of its own: Palette's value (fixed 75% / free 25%, inferred), Groove's (fixed 50% / free 50%, inferred) and, for the hook, Melody's (fixed 25% / free 75%, tested) apply to their layers. Evidence for the merge itself: hand-tuned.
+
+The control was not a loop-first genre, so sessions 024-027 say nothing about this step. Derivation and limits: [control-run1-analysis.md](../v2/control-run1-analysis.md), section 7.
+
 ## Ledger block
 
 One block, with the contents of the merged steps' blocks, plus: the hook; the rough balance; what is held back for the form. The size cap is one block's (about 300 tokens).

@@ -49,6 +49,14 @@ The brief travels to every later step together with the original prompt (V2 2.4)
 | `vocal_ready` | the intended voice range to keep clear (for example "alto, A3-D5"), and that the deliverables include a guide melody (`exports/guide_melody.mid`) and stems |
 | `voice` (experimental) | the language, the voice character, and whether words are given; the vocal docs ([docs/voice/](../voice/)) then plug into Performance and Mix |
 
+## Rule room
+
+**Fixed 75% / free 25%.** First value; evidence: hand-tuned.
+
+The fixed share is the prompt's own constraints and the genre's ranges, copied without loss (R1-R6, R9, R10). The free quarter is the wording of the feeling and the wrong feelings, the references, and the tempo and key proposals inside the range.
+
+The control brief fixed this step completely, so sessions 024-027 say nothing about a free Brief. A genre config states its own value; one above this needs a reason line. Derivation and limits: [control-run1-analysis.md](../v2/control-run1-analysis.md), section 7.
+
 ## Common failures
 
 - **A genre in place of a feeling.** "Uplifting trance" tells the Melody step nothing it can test.

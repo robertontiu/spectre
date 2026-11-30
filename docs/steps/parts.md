@@ -48,6 +48,14 @@ Conventions: [README.md](README.md). Layer roles and carving by genre: [PRODUCTI
 - **parts.general.R18** [guide] Conservation keeps a subtraction from reading as a fade: when a part drops notes, let another sound pick them up. *Source:* LESSONS.md session 013 [R].
 - **parts.general.R19** [guide] A layer that fills no empty region comes out again. *Source:* PRODUCTION.md section 6, process item 3 [R].
 
+## Rule room
+
+**Fixed 50% / free 50%.** First value; evidence: tested as bounds.
+
+The fixed share is bounds: ranges (R1), the chart honoured (R3, R4), nothing on the lead (R5), the genre's rules for a role (a bass that states the root on the change, comping that never fills every beat). Free: the notes, the rhythms and the voicings inside those bounds.
+
+The control fixed about 70% of this step, almost all as bounds; all four runs held them. What stayed free rose with the owner's ranking: distinct comping rhythms 15, 19, 39, 48 and bass articulation. A genre config states its own value; one above this needs a reason line. Derivation and limits: [control-run1-analysis.md](../v2/control-run1-analysis.md), section 7.
+
 ## Common failures
 
 - **A pad under everything**, the same voicing in every section.

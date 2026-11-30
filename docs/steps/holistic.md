@@ -57,6 +57,14 @@ It must stay small for three reasons:
 - **holistic.general.R15** [guide] Check that the track's planned surprise and its peak are still audible after every change; they are what the track turns on. *Source:* PRODUCTION.md 4 [R].
 - **holistic.general.R16** [guide] Do not satisfy a meter with a device. A fix added only to clear a flag, then copied, carried its flaw through a whole track once. *Source:* LESSONS.md, session 019 v041 [R].
 
+## Rule room
+
+**Fixed 100% / free 0%.** First value; evidence: hand-tuned.
+
+The value is about scope, not about the fixes: what the pass may touch is fully fixed by its worklist, budget and the locks (R1-R6); what each fix is stays the agent's.
+
+The control had no such pass. Indirectly, its MASTER agents made 1, 1, 0 and 3 corrective changes in other layers, which fits R11's zero to three. A genre config restates the value. Derivation and limits: [control-run1-analysis.md](../v2/control-run1-analysis.md), section 7.
+
 ## Common failures
 
 - **Becoming the producer**: rewriting because everything is writable.

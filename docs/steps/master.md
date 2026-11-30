@@ -46,6 +46,14 @@ Conventions: [README.md](README.md). **This doc builds on [MASTERING.md](../MAST
 - **master.general.R19** [guide] Choose the target by measuring across the candidates when a genre has several, and keep the simplest master as the fallback. *Source:* LESSONS.md, remix pass [R].
 - **master.general.R20** [guide] With a voice in the track, read [voice/MIXING.md](../voice/MIXING.md) section 4 before mastering: brightening a master to reach a curve raises sibilance and breath. *Source:* voice/MIXING.md [R].
 
+## Rule room
+
+**Fixed 100% / free 0%.** First value; evidence: tested.
+
+Settings come from the genre and strand; the step decides nothing by taste. Its room is the response to a warning (R12): fix by a documented setting, send back, or accept with a reason.
+
+In the control all four masters landed within 0.1 LU and 0.01 dB true peak of each other with no warning. The acts that mattered were checks, not choices: the section span fell by up to 1.3 LU in the master (R6), and the 31.5 Hz band sat at its limit in 4 of 4 because the target asks for sub an acoustic combo does not have (R4 needs a genre setting there). A genre config restates the value. Derivation and limits: [control-run1-analysis.md](../v2/control-run1-analysis.md), section 7.
+
 ## Common failures
 
 - **Mastering harder to rescue a mix**: EQ at its limits, the limiter working 6 dB in a pop path.

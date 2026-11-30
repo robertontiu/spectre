@@ -46,6 +46,14 @@ Conventions: [README.md](README.md). Background this doc condenses: [PRODUCTION.
 - **form.general.R18** [guide] Do not reuse a favourite track's structure. Copying one form made early tracks sound alike. *Source:* LESSONS.md preamble [R].
 - **form.general.R19** [guide] A decay, a count-down or a growing chain can *be* the form when it is the subject. *Source:* LESSONS.md sessions 006, 011, 014 [R].
 
+## Rule room
+
+**Fixed 75% / free 25%.** First value; evidence: tested for the fixed share, inferred for the free quarter.
+
+The fixed share is the genre's section plan: section kinds and lengths, the energy order (R3), the length. Free: the surprise, how each seam is prepared, the through-line, where events fall.
+
+The control fixed about 90%: 4 of 4 runs held it and each track got its arc from it. The stronger runs used the free part to build their own idea onto a fixed section; the weaker ones restated the fixed items as their plan. R5 and R6 fired because of fixed items in 4 and 3 of the 4 runs: a genre form config that makes a check fire by construction switches it to `warn` or off in the same file. A genre config states its own value; one above this needs a reason line. Derivation and limits: [control-run1-analysis.md](../v2/control-run1-analysis.md), section 7.
+
 ## Common failures
 
 - **Sections written separately and butted together**: the forced seam (session 019, bar 81).
