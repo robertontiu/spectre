@@ -4,7 +4,8 @@
 It proves four things, in a temporary folder it deletes at the end (--keep keeps it):
 
   1. v1 unchanged: examples/engine-test.json renders through today's studio.py exactly as through the engine before
-     v2 (`git archive <base> engine`; base = the parent of the first commit that added engine/v2, or --base REV).
+     v2 (`git archive <base> engine`; base = the parent of the commit that taught studio.py to load a v2 session, or
+     --base REV).
      The premasters must be bit-identical (or within float noise, --tol, default 1e-6 peak difference).
   2. v2 = v1: a layered project renders the same audio as the equivalent single project.json. Three cases:
      examples/jazz-test.json (shared seeds) as a v2 session of jazz_swing_combo, rendered through `studio.py render
@@ -63,8 +64,8 @@ def sha(p):
 def base_rev(given):
     if given:
         return given
-    first = subprocess.run(["git", "-C", REPO, "rev-list", "--reverse", "HEAD", "--", "engine/v2/steps.json"],
-                           capture_output=True, text=True).stdout.split()
+    first = subprocess.run(["git", "-C", REPO, "log", "--reverse", "--format=%H", "-S", "def load_project(path):",
+                            "HEAD", "--", "engine/studio.py"], capture_output=True, text=True).stdout.split()
     return f"{first[0]}^" if first else "HEAD"
 
 
