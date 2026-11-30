@@ -94,6 +94,11 @@ def drum_note(name, inst):
     """The GM drum note of a drum track (one kit piece per Spectre track)."""
     typ, stroke = inst["type"], inst.get("stroke")
     low = name.lower()
+    if typ == "bankkit":  # a bank kit piece (engine/bank.py): the GM note of its piece name, else the kit's own key
+        if inst.get("piece") in DRUM_NOTE:
+            return DRUM_NOTE[inst["piece"]]
+        import bank as BK
+        return BK.note_number(BK.definitions()[inst["def"]]["pieces"][inst["piece"]]["note"])
     if typ in ("jazzride", "ride909", "kitride", "crash", "kitcrash"):
         for k, n in CYMBAL_BY_NAME.items():
             if k in low:

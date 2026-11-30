@@ -6,7 +6,11 @@
 #   2. tools/engine_assets.py install       (official sources)
 #   3. tools/engine_assets.py pull          (an optional private mirror, only if its environment variables are
 #                                            set: SPECTRE_MIRROR_BUCKET and SPECTRE_S3_*; fills in what is still missing)
-#   4. tools/engine_assets.py status        (exits non-zero while a required resource is missing)
+#   4. the instrument bank (docs/MANUAL.md "Bank instruments"): FluidSynth from the package manager, sfizz built
+#      from its pinned source tarball when an active pool uses SFZ (`engine_assets.py bank players --needed`), then
+#      the active genres' pools only (`engine_assets.py bank install`; the orchestrator sets the active genres with
+#      `engine_assets.py bank activate <genre>...`), trimmed to the bank budget (SPECTRE_BANK_BUDGET_GB, 20 GB)
+#   5. tools/engine_assets.py status        (exits non-zero while a required resource is missing)
 # `tools/setup.sh --required` installs only the required resources (about 2.1 GB: the voicebanks, the vocoder and
 # Whisper small; enough to produce tracks). Without it every resource is installed, the optional references and
 # Whisper medium included (about 5 GB).
@@ -43,10 +47,30 @@ if [ -n "${SPECTRE_MIRROR_BUCKET:-}" ] && [ -n "${SPECTRE_S3_ACCESS_KEY_ID:-}" ]
   python3 tools/engine_assets.py pull || echo "setup: the mirror did not answer"
 fi
 
+# Instrument bank players. FluidSynth (LGPL-2.1-or-later) is packaged (Ubuntu universe: libfluidsynth3; Homebrew:
+# fluid-synth). sfizz (BSD-2-Clause) is not packaged on Ubuntu 24.04: it is built from source, which needs cmake and
+# a C++ compiler, only when an active pool uses an SFZ instrument.
+if ! python3 -c "import ctypes.util, sys; sys.exit(0 if ctypes.util.find_library('fluidsynth') else 1)"; then
+  if command -v brew >/dev/null; then brew install fluid-synth || true
+  elif command -v apt-get >/dev/null; then (apt-get update -qq && apt-get install -y -qq libfluidsynth3) || true; fi
+fi
+if ! command -v cmake >/dev/null || ! command -v c++ >/dev/null; then
+  if command -v brew >/dev/null; then brew install cmake ninja || true
+  elif command -v apt-get >/dev/null; then (apt-get update -qq && apt-get install -y -qq cmake g++ ninja-build) || true; fi
+fi
+BANK_OK=1
+python3 tools/engine_assets.py bank players --needed || BANK_OK=0
+python3 tools/engine_assets.py bank install || BANK_OK=0
+
 if ! python3 tools/engine_assets.py status; then
   echo
   echo "setup: FAILED: a required third-party resource is still missing (see above)." >&2
   echo "setup: find its official source (search_hint in engine/third_party.json), verify it, install it, update the manifest." >&2
+  exit 1
+fi
+if [ "$BANK_OK" = 0 ]; then
+  echo "setup: the instrument bank is incomplete (see above); a render installs a missing instrument on demand," >&2
+  echo "setup: and a dead link is flagged for the librarian (engine_assets.py bank flags)." >&2
   exit 1
 fi
 echo "setup: ok, every required resource is installed"

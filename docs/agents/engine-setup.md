@@ -31,6 +31,28 @@ Without setup.sh: `pip install -r requirements.txt`, then `python3 tools/engine_
 
 Sung words (`singer`) use DiffSinger voicebanks, neural models trained on singers (approved by the owner; everything else in Spectre stays synthesized). Their files are not in the repo (the voicebank terms forbid redistributing them): banks go in `~/.cache/spectre/svs/<bank>/bank/` and the Potluck vocoder in `~/.cache/spectre/svs/potluck/` (links and licences in engine/third_party.json; `SPECTRE_SVS_DIR` moves them). The Whisper models for word checks go in the Hugging Face cache at `~/.cache/spectre/svs/hf` (the scripts set `HF_HOME` to it). Rendered phrases are cached in `~/.cache/spectre/svs/phrases/`: safe to delete, they regenerate bit for bit. Only projects with a `singer` track need any of this.
 
+## Instrument bank: sampled libraries, players, storage (since 2026-11-30)
+
+The instrument bank (docs/V2.md section 8; how a project plays it: docs/MANUAL.md "Bank instruments") plays third-party sampled instruments. Libraries are listed in `engine/third_party.json` like every other resource (`root: "bank"`, sha256 pinned per file), definitions in `engine/bank.json`, genre pools in `engine/genres/<genre>/pool.json`. Commands: `python3 tools/engine_assets.py bank <command>` (the list is in `tools/bank_assets.py`'s docstring).
+
+**Players.** Both are third-party resources in `engine/third_party.json` (`system`), loaded through ctypes:
+
+- **FluidSynth** (SF2/SF3), LGPL-2.1-or-later, used unmodified as a shared library: `apt-get install -y libfluidsynth3` (Ubuntu universe; 2.3.4 on 24.04) or `brew install fluid-synth`. `SPECTRE_FLUIDSYNTH_LIB` points at another build.
+- **sfizz** (SFZ), BSD-2-Clause: not packaged on Ubuntu 24.04, so `bank players` downloads the pinned 1.2.3 release tarball (github.com release asset, size and sha256 checked), builds it with cmake (needs cmake and a C++ compiler; ninja if present; about a minute on 4 cores) and installs it into `~/.cache/spectre/tools/sfizz/`. `SPECTRE_SFIZZ_LIB` points at another build. sfizz loads each SFZ with every sample in RAM (`hint_ram_based`): streaming from disk was not reproducible run to run, so a big library costs its decoded size in memory during a render (count it in AGENTS.md rule 7's headroom).
+
+`tools/setup.sh` installs FluidSynth (and cmake/g++/ninja) through the package manager, then runs `bank players --needed` (builds sfizz only when an active pool uses SFZ) and `bank install`.
+
+**Storage** (docs/V2.md section 12). The bank lives in `$SPECTRE_BANK` (default `~/.cache/spectre/bank`), never in git.
+
+- **Active genres:** the orchestrator sets them before a session, `bank activate <genre>... [--add]`; setup and `bank install` install only what their pools use (`--genre`, `--def`, a library id or `--all` install more).
+- **Checksums:** every file is checked against its pinned sha256; a mismatch fails the install and keeps nothing.
+- **Dead link or changed file:** the private mirror is tried (objects `bank/<file path>`, configured only through the mirror's environment variables like `engine_assets.py pull`), and only for a library whose licence allows redistribution (`bank.json` licences, `licence.redistribute`); otherwise the library is flagged for the librarian (`bank flags`), who finds the official source again. `bank push` fills the mirror with redistributable libraries only.
+- **Trim and budget:** `bank trim` deletes every bank file no active pool uses. The budget, `SPECTRE_BANK_BUDGET_GB` (default 20), is enforced after every install: least recently used libraries outside the active pools go first (a library's `.last_used` marker is touched by every render that plays it); `bank budget` runs it by hand and exits 1 when the active pools alone exceed it.
+- **On demand:** a render that needs a missing or trimmed instrument installs it first (`SPECTRE_BANK_OFFLINE=1` makes it fail instead).
+- **Other variables:** `SPECTRE_GENRES_DIR` (another pools folder; the tests use `examples/bank-test/genres`), `SPECTRE_BANK_STAGING` (the librarian's staging area, default `~/.cache/spectre/bank-staging`).
+
+**Check and test.** `bank status [--verify]` (active genres, each pooled library, the size against the budget, the players, flags), `bank check` (validates licences, definitions and pools: run it after editing any of the three files). `python3 tools/test_bank.py` (after `tools/remix/waitfree.sh render`; about 15 s; `--offline` skips the download from raw.githubusercontent.com) runs the bank's tests in temporary folders: licences, MIDI messages, both players, the CC0 test ocarina end to end (installed, verified, played by role from the test pool and by definition, rendered twice in fresh processes, bit-identical), trim and re-download, the LRU budget, a checksum failure and a dead link (mirror or flag).
+
 ## Smoke test
 
 Smoke test (about 20 s to render, 20 s to listen, 1-2 minutes to master). In a scratch folder of your own (AGENTS.md rule 8); `<repo>` is the absolute path of the clone:
@@ -41,4 +63,4 @@ cd $SMOKE && export BEAT_DIR=$PWD
 python3 <repo>/engine/studio.py render && python3 <repo>/engine/studio.py listen
 python3 <repo>/engine/studio.py master --genre trap   # writes renders/v001.master.{wav,mp3,png,report.json}
 ```
-Open `ear.png` and `renders/v001.master.png` to check that the pipeline works, then delete the folder. After a change to the modern-strand tools (`acid`, the 909 drums, `shimmer`, `granular`, `suppress`, section automation of sounds), also render `examples/trance-modern-test.json` (about 10 s; it exercises all of them) and, for engine changes in general, check that an earlier project's premaster stays bit-identical. After a change to `engine/v2/`, `tools/v2.py` or the project loader in `studio.py`, run `python3 tools/v2_smoke.py` (about 3 minutes; it renders engine-test before and after v2, and jazz-test and trance-modern-test as layered projects, and checks the ownership diff, locks and the ledger cap; `--no-render` for the checks alone).
+Open `ear.png` and `renders/v001.master.png` to check that the pipeline works, then delete the folder. After a change to the instrument bank (engine/bank.py, the players, the bank's tools), run `python3 tools/test_bank.py`. After a change to the modern-strand tools (`acid`, the 909 drums, `shimmer`, `granular`, `suppress`, section automation of sounds), also render `examples/trance-modern-test.json` (about 10 s; it exercises all of them) and, for engine changes in general, check that an earlier project's premaster stays bit-identical. After a change to `engine/v2/`, `tools/v2.py` or the project loader in `studio.py`, run `python3 tools/v2_smoke.py` (about 3 minutes; it renders engine-test before and after v2, and jazz-test and trance-modern-test as layered projects, and checks the ownership diff, locks and the ledger cap; `--no-render` for the checks alone).

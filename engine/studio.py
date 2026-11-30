@@ -26,6 +26,8 @@ WORK = os.environ.get("BEAT_DIR", os.getcwd())
 RENDERS = os.path.join(WORK, "renders")
 
 DRUM_TYPES = set(I.DRUMS)
+BANK_TYPES = {"bank", "bankkit"}  # the instrument bank (engine/bank.py): sampled instruments through sfizz / FluidSynth
+DRUM_TYPES.add("bankkit")         # a bank kit piece takes step strings like any drum
 DEFAULT_GAIN = {"kokle": -7, "dudas": -13, "tridksnis": -12, "trembita": -9, "lira": -11, "cimbalom": -8, "fiddle": -9, "nai": -10, "darbuka": -6, "oud": -6, "ney": -10, "kick": -1, "snare": -4, "clap": -5, "hat": -13, "openhat": -15, "rim": -8, "shaker": -16,
                 "snap": -8, "tom": -6, "crash": -14, "cowbell": -14, "808": -2, "bass": -4, "lead": -12,
                 "ep": -9, "piano": -8, "pad": -14, "strings": -13, "choir": -14, "bell": -14, "musicbox": -12,
@@ -34,6 +36,7 @@ DEFAULT_GAIN.update({"supersaw": -12, "trancebass": -6, "clubkick": -1, "kitkick
                      "kithat": -15, "kitride": -17, "kitcrash": -16, "eguitar": -11, "cleanguitar": -11, "ebass": -6,
                      "vox": -9})
 DEFAULT_GAIN.update({"handclap": -5})
+DEFAULT_GAIN.update({"bank": 0, "bankkit": 0})  # bank levels live in each definition's preset gain_db
 DEFAULT_GAIN.update({"singer": -9, "vox2": -9})
 DEFAULT_GAIN.update({"violin": -8, "acguitar": -7, "toba": -4})
 DEFAULT_GAIN.update({"celesta": -12, "glockenspiel": -12, "cello": -12, "viola": -10, "strings_section": -17,
@@ -869,7 +872,15 @@ def render_track(name, tr, evs, holds, total_n, bpm):
     st_buf = None
     owners = ([tr["_stack"]] if tr.get("_stack") else []) + [name]
     autod = bool(_CTX.get("auto")) and any(("inst", o) in _CTX["auto"] for o in owners)
-    if typ in DRUM_TYPES:
+    if typ in BANK_TYPES:  # a sampled instrument: rendered whole by its player, stereo (pan acts as balance)
+        import bank as BK
+        if autod:
+            _warn_once(f"auto-bank-{name}", f"warning: track '{name}': section \"inst\" automation does not reach bank "
+                       "instruments; ignored")
+        st_buf, pfx = BK.render_track(name, p, evs, total_n, bpm)
+        if pfx:  # the definition's processing preset runs before the role EQ and the track's own fx
+            tr = dict(tr, fx=pfx + list(tr.get("fx") or []))
+    elif typ in DRUM_TYPES:
         fn = I.DRUMS[typ]
         if typ == "clap" and p.get("spread", 0.009) > 0.05:  # warning only: the sound stays as it was
             print(f"warning: track '{name}': clap spread={p['spread']} is in seconds (default 0.009 = 9 ms between "
@@ -1096,6 +1107,16 @@ def _presets(P):
     return D2.apply_presets(P)
 
 
+def _bank_prepare(P):
+    """Bank instruments (`type` bank / bankkit, engine/bank.py) resolved: a pool role becomes its definition, an
+    own-synth definition becomes that synth; a project without one is returned as it is."""
+    if not any((i or {}).get("type") in BANK_TYPES for tr in P.get("tracks", {}).values()
+               for i in [tr.get("inst")] + [L.get("inst") for L in tr.get("layers") or []]):
+        return P
+    import bank as BK
+    return BK.prepare_project(P)
+
+
 def _rumble_setup(P):
     """Tracks with `"rumble"` (engine/techno.py, 2026-11-26) get a rumble return keyed by their hits and a send to it;
     a project without one is returned as it is."""
@@ -1269,7 +1290,7 @@ def performed(P):
     hand, (events, holds, sections, total)). `events[track]` are the performed note events after the arrangement,
     swing, humanizing, chords, strums and the tempo map (dicts t, dur, midi, vel, glide, art, syl...; drum hits t,
     vel, ps), the same draws `render` makes. `render` starts with it; tools/export_midi.py reads it."""
-    P = _voice_defaults(_prepare(_rumble_setup(_presets(P))))
+    P = _voice_defaults(_prepare(_rumble_setup(_bank_prepare(_presets(P)))))
     hand = Hand(P["bpm"], P.get("swing", 0.5), P.get("seed", 1))
     return P, hand, schedule(P, hand)
 
@@ -1539,6 +1560,10 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
                 render_sec=round(time.time() - t_start, 1), solo=solo)
     if getattr(hand, "grid16", None):  # tempo-mapped project: the real time of every 16th, for the ears
         meta["grid16"] = hand.grid16
+    if any((tr.get("inst") or {}).get("type") in BANK_TYPES or any((L.get("inst") or {}).get("type") in BANK_TYPES
+           for L in tr.get("layers") or []) for tr in P["tracks"].values()):
+        import bank as BK
+        meta["bank"] = BK.used(P)  # [{track, def, library}]: what the credits derive from
     meta["_premaster"] = premaster
     return mix, meta
 

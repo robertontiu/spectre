@@ -1,0 +1,193 @@
+{
+ "about": "The instrument bank (docs/V2.md section 8; docs/MANUAL.md \"Bank instruments\"). LIBRARIES are recorded once, in engine/third_party.json (licence, author, source, sha256 per file, size, ratings per role); this file holds the licences a library may carry and the INSTRUMENT DEFINITIONS: a source (a library's .sfz/.sf2 file, or one of our synths), an articulation set and a processing preset. Genre pools (engine/genres/<genre>/pool.json) name definitions by role. Validate with `python3 tools/engine_assets.py bank check`.",
+ "licences": {
+  "about": "The only licences a bank library may carry. Anything not listed (CC-BY-SA, GPL, a custom licence, terms not recorded) counts as unclear and is NOT allowed until the owner adds it here; a non-commercial (NC) licence is never allowed. attribution: the credits page and the track's credits must name it; redistribute: the private mirror may hold a copy.",
+  "allowed": {
+   "CC0-1.0": {
+    "name": "CC0 1.0 Universal (public domain dedication)",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attribution": false,
+    "redistribute": true
+   },
+   "CC-PDDC": {
+    "name": "Public domain",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "attribution": false,
+    "redistribute": true
+   },
+   "CC-BY-3.0": {
+    "name": "Creative Commons Attribution 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/",
+    "attribution": true,
+    "redistribute": true
+   },
+   "CC-BY-4.0": {
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": true,
+    "redistribute": true
+   },
+   "MIT": {
+    "name": "MIT License",
+    "url": "https://opensource.org/license/mit",
+    "attribution": true,
+    "redistribute": true
+   },
+   "BSD-2-Clause": {
+    "name": "BSD 2-Clause License",
+    "url": "https://opensource.org/license/bsd-2-clause",
+    "attribution": true,
+    "redistribute": true
+   },
+   "BSD-3-Clause": {
+    "name": "BSD 3-Clause License",
+    "url": "https://opensource.org/license/bsd-3-clause",
+    "attribution": true,
+    "redistribute": true
+   },
+   "ISC": {
+    "name": "ISC License",
+    "url": "https://opensource.org/license/isc-license-txt",
+    "attribution": true,
+    "redistribute": true
+   },
+   "Zlib": {
+    "name": "zlib License",
+    "url": "https://opensource.org/license/zlib",
+    "attribution": false,
+    "redistribute": true
+   },
+   "Unlicense": {
+    "name": "The Unlicense",
+    "url": "https://unlicense.org/",
+    "attribution": false,
+    "redistribute": true
+   },
+   "Apache-2.0": {
+    "name": "Apache License 2.0",
+    "url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "attribution": true,
+    "redistribute": true
+   }
+  }
+ },
+ "instruments": {
+  "test.ocarina.vcsl.small": {
+   "title": "Small ocarina (VCSL), sustain and staccato by keyswitch",
+   "test": true,
+   "library": "vcsl-ocarina-small",
+   "file": "Aerophones/Edge-blown Aerophones/Ocarina, Small - Keyswitch.sfz",
+   "kind": "tonal",
+   "range": [
+    "A5",
+    "C#7"
+   ],
+   "articulations": {
+    "sustain": {
+     "keyswitch": "C3"
+    },
+    "stac": {
+     "keyswitch": "C#3"
+    }
+   },
+   "preset": {
+    "articulation": "sustain",
+    "gain_db": -12,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.25,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "lead"
+   ],
+   "about": "The end-to-end test instrument (tools/test_bank.py): small, CC0, two articulations on keyswitches. Its range is the SFZ's own (keys 81-97, which this engine calls A5-C#7: C4 = 60). Preset values hand-tuned for the test, not rated."
+  },
+  "synth.piano": {
+   "title": "Own synth: piano (engine/instruments.py)",
+   "synth": {
+    "type": "piano"
+   },
+   "roles": [
+    "piano"
+   ]
+  },
+  "synth.ep": {
+   "title": "Own synth: electric piano",
+   "synth": {
+    "type": "ep"
+   },
+   "roles": [
+    "keys"
+   ]
+  },
+  "synth.strings": {
+   "title": "Own synth: strings",
+   "synth": {
+    "type": "strings"
+   },
+   "roles": [
+    "strings",
+    "pad"
+   ]
+  },
+  "synth.pluck": {
+   "title": "Own synth: pluck",
+   "synth": {
+    "type": "pluck"
+   },
+   "roles": [
+    "lead",
+    "pluck"
+   ]
+  },
+  "synth.bass": {
+   "title": "Own synth: bass",
+   "synth": {
+    "type": "bass"
+   },
+   "roles": [
+    "bass"
+   ]
+  },
+  "synth.kit": {
+   "title": "Own synths: rock/pop kit (engine/instruments.py)",
+   "kind": "kit",
+   "synth": {
+    "pieces": {
+     "kick": {
+      "type": "kitkick"
+     },
+     "snare": {
+      "type": "kitsnare"
+     },
+     "hat": {
+      "type": "kithat"
+     },
+     "openhat": {
+      "type": "openhat"
+     },
+     "ride": {
+      "type": "kitride"
+     },
+     "crash": {
+      "type": "kitcrash"
+     },
+     "tom": {
+      "type": "kittom"
+     },
+     "clap": {
+      "type": "clap"
+     },
+     "rim": {
+      "type": "rim"
+     }
+    }
+   },
+   "roles": [
+    "kit"
+   ]
+  }
+ }
+}

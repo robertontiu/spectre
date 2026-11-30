@@ -1,0 +1,491 @@
+#!/usr/bin/env python3
+"""Tests of the instrument bank (engine/bank.py, tools/bank_assets.py, tools/librarian.py).
+
+    python3 tools/test_bank.py            # everything (downloads the 44 MB CC0 test instrument once, from GitHub)
+    python3 tools/test_bank.py --offline  # skip the end-to-end test that downloads
+
+Run `tools/remix/waitfree.sh render` first (it renders). Everything happens in a temporary bank, staging and cache
+($SPECTRE_BANK, $SPECTRE_BANK_STAGING), never in ~/.cache/spectre/bank; the trim, budget, checksum and dead-link tests
+use generated instruments served from a local HTTP server and a temporary copy of the catalogue. Needs the players
+(sfizz: `engine_assets.py bank players`; FluidSynth: libfluidsynth3). Exit 1 on any failure.
+"""
+import http.server
+import json
+import os
+import shutil
+import socketserver
+import struct
+import sys
+import tempfile
+import threading
+import time
+import traceback
+
+import numpy as np
+import soundfile as sf
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(REPO, "engine"))
+sys.path.insert(0, HERE)
+TMP = tempfile.mkdtemp(prefix="spectre-banktest-")
+os.environ["SPECTRE_BANK"] = os.path.join(TMP, "bank")
+os.environ["SPECTRE_BANK_STAGING"] = os.path.join(TMP, "staging")
+os.environ["SPECTRE_GENRES_DIR"] = os.path.join(TMP, "genres")
+os.environ["NO_PROXY"] = os.environ["no_proxy"] = "127.0.0.1,localhost"
+for v in ("SPECTRE_MIRROR_BUCKET",):  # never the real mirror
+    os.environ.pop(v, None)
+shutil.copytree(os.path.join(REPO, "examples", "bank-test", "genres"), os.environ["SPECTRE_GENRES_DIR"])
+
+import bank as B  # noqa: E402
+import bank_assets as BA  # noqa: E402
+import engine_assets as EA  # noqa: E402
+
+SR = B.SR
+RESULTS = []
+
+
+def test(fn):
+    t = time.time()
+    try:
+        fn()
+        RESULTS.append((fn.__name__, True, ""))
+        print(f"PASS  {fn.__name__} ({time.time() - t:.1f} s)")
+    except Exception as e:
+        RESULTS.append((fn.__name__, False, str(e)))
+        print(f"FAIL  {fn.__name__}: {e}")
+        traceback.print_exc()
+    return fn
+
+
+def f0(x, lo=50, hi=5000):
+    """The strongest partial's frequency (parabolic interpolation on a 1 s Hann FFT)."""
+    x = np.asarray(x, dtype=np.float64)[: SR]
+    w = np.hanning(len(x))
+    s = np.abs(np.fft.rfft(x * w, 8 * len(x)))
+    f = np.fft.rfftfreq(8 * len(x), 1 / SR)
+    m = (f > lo) & (f < hi)
+    k = np.flatnonzero(m)[np.argmax(s[m])]
+    a, b, c = np.log(s[k - 1:k + 2] + 1e-20)
+    return f[k] + 0.5 * (a - c) / (a - 2 * b + c) * (f[1] - f[0])
+
+
+def cents(a, b):
+    return 1200 * np.log2(a / b)
+
+
+# ------------------------------------------------------------------ generated instruments
+
+def sine_wav(path, hz, secs=2.0, sr=SR):
+    t = np.arange(int(secs * sr)) / sr
+    y = (0.5 * np.sin(2 * np.pi * hz * t) * np.minimum(1, t / 0.005)).astype(np.float32)
+    sf.write(path, y, sr, subtype="PCM_16")
+
+
+def write_sf2(path):
+    """A minimal SoundFont 2: one looped 440 Hz sine sample (44 kHz, 100 samples a period), one instrument, preset
+    0:0 'Sine'."""
+    sr, n = 44000, 4400
+    smp = (np.sin(2 * np.pi * 440 * np.arange(n) / sr) * 16000).astype("<i2").tobytes() + b"\0" * 92
+
+    def ck(tag, data):
+        return tag + struct.pack("<I", len(data)) + data + (b"\0" if len(data) % 2 else b"")
+
+    def lst(tag, *chunks):
+        return ck(b"LIST", tag + b"".join(chunks))
+
+    def name(s):
+        return s.encode().ljust(20, b"\0")
+
+    info = lst(b"INFO", ck(b"ifil", struct.pack("<HH", 2, 1)), ck(b"isng", b"EMU8000\0"), ck(b"INAM", b"Spectre test\0\0"))
+    sdta = lst(b"sdta", ck(b"smpl", smp))
+    phdr = (name("Sine") + struct.pack("<HHHIII", 0, 0, 0, 0, 0, 0)
+            + name("EOP") + struct.pack("<HHHIII", 0, 0, 1, 0, 0, 0))
+    pbag = struct.pack("<HH", 0, 0) + struct.pack("<HH", 1, 0)
+    pmod = b"\0" * 10
+    pgen = struct.pack("<HH", 41, 0) + struct.pack("<HH", 0, 0)       # instrument 0
+    inst = name("Sine") + struct.pack("<H", 0) + name("EOI") + struct.pack("<H", 1)
+    ibag = struct.pack("<HH", 0, 0) + struct.pack("<HH", 3, 0)
+    imod = b"\0" * 10
+    igen = (struct.pack("<Hh", 38, -2400)                              # releaseVolEnv about 0.25 s
+            + struct.pack("<HH", 54, 1) + struct.pack("<HH", 53, 0) + struct.pack("<HH", 0, 0))  # loop; sample 0
+    shdr = (name("sine") + struct.pack("<IIIIIBbHH", 0, n, 100, n - 100, sr, 69, 0, 0, 1)
+            + name("EOS") + struct.pack("<IIIIIBbHH", 0, 0, 0, 0, 0, 0, 0, 0, 0))
+    pdta = lst(b"pdta", ck(b"phdr", phdr), ck(b"pbag", pbag), ck(b"pmod", pmod), ck(b"pgen", pgen), ck(b"inst", inst),
+               ck(b"ibag", ibag), ck(b"imod", imod), ck(b"igen", igen), ck(b"shdr", shdr))
+    body = b"sfbk" + info + sdta + pdta
+    open(path, "wb").write(b"RIFF" + struct.pack("<I", len(body)) + body)
+
+
+SERVE = os.path.join(TMP, "serve")
+
+
+class _Quiet(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *a, **k):
+        super().__init__(*a, directory=SERVE, **k)
+
+    def log_message(self, *a):
+        pass
+
+
+def start_server():
+    os.makedirs(SERVE, exist_ok=True)
+    srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), _Quiet)
+    srv.daemon_threads = True
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{srv.server_address[1]}"
+
+
+def fake_library(base, lid, spdx="CC0-1.0", hz=440.0, extra_mb=0.0, redistribute=None):
+    """A generated SFZ library served by the local server -> its third_party.json entry."""
+    root = os.path.join(SERVE, lid)
+    os.makedirs(root, exist_ok=True)
+    sine_wav(os.path.join(root, "sine.wav"), hz)
+    open(os.path.join(root, "inst.sfz"), "w").write(
+        "<region> sample=sine.wav pitch_keycenter=69 lokey=0 hikey=127 ampeg_release=0.05\n"
+        "<region> sample=sine.wav pitch_keycenter=48 key=36 ampeg_release=0.05\n")
+    if extra_mb:
+        open(os.path.join(root, "pad.bin"), "wb").write(os.urandom(int(extra_mb * 1e6)))
+    files = []
+    for f in sorted(os.listdir(root)):
+        p = os.path.join(root, f)
+        files.append({"path": f"{lid}/{f}", "size": os.path.getsize(p), "sha256": EA.sha256(p), "url": f"{base}/{lid}/{f}"})
+    lic = {"name": spdx, "spdx": spdx, "checked_on": "https://example.org/licence", "checked": "2026-11-30", "terms": "test"}
+    if spdx.startswith("CC-BY"):
+        lic["attribution"] = f"Test {lid} by Tester, {spdx}"
+    if redistribute is not None:
+        lic["redistribute"] = redistribute
+    return {"id": lid, "kind": "files", "required": False, "for": "test", "licence": lic, "author": "Tester",
+            "page": "https://example.org", "root": "bank", "path": lid, "size": "1 MB", "search_hint": "test",
+            "files": files, "bank": {"format": "sfz", "title": f"Test {lid}", "ratings": {}}}
+
+
+def use_catalogue(libs, defs, pools):
+    """A temporary engine/third_party.json and engine/bank.json with these libraries and definitions added."""
+    m = B.load_manifest()
+    m["resources"] = [r for r in m["resources"] if r["id"] not in {x["id"] for x in libs}] + libs
+    c = B.load_catalogue()
+    c["instruments"].update(defs)
+    mp, cp = os.path.join(TMP, "third_party.json"), os.path.join(TMP, "bank.json")
+    json.dump(m, open(mp, "w"), indent=1)
+    json.dump(c, open(cp, "w"), indent=1)
+    B.MANIFEST, B.CATALOGUE = mp, cp
+    for g, entries in pools.items():
+        os.makedirs(os.path.join(os.environ["SPECTRE_GENRES_DIR"], g), exist_ok=True)
+        json.dump({"genre": g, "test": True, "instruments": entries},
+                  open(os.path.join(os.environ["SPECTRE_GENRES_DIR"], g, "pool.json"), "w"))
+
+
+def real_catalogue():
+    B.MANIFEST = os.path.join(REPO, "engine", "third_party.json")
+    B.CATALOGUE = os.path.join(REPO, "engine", "bank.json")
+
+
+def render(P):
+    import studio as S
+    return S.render(P, quiet=True)
+
+
+def child_render(project, out):
+    """A render in its own process (the engine's renders are reproducible process to process)."""
+    import subprocess
+    code = ("import sys, json, numpy as np; sys.path.insert(0, sys.argv[1]); import studio as S; "
+            "m, _ = S.render(json.load(open(sys.argv[2])), quiet=True); np.save(sys.argv[3], m)")
+    subprocess.run([sys.executable, "-c", code, os.path.join(REPO, "engine"), project, out], check=True,
+                   capture_output=True)
+    return np.load(out)
+
+
+def one_track(inst, notes, bars=2, bpm=120, genre=None):
+    P = {"title": "t", "bpm": bpm, "seed": 1, "tracks": {"x": {"inst": inst, "humanize_ms": 0}},
+         "patterns": {"p": {"bars": bars, "x": notes}}, "arrangement": [{"name": "s", "bars": bars, "play": ["p"]}]}
+    if genre:
+        P["genre"] = genre
+    return P
+
+
+# ------------------------------------------------------------------ data model, validation
+
+@test
+def licences_and_validation():
+    real_catalogue()
+    lib = {"licence": {"spdx": "CC-BY-NC-4.0", "name": "CC BY-NC 4.0"}}
+    ok, why, _ = B.licence_verdict(lib)
+    assert not ok and "non-commercial" in why, why
+    ok, why, _ = B.licence_verdict({"licence": {"spdx": "CC-BY-SA-4.0"}})
+    assert not ok and "unclear" in why, why
+    ok, why, _ = B.licence_verdict({"licence": {"name": "free for any use"}})
+    assert not ok and "unclear" in why, why
+    ok, _, t = B.licence_verdict({"licence": {"spdx": "CC-BY-4.0"}})
+    assert ok and t["attribution"] and t["redistribute"]
+    ok, _, t = B.licence_verdict({"licence": {"spdx": "CC0-1.0", "redistribute": False}})
+    assert ok and not t["redistribute"]
+    err, warn = B.validate()
+    assert not err, err
+    libs, defs = B.libraries(), B.definitions()
+    e, _ = B.pool_problems("x", {"genre": "x", "instruments": [{"role": "a", "def": "nope"}]}, defs, libs)
+    assert any("not a bank definition" in s for s in e), e
+    e, _ = B.pool_problems("x", {"genre": "x", "instruments": [{"role": "a", "def": "test.ocarina.vcsl.small"}]}, defs, libs)
+    assert any("test definition" in s for s in e), e
+    bad = dict(libs["vcsl-ocarina-small"], licence={"spdx": "CC-BY-NC-3.0"})
+    e, _ = B.pool_problems("x", {"genre": "x", "test": True, "instruments": [{"role": "a", "def": "t"}]},
+                           {"t": dict(defs["test.ocarina.vcsl.small"], library="bad")}, {"bad": bad})
+    assert any("non-commercial" in s for s in e), e
+    e, _ = B.pool_problems("x", {"genre": "x", "instruments": [{"role": "a", "def": "synth.piano", "fallback": "test.ocarina.vcsl.small"}]}, defs, libs)
+    assert any("must be an own-synth" in s for s in e), e
+
+
+@test
+def messages_keyswitches_legato():
+    real_catalogue()
+    d = B.definitions()["test.ocarina.vcsl.small"]
+    inst = {"type": "bank", "def": "test.ocarina.vcsl.small", "_preset": dict(d["preset"])}
+    evs = [dict(t=0.0, midi=81, dur=0.5, vel=0.8), dict(t=0.5, midi=84, dur=0.2, vel=0.8, art=["stac"]),
+           dict(t=0.75, midi=86, dur=0.2, vel=0.8, art=["stac"]), dict(t=1.0, midi=88, dur=0.4, vel=0.8, glide=True),
+           dict(t=1.2, midi=88, dur=0.5, vel=0.8)]
+    ms = B.messages("x", inst, d, evs, 120, SR * 3)
+    ks = [m for m in ms if m[1] == "ks_on"]
+    assert [m[2] for m in ks] == [48, 49, 48], ks       # sustain at the start, stac once for two notes, back
+    ons = [m for m in ms if m[1] == "on"]
+    assert len(ons) == 5
+    offs = {}
+    for m in ms:
+        if m[1] == "off":
+            offs.setdefault(m[2], []).append(m[0])
+    assert min(offs[88]) == int(round(1.2 * SR)), offs[88]   # same key again: the first note ends there
+    assert max(offs[86]) >= int(round(1.0 * SR)), offs[86]   # the glided note: the one before overlaps it
+    for i, m in enumerate(ms[:-1]):
+        assert m[0] <= ms[i + 1][0]
+    inst2 = dict(inst, _preset=dict(d["preset"], pedal="bar"))
+    ped = [m for m in B.messages("x", inst2, d, evs, 120, SR * 3) if m[1] == "cc" and m[2] == 64]
+    assert ped and ped[-1][3] == 0
+
+
+# ------------------------------------------------------------------ players
+
+@test
+def fluidsynth_player():
+    sf2 = os.path.join(TMP, "sine.sf2")
+    write_sf2(sf2)
+    msgs = [[0, "on", 69, 0.8], [SR, "off", 69, 0], [int(1.5 * SR), "on", 81, 0.8], [int(2.5 * SR), "off", 81, 0]]
+    job = dict(player="fluidsynth", path=sf2, sr=SR, total_n=3 * SR, msgs=msgs, tune_hz=440.0, bank=0, program=0, channel=0)
+    y = B.run_player(job)
+    assert y.shape == (2, 3 * SR) and np.abs(y).max() > 0.01
+    a = f0(y[0, 2000:SR - 2000])
+    assert abs(cents(a, 440)) < 3, a
+    b = f0(y[0, int(1.5 * SR) + 2000:int(2.5 * SR)])
+    assert abs(cents(b, 880)) < 3, b
+    assert np.abs(y[0, int(1.4 * SR):int(1.5 * SR)]).max() < 1e-3   # released before the second note
+    y2 = B.run_player(dict(job, tune_hz=432.0))
+    c = f0(y2[0, 2000:SR - 2000])
+    assert abs(cents(c, 432)) < 3, c
+    y3 = B.run_player(job)
+    assert np.array_equal(y, y3), "FluidSynth render not deterministic"
+
+
+@test
+def sfizz_player_and_tuning():
+    lib = os.path.join(TMP, "sfz")
+    os.makedirs(lib, exist_ok=True)
+    sine_wav(os.path.join(lib, "sine.wav"), 440.0)
+    open(os.path.join(lib, "a.sfz"), "w").write("<region> sample=sine.wav pitch_keycenter=69 ampeg_release=0.05\n")
+    msgs = [[0, "on", 76, 0.8], [SR, "off", 76, 0]]
+    job = dict(player="sfizz", path=os.path.join(lib, "a.sfz"), sr=SR, total_n=2 * SR, msgs=msgs, tune_hz=440.0,
+               bank=0, program=0, channel=0)
+    y = B.run_player(job)
+    a = f0(y[0, 2000:SR - 2000])
+    assert abs(cents(a, 440 * 2 ** (7 / 12))) < 3, a
+    y2 = B.run_player(dict(job, tune_hz=415.3))
+    b = f0(y2[0, 2000:SR - 2000])
+    assert abs(cents(b, 415.3 * 2 ** (7 / 12))) < 3, b
+    assert np.abs(y[:, int(1.2 * SR):]).max() < 1e-3, "no release"
+
+
+# ------------------------------------------------------------------ end to end with the CC0 test instrument
+
+OFFLINE = "--offline" in sys.argv
+
+
+def e2e():
+    real_catalogue()
+    import librarian as LB
+    assert LB.stage("vcsl-ocarina-small", from_manifest=True) == 0       # official links -> staging, sha256 checked
+    st = json.load(open(os.path.join(LB.sdir("vcsl-ocarina-small"), "staged.json")))
+    lib = B.libraries()["vcsl-ocarina-small"]
+    pinned = {f["path"][len(lib["path"]) + 1:]: f["sha256"] for f in lib["files"]}
+    assert {r["path"]: r["sha256"] for r in st["files"]} == pinned
+    assert LB.promote("vcsl-ocarina-small") == 0
+    BA.set_active(["banktest"])
+    assert BA.status(verify=True) == [], "the active pool is not complete"
+    os.environ["SPECTRE_BANK_OFFLINE"] = "1"                              # from here on nothing may download
+    P = json.load(open(os.path.join(REPO, "examples", "bank-test.json")))
+    mix, meta = render(P)
+    assert np.isfinite(mix).all() and np.abs(mix).max() > 0.1
+    assert {u["track"] for u in meta["bank"]} == {"ocarina", "stac"}, meta["bank"]
+    runs = [child_render(os.path.join(REPO, "examples", "bank-test.json"), os.path.join(TMP, f"run{i}.npy")) for i in (1, 2)]
+    assert np.array_equal(runs[0], runs[1]), "two renders of the same project differ"
+    # a sustained note sounds at its pitch; staccato is shorter than sustain; the keyswitch itself is silent
+    y, _ = render(one_track({"type": "bank", "role": "lead"}, "0:A5:12 16:A5:12/stac", genre="banktest"))
+    s = y.mean(axis=0)
+    a = f0(s[int(0.05 * SR):int(1.4 * SR)])
+    assert abs(cents(a, 880)) < 30, f"A5 played at {a:.1f} Hz"
+    env = np.sqrt(np.convolve(s ** 2, np.ones(441) / 441, mode="same"))
+    held = (env[:int(2 * SR)] > env.max() * 0.1).sum() / SR
+    stac = (env[int(2 * SR):int(4 * SR)] > env.max() * 0.1).sum() / SR
+    assert stac < held * 0.6, (held, stac)
+    _, km = render(one_track({"type": "bank", "def": "test.ocarina.vcsl.small", "articulation": "stac"}, "0:C3:4"))
+    assert np.abs(km["_premaster"]).max() < 1e-4, "a keyswitch key sounded"  # C3 only switches (range warning fires)
+    cr = B.project_credits(P)
+    assert cr and "Versilian" in cr[0]["text"], cr
+    del os.environ["SPECTRE_BANK_OFFLINE"]
+
+
+if not OFFLINE:
+    test(e2e)
+
+
+# ------------------------------------------------------------------ storage: trim, re-download, LRU, checksum, dead links
+
+BASE = start_server()
+
+
+@test
+def trim_and_redownload():
+    la = fake_library(BASE, "fake-a")
+    lb = fake_library(BASE, "fake-b", hz=330.0)
+    defs = {"t.a": {"library": "fake-a", "file": "inst.sfz", "range": [0, 127]},
+            "t.b": {"library": "fake-b", "file": "inst.sfz", "range": [0, 127]}}
+    use_catalogue([la, lb], defs, {"ga": [{"role": "lead", "def": "t.a"}], "gb": [{"role": "lead", "def": "t.b"}]})
+    BA.set_active(["ga", "gb"])
+    assert BA.install() == 0
+    for lid in ("fake-a", "fake-b"):
+        assert os.path.isfile(os.path.join(B.bank_root(), lid, "inst.sfz"))
+    BA.set_active(["ga"])
+    BA.trim(dry_run=True)
+    assert os.path.isdir(os.path.join(B.bank_root(), "fake-b")), "dry run deleted"
+    BA.trim()
+    assert not os.path.isdir(os.path.join(B.bank_root(), "fake-b")), "trim kept an unused library"
+    assert os.path.isfile(os.path.join(B.bank_root(), "fake-a", "inst.sfz")), "trim removed an active one"
+    os.environ["SPECTRE_BANK_OFFLINE"] = "1"
+    try:
+        render(one_track({"type": "bank", "def": "t.b"}, "0:A4:8"))
+        raise AssertionError("offline render of a trimmed instrument did not stop")
+    except RuntimeError as e:
+        assert "SPECTRE_BANK_OFFLINE" in str(e)
+    del os.environ["SPECTRE_BANK_OFFLINE"]
+    y, _ = render(one_track({"type": "bank", "def": "t.b"}, "0:A4:8"))   # needed again: downloaded on demand
+    assert os.path.isfile(os.path.join(B.bank_root(), "fake-b", "inst.sfz"))
+    a = f0(y.mean(axis=0)[2000:SR // 2])
+    assert abs(cents(a, 330)) < 5, a
+
+
+@test
+def lru_budget():
+    libs = [fake_library(BASE, f"lru-{k}", extra_mb=2.0) for k in "abc"]
+    defs = {f"t.lru-{k}": {"library": f"lru-{k}", "file": "inst.sfz"} for k in "abc"}
+    use_catalogue(libs, defs, {"gl": [{"role": "lead", "def": "t.lru-a"}]})
+    BA.set_active(["gl"])
+    assert BA.install(["lru-a", "lru-b", "lru-c"]) == 0
+    now = time.time()
+    for k, age in (("a", 9000), ("b", 5000), ("c", 100)):  # a is the oldest but active; b is older than c
+        p = os.path.join(B.bank_root(), f"lru-{k}", ".last_used")
+        os.utime(p, (now - age, now - age))
+    sizes = {k: BA._du(os.path.join(B.bank_root(), f"lru-{k}")) for k in "abc"}
+    keep_all = sum(BA._du(os.path.join(B.bank_root(), d)) for d in os.listdir(B.bank_root())
+                   if os.path.isdir(os.path.join(B.bank_root(), d)) and d.startswith(("fake-", "vcsl-")))
+    gb = (keep_all + sizes["a"] + sizes["c"] + 1000) / 1e9  # room for everything but one 2 MB library
+    with BA.locked():
+        assert BA.budget(gb) == 0
+    have = {k: os.path.isdir(os.path.join(B.bank_root(), f"lru-{k}")) for k in "abc"}
+    assert have == {"a": True, "b": False, "c": True}, have
+    with BA.locked():
+        rc = BA.budget(sizes["a"] / 2e9)  # smaller than the active pool alone: keeps it and says so
+    assert rc == 1 and os.path.isdir(os.path.join(B.bank_root(), "lru-a"))
+
+
+@test
+def checksum_failure():
+    lib = fake_library(BASE, "bad-sha")
+    lib["files"][0]["sha256"] = "0" * 64   # what the server sends no longer matches the pin
+    use_catalogue([lib], {"t.bad": {"library": "bad-sha", "file": "inst.sfz"}}, {})
+    rc = BA.install(["bad-sha"])
+    assert rc == 1
+    p = os.path.join(B.bank_root(), lib["files"][0]["path"])
+    assert not os.path.exists(p) and not os.path.exists(p + ".part"), "an unverified file was kept"
+    assert any(f["library"] == "bad-sha" and "sha256" in f["why"] for f in BA.flags()), BA.flags()
+
+
+@test
+def dead_link_mirror_or_flag():
+    """A dead link: the mirror only for a redistributable licence (a fake mirror client here), else a librarian flag."""
+    ok_lib = fake_library(BASE, "dead-ok")
+    no_lib = fake_library(BASE, "dead-no", redistribute=False)
+    mirror = os.path.join(TMP, "mirror")
+    for lib in (ok_lib, no_lib):
+        for f in lib["files"]:
+            src = os.path.join(SERVE, f["path"])
+            dst = os.path.join(mirror, "bank", f["path"])
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copy(src, dst)
+            f["url"] = BASE + "/gone/" + f["path"]          # 404
+    use_catalogue([ok_lib, no_lib], {"t.ok": {"library": "dead-ok", "file": "inst.sfz"},
+                                     "t.no": {"library": "dead-no", "file": "inst.sfz"}}, {})
+    calls = []
+
+    class S3:
+        class exceptions:
+            ClientError = KeyError
+
+        def head_object(self, Bucket, Key):
+            calls.append(Key)
+            p = os.path.join(mirror, Key)
+            return {"ContentLength": os.path.getsize(p)} if os.path.exists(p) else None
+
+        def download_file(self, bucket, key, dst):
+            shutil.copy(os.path.join(mirror, key), dst)
+
+    real = EA.mirror_client
+    EA.mirror_client = lambda: ((S3(), {"bucket": "test"}), [])
+    try:
+        assert BA.install(["dead-ok"]) == 0
+        assert os.path.isfile(os.path.join(B.bank_root(), "dead-ok", "inst.sfz"))
+        n = len(calls)
+        assert BA.install(["dead-no"]) == 1
+        assert len(calls) == n, "the mirror was asked for a library whose licence forbids a copy"
+        assert any(f["library"] == "dead-no" and "mirror copy" in f["why"] for f in BA.flags()), BA.flags()
+    finally:
+        EA.mirror_client = real
+
+
+@test
+def roles_fallbacks_and_kits():
+    real_catalogue()
+    P = {"genre": "banktest", "tracks": {"k": {"inst": {"type": "bank", "role": "keys"}},
+                                         "d": {"inst": {"type": "bankkit", "role": "kit", "piece": "snare"}},
+                                         "l": {"inst": {"type": "bank", "role": "lead"}}}}
+    Q = B.prepare_project(P)
+    assert Q["tracks"]["k"]["inst"] == {"type": "ep", "bright": 0.6}, Q["tracks"]["k"]["inst"]
+    assert Q["tracks"]["d"]["inst"] == {"type": "kitsnare"}, Q["tracks"]["d"]["inst"]
+    li = Q["tracks"]["l"]["inst"]
+    assert li["type"] == "bank" and li["def"] == "test.ocarina.vcsl.small" and li["_preset"]["gain_db"] == -10
+    for bad in ({"type": "bank", "role": "nope"}, {"type": "bankkit", "def": "test.ocarina.vcsl.small", "piece": "x"},
+                {"type": "bank", "def": "synth.kit"}):
+        try:
+            B.prepare_project({"genre": "banktest", "tracks": {"x": {"inst": bad}}})
+            raise AssertionError(f"accepted {bad}")
+        except ValueError:
+            pass
+
+
+@test
+def site_credits_shape():
+    real_catalogue()
+    d = B.site_credits()   # test pools and test definitions are never credited
+    assert d["libraries"] == [] or all(r["licence"]["spdx"] for r in d["libraries"])
+    assert not any(r["id"] == "vcsl-ocarina-small" for r in d["libraries"])
+
+
+shutil.rmtree(TMP, ignore_errors=True)
+bad = [r for r in RESULTS if not r[1]]
+print(f"\n{len(RESULTS) - len(bad)} passed, {len(bad)} failed" + (" (end-to-end skipped: --offline)" if OFFLINE else ""))
+sys.exit(1 if bad else 0)

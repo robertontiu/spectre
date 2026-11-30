@@ -522,7 +522,7 @@ def line(project, track=None, sections=None):
     import singer
     from hand import Hand, midi_to_hz
     P0 = json.load(open(project, encoding="utf-8"))
-    P = studio._voice_defaults(studio._prepare(studio._rumble_setup(studio._presets(P0))))
+    P = studio._voice_defaults(studio._prepare(studio._rumble_setup(studio._bank_prepare(studio._presets(P0)))))
     if track is None:
         track = next(k for k, tr in P["tracks"].items() if (tr.get("inst") or {}).get("type") == "singer")
     p = dict(P["tracks"][track]["inst"])

@@ -1,0 +1,944 @@
+"""The instrument bank (docs/V2.md section 8): third-party sampled instruments played through sfizz (SFZ) and
+FluidSynth (SF2/SF3), with our own synths as the fallback.
+
+Three files hold it (docs/MANUAL.md "Bank instruments"):
+  engine/third_party.json   the LIBRARIES, each recorded once like every other third-party resource: licence (SPDX id,
+                            where and when it was checked, attribution text), author, source page, direct links, size,
+                            sha256 pinned per downloaded file, and a "bank" block (format, title, quality rating per role)
+  engine/bank.json          the allowed licences and the INSTRUMENT DEFINITIONS: a source (a library's SFZ or SF2 file,
+                            or one of our synths), an articulation set and a processing preset
+  engine/genres/<genre>/pool.json   a genre's POOL: the definitions it uses, the role each fills, genre overrides of the
+                            preset, an optional own-synth fallback per role, and the instruments it still wants
+
+A project plays a bank instrument like any other: `"inst": {"type": "bank", "def": "<definition>"}` (notes and
+chords) or `"inst": {"type": "bankkit", "def": "<kit>", "piece": "snare"}` (step strings, one kit piece per track),
+or by role through a pool: `"inst": {"type": "bank", "genre": "<genre>", "role": "piano"}`. A role filled by an
+own-synth definition renders as that synth.
+
+Rendering: every bank track renders in a fresh child process (`python3 bank.py _player job.json out.npy`): sfizz keeps
+one random generator per process (round robins by lorand, random offsets), so a fresh process is what makes a render
+bit-identical from one run to the next, whatever was rendered before it in the same process.
+
+Libraries live in $SPECTRE_BANK (default <$SPECTRE_CACHE>/bank, i.e. ~/.cache/spectre/bank), never in the repo; a
+missing one is downloaded on demand when a render needs it (`SPECTRE_BANK_OFFLINE=1` turns that off), verified
+against the pinned sha256. tools/engine_assets.py `bank ...` installs, trims and checks the bank; tools/librarian.py
+stages, measures and rates candidates.
+"""
+import ctypes
+import ctypes.util
+import fnmatch
+import glob
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+MANIFEST = os.path.join(HERE, "third_party.json")
+CATALOGUE = os.path.join(HERE, "bank.json")
+SR = 44100  # engine/instruments.py SR (not imported: the player child process stays light)
+
+
+def cache_root():
+    return os.path.expanduser(os.environ.get("SPECTRE_CACHE", "~/.cache/spectre"))
+
+
+def bank_root():
+    return os.path.expanduser(os.environ.get("SPECTRE_BANK", os.path.join(cache_root(), "bank")))
+
+
+def genres_root():
+    """engine/genres (the pools); SPECTRE_GENRES_DIR points elsewhere (tests, examples/bank-test/genres)."""
+    return os.path.expanduser(os.environ.get("SPECTRE_GENRES_DIR", os.path.join(HERE, "genres")))
+
+
+# ------------------------------------------------------------------ the data model
+
+PRESET_KEYS = {"gain_db", "transpose", "tune_hz", "cents", "velocity", "fx", "pedal", "hold_s", "legato_ms",
+               "articulation"}
+FORMATS = {"sfz": "sfizz", "sf2": "fluidsynth", "sf3": "fluidsynth"}
+PLAYERS = ("sfizz", "fluidsynth")
+TRACK_TYPES = ("bank", "bankkit")
+
+
+def load_manifest():
+    return json.load(open(MANIFEST, encoding="utf-8"))
+
+
+def load_catalogue():
+    return json.load(open(CATALOGUE, encoding="utf-8"))
+
+
+def libraries(m=None):
+    """{id: resource} of the bank libraries in engine/third_party.json (the entries with a "bank" block)."""
+    m = m or load_manifest()
+    return {r["id"]: r for r in m["resources"] if r.get("bank")}
+
+
+def definitions(cat=None):
+    return (cat or load_catalogue())["instruments"]
+
+
+def pool_path(genre):
+    return os.path.join(genres_root(), genre, "pool.json")
+
+
+def load_pool(genre):
+    p = pool_path(genre)
+    if not os.path.isfile(p):
+        raise ValueError(f"genre '{genre}' has no pool ({p})")
+    return json.load(open(p, encoding="utf-8"))
+
+
+def pool_genres():
+    root = genres_root()
+    return sorted(g for g in os.listdir(root) if os.path.isfile(os.path.join(root, g, "pool.json"))) \
+        if os.path.isdir(root) else []
+
+
+def note_number(v):
+    """A MIDI note from 60, "C4" or "C#3" (C4 = 60, as in engine/hand.py)."""
+    if isinstance(v, (int, float)):
+        return int(v)
+    m = re.fullmatch(r"([A-Ga-g])([#b]?)(-?\d+)", str(v).strip())
+    if not m:
+        raise ValueError(f"not a note: {v!r}")
+    pc = {"c": 0, "d": 2, "e": 4, "f": 5, "g": 7, "a": 9, "b": 11}[m.group(1).lower()]
+    pc += {"#": 1, "b": -1, "": 0}[m.group(2)]
+    return 12 * (int(m.group(3)) + 1) + pc
+
+
+# ------------------------------------------------------------------ licences
+
+def licence_verdict(lib, cat=None):
+    """-> (allowed, reason, terms) for a library. Allowed only when its SPDX id is on engine/bank.json's list of
+    allowed licences: never a non-commercial licence, and a licence whose terms are unclear (not on the list, or not
+    recorded) counts as not allowed (docs/V2.md 8.2 and section 12)."""
+    allowed = (cat or load_catalogue())["licences"]["allowed"]
+    lic = lib.get("licence") or {}
+    spdx = str(lic.get("spdx") or "").strip()
+    name = str(lic.get("name") or "")
+    if re.search(r"(^|[-_ ])NC([-_ ]|$)|non-?commercial", f"{spdx} {name}", re.I):
+        return False, f"non-commercial licence ({spdx or name}): never allowed", None
+    if not spdx:
+        return False, "licence not recorded as an SPDX id: unclear terms count as not allowed", None
+    if spdx not in allowed:
+        return False, f"licence {spdx} is not on the allowed list in engine/bank.json: unclear terms count as not " \
+                      "allowed (adding a licence there is the owner's decision)", None
+    terms = dict(allowed[spdx])
+    if lic.get("redistribute") is False:  # the source page may forbid repackaging even under an open licence
+        terms["redistribute"] = False
+    return True, "", terms
+
+
+def attribution_needed(lib, cat=None):
+    ok, _, terms = licence_verdict(lib, cat)
+    return bool(ok and terms.get("attribution"))
+
+
+def may_mirror(lib, cat=None):
+    """The private mirror may hold a library only where its licence allows redistribution (docs/V2.md section 12)."""
+    ok, _, terms = licence_verdict(lib, cat)
+    return bool(ok and terms.get("redistribute"))
+
+
+# ------------------------------------------------------------------ validation
+
+_ISO = re.compile(r"\d{4}-\d{2}-\d{2}$")
+
+
+def library_problems(lib, cat=None):
+    out = []
+    lid = lib.get("id", "?")
+    ok, why, terms = licence_verdict(lib, cat)
+    if not ok:
+        out.append(f"library {lid}: {why}")
+    lic = lib.get("licence") or {}
+    if not str(lic.get("checked_on", "")).startswith("http"):
+        out.append(f"library {lid}: licence.checked_on must be the URL of the source page the licence was read on")
+    if not _ISO.match(str(lic.get("checked", ""))):
+        out.append(f"library {lid}: licence.checked must be the date it was checked (YYYY-MM-DD)")
+    if ok and terms.get("attribution") and not lic.get("attribution"):
+        out.append(f"library {lid}: {lic.get('spdx')} requires attribution: record the credit line in licence.attribution")
+    for k in ("author", "page", "size", "root", "path", "search_hint"):
+        if not lib.get(k):
+            out.append(f"library {lid}: missing {k}")
+    if lib.get("root") not in (None, "bank"):
+        out.append(f"library {lid}: root must be \"bank\"")
+    b = lib.get("bank") or {}
+    if b.get("format") not in FORMATS:
+        out.append(f"library {lid}: bank.format must be one of {sorted(FORMATS)}")
+    if not b.get("title"):
+        out.append(f"library {lid}: bank.title missing (the name the credits print)")
+    k = lib.get("kind")
+    if k == "files":
+        for f in lib.get("files") or []:
+            if not (f.get("path") and f.get("url") and isinstance(f.get("size"), int)
+                    and re.fullmatch(r"[0-9a-f]{64}", str(f.get("sha256", "")))):
+                out.append(f"library {lid}: file {f.get('path')!r} needs path, url, size and a pinned sha256")
+                break
+            if not f["path"].startswith(lib.get("path", "\0") + "/"):
+                out.append(f"library {lid}: file {f['path']!r} is not under the library's path {lib.get('path')!r}")
+                break
+        if not lib.get("files"):
+            out.append(f"library {lid}: no files")
+    elif k in ("zip", "tar"):
+        if not (lib.get("url") and isinstance(lib.get("size"), int) and re.fullmatch(r"[0-9a-f]{64}", str(lib.get("sha256", "")))):
+            out.append(f"library {lid}: an archive needs url, size and a pinned sha256")
+        if not (lib.get("unpack") or {}).get("top"):
+            out.append(f"library {lid}: an archive needs unpack.top (its top folder)")
+    else:
+        out.append(f"library {lid}: kind must be files, zip or tar")
+    for role, r in (b.get("ratings") or {}).items():
+        if r.get("verdict") not in (None, "positive", "weak", "negative"):
+            out.append(f"library {lid}: rating {role}: verdict must be positive, weak or negative")
+    return out
+
+
+def _synth_types():
+    import instruments as I  # noqa: F401  (heavy: only for validation)
+    return set(I.DRUMS) | set(I.TONAL) | set(I.MONO) | set(I.TEXTURES)
+
+
+def definition_problems(did, d, libs, cat=None, synth_types=None):
+    out = []
+    if "synth" in d:
+        s = d["synth"]
+        st = synth_types if synth_types is not None else _synth_types()
+        if d.get("kind") == "kit":  # an own-synth kit: one engine drum per piece
+            pcs = s.get("pieces") if isinstance(s, dict) else None
+            if not pcs:
+                return [f"definition {did}: an own-synth kit needs synth.pieces {{piece: instrument dict}}"]
+            for pn, pi in pcs.items():
+                if not isinstance(pi, dict) or pi.get("type") not in st or pi.get("type") in TRACK_TYPES:
+                    out.append(f"definition {did}: piece {pn} is not an engine instrument")
+            return out
+        if not isinstance(s, dict) or not s.get("type"):
+            return [f"definition {did}: synth needs an instrument dict with a type"]
+        if s["type"] not in st or s["type"] in TRACK_TYPES:
+            out.append(f"definition {did}: synth type '{s['type']}' is not an engine instrument")
+        return out
+    lib = libs.get(d.get("library"))
+    if lib is None:
+        return [f"definition {did}: library '{d.get('library')}' is not a bank library in engine/third_party.json"]
+    ok, why, _ = licence_verdict(lib, cat)
+    if not ok:
+        out.append(f"definition {did}: {why}")
+    fmt = (lib.get("bank") or {}).get("format")
+    player = d.get("player") or FORMATS.get(fmt)
+    if player not in PLAYERS:
+        out.append(f"definition {did}: player must be sfizz or fluidsynth")
+    if not d.get("file"):
+        out.append(f"definition {did}: file (the .sfz/.sf2 inside the library) missing")
+    elif lib.get("kind") == "files":
+        want = lib["path"] + "/" + d["file"]
+        if want not in {f["path"] for f in lib["files"]}:
+            out.append(f"definition {did}: file {d['file']!r} is not one of {lib['id']}'s files")
+        need = files_needed(d, lib)
+        if want not in {f["path"] for f in need}:
+            out.append(f"definition {did}: its files patterns leave out its own file")
+    kind = d.get("kind", "tonal")
+    if kind not in ("tonal", "kit"):
+        out.append(f"definition {did}: kind must be tonal or kit")
+    if kind == "kit":
+        if not d.get("pieces"):
+            out.append(f"definition {did}: a kit needs pieces")
+        for pn, pc in (d.get("pieces") or {}).items():
+            try:
+                note_number(pc["note"])
+                for a in (pc.get("articulations") or {}).values():
+                    note_number(a)
+            except (KeyError, ValueError) as e:
+                out.append(f"definition {did}: piece {pn}: {e}")
+    for an, a in (d.get("articulations") or {}).items():
+        keys = set(a) - {"hold"}
+        if len(keys) != 1 or not keys <= {"keyswitch", "program", "cc"}:
+            out.append(f"definition {did}: articulation {an} needs one of keyswitch, program or cc")
+        elif "keyswitch" in a:
+            try:
+                note_number(a["keyswitch"])
+            except ValueError as e:
+                out.append(f"definition {did}: articulation {an}: {e}")
+    art = (d.get("preset") or {}).get("articulation")
+    if art and art not in (d.get("articulations") or {}):
+        out.append(f"definition {did}: default articulation {art!r} is not in its articulation set")
+    bad = set(d.get("preset") or {}) - PRESET_KEYS
+    if bad:
+        out.append(f"definition {did}: unknown preset keys {sorted(bad)} (known: {sorted(PRESET_KEYS)})")
+    return out
+
+
+def pool_problems(genre, pool, defs, libs, cat=None):
+    """Errors in a pool; warnings (unrated instruments) come back separately: -> (errors, warnings)."""
+    err, warn = [], []
+    if pool.get("genre") != genre:
+        err.append(f"pool {genre}: \"genre\" says {pool.get('genre')!r}")
+    seen = set()
+    for i, e in enumerate(pool.get("instruments") or []):
+        where = f"pool {genre} #{i + 1}"
+        role, did = e.get("role"), e.get("def")
+        if not role or not did:
+            err.append(f"{where}: needs role and def")
+            continue
+        if role in seen:
+            err.append(f"{where}: role {role} filled twice")
+        seen.add(role)
+        for key in ("def", "fallback"):
+            x = e.get(key)
+            if x is None:
+                continue
+            d = defs.get(x)
+            if d is None:
+                err.append(f"{where}: {key} '{x}' is not a bank definition (engine/bank.json)")
+                continue
+            if d.get("test") and not pool.get("test"):
+                err.append(f"{where}: '{x}' is a test definition")
+            if key == "fallback" and "synth" not in d:
+                err.append(f"{where}: fallback '{x}' must be an own-synth definition")
+            if "library" in d:
+                lib = libs.get(d["library"])
+                ok, why, _ = licence_verdict(lib, cat) if lib else (False, "library missing", None)
+                if not ok:
+                    err.append(f"{where}: '{x}' uses {d['library']}: {why}")
+                elif key == "def":
+                    r = ((lib.get("bank") or {}).get("ratings") or {}).get(role) or {}
+                    if r.get("verdict") != "positive":
+                        warn.append(f"{where}: '{x}' has no positive rating for role {role} yet (librarian, docs/V2.md 8.4)")
+        bad = set(e.get("override") or {}) - PRESET_KEYS - {"synth"}  # synth: keys merged into an own-synth def
+        if bad:
+            err.append(f"{where}: unknown override keys {sorted(bad)}")
+    for w in pool.get("wanted") or []:
+        if w.get("why") not in ("missing", "weak") or not w.get("role"):
+            err.append(f"pool {genre}: wanted entries need a role and why (missing or weak)")
+    return err, warn
+
+
+def validate(include_pools=True):
+    """Every problem in the bank: -> (errors, warnings)."""
+    m, cat = load_manifest(), load_catalogue()
+    libs, defs = libraries(m), definitions(cat)
+    err, warn = [], []
+    for spdx, t in cat["licences"]["allowed"].items():
+        if re.search(r"(^|-)NC(-|$)", spdx):
+            err.append(f"engine/bank.json: {spdx} is non-commercial and can never be allowed")
+        if not {"attribution", "redistribute", "url"} <= set(t):
+            err.append(f"engine/bank.json: licence {spdx} needs attribution, redistribute and url")
+    for lib in libs.values():
+        err += library_problems(lib, cat)
+    st = _synth_types()
+    for did, d in defs.items():
+        err += definition_problems(did, d, libs, cat, st)
+    if include_pools:
+        for g in pool_genres():
+            try:
+                e, w = pool_problems(g, load_pool(g), defs, libs, cat)
+            except ValueError as ex:
+                e, w = [str(ex)], []
+            err += e
+            warn += w
+    return err, warn
+
+
+# ------------------------------------------------------------------ resolving a track's instrument
+
+def files_needed(d, lib):
+    """The library files a definition needs: all of them, or those its "files" patterns (relative to the library's
+    folder) match."""
+    if lib.get("kind") != "files":
+        return []
+    pats = d.get("files")
+    if not pats:
+        return list(lib["files"])
+    base = lib["path"] + "/"
+    return [f for f in lib["files"] if any(fnmatch.fnmatchcase(f["path"][len(base):], p) for p in pats)]
+
+
+def pool_entry(genre, role=None, did=None):
+    pool = load_pool(genre)
+    for e in pool.get("instruments") or []:
+        if (role is not None and e.get("role") == role) or (role is None and e.get("def") == did):
+            return e
+    raise ValueError(f"pool {genre} has no " + (f"role '{role}'" if role is not None else f"instrument '{did}'"))
+
+
+def resolve_inst(inst, project_genre=None):
+    """A track's bank inst -> (definition id, definition, pool entry or None). A role is looked up in the genre's pool
+    (`genre`, else the project's "genre"); a def with a `genre` takes that pool's override for it."""
+    defs = definitions()
+    genre = inst.get("genre") or (project_genre if inst.get("role") else None)
+    entry = None
+    if inst.get("role"):
+        if not genre:
+            raise ValueError("a bank inst with a role needs a genre (inst \"genre\" or the project's \"genre\")")
+        entry = pool_entry(genre, role=inst["role"])
+        did = entry["def"]
+        if inst.get("def") and inst["def"] != did:
+            raise ValueError(f"role '{inst['role']}' of pool {genre} is '{did}', not '{inst['def']}'")
+    else:
+        did = inst.get("def")
+        if not did:
+            raise ValueError("a bank inst needs \"def\" (a definition in engine/bank.json) or \"role\" (with a genre)")
+        if genre:
+            entry = pool_entry(genre, did=did)
+    if did not in defs:
+        raise ValueError(f"'{did}' is not a bank definition (engine/bank.json)")
+    return did, defs[did], entry
+
+
+def effective_preset(d, entry, inst):
+    """definition preset <- pool override <- the track's own inst keys."""
+    p = dict(d.get("preset") or {})
+    p.update((entry or {}).get("override") or {})
+    for k in PRESET_KEYS:
+        if k in inst:
+            p[k] = inst[k]
+    return p
+
+
+def prepare_project(P):
+    """studio.performed's step: bank insts resolved. A role or def that is an own-synth definition becomes that synth
+    (the inst's own keys on top); a sampled one keeps type bank/bankkit with its definition named. A project without
+    a bank track is returned as it is."""
+    def walk(inst):
+        if not isinstance(inst, dict) or inst.get("type") not in TRACK_TYPES:
+            return inst
+        did, d, entry = resolve_inst(inst, P.get("genre"))
+        extra = {k: v for k, v in inst.items() if k not in ("type", "def", "genre", "role")}
+        if "synth" in d:
+            if d.get("kind") == "kit":
+                if inst["type"] != "bankkit":
+                    raise ValueError(f"'{did}' is a kit: play it with type bankkit and a piece")
+                pcs = d["synth"]["pieces"]
+                if inst.get("piece") not in pcs:
+                    raise ValueError(f"kit '{did}' needs \"piece\", one of {sorted(pcs)}")
+                s = dict(pcs[inst["piece"]])
+                s.update({k: v for k, v in extra.items() if k not in PRESET_KEYS and k != "piece"})
+                return s
+            if inst["type"] == "bankkit":
+                raise ValueError(f"'{did}' is not a kit: play it with type bank")
+            s = dict(d["synth"])
+            s.update(((entry or {}).get("override") or {}).get("synth") or {})
+            s.update({k: v for k, v in extra.items() if k not in PRESET_KEYS})
+            return s
+        kind = d.get("kind", "tonal")
+        if inst["type"] == "bank" and kind == "kit":
+            raise ValueError(f"'{did}' is a kit: play it with type bankkit and a piece")
+        if inst["type"] == "bankkit" and kind != "kit":
+            raise ValueError(f"'{did}' is not a kit: play it with type bank")
+        if inst["type"] == "bankkit" and inst.get("piece") not in (d.get("pieces") or {}):
+            raise ValueError(f"bankkit '{did}' needs \"piece\", one of {sorted(d.get('pieces') or {})}")
+        out = dict(extra, type=inst["type"])
+        out["def"] = did
+        out["_preset"] = effective_preset(d, entry, inst)
+        out["_genre"] = (inst.get("genre") or (P.get("genre") if inst.get("role") else None))
+        return out
+
+    hit = False
+    for tr in P.get("tracks", {}).values():
+        for i in [tr.get("inst")] + [L.get("inst") for L in tr.get("layers") or []]:
+            if isinstance(i, dict) and i.get("type") in TRACK_TYPES:
+                hit = True
+    if not hit:
+        return P
+    tracks = {}
+    for name, tr in P["tracks"].items():
+        tr2 = dict(tr)
+        try:
+            if tr.get("inst"):
+                tr2["inst"] = walk(tr["inst"])
+            if tr.get("layers"):
+                tr2["layers"] = [dict(L, inst=walk(L.get("inst"))) for L in tr["layers"]]
+        except ValueError as e:
+            raise ValueError(f"track '{name}': {e}") from None
+        tracks[name] = tr2
+    return dict(P, tracks=tracks)
+
+
+def used(P):
+    """The sampled definitions and libraries a project plays: [{track, def, library}] (after prepare_project)."""
+    out = []
+    for name, tr in P.get("tracks", {}).items():
+        if tr.get("mute"):
+            continue
+        for i in [tr.get("inst")] + [L.get("inst") for L in tr.get("layers") or [] if not L.get("mute")]:
+            if isinstance(i, dict) and i.get("type") in TRACK_TYPES:
+                d = definitions().get(i["def"]) or {}
+                out.append(dict(track=name, **{"def": i["def"]}, library=d.get("library")))
+    return out
+
+
+# ------------------------------------------------------------------ storage hooks used by a render
+
+def library_dir(lib):
+    return os.path.join(bank_root(), lib["path"])
+
+
+def installed(d, lib):
+    """Every file the definition needs is on disk (size checked; `engine_assets.py bank status --verify` checks sha256)."""
+    if lib.get("kind") == "files":
+        return all(os.path.isfile(os.path.join(bank_root(), f["path"]))
+                   and os.path.getsize(os.path.join(bank_root(), f["path"])) == f["size"] for f in files_needed(d, lib))
+    return os.path.isfile(os.path.join(library_dir(lib), d["file"]))
+
+
+def touch(lib):
+    """Least-recently-used bookkeeping: a marker file's mtime per library (no shared state file to race on)."""
+    p = os.path.join(library_dir(lib), ".last_used")
+    try:
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "a"):
+            os.utime(p, None)
+    except OSError:
+        pass
+
+
+def ensure(did, d, lib):
+    """Install a definition's files if they are missing (a trimmed instrument is fetched again on demand)."""
+    if installed(d, lib):
+        touch(lib)
+        return
+    if os.environ.get("SPECTRE_BANK_OFFLINE") == "1":
+        raise RuntimeError(f"bank instrument '{did}' is not installed and SPECTRE_BANK_OFFLINE=1: run "
+                           f"`python3 tools/engine_assets.py bank install --def {did}`")
+    sys.path.insert(0, os.path.join(REPO, "tools"))
+    import bank_assets as BA
+    print(f"bank: '{did}' is not installed: fetching {lib['id']} on demand", file=sys.stderr)
+    if not BA.install_definition(did):
+        raise RuntimeError(f"bank instrument '{did}' could not be installed (see above); the render stops rather "
+                           "than play another instrument")
+    touch(lib)
+
+
+# ------------------------------------------------------------------ note events -> MIDI messages
+
+_ORDER = {"prog": 0, "cc": 1, "ks_off": 2, "off": 3, "ks_on": 4, "on": 5}
+_warned = set()
+
+
+def _warn(key, msg):
+    if key not in _warned:
+        _warned.add(key)
+        print(msg, file=sys.stderr)
+
+
+def velocity(v, preset):
+    c = preset.get("velocity") or {}
+    v = float(np.clip(v, 0.0, 1.0)) ** float(c.get("curve", 1.0))
+    lo, hi = float(c.get("min", 0.0)), float(c.get("max", 1.0))
+    return float(np.clip(lo + (hi - lo) * v, 1.0 / 127, 1.0))
+
+
+def messages(name, inst, d, evs, bpm, total_n, kit=False):
+    """The performed events of one track -> sorted MIDI messages [sample, kind, a, b] for the player.
+    tonal: note on/off (velocity 0..1, hd), the articulation of each note (a `/stac` token; a note without one plays
+    the preset's default articulation; a keyswitch, program change or CC is sent only when the articulation
+    changes; `"hold": true` keyswitches are held through the note), legato
+    overlap for glided notes (`~`), the sustain pedal on a beat grid (`"pedal": beats`); kit: the piece's note (or
+    the track's `"art"` alternative) for `"hold_s"` per hit."""
+    p = inst.get("_preset") or {}
+    arts = d.get("articulations") or {}
+    tr = float(p.get("transpose", 0))
+    msgs = []
+
+    def put(t, kind, a, b=0.0):
+        msgs.append([max(0, int(round(t * SR))), kind, a, b])
+
+    def art_msgs(t, name_, on):
+        a = arts[name_]
+        if "program" in a:
+            if on:
+                put(t, "prog", int(a["program"]))
+        elif "cc" in a:
+            if on:
+                put(t, "cc", int(a["cc"][0]), int(a["cc"][1]))
+        else:
+            k = note_number(a["keyswitch"])
+            put(t, "ks_on" if on else "ks_off", k, 1.0 if on else 0.0)
+            if on and not a.get("hold"):
+                put(t + 0.001, "ks_off", k)
+
+    evs = sorted(evs, key=lambda e: e["t"])
+    if kit:
+        pc = d["pieces"][inst["piece"]]
+        key = note_number(pc["note"])
+        if inst.get("art"):
+            alt = (pc.get("articulations") or {}).get(inst["art"])
+            if alt is None:
+                raise ValueError(f"track '{name}': piece {inst['piece']} has no articulation {inst['art']!r} "
+                                 f"(has {sorted(pc.get('articulations') or {})})")
+            key = note_number(alt)
+        hold = float(p.get("hold_s", 0.5))
+        for e in evs:
+            if e.get("ps"):
+                _warn(f"ps-{name}", f"warning: track '{name}': bank kits do not pitch rolls (roll_pitch); ignored")
+            put(e["t"], "on", key, velocity(e["vel"], p))
+            put(e["t"] + hold, "off", key)
+    else:
+        current = p.get("articulation")
+        if current:
+            art_msgs(0.0, current, True)
+        lo, hi = (note_number(x) for x in d.get("range", [0, 127]))
+        notes = []
+        for e in evs:
+            k = int(round(e["midi"] + tr))
+            if not 0 <= k <= 127:
+                _warn(f"range-{name}-{k}", f"warning: track '{name}': note {k} is outside MIDI; skipped")
+                continue
+            if not lo <= k <= hi:
+                _warn(f"range-{name}", f"warning: track '{name}': notes outside {d.get('range')} (the samples' range) "
+                      "play stretched or silent")
+            want = None
+            for a in e.get("art") or []:
+                if a in arts:
+                    want = a
+                else:
+                    _warn(f"art-{name}-{a}", f"warning: track '{name}': articulation {a!r} is not in {inst['def']}'s "
+                          f"set {sorted(arts)}; ignored")
+            want = want or p.get("articulation")
+            notes.append(dict(t=e["t"], end=e["t"] + max(e["dur"], 0.02), k=k, v=velocity(e["vel"], p),
+                              glide=e.get("glide"), art=want))
+        leg = float(p.get("legato_ms", 10)) / 1000
+        for i, n in enumerate(notes):  # a glided note: the one before it is still held when it starts
+            if n["glide"] and i and notes[i - 1]["end"] >= n["t"] - 0.05:
+                notes[i - 1]["end"] = max(notes[i - 1]["end"], n["t"] + leg)
+        last_on = {}
+        for n in notes:  # the same key again before its note-off: the earlier note ends there
+            j = last_on.get(n["k"])
+            if j is not None and notes[j]["end"] > n["t"]:
+                notes[j]["end"] = n["t"]
+            last_on[n["k"]] = notes.index(n)
+        for n in notes:
+            if n["art"] and n["art"] != current:
+                art_msgs(n["t"] - 0.002, n["art"], True)
+                current = n["art"]
+            held = current and arts.get(current, {}).get("hold") and "keyswitch" in arts[current]
+            if held:
+                put(n["t"] - 0.002, "ks_on", note_number(arts[current]["keyswitch"]), 1.0)
+            put(n["t"], "on", n["k"], n["v"])
+            put(n["end"], "off", n["k"])
+            if held:
+                put(n["end"], "ks_off", note_number(arts[current]["keyswitch"]))
+        ped = p.get("pedal")
+        if ped and notes:
+            beats = {"beat": 1, "bar": 4}.get(ped, ped)
+            step = float(beats) * 60.0 / bpm
+            t, t_end = 0.0, max(n["end"] for n in notes)
+            first = min(n["t"] for n in notes)
+            while t < t_end:
+                if t + step > first:
+                    put(t, "cc", 64, 0)            # lift at the grid line
+                    put(t + 0.04, "cc", 64, 127)   # and press again just after the new chord
+                t += step
+            put(t_end + 0.01, "cc", 64, 0)
+    msgs = [m for m in msgs if m[0] < total_n]
+    msgs.sort(key=lambda m: (m[0], _ORDER[m[1]]))
+    return msgs
+
+
+# ------------------------------------------------------------------ rendering a track
+
+def render_track(name, inst, evs, total_n, bpm):
+    """A bank track -> (stereo float32 (2, total_n), preset fx list). Gain, tuning and the articulation set come from
+    the definition's processing preset (with the pool's override and the track's own keys on top)."""
+    did = inst["def"]
+    d = definitions()[did]
+    lib = libraries()[d["library"]]
+    ensure(did, d, lib)
+    p = inst.get("_preset") or {}
+    if inst.get("_auto"):
+        _warn(f"auto-{name}", f"warning: track '{name}': section \"inst\" automation does not reach bank instruments")
+    msgs = messages(name, inst, d, evs, bpm, total_n, kit=inst["type"] == "bankkit")
+    tune = float(p.get("tune_hz", 440.0)) * 2 ** (float(p.get("cents", 0)) / 1200)
+    job = dict(player=d.get("player") or FORMATS[lib["bank"]["format"]], path=os.path.join(library_dir(lib), d["file"]),
+               sr=SR, total_n=int(total_n), msgs=msgs, tune_hz=tune, bank=int(d.get("bank", 0)),
+               program=int(d.get("program", 0)), channel=9 if d.get("kind") == "kit" and d.get("drum_channel", True)
+               and (d.get("player") or FORMATS[lib["bank"]["format"]]) == "fluidsynth" else 0)
+    st = run_player(job)
+    g = 10 ** (float(p.get("gain_db", 0)) / 20)
+    if g != 1:
+        st *= np.float32(g)
+    return st, list(p.get("fx") or [])
+
+
+def run_player(job):
+    """Render one job in a fresh child process (see the module docstring: determinism) -> (2, n) float32."""
+    with tempfile.TemporaryDirectory(prefix="spectre-bank-") as tmp:
+        jf, of = os.path.join(tmp, "job.json"), os.path.join(tmp, "out.npy")
+        json.dump(job, open(jf, "w"))
+        r = subprocess.run([sys.executable, os.path.abspath(__file__), "_player", jf, of], cwd=tmp,
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            raise RuntimeError(f"bank player ({job['player']}) failed on {job['path']}:\n{r.stderr.strip()[-2000:]}")
+        for line in r.stderr.splitlines():
+            if line.startswith("bank:"):
+                print(line, file=sys.stderr)
+        return np.load(of)
+
+
+# ------------------------------------------------------------------ the players (child process)
+
+def find_sfizz():
+    env = os.environ.get("SPECTRE_SFIZZ_LIB")
+    if env:
+        return env
+    for p in sorted(glob.glob(os.path.join(cache_root(), "tools", "sfizz", "lib*", "libsfizz.so*"))) \
+            + sorted(glob.glob(os.path.join(cache_root(), "tools", "sfizz", "lib*", "libsfizz*.dylib"))):
+        return p
+    return ctypes.util.find_library("sfizz")
+
+
+def find_fluidsynth():
+    env = os.environ.get("SPECTRE_FLUIDSYNTH_LIB")
+    if env:
+        return env
+    return ctypes.util.find_library("fluidsynth") or next(
+        (p for p in ("libfluidsynth.so.3", "libfluidsynth.so.2") if _loads(p)), None)
+
+
+def _loads(p):
+    try:
+        ctypes.CDLL(p)
+        return True
+    except OSError:
+        return False
+
+
+def players_status():
+    """{player: path or None}."""
+    return {"sfizz": find_sfizz(), "fluidsynth": find_fluidsynth()}
+
+
+BLOCK = 1024
+
+
+def _play_sfizz(job):
+    path = find_sfizz()
+    if not path:
+        raise RuntimeError("sfizz is not installed: run tools/setup.sh (it builds sfizz into "
+                           "~/.cache/spectre/tools/sfizz) or `python3 tools/engine_assets.py bank players`")
+    L = ctypes.CDLL(path)
+    L.sfizz_create_synth.restype = ctypes.c_void_p
+    for fn, args in (("sfizz_free", [ctypes.c_void_p]),
+                     ("sfizz_set_sample_rate", [ctypes.c_void_p, ctypes.c_float]),
+                     ("sfizz_set_samples_per_block", [ctypes.c_void_p, ctypes.c_int]),
+                     ("sfizz_enable_freewheeling", [ctypes.c_void_p]),
+                     ("sfizz_set_tuning_frequency", [ctypes.c_void_p, ctypes.c_float]),
+                     ("sfizz_load_string", [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p]),
+                     ("sfizz_get_num_regions", [ctypes.c_void_p]),
+                     ("sfizz_get_num_active_voices", [ctypes.c_void_p]),
+                     ("sfizz_send_hd_note_on", [ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_float]),
+                     ("sfizz_send_hd_note_off", [ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_float]),
+                     ("sfizz_send_cc", [ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int]),
+                     ("sfizz_send_program_change", [ctypes.c_void_p, ctypes.c_int, ctypes.c_int]),
+                     ("sfizz_render_block", [ctypes.c_void_p, ctypes.POINTER(ctypes.POINTER(ctypes.c_float)),
+                                             ctypes.c_int, ctypes.c_int])):
+        getattr(L, fn).argtypes = args
+    L.sfizz_load_string.restype = ctypes.c_bool
+    s = L.sfizz_create_synth()
+    try:
+        L.sfizz_set_sample_rate(s, float(job["sr"]))
+        L.sfizz_set_samples_per_block(s, BLOCK)
+        L.sfizz_enable_freewheeling(s)  # offline: wait for every sample to stream in (no dropped audio)
+        L.sfizz_set_tuning_frequency(s, float(job["tune_hz"]))
+        # Every sample whole in memory (hint_ram_based): streamed reads past the preload (8192 frames) are served by
+        # a background thread, and whether they arrive in time differed from run to run (measured on the test
+        # instrument, 2026-11-30); in RAM a render is the same every time. The file's own text follows unchanged,
+        # loaded under its own path so its samples and #includes resolve as before.
+        text = b"<control> hint_ram_based=1\n" + open(job["path"], "rb").read()
+        if not L.sfizz_load_string(s, job["path"].encode(), text) or L.sfizz_get_num_regions(s) == 0:
+            raise RuntimeError(f"sfizz could not load {job['path']}")
+        n = job["total_n"]
+        out = np.zeros((2, n), dtype=np.float32)
+        bl, br = np.zeros(BLOCK, dtype=np.float32), np.zeros(BLOCK, dtype=np.float32)
+        ptrs = (ctypes.POINTER(ctypes.c_float) * 2)(bl.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
+                                                    br.ctypes.data_as(ctypes.POINTER(ctypes.c_float)))
+        msgs, i = job["msgs"], 0
+        for b0 in range(0, n, BLOCK):
+            m = min(BLOCK, n - b0)
+            sent = False
+            while i < len(msgs) and msgs[i][0] < b0 + m:
+                at, kind, a, v = msgs[i]
+                dl = at - b0
+                if kind in ("on", "ks_on"):
+                    L.sfizz_send_hd_note_on(s, dl, int(a), float(v))
+                elif kind in ("off", "ks_off"):
+                    L.sfizz_send_hd_note_off(s, dl, int(a), 0.0)
+                elif kind == "cc":
+                    L.sfizz_send_cc(s, dl, int(a), int(v))
+                elif kind == "prog":
+                    L.sfizz_send_program_change(s, dl, int(a))
+                i += 1
+                sent = True
+            if not sent and L.sfizz_get_num_active_voices(s) == 0 and (i >= len(msgs) or msgs[i][0] >= b0 + m):
+                if i >= len(msgs):
+                    break
+                continue  # silence until the next message: nothing to render
+            L.sfizz_render_block(s, ptrs, 2, m)
+            out[0, b0:b0 + m] = bl[:m]
+            out[1, b0:b0 + m] = br[:m]
+        return out
+    finally:
+        L.sfizz_free(s)
+
+
+def _play_fluidsynth(job):
+    path = find_fluidsynth()
+    if not path:
+        raise RuntimeError("FluidSynth is not installed: run tools/setup.sh (apt-get install libfluidsynth3, or "
+                           "brew install fluid-synth)")
+    L = ctypes.CDLL(path)
+    vp, ci, cd, cc = ctypes.c_void_p, ctypes.c_int, ctypes.c_double, ctypes.c_char_p
+    sig = {"new_fluid_settings": ([], vp), "new_fluid_synth": ([vp], vp),
+           "fluid_settings_setnum": ([vp, cc, cd], ci), "fluid_settings_setint": ([vp, cc, ci], ci),
+           "fluid_synth_sfload": ([vp, cc, ci], ci), "fluid_synth_program_select": ([vp, ci, ci, ci, ci], ci),
+           "fluid_synth_noteon": ([vp, ci, ci, ci], ci), "fluid_synth_noteoff": ([vp, ci, ci], ci),
+           "fluid_synth_cc": ([vp, ci, ci, ci], ci), "fluid_synth_get_active_voice_count": ([vp], ci),
+           "fluid_synth_set_interp_method": ([vp, ci, ci], ci),
+           "fluid_synth_activate_octave_tuning": ([vp, ci, ci, cc, ctypes.POINTER(cd), ci], ci),
+           "fluid_synth_activate_tuning": ([vp, ci, ci, ci, ci], ci),
+           "fluid_synth_write_float": ([vp, ci, vp, ci, ci, vp, ci, ci], ci),
+           "delete_fluid_synth": ([vp], None), "delete_fluid_settings": ([vp], None),
+           "fluid_set_log_function": ([ci, vp, vp], vp)}
+    for fn, (args, res) in sig.items():
+        getattr(L, fn).argtypes, getattr(L, fn).restype = args, res
+    for lvl in range(5):  # quiet: FluidSynth's own log goes nowhere (errors surface as return codes)
+        L.fluid_set_log_function(lvl, None, None)
+    st = L.new_fluid_settings()
+    L.fluid_settings_setnum(st, b"synth.sample-rate", float(job["sr"]))
+    L.fluid_settings_setnum(st, b"synth.gain", 1.0)
+    for k, v in ((b"synth.reverb.active", 0), (b"synth.chorus.active", 0), (b"synth.cpu-cores", 1),
+                 (b"synth.polyphony", 256), (b"synth.dynamic-sample-loading", 0)):
+        L.fluid_settings_setint(st, k, v)  # no built-in effects: space and colour are the engine's fx
+    syn = L.new_fluid_synth(st)
+    try:
+        sf = L.fluid_synth_sfload(syn, job["path"].encode(), 1)
+        if sf < 0:
+            raise RuntimeError(f"FluidSynth could not load {job['path']}")
+        ch = int(job.get("channel", 0))
+        if L.fluid_synth_program_select(syn, ch, sf, int(job["bank"]), int(job["program"])) != 0:
+            raise RuntimeError(f"{job['path']} has no preset bank {job['bank']} program {job['program']}")
+        L.fluid_synth_set_interp_method(syn, -1, 7)  # 7th-order interpolation (offline quality)
+        cents = 1200 * np.log2(float(job["tune_hz"]) / 440.0)
+        if abs(cents) > 1e-9:
+            arr = (cd * 12)(*([cents] * 12))
+            L.fluid_synth_activate_octave_tuning(syn, 0, 0, b"spectre", arr, 1)
+            L.fluid_synth_activate_tuning(syn, ch, 0, 0, 1)
+        n = job["total_n"]
+        out = np.zeros((2, n), dtype=np.float32)
+        msgs, i, pos = job["msgs"], 0, 0
+
+        def render_to(end):
+            nonlocal pos
+            while pos < end:
+                m = min(BLOCK * 4, end - pos)
+                if L.fluid_synth_get_active_voice_count(syn) == 0:
+                    pos = end  # silence: nothing sounding until the next message
+                    return
+                lb, rb = out[0, pos:pos + m], out[1, pos:pos + m]
+                L.fluid_synth_write_float(syn, m, lb.ctypes.data, 0, 1, rb.ctypes.data, 0, 1)
+                pos += m
+
+        while i < len(msgs):
+            at = msgs[i][0]
+            render_to(at)
+            while i < len(msgs) and msgs[i][0] == at:
+                _, kind, a, v = msgs[i]
+                if kind in ("on", "ks_on"):
+                    L.fluid_synth_noteon(syn, ch, int(a), max(1, min(127, int(round(float(v) * 127)))))
+                elif kind in ("off", "ks_off"):
+                    L.fluid_synth_noteoff(syn, ch, int(a))
+                elif kind == "cc":
+                    L.fluid_synth_cc(syn, ch, int(a), int(v))
+                elif kind == "prog":
+                    L.fluid_synth_program_select(syn, ch, sf, int(job["bank"]), int(a))
+                i += 1
+        render_to(n)
+        return out
+    finally:
+        L.delete_fluid_synth(syn)
+        L.delete_fluid_settings(st)
+
+
+def _child(jf, of):
+    job = json.load(open(jf))
+    out = {"sfizz": _play_sfizz, "fluidsynth": _play_fluidsynth}[job["player"]](job)
+    if not np.all(np.isfinite(out)):
+        raise RuntimeError("the player produced non-finite samples")
+    np.save(of, out)
+
+
+# ------------------------------------------------------------------ credits
+
+def credit_line(lib, cat=None, role=None):
+    """{"text", "url"} for a library, in the shape of site/data/tracks.json "credits"."""
+    lic = lib.get("licence") or {}
+    ok, _, terms = licence_verdict(lib, cat)
+    title = lib["bank"]["title"]
+    if ok and terms.get("attribution"):
+        text = lic["attribution"]
+    else:
+        text = f"{title} by {lib['author']}, {lic.get('name') or lic.get('spdx')}"
+    if role:
+        text = f"{role[:1].upper()}{role[1:]}: {text}"
+    url = (terms or {}).get("url") if ok and terms.get("attribution") else lib.get("page")
+    return {"text": text, "url": url} if url else {"text": text}
+
+
+def project_credits(P):
+    """Per-track credits derivable from the instruments a project plays: one line per library, in tracks.json's
+    "credits" shape (attribution-required libraries first)."""
+    P = prepare_project(P)
+    libs, cat = libraries(), load_catalogue()
+    seen, out = {}, []
+    for u in used(P):
+        if u["library"] and u["library"] not in seen:
+            seen[u["library"]] = True
+            out.append(libs[u["library"]])
+    out.sort(key=lambda lib: not attribution_needed(lib, cat))
+    return [credit_line(lib, cat) for lib in out]
+
+
+def site_credits():
+    """The credits page's data (site/data/credits.json): every bank library a genre pool uses, with its licence and
+    attribution, and the genres and roles it fills. Test definitions and test pools are left out."""
+    libs, cat, defs = libraries(), load_catalogue(), definitions()
+    rows = {}
+    for g in pool_genres():
+        pool = load_pool(g)
+        if pool.get("test"):
+            continue
+        for e in pool.get("instruments") or []:
+            d = defs.get(e.get("def")) or {}
+            if "library" not in d or d.get("test"):
+                continue
+            lib = libs[d["library"]]
+            ok, _, terms = licence_verdict(lib, cat)
+            if not ok:
+                continue
+            r = rows.setdefault(lib["id"], dict(
+                id=lib["id"], title=lib["bank"]["title"], author=lib["author"], page=lib["page"],
+                licence=dict(name=lib["licence"].get("name") or lib["licence"]["spdx"], spdx=lib["licence"]["spdx"],
+                             url=terms["url"]),
+                attribution=lib["licence"].get("attribution") if terms.get("attribution") else None,
+                uses=[]))
+            r["uses"].append(dict(genre=g, role=e["role"]))
+    out = sorted(rows.values(), key=lambda r: (r["attribution"] is None, r["title"].lower()))
+    for r in out:
+        r["uses"].sort(key=lambda u: (u["genre"], u["role"]))
+    return {"about": "Generated by `python3 tools/engine_assets.py bank credits --site` from engine/third_party.json, "
+                     "engine/bank.json and engine/genres/*/pool.json. Do not edit by hand.",
+            "libraries": out}
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 4 and sys.argv[1] == "_player":
+        _child(sys.argv[2], sys.argv[3])
+    else:
+        sys.exit("bank.py is a module (studio.py, tools/engine_assets.py bank, tools/librarian.py); "
+                 "`bank.py _player job.json out.npy` is its child process")

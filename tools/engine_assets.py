@@ -14,6 +14,8 @@ and a search hint for when the link fails.
     python3 tools/engine_assets.py import <file.zip>      # install a zip you downloaded yourself
     python3 tools/engine_assets.py pull                   # optional mirror: fetch what is still missing
     python3 tools/engine_assets.py push [--dry-run]       # optional mirror: upload the official files
+    python3 tools/engine_assets.py bank <command>         # the instrument bank: install the active genres' pools,
+                                                          # trim, budget, players, credits (tools/bank_assets.py)
 
 `status` exits 1 while a required resource is missing. When a link fails: search for the official
 source (the entry's search_hint), check that the licence and the files match (size, sha256, the
@@ -25,8 +27,10 @@ SPECTRE_S3_REGION, SPECTRE_S3_ACCESS_KEY_ID and SPECTRE_S3_SECRET_ACCESS_KEY. Wi
 skipped. It holds the official files exactly as downloaded (object names in the manifest's
 "mirror" section) and is never part of a distributed package.
 
-Locations: $SPECTRE_CACHE (default ~/.cache/spectre) and, for the Whisper models, $HF_HOME
-(default ~/.cache/spectre/svs/hf, which the Whisper scripts set themselves).
+Locations: $SPECTRE_CACHE (default ~/.cache/spectre), for the Whisper models $HF_HOME
+(default ~/.cache/spectre/svs/hf, which the Whisper scripts set themselves), and for the instrument
+bank's libraries $SPECTRE_BANK (default <cache>/bank). Bank libraries (entries with a "bank" block)
+are not installed by plain `install`: only the active genres' pools are, by `bank install`.
 Standard library only (boto3 for the mirror).
 """
 import argparse
@@ -49,6 +53,7 @@ ROOTS = {
     "cache": os.path.expanduser(os.environ.get("SPECTRE_CACHE", "~/.cache/spectre")),
     "hf": os.path.expanduser(os.environ.get("HF_HOME", "~/.cache/spectre/svs/hf")),
 }
+ROOTS["bank"] = os.path.expanduser(os.environ.get("SPECTRE_BANK", os.path.join(ROOTS["cache"], "bank")))
 UA = "spectre-setup/1.0 (python urllib)"
 
 
@@ -133,14 +138,21 @@ def status(ids, verify):
     print(f"{'ok     ' if py else 'MISSING'} {'python 3.11+':22} required  {sys.version.split()[0]}")
     missing = [] if ff and py else ["system"]
     for r in pick(m, ids):
+        if r.get("bank") and not ids:
+            continue  # the bank's libraries: summarised below
         s = state(r, verify)
         req = "required" if r["required"] else "optional"
         flag = {"ok": "ok     ", "on demand": "demand "}.get(s, "MISSING" if r["required"] else "missing")
         print(f"{flag} {r['id']:22} {req:9} {r['path'] if s == 'ok' else source(r)}")
         if s in ("missing", "partial") and r["required"]:
             missing.append(r["id"])
+    if not ids:
+        import bank_assets
+        print()
+        missing += bank_assets.status()
     if missing:
-        print(f"\nrequired and missing: {', '.join(missing)}. Run `python3 tools/engine_assets.py install`; if a link "
+        print(f"\nrequired and missing: {', '.join(missing)}. Run `python3 tools/engine_assets.py install` (bank: "
+              "`engine_assets.py bank install`, players: `bank players`); if a link "
               "fails, find the official source (search_hint in engine/third_party.json), verify it, install it and "
               "update the manifest; the optional mirror (`pull`) is the last resort.")
         return 1
@@ -292,6 +304,14 @@ def install(ids, required_only):
     failed = []
     for r in pick(m, ids):
         if required_only and not r["required"]:
+            continue
+        if r.get("bank"):
+            if ids:
+                import bank_assets
+                if bank_assets.install([r["id"]]):
+                    failed.append(r["id"])
+            else:
+                print(f"skip  {r['id']} (bank library: installed per active genre pool by `engine_assets.py bank install`)")
             continue
         if not ids and r.get("auto") is False:
             print(f"skip  {r['id']} (only on request: engine_assets.py install {r['id']})")
@@ -451,8 +471,11 @@ def pull(ids):
 
 
 def main():
+    if sys.argv[1:2] == ["bank"]:
+        import bank_assets
+        return bank_assets.main(sys.argv[2:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("action", choices=["status", "install", "import", "push", "pull"])
+    ap.add_argument("action", choices=["status", "install", "import", "push", "pull", "bank"])
     ap.add_argument("args", nargs="*", help="ids from engine/third_party.json (import: the zip file)")
     ap.add_argument("--required", action="store_true", help="install: only the required entries")
     ap.add_argument("--verify", action="store_true", help="status: check sha256 of every file")

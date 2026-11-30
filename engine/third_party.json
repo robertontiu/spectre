@@ -2,7 +2,8 @@
  "about": "Every third-party resource Spectre's engine, producer and measurement tools use. Nothing here is in the repo or bundled anywhere: each user downloads from the official source and accepts each licence. tools/engine_assets.py reads this file (status / install / import); tools/setup.sh runs it. If a link fails, search for the official source (search_hint), verify licence, size and sha256, install it, and update the entry. sizes are bytes; sha256 of the file as downloaded.",
  "roots": {
   "cache": "$SPECTRE_CACHE, default ~/.cache/spectre (engine/svs.py reads $SPECTRE_SVS_DIR, default <cache>/svs)",
-  "hf": "$HF_HOME, default ~/.cache/spectre/svs/hf (the Hugging Face cache the Whisper scripts set with os.environ.setdefault)"
+  "hf": "$HF_HOME, default ~/.cache/spectre/svs/hf (the Hugging Face cache the Whisper scripts set with os.environ.setdefault)",
+  "bank": "$SPECTRE_BANK, default <cache>/bank (engine/bank.py): the instrument bank's sampled libraries (kind files/zip/tar with root bank); installed per active genre pool by `tools/engine_assets.py bank install`, trimmed by `bank trim`/`bank budget`, never in the repo"
  },
  "system": [
   {
@@ -20,6 +21,50 @@
    "id": "pip",
    "need": "pip install -r requirements.txt",
    "required": true
+  },
+  {
+   "id": "fluidsynth",
+   "need": "FluidSynth 2.x shared library (libfluidsynth.so.3 / .dylib): plays SF2/SF3 bank instruments (engine/bank.py, through ctypes)",
+   "required": false,
+   "required_when": "an active genre pool uses an SF2/SF3 bank instrument",
+   "install": "apt-get install -y libfluidsynth3 fluidsynth (Ubuntu universe; 2.3.4 on 24.04) or brew install fluid-synth",
+   "licence": {
+    "name": "GNU LGPL 2.1 or later",
+    "spdx": "LGPL-2.1-or-later",
+    "checked_on": "/usr/share/doc/libfluidsynth3/copyright (Debian package) and https://github.com/FluidSynth/fluidsynth/blob/master/LICENSE",
+    "checked": "2026-11-30",
+    "terms": "dynamically linked library, loaded at run time and not modified or redistributed: no obligation on the engine's own code"
+   },
+   "page": "https://www.fluidsynth.org/",
+   "env": "SPECTRE_FLUIDSYNTH_LIB (path to the library, overrides the search)"
+  },
+  {
+   "id": "sfizz",
+   "need": "sfizz 1.2.3 shared library (libsfizz): plays SFZ bank instruments (engine/bank.py, through ctypes)",
+   "required": false,
+   "required_when": "an active genre pool uses an SFZ bank instrument",
+   "install": "not packaged for Ubuntu 24.04: `python3 tools/engine_assets.py bank players` downloads the release tarball below (sha256 checked), builds it with cmake + a C++17 compiler (about 1 minute on 4 cores) and installs it into <cache>/tools/sfizz; build tools: apt-get install -y cmake g++ ninja-build (or brew install cmake ninja)",
+   "url": "https://github.com/sfztools/sfizz/releases/download/1.2.3/sfizz-1.2.3.tar.gz",
+   "size": 19102967,
+   "sha256": "a9339eac7620d7f0f6b44bdfe860680fab73e66efad4b5f15b21198dd9436822",
+   "build": [
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DSFIZZ_JACK=OFF",
+    "-DSFIZZ_RENDER=OFF",
+    "-DSFIZZ_SHARED=ON",
+    "-DENABLE_LTO=OFF",
+    "-DSFIZZ_GIT_SUBMODULE_CHECK=OFF"
+   ],
+   "licence": {
+    "name": "BSD 2-Clause",
+    "spdx": "BSD-2-Clause",
+    "checked_on": "https://github.com/sfztools/sfizz/blob/1.2.3/LICENSE (and LICENSE in the release tarball; bundled third-party code under external/ is BSD/MIT/ISC/zlib/Apache-style per its own files)",
+    "checked": "2026-11-30",
+    "terms": "permissive; built locally from source, not redistributed"
+   },
+   "page": "https://sfz.tools/sfizz/",
+   "host": "github.com (release download, redirected to release-assets.githubusercontent.com)",
+   "env": "SPECTRE_SFIZZ_LIB (path to libsfizz, overrides <cache>/tools/sfizz)"
   }
  ],
  "mirror": {
@@ -4889,6 +4934,178 @@
     "note": "Hugging Face cache layout: hub/models--XDcobra--wav2vec2-large-xlsr-53-romanian-ONNX/snapshots/<revision>/<file> plus refs/main"
    },
    "search_hint": "Hugging Face model XDcobra/wav2vec2-large-xlsr-53-romanian-ONNX (fp32 onnx/model.onnx, vocab.json). If it is gone, export anton-l/wav2vec2-large-xlsr-53-romanian (or gigant/romanian-wav2vec2, Apache-2.0) to ONNX with optimum-cli export onnx, record sizes and sha256 here; vocal_ref.py reads vocab.json and expects inputs input_values and outputs logits."
+  },
+  {
+   "id": "vcsl-ocarina-small",
+   "kind": "files",
+   "required": false,
+   "for": "the instrument bank's end-to-end test instrument (definition test.ocarina.vcsl.small, tools/test_bank.py): one small SFZ with two keyswitched articulations; in no genre pool",
+   "licence": {
+    "name": "Creative Commons 0 (CC0 1.0)",
+    "spdx": "CC0-1.0",
+    "checked_on": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/README.md",
+    "checked": "2026-11-30",
+    "terms": "'This collection is under a Creative Commons 0 license. Essentially it's Public Domain- you can do whatever you want with these sounds (even make commercial software), no royalties, no credit, no special terms.' (README at the pinned commit)"
+   },
+   "author": "Versilian Studios LLC (Versilian Community Sample Library, VCSL)",
+   "page": "https://github.com/sgossner/VCSL",
+   "root": "bank",
+   "path": "vcsl-ocarina-small",
+   "size": "43.7 MB",
+   "search_hint": "Versilian Community Sample Library VCSL sgossner github, branch sfz",
+   "pinned": "commit dfcf4a4918771eee884b96ad4493de82ef84daf6 (branch sfz)",
+   "files": [
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small - Keyswitch.sfz",
+     "size": 3344,
+     "sha256": "2d8da1d109d9461628ac9ea2648de44840960413e179845cff3bf44bd22535c5",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small%20-%20Keyswitch.sfz"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Staccato/ocarina_A#5_staccato0.wav",
+     "size": 66752,
+     "sha256": "0e9a5ec38f113ebafac418e46d715647d19ab9d2af3f455a9ec59f71c4c55c40",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Staccato/ocarina_A%235_staccato0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Staccato/ocarina_A4_staccato0.wav",
+     "size": 80858,
+     "sha256": "71b61fb90046eccb294c5f8f79ed726cccf089b6660053f423d75bad551f2bec",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Staccato/ocarina_A4_staccato0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Staccato/ocarina_A5_staccato0.wav",
+     "size": 69764,
+     "sha256": "b656718e31455af7ed309863ece16654cd0543e40f173207c479e2c6ad226f69",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Staccato/ocarina_A5_staccato0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Staccato/ocarina_B4_staccato0.wav",
+     "size": 87596,
+     "sha256": "1fd5a52dd6b9f58f9904bc8bea4f981d90aff861c715106b3ff15de1330faf47",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Staccato/ocarina_B4_staccato0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Staccato/ocarina_B5_staccato0.wav",
+     "size": 60422,
+     "sha256": "da82f2f4ab00824521824b2d00afca97037ba921e10cc4b9c25eca50b2b30b92",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Staccato/ocarina_B5_staccato0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Staccato/ocarina_C6_staccato0.wav",
+     "size": 79244,
+     "sha256": "ced23176a738f87b2a99e0759f4c7f16ae28df9db63b213bb163994fa8f9935a",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Staccato/ocarina_C6_staccato0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Staccato/ocarina_D#5_staccato0.wav",
+     "size": 79214,
+     "sha256": "773da30dcfb61daf20b05fd01f6b859e6794746534d68fc52b333682856012aa",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Staccato/ocarina_D%235_staccato0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Staccato/ocarina_D5_staccato0.wav",
+     "size": 73364,
+     "sha256": "b25c98787093536ced6966d1c79787bcbdb85bd90ceecdf605cfc18dbb90d8dd",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Staccato/ocarina_D5_staccato0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Staccato/ocarina_E5_staccato0.wav",
+     "size": 71918,
+     "sha256": "df7ef947f5ff127d4ba23209102df3eea6f33af4c9c14e0c2cc86685e26f7b10",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Staccato/ocarina_E5_staccato0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Staccato/ocarina_F#5_staccato0.wav",
+     "size": 69254,
+     "sha256": "94506e2773d8ac9c938f0c312f48a924936926027f62ef2bb9d466e4c4431c83",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Staccato/ocarina_F%235_staccato0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Staccato/ocarina_F5_staccato0.wav",
+     "size": 73124,
+     "sha256": "329c8d1e948dc37f89b9441b5b5f919035f56b00f7d25199f7d11b1eb4ea02a3",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Staccato/ocarina_F5_staccato0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Staccato/ocarina_G#5_staccato0.wav",
+     "size": 65612,
+     "sha256": "a3f97032e6518e5e8c2e88faa8c35eaa52ae9f20df9b26aa8e586df86d66593f",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Staccato/ocarina_G%235_staccato0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Staccato/ocarina_G5_staccato0.wav",
+     "size": 80702,
+     "sha256": "41189da9c4f6eeb3659cddd59c58d18dd24d06442010d075dedcd82a2d5442e2",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Staccato/ocarina_G5_staccato0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Sustain/ocarina_A#4_sustain0.wav",
+     "size": 2926358,
+     "sha256": "25edb44518b157f197a7028134c58eb3cff0be455fcc3f52915211543d03f332",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Sustain/ocarina_A%234_sustain0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Sustain/ocarina_A#5_sustain0.wav",
+     "size": 5485988,
+     "sha256": "d3995d129829939d0044a53ef0837759b23e9878fa162cdb56337d3461f9b4eb",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Sustain/ocarina_A%235_sustain0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Sustain/ocarina_A5_sustain0.wav",
+     "size": 4580906,
+     "sha256": "b176d26de92d54eb95a72ae69af8daeb9be9b77473a6df4a0239be002b7b9517",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Sustain/ocarina_A5_sustain0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Sustain/ocarina_B5_sustain0.wav",
+     "size": 4757480,
+     "sha256": "dd45c85cabc392a0eafc2277caa9b8ddef2cb9dc13d146bf7f86b579eaf116ff",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Sustain/ocarina_B5_sustain0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Sustain/ocarina_C5_sustain0.wav",
+     "size": 2783168,
+     "sha256": "c71054ecf362694e7a5da913b410f2d79f9eb22d9fcb13ac6c420ac6ea8061b1",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Sustain/ocarina_C5_sustain0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Sustain/ocarina_D5_sustain0.wav",
+     "size": 3348362,
+     "sha256": "b06265d724552adb519c80b0b00c1ead262e2a92ae341a6b01a7b6ad382a0af2",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Sustain/ocarina_D5_sustain0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Sustain/ocarina_E5_sustain0.wav",
+     "size": 5243438,
+     "sha256": "0b5fbc9b85d65bcdac3c67f85dc1e9ddfd1229aa806e617511ca6ad475aebc3d",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Sustain/ocarina_E5_sustain0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Sustain/ocarina_F5_sustain0.wav",
+     "size": 3658730,
+     "sha256": "4e967fc5e3ea852ca6c883cefbd6ed12655acd1155663aa29b3794731a3b1f29",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Sustain/ocarina_F5_sustain0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Sustain/ocarina_G#5_sustain0.wav",
+     "size": 5014160,
+     "sha256": "c813e784ef7e8533cb20edff062a2968a14d07bc56923284e98cdbec921a85e2",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Sustain/ocarina_G%235_sustain0.wav"
+    },
+    {
+     "path": "vcsl-ocarina-small/Aerophones/Edge-blown Aerophones/Ocarina, Small/Sustain/ocarina_G5_sustain0.wav",
+     "size": 4947626,
+     "sha256": "3b5186c10b418dddc9a424985ca7f38434949d993e2eb1fcc24368a8168d51de",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Ocarina%2C%20Small/Sustain/ocarina_G5_sustain0.wav"
+    }
+   ],
+   "bank": {
+    "format": "sfz",
+    "title": "Small ocarina, Versilian Community Sample Library",
+    "test": true,
+    "ratings": {}
+   }
   }
  ]
 }
