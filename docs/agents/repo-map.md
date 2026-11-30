@@ -95,6 +95,12 @@ engine/
                   invalidation), packs.py (the step, reviewer, resolver and holistic input packs), leadmode.py
                   (instrument | vocal_ready | voice; guide MIDI, reference stem, vocal window, fills between
                   phrases); CLI tools/v2.py
+  checks/         the check registry (docs/MANUAL.md "Checks"; engine/checks/README.md): base.json (ids, steps,
+                  severities, thresholds and their sources), config.py (genre checks.json resolution), ctx.py,
+                  music.py / audio.py / master_checks.py / holistic.py / genre.py (the checks), views.py (per-step
+                  views: JSON + PNG); run by session.py step-end and tools/v2.py check | view
+  genres/<genre>/checks.json  a genre's check settings: extends base.json, per-check and per-step overrides with
+                  reasons, views
   genres/<genre>/pool.json  a genre's instrument pool: the bank definitions it uses, by role, with overrides and
                   own-synth fallbacks (docs/MANUAL.md "Bank instruments"; validated by `engine_assets.py bank check`)
   genres/<genre>/workflow.json  a genre's v2 workflow: units in order, merges, skips, loops back, priority, bass
@@ -144,6 +150,11 @@ tools/
                   holistic-pack, rulings; lead modes: lead-check, export-guide
   test_v2_flow.py the v2 flow tests: merges, bass split, queue, cycles, per-edge cap, budget, hard cap, ruling locks,
                   lost enqueue rights, packs (resolver only involved docs, reviewer no reasoning), vocal_ready export
+  test_checks.py  the check registry tests on synthetic fixtures: config forms and resolution, statuses, base and
+                  genre configs against the registry, views, step-end wiring, docs_lint
+  docs_lint.py    lints docs/steps and docs/genres against the registry and reviewer goals (rule ids and tags, goals,
+                  drift against docs/review-goals.lock.json, [tool] checks, overrides, workflows, pools); CI
+                  .github/workflows/checks.yml
   v2_smoke.py     the v2 smoke test: v1 renders unchanged, layered = single-file renders, ownership diff, locks, ledger cap
   docsec.py       reads docs by section (toc, read, tail of a journal), so a stage agent loads only what its
                   stage needs (prompts/producer.md "READING MAP")
