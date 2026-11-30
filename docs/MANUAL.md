@@ -438,7 +438,7 @@ A pattern is a set of parts for several tracks, `bars` long. Sections loop patte
  "tension": "flat",                                  // optional: a deliberate plateau in a respiro or build (listen --tension won't flag it; say why)
  "loop": "long",                                     // optional: a deliberately long unchanged loop (listen --loops won't flag it; say why)
  "exit":  {"riser": 4, "reverse": 2, "rise": 16,                                // ending exactly at the section end (beats); rise = pitched build riser
-           "cut": {"tracks": ["kick", "808"], "beats": 1},                       // drop-out before the next section ("all" for every track)
+           "cut": {"tracks": ["kick", "808"], "beats": 1},                       // drop-out before the next section ("all" or ["all"] for every track)
            "lpf": {"tracks": ["keys"], "beats": 4, "to_hz": 400},
            "tapestop": 2, "silence": 1}}
 ```

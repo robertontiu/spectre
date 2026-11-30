@@ -1166,7 +1166,7 @@ def _section_moves(P, name, st, sec_by_name, whole, total_n, beat):
         ex = sec.get("exit") or {}
         cut = ex.get("cut")
         bt_e = S.get("beat_end", beat)  # the local beat in a tempo-mapped section
-        if cut and (name in cut.get("tracks", []) or (cut.get("tracks") == "all")):
+        if cut and (cut.get("tracks") in ("all", ["all"]) or name in cut.get("tracks", [])):
             st *= fade_gate(total_n, [(b - int(cut["beats"] * bt_e * SR), b)])
         xl = ex.get("lpf")
         if xl and name in xl.get("tracks", []):
