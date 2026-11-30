@@ -142,3 +142,388 @@ def test_bass_split_ownership():
     assert LY.bass_home(SPLIT, {"role": "808", "inst": {"type": "808"}}) == "groove"
     assert LY.bass_home(SPLIT, {"role": "bass", "inst": {"type": "upright"}}) == "parts"
     assert LY.bass_home("groove", {"role": "bass"}) == "groove"
+
+
+# ---------------------------------------------------------------- the queue, caps, resolver (V2 7)
+
+from v2 import leadmode as LM  # noqa: E402
+from v2 import ledger as LG  # noqa: E402
+from v2 import packs as PK  # noqa: E402
+from v2 import queue as QU  # noqa: E402
+from v2 import resolver as RS  # noqa: E402
+from v2 import session as SS  # noqa: E402
+
+JAZZ_LAYERS = {
+    "palette": {"tracks": {"tp": {"inst": {"type": "piano"}, "role": "lead"},
+                           "db": {"inst": {"type": "upright"}, "role": "bass"},
+                           "dr": {"inst": {"type": "kick"}, "role": "kick"}}},
+    "harmony": {"bpm": 120, "key": "C"},
+    "melody": {"patterns": {"head": {"tp": "0:C5:2 4:D5:2 8:E5:2 12:G5:2"}}},
+    "groove": {"patterns": {"ride": {"dr": "x..."}}},
+    "parts": {"patterns": {"walk": {"db": "0:C2:16"}}},
+    "form": {"arrangement": [{"name": "A", "bars": 4, "play": ["head", "ride", "walk"]}]},
+}
+
+
+class _Sess:
+    """A jazz_swing_combo session in a temporary root; the rulings log in the same folder."""
+
+    def __init__(self, lead_mode="instrument", layers=JAZZ_LAYERS):
+        self.tmp = tempfile.TemporaryDirectory()
+        os.environ["SPECTRE_RULINGS_LOG"] = os.path.join(self.tmp.name, "rulings.jsonl")
+        self.sdir = SS.init("001-test", "jazz_swing_combo", lead_mode=lead_mode, root=self.tmp.name)
+        self.wf = W.load("jazz_swing_combo")
+        for ly, d in layers.items():
+            with open(os.path.join(self.sdir, "project", f"{ly}.json"), "w") as f:
+                json.dump(d, f)
+
+    def passes(self, *units, by=None):
+        """Record passing runs (as step-end would) without running the agents."""
+        st = SS.load_state(self.sdir)
+        for u in units:
+            ok = [r["unit"] for r in st["steps_run"] if r.get("result") == "pass"]
+            st["steps_run"].append({"unit": u, "result": "pass", "reopen": u in ok, "requested_by": by})
+        SS.save_state(self.sdir, st)
+
+    def through(self, last):
+        order = W.unit_ids(self.wf)
+        self.passes(*order[:order.index(last) + 1])
+        self.reviewed()
+
+    def reviewed(self):
+        """Every pending review passed."""
+        for u, rv in QU.sync(self.sdir)["review"].items():
+            if rv.get("pending"):
+                QU.record_review(self.sdir, u, "pass", model="sonnet")
+
+    def Q(self):
+        return QU.load(self.sdir)
+
+    def close(self):
+        os.environ.pop("SPECTRE_RULINGS_LOG", None)
+        self.tmp.cleanup()
+
+
+def _ruling(**kw):
+    R = {"model": "opus", "winner": "melody", "decisions": ["the melody's line stands; harmony reharmonises bar 3"],
+         "rules": ["melody.jazz_swing_combo.R2", "harmony.jazz_swing_combo.R4"],
+         "path": [{"unit": "harmony", "do": "reharmonise bar 3 under the held E"}],
+         "locks": [{"text": "tempo 120 (ruling)", "layer": "harmony", "path": "/bpm"}],
+         "open": ["form still wants a shorter head"]}
+    R.update(kw)
+    return R
+
+
+def test_request_queues_target_then_self():
+    s = _Sess()
+    try:
+        s.through("form")
+        r = QU.request(s.sdir, "form", "melody", "end the head on the tonic", "the out-chorus needs a cadence",
+                       rules=["form.jazz_swing_combo.R1"])
+        assert r["status"] == "queued"
+        a, b = r["items"]
+        assert (a["unit"], a["kind"], b["unit"], b["kind"], b["after"]) == ("melody", "request", "form", "self", [a["id"]])
+        nx = QU.next_action(s.sdir)
+        assert nx["action"] == "run_step" and nx["unit"] == "melody" and "--requested-by form" in nx["begin"]
+        r2 = QU.request(s.sdir, "groove", "harmony", "x", "y", requeue_self=False)
+        assert len(r2["items"]) == 1
+        sc = json.load(open(os.path.join(s.sdir, "scorecard.json")))
+        assert sum(1 for e in sc["entries"] if e["kind"] == "reopen") == 2
+    finally:
+        s.close()
+
+
+def test_three_agent_cycle_triggers_resolver_and_ruling_locks():
+    s = _Sess()
+    try:
+        s.through("groove")
+        assert QU.request(s.sdir, "melody", "harmony", "a", "b")["status"] == "queued"
+        assert QU.request(s.sdir, "form", "melody", "c", "d")["status"] == "queued"
+        r = QU.request(s.sdir, "harmony", "form", "e", "f")         # harmony -> form -> melody -> harmony
+        assert r["status"] == "held" and r["resolver"]["trigger"] == "cycle"
+        case = s.Q()["resolver"]
+        assert sorted(case["involved"]) == ["form", "harmony", "melody"] and case["status"] == "pending"
+        assert QU.next_action(s.sdir)["action"] == "resolve"
+        # a step lock at priority 0 on the same path: the ruling's lock must outrank it
+        L = LG.load(os.path.join(s.sdir, "ledger.json"))
+        b = LG.new_block(L, "harmony", "harmony", "opus", 1, ["tempo"], [{"text": "tempo 120", "layer": "harmony",
+                         "path": "/bpm"}], [], {"version": None, "readout": "-"}, layers={"harmony": {"bpm": 120}})
+        LG.append(L, b)
+        LG.save(os.path.join(s.sdir, "ledger.json"), L)
+        bad = _ruling(path=[{"unit": "groove", "do": "x"}])
+        try:
+            RS.apply(s.sdir, bad)
+            assert False, "an uninvolved unit on the path must be refused"
+        except RS.ResolverError:
+            pass
+        try:
+            RS.apply(s.sdir, _ruling(), model="sonnet")
+            assert False, "the resolver runs on opus or fable"
+        except RS.ResolverError:
+            pass
+        rec = RS.apply(s.sdir, _ruling())
+        assert rec["priority"] == 1 and rec["trigger"] == "cycle"
+        L = LG.load(os.path.join(s.sdir, "ledger.json"))
+        last = L["blocks"][-1]
+        assert last["unit"] == f"ruling:{rec['id']}" and all(lk["priority"] == 1 and lk["ruling"] == rec["id"]
+                                                            for lk in last["locked"])
+        m, _ = LG.effective_locks(L)
+        assert m[("harmony", "/bpm")]["ruling"] == rec["id"]
+        Q = s.Q()
+        assert sorted(Q["barred"]) == ["form", "harmony", "melody"] and Q["resolver"] is None
+        assert [i["unit"] for i in Q["items"] if i["kind"] == "ruling"] == ["harmony"]
+        assert all(q["status"] != "held" for q in Q["requests"])
+        assert any(o["source"] == "ruling" for o in Q["open_items"])
+        # the involved units lose enqueue rights: the request becomes an open item
+        r = QU.request(s.sdir, "melody", "harmony", "again", "still")
+        assert r["status"] == "open_item" and s.Q()["open_items"][-1]["source"] == "refused"
+        # the log and the scorecard
+        log = RS.read_log()
+        assert len(log) == 1 and log[0]["session"] == "001-test" and log[0]["rules"]
+        sc = json.load(open(os.path.join(s.sdir, "scorecard.json")))
+        assert any(e["kind"] == "ruling" and e.get("model") == "opus" for e in sc["entries"])
+        assert QU.next_action(s.sdir)["unit"] == "harmony"
+    finally:
+        s.close()
+
+
+def test_two_cycle_counts():
+    s = _Sess()
+    try:
+        s.through("groove")
+        QU.request(s.sdir, "melody", "harmony", "a", "b")
+        assert QU.request(s.sdir, "harmony", "melody", "c", "d")["resolver"]["trigger"] == "cycle"
+    finally:
+        s.close()
+
+
+def test_per_edge_cap_and_genre_tie_break():
+    s = _Sess()
+    try:
+        s.through("parts")
+        assert QU.request(s.sdir, "parts", "harmony", "a", "b")["status"] == "queued"
+        r = QU.request(s.sdir, "parts", "harmony", "a2", "b2")
+        assert r["status"] == "held" and r["resolver"]["trigger"] == "per_edge"
+        assert sorted(s.Q()["resolver"]["involved"]) == ["harmony", "parts"]   # unranked: no tie-break
+        assert "tie_break" not in r
+    finally:
+        s.close()
+    s = _Sess()
+    try:
+        s.through("mix")
+        QU.request(s.sdir, "mix", "melody", "louder head", "the head is buried")
+        r = QU.request(s.sdir, "mix", "melody", "louder again", "still buried")
+        # jazz priority: melody and performance, then mix: the tie-breaker decides for melody
+        assert r["resolver"]["trigger"] == "per_edge" and r.get("tie_break")
+        Q = s.Q()
+        assert Q["resolver"] is None and "mix" in Q["barred"] and "melody" not in Q["barred"]
+        assert Q["rulings"][-1]["by"] == "tie-break" and Q["rulings"][-1]["winner"] == "melody"
+        assert Q["requests"][-1]["status"] == "declined"
+        assert RS.read_log()[-1]["by"] == "tie-break"
+        assert RS.tie_break(s.wf, ["melody", "performance"]) is None    # same tier: no decision
+    finally:
+        s.close()
+
+
+def test_reopen_budget():
+    s = _Sess()
+    try:
+        s.through("performance")
+        for frm, to in (("groove", "harmony"), ("parts", "harmony"), ("performance", "harmony"),
+                        ("form", "palette")):
+            assert QU.request(s.sdir, frm, to, "s", "r")["status"] == "queued", (frm, to)
+        r = QU.request(s.sdir, "parts", "palette", "s", "r")
+        assert r["status"] == "held" and r["resolver"]["trigger"] == "budget"
+        assert set(s.Q()["resolver"]["involved"]) == {"groove", "parts", "performance", "harmony", "form", "palette"}
+    finally:
+        s.close()
+
+
+def test_hard_cap():
+    s = _Sess()
+    try:
+        cap = W.steps_run_cap(s.wf)
+        s.through("performance")                     # 8 runs; mix, holistic, master owed: room 22 - 8 - 3 = 11
+        n = 0
+        while True:
+            frm, to = ("performance", "palette") if n % 2 else ("groove", "brief")
+            r = QU.request(s.sdir, frm, to, f"s{n}", "r", requeue_self=False)
+            n += 1
+            if r["status"] == "open_item":
+                break
+            if r["status"] == "held":                # a cap fired: dismiss the case to keep filling
+                Q = s.Q()
+                Q["resolver"] = None
+                for q in Q["requests"]:
+                    if q["status"] == "held":
+                        q["status"] = "queued"
+                for i in Q["items"]:
+                    if i["status"] == "held":
+                        i["status"] = "pending"
+                QU.save(s.sdir, Q)
+        Q = s.Q()
+        assert Q["open_items"][-1]["source"] == "hard_cap"
+        assert len([i for i in Q["items"] if i["status"] == "pending"]) == cap - 8 - 3
+        st = SS.load_state(s.sdir)                   # fill the runs to the cap: next drops what is left
+        st["steps_run"] += [{"unit": "brief", "result": "fail"}] * (cap - len(st["steps_run"]))
+        SS.save_state(s.sdir, st)
+        nx = QU.next_action(s.sdir)
+        assert nx["action"] == "hard_cap" and nx["not_run"] == ["mix"]
+        assert all(i["status"] in ("dropped", "done") for i in s.Q()["items"])
+        try:
+            SS.step_begin(s.sdir, "mix")
+            assert False, "step_begin must refuse past the hard cap"
+        except SS.SessionError:
+            pass
+    finally:
+        s.close()
+
+
+def test_holistic_has_no_enqueue_rights():
+    s = _Sess()
+    try:
+        s.through("holistic")
+        r = QU.request(s.sdir, "holistic", "mix", "a", "b")
+        assert r["status"] == "open_item" and s.Q()["open_items"][-1]["unit"] == "holistic"
+    finally:
+        s.close()
+
+
+def test_review_rounds():
+    s = _Sess()
+    try:
+        s.passes("brief")
+        nx = QU.next_action(s.sdir)
+        assert nx["action"] == "review" and nx["unit"] == "brief" and nx["model"] == "sonnet"
+        assert QU.record_review(s.sdir, "brief", "fail", ["brief.general.R1: no feeling"])["action"] == "retry"
+        nx = QU.next_action(s.sdir)
+        assert nx["action"] == "run_step" and nx["kind"] == "review_fix"
+        s.passes("brief", by="review")
+        nx = QU.next_action(s.sdir)
+        assert nx["action"] == "review" and nx["round"] == 2      # the re-run step is reviewed again
+        r = QU.record_review(s.sdir, "brief", "fail", ["brief.general.R1: still none"])
+        assert r["action"] == "move_on" and r["open_items"]
+        assert QU.next_action(s.sdir)["unit"] == "palette"
+        sc = json.load(open(os.path.join(s.sdir, "scorecard.json")))
+        assert [e["round"] for e in sc["entries"] if e["kind"] == "review"] == [1, 2]
+        assert all(e["role"] == "reviewer" for e in sc["entries"] if e["kind"] == "review")
+    finally:
+        s.close()
+
+
+def test_smart_invalidation_queues_only_failing_units():
+    s = _Sess()
+    try:
+        s.through("groove")
+        # form locked the tempo it was built on
+        L = LG.load(os.path.join(s.sdir, "ledger.json"))
+        L["blocks"].append(LG.new_block(L, "form", "form", "opus", 1, ["the head runs 4 bars at 120"],
+                                        [{"text": "tempo 120", "layer": "harmony", "path": "/bpm"}], [],
+                                        {"version": None, "readout": "-"}, layers={"harmony": {"bpm": 120}}))
+        LG.save(os.path.join(s.sdir, "ledger.json"), L)
+        QU.request(s.sdir, "groove", "harmony", "slower", "the ride swings better at 110", lock="L1")
+        h = json.load(open(os.path.join(s.sdir, "project", "harmony.json")))
+        h["bpm"] = 110
+        json.dump(h, open(os.path.join(s.sdir, "project", "harmony.json"), "w"))
+        s.passes("harmony", by="groove")
+        Q = QU.sync(s.sdir)
+        inv = Q["invalidation"][-1]
+        assert inv["after"] == "harmony" and inv["queued"] == ["form"], inv
+        assert any(i["unit"] == "form" and i["kind"] == "invalidation" for i in Q["items"])
+        assert not any(i["unit"] == "melody" and i["kind"] == "invalidation" for i in Q["items"])
+    finally:
+        s.close()
+
+
+# ---------------------------------------------------------------- packs
+
+def test_resolver_pack_has_only_involved_docs():
+    s = _Sess()
+    try:
+        s.through("parts")
+        QU.request(s.sdir, "parts", "harmony", "a", "b", rules=["parts.jazz_swing_combo.R3"])
+        QU.request(s.sdir, "parts", "harmony", "a2", "b2", rules=["harmony.jazz_swing_combo.R4"])
+        p = PK.resolver_pack(s.sdir)
+        assert p["docs"] and p["involved"] == ["harmony", "parts"]
+        others = {"brief", "palette", "melody", "form", "groove", "performance", "mix", "holistic", "master"}
+        for d in p["docs"]:
+            assert os.path.splitext(os.path.basename(d))[0] not in others, d
+        assert any(d.endswith("steps/harmony.md") for d in p["docs"]) and any(d.endswith("steps/parts.md")
+                                                                              for d in p["docs"])
+        assert p["rules"] == ["harmony.jazz_swing_combo.R4", "parts.jazz_swing_combo.R3"]
+        md = PK.resolver_md(p)
+        assert "melody.md" not in md and "a2" in md
+    finally:
+        s.close()
+
+
+def test_review_pack_has_no_reasoning():
+    s = _Sess()
+    try:
+        s.through("harmony")
+        with open(os.path.join(s.sdir, "journal.md"), "w") as f:
+            f.write("I chose a ii-V because SECRET-REASONING\n")
+        p = PK.review_pack(s.sdir, "harmony")
+        txt = json.dumps(p) + PK.review_md(p)
+        assert "SECRET-REASONING" not in txt and "journal" not in txt
+        assert all("/review/" in d or "review" in os.path.basename(d) for d in p["docs"]), p["docs"]
+    finally:
+        s.close()
+
+
+# ---------------------------------------------------------------- lead modes (V2 9)
+
+def test_vocal_ready_guide_export():
+    layers = copy.deepcopy(JAZZ_LAYERS)
+    s = _Sess(lead_mode="vocal-ready", layers=layers)
+    try:
+        br = json.load(open(os.path.join(s.sdir, "project", "brief.json")))
+        assert br["lead_mode"] == "vocal_ready"
+        L = LY.read_layers(os.path.join(s.sdir, "project"))
+        P, notes = LY.merge(L, tempo_layer="harmony", bass="parts")
+        assert P["tracks"]["tp"]["mute"] and any("guide" in n for n in notes)
+        Pg, _ = LY.merge(L, tempo_layer="harmony", bass="parts", guide=True)
+        assert not Pg["tracks"]["tp"].get("mute")
+        assert LM.vocal_ready_check(s.sdir, s.wf)["result"] == "fail"        # not exported yet
+        rep = LM.export_guide(s.sdir, s.wf, ref_stem=False)
+        assert os.path.basename(rep["midi"]) == "guide_melody.mid" and rep["notes"] == 16 and rep["guide_tracks"] == ["tp"]
+        with open(rep["midi"], "rb") as f:
+            assert f.read(4) == b"MThd"
+        assert LM.vocal_ready_check(s.sdir, s.wf)["result"] == "pass"
+        notes, _, _ = LM.guide_notes(L, s.wf)
+        assert [n[2] for n in notes] == [72, 74, 76, 79] * 4      # one bar, four bars of form
+        m = json.load(open(os.path.join(s.sdir, "project", "melody.json")))
+        m["patterns"]["head"]["tp"] = "0:C5:16"
+        json.dump(m, open(os.path.join(s.sdir, "project", "melody.json"), "w"))
+        assert LM.vocal_ready_check(s.sdir, s.wf)["result"] == "fail"        # stale export
+        # performance must not perform the guide
+        L["performance"] = {"patterns": {"perf": {"tp": "0:C5:4"}}}
+        errs, _ = LM.check(L)
+        assert errs
+    finally:
+        s.close()
+
+
+def test_voice_mode_replaces_the_lead():
+    L = copy.deepcopy(JAZZ_LAYERS)
+    L["brief"] = {"lead_mode": "voice"}
+    errs, _ = LM.check(L)
+    assert any("no singer" in e for e in errs) and any("replaces the instrument lead" in e for e in errs)
+    L["palette"]["tracks"]["tp"] = {"inst": {"type": "singer"}, "role": "lead"}
+    L["melody"]["patterns"]["head"]["tp"] = {"notes": "0:C5:16", "lyrics": "la"}
+    assert LM.check(L)[0] == []
+
+
+if __name__ == "__main__":
+    fails = 0
+    for k, fn in list(globals().items()):
+        if k.startswith("test_") and callable(fn):
+            try:
+                fn()
+                print(f"ok   {k}")
+            except Exception as e:  # noqa: BLE001
+                fails += 1
+                import traceback
+                traceback.print_exc()
+                print(f"FAIL {k}: {e}")
+    sys.exit(1 if fails else 0)

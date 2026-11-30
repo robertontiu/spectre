@@ -66,6 +66,16 @@ def layers():
     return list(lib()["layers"])
 
 
+def lead_mode(m):
+    """The canonical lead mode (V2 9): instrument | vocal_ready | voice; accepts the alias vocal-ready. Raises
+    KeyError for anything else."""
+    L = lib()
+    m = L.get("lead_mode_aliases", {}).get(m, m)
+    if m not in L["lead_modes"]:
+        raise KeyError(f"lead mode '{m}' is not one of {L['lead_modes']}")
+    return m
+
+
 def merge(mid):
     """A named merge preset (song, loop) or None."""
     for m in lib()["merges"]:

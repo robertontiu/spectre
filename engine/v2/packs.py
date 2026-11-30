@@ -1,0 +1,323 @@
+"""Input packs: what each v2 agent receives, and nothing more (docs/V2.md 2.4, 3.3, 7.3; prompts/v2/).
+
+Every pack is a dict (JSON for the orchestrator) and a markdown rendering (the agent's input). Docs are listed by path
+(the agent reads each whole); `inline=True` pastes their text into the markdown instead.
+
+  step_pack(sdir, unit)       the step agent (prompts/v2/step.md): its unit's step docs and genre configs (a named
+                              merge's doc first), the original prompt, the whole ledger with the locks in force, the
+                              open items handed forward, why it runs (first run, a request, a ruling, an invalidation,
+                              a review fix with the reviewer's items), the lead mode, its layers and its enqueue rights.
+                              In voice mode Performance and Mix also get the vocal docs (docs/voice/).
+  review_pack(sdir, unit)     the reviewer (prompts/v2/reviewer.md, Sonnet): the reviewer docs ([judge] goals) of the
+                              unit, the OUTPUT (its layers, its ledger block, the mechanical check results with warns
+                              as context, the latest views) and the brief. NEVER the producer's reasoning: no journal,
+                              no knowledge docs, no request text, no earlier verdict's discussion.
+  resolver_pack(sdir)         the resolver (prompts/v2/resolver.md): the full step docs and genre configs of ONLY the
+                              involved units, the rule ids as pointers, each request and its reason, the ledger, the
+                              locks, the original prompt and the failing check results. Never an uninvolved unit's docs.
+  holistic_pack(sdir)         the holistic pass (prompts/v2/holistic.md): the holistic docs, the prompt, the ledger,
+                              every open item, the latest render's readout; no enqueue rights.
+
+  original_prompt(sdir)       sessions/NNN/original_prompt.md (tools/v2.py init --prompt / --prompt-file), else
+                              brief.json "prompt"
+"""
+import json
+import os
+
+from . import REPO
+from . import layers as LY
+from . import ledger as LG
+from . import library as LIB
+from . import queue as QU
+from . import workflow as W
+
+PROMPT_FILE = "original_prompt.md"
+VOICE_DOCS = ("docs/voice/VOICES.md", "docs/voice/MIXING.md", "docs/voice/GENERAL.md")
+LEAD_NOTES = {
+    "instrument": "Lead instrument (default, V2 9): an instrument plays the lead; Performance performs it first.",
+    "vocal_ready": "Vocal-ready (V2 9): NO lead instrument in the mix. The melody layer is the guide melody for a "
+                   "voice the user adds elsewhere: it is exported as exports/guide_melody.mid with a reference stem "
+                   "on a simple instrument (tools/v2.py export-guide), the vocal range (300 Hz-3 kHz) is kept clear "
+                   "(parts.vocal_window) and fills are placed between the vocal phrases, never under them "
+                   "(tools/v2.py lead-check). A lead-role track may exist only as the muted guide.",
+    "voice": "Voice (experimental, opt-in only, V2 9): Spectre sings. The voice REPLACES the instrument lead: the lead "
+             "track is a singer track (DiffSinger voicebank, docs/voice/), its patterns carry lyrics; instruments may "
+             "answer between phrases. The vocal docs plug in for Performance and Mix.",
+}
+
+
+def _rel(p):
+    return os.path.relpath(p, REPO) if os.path.isabs(p) else p
+
+
+def _read(p):
+    full = p if os.path.isabs(p) else os.path.join(REPO, p)
+    with open(full) as f:
+        return f.read()
+
+
+def _ctx(sdir):
+    from . import session as SS
+    st = SS.load_state(sdir)
+    return st, SS.workflow_of(st)
+
+
+def original_prompt(sdir):
+    p = os.path.join(sdir, PROMPT_FILE)
+    if os.path.exists(p):
+        with open(p) as f:
+            return f.read().strip()
+    br = LY.read_layers(os.path.join(sdir, "project")).get("brief", {})
+    return br.get("prompt") or ""
+
+
+def lead_mode(sdir, st=None):
+    br = LY.read_layers(os.path.join(sdir, "project")).get("brief", {})
+    return LIB.lead_mode(br.get("lead_mode") or (st or {}).get("lead_mode") or "instrument")
+
+
+def ledger_text(sdir):
+    L = LG.load(os.path.join(sdir, "ledger.json"))
+    return LG.show(L) or "(empty: this is the first step)"
+
+
+def locks_in_force(sdir):
+    L = LG.load(os.path.join(sdir, "ledger.json"))
+    m, t = LG.effective_locks(L)
+    out = []
+    for (ly, pth), lk in sorted(m.items()):
+        out.append({"id": lk["id"], "text": lk["text"], "layer": ly, "path": pth, "value": lk.get("value"),
+                    "priority": lk.get("priority", 0), "ruling": lk.get("ruling"), "by": lk.get("step")})
+    for lk in t:
+        out.append({"id": lk["id"], "text": lk["text"], "priority": lk.get("priority", 0), "ruling": lk.get("ruling"),
+                    "by": lk.get("step")})
+    return out
+
+
+def unit_docs(wf, uid, kinds, genre=None):
+    u = W.unit(wf, uid)
+    return LIB.unit_docs(uid, u["steps"], genre or wf["genre"], kinds=kinds, repo=REPO)
+
+
+def _doc_block(paths, inline):
+    lines = []
+    for p in paths:
+        if inline:
+            lines += [f"#### {p}", "", _read(p).strip(), ""]
+        else:
+            lines.append(f"- `{p}` (read it whole)")
+    return lines
+
+
+def _why(Q, unit, st):
+    """Why this run happens: the queue item it serves (or a first run)."""
+    done = {i["id"] for i in Q["items"] if i["status"] in ("done", "dropped")}
+    it = next((i for i in Q["items"] if i["unit"] == unit and i["status"] == "running"), None) or \
+        next((i for i in Q["items"] if i["unit"] == unit and i["status"] == "pending"
+              and all(a in done for a in i["after"])), None)
+    if not it:
+        ran = any(r["unit"] == unit and r.get("result") == "pass" for r in st["steps_run"])
+        return {"kind": "manual" if ran else "first"}
+    why = {"kind": it["kind"], "item": it["id"], "spec": it.get("spec"), "reason": it.get("reason"),
+           "allow": it.get("allow", [])}
+    if it["kind"] == "request":
+        q = next((q for q in Q["requests"] if q["id"] == it["ref"]), {})
+        why.update({"request": q.get("id"), "from": q.get("from"), "lock": q.get("lock"), "rules": q.get("rules")})
+    if it["kind"] == "ruling":
+        r = next((r for r in Q["rulings"] if r["id"] == it["ref"]), {})
+        why.update({"ruling": r.get("id"), "decisions": r.get("decisions"), "winner": r.get("winner")})
+    if it["kind"] == "review_fix":
+        why["review_items"] = (Q["review"].get(unit) or {}).get("last", {}).get("items")
+    return why
+
+
+# ---------------------------------------------------------------- step agent
+
+def step_pack(sdir, unit, inline=False):
+    st, wf = _ctx(sdir)
+    unit = QU._unit(wf, unit)
+    u = W.unit(wf, unit)
+    Q = QU.sync(sdir)
+    mode = lead_mode(sdir, st)
+    docs = unit_docs(wf, unit, ("knowledge", "genre"))
+    if mode == "voice" and set(u["steps"]) & {"performance", "mix"}:
+        docs += [d for d in VOICE_DOCS if os.path.exists(os.path.join(REPO, d))]
+    ok, why_not = QU.can_enqueue(Q, unit)
+    pack = {"role": "step", "session": st["name"], "genre": st["genre"], "unit": unit, "steps": u["steps"],
+            "layers": u["layers"], "light": u["light"],
+            "model": W.model_for(wf, unit, override=st.get("creative_model")),
+            "docs": docs, "prompt": original_prompt(sdir), "lead_mode": mode, "lead_note": LEAD_NOTES[mode],
+            "ledger": ledger_text(sdir), "locks": locks_in_force(sdir),
+            "open_items": [o for o in Q["open_items"]],
+            "why": _why(Q, unit, st), "may_enqueue": ok, "enqueue_note": why_not,
+            "journal": os.path.join(_rel(sdir), "journal.md"),
+            "layer_files": [os.path.join(_rel(sdir), "project", f"{ly}.json") for ly in
+                            (LIB.layers() if u["layers"] == "all" else u["layers"])]}
+    return pack
+
+
+def step_md(pack, inline=False):
+    p = pack
+    L = [f"# Step: {p['unit']}" + (f" (merges {' + '.join(p['steps'])})" if len(p["steps"]) > 1 else ""),
+         "", f"Session `{p['session']}`, genre `{p['genre']}`, model {p['model']}. "
+         f"You own: {', '.join(p['layers']) if p['layers'] != 'all' else 'every layer'}"
+         + (f" (light pass: {', '.join(p['light'])})" if p["light"] else "") + ".",
+         "", "## Why this run", ""]
+    w = p["why"]
+    if w["kind"] == "first":
+        L.append("First run of this unit.")
+    else:
+        L.append(f"Re-run ({w['kind']}): {w.get('spec') or ''}")
+        if w.get("reason"):
+            L.append(f"Reason: {w['reason']}")
+        if w.get("from"):
+            L.append(f"Requested by {w['from']} ({w.get('request')}); lock it breaks: {w.get('lock') or 'none'}; "
+                     f"rules: {', '.join(w.get('rules') or []) or '-'}")
+        if w.get("decisions"):
+            L.append(f"Ruling {w['ruling']} binds you (winner: {w.get('winner') or 'split'}):")
+            L += [f"- {d}" for d in w["decisions"]]
+        if w.get("review_items"):
+            L.append("The reviewer's failed items (fix exactly these):")
+            L += [f"- {x}" for x in w["review_items"]]
+        if w.get("allow"):
+            L.append(f"You may change locked values: {', '.join(w['allow'])} (sanctioned by the queue).")
+    L += ["", "## The original prompt", "", p["prompt"] or "(none recorded)", "", "## Lead mode", "", p["lead_note"],
+          "", "## Your docs (read each whole: the rules with [tool], [judge], [guide] tags)", ""]
+    L += _doc_block(p["docs"], inline)
+    L += ["", "## The track ledger", "", "```", p["ledger"], "```", "", "## Locks in force (do not undo)", ""]
+    L += [f"- {lk['id']}: {lk['text']}" + (f" [{lk['layer']}{lk['path']}]" if lk.get("layer") else "")
+          + (f" (ruling {lk['ruling']}, priority {lk['priority']})" if lk.get("ruling") else "") for lk in p["locks"]] \
+        or ["- none"]
+    L += ["", "## Open items handed forward", ""]
+    L += [f"- ({o['source']}, {o['unit']}) {o['text']}" for o in p["open_items"]] or ["- none"]
+    L += ["", "## Your files", "", "Write only: " + ", ".join(f"`{f}`" for f in p["layer_files"]),
+          f"Journal: append your section to `{p['journal']}`.",
+          "", "## Enqueue", "",
+          ("You may file a request to an earlier step that has run (tools/v2.py request)." if p["may_enqueue"]
+           else f"You may NOT file requests: {p['enqueue_note']}. Write disagreements as open items.")]
+    return "\n".join(L) + "\n"
+
+
+# ---------------------------------------------------------------- reviewer
+
+def review_pack(sdir, unit, inline=False):
+    from . import checkrun as CR
+    st, wf = _ctx(sdir)
+    unit = QU._unit(wf, unit)
+    u = W.unit(wf, unit)
+    Q = QU.sync(sdir)
+    layers = LY.read_layers(os.path.join(sdir, "project"))
+    own = LIB.layers() if u["layers"] == "all" else u["layers"]
+    L = LG.load(os.path.join(sdir, "ledger.json"))
+    block = next((b for b in reversed(L["blocks"]) if b.get("unit") == unit), None)
+    chk = CR.unit_checks(sdir, unit, wf)
+    rv = Q["review"].get(unit) or {}
+    views = sorted(f for f in os.listdir(os.path.join(sdir, "views"))) if os.path.isdir(os.path.join(sdir, "views")) \
+        else []
+    return {"role": "reviewer", "session": st["name"], "genre": st["genre"], "unit": unit, "steps": u["steps"],
+            "model": W.model_for(wf, unit, role="reviewer"), "round": rv.get("round", 1),
+            "rounds": LIB.lib()["review_rounds"],
+            "docs": unit_docs(wf, unit, ("review", "genre_review")),
+            "brief": layers.get("brief", {}), "lead_mode": lead_mode(sdir, st),
+            "output": {ly: layers.get(ly) for ly in own}, "ledger_block": block,
+            "checks": chk["results"], "registry": chk["registry"],
+            "views": [os.path.join(_rel(sdir), "views", v) for v in views if unit in v or any(s in v for s in u["steps"])],
+            "context_layers": sorted(ly for ly in layers if ly not in own)}
+
+
+def review_md(p, inline=False):
+    L = [f"# Review: {p['unit']} (round {p['round']} of {p['rounds']})", "",
+         f"Genre `{p['genre']}`, lead mode {p['lead_mode']}. You check compliance with the [judge] goals below, "
+         "against the output. You do not see the producer's reasoning, on purpose.", "",
+         "## Your goals (the reviewer docs)", ""]
+    L += _doc_block(p["docs"], inline) or ["- (no reviewer doc found: report that, verdict pass with a note)"]
+    L += ["", "## The brief", "", "```json", json.dumps(p["brief"], indent=1, ensure_ascii=False), "```",
+          "", "## The output: the unit's layers", ""]
+    for ly, data in p["output"].items():
+        L += [f"### {ly}.json", "", "```json", json.dumps(data, indent=1, ensure_ascii=False)[:20000], "```", ""]
+    L += ["## Its ledger block", "", "```json", json.dumps(p["ledger_block"], indent=1, ensure_ascii=False), "```", "",
+          f"## Mechanical checks (registry: {p['registry']}; warns are context, not verdicts)", ""]
+    L += [f"- {c['id']}: {c['result']}" + (f" ({c['severity']})" if c.get("severity") else "")
+          + (f": {c['message']}" if c.get("message") else "") for c in p["checks"]] or ["- none"]
+    L += ["", "## Views", ""] + ([f"- `{v}`" for v in p["views"]] or ["- none"])
+    L += ["", f"Other layers exist for context (read-only, read them only to judge a goal): "
+          f"{', '.join(p['context_layers']) or 'none'}."]
+    return "\n".join(L) + "\n"
+
+
+# ---------------------------------------------------------------- resolver
+
+def resolver_pack(sdir, inline=False):
+    from . import checkrun as CR
+    st, wf = _ctx(sdir)
+    Q = QU.sync(sdir)
+    case = Q.get("resolver")
+    if not case or case["status"] != "pending":
+        raise ValueError("no resolver case is pending")
+    inv = case["involved"]
+    docs = []
+    for u in inv:
+        for d in unit_docs(wf, u, ("knowledge", "genre")):
+            if d not in docs:
+                docs.append(d)
+    reqs = [r for r in Q["requests"] if r["id"] in case["requests"] or
+            (r["from"] in inv and r["to"] in inv and r["status"] != "refused")]
+    rules = sorted({x for r in reqs for x in r.get("rules") or []})
+    fails = {}
+    for u in inv:
+        res = CR.unit_checks(sdir, u, wf)
+        bad = [r for r in res["results"] if r["result"] in ("fail", "error")]
+        if bad:
+            fails[u] = bad
+    ranks = {u: W.priority_rank(wf, u) for u in inv}
+    return {"role": "resolver", "session": st["name"], "genre": st["genre"], "case": case,
+            "model": W.model_for(wf, None, role="resolver"), "involved": inv,
+            "docs": docs, "rules": rules, "requests": reqs, "prompt": original_prompt(sdir),
+            "ledger": ledger_text(sdir), "locks": locks_in_force(sdir), "failing_checks": fails,
+            "priority": {"ranks": ranks, "tiers": wf.get("priority", []),
+                         "note": "the genre tie-breaker did not decide (an involved unit is unranked, or two share "
+                                 "the top tier)"},
+            "units": {u: W.unit(wf, u)["layers"] for u in inv}}
+
+
+def resolver_md(p, inline=False):
+    c = p["case"]
+    L = [f"# Resolver case {c['id']}: {c['trigger']}", "", f"{c['detail']}. Involved: {', '.join(p['involved'])} "
+         f"(genre `{p['genre']}`).", "", "## The dispute is about these rules (pointers: read them in the docs)", ""]
+    L += [f"- {r}" for r in p["rules"]] or ["- (no rule ids cited by the requests: find them in the docs)"]
+    L += ["", "## The requests and their reasons", ""]
+    L += [f"- {r['id']} {r['from']} -> {r['to']} [{r['status']}]: {r['spec']} (reason: {r['reason']}; breaks lock "
+          f"{r.get('lock') or 'none'})" for r in p["requests"]]
+    L += ["", "## The genre priority", "", f"Tiers (highest first): {p['priority']['tiers']}; ranks of the involved "
+          f"units: {p['priority']['ranks']}. {p['priority']['note']}.", "",
+          "## The original prompt", "", p["prompt"] or "(none recorded)", "",
+          "## The involved steps' docs and genre configs (read each whole)", ""]
+    L += _doc_block(p["docs"], inline)
+    L += ["", "## The ledger", "", "```", p["ledger"], "```", "", "## Locks in force", ""]
+    L += [f"- {lk['id']}: {lk['text']}" + (f" [{lk['layer']}{lk['path']}]" if lk.get("layer") else "")
+          for lk in p["locks"]] or ["- none"]
+    L += ["", "## Failing check results", ""]
+    for u, bad in p["failing_checks"].items():
+        L += [f"- {u}: {b['id']}: {b.get('message', '')}" for b in bad]
+    if not p["failing_checks"]:
+        L.append("- none")
+    L += ["", "## Layers each involved unit owns", ""] + [f"- {u}: {', '.join(ly) if ly != 'all' else 'all'}"
+                                                          for u, ly in p["units"].items()]
+    return "\n".join(L) + "\n"
+
+
+# ---------------------------------------------------------------- holistic
+
+def holistic_pack(sdir, inline=False):
+    st, wf = _ctx(sdir)
+    Q = QU.sync(sdir)
+    p = step_pack(sdir, "holistic")
+    p["role"] = "holistic"
+    p["open_items"] = Q["open_items"]
+    p["may_enqueue"] = False
+    p["enqueue_note"] = "the holistic pass has no enqueue privilege (docs/steps/holistic.md)"
+    return p
+
+
+def holistic_md(p, inline=False):
+    return step_md(p, inline).replace("# Step: holistic", "# Holistic pass (before master)", 1)

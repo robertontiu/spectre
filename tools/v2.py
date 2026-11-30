@@ -5,8 +5,10 @@ A v2 session is sessions/NNN-name/ with v2.json, project/<layer>.json, ledger.js
 (engine/v2/session.py). Sessions are named NNN-name and looked up under sessions/ (or given as a path).
 
 Session
-  init NNN-name --genre G [--lead-mode instrument|vocal-ready|voice] [--creative-model M] [--title T]
-        create the session: project/brief.json (genre, lead mode), an empty ledger and scorecard. The genre needs
+  init NNN-name --genre G [--lead-mode instrument|vocal_ready|voice] [--creative-model M] [--title T]
+       [--prompt TEXT | --prompt-file FILE]
+        create the session: project/brief.json (genre, lead mode), an empty ledger and scorecard, and
+        original_prompt.md (the owner's prompt, given whole to every pack; V2 2.4). The genre needs
         engine/genres/<G>/workflow.json. --creative-model is the owner's prompt-time choice of creative model (V2
         section 10): every step agent of the track runs on it, and the scorecard records it (default: the
         workflow's, opus)
@@ -54,6 +56,35 @@ Engine passthrough (each waits for a slot first: tools/remix/waitfree.sh, AGENTS
   listen S [-- listen flags]       studio.py listen in the session
   master S [vNNN] [-- master flags]  studio.py master; flags default from project/master.json "release"
 
+The queue, the caps and the resolver (V2 7; engine/v2/queue.py, resolver.py, packs.py)
+  next S [--json]                  what the orchestrator runs now: finish_step, resolve, review, run_step, done or
+                                   hard_cap, with the commands (the queue is synced from the steps run first)
+  request S --from UNIT --to UNIT --spec TEXT --reason TEXT [--lock L<n>] [--rule ID ...] [--no-requeue-self]
+        a step agent asks for an earlier unit to re-run (V2 7.1). Queued, or held for the resolver when it closes a
+        cycle, repeats an edge (per-edge cap 2) or passes the reopen budget (4); refused (an open item) for a unit
+        without enqueue rights (holistic; units a ruling involved) or past the hard cap
+  queue S [--json]                 requests, items, reviews, open items, rulings, invalidation, barred units
+  unit-checks S UNIT [--json]      the unit's mechanical checks against the current layers (smart invalidation's test)
+  step-pack S UNIT [--inline] [--json]    the step agent's input pack (prompts/v2/step.md)
+  review-pack S UNIT [--inline] [--json]  the reviewer's input pack (prompts/v2/reviewer.md, Sonnet): [judge] goals and
+                                   the output, never the producer's reasoning
+  review S UNIT --verdict pass|fail [--item TEXT ...] [--model M] [--note] [--tokens-in/--tokens-out/--cost]
+        record a verdict (scorecard `review`): a fail in round 1 queues a review fix, in round 2 its items become
+        open items and the track moves on
+  resolve pack S [--inline] [--json]      the resolver's input pack (prompts/v2/resolver.md): only the involved units
+  resolve apply S --ruling FILE.json [--model opus|fable]   apply the resolver's ruling (ledger, queue, log)
+  holistic-pack S [--inline] [--json]     the holistic pass's pack (prompts/v2/holistic.md)
+  rulings [--json]                 the rulings log across tracks; rule pairs that conflict in several tracks
+
+Lead modes (V2 9; engine/v2/leadmode.py)
+  lead-check S [--render] [--no-wait]   the lead mode against the layers; in vocal_ready also
+                                   performance.vocal_ready, fills between phrases and (--render) parts.vocal_window
+  export-guide S [--no-ref] [--stems] [--no-wait]   vocal_ready: exports/guide_melody.mid and the reference stem
+                                   exports/guide_melody_ref.wav (--stems: exports/stems/<track>.wav too)
+
+step-begin marks the queue item it serves as running; step-end adds the locks that item may break, and ruling locks
+on layers the unit does not own, to --allow by itself.
+
 Exit codes: 0 ok, 1 a check failed, 2 a usage or state error.
 """
 import argparse
@@ -67,14 +98,19 @@ REPO = os.path.dirname(TOOLS)
 ENGINE = os.path.join(REPO, "engine")
 sys.path.insert(0, ENGINE)  # engine/ first: `v2` is the engine package, not this file
 
+from v2 import checkrun as CR  # noqa: E402
 from v2 import layers as LY  # noqa: E402
+from v2 import leadmode as LM  # noqa: E402
 from v2 import ledger as LG  # noqa: E402
+from v2 import packs as PK  # noqa: E402
+from v2 import queue as QU  # noqa: E402
+from v2 import resolver as RS  # noqa: E402
 from v2 import scorecard as SC  # noqa: E402
 from v2 import session as SS  # noqa: E402
 from v2 import workflow as W  # noqa: E402
 
 ERRORS = (SS.SessionError, LY.LayerError, LY.SplitError, LG.LedgerError, SC.ScorecardError, W.WorkflowError,
-          KeyError)
+          KeyError, QU.QueueError, RS.ResolverError, ValueError)
 
 
 def _sess(a):
@@ -82,7 +118,14 @@ def _sess(a):
 
 
 def cmd_init(a):
+    prompt = a.prompt
+    if a.prompt_file:
+        with open(a.prompt_file) as f:
+            prompt = f.read()
     d = SS.init(a.name, a.genre, lead_mode=a.lead_mode, creative_model=a.creative_model, root=a.root, title=a.title)
+    if prompt:
+        with open(os.path.join(d, PK.PROMPT_FILE), "w") as f:
+            f.write(prompt.strip() + "\n")
     print(f"created {d}")
     print(SS.status(d))
 
@@ -106,8 +149,12 @@ def cmd_workflow(a):
 
 
 def cmd_step_begin(a):
-    r = SS.step_begin(_sess(a), a.unit, model=a.model, requested_by=a.requested_by, reason=a.reason, lock=a.lock,
+    sdir = _sess(a)
+    r = SS.step_begin(sdir, a.unit, model=a.model, requested_by=a.requested_by, reason=a.reason, lock=a.lock,
                       out_of_order=a.out_of_order)
+    it = QU.mark_running(sdir, r["unit"])
+    if it:
+        print(f"serves queue item {it['id']} ({it['kind']}): {it.get('spec') or ''}")
     print(f"step {r['unit']} open (run {r['run']} of at most {r['cap']}, round {r['round']}"
           f"{', a reopening' if r['reopen'] else ''}): writes {'every layer' if r['layers'] == 'all' else ', '.join(r['layers'])}; "
           f"model {r['model']}")
@@ -124,7 +171,17 @@ def cmd_own_check(a):
 
 
 def cmd_step_end(a):
-    r = SS.step_end(_sess(a), allow=a.allow or (), tokens_in=a.tokens_in, tokens_out=a.tokens_out,
+    sdir = _sess(a)
+    allow = list(a.allow or ())
+    cur = SS.load_state(sdir).get("current")
+    if cur and not a.abort:
+        wf = SS.workflow_of(SS.load_state(sdir))
+        auto = [x for x in QU.running_allow(sdir, cur["unit"]) + RS.ruling_allow(sdir, cur["unit"], wf)
+                if x not in allow]
+        if auto:
+            print(f"allowed by the queue item or a ruling: {', '.join(auto)}")
+        allow += auto
+    r = SS.step_end(sdir, allow=allow, tokens_in=a.tokens_in, tokens_out=a.tokens_out,
                     cost_usd=a.cost, note=a.note, abort=a.abort)
     if r.get("aborted"):
         print(f"step {r['unit']} aborted; restored {r['reverted'] or 'nothing'}")
@@ -274,6 +331,161 @@ def cmd_split(a):
     return 0
 
 
+def _out(a, obj, md):
+    print(json.dumps(obj, indent=1, ensure_ascii=False, default=str) if getattr(a, "json", False) else md)
+
+
+def cmd_next(a):
+    r = QU.next_action(_sess(a))
+    if a.json:
+        print(json.dumps(r, indent=1, ensure_ascii=False))
+        return 0
+    print(f"{r['action']}: {r['say']}")
+    for k in ("model", "command", "begin", "end", "then"):
+        if r.get(k):
+            print(f"  {k}: {r[k]}")
+    for o in r.get("open_items") or []:
+        print(f"  open item ({o['unit']}, {o['source']}): {o['text']}")
+    return 0
+
+
+def cmd_request(a):
+    r = QU.request(_sess(a), a.from_, a.to, a.spec, a.reason, lock=a.lock, rules=a.rule or (),
+                   requeue_self=not a.no_requeue_self)
+    if a.json:
+        print(json.dumps(r, indent=1, ensure_ascii=False))
+    else:
+        print(f"request {r['request']['id']} {r['request']['from']} -> {r['request']['to']}: {r['status']}"
+              + (f" ({r['message']})" if r.get("message") else ""))
+        if r.get("resolver"):
+            print(f"resolver {r['resolver']['id']}: {r['resolver']['trigger']} ({r['resolver']['detail']})"
+                  + (", decided by the genre tie-breaker" if r.get("tie_break") else ""))
+    return 1 if r["status"] == "open_item" else 0
+
+
+def cmd_queue(a):
+    sdir = _sess(a)
+    QU.sync(sdir)
+    if a.json:
+        print(json.dumps(QU.load(sdir), indent=1, ensure_ascii=False))
+    else:
+        print(QU.show(sdir))
+    return 0
+
+
+def cmd_unit_checks(a):
+    r = CR.unit_checks(_sess(a), a.unit)
+    if a.json:
+        print(json.dumps(r, indent=1, ensure_ascii=False, default=str))
+    else:
+        print(f"{r['unit']}: registry {r['registry']}")
+        for x in r["results"]:
+            print(f"  {x['result']:5} {x['id']}: {x.get('message', '')}")
+    return 1 if r["failed"] else 0
+
+
+def cmd_step_pack(a):
+    p = PK.step_pack(_sess(a), a.unit, inline=a.inline)
+    _out(a, p, PK.step_md(p, inline=a.inline))
+
+
+def cmd_review_pack(a):
+    p = PK.review_pack(_sess(a), a.unit, inline=a.inline)
+    _out(a, p, PK.review_md(p, inline=a.inline))
+
+
+def cmd_holistic_pack(a):
+    p = PK.holistic_pack(_sess(a), inline=a.inline)
+    _out(a, p, PK.holistic_md(p, inline=a.inline))
+
+
+def cmd_review(a):
+    r = QU.record_review(_sess(a), a.unit, a.verdict, items=a.item or (), model=a.model, note=a.note,
+                         tokens_in=a.tokens_in, tokens_out=a.tokens_out, cost_usd=a.cost)
+    print(f"review {r['unit']} round {r['round']}: {r['verdict']} -> {r['action']}")
+    for o in r["open_items"]:
+        print(f"  open item: {o['text']}")
+    return 0
+
+
+def cmd_resolve(a):
+    if a.action == "log":
+        if a.json:
+            print(json.dumps(RS.log_summary(), indent=1, ensure_ascii=False))
+        else:
+            for r in RS.read_log():
+                print(f"{r.get('session')} {r['id']} ({r['trigger']}, {r.get('by')}): {'; '.join(r['decisions'])}")
+        return 0
+    sdir = _sess(a)
+    if a.action == "pack":
+        p = PK.resolver_pack(sdir, inline=a.inline)
+        _out(a, p, PK.resolver_md(p, inline=a.inline))
+        return 0
+    if not a.ruling:
+        raise QU.QueueError("resolve apply needs --ruling FILE.json")
+    with open(a.ruling) as f:
+        R = json.load(f)
+    rec = RS.apply(sdir, R, model=a.model)
+    print(f"ruling {rec['id']} applied (priority {rec['priority']}, ledger block #{rec['ledger_block']}): "
+          f"locks {', '.join(rec['locks']) or 'none'}; queued {', '.join(rec['items']) or 'nothing'}; "
+          f"barred {', '.join(rec['barred'])}")
+    for o in rec["open"]:
+        print(f"  open item: {o}")
+    return 0
+
+
+def cmd_rulings(a):
+    s = RS.log_summary()
+    if a.json:
+        print(json.dumps(s, indent=1, ensure_ascii=False))
+        return 0
+    print(f"{s['rulings']} rulings; per genre: {s['per_genre']}")
+    for x in s["docs_fix"]:
+        print(f"  docs fix: {' vs '.join(x['rules'])} conflicted in {len(x['tracks'])} tracks ({', '.join(x['tracks'])})")
+    return 0
+
+
+def cmd_lead_check(a):
+    sdir = _sess(a)
+    wf = SS.workflow_of(SS.load_state(sdir))
+    layers = LY.read_layers(SS.paths(sdir)["project"])
+    errs, warns = LM.check(layers)
+    print(f"lead mode: {LM.mode_of(layers)}")
+    for w in warns:
+        print(f"warning: {w}")
+    for e in errs:
+        print(f"ERROR {e}")
+    bad = len(errs)
+    if LM.mode_of(layers) == "vocal_ready":
+        r = LM.vocal_ready_check(sdir, wf)
+        print(f"{r['id']}: {r['result']}" + "".join(f"\n  {x}" for x in r.get("items", [])))
+        bad += r["result"] == "fail"
+        f = LM.fills_between_phrases(layers, wf)
+        print(f"parts.fills_between_phrases: {f['result']} ({f['phrases']} phrases; under phrases: "
+              f"{f['under_phrases'] or 'none'}; gaps without a fill: {len(f['gaps_without_fill'])})")
+        bad += f["result"] == "fail"
+        if a.render:
+            _wait("render", a)
+            v = LM.vocal_window(sdir, wf)
+            print(f"parts.vocal_window: {v['result']} (occupancy {v.get('value')}, max {v.get('threshold')})")
+    return 1 if bad else 0
+
+
+def cmd_export_guide(a):
+    sdir = _sess(a)
+    wf = SS.workflow_of(SS.load_state(sdir))
+    if not a.no_ref or a.stems:
+        _wait("render", a)
+    r = LM.export_guide(sdir, wf, ref_stem=not a.no_ref)
+    print(f"wrote {r['midi']} ({r['notes']} guide notes, {r['seconds']} s, tracks {', '.join(r['guide_tracks'])})")
+    if r.get("ref_stem"):
+        print(f"wrote {r['ref_stem']}")
+    if a.stems:
+        st = LM.export_stems(sdir, wf)
+        print(f"wrote {len(st)} stems to {os.path.join(sdir, 'exports', 'stems')}")
+    return 0
+
+
 def _wait(kind, a):
     if getattr(a, "no_wait", False):
         return
@@ -331,8 +543,11 @@ def main(argv=None):
     p = sub.add_parser("init", help="create a v2 session")
     p.add_argument("name")
     p.add_argument("--genre", required=True)
-    p.add_argument("--lead-mode", default="instrument", choices=LY.LEAD_MODES)
+    p.add_argument("--lead-mode", default="instrument",
+                   choices=LY.LEAD_MODES + list(LY.LIB.lib()["lead_mode_aliases"]))
     p.add_argument("--creative-model")
+    p.add_argument("--prompt", help="the owner's original prompt (original_prompt.md)")
+    p.add_argument("--prompt-file")
     p.add_argument("--title")
     p.add_argument("--root")
     p.set_defaults(fn=cmd_init)
@@ -407,6 +622,68 @@ def main(argv=None):
     p.add_argument("--tempo", choices=LY.MUSICAL)
     p.add_argument("--no-charts", action="store_true")
     p.set_defaults(fn=cmd_split)
+    p = sess(sub.add_parser("next", help="what the orchestrator runs now"))
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_next)
+    p = sess(sub.add_parser("request", help="ask an earlier unit to re-run (V2 7.1)"))
+    p.add_argument("--from", dest="from_", required=True)
+    p.add_argument("--to", required=True)
+    p.add_argument("--spec", required=True, help="a short spec of the change")
+    p.add_argument("--reason", required=True)
+    p.add_argument("--lock", help="the lock id the change breaks")
+    p.add_argument("--rule", action="append", help="a rule id the request rests on (repeat)")
+    p.add_argument("--no-requeue-self", action="store_true")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_request)
+    p = sess(sub.add_parser("queue", help="the queue state"))
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_queue)
+    p = sess(sub.add_parser("unit-checks", help="a unit's mechanical checks against the current layers"))
+    p.add_argument("unit")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_unit_checks)
+    for name, fn, hlp in (("step-pack", cmd_step_pack, "the step agent's input pack"),
+                          ("review-pack", cmd_review_pack, "the reviewer's input pack")):
+        p = sess(sub.add_parser(name, help=hlp))
+        p.add_argument("unit")
+        p.add_argument("--inline", action="store_true", help="paste the docs' text into the pack")
+        p.add_argument("--json", action="store_true")
+        p.set_defaults(fn=fn)
+    p = sess(sub.add_parser("holistic-pack", help="the holistic pass's input pack"))
+    p.add_argument("--inline", action="store_true")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_holistic_pack)
+    p = sess(sub.add_parser("review", help="record a reviewer verdict"))
+    p.add_argument("unit")
+    p.add_argument("--verdict", required=True, choices=("pass", "fail"))
+    p.add_argument("--item", action="append", help="a failed goal, citing its rule id (repeat)")
+    p.add_argument("--model")
+    p.add_argument("--note")
+    p.add_argument("--tokens-in", type=int)
+    p.add_argument("--tokens-out", type=int)
+    p.add_argument("--cost", type=float)
+    p.set_defaults(fn=cmd_review)
+    p = sub.add_parser("resolve", help="the resolver: pack, apply a ruling, or the log")
+    p.add_argument("action", choices=("pack", "apply", "log"))
+    p.add_argument("session", nargs="?")
+    p.add_argument("--root")
+    p.add_argument("--ruling", help="the ruling JSON file (apply)")
+    p.add_argument("--model")
+    p.add_argument("--inline", action="store_true")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_resolve)
+    p = sub.add_parser("rulings", help="the rulings log across tracks")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_rulings)
+    p = sess(sub.add_parser("lead-check", help="the lead mode against the layers"))
+    p.add_argument("--render", action="store_true", help="also measure parts.vocal_window (a render)")
+    p.add_argument("--no-wait", action="store_true")
+    p.set_defaults(fn=cmd_lead_check)
+    p = sess(sub.add_parser("export-guide", help="vocal_ready: the guide melody MIDI and reference stem"))
+    p.add_argument("--no-ref", action="store_true")
+    p.add_argument("--stems", action="store_true")
+    p.add_argument("--no-wait", action="store_true")
+    p.set_defaults(fn=cmd_export_guide)
     p = sess(sub.add_parser("render", help="studio.py render on the merged layers"))
     p.add_argument("--solo")
     p.add_argument("--no-wait", action="store_true")

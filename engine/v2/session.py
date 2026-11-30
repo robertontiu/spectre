@@ -13,9 +13,11 @@ The lifecycle of one step (one unit of the genre's workflow: a library step or a
   step_begin(s, unit)   refuses when another step is open, when the unit is skipped or not in the workflow, when
                         the run would pass the hard cap (2 x the workflow's units), or (first runs) when an earlier
                         unit has not passed yet (`out_of_order=True` overrides, and is recorded). A unit that already
-                        passed is a reopening (V2 section 7): recorded with who asked, why and which lock it breaks;
-                        the per-edge cap (2) and the reopen budget (4) are reported when reached (the queue and the
-                        resolver that act on them are a later build step). Snapshots project/ and ledger.json.
+                        passed is a reopening (V2 section 7): recorded with who asked, why and which lock it breaks.
+                        The per-edge cap, the reopen budget and cycles are enforced before the run, by the queue
+                        (engine/v2/queue.py) and the resolver (engine/v2/resolver.py); runs the system asks for
+                        (review fixes, invalidation, rulings) are not reopen-graph edges. Snapshots project/ and
+                        ledger.json.
   own_check(s)          the ownership diff against the snapshot, without closing the step (revert=True reverts)
   step_end(s)           1. scope.layer_ownership: any change (edit, new file, deletion) in project/ outside the
                            layers the unit owns is reverted from the snapshot and the step FAILS; the holistic pass
@@ -92,8 +94,10 @@ def init(name, genre, lead_mode="instrument", creative_model=None, root=None, ti
     """Create sessions/<name>/ as a v2 session. Refuses an existing folder (never touches another session)."""
     if not NAME_RE.match(name):
         raise SessionError(f"session name '{name}' must look like NNN-name (lower case, digits, hyphens)")
-    if lead_mode not in LIB.lib()["lead_modes"]:
-        raise SessionError(f"lead mode must be one of {LIB.lib()['lead_modes']}")
+    try:
+        lead_mode = LIB.lead_mode(lead_mode)
+    except KeyError as e:
+        raise SessionError(str(e))
     wf = W.load(genre)
     sdir = os.path.join(root or SESSIONS, name)
     if os.path.exists(sdir):
@@ -188,11 +192,16 @@ def _passed(st):
     return [r["unit"] for r in st["steps_run"] if r.get("result") == "pass"]
 
 
+SYSTEM_REQUESTERS = ("queue", "review", "invalidation", "resolver", "holistic")
+
+
 def reopen_stats(st):
-    """Edges (from -> to) and their counts, and the total reopenings, from the steps run."""
+    """Edges (from -> to) and their counts, and the total reopenings an agent asked for, from the steps run. Runs
+    the system asked for (SYSTEM_REQUESTERS, or a requester like 'resolver:R1') are not edges."""
     edges, total = {}, 0
     for r in st["steps_run"] + ([st["current"]] if st.get("current") else []):
-        if r.get("reopen"):
+        rb = (r.get("requested_by") or "").split(":")[0]
+        if r.get("reopen") and rb not in SYSTEM_REQUESTERS:
             total += 1
             k = f"{r.get('requested_by') or '?'}->{r['unit']}"
             edges[k] = edges.get(k, 0) + 1
@@ -242,16 +251,9 @@ def step_begin(sdir, unit, model=None, requested_by=None, reason=None, lock=None
     if reopen:
         SC.add(S, kind="reopen", unit=unit, step=unit, model=mdl, round=rnd, **{"from": requested_by},
                reason=reason, lock=lock)
-        edges, total = reopen_stats(st)
-        k = f"{requested_by or '?'}->{unit}"
-        lb = LIB.lib()
-        if edges.get(k, 0) > lb["per_edge_cap"]:
-            notes.append(f"per-edge cap passed: {k} x{edges[k]} (cap {lb['per_edge_cap']}): the resolver rules")
-        if total > lb["reopen_budget"]:
-            notes.append(f"reopen budget passed: {total} reopenings (budget {lb['reopen_budget']}): the resolver rules")
         allowed = {(e["from"], e["to"]) for e in wf["loops_back"]} | \
                   {(e["to"], e["from"]) for e in wf["loops_back"] if e.get("mutual")}
-        if requested_by and (W.unit_of(wf, requested_by) or requested_by, unit) not in \
+        if requested_by and requested_by.split(":")[0] not in SYSTEM_REQUESTERS and (W.unit_of(wf, requested_by) or requested_by, unit) not in \
                 {(W.unit_of(wf, a) or a, W.unit_of(wf, b) or b) for a, b in allowed}:
             notes.append(f"{requested_by} -> {unit} is not one of the genre's loop-backs")
     SC.save(paths(sdir)["scorecard"], S)

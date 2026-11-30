@@ -29,7 +29,7 @@ workflow that owns one (engine/v2/workflow.py `tempo_layer`; harmony in jazz_swi
 "bpm" and "key"; until it does, the merge uses brief's proposal.
 
 v2-only keys (not rendered, read by the workflow):
-  brief.json        genre (the v2 workflow genre id: engine/genres/<genre>/), lead_mode (instrument | vocal-ready |
+  brief.json        genre (the v2 workflow genre id: engine/genres/<genre>/), lead_mode (instrument | vocal_ready |
                     voice, V2 section 9), prompt, feeling, references, ensemble, length, proposed {bpm, key}
   harmony.json      key_plan (free form), charts {name: "Sym:len ..."}: the chord charts. A chord part in any layer
                     may say "chords": "@name" (or mix "@a @a @b" tokens); the merge expands each @name to the chart
@@ -276,7 +276,7 @@ def validate_layer(ly, data, tempo_layer=None):
             elif "@" in s:
                 errs.append(f"harmony: chart '{c}' may not reference another chart")
     if ly == "brief":
-        if "lead_mode" in data and data["lead_mode"] not in LEAD_MODES:
+        if "lead_mode" in data and data["lead_mode"] not in LEAD_MODES + list(LIB.lib()["lead_mode_aliases"]):
             errs.append(f"brief: lead_mode must be one of {LEAD_MODES}")
         for k in data.get("proposed") or {}:
             if k not in TEMPO_KEYS:
@@ -430,6 +430,10 @@ def validate(layers, tempo_layer=None, bass=None, complete=False):
             if hit:
                 errs.append(f"{ly}: pattern '{p}' plays the bass ({', '.join(t for t, _ in hit)}), which this genre "
                             f"keeps in {', '.join(sorted({h for _, h in hit}))}")
+    from . import leadmode as LM  # the lead mode against palette, melody, performance (V2 9)
+    le, lw = LM.check(layers)
+    errs += le
+    warns += lw
     if tempo and not any(k in layers.get(tempo, {}) for k in ("bpm",)):
         if "bpm" not in (layers.get("brief", {}).get("proposed") or {}):
             (errs if complete else warns).append(f"no bpm yet: neither {tempo} nor brief.proposed sets it")
@@ -555,10 +559,12 @@ def _expand_chords(part, charts):
     return dict(part, chords=" ".join(toks))
 
 
-def merge(layers, tempo_layer=None, bass=None, strict=False):
+def merge(layers, tempo_layer=None, bass=None, strict=False, guide=False):
     """(project, notices): the single project dict studio.py renders, built from the layers in the fixed order
     brief, palette, harmony, melody, groove, form, parts, performance, detail, mix, master. Raises LayerError when
-    the layer set is invalid (validate's errors). strict: pending patterns are errors too."""
+    the layer set is invalid (validate's errors). strict: pending patterns are errors too. In vocal_ready mode
+    (brief.lead_mode, V2 9) the lead-role track is the guide melody and is muted in the mix; guide=True leaves it
+    unmuted (engine/v2/leadmode.py builds the guide export with it)."""
     errs, warns = validate(layers, tempo_layer=tempo_layer, bass=bass, complete=strict)
     if errs:
         raise LayerError("the layers do not merge:\n  " + "\n  ".join(errs))
@@ -640,6 +646,11 @@ def merge(layers, tempo_layer=None, bass=None, strict=False):
     for k, v in br.items():
         if _is_comment(k):
             P[k] = v
+    if not guide and LIB.lead_mode(br.get("lead_mode") or "instrument") == "vocal_ready":
+        for t, tr in tracks.items():
+            if tr.get("role") in LEAD_ROLES and not tr.get("mute"):
+                tr["mute"] = True
+                notices.append(f"vocal_ready: '{t}' is the guide melody (exports/guide_melody.mid), muted in the mix")
     return P, notices
 
 
