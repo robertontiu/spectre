@@ -284,9 +284,11 @@ def _up4(ch):
     return signal.resample_poly(ch, 4, 1)
 
 
-def tp_limit(x, ceiling_db, look_ms=1.5, release_ms=80):
+def tp_limit(x, ceiling_db, look_ms=1.5, release_ms=80, trace=None, trace_hop_s=0.1):
     """True-peak limiter: detect and apply gain at 4x, then return to SR. Channels are oversampled one at a time
-    (identical numbers to a 2-D resample, about half the peak memory)."""
+    (identical numbers to a 2-D resample, about half the peak memory). `trace` (a list, optional) is filled with the
+    gain reduction in dB (positive), the largest per `trace_hop_s` window: the limiter trace of the master report
+    (`limiter_gr_trace`, the `master.limiter_gr` check). It only reads the gain curve; the audio is unchanged."""
     n = x.shape[1]
     sr4 = SR * 4
     c = db(ceiling_db)
@@ -312,6 +314,13 @@ def tp_limit(x, ceiling_db, look_ms=1.5, release_ms=80):
     g2 = np.minimum(np.repeat(gd, D)[:len(g)], g)
     del g
     g2 = uniform_filter1d(g2, w)
+    if trace is not None:
+        hop = max(1, int(trace_hop_s * sr4))
+        m = len(g2) // hop * hop
+        gmin = g2[:m].reshape(-1, hop).min(1)
+        if m < len(g2):
+            gmin = np.append(gmin, g2[m:].min())
+        trace[:] = [round(float(-20 * np.log10(v + 1e-12)), 2) for v in gmin]
     y = np.empty((2, n))
     for i in range(2):
         u = _up4(x[i])
@@ -604,17 +613,20 @@ def _dynamics(x, rep, meter, lufs, tp, translate):
     L0 = meter.integrated_loudness(pre.T)
     drive = lufs - L0
     y = None
+    gr_trace = []
     for it in range(6):
         del y
         y = pre * db(drive)
         if not keep:  # the dynamic path has no clipper: the true-peak limiter alone
             y = soft_clip(y, tp + 0.5, 0.5)
-        y, lim_gr = tp_limit(y, tp - 0.1)
+        y, lim_gr = tp_limit(y, tp - 0.1, trace=gr_trace)
         L = meter.integrated_loudness(y.T)
         if abs(L - lufs) < 0.15:
             break
         drive += lufs - L
     rep["limiter_max_gr_db"] = round(-lim_gr, 1)
+    # the limiter's gain reduction over time (dB, the largest per 100 ms) of the final drive pass
+    rep["limiter_gr_trace"] = {"hop_s": 0.1, "gr_db": gr_trace}
     rep["drive_db"] = round(drive, 1)
     y = np.clip(y, -1, 1)
     over = true_peak_db(y) - tp
