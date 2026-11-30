@@ -24,7 +24,11 @@ Schema (every key but `about`, `source`, `light`, `either_order`, `tempo_key` an
                                            the default tie-breaker (V2 7.3): tiers, highest first. A conflict between
                                            steps in different tiers goes to the higher tier without a ruling; steps
                                            in the same tier, or not listed, need the resolver
-    "bass": "parts",                       the bass home: groove | parts | harmony (V2 2.1)
+    "bass": "parts",                       the bass home: groove | parts | harmony (V2 2.1), or a split by bass kind
+                                           (role-based, for genres whose basses differ in kind, e.g. folk-for-trap):
+                                           {"default": "parts", "by_role": {"808": "groove", "sub": "groove"},
+                                            "by_type": {"upright": "parts"}}: a bass track's home is by_role[role],
+                                           else by_type[instrument type], else default (layers.bass_home)
     "tempo_key": "harmony",                optional: the layer that locks tempo and key. Derived when absent (the
                                            first musical layer of the first unit that owns one, V2 2.1: "proposed in
                                            Brief, then locked by the first musical step"); validated when present
@@ -262,10 +266,7 @@ def validate(wf, folder=None):
             errs.append(f"priority: '{x}' is not a step or unit that runs")
     if len(pr) != len(set(pr)):
         errs.append("priority: a step is listed in two tiers")
-    if wf["bass"] not in lib["bass_homes"]:
-        errs.append(f"bass must be one of {lib['bass_homes']}")
-    elif wf["bass"] not in seen:
-        errs.append(f"bass home '{wf['bass']}' is skipped")
+    errs += _check_bass(wf["bass"], lib, seen)
     derived = _derived_tempo(wf) if not errs else None
     if wf.get("tempo_key"):
         if wf["tempo_key"] not in lib["musical_layers"]:
@@ -288,10 +289,49 @@ def validate(wf, folder=None):
     return errs
 
 
+def _check_bass(b, lib, seen):
+    from .layers import BASS_ROLES, BASS_TYPES
+    errs = []
+    homes = lib["bass_homes"]
+    if isinstance(b, dict):
+        for k in b:
+            if k not in lib["bass_split"]["keys"] and not k.startswith("_"):
+                errs.append(f"bass: unknown key '{k}' (a split is default, by_role, by_type)")
+        if "default" not in b:
+            errs.append("bass: a split needs a default home")
+        named = [("default", b.get("default"))]
+        for key, kinds in (("by_role", BASS_ROLES), ("by_type", BASS_TYPES)):
+            m = b.get(key) or {}
+            if not isinstance(m, dict):
+                errs.append(f"bass.{key} must map a bass kind to a home")
+                continue
+            for kind, h in m.items():
+                if kind not in kinds:
+                    errs.append(f"bass.{key}: '{kind}' is not a bass {key[3:]} ({', '.join(sorted(kinds))})")
+                named.append((f"{key}.{kind}", h))
+        if not (b.get("by_role") or b.get("by_type")):
+            errs.append("bass: a split names at least one kind in by_role or by_type (else write the single home)")
+    elif isinstance(b, str):
+        named = [("bass", b)]
+    else:
+        return ["bass is a home (groove | parts | harmony) or a split {default, by_role, by_type}"]
+    for where, h in named:
+        if h not in homes:
+            errs.append(f"{where}: bass home must be one of {homes}")
+        elif h not in seen:
+            errs.append(f"{where}: bass home '{h}' is skipped")
+    return errs
+
+
+def _bass_text(b):
+    from .layers import describe_bass
+    return describe_bass(b)
+
+
 def describe(wf):
     """One line per unit, for `tools/v2.py workflow show`."""
     lines = [f"{wf['genre']}: {len(wf['steps'])} units, hard cap {steps_run_cap(wf)} steps run, bass in "
-             f"{wf['bass']}, tempo and key locked by {tempo_layer(wf)}"]
+             f"{_bass_text(wf['bass'])}, tempo and key locked by {tempo_layer(wf)}"]
     for i, u in enumerate(units(wf), 1):
         mark = f" (light: {','.join(u['light'])})" if u["light"] else ""
         lay = "all" if u["layers"] == "all" else ",".join(u["layers"])

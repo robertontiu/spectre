@@ -45,7 +45,8 @@ only set its own keys on palette's tracks. A chord part's @name must be a chart.
 must name a form section; form section names are unique. Patterns a section plays that no layer defines yet are
 PENDING (in jazz, form runs before groove and parts): the merge drops them with a notice; `validate(...,
 complete=True)` makes them errors. The bass (tracks with role bass/sub/upper-bass/808, or without a role an
-instrument of type bass/808/upright/ebass/trancebass/sub) is played only from patterns of the genre's bass home,
+instrument of type bass/808/upright/ebass/trancebass/sub) is played only from patterns of the genre's bass home (one layer, or per bass kind:
+`bass_home`, e.g. the 808 in groove and the double bass in parts),
 of performance (solos) or from fill patterns.
 
 A new engine key needs an owning layer here (TOP, TRACK, SECTION) before a layered project can use it.
@@ -302,6 +303,45 @@ def validate_layer(ly, data, tempo_layer=None):
     return errs
 
 
+def bass_kind(tr):
+    """(role, instrument type) of a bass track, or None when the track is not a bass."""
+    role = tr.get("role")
+    typ = _inst_type(tr)
+    if role in BASS_ROLES or (role is None and typ in BASS_TYPES):
+        return role, typ
+    return None
+
+
+def bass_home(bass, tr):
+    """The layer that writes a bass track's patterns. `bass` is the workflow's bass: one home ("parts") or a split by
+    kind {"default", "by_role": {role: home}, "by_type": {inst type: home}} (role first, then type, then default)."""
+    if not isinstance(bass, dict):
+        return bass
+    k = bass_kind(tr) or (tr.get("role"), _inst_type(tr))
+    role, typ = k
+    if role in (bass.get("by_role") or {}):
+        return bass["by_role"][role]
+    if typ in (bass.get("by_type") or {}):
+        return bass["by_type"][typ]
+    return bass.get("default")
+
+
+def bass_homes(bass):
+    """Every home a workflow's bass names."""
+    if not isinstance(bass, dict):
+        return [bass] if bass else []
+    out = [bass.get("default")] + list((bass.get("by_role") or {}).values()) + list((bass.get("by_type") or {}).values())
+    return [h for i, h in enumerate(out) if h and h not in out[:i]]
+
+
+def describe_bass(bass):
+    if not isinstance(bass, dict):
+        return str(bass)
+    parts = [f"{k} in {v}" for k, v in (bass.get("by_role") or {}).items()]
+    parts += [f"{k} (type) in {v}" for k, v in (bass.get("by_type") or {}).items()]
+    return f"{bass.get('default')} ({', '.join(parts)})" if parts else str(bass.get("default"))
+
+
 def bass_tracks(palette):
     out = set()
     for t, tr in (palette.get("tracks") or {}).items():
@@ -380,13 +420,16 @@ def validate(layers, tempo_layer=None, bass=None, complete=False):
         for msg in _articulate(pats, art, charts, dry=True):
             (errs if complete else warns).append(f"performance: {msg}")
     if bass:
+        pal_t = layers.get("palette", {}).get("tracks") or {}
         bt = bass_tracks(layers.get("palette", {}))
         for p, ly in owner.items():
-            if ly in (bass, "performance") or p in fills:
+            if ly == "performance" or p in fills:
                 continue
-            hit = [t for t in layers[ly]["patterns"][p] if t in bt]
+            hit = [(t, bass_home(bass, pal_t[t])) for t in layers[ly]["patterns"][p] if t in bt]
+            hit = [(t, h) for t, h in hit if h != ly]
             if hit:
-                errs.append(f"{ly}: pattern '{p}' plays the bass ({', '.join(hit)}), which this genre keeps in {bass}")
+                errs.append(f"{ly}: pattern '{p}' plays the bass ({', '.join(t for t, _ in hit)}), which this genre "
+                            f"keeps in {', '.join(sorted({h for _, h in hit}))}")
     if tempo and not any(k in layers.get(tempo, {}) for k in ("bpm",)):
         if "bpm" not in (layers.get("brief", {}).get("proposed") or {}):
             (errs if complete else warns).append(f"no bpm yet: neither {tempo} nor brief.proposed sets it")
@@ -610,7 +653,7 @@ def _part_layer(t, part, tr, bass, skip):
     role = tr.get("role")
     typ = _inst_type(tr)
     if role in BASS_ROLES or (role is None and typ in BASS_TYPES):
-        return bass
+        return bass_home(bass, tr)
     if role in DRUM_ROLES:
         return "groove"
     if role is None:

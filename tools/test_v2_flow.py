@@ -94,3 +94,51 @@ def test_resolver_model_is_opus_or_fable():
     assert any("resolver" in e for e in W.validate(wf))
     wf["models"]["resolver"] = "fable"
     assert W.validate(wf) == []
+
+
+# ---------------------------------------------------------------- bass split by kind (folk-for-trap)
+
+from v2 import layers as LY  # noqa: E402
+
+SPLIT = {"default": "parts", "by_role": {"808": "groove", "sub": "groove"}}
+
+
+def test_bass_split_validates_and_single_home_still_does():
+    wf = copy.deepcopy(ROWS["joc"])
+    wf["bass"] = SPLIT
+    assert W.validate(wf) == []
+    assert W.validate(ROWS["joc"]) == []
+    for bad in ({"by_role": {"808": "groove"}}, {"default": "parts"}, {"default": "parts", "by_role": {"kick": "groove"}},
+                {"default": "parts", "by_role": {"808": "detail"}}, {"default": "parts", "by_type": {"808": "groove"},
+                                                                     "x": 1}):
+        w2 = copy.deepcopy(wf)
+        w2["bass"] = bad
+        assert W.validate(w2), bad
+    w2 = copy.deepcopy(ROWS["joc"])
+    w2["skip"] = ["detail", "palette"]
+    w2["bass"] = {"default": "parts", "by_role": {"808": "harmony"}}
+    assert W.validate(w2) == []
+    assert "groove" in W.describe(wf)
+
+
+def _bass_layers(groove_parts, parts_parts):
+    pal = {"tracks": {"k": {"inst": {"type": "kick"}, "role": "kick"},
+                      "b808": {"inst": {"type": "808"}, "role": "808"},
+                      "db": {"inst": {"type": "upright"}, "role": "bass"}}}
+    return {"brief": {"genre": "t"}, "palette": pal, "harmony": {"bpm": 90, "key": "Am"},
+            "groove": {"patterns": {"g": groove_parts}}, "parts": {"patterns": {"a": parts_parts}},
+            "form": {"arrangement": [{"name": "A", "bars": 1, "play": ["g", "a"]}]}}
+
+
+def test_bass_split_ownership():
+    ok = _bass_layers({"k": "x...", "b808": "A1:4"}, {"db": "A2:4"})
+    errs, _ = LY.validate(ok, tempo_layer="harmony", bass=SPLIT)
+    assert errs == [], errs
+    bad = _bass_layers({"k": "x...", "db": "A1:4"}, {"b808": "A2:4"})
+    errs, _ = LY.validate(bad, tempo_layer="harmony", bass=SPLIT)
+    assert len([e for e in errs if "plays the bass" in e]) == 2, errs
+    errs, _ = LY.validate(ok, tempo_layer="harmony", bass="parts")   # single home: the 808 in groove is an error
+    assert any("b808" in e for e in errs)
+    assert LY.bass_home(SPLIT, {"role": "808", "inst": {"type": "808"}}) == "groove"
+    assert LY.bass_home(SPLIT, {"role": "bass", "inst": {"type": "upright"}}) == "parts"
+    assert LY.bass_home("groove", {"role": "bass"}) == "groove"

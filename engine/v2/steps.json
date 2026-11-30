@@ -49,6 +49,7 @@
  "custom_merge": {"_about": "V2 2.1 (clarified 2026-11-30): any merge of 2-3 steps in a genre's workflow row is allowed (e.g. [D+X], [G+H], [P+A], [A+G], [P+M]); Song and Loop are the two named presets above. A custom merge gets its own unit id (lower case, not a library step id, not song or loop) and owns every member's layers. The fixed head and tail (brief; mix, holistic, master) always run alone. A step may sit in a second unit only inside a merge (psytrance: Loop[P+G] then [P+M]).",
   "min_steps": 2, "max_steps": 3, "never": ["brief", "mix", "holistic", "master"]},
  "bass_homes": ["groove", "parts", "harmony"],
+ "bass_split": {"_about": "A workflow's `bass` is one home (\"parts\") or a split by bass kind (role-based): {\"default\": \"parts\", \"by_role\": {\"808\": \"groove\", \"sub\": \"groove\"}, \"by_type\": {\"upright\": \"parts\"}}. A bass track's home is by_role[its role], else by_type[its instrument type], else default (folk-for-trap: the 808 in groove, the acoustic bass voices in parts).", "keys": ["default", "by_role", "by_type"]},
  "fixed_head": ["brief"],
  "fixed_tail": ["mix", "holistic", "master"],
  "common_checks": ["scope.layer_ownership", "ledger.block_shape"],
