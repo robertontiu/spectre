@@ -1,0 +1,252 @@
+"""The holistic pass's checks (docs/steps/holistic.md "Checks needed"). They compare the layers after the pass with
+the snapshot step-begin took (sdir/.v2/snap/project, with the ledger beside it).
+
+Change records (holistic.general.R2, R9): each changed layer file carries them under `marks.changes`, a list of
+    {"item": "<check id | review item id | ruling id | ledger open item text>", "what": "...",
+     "before": <number>, "after": <number>, "lock": "<lock id the change is allowed to move>"(optional)}
+The item must exist in the state before the pass: an open item of a ledger block in the snapshot, a check or review
+scorecard entry that failed or warned before the snapshot, or a ruling. The `marks` key itself is not counted as a
+change by the budget.
+"""
+import copy
+import json
+import os
+
+from .registry import check
+from .music import R, skip, rnd
+
+
+def snap_dir(ctx):
+    return os.path.join(ctx.sdir or "", ".v2", "snap")
+
+
+def snap_layers(ctx):
+    def f():
+        d = os.path.join(snap_dir(ctx), "project")
+        if not os.path.isdir(d):
+            return None
+        out = {}
+        for fn in sorted(os.listdir(d)):
+            if fn.endswith(".json"):
+                with open(os.path.join(d, fn)) as fh:
+                    out[fn[:-5]] = json.load(fh)
+        return out
+    return ctx._once("snap_layers", f)
+
+
+def snap_manifest(ctx):
+    p = os.path.join(snap_dir(ctx), "manifest.json")
+    if not os.path.exists(p):
+        return {}
+    with open(p) as fh:
+        return json.load(fh)
+
+
+def no_snap():
+    return {"fail": True, "note": "no snapshot of the layers before the pass (begin the step with step-begin)"}
+
+
+def _strip(ly):
+    d = copy.deepcopy(ly or {})
+    if isinstance(d, dict):
+        d.pop("marks", None)
+    return d
+
+
+def _events(ly):
+    """Note events of a layer: one string per token per pattern lane ("pattern/lane/token")."""
+    out = []
+    for pn, pat in ((ly or {}).get("patterns") or {}).items():
+        if not isinstance(pat, dict):
+            continue
+        for lane, v in pat.items():
+            if isinstance(v, str) and lane not in ("chart", "name"):
+                toks = v.split()
+                if toks and all(":" in t or t in ("|", ".", "-") for t in toks[:3]):
+                    out.extend(f"{pn}/{lane}/{t}" for t in toks)
+    return out
+
+
+def _leaves(x, path=""):
+    """Parameters: every scalar leaf outside `patterns` and `marks`, keyed by JSON pointer."""
+    out = {}
+    if isinstance(x, dict):
+        for k, v in x.items():
+            if path == "" and k in ("patterns", "marks"):
+                continue
+            out.update(_leaves(v, f"{path}/{k}"))
+    elif isinstance(x, list):
+        for i, v in enumerate(x):
+            out.update(_leaves(v, f"{path}/{i}"))
+    else:
+        out[path or "/"] = x
+    return out
+
+
+def _share_events(a, b):
+    from collections import Counter
+    ca, cb = Counter(_events(a)), Counter(_events(b))
+    n = max(sum(ca.values()), 1)
+    gone = sum((ca - cb).values())
+    new = sum((cb - ca).values())
+    return max(gone, new) / n, sum(ca.values())
+
+
+def _share_params(a, b):
+    la, lb = _leaves(a), _leaves(b)
+    keys = set(la) | set(lb)
+    n = max(len(la), 1)
+    ch = sum(1 for k in keys if la.get(k, object()) != lb.get(k, object()))
+    return ch / n, len(la)
+
+
+def changed_layers(ctx):
+    before = snap_layers(ctx)
+    now = ctx.layers or {}
+    names = sorted(set(before) | set(now))
+    return [n for n in names if _strip(before.get(n)) != _strip(now.get(n))]
+
+
+@check("holistic.change_budget")
+def change_budget(ctx, step, p):
+    before = snap_layers(ctx)
+    if before is None:
+        return no_snap()
+    ch = changed_layers(ctx)
+    bad, val = [], {"layers": len(ch)}
+    if len(ch) > p["layers"]:
+        bad.append(f"{len(ch)} layers changed ({', '.join(ch)}), limit {p['layers']}")
+    for n in ch:
+        a, b = before.get(n) or {}, (ctx.layers or {}).get(n) or {}
+        es, en = _share_events(a, b)
+        ps, pn = _share_params(a, b)
+        val[n] = {"events": rnd(es, 3), "params": rnd(ps, 3)}
+        if en and es > p["events"]:
+            bad.append(f"{n}: {es:.0%} of {en} note events changed, limit {p['events']:.0%}")
+        if pn and ps > p["params"]:
+            bad.append(f"{n}: {ps:.0%} of {pn} parameters changed, limit {p['params']:.0%}")
+    return R(val, {"layers": p["layers"], "events": p["events"], "params": p["params"]}, fail=bool(bad), items=bad)
+
+
+def pre_items(ctx):
+    """Item ids and texts that existed before the pass."""
+    from v2 import ledger as LG
+    ids, texts = set(), []
+    lp = os.path.join(snap_dir(ctx), "ledger.json")
+    if os.path.exists(lp):
+        for b in LG.load(lp).get("blocks", []):
+            for o in b.get("open", []):
+                texts.append(str(o))
+    at = snap_manifest(ctx).get("at")
+    for e in (ctx.scorecard or {}).get("entries", []):
+        if at and e.get("at") and e["at"] > at:
+            continue
+        k = e.get("kind")
+        if k == "ruling" or (k in ("check", "review") and e.get("result") in ("fail", "warn")):
+            if e.get("id"):
+                ids.add(str(e["id"]))
+    return ids, texts
+
+
+def records(ctx, ly):
+    return ((ctx.layers or {}).get(ly) or {}).get("marks", {}).get("changes") or []
+
+
+@check("holistic.change_has_cause")
+def change_has_cause(ctx, step, p):
+    if snap_layers(ctx) is None:
+        return no_snap()
+    ch = changed_layers(ctx)
+    if not ch:
+        return R(0, "every changed layer has a record", na="no layer changed")
+    ids, texts = pre_items(ctx)
+    bad, n = [], 0
+    for ly in ch:
+        recs = records(ctx, ly)
+        if not recs:
+            bad.append(f"{ly}: changed with no change record (marks.changes)")
+            continue
+        for r in recs:
+            n += 1
+            it = str((r or {}).get("item") or "").strip()
+            if not it:
+                bad.append(f"{ly}: a record names no item")
+            elif it not in ids and not any(it == t or it in t for t in texts):
+                bad.append(f"{ly}: item '{it}' is not an open item, failed check, failed review item or ruling "
+                           f"from before the pass")
+    return R({"layers": len(ch), "records": n}, "every record resolves to a pre-pass item", fail=bool(bad),
+             items=bad)
+
+
+@check("holistic.locks_intact")
+def locks_intact(ctx, step, p):
+    from v2 import ledger as LG
+    L = ctx.ledger
+    if not L:
+        return skip("no ledger")
+    allow = {str(r.get("lock")) for ly in (ctx.layers or {}) for r in records(ctx, ly) if r.get("lock")}
+    res = LG.check_locks(L, ctx.layers or {}, allow=tuple(allow))
+    bad, ok = (res if isinstance(res, tuple) else (res, []))
+    items = [f"{v['lock'].get('id')} {v['lock'].get('layer')}{v['lock'].get('path')}: now {v['now']!r}" for v in bad]
+    return R(len(bad), 0, fail=bool(bad), items=items,
+             note=f"{len(ok)} lock(s) moved under a change record" if ok else None)
+
+
+def _run_set(ctx, layers, ids, steps, audio):
+    from . import run_one, config
+    from .ctx import Ctx
+    c = Ctx(ctx.sdir, unit=ctx.unit, steps=steps, layers=layers, genre=ctx.genre)
+    return {(cid, config.step_of(cid, steps, ctx.genre)): run_one(c, cid, config.step_of(cid, steps, ctx.genre),
+                                                                  audio=audio)["result"] for cid in ids}
+
+
+@check("holistic.no_regression")
+def no_regression(ctx, step, p):
+    from . import config
+    before = snap_layers(ctx)
+    if before is None:
+        return no_snap()
+    try:
+        from v2 import workflow as W
+        steps = [s for u in W.units(ctx.wf or {}) for s in u["steps"] if s not in ("holistic", "master")]
+    except Exception:
+        steps = []
+    if not steps:
+        return skip("no workflow steps to re-check")
+    ids = [c for c in config.ids_for(steps, ctx.genre) if not c.startswith("holistic.")]
+    from .ctx import Ctx
+    audio = Ctx(ctx.sdir, layers=before, genre=ctx.genre).render is not None and ctx.render is not None
+    a = _run_set(ctx, before, ids, steps, audio)
+    b = _run_set(ctx, ctx.layers, ids, steps, audio)
+    bad = [f"{cid} ({st}): {a[k]} before, {b[k]} after" for k in a for cid, st in [k]
+           if a[k] == "pass" and b.get(k) == "fail"]
+    return R(len(bad), 0, fail=bool(bad), items=bad,
+             note=None if audio else "audio checks not compared (no render of the layers before or after)")
+
+
+@check("holistic.contour_delta", needs=("render",))
+def contour_delta(ctx, step, p):
+    from . import audio as A
+    from .ctx import Ctx
+    import seams as SM
+    before = snap_layers(ctx)
+    if before is None:
+        return no_snap()
+    if ctx.render is None:
+        return {"fail": True, "note": A.NO_RENDER}
+    rb = Ctx(ctx.sdir, layers=before, genre=ctx.genre).render
+    if rb is None:
+        return skip("no render of the layers before the pass")
+    spans = A.section_spans(ctx)
+    pm = rb["premaster"] if os.path.exists(rb["premaster"]) else rb["wav"]
+    a = A._contour(A.audio(ctx, "premaster"), spans)
+    b = A._contour(SM.load_audio(pm), spans)
+    exempt = set()
+    for ly in ctx.layers or {}:
+        for r in records(ctx, ly):
+            if r.get("section"):
+                exempt.add(r["section"])
+    d = {k: rnd(a[k] - b[k], 2) for k in a if k in b}
+    bad = [f"{k}: {v:+.2f} LU" for k, v in d.items() if abs(v) > p["max_lu"] and k not in exempt]
+    return R(d, p["max_lu"], fail=bool(bad), items=bad,
+             note=f"exempt (a record about the section's level): {sorted(exempt)}" if exempt else None)

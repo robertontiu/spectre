@@ -1,0 +1,1350 @@
+"""Checks on the written layers: the brief, palette declarations, harmony, melody, the groove as written and as
+performed, parts, performance, detail and mix declarations (docs/steps/*.md "Checks needed"). No audio: every
+check here reads the layers and the schedules of the merged project (engine/checks/ctx.py).
+"""
+import json
+import os
+import re
+
+import numpy as np
+
+from .registry import check
+
+LONG_STRONG = (0, 8)
+
+
+def R(value=None, threshold=None, fail=False, items=None, note=None, soft=False, **kw):
+    d = {"value": value, "threshold": threshold, "fail": bool(fail), "soft": bool(soft)}
+    if items:
+        d["items"] = [str(i) for i in items][:40]
+    if note:
+        d["note"] = note
+    d.update(kw)
+    return d
+
+
+def skip(why):
+    return {"skip": why}
+
+
+def na(why):
+    return {"na": why}
+
+
+def rnd(x, k=3):
+    try:
+        return round(float(x), k)
+    except Exception:
+        return x
+
+
+def _range(s):
+    """'120-160' or [120, 160] -> (lo, hi); prose: the first a-b number pair."""
+    if isinstance(s, (list, tuple)) and len(s) == 2:
+        return float(s[0]), float(s[1])
+    if isinstance(s, (int, float)):
+        return float(s), float(s)
+    m = re.search(r"(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)", str(s or ""))
+    return (float(m.group(1)), float(m.group(2))) if m else None
+
+
+def _secs(s):
+    """'3:15' -> 195; 195 -> 195."""
+    if isinstance(s, (int, float)):
+        return float(s)
+    m = re.match(r"^\s*(\d+):(\d{2})\s*$", str(s))
+    return int(m.group(1)) * 60 + int(m.group(2)) if m else None
+
+
+def _len_range(s):
+    if isinstance(s, (list, tuple)) and len(s) == 2:
+        return _secs(s[0]), _secs(s[1])
+    m = re.search(r"(\d+:\d{2})\s*-\s*(\d+:\d{2})", str(s or ""))
+    return (_secs(m.group(1)), _secs(m.group(2))) if m else None
+
+
+def _deviation(brief, field):
+    dv = brief.get("deviation") or []
+    if isinstance(dv, dict):
+        dv = [{"field": k, "reason": v} for k, v in dv.items()]
+    for d in dv:
+        if isinstance(d, dict) and d.get("field") == field and d.get("reason"):
+            return d["reason"]
+        if isinstance(d, str) and d.startswith(field):
+            return d
+    return None
+
+
+def _lag1(x):
+    x = np.asarray(x, float)
+    if len(x) < 4 or np.std(x) < 1e-9:
+        return None
+    return float(np.corrcoef(x[:-1], x[1:])[0, 1])
+
+
+def _pat_tracks(p):
+    return [k for k in p if k not in ("bars", "free") and not k.startswith("_")]
+
+
+# ====================================================================== brief
+@check("brief.fields")
+def brief_fields(ctx, step, p):
+    from v2 import library as LIB
+    from v2 import workflow as W
+    b = ctx.layer("brief")
+    alias = {"tempo_proposed": ("proposed", "bpm"), "key_proposed": ("proposed", "key")}
+    bad = []
+    for k in p.get("required") or []:
+        if k in b:
+            continue
+        if k in alias and alias[k][1] in (b.get(alias[k][0]) or {}):
+            continue
+        if k == "strand" and "strand" not in b and not p.get("strands"):
+            bad.append("strand (null where the genre has none)")
+            continue
+        bad.append(k)
+    wf_ = b.get("wrong_feelings")
+    if "wrong_feelings" in b and (not isinstance(wf_, list) or len(wf_) < p.get("wrong_feelings_min", 2)):
+        bad.append(f"wrong_feelings: at least {p.get('wrong_feelings_min', 2)} entries")
+    f = b.get("feeling")
+    if isinstance(f, str) and len([s for s in re.split(r"(?<=[.!?])\s+", f.strip()) if s]) > 1:
+        bad.append("feeling: one sentence")
+    if "lead_mode" in b:
+        try:
+            LIB.lead_mode(b["lead_mode"])
+        except KeyError:
+            bad.append(f"lead_mode {b['lead_mode']!r}")
+    g = b.get("genre")
+    if g and g not in W.genres() and not os.path.isdir(os.path.join(ctx_repo(), "docs", "genres", g)):
+        bad.append(f"genre {g!r} is not registered")
+    if p.get("strands") and b.get("strand") not in p["strands"] + [None]:
+        bad.append(f"strand {b.get('strand')!r} not one of {p['strands']}")
+    if "length" in b and not (_len_range(b["length"]) or _range(b["length"])):
+        bad.append("length: a range (m:ss-m:ss)")
+    if p.get("constraints_lines") and isinstance(b.get("constraints"), list) and \
+            len(b["constraints"]) > p["constraints_lines"]:
+        bad.append(f"constraints: at most {p['constraints_lines']} lines")
+    return R(len(bad), 0, fail=bool(bad), items=bad)
+
+
+def ctx_repo():
+    return os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+@check("brief.in_genre_range")
+def brief_in_genre_range(ctx, step, p):
+    b = ctx.layer("brief")
+    gc = ctx.genre_cfg or {}
+    bpm = b.get("tempo_proposed", (b.get("proposed") or {}).get("bpm"))
+    out, items, val = False, [], {}
+    bands = p.get("tempo_classes") or ([p["tempo"]] if p.get("tempo") else None)
+    src = "checks.json"
+    if not bands and gc.get("tempo"):
+        r = _range(gc["tempo"])
+        bands = [r] if r else None
+        src = "engine/genres.json (first range in its tempo text)"
+    tr = _range(bpm) if bpm is not None else None
+    if tr and bands:
+        val["tempo"] = bpm
+        ok = any(lo - 1e-9 <= tr[0] and tr[1] <= hi + 1e-9 for lo, hi in (_range(x) for x in bands))
+        if not ok and not _deviation(b, "tempo_proposed") and not _deviation(b, "tempo"):
+            out = True
+            items.append(f"tempo {bpm} outside {bands}")
+    ln = (p.get("length_by_strand") or {}).get(b.get("strand")) or p.get("length") or gc.get("length")
+    lr = _len_range(ln) if ln else None
+    br = _len_range(b.get("length")) if b.get("length") else None
+    if lr and br:
+        val["length"] = b.get("length")
+        if (br[0] < lr[0] - 1e-6 or br[1] > lr[1] + 1e-6) and not _deviation(b, "length"):
+            out = True
+            items.append(f"length {b.get('length')} outside {ln if isinstance(ln, str) and len(ln) < 20 else lr}")
+    if not val:
+        return skip("no tempo or length proposal, or no genre range")
+    return R(val, {"tempo": bands, "length": lr, "from": src}, fail=out, items=items)
+
+
+@check("ledger.tempo_key_lock", needs=("ledger",))
+def tempo_key_lock(ctx, step, p):
+    wf = ctx.wf
+    if not wf:
+        return skip("no workflow")
+    from v2 import workflow as W
+    tl = W.tempo_layer(wf)
+    first = next((u["id"] for u in W.units(wf) if tl in u["layers"]), None)
+    blocks = ctx.ledger.get("blocks", [])
+    bad = []
+    seen_first = False
+    for b in blocks:
+        locked = [lk for lk in b.get("locked") or [] if isinstance(lk, dict)]
+        tk = [lk for lk in locked if lk.get("layer") in (tl, "@tempo") and str(lk.get("path", "")).strip("/") in ("bpm", "key")
+              or re.search(r"\b(tempo|bpm|key)\b", str(lk.get("text", "")), re.I)]
+        if b.get("unit") == first:
+            seen_first = True
+            if not tk and step != "brief":
+                bad.append(f"the {first} block locks neither tempo nor key")
+        elif not seen_first and tk:
+            bad.append(f"the {b.get('unit')} block locks tempo or key before {first}")
+    if step == "brief":
+        bb = [b for b in blocks if b.get("unit") == "brief"]
+        if not bb:
+            return skip("no brief block yet")
+    elif not seen_first:
+        return skip(f"the {first} step has not written its block yet")
+    return R(len(bad), 0, fail=bool(bad), items=bad, note=f"tempo layer {tl}, first musical unit {first}")
+
+
+# ====================================================================== palette (declarations)
+@check("palette.in_pool")
+def palette_in_pool(ctx, step, p):
+    import bank as BK
+    g = ctx.genre
+    try:
+        pool = BK.load_pool(g)
+    except Exception:
+        return skip(f"the genre has no pool (engine/genres/{g}/pool.json); docs_lint lists it")
+    defs = BK.definitions()
+    libs = BK.libraries()
+    entries = pool.get("instruments") or []
+    by_def = {e.get("def"): e for e in entries}
+    by_role = {e.get("role"): e for e in entries}
+    synth_types = {(defs.get(e.get("def")) or {}).get("synth", {}).get("type") for e in entries}
+    bad = []
+    for t, tr in ctx.tracks.items():
+        insts = [tr.get("inst")] if tr.get("inst") else [la.get("inst") for la in tr.get("layers") or []]
+        for inst in insts:
+            inst = inst or {}
+            if inst.get("type") == "bank":
+                e = by_role.get(inst.get("role")) if inst.get("role") else by_def.get(inst.get("def"))
+                if not e:
+                    bad.append(f"{t}: {inst.get('def') or inst.get('role')} not in the pool")
+                    continue
+                d = defs.get(e["def"]) or {}
+                if "library" in d:
+                    ok, why, _ = BK.licence_verdict(libs.get(d["library"]))
+                    if not ok:
+                        bad.append(f"{t}: {e['def']}: {why}")
+            elif inst.get("type") not in synth_types:
+                bad.append(f"{t}: own synth '{inst.get('type')}' has no pool entry")
+    return R(len(bad), 0, fail=bool(bad), items=bad)
+
+
+@check("palette.roles_declared")
+def roles_declared(ctx, step, p):
+    import clarity as CL
+    em, gname = CL.load_eqmap(ctx.engine_genre)
+    vocab = set((em or {}).get("roles", {})) | {"fx", "other"}
+    bad = []
+    for t, tr in ctx.tracks.items():
+        r = tr.get("role")
+        if not r:
+            bad.append(f"{t}: no role")
+        elif em and r not in vocab:
+            bad.append(f"{t}: role '{r}' not in the {gname} EQ map")
+    return R(len(bad), 0, fail=bool(bad), items=bad, note=None if em else "no EQ map for the genre: roles only checked present")
+
+
+# ====================================================================== harmony
+def _section_forms(ctx):
+    hs = ctx.marks("harmony").get("sections") or {}
+    return hs
+
+
+@check("harmony.chart_complete")
+def chart_complete(ctx, step, p):
+    ch = ctx.charts()
+    if not ch:
+        return R(0, ">=1 chart", fail=True, items=["harmony.charts is empty"])
+    hs = _section_forms(ctx)
+    bad = []
+    for name in ch:
+        ln = ctx.chart_len16(name)
+        d = hs.get(name) or {}
+        if ln % 16:
+            bad.append(f"{name}: {ln / 16:g} bars (not whole)")
+        if d.get("bars") and abs(d["bars"] * 16 - ln) > 1e-6:
+            bad.append(f"{name}: lengths sum to {ln / 16:g} bars, declared {d['bars']}")
+        if not d.get("key") and not (ctx.P or {}).get("key"):
+            bad.append(f"{name}: no key (harmony.marks.sections.{name}.key)")
+        if not d.get("mode") and not (ctx.P or {}).get("key"):
+            bad.append(f"{name}: no mode")
+        toks = str(ch[name]).split()
+        lead = next((t for t in toks), "")
+        if lead.startswith("-") and not d.get("irregular"):
+            bad.append(f"{name}: starts with a rest (bar not covered)")
+    return R(len(bad), 0, fail=bool(bad), items=bad)
+
+
+@check("harmony.symbols_valid")
+def symbols_valid(ctx, step, p):
+    from hand import parse_chord
+    bad = []
+    for name, s in ctx.charts().items():
+        for tok in str(s).split():
+            sym = tok.rsplit(":", 1)[0] if ":" in tok else tok
+            if sym in ("-", "N.C."):
+                continue
+            try:
+                parse_chord(sym)
+            except Exception:
+                bad.append(f"{name}: {sym}")
+            if ":" in tok:
+                try:
+                    float(tok.rsplit(":", 1)[1])
+                except ValueError:
+                    bad.append(f"{name}: length in {tok}")
+    return R(len(bad), 0, fail=bool(bad), items=bad)
+
+
+@check("harmony.no_voicings")
+def no_voicings(ctx, step, p):
+    H = ctx.layer("harmony")
+    bad = []
+    for name, s in (H.get("charts") or {}).items():
+        if not isinstance(s, str):
+            bad.append(f"{name}: not a chord string")
+            continue
+        for tok in s.split():
+            sym = tok.rsplit(":", 1)[0]
+            if re.search(r"[A-G][#b]?-?\d$", sym) and not re.search(r"(6|7|9|11|13)$", sym):
+                bad.append(f"{name}: {tok} (octave-specific)")
+    for pn, pat in (H.get("patterns") or {}).items():
+        for t, part in pat.items():
+            if t in ("bars", "free") or t.startswith("_"):
+                continue
+            if not (isinstance(part, dict) and "chords" in part):
+                bad.append(f"pattern {pn}.{t}: notes in the harmony layer")
+            elif any(k in part for k in ("register", "voicing", "rhythm", "style")):
+                bad.append(f"pattern {pn}.{t}: per-instrument fields")
+    return R(len(bad), 0, fail=bool(bad), items=bad)
+
+
+def _chord_marks(ctx):
+    return ctx.marks("harmony").get("chords") or {}
+
+
+@check("harmony.rhythm")
+def harmony_rhythm(ctx, step, p):
+    cm = _chord_marks(ctx)
+    strong = set(p.get("strong", [0, 8]))
+    bad, over = [], []
+    for name in ctx.charts():
+        per_bar = {}
+        for s, ln, sym, i in ctx.chart_tokens(name):
+            b, pos = int(s // 16), s % 16
+            per_bar[b] = per_bar.get(b, 0) + 1
+            if pos not in strong and "anticipation" not in (cm.get(f"{name}:{i}") or []):
+                bad.append(f"{name} bar {b + 1} pos {pos:g}: {sym}")
+        mx = p.get("max_changes_per_bar", 2)
+        over += [f"{name} bar {b + 1}: {n} changes" for b, n in per_bar.items() if n > mx]
+    return R({"off_strong": len(bad), "bars_over": len(over)}, {"strong": sorted(strong), "max_changes_per_bar":
+             p.get("max_changes_per_bar", 2)}, fail=bool(bad), soft=bool(over), items=bad + over)
+
+
+@check("harmony.phrase_grid")
+def phrase_grid(ctx, step, p):
+    u = p.get("unit", 4)
+    hs = _section_forms(ctx)
+    bad = []
+    for name in ctx.charts():
+        bars = ctx.chart_len16(name) / 16
+        if bars % u and not (hs.get(name) or {}).get("irregular"):
+            bad.append(f"{name}: {bars:g} bars")
+    return R(len(bad), f"multiple of {u}", fail=bool(bad), items=bad)
+
+
+def _tensions(p):
+    t = p.get("tensions") or {}
+    return t
+
+
+def _allowed_pcs(c, tens=None, drone=None):
+    if drone:
+        return set(drone)
+    if c is None or c["root"] is None:
+        return None
+    s = {(c["root"] + iv) % 12 for iv in c["ivs"]}
+    if c.get("bass") is not None:
+        s.add(c["bass"])
+    q = c["sym"]
+    extra = (tens or {}).get(q) or []
+    if not tens:  # default allowed tensions (hand-tuned): 9 on any chord, 11 on minor, 13 on dominant
+        extra = [2] + ([5] if 3 in c["ivs"] and 4 not in c["ivs"] else []) + ([9] if 10 in c["ivs"] and 4 in c["ivs"] else [])
+    s |= {(c["root"] + int(x)) % 12 for x in extra}
+    return s
+
+
+def _drone_for(ctx, sec):
+    return ctx.drone_pcs(sec)
+
+
+@check("melody.chord_fit")
+def chord_fit(ctx, step, p):
+    lines = ctx.lead_lines()
+    if not lines:
+        return skip("no lead notes")
+    strong = set(p.get("strong", [0, 8]))
+    solos = set(ctx.marks("performance").get("solo") or [])
+    tot = fit = 0
+    miss = []
+    passing = set(map(str, ctx.marks("parts").get("passing") or []))
+    for ln in lines:
+        if ln["tl"] is None:
+            continue
+        if p.get("solo_only") and step == "performance" and ln["name"] not in (ctx.marks("form").get("sections") or {}) \
+                and not solos:
+            pass
+        dr = _drone_for(ctx, ln["name"])
+        for n in ln["notes"]:
+            pos = round(n["pos16"]) % 16
+            if pos not in strong:
+                continue
+            c = ctx.chord_at(ln["tl"], n["pos16"])
+            al = _allowed_pcs(c, _tensions(p), dr)
+            if al is None:
+                continue
+            tot += 1
+            if n["midi"] % 12 in al:
+                fit += 1
+            else:
+                miss.append(f"{ln['name']} bar {n['bar'] + 1}: {n['midi']} over {c['sym'] if c else 'drone'}")
+    if not tot:
+        return skip("no strong-beat lead notes aligned to a chord (melody.marks.on maps a pattern to a chart)")
+    sh = fit / tot
+    return R(rnd(sh), p.get("share", 0.7), fail=sh < p.get("share", 0.7), items=miss[:15])
+
+
+# ====================================================================== melody
+def _lead_notes(ctx, kind="written"):
+    out = []
+    for ln in ctx.lead_lines(kind=kind):
+        out += ln["notes"]
+    return out
+
+
+def _pool_range(ctx, t):
+    try:
+        import bank as BK
+        pool = BK.load_pool(ctx.genre)
+    except Exception:
+        return None
+    tr = ctx.tracks.get(t) or {}
+    inst = tr.get("inst") or {}
+    for e in pool.get("instruments") or []:
+        if e.get("role") == tr.get("role") or e.get("def") == inst.get("def"):
+            r = e.get("range") or (BK.definitions().get(e.get("def")) or {}).get("range")
+            if r:
+                return BK.note_number(r[0]), BK.note_number(r[1])
+    return None
+
+
+def _nn(v):
+    if v is None:
+        return None
+    import bank as BK
+    return BK.note_number(v)
+
+
+@check("melody.range")
+def melody_range(ctx, step, p):
+    ns = _lead_notes(ctx)
+    if not ns:
+        return skip("no lead notes")
+    lo, hi = _nn(p.get("lo")), _nn(p.get("hi"))
+    if lo is None:
+        r = _pool_range(ctx, ns[0]["track"])
+        if r:
+            lo, hi = r
+    m = [n["midi"] for n in ns]
+    span = max(m) - min(m)
+    out = [f"{n['sec']} bar {n['bar'] + 1}: {n['midi']}" for n in ns if lo is not None and not lo <= n["midi"] <= hi]
+    return R({"low": min(m), "high": max(m), "span": span}, {"range": [lo, hi], "span": p.get("span", 19)},
+             fail=bool(out), soft=span > p.get("span", 19), items=out,
+             note=None if lo is not None else "no range in the pool or the genre config: span only")
+
+
+@check("melody.interval_profile")
+def interval_profile(ctx, step, p):
+    iv = []
+    for ln in ctx.lead_lines():
+        m = [n["midi"] for n in ln["notes"]]
+        iv += [abs(b - a) for a, b in zip(m, m[1:])]
+    if len(iv) < 4:
+        return skip("too few intervals")
+    iv = np.array(iv)
+    st, big = float((iv <= 2).mean()), float((iv > 12).mean())
+    return R({"steps": rnd(st), "over_octave": rnd(big)}, {"steps_min": p["steps_min"], "over_octave_max":
+             p["over_octave_max"]}, fail=st < p["steps_min"] or big > p["over_octave_max"])
+
+
+@check("melody.leap_recovery")
+def leap_recovery(ctx, step, p):
+    tot = ok = 0
+    miss = []
+    for ln in ctx.lead_lines():
+        m = [n["midi"] for n in ln["notes"]]
+        if len(m) < 4:
+            continue
+        med = float(np.median(m))
+        lo3, hi3 = np.percentile(m, 33.3), np.percentile(m, 66.7)
+        for i in range(1, len(m) - 1):
+            if abs(m[i] - m[i - 1]) >= p.get("leap", 7) and (m[i] >= hi3 or m[i] <= lo3):
+                tot += 1
+                if (m[i + 1] - m[i]) * (med - m[i]) > 0:
+                    ok += 1
+                else:
+                    miss.append(f"{ln['name']}: {m[i - 1]}->{m[i]}->{m[i + 1]}")
+    if not tot:
+        return na("no leaps into the outer thirds")
+    return R(rnd(ok / tot), p["share"], fail=ok / tot < p["share"], items=miss[:10], value_n=tot)
+
+
+@check("melody.phrase_rests")
+def phrase_rests(ctx, step, p):
+    worst, where = 0.0, None
+    rest16 = p.get("rest16", 4)
+    for ln in ctx.lead_lines():
+        ns = ln["notes"]
+        if not ns:
+            continue
+        start = ns[0]["pos16"]
+        for a, b in zip(ns, ns[1:] + [None]):
+            end = a["pos16"] + a["dur16"]
+            if b is None or b["pos16"] - end >= rest16 - 1e-6:
+                run = (end - start) / 16
+                if run > worst:
+                    worst, where = run, f"{ln['name']} bars {start / 16 + 1:.0f}-{end / 16 + 1:.0f}"
+                if b is not None:
+                    start = b["pos16"]
+    return R(rnd(worst, 2), p["max_bars"], fail=worst > p["max_bars"], items=[where] if where else None)
+
+
+def _cells(m, k=4):
+    iv = [b - a for a, b in zip(m, m[1:])]
+    return [tuple(iv[i:i + k - 1]) for i in range(len(iv) - k + 2)]
+
+
+def _theme_lines(ctx):
+    theme = ctx.marks("melody").get("theme") or []
+    lines = ctx.lead_lines()
+    if theme and not ctx.sections():
+        lines = [ln for ln in lines if ln["name"] in theme]
+    elif theme:
+        fm = ctx.marks("form").get("sections") or {}
+        th = [ln for ln in lines if (fm.get(ln["name"]) or {}).get("theme")]
+        lines = th or lines
+    return lines
+
+
+@check("melody.motif_recurrence")
+def motif_recurrence(ctx, step, p):
+    cells = []
+    for ln in _theme_lines(ctx):
+        cells += _cells([n["midi"] for n in ln["notes"]])
+    if len(cells) < 4:
+        return skip("theme too short for 4-note cells")
+    from collections import Counter
+    c = Counter(cells)
+    sh = sum(1 for x in cells if c[x] >= 2) / len(cells)
+    return R(rnd(sh), p["share"], fail=sh < p["share"])
+
+
+def _given(ctx):
+    return ctx.marks("melody").get("given") or ctx.layer("brief").get("given")
+
+
+@check("melody.given_intact")
+def given_intact(ctx, step, p):
+    g = _given(ctx)
+    if not g:
+        return na("no given tune")
+    if not isinstance(g, dict) or not g.get("pattern"):
+        return skip("melody.marks.given needs {source, pattern, track, notes or source file}")
+    src = g.get("notes")
+    if src is None and g.get("source") and os.path.exists(os.path.join(ctx_repo(), g["source"])):
+        sp = os.path.join(ctx_repo(), g["source"])
+        if sp.endswith(".json"):
+            d = json.load(open(sp))
+            src = d.get("notes") if isinstance(d, dict) else d
+    if not src:
+        return skip("no parsed source notes (marks.given.notes or a .json source)")
+    want = [int(x) + int(g.get("transpose", 0)) for x in (src if isinstance(src[0], (int, float)) else
+                                                           [_nn(s) for s in src])]
+    got = [n["midi"] for n in ctx.pattern_notes(g["pattern"], [g["track"]] if g.get("track") else None)
+           if n["midi"] is not None]
+    k = min(len(want), len(got))
+    eq = sum(1 for a, b in zip(want, got) if a == b) / max(len(want), 1)
+    return R(rnd(eq), p.get("share", 1.0), fail=eq < p.get("share", 1.0) or len(got) != len(want),
+             note=f"{len(got)} notes written, {len(want)} in the source; compared {k}")
+
+
+@check("melody.notes_only")
+def notes_only(ctx, step, p):
+    """No non-default velocities (more than one velocity value in a part), no articulations (`/...`), accents
+    (`!`, a trailing `.`), glides (`~`) or per-part fields beyond notes and lyrics."""
+    bad = []
+    for pn, pat in (ctx.layer("melody").get("patterns") or {}).items():
+        for t in _pat_tracks(pat):
+            part = pat[t]
+            spec = part.get("notes") if isinstance(part, dict) else part
+            if isinstance(part, dict):
+                extra = sorted(k for k in part if k not in ("notes", "lyrics", "syl"))
+                if extra:
+                    bad.append(f"{pn}.{t}: fields {extra}")
+            vels, marks = set(), []
+            for tok in str(spec or "").split():
+                f = tok.split(":")
+                if len(f) > 3:
+                    vels.add(f[3])
+                ln = f[2] if len(f) > 2 else ""
+                if any(c in ln for c in "/~!") or ln.endswith("."):
+                    marks.append(tok)
+            if len(vels) > 1:
+                bad.append(f"{pn}.{t}: {len(vels)} velocity values")
+            if marks:
+                bad.append(f"{pn}.{t}: marks in {', '.join(marks[:3])}" + (f" (+{len(marks) - 3})" if len(marks) > 3 else ""))
+    for t in (ctx.layer("melody").get("tracks") or {}):
+        bad.append(f"tracks.{t} in the melody layer")
+    return R(len(bad), 0, fail=bool(bad), items=bad)
+
+
+@check("melody.climax")
+def climax(ctx, step, p):
+    lines = _theme_lines(ctx)
+    if not lines:
+        return skip("no theme")
+    bad, val = [], []
+    for ln in lines:
+        m = [n["midi"] for n in ln["notes"]]
+        if not m:
+            continue
+        top = max(m)
+        idx = [i for i, x in enumerate(m) if x == top]
+        pos = ln["notes"][idx[0]]["pos16"] - ln["notes"][0]["pos16"]
+        span = ln["notes"][-1]["pos16"] - ln["notes"][0]["pos16"] or 1
+        val.append({"line": ln["name"], "count": len(idx), "at": rnd(pos / span, 2)})
+        if len(idx) > p["max_count"] or pos / span < p["after"]:
+            bad.append(f"{ln['name']}: top {top} x{len(idx)} at {pos / span:.0%}")
+    return R(val[:8], {"max_count": p["max_count"], "after": p["after"]}, fail=bool(bad), items=bad)
+
+
+# ====================================================================== groove
+def _rhythm_tracks(ctx):
+    out = []
+    for pn, pat in (ctx.layer("groove").get("patterns") or {}).items():
+        out += [t for t in _pat_tracks(pat) if t in ctx.tracks and t not in out]
+    return out
+
+
+@check("groove.feel_declared")
+def feel_declared(ctx, step, p):
+    G = ctx.layer("groove").get("tracks") or {}
+    Pf = ctx.layer("performance").get("tracks") or {}
+    bad = []
+    rng = p.get("ranges") or {}
+    for t in _rhythm_tracks(ctx):
+        d = dict(G.get(t) or {}, **(Pf.get(t) or {}))
+        tr = ctx.tracks.get(t) or {}
+        d.update({k: tr[k] for k in ("swing", "swing8", "push_ms", "humanize_ms", "humanize") if k in tr})
+        for alt in p.get("fields") or []:
+            if not any(a in d for a in alt.split("|")) and not (alt.startswith("swing") and "swing" in ctx.layer("groove")):
+                bad.append(f"{t}: no {alt}")
+        for k, r in (rng.get(ctx.role(t)) or rng.get(t) or {}).items():
+            if k in d and isinstance(d[k], (int, float)) and not (r[0] <= d[k] <= r[1]):
+                bad.append(f"{t}: {k} {d[k]} outside {r}")
+    return R(len(bad), 0, fail=bool(bad), items=bad,
+             note="push_ms and humanizing are performance-owned keys (layers.py): read from both layers")
+
+
+def _dev_ms(ctx, tracks, ref="nominal"):
+    out = {}
+    for a, b, t in ctx.matched(tracks, ref):
+        out.setdefault(t, []).append((a["t"] - b["t"]) * 1000)
+    return out
+
+
+@check("groove.microtiming_range")
+def microtiming_range(ctx, step, p):
+    tr = _rhythm_tracks(ctx)
+    d = _dev_ms(ctx, tr)
+    if not d:
+        return skip("no performed rhythm events")
+    val, bad = {}, []
+    for t, x in d.items():
+        x = np.array(x)
+        sd, mx = float(np.std(x)), float(np.abs(x).max())
+        val[t] = [rnd(sd, 1), rnd(mx, 1)]
+        if sd > p["sd_ms"] or mx > p["max_ms"]:
+            bad.append(f"{t}: SD {sd:.1f} ms, max {mx:.1f} ms")
+    return R(val, {"sd_ms": p["sd_ms"], "max_ms": p["max_ms"]}, fail=bool(bad), items=bad)
+
+
+@check("groove.humanize_structure")
+def humanize_structure(ctx, step, p):
+    d = _dev_ms(ctx, _rhythm_tracks(ctx))
+    val, bad = {}, []
+    for t, x in d.items():
+        if np.std(x) < 0.5:
+            continue
+        ac = _lag1(x)
+        if ac is None:
+            continue
+        val[t] = rnd(ac, 2)
+        if ac < p["autocorr"]:
+            bad.append(f"{t}: lag-1 {ac:.2f}")
+    if not val:
+        return na("no humanized voice")
+    return R(val, p["autocorr"], fail=bool(bad), items=bad)
+
+
+@check("groove.velocity_levels")
+def velocity_levels(ctx, step, p):
+    s = ctx.schedule("written")
+    if not s:
+        return skip("no arrangement")
+    nb = max(s["total"] / (s["six"] * 16), 1)
+    val, bad = {}, []
+    g0, g1 = p.get("ghost", [0.15, 0.45])
+    for t in _rhythm_tracks(ctx):
+        ev = s["events"].get(t) or []
+        if len(ev) / nb < p.get("min_hits_per_bar", 8):
+            continue
+        v = np.array([e["vel"] for e in ev if e.get("vel") is not None])
+        lv = len(set(np.round(v / 0.05).astype(int)))
+        gh = v[v < g1]
+        val[t] = lv
+        if lv < p["levels"]:
+            bad.append(f"{t}: {lv} levels")
+        if len(gh) and (gh.min() < g0 - 1e-6):
+            bad.append(f"{t}: ghost notes at {gh.min():.2f} (< {g0})")
+    if not val:
+        return na("no busy voice")
+    return R(val, {"levels": p["levels"], "ghost": [g0, g1]}, fail=bool(bad), items=bad)
+
+
+LHL = [0, -4, -3, -4, -2, -4, -3, -4, -1, -4, -3, -4, -2, -4, -3, -4]
+
+
+def lhl_syncopation(onsets):
+    """Longuet-Higgins and Lee syncopation of a 16-step onset set (one bar)."""
+    s = 0
+    for i in range(16):
+        if i in onsets:
+            j = (i + 1) % 16
+            while j != i and j not in onsets:
+                if LHL[j] > LHL[i]:
+                    s += LHL[j] - LHL[i]
+                    break
+                j = (j + 1) % 16
+    return s
+
+
+@check("groove.syncopation_index")
+def syncopation_index(ctx, step, p):
+    s = ctx.schedule("written")
+    if not s:
+        return skip("no arrangement")
+    drums = [t for t in ctx.tracks if ctx.is_drum(t)]
+    bars = {}
+    for t in drums:
+        for e in s["events"].get(t) or []:
+            p16 = e["t"] / s["six"]
+            if abs(p16 - round(p16)) < 0.2:
+                bars.setdefault(int(round(p16)) // 16, set()).add(int(round(p16)) % 16)
+    if not bars:
+        return skip("no drum onsets")
+    v = float(np.mean([lhl_syncopation(o) for o in bars.values()]))
+    mx = p.get("max")
+    if mx is None:
+        return R(rnd(v, 2), {"min": p.get("min", 0)}, fail=v <= p.get("min", 0), note="upper bound needs a genre threshold")
+    return R(rnd(v, 2), [p.get("min", 0), mx], fail=v <= p.get("min", 0) or v > mx)
+
+
+@check("groove.roll_rate")
+def roll_rate(ctx, step, p):
+    s = ctx.schedule("written")
+    if not s:
+        return skip("no arrangement")
+    tr = [t for t in ctx.tracks if ctx.role(t) in set(p.get("roles", ["clap", "snare"]))]
+    worst, where = None, None
+    for t in tr:
+        ts = sorted(e["t"] for e in s["events"].get(t) or [])
+        d = np.diff(ts) / s["six"] if len(ts) > 1 else []
+        d = [x for x in d if x > 1e-3]
+        if d and (worst is None or min(d) < worst):
+            worst, where = min(d), t
+    if worst is None:
+        return na("no clap or snare")
+    return R(rnd(worst, 3), p.get("min16", 1.0), fail=worst < p.get("min16", 1.0) - 1e-3, items=[where])
+
+
+@check("bass.follows_chart")
+def follows_chart(ctx, step, p):
+    tl = ctx.chord_timeline()
+    bs = ctx.bass_tracks()
+    if not tl or not bs:
+        return skip("no chord timeline or no bass")
+    ns = [n for n in ctx.notes("written", bs) if n["midi"] is not None]
+    tot = ok = 0
+    miss = []
+    for c in tl:
+        on = [n for n in ns if c["s"] - 0.5 <= n["pos16"] < c["s"] + 2]
+        if not on:
+            continue
+        tot += 1
+        pc = on[0]["midi"] % 12
+        allow = {c["root"], c["bass"]} - {None}
+        dr = ctx.drone_pcs(c["sec"]) if p.get("drone_ok", True) else None
+        if dr and (ctx.marks("form").get("sections") or {}).get(c["sec"], {}).get("drone"):
+            fm = ctx.marks("form")["sections"][c["sec"]]["drone"]
+            from .ctx import pc_of
+            d0 = pc_of(fm) if isinstance(fm, str) else None
+            if d0 is not None:
+                allow.add(d0)
+        if pc in allow:
+            ok += 1
+        else:
+            miss.append(f"{c['sec']} {c['sym']} at bar {c['s'] / 16 + 1:.0f}: bass {on[0]['midi']}")
+    if not tot:
+        return skip("no bass note at a chord onset")
+    return R(rnd(ok / tot), p["share"], fail=ok / tot < p["share"], items=miss[:12])
+
+
+# ====================================================================== form (declarations)
+@check("form.bar_counts")
+def bar_counts(ctx, step, p):
+    arr = ctx.layer("form").get("arrangement") or []
+    if not arr:
+        return R(0, ">=1 section", fail=True, items=["no arrangement"])
+    u = p.get("unit", 4)
+    fm = ctx.marks("form").get("sections") or {}
+    secrules = p.get("sections") or {}
+    bad = []
+    for a in arr:
+        n = a.get("bars", 0)
+        kind = re.sub(r"[_\d]+$", "", a["name"])
+        r = secrules.get(a["name"]) or secrules.get(kind)
+        if r:
+            lo, hi = _range(r)
+            if not lo <= n <= hi:
+                bad.append(f"{a['name']}: {n} bars (genre {r})")
+        elif n % u and not (fm.get(a["name"]) or {}).get("irregular"):
+            bad.append(f"{a['name']}: {n} bars")
+    total = sum(a.get("bars", 0) for a in arr) * 4 * 60.0 / ctx.bpm
+    lr = _len_range(ctx.layer("brief").get("length"))
+    if lr and not (lr[0] - 5 <= total <= lr[1] + 5):
+        bad.append(f"total {int(total // 60)}:{int(total % 60):02d} outside the brief's {ctx.layer('brief').get('length')}")
+    return R({"total_s": rnd(total, 1)}, {"unit": u, "length": lr}, fail=bool(bad), items=bad)
+
+
+@check("form.references_resolve")
+def references_resolve(ctx, step, p):
+    arr = ctx.layer("form").get("arrangement") or []
+    pats = set()
+    for ly in ("harmony", "melody", "groove", "parts", "performance", "detail"):
+        pats |= set(ctx.layer(ly).get("patterns") or {})
+    owned_later = set()
+    if ctx.wf:
+        from v2 import workflow as W
+        order = W.unit_ids(ctx.wf)
+        me = ctx.unit if ctx.unit in order else None
+        if me:
+            for u in W.units(ctx.wf)[order.index(me) + 1:]:
+                owned_later |= set(u["layers"])
+    bad, pending = [], []
+    for a in arr:
+        for pn in a.get("play", []):
+            if pn not in pats:
+                pending.append(f"{a['name']}: {pn}")
+    fm = ctx.marks("form").get("sections") or {}
+    for s, d in fm.items():
+        if s not in {a["name"] for a in arr}:
+            bad.append(f"marks.sections.{s}: no such section")
+        if isinstance(d, dict) and d.get("chart") and d["chart"] not in ctx.charts():
+            bad.append(f"{s}: chart {d['chart']} not in harmony")
+        if isinstance(d, dict) and isinstance(d.get("theme"), str) and d["theme"] not in pats:
+            bad.append(f"{s}: theme {d['theme']} not a pattern")
+    # patterns no later step can define are errors; pending ones a later unit owns are fine
+    if pending and not owned_later & {"groove", "parts", "performance", "detail", "melody"}:
+        bad += [f"{x} (no layer defines it and no later step can)" for x in pending]
+    return R(len(bad), 0, fail=bool(bad), items=bad, note=f"{len(pending)} pending patterns left to later steps" if pending else None)
+
+
+# ====================================================================== parts
+def _part_tracks(ctx):
+    out = []
+    for pat in (ctx.layer("parts").get("patterns") or {}).values():
+        out += [t for t in _pat_tracks(pat) if t in ctx.tracks and t not in out]
+    return out
+
+
+@check("parts.range")
+def parts_range(ctx, step, p):
+    rng = dict(p.get("ranges") or {})
+    bad, checked = [], 0
+    for t in _part_tracks(ctx) + ctx.lead_tracks():
+        r = rng.get(t) or rng.get(ctx.role(t)) or rng.get(ctx.inst_type(t))
+        r = (_nn(r[0]), _nn(r[1])) if r else _pool_range(ctx, t)
+        if not r:
+            continue
+        checked += 1
+        for n in ctx.notes("written", [t]):
+            if n["midi"] is not None and not r[0] <= n["midi"] <= r[1]:
+                bad.append(f"{t} {n['sec']} bar {n['bar'] + 1}: {n['midi']} (range {r[0]}-{r[1]})")
+    if not checked:
+        return skip("no ranges (pool.json or the genre's checks.json parts.range.ranges)")
+    return R(len(bad), 0, fail=bool(bad), items=bad[:20])
+
+
+def _sustained(ctx, tracks, min16=4):
+    return [n for n in ctx.notes("written", tracks) if n["midi"] is not None and n["dur16"] >= min16 - 1e-6]
+
+
+@check("parts.low_interval_limit")
+def low_interval_limit(ctx, step, p):
+    tr = [t for t in _part_tracks(ctx) if not ctx.is_drum(t)]
+    ns = _sustained(ctx, tr, 2)
+    bad = []
+    by_t = {}
+    for n in ns:
+        by_t.setdefault(round(n["pos16"], 2), []).append(n["midi"])
+    for t0, m in by_t.items():
+        m = sorted(set(m))
+        for a, b in zip(m, m[1:]):
+            iv = b - a
+            if a < p["fifth_from"] and iv < 7:
+                bad.append(f"16th {t0:g}: {a}-{b}")
+            elif a < p["third_from"] and iv < 3:
+                bad.append(f"16th {t0:g}: {a}-{b}")
+    return R(len(bad), {"fifth_below": p["fifth_from"], "third_below": p["third_from"]}, fail=bool(bad), items=bad[:12])
+
+
+@check("parts.chart_fidelity")
+def chart_fidelity(ctx, step, p):
+    tl = ctx.chord_timeline()
+    if not tl:
+        return skip("no chord timeline")
+    tr = [t for t in _part_tracks(ctx) if not ctx.is_drum(t)]
+    ns = [n for n in ctx.notes("written", tr) if n["midi"] is not None]
+    passing = ctx.marks("parts").get("passing") or []
+    pas = set()
+    for x in passing:
+        pas.add(str(x))
+    tot = ok = 0
+    miss = []
+    for c in tl:
+        if c["e"] - c["s"] < p.get("min16", 4):
+            continue
+        sn = [n for n in ns if c["s"] - 0.5 <= n["pos16"] < c["e"] - 0.5]
+        if not sn:
+            continue
+        tot += 1
+        dr = ctx.drone_pcs(c["sec"])
+        allowed = _allowed_pcs(c, _tensions(p), dr) or set()
+        got = {n["midi"] % 12 for n in sn}
+        stray = {g for g in got - allowed if not any(str(n["track"]) + ":" + str(round(n["pos16"])) in pas for n in sn)}
+        defining = {(c["root"] + iv) % 12 for iv in c["ivs"] if iv % 12 in (3, 4, 10, 11)} if not dr else set()
+        if not stray and defining <= got | ({c["bass"]} if c["bass"] is not None else set()) | \
+                {n["midi"] % 12 for n in ctx.notes("written", ctx.bass_tracks()) if n["midi"] is not None and
+                 c["s"] - 0.5 <= n["pos16"] < c["e"] - 0.5}:
+            ok += 1
+        else:
+            miss.append(f"{c['sec']} {c['sym']} bar {c['s'] / 16 + 1:.0f}: " +
+                        (f"undeclared pcs {sorted(stray)}" if stray else f"missing {sorted(defining - got)}"))
+    if not tot:
+        return skip("no part notes over chords")
+    return R(rnd(ok / tot), p["share"], fail=ok / tot < p["share"], items=miss[:12])
+
+
+@check("parts.lead_clearance")
+def lead_clearance(ctx, step, p):
+    lead = [n for n in ctx.notes("written", ctx.lead_tracks()) if n["midi"] is not None]
+    acc = _sustained(ctx, [t for t in _part_tracks(ctx) if t not in ctx.lead_tracks() and not ctx.is_drum(t)], 2)
+    if not lead:
+        return skip("no lead")
+    tot = hit = 0.0
+    for n in lead:
+        tot += n["dur16"]
+        for a in acc:
+            if a["pos16"] <= n["pos16"] < a["pos16"] + a["dur16"] and abs(a["midi"] - n["midi"]) <= p["semitones"] \
+                    and a["midi"] // 12 == n["midi"] // 12:
+                hit += n["dur16"]
+                break
+    sh = hit / tot if tot else 0
+    return R(rnd(sh), p["share"], fail=sh > p["share"])
+
+
+def _chord_groups(ctx, tracks):
+    g = {}
+    for n in _sustained(ctx, tracks, 2):
+        g.setdefault((n["track"], round(n["pos16"], 1)), []).append(n["midi"])
+    return g
+
+
+@check("parts.voice_motion")
+def voice_motion(ctx, step, p):
+    tr = [t for t in _part_tracks(ctx) if t not in ctx.bass_tracks() and not ctx.is_drum(t)]
+    g = _chord_groups(ctx, tr)
+    moves = []
+    for t in tr:
+        seq = [sorted(v) for (tt, pos), v in sorted(g.items()) if tt == t and len(v) >= 3]
+        for a, b in zip(seq, seq[1:]):
+            k = min(len(a), len(b))
+            moves.append(np.mean([abs(x - y) for x, y in zip(a[-k:], b[-k:])]))
+    if not moves:
+        return na("no sustained harmony parts")
+    m = float(np.mean(moves))
+    return R(rnd(m, 2), p["max_mean"], fail=m > p["max_mean"])
+
+
+@check("parts.parallels")
+def parallels(ctx, step, p):
+    tr = [t for t in _part_tracks(ctx) if not ctx.is_drum(t)]
+    g = _chord_groups(ctx, tr)
+    bad = []
+    for t in tr:
+        seq = [(pos, sorted(v)) for (tt, pos), v in sorted(g.items()) if tt == t and len(v) >= 2]
+        for (p0, a), (p1, b) in zip(seq, seq[1:]):
+            ia, ib = (a[-1] - a[0]) % 12, (b[-1] - b[0]) % 12
+            if ia == ib and ia in (0, 7) and a[0] != b[0]:
+                bad.append(f"{t} 16th {p1:g}")
+    return R(len(bad), 0, fail=bool(bad), items=bad[:10])
+
+
+# ====================================================================== performance
+def _phrases(notes, gap16=4):
+    out, cur = [], []
+    for n in notes:
+        if cur and n["pos16"] - (cur[-1]["pos16"] + cur[-1]["dur16"]) >= gap16 - 1e-6:
+            out.append(cur)
+            cur = []
+        cur.append(n)
+    if cur:
+        out.append(cur)
+    return out
+
+
+def _rubato_secs(ctx):
+    fm = ctx.marks("form").get("sections") or {}
+    return {s for s, d in fm.items() if isinstance(d, dict) and d.get("rubato")}
+
+
+@check("performance.velocity_shape")
+def velocity_shape(ctx, step, p):
+    ns = [n for n in ctx.notes("perf", ctx.lead_tracks()) if n["midi"] is not None]
+    if not ns:
+        return skip("no lead")
+    ph = [x for x in _phrases(ns) if len(x) >= 4]
+    if not ph:
+        return skip("no phrase of 4 notes or more")
+    rng = [max(n["vel"] for n in x) - min(n["vel"] for n in x) for x in ph]
+    sh = float(np.mean([r >= p["range"] for r in rng]))
+    ac = [a for a in (_lag1([n["vel"] for n in x]) for x in ph) if a is not None]
+    acm = float(np.mean(ac)) if ac else 0.0
+    return R({"share": rnd(sh), "autocorr": rnd(acm, 2)}, {"range": p["range"], "share": p["share"],
+             "autocorr": p["autocorr"]}, fail=sh < p["share"] or acm <= p["autocorr"])
+
+
+@check("performance.timing_feel")
+def timing_feel(ctx, step, p):
+    rub = _rubato_secs(ctx) if p.get("rubato_exempt", True) else set()
+    lt = ctx.lead_tracks()
+    pairs = ctx.matched(lt, "written")
+    if not pairs:
+        return skip("no lead")
+    s = ctx.schedule("written")
+    secs = s["sections"]
+
+    def sec(t):
+        return next((x["name"] for x in secs if x["start"] - 1e-6 <= t < x["end"]), None)
+    nom = ctx.schedule("nominal")
+    # the nominal schedule keeps the declared swing: compare perf with it, push included in the mean
+    pr = ctx.matched(lt, "nominal")
+    d = np.array([(a["t"] - b["t"]) * 1000 for a, b, _ in pr])
+    sec_of = [sec(b["t"]) for _, b, _ in pairs][:len(d)]
+    keep = np.array([x not in rub for x in sec_of]) if len(sec_of) == len(d) else np.ones(len(d), bool)
+    push = np.mean([ctx.tracks.get(t, {}).get("push_ms", 0) for t in lt])
+    dd = d + push  # nominal already holds push: add it back for the placement
+    sd = float(np.std(d))
+    mx = float(np.abs(dd[keep]).max()) if keep.any() else 0.0
+    ac = _lag1(d) or 0.0
+    val = {"sd_ms": rnd(sd, 1), "max_ms": rnd(mx, 1), "autocorr": rnd(ac, 2), "placement_ms": rnd(float(np.mean(dd)), 1)}
+    lo, hi = p["sd_ms"]
+    fail = not (lo <= sd <= hi) or mx > p["max_ms"] or ac < p["autocorr"]
+    if p.get("placement_ms"):
+        a, b = p["placement_ms"]
+        fail = fail or not (a <= np.mean(dd) <= b)
+    _ = nom
+    return R(val, {k: p[k] for k in ("sd_ms", "max_ms", "autocorr", "placement_ms") if k in p}, fail=fail,
+             note=f"rubato sections exempt from the maximum: {sorted(rub)}" if rub else None)
+
+
+@check("performance.articulation_variety")
+def articulation_variety(ctx, step, p):
+    ns = [n for n in ctx.notes("perf", ctx.lead_tracks()) if n["midi"] is not None]
+    if len(ns) < 8:
+        return skip("too few lead notes")
+    nxt = {}
+    for a, b in zip(ns, ns[1:]):
+        nxt[id(a)] = b["t"] - a["t"]
+    cls = []
+    for n in ns:
+        ioi = nxt.get(id(n))
+        if not ioi or ioi <= 0:
+            continue
+        r = n["dur16"] * ctx.six / ioi
+        cls.append(0 if r > 0.95 else 1 if r >= 0.6 else 2)
+    sh = [cls.count(k) / len(cls) for k in range(3)] if cls else [0, 0, 0]
+    n_ok = sum(1 for x in sh if x >= p["share"])
+    return R({"legato": rnd(sh[0]), "normal": rnd(sh[1]), "short": rnd(sh[2])}, {"classes": p["classes"],
+             "share": p["share"]}, fail=n_ok < p["classes"])
+
+
+@check("performance.breath")
+def breath(ctx, step, p):
+    fams = set(p.get("families", ["wind", "voice"]))
+    wind = {"sax", "flute", "clarinet", "trumpet", "brass", "horn", "oboe", "trombone", "winds", "pan", "nai", "kaval",
+            "fluier", "sopilka", "duduk", "whistle"}
+    ex = set(p.get("exempt_insts") or [])
+    tr = []
+    for t in ctx.lead_tracks():
+        ty = ctx.inst_type(t)
+        if ty in ex or t in ex:
+            continue
+        if ("wind" in fams and (ty in wind or any(w in ty for w in wind))) or \
+                ("voice" in fams and (ctx.role(t) == "vocal" or ty in ("voice", "svs", "singer"))):
+            tr.append(t)
+    if not tr:
+        return na("no wind or voice lead")
+    worst, where = 0.0, None
+    for t in tr:
+        ns = [n for n in ctx.notes("perf", [t]) if n["midi"] is not None]
+        if not ns:
+            continue
+        st = ns[0]["t"]
+        for a, b in zip(ns, ns[1:] + [None]):
+            end = a["t"] + a["dur16"] * ctx.six
+            if b is None or b["t"] - end >= p["gap_ms"] / 1000:
+                if end - st > worst:
+                    worst, where = end - st, f"{t} at {st:.1f} s"
+                if b is not None:
+                    st = b["t"]
+    return R(rnd(worst, 2), p["max_s"], fail=worst > p["max_s"], items=[where] if where else None)
+
+
+@check("performance.long_note_motion")
+def long_note_motion(ctx, step, p):
+    ns = [n for n in ctx.notes("perf", ctx.lead_tracks()) if n["midi"] is not None and
+          n["dur16"] * ctx.six * 1000 >= p["long_ms"]]
+    if not ns:
+        return na("no long lead notes")
+    lt = ctx.lead_tracks()
+    moving_inst = any((ctx.tracks[t].get("inst") or {}).get(k) for t in lt for k in
+                      ("vib_depth", "vibrato", "vib", "swell", "breath"))
+    mv = sum(1 for n in ns if n.get("art") or n.get("glide") or moving_inst)
+    sh = mv / len(ns)
+    return R(rnd(sh), p["share"], fail=sh < p["share"],
+             note="a long note moves through its articulation (/swell, /vib, glide) or the instrument's vibrato or breath")
+
+
+ORN = re.compile(r"^(g|grace|tr|trill|mord|turn|scoop|fall|doit|shake|orn|ac|acc|flip|bend)", re.I)
+
+
+@check("performance.ornament_density")
+def ornament_density(ctx, step, p):
+    rub = _rubato_secs(ctx) if p.get("rubato_exempt", True) else set()
+    ns = [n for n in ctx.notes("perf", ctx.lead_tracks()) if n["midi"] is not None]
+    if not ns:
+        return skip("no lead")
+    orn = [bool(n.get("art") and any(ORN.match(a) for a in n["art"])) for n in ns]
+    d = sum(orn) / len(ns)
+    run = best = 0
+    kinds = [tuple(sorted(a for a in (n.get("art") or []) if ORN.match(a))) for n in ns]
+    for i, (o, n) in enumerate(zip(orn, ns)):
+        if n["sec"] in rub:
+            run = 0
+            continue
+        run = run + 1 if o and i and kinds[i] == kinds[i - 1] else (1 if o else 0)
+        best = max(best, run)
+    lo, hi = p["band"]
+    return R({"density": rnd(d), "max_run": best}, {"band": p["band"], "max_run": p["max_run"]},
+             fail=not (lo <= d <= hi) or best > p["max_run"])
+
+
+@check("performance.melody_intact")
+def melody_intact(ctx, step, p):
+    mel = ctx.layer("melody").get("patterns") or {}
+    if not mel:
+        return skip("no melody layer")
+    L = ctx.layers
+    base = {ly: d for ly, d in L.items() if ly != "performance"}
+    from .ctx import Ctx
+    c0 = Ctx(ctx.sdir, layers=dict(base, performance={}), genre=ctx.genre, wf=ctx.wf)
+    para = set(ctx.marks("performance").get("paraphrase") or [])
+    solo = set(ctx.marks("performance").get("solo") or [])
+    lt = ctx.lead_tracks()
+    a = [(n["sec"], n["midi"]) for n in c0.notes("written", lt) if n["midi"] is not None and n["sec"] not in para]
+    b = [(n["sec"], n["midi"]) for n in ctx.notes("written", lt) if n["midi"] is not None and n["sec"] not in para]
+    solo_secs = {n["sec"] for n in ctx.notes("written", lt)} - {s for s, _ in a}
+    b = [x for x in b if x[0] not in solo_secs]
+    if not a:
+        return skip("no composed lead sections")
+    import difflib
+    sm = difflib.SequenceMatcher(a=[m for _, m in a], b=[m for _, m in b], autojunk=False)
+    sh = sum(x.size for x in sm.get_matching_blocks()) / len(a)
+    thr = p["given_share"] if _given(ctx) else p["share"]
+    _ = solo
+    return R(rnd(sh), thr, fail=sh < thr, note=f"paraphrase sections exempt: {sorted(para)}" if para else None)
+
+
+@check("performance.vocal_ready")
+def vocal_ready(ctx, step, p):
+    from v2 import library as LIB
+    try:
+        lm = LIB.lead_mode(ctx.layer("brief").get("lead_mode") or "instrument")
+    except KeyError:
+        return skip("unknown lead mode")
+    if lm != "vocal_ready":
+        return na("not vocal_ready")
+    bad = []
+    lt = ctx.lead_tracks()
+    if not lt:
+        bad.append("no guide melody (a lead-role track) exists")
+    for t in lt:
+        if not (ctx.P or {}).get("tracks", {}).get(t, {}).get("mute"):
+            bad.append(f"{t} sounds in the mix")
+    return R(len(bad), 0, fail=bool(bad), items=bad)
+
+
+# ====================================================================== detail
+@check("detail.in_key")
+def detail_in_key(ctx, step, p):
+    pats = ctx.layer("detail").get("patterns") or {}
+    tr = set()
+    for pat in pats.values():
+        tr |= {t for t in _pat_tracks(pat) if t in ctx.tracks and not ctx.is_drum(t)}
+    if not tr:
+        return na("no tuned detail events")
+    tl = ctx.chord_timeline()
+    mode = ctx.declared_mode()
+    clash = set(map(str, ctx.marks("detail").get("clash") or []))
+    bad, tot = [], 0
+    for n in ctx.notes("written", tr):
+        if n["midi"] is None:
+            continue
+        tot += 1
+        c = ctx.chord_at(tl, n["pos16"]) if tl else None
+        ok = (c and n["midi"] % 12 in (_allowed_pcs(c) or set())) or (mode and n["midi"] % 12 in mode[2])
+        if not ok and f"{n['track']}:{n['bar'] + 1}" not in clash:
+            bad.append(f"{n['track']} bar {n['bar'] + 1}: {n['midi']}")
+    return R(len(bad), 0, fail=bool(bad), items=bad[:12], value_n=tot)
+
+
+# ====================================================================== mix (declarations)
+def _returns(ctx):
+    return ((ctx.P or {}).get("mix") or {}).get("returns") or {}
+
+
+@check("mix.returns_filtered")
+def returns_filtered(ctx, step, p):
+    rs = _returns(ctx)
+    if not rs:
+        return na("no named returns")
+    bad = []
+    for n, r in rs.items():
+        if (r.get("hpf") or 0) < p["hpf_min"]:
+            bad.append(f"{n}: hpf {r.get('hpf')}")
+        if p.get("lpf") and not r.get("lpf"):
+            bad.append(f"{n}: no lpf")
+    return R(len(bad), {"hpf_min": p["hpf_min"], "lpf": p.get("lpf")}, fail=bool(bad), items=bad)
+
+
+def _eq_bands(ctx, t, tr):
+    """(label, gain dB) of a track's EQ moves: fx `eq` bands, an `eq` dict of overrides, and "auto" (the role
+    preset of mixbus.role_eq)."""
+    out = []
+    for fx in tr.get("fx") or []:
+        if isinstance(fx, dict) and fx.get("type") == "eq" and isinstance(fx.get("gain_db"), (int, float)):
+            out.append((f"{fx.get('hz')} Hz", fx["gain_db"]))
+    spec = tr.get("eq")
+    if spec and spec != "none":
+        try:
+            import mixbus
+            for fx in mixbus.role_eq(ctx.engine_genre, tr.get("role") or ctx.role(t), spec):
+                if fx.get("type") == "eq":
+                    out.append((f"{fx.get('hz')} Hz (role preset)", fx["gain_db"]))
+        except Exception:
+            pass
+    return out
+
+
+@check("mix.eq_extreme")
+def eq_extreme(ctx, step, p):
+    bad, worst = [], 0.0
+    for t, tr in ctx.tracks.items():
+        for k, g in _eq_bands(ctx, t, tr):
+            worst = max(worst, abs(g))
+            if abs(g) > p["max_db"]:
+                bad.append(f"{t} {k}: {g:+} dB")
+    return R(rnd(worst, 1), p["max_db"], fail=bool(bad), items=bad)
+
+
+# ====================================================================== master (declarations)
+@check("master.settings_from_genre")
+def settings_from_genre(ctx, step, p):
+    M = ctx.layer("master")
+    rel = M.get("release") or {}
+    ov = ctx.marks("master").get("overrides") or {}
+    if not ctx.engine_genre or not ctx.genre_cfg:
+        return R(1, 0, fail=True, items=["no engine genre (master.release.genre or the genre's checks.json engine_genre)"])
+    gm = ctx.genre_cfg.get("master") or {}
+    sm = ((ctx.genre_cfg.get("master_by_strand") or {}).get(rel.get("strand")) or {})
+    bad = []
+    for k in ("lufs", "tp", "eq", "translate", "target", "dynamics"):
+        v = rel.get(k, (M.get("master") or {}).get(k))
+        want = sm.get(k, gm.get(k)) if isinstance(sm, dict) else gm.get(k)
+        if v is not None and want is not None and v != want and not ov.get(k):
+            bad.append(f"{k} {v} (genre {want}) with no override reason")
+    return R(len(bad), 0, fail=bool(bad), items=bad)
+
+
+# ====================================================================== merges
+@check("song.section_contrast")
+def section_contrast(ctx, step, p):
+    lines = ctx.lead_lines()
+    if len(lines) < 2:
+        return skip("fewer than two sections of melody")
+    fm = ctx.marks("form").get("sections") or {}
+    peak = max(lines, key=lambda ln: ((fm.get(ln["name"]) or {}).get("energy") or 0, np.mean([n["midi"] for n in ln["notes"]])))
+    rest = [ln for ln in lines if ln is not peak]
+    pm = np.mean([n["midi"] for n in peak["notes"]])
+    om = np.mean([n["midi"] for ln in rest for n in ln["notes"]])
+    pl = np.mean([n["dur16"] for n in peak["notes"]])
+    ol = np.mean([n["dur16"] for ln in rest for n in ln["notes"]])
+    up = pm - om
+    lr = abs(pl - ol) / max(ol, 1e-6)
+    return R({"pitch_up": rnd(up, 2), "length_ratio": rnd(lr, 2), "peak": peak["name"]}, {"semitones": p["semitones"],
+             "length_ratio": p["length_ratio"]}, fail=up < p["semitones"] and lr < p["length_ratio"])
+
+
+@check("loop.internal_motion")
+def internal_motion(ctx, step, p):
+    pats = {}
+    for ly in ("groove", "melody", "harmony", "palette"):
+        pats.update(ctx.layer(ly).get("patterns") or {})
+    if not pats:
+        return skip("no loop patterns")
+    differs = False
+    for pn, pat in pats.items():
+        if pat.get("bars", 1) < 2:
+            continue
+        ns = ctx.pattern_notes(pn)
+        bars = {}
+        for n in ns:
+            bars.setdefault(n["bar"], []).append((n["track"], round(n["pos16"] % 16, 2), n["midi"]))
+        if len({tuple(sorted(v)) for v in bars.values()}) > 1:
+            differs = True
+    moving = any(ctx.marks(ly).get("moving") for ly in ("groove", "palette", "melody", "harmony")) or \
+        any("auto" in (a or {}) for a in (ctx.layer("detail").get("sections") or {}).values())
+    bad = ([] if differs else ["every bar of the loop is the same"]) + ([] if moving else
+                                                                        ["no declared moving parameter (marks.moving)"])
+    return R({"bar_differs": differs, "moving": bool(moving)}, True, fail=bool(bad), items=bad)

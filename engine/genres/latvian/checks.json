@@ -1,0 +1,26 @@
+{
+ "extends": "base",
+ "_about": "The new checks of docs/genres/latvian/*.md 'Checks needed' tables, turned on at their steps. The other rows of those tables (overrides of library checks) are not yet carried over: TODO when the latvian workflow is first run.",
+ "steps": {
+  "harmony": {
+   "harmony.chord_count": ["warn", null, "harmony.md harmony.latvian.R1; hand-tuned"],
+   "harmony.mode_fit": ["warn", null, "harmony.md harmony.latvian.R2; hand-tuned"]
+  },
+  "melody": {
+   "melody.mode_fit": ["warn", null, "melody.md melody.latvian.R2; hand-tuned"]
+  },
+  "groove": {
+   "groove.backbeat_position": ["warn", null, "groove.md groove.latvian.R2; share hand-tuned"],
+   "groove.cell_present": ["warn", null, "groove.md groove.latvian.R3; hand-tuned"],
+   "groove.bass_pitch_variety": ["warn", null, "groove.md groove.latvian.R4; hand-tuned"],
+   "groove.even_quarters": ["warn", null, "groove.md groove.latvian.R5; hand-tuned"]
+  },
+  "form": {
+   "form.hook_has_theme": ["error", null, "form.md form.latvian.R1"],
+   "form.tempo_plan": ["warn", null, "form.md form.latvian.R2; brief range"]
+  },
+  "mix": {
+   "mix.duck_keys": ["warn", null, "mix.md mix.latvian.R2"]
+  }
+ }
+}

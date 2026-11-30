@@ -1,0 +1,875 @@
+"""Checks on a render of the current layers: the existing listen modes wrapped (events, seams, coherence, loops, ring,
+tension, clarity, phone, the spectrum against the genre target) and the mix-level measures of docs/steps/*.md.
+
+A render matches the layers when its renders/vNNN.project.json equals the merged project (engine/checks/ctx.py).
+Without one an audio check fails at `error` and warns at `warn`, with the note "no render of the current layers":
+the step renders before it closes. Listen runs are cached per render in <session>/.v2/checks/<ver>/.
+"""
+import os
+
+import numpy as np
+
+from .registry import check
+from .music import R, skip, na, rnd
+
+NO_RENDER = "no render of the current layers (render, then run the checks again)"
+LISTEN_RIDE = "tension+events+loops+ring"
+LISTEN_SEAMS = "seams+coherence"
+
+
+def need(ctx):
+    if ctx.render is None:
+        return {"fail": True, "note": NO_RENDER, "value": None, "threshold": None}
+    return None
+
+
+def ride(ctx):
+    r = ctx.listen(LISTEN_RIDE)
+    return (r or {}).get("ride"), r
+
+
+def seams_out(ctx):
+    r = ctx.listen(LISTEN_SEAMS)
+    return (r or {}).get("seams"), (r or {}).get("coherence"), r
+
+
+def clarity(ctx):
+    r = ctx.listen("clarity", extra=("--section", "all"))
+    return (r or {}).get("clarity"), r
+
+
+def listen_failed(r, what):
+    return {"fail": True, "note": f"listen --{what} failed (rc {r.get('_rc')}): {(r.get('_stderr') or '')[-300:]}"}
+
+
+def audio(ctx, which="premaster"):
+    """(2, n) float32 of the render's wav (`mix`), premaster or master, cached."""
+    import seams as SM
+    rr = ctx.render
+    path = {"mix": rr["wav"], "premaster": rr["premaster"],
+            "master": rr["wav"].replace(".wav", ".master.wav")}[which]
+    if which == "premaster" and not os.path.exists(path):
+        path = rr["wav"]
+    if not os.path.exists(path):
+        return None
+    return ctx._once(("audio", path), lambda: SM.load_audio(path))
+
+
+def meter():
+    import pyloudnorm as pyln
+    return pyln.Meter(44100)
+
+
+def lufs(x, m=None):
+    m = m or meter()
+    if x.shape[-1] < 44100 * 0.5:
+        return None
+    try:
+        v = m.integrated_loudness(x.T.astype(np.float64))
+    except Exception:
+        return None
+    return float(v) if np.isfinite(v) else None
+
+
+def section_spans(ctx):
+    return [(s["name"], s["start"], s["end"]) for s in (ctx.meta() or {}).get("sections", [])]
+
+
+def section_lufs(ctx, which="premaster"):
+    x = audio(ctx, which)
+    if x is None:
+        return None
+    m = meter()
+    out = {}
+    for n, a, b in section_spans(ctx):
+        out[n] = lufs(x[:, int(a * 44100):int(b * 44100)], m)
+    return out
+
+
+def marks_sec(ctx, sec, key):
+    fm = ctx.marks("form").get("sections") or {}
+    d = fm.get(sec) or {}
+    arr = next((a for a in ctx.layer("form").get("arrangement") or [] if a.get("name") == sec), {})
+    return d.get(key, arr.get(key))
+
+
+def peak_rows(cl):
+    secs = (cl or {}).get("sections") or []
+    pk = [s for s in secs if s.get("peak")]
+    return pk or secs
+
+
+def is_lead(row, ctx):
+    return row.get("role") in ("lead", "vocal", "vox", "voice") or row.get("name") in ctx.lead_tracks()
+
+
+# ====================================================================== listen --events / --loops / --tension / --ring
+@check("events.drought_bars", needs=("render", "listen"))
+def drought_bars(ctx, step, p):
+    n = need(ctx)
+    if n:
+        return n
+    rd, r = ride(ctx)
+    if not rd or "events" not in rd:
+        return listen_failed(r, "events")
+    lw = rd["events"].get("longest_without_event") or {}
+    return R(lw.get("n"), p["max_bars"], fail=(lw.get("n") or 0) > p["max_bars"], items=[f"bars {lw.get('bars')}"])
+
+
+@check("events.highlight_drought", needs=("render", "listen"))
+def highlight_drought(ctx, step, p):
+    n = need(ctx)
+    if n:
+        return n
+    rd, r = ride(ctx)
+    if not rd or "events" not in rd:
+        return listen_failed(r, "events")
+    lw = rd["events"].get("longest_without_highlight") or {}
+    return R(lw.get("n"), p["max_bars"], fail=(lw.get("n") or 0) > p["max_bars"], items=[f"bars {lw.get('bars')}"])
+
+
+@check("events.bare_freeze", needs=("render", "listen"))
+def bare_freeze(ctx, step, p):
+    n = need(ctx)
+    if n:
+        return n
+    rd, r = ride(ctx)
+    if not rd or "events" not in rd:
+        return listen_failed(r, "events")
+    bare = rd["events"].get("bare") or []
+    return R(len(bare), 0, fail=bool(bare), items=[str(b) for b in bare])
+
+
+def _family(ctx):
+    try:
+        import tension as T
+        return T.family(ctx.engine_genre)
+    except Exception:
+        return "default"
+
+
+@check("loops.run_bars", needs=("render", "listen"))
+def run_bars(ctx, step, p):
+    n = need(ctx)
+    if n:
+        return n
+    rd, r = ride(ctx)
+    if not rd or "loops" not in rd:
+        return listen_failed(r, "loops")
+    mx = p.get("max_bars") or (12 if _family(ctx) == "dj" else 8)
+    bad = []
+    worst = 0
+    for run in rd["loops"].get("runs") or []:
+        sec = run.get("section") or run.get("name")
+        if run.get("intended") or (sec and marks_sec(ctx, sec, "loop") == "long"):
+            continue
+        worst = max(worst, run.get("n", 0))
+        if run.get("n", 0) > mx:
+            bad.append(f"bars {run.get('bars', run.get('start'))}: {run.get('n')} bars")
+    return R(worst, mx, fail=bool(bad), items=bad)
+
+
+@check("tension.respiro_rise", needs=("render", "listen"))
+def respiro_rise(ctx, step, p):
+    if ctx.engine_genre not in (p.get("genres") or []):
+        return na(f"off outside {p.get('genres')} (genre {ctx.engine_genre})")
+    n = need(ctx)
+    if n:
+        return n
+    rd, r = ride(ctx)
+    if not rd or "tension" not in rd:
+        return listen_failed(r, "tension")
+    bad = [f"{x.get('section', x.get('bars'))}: rise {x.get('rise')}" for x in rd["tension"].get("respiros") or []
+           if x.get("flag") and marks_sec(ctx, x.get("section"), "tension") != "flat"]
+    return R(len(bad), 0, fail=bool(bad), items=bad)
+
+
+@check("ring.tone", needs=("render", "listen"))
+def ring_tone(ctx, step, p):
+    n = need(ctx)
+    if n:
+        return n
+    rd, r = ride(ctx)
+    if not rd or "ring" not in rd:
+        return listen_failed(r, "ring")
+    bad = [f"{x['hz']} Hz {x.get('note')}: excess {x.get('excess_db')} dB, {x.get('span')}" for x in rd["ring"]
+           if x.get("flag")]
+    return R(len(bad), 0, fail=bool(bad), items=bad, note="listen --ring thresholds (8 dB over 1/6 octave, half "
+             "the frames, a third of the 8-bar blocks)")
+
+
+# ====================================================================== listen --seams / --coherence
+@check("seams.unprepared_swap", needs=("render", "listen"))
+def unprepared_swap(ctx, step, p):
+    n = need(ctx)
+    if n:
+        return n
+    sm, _, r = seams_out(ctx)
+    if not sm:
+        return listen_failed(r, "seams")
+    bad = []
+    for row in sm.get("seams") or []:
+        nxt = str(row.get("seam", "")).split(" > ")[-1]
+        if row.get("flag") and not row.get("intended") and marks_sec(ctx, nxt, "seam") != "cut":
+            bad.append(f"{row.get('seam')} (bar {row.get('bar')}): prep {row.get('prep')}, jumps {row.get('jumps')}")
+    return R(len(bad), 0, fail=bool(bad), items=bad)
+
+
+@check("coherence.two_songs", needs=("render", "listen"))
+def two_songs(ctx, step, p):
+    n = need(ctx)
+    if n:
+        return n
+    _, co, r = seams_out(ctx)
+    if not co:
+        return listen_failed(r, "coherence")
+    sp = co.get("split") or {}
+    acts = ctx.marks("form").get("acts") or ctx.layer("form").get("acts")
+    flag = sp.get("flag") and not sp.get("intended") and acts != "intended"
+    return R({"shared_cells": rnd(sp.get("motif_share"), 2), "link": rnd(sp.get("cross"), 2)},
+             {"shared_cells": 0.58, "link": 0.45}, fail=bool(flag), items=[f"split before {sp.get('before')}"] if flag
+             else None)
+
+
+def _hz_param(k):
+    return any(x in k for x in ("lpf", "hpf", "cutoff", "lp", "hp", "freq", "hz"))
+
+
+def _db_param(k):
+    return k in ("gain_db", "level_db", "send_db", "return_db", "gain", "vol_db") or k.endswith("_db")
+
+
+@check("seams.carried_jump")
+def carried_jump(ctx, step, p):
+    """A carried sound's automated filter and gain at a boundary: the value at the end of one section (its `auto`
+    end point, else the track's static value) against the start of the next."""
+    arr = (ctx.P or {}).get("arrangement") or []
+    if len(arr) < 2:
+        return na("one section")
+    import math
+    bad, worst_oct, worst_db = [], 0.0, 0.0
+
+    def plays(a):
+        out = set()
+        pats = (ctx.P or {}).get("patterns") or {}
+        for pn in a.get("play", []):
+            out |= set(k for k in pats.get(pn, {}) if k not in ("bars", "free"))
+        return out
+    for a, b in zip(arr, arr[1:]):
+        carried = plays(a) & plays(b)
+        aa, ba = a.get("auto") or {}, b.get("auto") or {}
+        for t in carried:
+            tr = ctx.tracks.get(t) or {}
+            for k in set((aa.get(t) or {})) | set((ba.get(t) or {})):
+                va, vb = (aa.get(t) or {}).get(k), (ba.get(t) or {}).get(k)
+                end = va[-1] if isinstance(va, list) else va if va is not None else tr.get(k)
+                start = vb[0] if isinstance(vb, list) else vb if vb is not None else tr.get(k)
+                if not isinstance(end, (int, float)) or not isinstance(start, (int, float)):
+                    continue
+                if _hz_param(k) and end > 0 and start > 0:
+                    o = abs(math.log2(start / end))
+                    worst_oct = max(worst_oct, o)
+                    if o > p["octaves"]:
+                        bad.append(f"{a['name']} > {b['name']}: {t}.{k} {end:g} -> {start:g} ({o:.1f} oct)")
+                elif _db_param(k):
+                    d = abs(start - end)
+                    worst_db = max(worst_db, d)
+                    if d > p["db"]:
+                        bad.append(f"{a['name']} > {b['name']}: {t}.{k} {end:g} -> {start:g} dB")
+    return R({"octaves": rnd(worst_oct, 2), "db": rnd(worst_db, 1)}, {"octaves": p["octaves"], "db": p["db"]},
+             fail=bool(bad), items=bad)
+
+
+# ====================================================================== listen --clarity
+def _clar(ctx):
+    n = need(ctx)
+    if n:
+        return None, n
+    cl, r = clarity(ctx)
+    if not cl:
+        return None, listen_failed(r, "clarity")
+    return cl, None
+
+
+@check("clarity.masked_share", needs=("render", "listen", "stems"))
+def masked_share(ctx, step, p):
+    cl, e = _clar(ctx)
+    if e:
+        return e
+    ex = set(p.get("exempt") or [])
+    hard, soft, val = [], [], {}
+    for sec in peak_rows(cl):
+        for st in sec.get("stems") or []:
+            if st["name"] in ex or st["name"].startswith("("):
+                continue
+            m = st.get("masked") or 0
+            if p.get("any_max") is not None and m > p["any_max"]:
+                hard.append(f"{sec['section']}: {st['name']} {m:.0%} masked")
+            if p.get("lead_max") is not None and is_lead(st, ctx):
+                val[f"lead {sec['section']}"] = m
+                if m > p["lead_max"]:
+                    soft.append(f"{sec['section']}: lead {st['name']} {m:.0%} masked (> {p['lead_max']:.0%})")
+            if p.get("bass_max") is not None and st.get("role") in ("bass", "808", "sub", "upper-bass"):
+                val[f"bass {sec['section']}"] = m
+                if m > p["bass_max"]:
+                    hard.append(f"{sec['section']}: {st['name']} {m:.0%} masked" +
+                                (f" by {st['masker']}" if st.get("masker") else ""))
+    worst = max([st.get("masked") or 0 for s in peak_rows(cl) for st in s.get("stems") or []
+                 if not st["name"].startswith("(") and st["name"] not in ex] or [0])
+    return R({"worst": worst, **{k: rnd(v, 2) for k, v in list(val.items())[:6]}},
+             {k: p[k] for k in ("lead_max", "any_max", "bass_max") if p.get(k) is not None},
+             fail=bool(hard), soft=bool(soft), items=hard + soft)
+
+
+@check("clarity.role_empty", needs=("render", "listen", "stems"))
+def role_empty(ctx, step, p):
+    cl, e = _clar(ctx)
+    if e:
+        return e
+    bad = []
+    core = p.get("core")
+    for sec in peak_rows(cl):
+        if core:
+            have = {st.get("role") for st in sec.get("stems") or []}
+            have |= {ly["role"] for stck in sec.get("stacks") or [] for ly in stck["layers"]}
+            bad += [f"{sec['section']}: {alt}" for alt in core if not any(a in have for a in alt.split("|"))]
+        else:
+            bad += [f"{sec['section']}: {f}" for f in sec.get("flags") or [] if f.startswith("role empty")]
+    return R(len(bad), 0, fail=bool(bad), items=bad, note=None if core or cl.get("eqmap") else
+             "no EQ map for the genre: no core roles to check")
+
+
+@check("clarity.stack_overlap", needs=("render", "listen", "stems"))
+def stack_overlap(ctx, step, p):
+    cl, e = _clar(ctx)
+    if e:
+        return e
+    bad, worst = [], 0
+    any_stack = False
+    for sec in peak_rows(cl):
+        for st in sec.get("stacks") or []:
+            any_stack = True
+            for reg in ("sub", "bass", "lowmid", "mid", "presence", "air"):
+                k = sum(1 for ly in st["layers"] if (ly.get("regions") or {}).get(reg, 0) > p["share"])
+                worst = max(worst, k)
+                if k > p["max_layers"]:
+                    bad.append(f"{sec['section']} {st['stack']}: {k} layers over {p['share']:.0%} in {reg}")
+    if not any_stack:
+        return na("no layered stacks")
+    return R(worst, p["max_layers"], fail=bool(bad), items=bad,
+             note="the transient count of the doc's row is not measured (no onset view per layer yet)")
+
+
+@check("clarity.lowmid_crowd", needs=("render", "listen", "stems"))
+def lowmid_crowd(ctx, step, p):
+    cl, e = _clar(ctx)
+    if e:
+        return e
+    worst, bad = 0, []
+    for sec in cl.get("sections") or []:
+        lm = next((c for c in sec.get("census") or [] if c["region"] == "lowmid"), None)
+        if not lm:
+            continue
+        k = len(lm["within_10db"])
+        worst = max(worst, k)
+        if k > p["max_sources"]:
+            bad.append(f"{sec['section']}: {k} sources ({', '.join(s for s, _ in lm['within_10db'])})")
+    return R(worst, p["max_sources"], fail=bool(bad), items=bad)
+
+
+@check("clarity.crest", needs=("render", "listen", "stems"))
+def crest(ctx, step, p):
+    if p.get("min_db") is None:
+        return skip("needs a genre threshold (checks.json clarity.crest min_db)")
+    cl, e = _clar(ctx)
+    if e:
+        return e
+    bad, val = [], {}
+    mins = p["min_db"] if isinstance(p["min_db"], dict) else None
+    for sec in peak_rows(cl):
+        for reg, v in (sec.get("crest_db") or {}).items():
+            lim = mins.get(reg) if mins else p["min_db"]
+            if lim is None:
+                continue
+            val[reg] = min(v, val.get(reg, 99))
+            if v < lim:
+                bad.append(f"{sec['section']} {reg}: {v} dB")
+    return R(val, p["min_db"], fail=bool(bad), items=bad)
+
+
+@check("form.simultaneous_roles", needs=("render", "listen", "stems"))
+def simultaneous_roles(ctx, step, p):
+    cl, e = _clar(ctx)
+    if e:
+        return e
+    worst, bad = 0, []
+    for sec in cl.get("sections") or []:
+        st = [s for s in sec.get("stems") or [] if not s["name"].startswith("(")]
+        if not st:
+            continue
+        top = max(s["level_db"] for s in st)
+        roles = {s["role"] for s in st if s["level_db"] >= top - 10}
+        worst = max(worst, len(roles))
+        if len(roles) > p["max_roles"]:
+            bad.append(f"{sec['section']}: {len(roles)} roles ({', '.join(sorted(roles))})")
+    return R(worst, p["max_roles"], fail=bool(bad), items=bad)
+
+
+@check("parts.vocal_window", needs=("render", "listen", "stems"))
+def vocal_window(ctx, step, p):
+    from v2 import library as LIB
+    try:
+        lm = LIB.lead_mode(ctx.layer("brief").get("lead_mode") or "instrument")
+    except KeyError:
+        lm = None
+    if lm != "vocal_ready":
+        return na("not vocal_ready")
+    cl, e = _clar(ctx)
+    if e:
+        return e
+    guide = {n["sec"] for n in ctx.notes("written", ctx.lead_tracks())}
+    worst, bad = 0.0, []
+    for sec in cl.get("sections") or []:
+        if sec["section"] not in guide:
+            continue
+        occ = max([c["occupancy"] for c in sec.get("census") or [] if c["region"] in ("mid", "presence")] or [0])
+        worst = max(worst, occ)
+        if occ > p["max_occupancy"]:
+            bad.append(f"{sec['section']}: occupancy {occ}")
+    return R(worst, p["max_occupancy"], fail=bool(bad), items=bad,
+             note="occupancy of the mid (400 Hz-2 kHz) and presence (2-6 kHz) regions, the census closest to 300 Hz-3 kHz")
+
+
+# ====================================================================== stems by band (an in-process window render)
+def stem_bands(ctx, section=None):
+    """{stem: 28 third-octave powers} of the peak (or named) section, from a window render of the render's project
+    (the same hook as listen --clarity)."""
+    def f():
+        import json
+        import clarity as CL
+        import studio as ST
+        rr = ctx.render
+        P = json.load(open(rr["project"]))
+        meta = ctx.meta()
+        lv = CL.section_levels(meta)
+        secs = meta["sections"]
+        s = next((x for x in secs if x["name"] == section), None) or max(secs, key=lambda x: lv[x["name"]])
+        t0, t1 = s["start"], s["end"]
+        pre = 2 * 4 * 60.0 / P["bpm"]
+        off = max(0.0, t0 - pre)
+        a0, a1 = int(round((t0 - off) * 44100)), int(round((t1 - off) * 44100))
+        out = {}
+
+        def hook(name, st):
+            out[name] = CL.band_power(((st[0, a0:a1] + st[1, a0:a1]) * 0.5).astype(np.float32)).sum(1)
+        ctx_quiet(lambda: ST.render(P, window=(t0, t1), stem_hook=hook, pre_roll=pre))
+        return {"section": s["name"], "bands": out}
+    return ctx._once(("stem_bands", section), f)
+
+
+def ctx_quiet(fn):
+    import contextlib
+    import io
+    with contextlib.redirect_stdout(io.StringIO()):
+        return fn()
+
+
+def third():
+    import clarity as CL
+    return CL.THIRD
+
+
+@check("palette.lead_bite", needs=("render", "stems"))
+def lead_bite(ctx, step, p):
+    n = need(ctx)
+    if n:
+        return n
+    lt = ctx.lead_tracks()
+    if not lt:
+        return skip("no lead track")
+    sb = stem_bands(ctx)
+    TH = third()
+    worst, bad = None, []
+    for t in lt:
+        b = sb["bands"].get(t)
+        if b is None or b.sum() <= 0:
+            continue
+        db = 10 * np.log10(b + 1e-20)
+        band = db[(TH >= p["lo_hz"]) & (TH <= p["hi_hz"])].max()
+        under = float(db.max() - band)
+        worst = under if worst is None else max(worst, under)
+        if under > p["max_under_db"]:
+            bad.append(f"{t}: {under:.1f} dB under its strongest band")
+    if worst is None:
+        return skip(f"the lead is silent in {sb['section']}")
+    return R(rnd(worst, 1), p["max_under_db"], fail=bool(bad), items=bad, note=f"section {sb['section']}")
+
+
+@check("clarity.low_end_owner", needs=("render", "stems"))
+def low_end_owner(ctx, step, p):
+    n = need(ctx)
+    if n:
+        return n
+    sb = stem_bands(ctx)
+    TH = third()
+    low_roles = set(p.get("low_roles") or [])
+    bad, worst = [], None
+    for t, b in sb["bands"].items():
+        if t not in ctx.tracks or ctx.role(t) in low_roles or b.sum() <= 0:
+            continue
+        db = 10 * np.log10(b + 1e-20)
+        below = 10 * np.log10(b[TH < p["sub_hz"]].sum() / max(len(b[TH < p["sub_hz"]]), 1) + 1e-20)
+        down = float(db.max() - below)
+        worst = down if worst is None else min(worst, down)
+        if down < p["min_down_db"]:
+            bad.append(f"{t} ({ctx.role(t)}): {down:.1f} dB down below {p['sub_hz']} Hz")
+    if worst is None:
+        return na("no non-low-end stem sounding")
+    return R(rnd(worst, 1), p["min_down_db"], fail=bool(bad), items=bad, note=f"section {sb['section']}")
+
+
+# ====================================================================== stem envelopes (the render's meta)
+def stem_env(ctx, names):
+    meta = ctx.meta()
+    st = meta.get("stems_rms") or {}
+    es = [np.asarray(st[n], float) ** 2 for n in names if n in st and len(st[n])]
+    if not es:
+        return None, meta.get("rms_hop", 0.05)
+    m = min(len(e) for e in es)
+    return np.sum([e[:m] for e in es], 0), meta.get("rms_hop", 0.05)
+
+
+def env_db(e, hop, a, b):
+    i, j = int(a / hop), max(int(b / hop), int(a / hop) + 1)
+    seg = e[i:j]
+    return float(10 * np.log10(seg.mean() + 1e-20)) if len(seg) else None
+
+
+@check("mix.lead_level", needs=("render",))
+def lead_level(ctx, step, p):
+    rng = p.get("range_db")
+    if rng is None:
+        return skip("needs a genre threshold (checks.json mix.lead_level range_db)")
+    n = need(ctx)
+    if n:
+        return n
+    lt = [t for t in ctx.lead_tracks()]
+    others = [t for t in (ctx.meta().get("stems_rms") or {}) if t not in lt]
+    le, hop = stem_env(ctx, lt)
+    oe, _ = stem_env(ctx, others)
+    if le is None or oe is None:
+        return skip("no lead or no other stem in the render's envelopes")
+    bad, val = [], {}
+    for name, a, b in section_spans(ctx):
+        x, y = env_db(le, hop, a, b), env_db(oe, hop, a, b)
+        if x is None or y is None or x < -90:
+            continue
+        d = x - y
+        val[name] = rnd(d, 1)
+        if not rng[0] <= d <= rng[1]:
+            bad.append(f"{name}: {d:+.1f} dB")
+    return R(val, rng, fail=bool(bad), items=bad, note="RMS of the stems' envelopes (not K-weighted)")
+
+
+def _phrase_spans(ctx):
+    ns = [n for n in ctx.notes("perf", ctx.lead_tracks()) if n["midi"] is not None]
+    if not ns:
+        return []
+    out, st, last = [], ns[0]["t"], ns[0]["t"] + ns[0]["dur16"] * ctx.six
+    for a in ns[1:]:
+        if a["t"] - last >= 4 * ctx.six:
+            out.append((st, last))
+            st = a["t"]
+        last = max(last, a["t"] + a["dur16"] * ctx.six)
+    out.append((st, last))
+    return out
+
+
+@check("performance.loudness_span", needs=("render", "scorecard"))
+def loudness_span(ctx, step, p):
+    n = need(ctx)
+    if n:
+        return n
+    le, hop = stem_env(ctx, ctx.lead_tracks())
+    if le is None:
+        return skip("no lead stem in the render")
+    lv = [env_db(le, hop, a, b) for a, b in _phrase_spans(ctx) if b - a >= 1.0]
+    lv = [x for x in lv if x is not None and x > -80]
+    if len(lv) < 2:
+        return skip("fewer than two lead phrases")
+    span = max(lv) - min(lv)
+    fail = span < p["min_lu"]
+    note = "RMS per phrase of the lead stem's envelope (not K-weighted)"
+    prev = None
+    if step != "performance":
+        for e in reversed((ctx.scorecard or {}).get("entries", [])):
+            if e.get("id") == "performance.loudness_span" and e.get("step") == "performance" and \
+                    isinstance(e.get("value"), (int, float)):
+                prev = e["value"]
+                break
+        if prev:
+            fail = fail or span < p["keep_share"] * prev
+            note += f"; Performance recorded {prev}"
+    return R(rnd(span, 1), {"min_lu": p["min_lu"], "keep_share": p["keep_share"] if step != "performance" else None},
+             fail=fail, note=note)
+
+
+# ====================================================================== the premaster
+@check("spectrum.target_dev", needs=("render",))
+def target_dev(ctx, step, p):
+    import master as MA
+    gm = (ctx.genre_cfg or {}).get("master") or {}
+    target = gm.get("target")
+    if not target:
+        return skip("no genre target curve")
+    if step == "master" and p.get("master_top"):
+        rep = ctx.master_report()
+        if not rep:
+            return {"fail": True, "note": "no master report of the current render"}
+        v = rep.get("top_end_max_abs_dev_db")
+        return R(v, p["top_db"], fail=v is None or v > p["top_db"], items=[f"{k} Hz {d:+}" for k, d in
+                 (rep.get("top_end") or {}).items() if abs(d) > p["top_db"]])
+    n = need(ctx)
+    if n:
+        return n
+    x = audio(ctx, "premaster")
+    tb = MA.third_octave(x.mean(0).astype(np.float64))
+    TH = MA.THIRD
+    dev = tb - MA.target_curve(TH, target)
+    dev = dev - dev[np.argmin(np.abs(TH - 1000))]
+    import clarity as CL
+    want = set(p.get("regions") or [r[0] for r in CL.REGIONS])
+    val, bad = {}, []
+    for rn, lo, hi in CL.REGIONS:
+        if rn not in want:
+            continue
+        sel = (TH >= max(lo, p.get("min_hz", 20))) & (TH < hi)
+        if not sel.any():
+            continue
+        d = float(np.mean(dev[sel]))
+        val[rn] = rnd(d, 1)
+        if abs(d) > p["region_db"]:
+            bad.append(f"{rn}: {d:+.1f} dB")
+    top = dev[TH >= p.get("top_from_hz", 5000)]
+    if "regions" not in p and len(top) and top.min() < -p["top_deficit_db"]:
+        bad.append(f"top end: {top.min():+.1f} dB at worst above {p.get('top_from_hz', 5000)} Hz")
+    return R(val, {"region_db": p["region_db"], "top_deficit_db": p.get("top_deficit_db")}, fail=bool(bad),
+             items=bad, note=f"premaster against {target}, laid at its 1 kHz level")
+
+
+@check("phone.top_end", needs=("render",))
+def phone_top_end(ctx, step, p):
+    import master as MA
+    gm = (ctx.genre_cfg or {}).get("master") or {}
+    if step == "master":
+        rep = ctx.master_report()
+        if not rep:
+            return {"fail": True, "note": "no master report of the current render"}
+        notes = []
+        for k in ("in", "out"):
+            notes += [f"{k}: {x}" for x in ((rep.get("phone") or {}).get(k) or {}).get("notes") or []]
+        out = (rep.get("phone") or {}).get("out") or {}
+        return R({"air_excess_db": out.get("air_excess_db"), "flatness": out.get("flatness_4_16k")},
+                 "listen --phone notes", fail=bool(notes), items=notes)
+    n = need(ctx)
+    if n:
+        return n
+    x = audio(ctx, "premaster")
+    r = ctx._once("phone", lambda: MA.phone_check(x.astype(np.float64), gm.get("target"), None))
+    return R({"air_excess_db": r.get("air_excess_db"), "flatness": r.get("flatness_4_16k")}, "listen --phone notes",
+             fail=bool(r.get("notes")), items=r.get("notes"))
+
+
+def _corr_low(x, hz):
+    from scipy import signal
+    sos = signal.butter(4, hz, "low", fs=44100, output="sos")
+    lo = signal.sosfilt(sos, x.astype(np.float64), axis=1)
+    if np.std(lo[0]) < 1e-9 or np.std(lo[1]) < 1e-9:
+        return 1.0
+    return float(np.corrcoef(lo[0], lo[1])[0, 1])
+
+
+@check("mix.low_end_mono", needs=("render",))
+def low_end_mono(ctx, step, p):
+    n = need(ctx)
+    if n:
+        return n
+    c = _corr_low(audio(ctx, "premaster"), p["below_hz"])
+    return R(rnd(c, 3), p["min_corr"], fail=c < p["min_corr"])
+
+
+@check("mix.mono_fold", needs=("render",))
+def mono_fold(ctx, step, p):
+    n = need(ctx)
+    if n:
+        return n
+    x = audio(ctx, "premaster")
+    m = meter()
+    st = lufs(x, m)
+    mono = x.mean(0)
+    mo = lufs(np.stack([mono, mono]), m)
+    if st is None or mo is None:
+        return skip("too short")
+    d = st - mo
+    return R(rnd(d, 2), p["max_lu"], fail=d > p["max_lu"],
+             note="the lead-against-rest part needs per-stem stereo audio: not measured")
+
+
+@check("mix.headroom", needs=("render",))
+def headroom(ctx, step, p):
+    import master as MA
+    n = need(ctx)
+    if n:
+        return n
+    x = audio(ctx, "premaster")
+    pk = float(20 * np.log10(np.abs(x).max() + 1e-12))
+    tp = float(MA.true_peak_db(x.astype(np.float64)))
+    bad = []
+    if pk >= p["peak_dbfs"]:
+        bad.append(f"premaster sample peak {pk:.2f} dBFS")
+    if tp > p["tp_dbtp"]:
+        bad.append(f"premaster true peak {tp:.2f} dBTP")
+    return R({"peak_dbfs": rnd(pk, 2), "tp_dbtp": rnd(tp, 2)}, {"peak_dbfs": p["peak_dbfs"], "tp_dbtp": p["tp_dbtp"]},
+             fail=bool(bad), items=bad, note="per track, bus and return peaks are not in the render's meta: the "
+             "premaster only")
+
+
+def width_lu(x):
+    m = meter()
+    mid, side = (x[0] + x[1]) / 2, (x[0] - x[1]) / 2
+    a, b = lufs(np.stack([mid, mid]), m), lufs(np.stack([side, side]), m)
+    return None if a is None or b is None else b - a
+
+
+@check("mix.width", needs=("render",))
+def mix_width(ctx, step, p):
+    if p.get("range_lu") is None:
+        return skip("needs a genre threshold (checks.json mix.width range_lu)")
+    n = need(ctx)
+    if n:
+        return n
+    w = width_lu(audio(ctx, "premaster"))
+    lo, hi = p["range_lu"]
+    return R(rnd(w, 1), p["range_lu"], fail=w is None or not lo <= w <= hi)
+
+
+def _reference_render(ctx):
+    """The pre-mix arrangement render: the oldest render of this session whose arrangement and patterns equal the
+    current ones (the render Form or Detail left), when it is not the current one."""
+    import glob
+    import json
+    cur = ctx.render
+    for pj in sorted(glob.glob(os.path.join(ctx.renders_dir(), "v[0-9][0-9][0-9].project.json"))):
+        try:
+            Rj = json.load(open(pj))
+        except Exception:
+            continue
+        if Rj.get("arrangement") == (ctx.P or {}).get("arrangement") and Rj.get("patterns") == ctx.P.get("patterns"):
+            ver = os.path.basename(pj).split(".")[0]
+            if ver == cur["ver"]:
+                return None
+            pm = pj.replace(".project.json", ".premaster.wav")
+            return pm if os.path.exists(pm) else pj.replace(".project.json", ".wav")
+    return None
+
+
+def _contour(x, spans):
+    m = meter()
+    tot = lufs(x, m)
+    out = {}
+    for n, a, b in spans:
+        v = lufs(x[:, int(a * 44100):int(b * 44100)], m)
+        if v is not None and tot is not None:
+            out[n] = v - tot
+    return out
+
+
+@check("mix.section_contour", needs=("render",))
+def section_contour(ctx, step, p):
+    n = need(ctx)
+    if n:
+        return n
+    ref = _reference_render(ctx)
+    if not ref:
+        return skip("no earlier render of the same arrangement to compare with")
+    import seams as SM
+    spans = section_spans(ctx)
+    a = _contour(audio(ctx, "premaster"), spans)
+    b = _contour(SM.load_audio(ref), spans)
+    d = {k: rnd(a[k] - b[k], 2) for k in a if k in b}
+    bad = [f"{k}: {v:+.2f} LU" for k, v in d.items() if abs(v) > p["max_lu"]]
+    return R(d, p["max_lu"], fail=bool(bad), items=bad, note=f"against {os.path.basename(ref)}")
+
+
+@check("form.energy_curve", needs=("render",))
+def energy_curve(ctx, step, p):
+    fm = ctx.marks("form").get("sections") or {}
+    decl = {s: d.get("energy") for s, d in fm.items() if isinstance(d, dict) and isinstance(d.get("energy"),
+                                                                                         (int, float))}
+    if len(decl) < 3:
+        return skip("fewer than three sections declare an energy level (form.marks.sections.<name>.energy)")
+    n = need(ctx)
+    if n:
+        return n
+    lv = section_lufs(ctx, "premaster") or {}
+    pairs = [(decl[s], lv[s]) for s in decl if lv.get(s) is not None]
+    if len(pairs) < 3:
+        return skip("too few measured sections")
+    from scipy.stats import spearmanr
+    rho = float(spearmanr([a for a, _ in pairs], [b for _, b in pairs]).correlation)
+    vals = [b for _, b in pairs]
+    span = max(vals) - min(vals)
+    fail = (not np.isfinite(rho)) or rho < p["rho"] or span < p["span_lu"]
+    if p.get("span_max_lu") is not None:
+        fail = fail or span > p["span_max_lu"]
+    return R({"rho": rnd(rho, 2), "span_lu": rnd(span, 1)}, {"rho": p["rho"], "span_lu": p["span_lu"],
+             "span_max_lu": p.get("span_max_lu")}, fail=fail)
+
+
+# ====================================================================== before against after (detail)
+@check("detail.lead_mask_delta", needs=("render", "listen", "stems", "scorecard"))
+def lead_mask_delta(ctx, step, p):
+    cl, e = _clar(ctx)
+    if e:
+        return e
+    now = {}
+    for sec in cl.get("sections") or []:
+        for st in sec.get("stems") or []:
+            if is_lead(st, ctx):
+                now[sec["section"]] = st["masked"]
+    if not now:
+        return skip("no lead stem")
+    prev = None
+    for en in reversed((ctx.scorecard or {}).get("entries", [])):
+        if en.get("id") == "detail.lead_mask_delta" and isinstance((en.get("value") or {}).get("masked"), dict) \
+                and en.get("step") != "detail":
+            prev = en["value"]["masked"]
+            break
+        if en.get("id") == "detail.lead_mask_delta" and en.get("baseline"):
+            prev = en["baseline"]
+            break
+    if prev is None:
+        return R({"masked": now}, p["max_points"], note="no earlier measure to compare with: this one is the baseline")
+    d = {k: round((now[k] - prev[k]) * 100, 1) for k in now if k in prev}
+    bad = [f"{k}: {v:+.1f} points" for k, v in d.items() if v > p["max_points"]]
+    return R({"masked": now, "delta_points": d}, p["max_points"], fail=bool(bad), items=bad)
+
+
+# ====================================================================== the loop merge (producer workflow)
+@check("loop.render_and_balance", needs=("render", "ledger"))
+def render_and_balance(ctx, step, p):
+    bad = []
+    rr = ctx.render
+    if not rr:
+        bad.append(NO_RENDER)
+    else:
+        bars = sum(a.get("bars", 0) for a in (ctx.P or {}).get("arrangement") or [])
+        if bars not in p["bars"]:
+            bad.append(f"the loop render is {bars} bars (want {p['bars']})")
+    blk = [b for b in ctx.ledger.get("blocks", []) if b.get("unit") == (ctx.unit or "loop")]
+    text = " ".join(str(b) for b in blk[-1:])
+    if not blk:
+        bad.append("no ledger block for the loop yet")
+    elif not any(k in text.lower() for k in ("balance", "level", " db")):
+        bad.append("the ledger block has no rough-balance entry (a level per main element)")
+    return R(len(bad), 0, fail=bool(bad), items=bad)
