@@ -251,7 +251,7 @@ Each line is a consequence of a measured case above; none is implemented by this
 ## 9. Limits
 
 - **n = 1 per model.** Another run of the same model on the same brief could land elsewhere. No variance is known.
-- **No blind test of components.** The owner ranked four whole tracks. Which measured difference he heard is inference in every case.
+- **No blind test of components.** The owner ranked four whole tracks. Which measured difference they heard is inference in every case.
 - **One ratio.** The fixed share was not varied, so no value here is an optimum. "Tested" means only: the control ran the step near this share, and this is what happened.
 - **One genre, one form.** Jazz with a given chart. Loop-first and score-first genres, and steps the control fixed completely (Brief, Harmony, most of Form and Palette), are covered by hand-tuned values.
 - **v1 workflow.** One agent per stage held the whole track and judged its own flags. In v2 a step agent sees less and a reviewer sees its output, so the same room may behave differently. Run 2 of the control (after v2) is the place to revise these values.

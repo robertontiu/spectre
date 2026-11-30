@@ -24,10 +24,12 @@ What the runs measured (the master report, the `listen` checks and the agents' t
 | Iterations | 27 | 22 | 31 | 37 |
 | Loudness / true peak | -14.0 LUFS / -1.1 dBTP | same | same | same |
 | Loudness range | 6.8 LU | 5.9 LU | 6.5 LU | 5.2 LU |
-| FIXED items | all held | all held | all held | all held |
+| FIXED items | held | held, with two bends (automation past ±3 dB; an added hat stroke) | held, with two bends (walking bass in head A3; automation past ±3 dB) | held |
 | Checks still flagged | 41-bar highlight drought (left open); bass thin at 100-250 Hz | "two songs" and the bar-100 freeze, explained in the journal | none | 33-bar drought (norm 32), explained in the journal |
 | Stopped a stage early | no | yes (mix 3 iterations, master 2) | no | no |
 | Token cost at API list prices | $1.96 | $4.05 | $14.38 | $25.38 |
+
+No run reported a FIXED item as impossible; the bends were found later by measurement. Analysis and the rule-room values derived from this run: [docs/v2/control-run1-analysis.md](../../docs/v2/control-run1-analysis.md).
 
 The sessions are backed up to the private mirror bucket (`tools/backup_sessions.py pull <NNN>`). None of them is published.
 
