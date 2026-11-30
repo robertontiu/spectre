@@ -8,6 +8,12 @@ Read with these changes in mind:
 
 Sections of the v1 doc that live elsewhere: craft paragraphs in [form.md](form.md), [parts.md](parts.md), [palette.md](palette.md), [harmony.md](harmony.md), [mix.md](mix.md); layering and EQ in [palette.md](palette.md), [mix.md](mix.md), [performance.md](performance.md); mastering per subdivision in [master.md](master.md); the verified melody, the 018 brief and the folk relay in [case-ode-relay.md](case-ode-relay.md); engine mapping in [palette.md](palette.md).
 
+The v1 introduction:
+
+For sessions that make cinematic hybrid music: the "epic" orchestral-electronic idiom of film trailers, trailer-house albums, blockbuster and game scores, in its modern era. A vocabulary, not a rulebook. Spectre has made a whimsical chamber score (docs/CHAMBER_SCORE.md, where this idiom was measured once as a contrast) and trance and dubstep builds; this genre takes the orchestra of the first and the build-and-drop weight of the others, and its centre is different from both: **scale**. A small motif, stated by few, is answered by everyone; the music is written as a dramatic arc in acts, and its sound is an orchestra made larger than a concert hall by electronic low end, percussion layers and sound design. Researched 2026-11-26 for queue item 13 (docs/ORCHESTRATION.md: "united we stand, divided we fall", Ode to Joy passed between European folk colours). Composers, trailer houses and films are named as craft schools only, never as tracks to copy (standing rule 13).
+
+Labels as in docs/PRODUCTION.md: **[M]** measured (a published measurement, or one made here from open data, method stated), **[S]** a named source, **[H]** hand-tuned or a judgement of this brief.
+
 ## Configuration (researched 2026-11-26; engine: `--genre cinematic` proposed to the orchestrator, not yet in engine/genres.json)
 | Setting | Value | Source |
 |---|---|---|

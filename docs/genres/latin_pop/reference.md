@@ -8,6 +8,10 @@ Read with two changes in mind:
 
 Sections of the v1 doc that live in step configs, not here: instruments, layer roles and engine mapping ([palette.md](palette.md)); rhythm patterns ([groove.md](groove.md)); harmony ([harmony.md](harmony.md)); nearest wrong feelings ([brief.md](brief.md)); EQ map and glue ([mix.md](mix.md)); the mastering decision, era assessment and mastering per subdivision ([master.md](master.md)); voices ([voice.md](voice.md)).
 
+The v1 introduction:
+
+For sessions that make an instrumental in the world of Latin pop when the subject is close and personal: bachata, the bolero and romantic ballad, the Latin pop ballad, Latin acoustic pop and the soft, romantic side of reggaetón-pop. A vocabulary, not a rulebook. Researched 2026-11-24 for session 014 ("Love letter"). Spectre makes instrumentals: a voice is an instrument here (a refrain fragment, a call, a line the requinto answers; see "Voices"), never a sung song carried by a lead vocal.
+
 ## Configuration (engine: `--genre latinpop` in engine/genres.json)
 | Setting | Value | Source |
 |---|---|---|

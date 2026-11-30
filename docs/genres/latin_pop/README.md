@@ -85,4 +85,5 @@ Not covered by any candidate: requinto, güira, cuatro, charango, tambora, tolol
 6. **The swing of the dembow shaker** ("about 50% swing", MusicRadar) is ambiguous between straight and a mid setting ([groove.md](groove.md)).
 7. **Harmony vocabulary of bachata and bolero is craft from the repertoire**: v1 found no musicological source. Its rules are `[guide]`.
 8. **Workflow sources for bolero and balada** (song written first, then arranged) were not found in this pass.
-9. **New check ids proposed:** `groove.cell_match`, `bass.range`, `detail.device_kinds`.
+9. **New check ids proposed:** `groove.cell_match`, `bass.range`, `detail.device_kinds`, `form.section_types`.
+10. **The engine has `bongo` and `conga` drum voices since 2026-11-26** (engine/techno.py, built for techno). The v1 mapping in [palette.md](palette.md) predates them; they are drum-machine voices and have not been judged as an acoustic bongó.

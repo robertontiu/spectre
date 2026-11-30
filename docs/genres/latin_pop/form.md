@@ -14,7 +14,7 @@ Adds to [docs/steps/form.md](../../steps/form.md).
 
 ## Rules
 
-- **form.latin_pop.R1** [tool] Every section has a type (`intro`, `verse`, `chorus`, `bridge`, `break`, `outro`), and the list has at least one verse and one chorus. *Check:* `form.bar_counts`, extended with section types (or a new `form.section_types`). *Source:* song form [R: reference.md "The shared core" 3].
+- **form.latin_pop.R1** [tool] Every section has a type (`intro`, `verse`, `chorus`, `bridge`, `break`, `outro`), and the list has at least one verse and one chorus. *Check:* `form.section_types` (new: every section typed; the required types present). *Source:* song form [R: reference.md "The shared core" 3].
 - **form.latin_pop.R2** [tool] In `bachata`, each section's percussion follows the mapping: verses the derecho set, choruses the majao set, a bridge or break the mambo set, unless the section is marked `variant` with a reason. *Check:* `groove.cell_match`, run per section against the mapped set. *Source:* Ubisoft part 1 [R: reference.md "Configuration", Form].
 - **form.latin_pop.R3** [tool] The loudness span between the quietest and the loudest section is at least 5 LU in `bolero` and `ballad` and at least 3 LU in the other strands. *Check:* `form.energy_curve`. *Source:* the direction is measured (bolero and balada move most, bachata least: dynamic complexity) [R: master.md D]; "keep the verse-to-chorus step and the quiet intro" [R]; the LU values are hand-tuned (dynamic complexity is a loose proxy for loudness range, r 0.44 on Spectre's masters: MASTERING.md).
 - **form.latin_pop.R4** [judge] A change of rhythm cell or of genre at a section boundary (a beat switch: dembow to house, mambo to merengue) is declared: the form marks that seam as a `cut` or names its preparation, and declares `"acts": "intended"` if the two halves share no theme. *Source:* mixed-genre form as current practice [R: reference.md E, row 11]; shared form.general.R4, R5.
@@ -39,6 +39,6 @@ Adds to [docs/steps/form.md](../../steps/form.md).
 
 | Check id | What it measures | Value here | Threshold source | Rules |
 |---|---|---|---|---|
-| `form.bar_counts` (or new `form.section_types`) | shared, plus: every section typed; at least one verse and one chorus | error | [R] | R1 |
+| `form.section_types` (new) | every section typed; at least one verse and one chorus | error | [R] | R1 |
 | `groove.cell_match` | per section, against the set the mapping names (`bachata`) | 80%; warn | [R]; hand-tuned | R2 |
 | `form.energy_curve` | shared | span at least 5 LU (`bolero`, `ballad`), 3 LU (others); rank correlation 0.7; warn | hand-tuned | R3 |
