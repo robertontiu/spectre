@@ -1906,6 +1906,412 @@
      "ab_tracks": 0
     }
    ]
+  },
+  "jazz_cool": {
+   "source": "docs/genres/jazz_cool/reference.md 'Catalogue measurements' (2026-11-30); cool jazz by strand (classic = recordings of 1949-1963 in later reissues: the nonet, the pianoless quartet, the West Coast and Tristano schools, the Modern Jazz Quartet, Brubeck; modern = recordings of 1990-2018 in the same lineage: late records by the idiom's own players, tributes, and the lyrical trumpet school on ECM); year = year of first release; ab_tracks = tracks with AcousticBrainz data when the list was made",
+   "fold": {
+    "*": [
+     80,
+     240
+    ]
+   },
+   "min_length": {
+    "curves": 60,
+    "tables": 90
+   },
+   "releases": [
+    {
+     "strand": "classic",
+     "artist": "Miles Davis",
+     "album": "Birth of the Cool",
+     "year": 1957,
+     "release": "124c6019-54f3-4d9c-936a-e69b86709d18",
+     "ab_tracks": 11
+    },
+    {
+     "strand": "classic",
+     "artist": "Gerry Mulligan",
+     "album": "Night Lights",
+     "year": 1963,
+     "release": "94b29281-25a7-428b-8b0a-7e9f72d31520",
+     "ab_tracks": 6
+    },
+    {
+     "strand": "classic",
+     "artist": "Gerry Mulligan",
+     "album": "What Is There to Say?",
+     "year": 1959,
+     "release": "564bad26-946e-49ff-91cc-eb9e97a6ee13",
+     "ab_tracks": 8
+    },
+    {
+     "strand": "classic",
+     "artist": "Chet Baker",
+     "album": "Chet",
+     "year": 1959,
+     "release": "aa98e696-58fd-4a1a-8aef-e00f44b77259",
+     "ab_tracks": 9
+    },
+    {
+     "strand": "classic",
+     "artist": "Chet Baker",
+     "album": "Chet Baker Sings",
+     "year": 1954,
+     "release": "dc0bbfac-ccd4-4c43-a6d7-cfd8b167b137",
+     "ab_tracks": 7
+    },
+    {
+     "strand": "classic",
+     "artist": "The Dave Brubeck Quartet",
+     "album": "Time Out",
+     "year": 1959,
+     "release": "283e6240-0bad-4af0-8515-44182dea3d24",
+     "ab_tracks": 7
+    },
+    {
+     "strand": "classic",
+     "artist": "Paul Desmond",
+     "album": "Desmond Blue",
+     "year": 1962,
+     "release": "603f3931-c984-4c6d-ab7f-30401632f85e",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "classic",
+     "artist": "The Modern Jazz Quartet",
+     "album": "Django",
+     "year": 1956,
+     "release": "0f585598-792a-4d71-a127-b56951c3f2f1",
+     "ab_tracks": 8
+    },
+    {
+     "strand": "classic",
+     "artist": "Art Pepper",
+     "album": "Art Pepper Meets the Rhythm Section",
+     "year": 1957,
+     "release": "77d86bdc-f90d-42fa-9708-b0c9fdb38068",
+     "ab_tracks": 9
+    },
+    {
+     "strand": "classic",
+     "artist": "Lee Konitz",
+     "album": "Subconscious-Lee",
+     "year": 1955,
+     "release": "747e07eb-34f6-4ad5-be46-df40021cf3ad",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "classic",
+     "artist": "Lennie Tristano",
+     "album": "Lennie Tristano",
+     "year": 1956,
+     "release": "d3fcfcbf-825e-33ad-9c44-c666cc6105e3",
+     "ab_tracks": 9
+    },
+    {
+     "strand": "classic",
+     "artist": "Stan Getz",
+     "album": "West Coast Jazz",
+     "year": 1955,
+     "release": "5cdc7a39-ff78-4294-96c2-5580fd1ea9e9",
+     "ab_tracks": 6
+    },
+    {
+     "strand": "classic",
+     "artist": "Jimmy Giuffre",
+     "album": "The Jimmy Giuffre 3",
+     "year": 1957,
+     "release": "d45c3e2d-04cd-46fb-8ff0-876d2204bab1",
+     "ab_tracks": 9
+    },
+    {
+     "strand": "modern",
+     "artist": "Gerry Mulligan",
+     "album": "Lonesome Boulevard",
+     "year": 1990,
+     "release": "18cf3505-dbd2-47a3-add0-da25707fa7c4",
+     "ab_tracks": 10
+    },
+    {
+     "strand": "modern",
+     "artist": "Gerry Mulligan",
+     "album": "Re-Birth of the Cool",
+     "year": 1992,
+     "release": "9d6369e5-e19b-4fb4-a3b3-b5f56108b3d2",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "modern",
+     "artist": "Charlie Haden Quartet West",
+     "album": "Haunted Heart",
+     "year": 1992,
+     "release": "11b27168-334b-448e-be8a-a3e764f1aedb",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "modern",
+     "artist": "Lee Konitz",
+     "album": "Alone Together",
+     "year": 1997,
+     "release": "34a022ca-44ce-4ef5-a671-c142dc77d211",
+     "ab_tracks": 6
+    },
+    {
+     "strand": "modern",
+     "artist": "Enrico Rava",
+     "album": "Easy Living",
+     "year": 2004,
+     "release": "4743841e-5079-4795-836e-7514d7135396",
+     "ab_tracks": 9
+    },
+    {
+     "strand": "modern",
+     "artist": "Enrico Rava",
+     "album": "Tati",
+     "year": 2005,
+     "release": "16eccb8d-b66a-4a3d-a480-a4d60d205af1",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "modern",
+     "artist": "Till Brönner",
+     "album": "Oceana",
+     "year": 2006,
+     "release": "165cd218-865c-45e9-9f53-146f8903d2f1",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "modern",
+     "artist": "Joe Lovano",
+     "album": "Streams of Expression",
+     "year": 2006,
+     "release": "962f12ad-5a49-4635-baa8-f9c3db76c5b6",
+     "ab_tracks": 11
+    },
+    {
+     "strand": "modern",
+     "artist": "Scott Hamilton",
+     "album": "Nocturnes & Serenades",
+     "year": 2006,
+     "release": "9ddbe61b-4287-41df-91ad-155f2b5ea565",
+     "ab_tracks": 10
+    },
+    {
+     "strand": "modern",
+     "artist": "Tomasz Stańko Quartet",
+     "album": "Lontano",
+     "year": 2006,
+     "release": "8500f16d-40eb-4a6a-8c3e-47476a5c98bb",
+     "ab_tracks": 9
+    },
+    {
+     "strand": "modern",
+     "artist": "Eliane Elias",
+     "album": "I Thought About You",
+     "year": 2013,
+     "release": "d46121a2-ef11-4133-9e3e-1c38024101ab",
+     "ab_tracks": 14
+    },
+    {
+     "strand": "modern",
+     "artist": "Avishai Cohen",
+     "album": "Into the Silence",
+     "year": 2016,
+     "release": "82710282-2fc6-459e-931e-8dc275ca1112",
+     "ab_tracks": 6
+    },
+    {
+     "strand": "modern",
+     "artist": "Till Brönner",
+     "album": "Nightfall",
+     "year": 2018,
+     "release": "14648bd9-f474-4048-b0f8-ed8b8f626805",
+     "ab_tracks": 11
+    }
+   ]
+  },
+  "jazz_contemporary": {
+   "source": "docs/genres/jazz_contemporary/reference.md 'Catalogue measurements' (2026-11-30); contemporary small-group jazz composition by strand (acoustic = piano trios and acoustic small groups 1999-2018; groove = beat-driven, electric or electronica-informed groups 2007-2020); year = year of first release; ab_tracks = tracks with AcousticBrainz data when the list was made",
+   "fold": {
+    "*": [
+     80,
+     240
+    ]
+   },
+   "min_length": {
+    "curves": 60,
+    "tables": 90
+   },
+   "releases": [
+    {
+     "strand": "acoustic",
+     "artist": "Dave Holland Quintet",
+     "album": "Prime Directive",
+     "year": 1999,
+     "release": "f2bc541f-f7b8-4cb5-afd7-e5a816712581",
+     "ab_tracks": 9
+    },
+    {
+     "strand": "acoustic",
+     "artist": "Esbjörn Svensson Trio",
+     "album": "Seven Days of Falling",
+     "year": 2003,
+     "release": "061b5766-d896-4395-9fde-d1b5964c3951",
+     "ab_tracks": 10
+    },
+    {
+     "strand": "acoustic",
+     "artist": "Aaron Parks",
+     "album": "Invisible Cinema",
+     "year": 2008,
+     "release": "3d541921-1a77-4154-bb7b-03be1a98a979",
+     "ab_tracks": 10
+    },
+    {
+     "strand": "acoustic",
+     "artist": "Avishai Cohen",
+     "album": "Gently Disturbed",
+     "year": 2008,
+     "release": "9e32663e-0983-4add-946f-1ebe56910a59",
+     "ab_tracks": 11
+    },
+    {
+     "strand": "acoustic",
+     "artist": "Vijay Iyer Trio",
+     "album": "Accelerando",
+     "year": 2012,
+     "release": "5b0dd9f6-a77d-4d38-9323-37bf392a4591",
+     "ab_tracks": 11
+    },
+    {
+     "strand": "acoustic",
+     "artist": "Phronesis",
+     "album": "Life to Everything",
+     "year": 2014,
+     "release": "662fe033-76fe-42dd-a965-d43a611dee5a",
+     "ab_tracks": 9
+    },
+    {
+     "strand": "acoustic",
+     "artist": "Vijay Iyer Trio",
+     "album": "Break Stuff",
+     "year": 2015,
+     "release": "1495ccd5-b6b6-47d1-9ae6-2a04d9150d8c",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "acoustic",
+     "artist": "Tigran Hamasyan",
+     "album": "Mockroot",
+     "year": 2015,
+     "release": "7bb35ff9-adfb-4e09-98e2-6c2aa1ad7d91",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "acoustic",
+     "artist": "Robert Glasper",
+     "album": "Covered",
+     "year": 2015,
+     "release": "bc0bc4a0-ce71-4368-a9ee-d35c8a5179ff",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "acoustic",
+     "artist": "Brad Mehldau Trio",
+     "album": "Blues and Ballads",
+     "year": 2016,
+     "release": "5a26d068-39d8-4aa5-90d1-76868b9155e6",
+     "ab_tracks": 7
+    },
+    {
+     "strand": "acoustic",
+     "artist": "Julian Lage",
+     "album": "Arclight",
+     "year": 2016,
+     "release": "db4bdc93-babe-4eba-9a17-1ed59e482f9d",
+     "ab_tracks": 11
+    },
+    {
+     "strand": "acoustic",
+     "artist": "Brad Mehldau Trio",
+     "album": "Seymour Reads the Constitution!",
+     "year": 2018,
+     "release": "4b1a212f-063b-431b-a1c0-550c5ec1858f",
+     "ab_tracks": 8
+    },
+    {
+     "strand": "groove",
+     "artist": "Portico Quartet",
+     "album": "Knee-Deep in the North Sea",
+     "year": 2007,
+     "release": "0ce0a8f1-4068-4b26-920d-b71a99a80dd9",
+     "ab_tracks": 9
+    },
+    {
+     "strand": "groove",
+     "artist": "GoGo Penguin",
+     "album": "v2.0",
+     "year": 2014,
+     "release": "5422a5bb-c430-40ad-9a59-09fe31f9f973",
+     "ab_tracks": 10
+    },
+    {
+     "strand": "groove",
+     "artist": "Snarky Puppy",
+     "album": "We Like It Here",
+     "year": 2014,
+     "release": "054cd01d-4060-4e9d-a72d-051d77d43290",
+     "ab_tracks": 8
+    },
+    {
+     "strand": "groove",
+     "artist": "GoGo Penguin",
+     "album": "Man Made Object",
+     "year": 2016,
+     "release": "ae4b56d5-c419-4c62-a39e-463c71cfbd57",
+     "ab_tracks": 13
+    },
+    {
+     "strand": "groove",
+     "artist": "Donny McCaslin",
+     "album": "Beyond Now",
+     "year": 2016,
+     "release": "a27b803c-f9c7-453b-aaa3-68f9cb381f3e",
+     "ab_tracks": 9
+    },
+    {
+     "strand": "groove",
+     "artist": "Yussef Kamaal",
+     "album": "Black Focus",
+     "year": 2016,
+     "release": "2667e8dd-6070-41dc-8242-737d5aef51f1",
+     "ab_tracks": 10
+    },
+    {
+     "strand": "groove",
+     "artist": "GoGo Penguin",
+     "album": "A Humdrum Star",
+     "year": 2018,
+     "release": "90fe08ef-efb8-4df7-a50e-5ed51e9b37f2",
+     "ab_tracks": 9
+    },
+    {
+     "strand": "groove",
+     "artist": "Makaya McCraven",
+     "album": "Universal Beings",
+     "year": 2018,
+     "release": "e1ef2638-aaed-4bc4-b89a-1906682cd7e8",
+     "ab_tracks": 22
+    },
+    {
+     "strand": "groove",
+     "artist": "Nubya Garcia",
+     "album": "Source",
+     "year": 2020,
+     "release": "22acfba8-665f-4605-b4a6-d5fcee194b6f",
+     "ab_tracks": 9
+    }
+   ]
   }
  },
  "targets": {
@@ -2297,6 +2703,30 @@
    "strands": [
     "bigband",
     "xmas"
+   ]
+  },
+  "jazz_cool_modern": {
+   "albums": "jazz_cool",
+   "strands": [
+    "modern"
+   ]
+  },
+  "jazz_cool_classic": {
+   "albums": "jazz_cool",
+   "strands": [
+    "classic"
+   ]
+  },
+  "jazz_contemporary_acoustic": {
+   "albums": "jazz_contemporary",
+   "strands": [
+    "acoustic"
+   ]
+  },
+  "jazz_contemporary_groove": {
+   "albums": "jazz_contemporary",
+   "strands": [
+    "groove"
    ]
   }
  },
