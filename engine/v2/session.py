@@ -1,0 +1,380 @@
+"""A v2 session on disk, and the step lifecycle with its ownership diff (docs/V2.md sections 4, 5, 7.2, 10, 12).
+
+  sessions/NNN-name/
+    v2.json          session state: genre, lead mode, creative model, the steps run, the open step
+    project/<layer>.json   the layered project (engine/v2/layers.py)
+    ledger.json      the track ledger (engine/v2/ledger.py)
+    scorecard.json   the scorecard (engine/v2/scorecard.py)
+    .v2/snap/        the snapshot taken at step-begin; removed when the step closes
+    renders/         as in v1 (studio.py render with BEAT_DIR = the session)
+
+The lifecycle of one step (one unit of the genre's workflow: a library step or a sanctioned merge):
+
+  step_begin(s, unit)   refuses when another step is open, when the unit is skipped or not in the workflow, when
+                        the run would pass the hard cap (2 x the workflow's units), or (first runs) when an earlier
+                        unit has not passed yet (`out_of_order=True` overrides, and is recorded). A unit that already
+                        passed is a reopening (V2 section 7): recorded with who asked, why and which lock it breaks;
+                        the per-edge cap (2) and the reopen budget (4) are reported when reached (the queue and the
+                        resolver that act on them are a later build step). Snapshots project/ and ledger.json.
+  own_check(s)          the ownership diff against the snapshot, without closing the step (revert=True reverts)
+  step_end(s)           1. scope.layer_ownership: any change (edit, new file, deletion) in project/ outside the
+                           layers the unit owns is reverted from the snapshot and the step FAILS; the holistic pass
+                           owns every layer
+                        2. the layers validate (engine/v2/layers.py; from mix on, pending patterns are errors)
+                        3. the locks hold (ledger.check_locks); `allow` = lock ids a queued request sanctioned
+                        4. ledger.block_shape: earlier blocks unchanged (restored if not), exactly one new block,
+                           for this unit, of the fixed shape, under the cap
+                        A failed step-end leaves the step open (fix and call again); abort=True restores the
+                        snapshot and closes the step as aborted. Every check result goes to the scorecard.
+"""
+import datetime
+import hashlib
+import json
+import os
+import re
+import shutil
+
+from . import REPO
+from . import layers as LY
+from . import ledger as LG
+from . import library as LIB
+from . import scorecard as SC
+from . import workflow as W
+
+NAME_RE = re.compile(r"^\d{3}-[a-z0-9][a-z0-9-]*$")
+SESSIONS = os.path.join(REPO, "sessions")
+COMPLETE_FROM = ("mix", "holistic", "master")  # units from which a pending pattern is an error
+
+
+class SessionError(ValueError):
+    pass
+
+
+def _now():
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def resolve(sess, root=None):
+    """A session directory from a name (028-name) or a path."""
+    if os.path.isdir(sess):
+        return os.path.abspath(sess)
+    p = os.path.join(root or SESSIONS, sess)
+    if os.path.isdir(p):
+        return p
+    raise SessionError(f"no session '{sess}' (looked in {root or SESSIONS})")
+
+
+def paths(sdir):
+    return {"state": os.path.join(sdir, "v2.json"), "project": os.path.join(sdir, "project"),
+            "ledger": os.path.join(sdir, "ledger.json"), "scorecard": os.path.join(sdir, "scorecard.json"),
+            "snap": os.path.join(sdir, ".v2", "snap")}
+
+
+def load_state(sdir):
+    p = paths(sdir)["state"]
+    if not os.path.exists(p):
+        raise SessionError(f"{sdir} is not a v2 session (no v2.json; a v1 session renders its project.json)")
+    with open(p) as f:
+        return json.load(f)
+
+
+def save_state(sdir, st):
+    with open(paths(sdir)["state"], "w") as f:
+        json.dump(st, f, indent=1)
+        f.write("\n")
+
+
+def workflow_of(st):
+    return W.load(st["genre"])
+
+
+def init(name, genre, lead_mode="instrument", creative_model=None, root=None, title=None):
+    """Create sessions/<name>/ as a v2 session. Refuses an existing folder (never touches another session)."""
+    if not NAME_RE.match(name):
+        raise SessionError(f"session name '{name}' must look like NNN-name (lower case, digits, hyphens)")
+    if lead_mode not in LIB.lib()["lead_modes"]:
+        raise SessionError(f"lead mode must be one of {LIB.lib()['lead_modes']}")
+    wf = W.load(genre)
+    sdir = os.path.join(root or SESSIONS, name)
+    if os.path.exists(sdir):
+        raise SessionError(f"{sdir} already exists")
+    P = paths(sdir)
+    os.makedirs(P["project"])
+    brief = {"genre": genre, "lead_mode": lead_mode}
+    if title:
+        brief["title"] = title
+    LY.write_layers(P["project"], {"brief": brief})
+    LG.save(P["ledger"], LG.empty())
+    cm = creative_model or W.model_for(wf, "brief")
+    SC.save(P["scorecard"], SC.empty(session=name, genre=genre, creative_model=cm))
+    save_state(sdir, {"version": 1, "name": name, "genre": genre, "lead_mode": lead_mode,
+                      "creative_model": creative_model, "created": _now(), "steps_run": [], "current": None})
+    return sdir
+
+
+# ---------------------------------------------------------------- snapshot and ownership diff
+
+def _sha(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def _files(d):
+    if not os.path.isdir(d):
+        return {}
+    return {f: _sha(os.path.join(d, f)) for f in sorted(os.listdir(d)) if os.path.isfile(os.path.join(d, f))}
+
+
+def snapshot(sdir):
+    P = paths(sdir)
+    if os.path.exists(P["snap"]):
+        shutil.rmtree(P["snap"])
+    os.makedirs(os.path.join(P["snap"], "project"))
+    for f in _files(P["project"]):
+        shutil.copy2(os.path.join(P["project"], f), os.path.join(P["snap"], "project", f))
+    L = LG.load(P["ledger"])
+    LG.save(os.path.join(P["snap"], "ledger.json"), L)
+    man = {"files": _files(P["project"]), "blocks": [LG.block_hash(b) for b in L["blocks"]], "at": _now()}
+    with open(os.path.join(P["snap"], "manifest.json"), "w") as f:
+        json.dump(man, f, indent=1)
+    return man
+
+
+def _manifest(sdir):
+    p = os.path.join(paths(sdir)["snap"], "manifest.json")
+    if not os.path.exists(p):
+        raise SessionError("no snapshot: the step was not begun with step-begin")
+    with open(p) as f:
+        return json.load(f)
+
+
+def ownership_diff(sdir, owned):
+    """Changes in project/ since the snapshot: {"changed", "added", "removed", "violations"}. owned: a list of
+    layers or "all". A file that is not a layer file is a violation for every step."""
+    before = _manifest(sdir)["files"]
+    now = _files(paths(sdir)["project"])
+    changed = sorted(f for f in now if f in before and now[f] != before[f])
+    added = sorted(f for f in now if f not in before)
+    removed = sorted(f for f in before if f not in now)
+    viol = []
+    for f in changed + added + removed:
+        ly = f[:-5] if f.endswith(".json") else None
+        if ly not in LY.LAYERS:
+            viol.append((f, "not a layer file"))
+        elif owned != "all" and ly not in owned:
+            viol.append((f, f"layer '{ly}' is not owned by this step"))
+    return {"changed": changed, "added": added, "removed": removed, "violations": viol}
+
+
+def revert(sdir, files):
+    """Restore `files` of project/ from the snapshot (delete those the snapshot lacks)."""
+    P = paths(sdir)
+    for f in files:
+        src = os.path.join(P["snap"], "project", f)
+        dst = os.path.join(P["project"], f)
+        if os.path.exists(src):
+            shutil.copy2(src, dst)
+        elif os.path.exists(dst):
+            os.remove(dst)
+
+
+# ---------------------------------------------------------------- lifecycle
+
+def _sc(sdir):
+    return SC.load(paths(sdir)["scorecard"])
+
+
+def _passed(st):
+    return [r["unit"] for r in st["steps_run"] if r.get("result") == "pass"]
+
+
+def reopen_stats(st):
+    """Edges (from -> to) and their counts, and the total reopenings, from the steps run."""
+    edges, total = {}, 0
+    for r in st["steps_run"] + ([st["current"]] if st.get("current") else []):
+        if r.get("reopen"):
+            total += 1
+            k = f"{r.get('requested_by') or '?'}->{r['unit']}"
+            edges[k] = edges.get(k, 0) + 1
+    return edges, total
+
+
+def step_begin(sdir, unit, model=None, requested_by=None, reason=None, lock=None, out_of_order=False):
+    st = load_state(sdir)
+    wf = workflow_of(st)
+    if st.get("current"):
+        raise SessionError(f"step '{st['current']['unit']}' is still open: step-end (or step-end --abort) first")
+    if unit not in W.unit_ids(wf):
+        if unit in wf["skip"]:
+            raise SessionError(f"'{unit}' is skipped in the {wf['genre']} workflow")
+        inside = W.unit_of(wf, unit)
+        if inside:
+            raise SessionError(f"'{unit}' runs inside the merged unit '{inside}': begin '{inside}'")
+        raise SessionError(f"'{unit}' is not a unit of the {wf['genre']} workflow ({', '.join(W.unit_ids(wf))})")
+    cap = W.steps_run_cap(wf)
+    if len(st["steps_run"]) + 1 > cap:
+        raise SessionError(f"hard cap reached: {len(st['steps_run'])} steps run, the cap is {cap} "
+                           "(2 x the workflow's units, V2 section 12): the track ends here")
+    passed = _passed(st)
+    reopen = unit in passed
+    notes = []
+    if not reopen:
+        order = W.unit_ids(wf)
+        either = {u for pair in wf.get("either_order", []) if unit in pair for u in pair}
+        missing = [u for u in order[:order.index(unit)] if u not in passed and u not in either]
+        if missing and not out_of_order:
+            raise SessionError(f"'{unit}' comes after {missing}, which have not passed yet "
+                               "(--out-of-order to run it anyway; it is recorded)")
+        if missing:
+            notes.append(f"out of order: before {missing}")
+    rnd = sum(1 for r in st["steps_run"] if r["unit"] == unit and r.get("result") in ("pass", "fail")) + 1
+    u = W.unit(wf, unit)
+    mdl = model or W.model_for(wf, unit, override=st.get("creative_model"))
+    snapshot(sdir)
+    cur = {"unit": unit, "steps": u["steps"], "layers": u["layers"], "model": mdl, "round": rnd, "began": _now(),
+           "reopen": reopen, "requested_by": requested_by, "reason": reason, "lock": lock,
+           "out_of_order": bool(notes)}
+    st["current"] = cur
+    save_state(sdir, st)
+    S = _sc(sdir)
+    SC.add(S, kind="step", unit=unit, step=unit, model=mdl, role="creative", round=rnd, result="begun",
+           note="; ".join(notes) or None)
+    if reopen:
+        SC.add(S, kind="reopen", unit=unit, step=unit, model=mdl, round=rnd, **{"from": requested_by},
+               reason=reason, lock=lock)
+        edges, total = reopen_stats(st)
+        k = f"{requested_by or '?'}->{unit}"
+        lb = LIB.lib()
+        if edges.get(k, 0) > lb["per_edge_cap"]:
+            notes.append(f"per-edge cap passed: {k} x{edges[k]} (cap {lb['per_edge_cap']}): the resolver rules")
+        if total > lb["reopen_budget"]:
+            notes.append(f"reopen budget passed: {total} reopenings (budget {lb['reopen_budget']}): the resolver rules")
+        allowed = {(e["from"], e["to"]) for e in wf["loops_back"]} | \
+                  {(e["to"], e["from"]) for e in wf["loops_back"] if e.get("mutual")}
+        if requested_by and (W.unit_of(wf, requested_by) or requested_by, unit) not in \
+                {(W.unit_of(wf, a) or a, W.unit_of(wf, b) or b) for a, b in allowed}:
+            notes.append(f"{requested_by} -> {unit} is not one of the genre's loop-backs")
+    SC.save(paths(sdir)["scorecard"], S)
+    return {"unit": unit, "layers": u["layers"], "model": mdl, "round": rnd, "reopen": reopen, "notes": notes,
+            "cap": cap, "run": len(st["steps_run"]) + 1}
+
+
+def own_check(sdir, revert_violations=False):
+    st = load_state(sdir)
+    cur = st.get("current")
+    if not cur:
+        raise SessionError("no step is open")
+    d = ownership_diff(sdir, cur["layers"])
+    if revert_violations and d["violations"]:
+        revert(sdir, [f for f, _ in d["violations"]])
+    return d
+
+
+def step_end(sdir, allow=(), tokens_in=None, tokens_out=None, cost_usd=None, note=None, abort=False):
+    st = load_state(sdir)
+    wf = workflow_of(st)
+    cur = st.get("current")
+    if not cur:
+        raise SessionError("no step is open")
+    P = paths(sdir)
+    S = _sc(sdir)
+    base = dict(unit=cur["unit"], step=cur["unit"], model=cur["model"], round=cur["round"])
+    rep = {"unit": cur["unit"], "ok": True, "failures": [], "reverted": [], "warnings": []}
+    if abort:
+        d = ownership_diff(sdir, cur["layers"])
+        revert(sdir, d["changed"] + d["added"] + d["removed"])
+        shutil.copy2(os.path.join(P["snap"], "ledger.json"), P["ledger"])
+        SC.add(S, kind="step", role="creative", result="aborted", note=note, tokens_in=tokens_in,
+               tokens_out=tokens_out, cost_usd=cost_usd, **base)
+        SC.save(P["scorecard"], S)
+        st["steps_run"].append(dict(cur, ended=_now(), result="aborted"))
+        st["current"] = None
+        save_state(sdir, st)
+        shutil.rmtree(P["snap"])
+        rep.update(ok=False, aborted=True, reverted=d["changed"] + d["added"] + d["removed"])
+        return rep
+    # 1. ownership
+    d = ownership_diff(sdir, cur["layers"])
+    if d["violations"]:
+        revert(sdir, [f for f, _ in d["violations"]])
+        rep["reverted"] = [f for f, _ in d["violations"]]
+        rep["failures"] += [f"scope.layer_ownership: {f}: {why} (reverted)" for f, why in d["violations"]]
+    SC.add(S, kind="ownership", id="scope.layer_ownership", role="tool", result="fail" if d["violations"] else "pass",
+           items=[f for f, _ in d["violations"]] or None, **base)
+    # 2. layers validate
+    try:
+        layers = LY.read_layers(P["project"])
+        errs, warns = LY.validate(layers, tempo_layer=W.tempo_layer(wf), bass=wf["bass"],
+                                  complete=cur["unit"] in COMPLETE_FROM)
+    except LY.LayerError as e:
+        layers, errs, warns = {}, [str(e)], []
+    rep["warnings"] += warns
+    rep["failures"] += [f"layers: {e}" for e in errs]
+    SC.add(S, kind="check", id="scope.layers_valid", role="tool", result="fail" if errs else "pass",
+           value=len(errs), **base)
+    # 3. locks
+    L = LG.load(P["ledger"])
+    man = _manifest(sdir)
+    old = man["blocks"]
+    bad, allowed = LG.check_locks({"blocks": L["blocks"][:len(old)]}, layers, allow=allow) if layers else ([], [])
+    for v in bad:
+        lk = v["lock"]
+        rep["failures"].append(f"lock {lk['id']} broken: '{lk['text']}' ({lk['layer']}{lk['path']} was "
+                               f"{json.dumps(lk.get('value'))[:60]}, now {json.dumps(v['now'])[:60]}); a lock changes "
+                               "only through a queued request (step-end --allow " + lk["id"] + ")")
+    for v in allowed:
+        rep["warnings"].append(f"lock {v['lock']['id']} changed, allowed by a queued request")
+    SC.add(S, kind="check", id="ledger.locks", role="tool", result="fail" if bad else "pass",
+           items=[v["lock"]["id"] for v in bad] or None,
+           note=("allowed: " + ",".join(v["lock"]["id"] for v in allowed)) if allowed else None, **base)
+    # 4. ledger: append-only, one new block of the fixed shape under the cap
+    lerr = []
+    now_old = [LG.block_hash(b) for b in L["blocks"][:len(old)]]
+    if len(L["blocks"]) < len(old) or now_old != old:
+        with open(os.path.join(P["snap"], "ledger.json")) as f:
+            snapL = json.load(f)
+        L["blocks"] = snapL["blocks"] + L["blocks"][len(old):] if len(L["blocks"]) >= len(old) else snapL["blocks"]
+        LG.save(P["ledger"], L)
+        lerr.append("earlier ledger blocks were changed or removed (restored: the ledger is append-only)")
+    new = L["blocks"][len(old):]
+    if len(new) != 1:
+        lerr.append(f"the step must append exactly one ledger block (found {len(new)}): tools/v2.py ledger add")
+    else:
+        b = new[0]
+        if b.get("unit") != cur["unit"]:
+            lerr.append(f"the new block is for unit '{b.get('unit')}', not '{cur['unit']}'")
+        lerr += LG.check_block(b)
+    rep["failures"] += [f"ledger.block_shape: {e}" for e in lerr]
+    SC.add(S, kind="ledger", id="ledger.block_shape", role="tool", result="fail" if lerr else "pass",
+           value=LG.tokens(new[0]) if len(new) == 1 else None, threshold=LG.CAP, **base)
+    rep["ok"] = not rep["failures"]
+    SC.add(S, kind="step", role="creative", result="pass" if rep["ok"] else "fail", note=note, tokens_in=tokens_in,
+           tokens_out=tokens_out, cost_usd=cost_usd, **base)
+    SC.save(P["scorecard"], S)
+    if rep["ok"]:
+        st["steps_run"].append(dict(cur, ended=_now(), result="pass", allowed=list(allow) or None))
+        st["current"] = None
+        save_state(sdir, st)
+        shutil.rmtree(P["snap"])
+    return rep
+
+
+def status(sdir):
+    st = load_state(sdir)
+    wf = workflow_of(st)
+    passed = _passed(st)
+    lines = [f"{st['name']}: {st['genre']}, lead {st['lead_mode']}, creative model "
+             f"{st.get('creative_model') or W.model_for(wf, 'brief')} "
+             f"({len(st['steps_run'])}/{W.steps_run_cap(wf)} steps run)"]
+    for u in W.units(wf):
+        runs = [r for r in st["steps_run"] if r["unit"] == u["id"]]
+        mark = "open" if (st.get("current") or {}).get("unit") == u["id"] else (
+            "passed" if u["id"] in passed else ("ran" if runs else "-"))
+        lines.append(f"  {u['id']:12s} {mark:7s} runs {len(runs)}  owns "
+                     f"{'all' if u['layers'] == 'all' else ','.join(u['layers'])}")
+    edges, total = reopen_stats(st)
+    if total:
+        lines.append(f"  reopenings: {total} ({', '.join(f'{k} x{v}' for k, v in edges.items())})")
+    nxt = next((u for u in W.unit_ids(wf) if u not in passed), None)
+    lines.append(f"  next: {nxt or 'done'}")
+    return "\n".join(lines)

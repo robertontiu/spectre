@@ -1,0 +1,725 @@
+"""The layered project (docs/V2.md section 5): one file per layer, merged at render time.
+
+A v2 session keeps its project as sessions/NNN-name/project/<layer>.json, one file per layer of the step library
+(brief, palette, harmony, melody, groove, form, parts, performance, detail, mix, master). A step agent writes only
+its own layer(s); `merge` builds from them, in that fixed order, the single project dict studio.py renders (the
+format of docs/MANUAL.md). A v1 session (one project.json, often written by build.py) is loaded unchanged.
+
+The ownership map. Every key of today's project.json has exactly one owning layer:
+
+  top level           brief: title, about, seed, seeds, voice_defaults, and `_`-comments
+                      TEMPO LAYER: bpm, key (see below)
+                      groove: swing                     form: arrangement, form
+                      detail: fx_model                  mix: genre (the EQ-map genre), mix, buses
+                      master: master
+  tracks.<t>.         palette: inst, layers, preset, role, rumble, choke, choke_by
+                      groove: swing, swing8, dyn, roll_pitch
+                      performance: push_ms, humanize_ms, humanize, vel_jitter, legato
+                      mix: gain_db, pan, width, fx, eq, send_reverb, send_delay, reverb_predelay_ms, sends,
+                           sidechain, bus, mute, hpf
+  patterns.<p>        the ONE layer that defines it: harmony, melody, groove, parts, performance or detail
+                      (a pattern name defined in two layers is an error)
+  arrangement[i].     form: name, bars, play, bpm, seam, tension, loop
+                      groove: fill                      (as groove.json "sections": {name: {"fill": ...}})
+                      detail: enter, exit, auto, play   (detail.json "sections"; detail's play is APPENDED)
+
+The tempo layer: tempo and key are proposed in Brief (brief.json "proposed": {"bpm", "key"}) and locked by the first
+musical step (V2 2.1): the first of harmony, melody, groove, form, parts owned by the first unit of the genre's
+workflow that owns one (engine/v2/workflow.py `tempo_layer`; harmony in jazz_swing_combo). Only that layer may set
+"bpm" and "key"; until it does, the merge uses brief's proposal.
+
+v2-only keys (not rendered, read by the workflow):
+  brief.json        genre (the v2 workflow genre id: engine/genres/<genre>/), lead_mode (instrument | vocal-ready |
+                    voice, V2 section 9), prompt, feeling, references, ensemble, length, proposed {bpm, key}
+  harmony.json      key_plan (free form), charts {name: "Sym:len ..."}: the chord charts. A chord part in any layer
+                    may say "chords": "@name" (or mix "@a @a @b" tokens); the merge expands each @name to the chart
+  performance.json  articulate {pattern: {track: {"<step>" or "<step>:<note>": {vel, len, accent, soft, glide, art,
+                    shift}}}}: how a note already written by another layer is played. The merge rewrites only the
+                    matched note tokens (vel = the token's explicit velocity; len = its length in 16ths; accent "!";
+                    soft "."; glide "~"; art = the articulation list; shift = steps to move it)
+  master.json       release {genre, strand, dynamics, target, lufs, tp, eq, translate, published, legacy_master}:
+                    the release-master settings `tools/v2.py master` passes to `studio.py master`
+
+Rules of the merge: tracks exist only if palette defines them (palette sets their order); every other layer may
+only set its own keys on palette's tracks. A chord part's @name must be a chart. Section overlays (groove, detail)
+must name a form section; form section names are unique. Patterns a section plays that no layer defines yet are
+PENDING (in jazz, form runs before groove and parts): the merge drops them with a notice; `validate(...,
+complete=True)` makes them errors. The bass (tracks with role bass/sub/upper-bass/808, or without a role an
+instrument of type bass/808/upright/ebass/trancebass/sub) is played only from patterns of the genre's bass home,
+of performance (solos) or from fill patterns.
+
+A new engine key needs an owning layer here (TOP, TRACK, SECTION) before a layered project can use it.
+
+  load_project(path)        the project dict studio.py renders: a v1 project.json, or a v2 session's merged layers
+  read_layers(dir)          {layer: dict} from sessions/NNN/project/
+  merge(layers, ...)        (project, notices); raises LayerError on an invalid layer set
+  validate(layers, ...)     (errors, warnings)
+  split(project, ...)       (layers, notices): a v1 project.json cut into layers (migration and tests)
+"""
+import copy
+import json
+import os
+import re
+
+from . import library as LIB
+
+LAYERS = LIB.layers()
+TEMPO = "@tempo"
+TEMPO_KEYS = ("bpm", "key")
+MUSICAL = LIB.lib()["musical_layers"]
+
+TOP = {"title": "brief", "about": "brief", "seed": "brief", "seeds": "brief", "voice_defaults": "brief",
+       "bpm": TEMPO, "key": TEMPO, "swing": "groove", "arrangement": "form", "form": "form", "fx_model": "detail",
+       "genre": "mix", "mix": "mix", "buses": "mix", "master": "master"}
+TRACK = {}
+for _ly, _ks in {"palette": ("inst", "layers", "preset", "role", "rumble", "choke", "choke_by"),
+                 "groove": ("swing", "swing8", "dyn", "roll_pitch"),
+                 "performance": ("push_ms", "humanize_ms", "humanize", "vel_jitter", "legato"),
+                 "mix": ("gain_db", "pan", "width", "fx", "eq", "send_reverb", "send_delay", "reverb_predelay_ms",
+                         "sends", "sidechain", "bus", "mute", "hpf")}.items():
+    TRACK.update({k: _ly for k in _ks})
+SECTION = {"name": "form", "bars": "form", "play": "form", "bpm": "form", "seam": "form", "tension": "form",
+           "loop": "form", "fill": "groove", "enter": "detail", "exit": "detail", "auto": "detail"}
+SECTION_OVERLAY = {"groove": ("fill",), "detail": ("enter", "exit", "auto", "play")}
+PATTERN_LAYERS = ("harmony", "melody", "groove", "parts", "performance", "detail")
+PATTERN_META = ("bars", "free")
+
+# what each layer file may hold (besides `_`-comments); TEMPO_KEYS are added to the tempo layer
+LAYER_KEYS = {
+    "brief": {"title", "about", "seed", "seeds", "voice_defaults", "genre", "lead_mode", "prompt", "feeling",
+              "references", "ensemble", "length", "proposed"},
+    "palette": {"tracks"},
+    "harmony": {"key_plan", "charts", "patterns"},
+    "melody": {"patterns"},
+    "groove": {"swing", "tracks", "patterns", "sections"},
+    "form": {"arrangement", "form"},
+    "parts": {"patterns"},
+    "performance": {"tracks", "patterns", "articulate"},
+    "detail": {"patterns", "sections", "fx_model"},
+    "mix": {"genre", "tracks", "mix", "buses"},
+    "master": {"master", "release"},
+}
+TYPES = {"tracks": dict, "patterns": dict, "sections": dict, "charts": dict, "articulate": dict, "arrangement": list,
+         "mix": dict, "buses": dict, "master": dict, "release": dict, "form": dict, "proposed": dict}
+RELEASE_KEYS = ("genre", "strand", "dynamics", "target", "lufs", "tp", "eq", "translate", "published",
+                "legacy_master")
+LEAD_MODES = LIB.lib()["lead_modes"]
+BASS_ROLES = {"bass", "sub", "upper-bass", "808"}
+BASS_TYPES = {"bass", "808", "upright", "ebass", "trancebass", "sub"}
+DRUM_ROLES = {"kick", "snare", "hats", "cymbals", "perc", "clap"}
+LEAD_ROLES = {"lead", "vocal"}
+DETAIL_ROLES = {"fx"}
+
+
+class LayerError(ValueError):
+    pass
+
+
+def _is_comment(k):
+    return isinstance(k, str) and k.startswith("_")
+
+
+# ---------------------------------------------------------------- reading
+
+def project_dir(path):
+    """The layer folder for a session dir, a project/ dir, or a missing project.json beside a project/ dir."""
+    if os.path.isdir(path):
+        sub = os.path.join(path, "project")
+        return sub if os.path.isdir(sub) else path
+    sib = os.path.join(os.path.dirname(os.path.abspath(path)), "project")
+    if not os.path.exists(path) and os.path.isdir(sib):
+        return sib
+    return None
+
+
+def read_layers(pdir):
+    """{layer: dict} for every <layer>.json in pdir. Any other .json there is an error (a typo would silently drop
+    a layer otherwise)."""
+    out = {}
+    for f in sorted(os.listdir(pdir)):
+        if not f.endswith(".json"):
+            continue
+        ly = f[:-5]
+        if ly not in LAYERS:
+            raise LayerError(f"{os.path.join(pdir, f)}: not a layer file (layers: {', '.join(LAYERS)})")
+        with open(os.path.join(pdir, f)) as fh:
+            try:
+                out[ly] = json.load(fh)
+            except json.JSONDecodeError as e:
+                raise LayerError(f"{os.path.join(pdir, f)}: {e}")
+        if not isinstance(out[ly], dict):
+            raise LayerError(f"{os.path.join(pdir, f)}: a layer file holds one JSON object")
+    return out
+
+
+def write_layers(pdir, layers):
+    os.makedirs(pdir, exist_ok=True)
+    for ly in LAYERS:
+        if ly in layers:
+            with open(os.path.join(pdir, f"{ly}.json"), "w") as f:
+                json.dump(layers[ly], f, indent=1, ensure_ascii=False)
+                f.write("\n")
+
+
+def session_context(pdir):
+    """(tempo_layer, bass, skip, genre) from the session's v2.json and its genre workflow, or Nones when the layer
+    folder is not in a v2 session (a bare layer set, e.g. in a test)."""
+    sess = os.path.dirname(os.path.abspath(pdir))
+    p = os.path.join(sess, "v2.json")
+    if not os.path.exists(p):
+        return None, None, (), None
+    with open(p) as f:
+        st = json.load(f)
+    from . import workflow as W
+    wf = W.load(st["genre"])
+    return W.tempo_layer(wf), wf["bass"], tuple(wf["skip"]), st["genre"]
+
+
+def load_project(path):
+    """The project dict studio.py renders. A file loads as a v1 project.json exactly as before (json.load). A
+    directory (a v2 session or its project/ folder), or a missing project.json next to a project/ folder, is merged
+    from its layers; merge notices go to stderr."""
+    pdir = project_dir(path)
+    if pdir is None:
+        with open(path) as f:
+            return json.load(f)
+    tempo, bass, _skip, _g = session_context(pdir)
+    P, notices = merge(read_layers(pdir), tempo_layer=tempo, bass=bass)
+    import sys
+    for n in notices:
+        print(f"v2 merge: {n}", file=sys.stderr)
+    return P
+
+
+# ---------------------------------------------------------------- validation
+
+def _tempo_holder(layers, tempo_layer):
+    if tempo_layer:
+        return tempo_layer
+    have = [ly for ly in MUSICAL if any(k in layers.get(ly, {}) for k in TEMPO_KEYS)]
+    return have[0] if have else None
+
+
+def validate_layer(ly, data, tempo_layer=None):
+    """Errors in one layer file on its own: keys it may not hold, container types, keys of tracks and sections."""
+    errs = []
+    if ly not in LAYERS:
+        return [f"unknown layer '{ly}'"]
+    allowed = set(LAYER_KEYS[ly])
+    if ly in MUSICAL and (tempo_layer is None or tempo_layer == ly):
+        allowed |= set(TEMPO_KEYS)
+    for k, v in data.items():
+        if _is_comment(k):
+            continue
+        if k not in allowed:
+            if k in TEMPO_KEYS:
+                why = f"tempo and key belong to the tempo layer ('{tempo_layer}')"
+            else:
+                own = TOP.get(k)
+                why = f"'{k}' belongs to {own}" if own and own != TEMPO else "no layer owns this key"
+            errs.append(f"{ly}: key '{k}' not allowed ({why})")
+            continue
+        if k in TYPES and not isinstance(v, TYPES[k]):
+            errs.append(f"{ly}: '{k}' must be a {TYPES[k].__name__}")
+    if errs:
+        return errs
+    for t, tr in (data.get("tracks") or {}).items():
+        if not isinstance(tr, dict):
+            errs.append(f"{ly}: track '{t}' must be an object")
+            continue
+        for k in tr:
+            if _is_comment(k):
+                continue
+            own = TRACK.get(k)
+            if own != ly:
+                errs.append(f"{ly}: tracks.{t}.{k} belongs to {own or 'no layer (add it to engine/v2/layers.py TRACK)'}")
+    if ly in ("groove", "detail"):
+        for s, ov in (data.get("sections") or {}).items():
+            if not isinstance(ov, dict):
+                errs.append(f"{ly}: sections.{s} must be an object")
+                continue
+            for k in ov:
+                if not _is_comment(k) and k not in SECTION_OVERLAY[ly]:
+                    errs.append(f"{ly}: sections.{s}.{k} is not {ly}'s (it may set {', '.join(SECTION_OVERLAY[ly])})")
+            if "play" in ov and not isinstance(ov["play"], list):
+                errs.append(f"{ly}: sections.{s}.play must be a list")
+    if ly == "form":
+        names = []
+        for i, sec in enumerate(data.get("arrangement") or []):
+            if not isinstance(sec, dict):
+                errs.append(f"form: arrangement[{i}] must be an object")
+                continue
+            for k in sec:
+                if not _is_comment(k) and SECTION.get(k) != "form":
+                    errs.append(f"form: arrangement[{i}].{k} belongs to {SECTION.get(k) or 'no layer'}"
+                                + (" (an overlay in that layer's \"sections\")" if k in SECTION else ""))
+            for k in ("name", "bars"):
+                if k not in sec:
+                    errs.append(f"form: arrangement[{i}] needs '{k}'")
+            names.append(sec.get("name"))
+        dup = sorted({n for n in names if names.count(n) > 1 and n is not None})
+        if dup:
+            errs.append(f"form: section names must be unique (other layers overlay sections by name): {dup}")
+    for p, pat in (data.get("patterns") or {}).items():
+        if not isinstance(pat, dict):
+            errs.append(f"{ly}: pattern '{p}' must be an object")
+    if ly == "harmony":
+        for c, s in (data.get("charts") or {}).items():
+            if not isinstance(s, str):
+                errs.append(f"harmony: chart '{c}' must be a chord string")
+            elif "@" in s:
+                errs.append(f"harmony: chart '{c}' may not reference another chart")
+    if ly == "brief":
+        if "lead_mode" in data and data["lead_mode"] not in LEAD_MODES:
+            errs.append(f"brief: lead_mode must be one of {LEAD_MODES}")
+        for k in data.get("proposed") or {}:
+            if k not in TEMPO_KEYS:
+                errs.append(f"brief: proposed.{k} (proposed holds only bpm and key)")
+    if ly == "master":
+        for k in data.get("release") or {}:
+            if k not in RELEASE_KEYS:
+                errs.append(f"master: release.{k} is not a studio.py master setting ({', '.join(RELEASE_KEYS)})")
+    if ly == "performance":
+        for p, by in (data.get("articulate") or {}).items():
+            if not isinstance(by, dict) or not all(isinstance(v, dict) for v in by.values()):
+                errs.append(f"performance: articulate.{p} must be {{track: {{step: {{...}}}}}}")
+                continue
+            for t, steps in by.items():
+                for key, ch in steps.items():
+                    if not isinstance(ch, dict):
+                        errs.append(f"performance: articulate.{p}.{t}.{key} must be an object")
+                        continue
+                    if not re.match(r"^-?\d+(\.\d+)?(:[^:\s]+)?$", key):
+                        errs.append(f"performance: articulate.{p}.{t}: key '{key}' is not '<step>' or '<step>:<note>'")
+                    for k in ch:
+                        if k not in ARTIC_KEYS:
+                            errs.append(f"performance: articulate.{p}.{t}.{key}.{k} (allowed: {', '.join(ARTIC_KEYS)})")
+    return errs
+
+
+def bass_tracks(palette):
+    out = set()
+    for t, tr in (palette.get("tracks") or {}).items():
+        role = tr.get("role")
+        typ = _inst_type(tr)
+        if role in BASS_ROLES or (role is None and typ in BASS_TYPES):
+            out.add(t)
+    return out
+
+
+def _inst_type(tr):
+    inst = tr.get("inst") or {}
+    if inst.get("type"):
+        return inst["type"]
+    if tr.get("layers"):
+        return ((tr["layers"][0] or {}).get("inst") or {}).get("type")
+    return None
+
+
+def validate(layers, tempo_layer=None, bass=None, complete=False):
+    """(errors, warnings) for a whole layer set: each layer on its own, then across layers."""
+    errs, warns = [], []
+    tempo = _tempo_holder(layers, tempo_layer)
+    for ly, data in layers.items():
+        errs += validate_layer(ly, data, tempo_layer=tempo_layer)
+    if errs:
+        return errs, warns
+    if tempo_layer is None:
+        have = [ly for ly in MUSICAL if any(k in layers.get(ly, {}) for k in TEMPO_KEYS)]
+        if len(have) > 1:
+            errs.append(f"bpm/key set in more than one layer {have}: only the tempo layer may set them")
+    pal = layers.get("palette", {}).get("tracks") or {}
+    for ly, data in layers.items():
+        for t in data.get("tracks") or {}:
+            if ly != "palette" and t not in pal:
+                errs.append(f"{ly}: track '{t}' is not in palette (palette defines the tracks)")
+    owner = {}
+    for ly in PATTERN_LAYERS:
+        for p in layers.get(ly, {}).get("patterns") or {}:
+            if p in owner:
+                errs.append(f"pattern '{p}' is defined in both {owner[p]} and {ly}")
+            owner[p] = ly
+    charts = layers.get("harmony", {}).get("charts") or {}
+    for p, ly in owner.items():
+        for t, part in layers[ly]["patterns"][p].items():
+            if t in PATTERN_META or _is_comment(t):
+                continue
+            if t not in pal:
+                errs.append(f"{ly}: pattern '{p}' uses track '{t}', which palette does not define")
+            if isinstance(part, dict) and isinstance(part.get("chords"), str):
+                refs = [x[1:] for x in part["chords"].split() if x.startswith("@")]
+                for r in refs:
+                    if r not in charts:
+                        errs.append(f"{ly}: pattern '{p}' track '{t}': chart '@{r}' is not in harmony charts")
+                if not refs and ly != "harmony":
+                    warns.append(f"{ly}: pattern '{p}' track '{t}' writes its own chord chart instead of referencing "
+                                 "harmony's (@name): Harmony owns the chart, Parts the voicing (V2 2.1)")
+    secs = [s.get("name") for s in layers.get("form", {}).get("arrangement") or []]
+    fills = set()
+    for ly in ("groove", "detail"):
+        for s, ov in (layers.get(ly, {}).get("sections") or {}).items():
+            if s not in secs:
+                errs.append(f"{ly}: sections.{s} is not a form section ({', '.join(map(str, secs)) or 'none yet'})")
+            if ly == "groove" and isinstance(ov.get("fill"), dict) and ov["fill"].get("pattern"):
+                fills.add(ov["fill"]["pattern"])
+    plays = [(s.get("name"), p) for s in layers.get("form", {}).get("arrangement") or [] for p in s.get("play", [])]
+    plays += [(s, p) for s, ov in (layers.get("detail", {}).get("sections") or {}).items() for p in ov.get("play", [])]
+    plays += [(f"fill of {s}", ov["fill"]["pattern"]) for s, ov in (layers.get("groove", {}).get("sections") or {}).items()
+              if isinstance(ov.get("fill"), dict) and ov["fill"].get("pattern")]
+    pending = sorted({(s, p) for s, p in plays if p not in owner}, key=str)
+    for s, p in pending:
+        (errs if complete else warns).append(f"section '{s}' plays pattern '{p}', which no layer defines yet (pending)")
+    art = layers.get("performance", {}).get("articulate") or {}
+    if art:  # stale articulation (the line was rewritten under it): a notice while working, an error when complete
+        pats = {p: layers[ly]["patterns"][p] for p, ly in owner.items()}
+        for msg in _articulate(pats, art, charts, dry=True):
+            (errs if complete else warns).append(f"performance: {msg}")
+    if bass:
+        bt = bass_tracks(layers.get("palette", {}))
+        for p, ly in owner.items():
+            if ly in (bass, "performance") or p in fills:
+                continue
+            hit = [t for t in layers[ly]["patterns"][p] if t in bt]
+            if hit:
+                errs.append(f"{ly}: pattern '{p}' plays the bass ({', '.join(hit)}), which this genre keeps in {bass}")
+    if tempo and not any(k in layers.get(tempo, {}) for k in ("bpm",)):
+        if "bpm" not in (layers.get("brief", {}).get("proposed") or {}):
+            (errs if complete else warns).append(f"no bpm yet: neither {tempo} nor brief.proposed sets it")
+    return errs, warns
+
+
+# ---------------------------------------------------------------- articulate
+
+ARTIC_KEYS = ("vel", "len", "accent", "soft", "glide", "art", "shift")
+
+
+def _num(x):
+    x = float(x)
+    return str(int(x)) if x == int(x) else repr(x)
+
+
+def parse_token(tok):
+    """A note token step:note:len[~][!|.][/art,..][:vel] (hand.note_events) as a dict; `token(d)` writes it back."""
+    parts = tok.split(":")
+    if len(parts) < 3:
+        raise LayerError(f"note token '{tok}' must be step:note:len[~][!|.]")
+    lenstr, art = parts[2], None
+    if "/" in lenstr:
+        lenstr, a = lenstr.split("/", 1)
+        art = [x for x in a.split(",") if x]
+    num = re.sub(r"[~!.]+$", "", lenstr.replace("~", ""))
+    return {"step": parts[0], "note": parts[1], "len": num, "glide": "~" in lenstr, "accent": "!" in lenstr,
+            "soft": "!" not in lenstr and lenstr.endswith("."), "art": art,
+            "vel": parts[3] if len(parts) > 3 else None, "extra": parts[4:]}
+
+
+def token(d):
+    s = d["len"] + ("~" if d["glide"] else "") + ("!" if d["accent"] else ("." if d["soft"] else ""))
+    if d["art"]:
+        s += "/" + ",".join(d["art"])
+    out = f"{d['step']}:{d['note']}:{s}"
+    if d["vel"] is not None:
+        out += f":{d['vel']}"
+    for x in d["extra"]:
+        out += f":{x}"
+    return out
+
+
+def _apply_change(d, ch):
+    d = dict(d)
+    if "vel" in ch:
+        d["vel"] = None if ch["vel"] is None else _num(ch["vel"])
+    if "len" in ch:
+        d["len"] = _num(ch["len"])
+    if "accent" in ch:
+        d["accent"] = bool(ch["accent"])
+        if d["accent"]:
+            d["soft"] = False
+    if "soft" in ch:
+        d["soft"] = bool(ch["soft"])
+        if d["soft"]:
+            d["accent"] = False
+    if "glide" in ch:
+        d["glide"] = bool(ch["glide"])
+    if "art" in ch:
+        d["art"] = list(ch["art"]) if ch["art"] else None
+    if "shift" in ch:
+        d["step"] = _num(float(d["step"]) + float(ch["shift"]))
+    return d
+
+
+def _articulate(patterns, art, charts=None, dry=False):
+    """Apply performance's articulate overlay to `patterns` in place (dry: only report). Returns problems."""
+    probs = []
+    for p, by in art.items():
+        if p not in patterns:
+            probs.append(f"articulate: pattern '{p}' does not exist")
+            continue
+        for t, steps in by.items():
+            part = patterns[p].get(t)
+            if part is None:
+                probs.append(f"articulate: pattern '{p}' has no part for track '{t}'")
+                continue
+            if isinstance(part, dict):
+                if "notes" not in part:
+                    probs.append(f"articulate: '{p}'.'{t}' is not a note part (chords and drum steps are not articulated)")
+                    continue
+                spec = part["notes"]
+            elif isinstance(part, str) and ":" in part:
+                spec = part
+            else:
+                probs.append(f"articulate: '{p}'.'{t}' is not a note part (chords and drum steps are not articulated)")
+                continue
+            toks = spec.split()
+            parsed = [parse_token(x) for x in toks]
+            for key, ch in steps.items():
+                st, _, note = key.partition(":")
+                hits = [i for i, d in enumerate(parsed)
+                        if abs(float(d["step"]) - float(st)) < 1e-9 and (not note or d["note"] == note)]
+                if not hits:
+                    probs.append(f"articulate: '{p}'.'{t}' has no note at {key} (stale after a rewrite of the line?)")
+                    continue
+                for i in hits:
+                    toks[i] = token(_apply_change(parsed[i], ch))
+            if not dry:
+                new = " ".join(toks)
+                if isinstance(part, dict):
+                    patterns[p][t] = dict(part, notes=new)
+                else:
+                    patterns[p][t] = new
+    return probs
+
+
+# ---------------------------------------------------------------- merge
+
+def _expand_chords(part, charts):
+    s = part["chords"]
+    if "@" not in s:
+        return part
+    toks = []
+    for x in s.split():
+        if x.startswith("@"):
+            if x[1:] not in charts:
+                raise LayerError(f"chart '{x}' is not in harmony charts")
+            toks.append(charts[x[1:]])
+        else:
+            toks.append(x)
+    return dict(part, chords=" ".join(toks))
+
+
+def merge(layers, tempo_layer=None, bass=None, strict=False):
+    """(project, notices): the single project dict studio.py renders, built from the layers in the fixed order
+    brief, palette, harmony, melody, groove, form, parts, performance, detail, mix, master. Raises LayerError when
+    the layer set is invalid (validate's errors). strict: pending patterns are errors too."""
+    errs, warns = validate(layers, tempo_layer=tempo_layer, bass=bass, complete=strict)
+    if errs:
+        raise LayerError("the layers do not merge:\n  " + "\n  ".join(errs))
+    notices = list(warns)
+    g = lambda ly: layers.get(ly, {})
+    P = {}
+    br = g("brief")
+    for k in ("title", "about"):
+        if k in br:
+            P[k] = br[k]
+    tempo = _tempo_holder(layers, tempo_layer)
+    src = g(tempo) if tempo else {}
+    for k in TEMPO_KEYS:
+        if k in src:
+            P[k] = src[k]
+        elif k in (br.get("proposed") or {}):
+            P[k] = br["proposed"][k]
+            if k == "bpm":
+                notices.append(f"bpm {P[k]} is brief's proposal: {tempo or 'the tempo layer'} has not locked it")
+    if "swing" in g("groove"):
+        P["swing"] = g("groove")["swing"]
+    for k in ("seed", "seeds", "voice_defaults"):
+        if k in br:
+            P[k] = br[k]
+    if "genre" in g("mix"):
+        P["genre"] = g("mix")["genre"]
+    # tracks: palette's order; each layer adds its own keys
+    tracks = {}
+    for t, tr in (g("palette").get("tracks") or {}).items():
+        tracks[t] = copy.deepcopy(tr)
+    for ly in ("groove", "performance", "mix"):
+        for t, tr in (g(ly).get("tracks") or {}).items():
+            tracks[t].update(copy.deepcopy(tr))
+    P["tracks"] = tracks
+    # patterns: each defined by one layer; chord charts expanded; performance's articulation applied
+    charts = g("harmony").get("charts") or {}
+    pats = {}
+    for ly in PATTERN_LAYERS:
+        for p, pat in (g(ly).get("patterns") or {}).items():
+            pat = copy.deepcopy(pat)
+            for t, part in pat.items():
+                if isinstance(part, dict) and isinstance(part.get("chords"), str):
+                    pat[t] = _expand_chords(part, charts)
+            pats[p] = pat
+    art = g("performance").get("articulate") or {}
+    if art:
+        _articulate(pats, art, charts)
+    P["patterns"] = pats
+    # arrangement: form's sections with groove's and detail's overlays; pending patterns dropped
+    gs, ds = g("groove").get("sections") or {}, g("detail").get("sections") or {}
+    arr = []
+    for sec in g("form").get("arrangement") or []:
+        s = copy.deepcopy(sec)
+        nm = s.get("name")
+        play = list(s.get("play", [])) + list((ds.get(nm) or {}).get("play", []))
+        for k, v in (gs.get(nm) or {}).items():
+            s[k] = copy.deepcopy(v)
+        for k, v in (ds.get(nm) or {}).items():
+            if k != "play":
+                s[k] = copy.deepcopy(v)
+        if "play" in s or play:
+            s["play"] = [p for p in play if p in pats]
+        f = s.get("fill")
+        if isinstance(f, dict) and f.get("pattern") and f["pattern"] not in pats:
+            del s["fill"]
+        arr.append(s)
+    P["arrangement"] = arr
+    if "form" in g("form"):
+        P["form"] = g("form")["form"]
+    if "fx_model" in g("detail"):
+        P["fx_model"] = g("detail")["fx_model"]
+    for k in ("mix", "buses"):
+        if k in g("mix"):
+            P[k] = copy.deepcopy(g("mix")[k])
+    if "mix" not in P:
+        P["mix"] = {}
+    if "master" in g("master"):
+        P["master"] = copy.deepcopy(g("master")["master"])
+    for k, v in br.items():
+        if _is_comment(k):
+            P[k] = v
+    return P, notices
+
+
+# ---------------------------------------------------------------- split (v1 -> layers)
+
+class SplitError(ValueError):
+    pass
+
+
+def _part_layer(t, part, tr, bass, skip):
+    role = tr.get("role")
+    typ = _inst_type(tr)
+    if role in BASS_ROLES or (role is None and typ in BASS_TYPES):
+        return bass
+    if role in DRUM_ROLES:
+        return "groove"
+    if role is None:
+        import instruments as I  # the engine's drum list (engine/ is on sys.path when studio or tools/v2 run)
+        if typ in I.DRUMS:
+            return "groove"
+    if isinstance(part, dict) and "chords" in part:
+        return "parts"
+    if role in LEAD_ROLES:
+        return "melody"
+    if role in DETAIL_ROLES and "detail" not in skip:
+        return "detail"
+    return "parts"
+
+
+def split(P, bass="parts", skip=(), tempo_layer="harmony", charts=True):
+    """(layers, notices): a v1 project dict cut into layers by the ownership map. Parts go by their track: drums to
+    groove, the bass to the bass home, chord parts to parts (their chord string becomes a harmony chart unless
+    harmony is skipped or charts=False), lead and vocal lines to melody, fx to detail, everything else to parts;
+    a fill pattern goes whole to groove. A pattern whose parts land in several layers becomes one pattern per layer
+    (`<name>.<layer>`) played in its place: with shared seeds ("seeds" absent or "shared") that changes the order
+    of random draws, so the render may differ (a notice says so). Raises SplitError on a key no layer owns."""
+    skip = set(skip)
+    L = {ly: {} for ly in LAYERS}
+    notices = []
+    for k, v in P.items():
+        if _is_comment(k):
+            L["brief"][k] = v
+            continue
+        own = TOP.get(k)
+        if own is None and k not in ("tracks", "patterns"):
+            raise SplitError(f"top-level key '{k}' has no owning layer (add it to engine/v2/layers.py TOP)")
+        if own == TEMPO:
+            L[tempo_layer][k] = v
+            L["brief"].setdefault("proposed", {})[k] = v
+        elif own == "form" and k == "arrangement":
+            pass
+        elif own:
+            L[own][k] = copy.deepcopy(v)
+    tracks = P.get("tracks", {})
+    for t, tr in tracks.items():
+        for k, v in tr.items():
+            own = "palette" if _is_comment(k) else TRACK.get(k)
+            if own is None:
+                raise SplitError(f"tracks.{t}.{k} has no owning layer (add it to engine/v2/layers.py TRACK)")
+            L[own].setdefault("tracks", {}).setdefault(t, {})[k] = copy.deepcopy(v)
+        L["palette"].setdefault("tracks", {}).setdefault(t, {})  # palette defines every track
+    # reorder palette tracks to the project's order
+    L["palette"]["tracks"] = {t: L["palette"]["tracks"][t] for t in tracks}
+    arr = P.get("arrangement", [])
+    fills = {s["fill"]["pattern"] for s in arr if isinstance(s.get("fill"), dict) and s["fill"].get("pattern")}
+    shared = P.get("seeds", "shared") != "per-track"
+    rename = {}
+    chart_of = {}
+    for p, pat in P.get("patterns", {}).items():
+        meta = {k: copy.deepcopy(v) for k, v in pat.items() if k in PATTERN_META or _is_comment(k)}
+        groups = {}
+        for t, part in pat.items():
+            if t in meta:
+                continue
+            if t not in tracks:
+                raise SplitError(f"pattern '{p}' uses unknown track '{t}'")
+            ly = "groove" if p in fills else _part_layer(t, part, tracks[t], bass, skip)
+            groups.setdefault(ly, {})[t] = copy.deepcopy(part)
+        if not groups:
+            groups = {"parts": {}}
+        order = list(groups)
+        if len(order) > 1:
+            names = [f"{p}.{ly}" for ly in order]
+            rename[p] = names
+            seq = [("groove" if p in fills else _part_layer(t, part, tracks[t], bass, skip))
+                   for t, part in pat.items() if t not in meta]
+            runs = [x for i, x in enumerate(seq) if i == 0 or seq[i - 1] != x]
+            contiguous = len(runs) == len(set(runs))
+            if shared:
+                notices.append(f"pattern '{p}' split into {', '.join(names)}"
+                               + ("" if contiguous else " (its parts interleave layers)")
+                               + ": with shared seeds the render may differ (random draws change order)")
+        for ly in order:
+            if ly in skip:
+                notices.append(f"pattern '{p}': parts for {ly}, which the workflow skips")
+            name = p if len(order) == 1 else f"{p}.{ly}"
+            newpat = dict(meta, **groups[ly])
+            if charts and "harmony" not in skip:
+                # one chart per distinct chord string, named after the pattern (or pattern.track when the
+                # pattern's chord parts disagree); a string already charted is referenced, not repeated
+                cps = {t: pp["chords"] for t, pp in groups[ly].items()
+                       if isinstance(pp, dict) and isinstance(pp.get("chords"), str) and "@" not in pp["chords"]}
+                for t, s in cps.items():
+                    if s not in chart_of:
+                        cname = p if len(set(cps.values())) == 1 else f"{p}.{t}"
+                        while cname in chart_of.values():
+                            cname += "'"
+                        chart_of[s] = cname
+                        L["harmony"].setdefault("charts", {})[cname] = s
+                    newpat[t] = dict(groups[ly][t], chords="@" + chart_of[s])
+            L[ly].setdefault("patterns", {})[name] = newpat
+    form_arr = []
+    for sec in arr:
+        s = {}
+        nm = sec.get("name")
+        for k, v in sec.items():
+            own = "form" if _is_comment(k) else SECTION.get(k)
+            if own is None:
+                raise SplitError(f"arrangement section '{nm}': key '{k}' has no owning layer "
+                                 "(add it to engine/v2/layers.py SECTION)")
+            if own == "form":
+                s[k] = copy.deepcopy(v)
+            else:
+                L[own].setdefault("sections", {}).setdefault(nm, {})[k] = copy.deepcopy(v)
+                if own in skip:
+                    notices.append(f"section '{nm}': '{k}' belongs to {own}, which the workflow skips")
+        if "play" in s:
+            s["play"] = [x for p in s["play"] for x in rename.get(p, [p])]
+        form_arr.append(s)
+    L["form"]["arrangement"] = form_arr
+    return {ly: d for ly, d in L.items() if d}, notices

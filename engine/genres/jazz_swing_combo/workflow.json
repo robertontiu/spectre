@@ -1,0 +1,17 @@
+{
+ "genre": "jazz_swing_combo",
+ "about": "The v2 pilot: strand A of docs/JAZZ.md, the classic swing idiom in a modern small-combo recording (the strand of sessions 022-027). Oral-tradition family: the head and its changes are the given, the band performs over them.",
+ "source": "docs/V2.md 2.2 table, row 'Jazz, swing combo (the pilot)': B -> (P) -> H -> M -> F -> G -> A -> X, then Mix -> Holistic -> Master; D skipped; loop-backs X <-> A (comping answers the solo) and M -> H (reharmonisation). Bass in Parts (V2 2.1). Priority: V2 7.3 ('in jazz, for example, melody and lead beat mix concerns'); the other steps are unranked, so their conflicts go to the resolver. Research: docs/v2/producer-workflow.md sections 2.5, 7 and 8 (the order of time-keeping parts, solo, then responsive comping is the research's inference: real players do all three at once).",
+ "steps": ["brief", "palette", "harmony", "melody", "form", "groove", "parts", "performance", "mix", "holistic", "master"],
+ "merge": [],
+ "light": ["palette"],
+ "either_order": [],
+ "skip": ["detail"],
+ "loops_back": [
+  {"from": "performance", "to": "parts", "mutual": true, "why": "comping answers the solo"},
+  {"from": "melody", "to": "harmony", "why": "reharmonisation"}
+ ],
+ "priority": [["melody", "performance"], ["mix"]],
+ "bass": "parts",
+ "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
+}
