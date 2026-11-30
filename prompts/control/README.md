@@ -17,6 +17,18 @@ The same brief went to four runs, one per model:
 | 026-fixed-point-opus | Opus 5.5 | v028 |
 | 027-fixed-point-fable | Fable 5.2 | v033 |
 
+What the runs measured (the master report, the `listen` checks and the agents' transcripts):
+
+| | Haiku (024) | Sonnet (025) | Opus (026) | Fable (027) |
+|---|---|---|---|---|
+| Iterations | 27 | 22 | 31 | 37 |
+| Loudness / true peak | -14.0 LUFS / -1.1 dBTP | same | same | same |
+| Loudness range | 6.8 LU | 5.9 LU | 6.5 LU | 5.2 LU |
+| FIXED items | all held | all held | all held | all held |
+| Checks still flagged | 41-bar highlight drought (left open); bass thin at 100-250 Hz | "two songs" and the bar-100 freeze, explained in the journal | none | 33-bar drought (norm 32), explained in the journal |
+| Stopped a stage early | no | yes (mix 3 iterations, master 2) | no | no |
+| Token cost at API list prices | $1.96 | $4.05 | $14.38 | $25.38 |
+
 The sessions are backed up to the private mirror bucket (`tools/backup_sessions.py pull <NNN>`). None of them is published.
 
 The owner's conclusion, by ear: there is a noticeable improvement from each model to the next, from Haiku to Sonnet to Opus to Fable.
