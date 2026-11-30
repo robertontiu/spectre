@@ -1,0 +1,2344 @@
+{
+ "generated": "2026-11-30",
+ "spec": "docs/V2.md section 8",
+ "rule": "allowed: CC0, public domain, CC BY, permissive licences that allow released music; rejected: NC, ND, unclear",
+ "status_values": {
+  "accepted": "licence verified on the source page, usable",
+  "accepted_low_rank": "licence verified, quality or format makes it a fallback",
+  "needs_owner_decision": "licence outside the allowed list as written, or a manual step",
+  "unverified": "source page unreachable; do not use until verified",
+  "rejected": "not allowed"
+ },
+ "own_synth_token": "own_synth",
+ "libraries": [
+  {
+   "id": "salamander_grand",
+   "name": "Salamander Grand Piano V3",
+   "author": "Alexander Holm",
+   "version": "V3+2020-06-02 (FreePats build)",
+   "format": "SFZ + FLAC 48k/24 (also WAV, SF2)",
+   "size_mb": 742,
+   "license": "CC-BY-3.0 (author declared public domain 2022-03-04)",
+   "license_quote": "FreePats: \"Creative Commons Attribution 3.0 license.\" Author blog 2022-03-04: \"I've decided to public domain all my sampled instruments! yay! They are all yours now and you may do whatever you wish!\" archive.org item metadata still says CC BY 3.0.",
+   "license_source_url": "https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html ; https://rytmenpinne.wordpress.com/2022/03/04/good-news-everyone/",
+   "download_urls": [
+    "https://freepats.zenvoid.org/Piano/SalamanderGrandPiano/SalamanderGrandPiano-SFZ+FLAC-V3+20200602.tar.gz",
+    "https://archive.org/download/SalamanderGrandPianoV3/SalamanderGrandPianoV3_48khz24bit.tar.bz2"
+   ],
+   "redistributable": true,
+   "attribution": "Salamander Grand Piano V3 by Alexander Holm (CC BY 3.0; since 2022 public domain per the author). Credit kept as a courtesy and because the mirrors still state CC BY.",
+   "articulations": "Yamaha C5; 16 velocity layers, sampled in minor thirds; hammer-noise releases (1 layer, chromatic); string-resonance releases (3 layers); pedal noises. No round robins.",
+   "quality_notes": "The reference free grand; the base of most free piano builds (sfzinstruments remap, Accurate-Salamander retune). Bright, close AB pair; needs EQ/felt preset for ballads. Hilbricht FOSS list: recommended.",
+   "roles": [
+    "piano"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "upright_kw",
+   "name": "Upright Piano KW",
+   "author": "FreePats (Gonzalo, Roberto)",
+   "version": "2022-02-21",
+   "format": "SFZ+FLAC / SFZ+WAV / SF2",
+   "size_mb": 32,
+   "license": "CC0-1.0",
+   "license_quote": "\"Published under the terms of the Creative Commons CC0 1.0 public domain dedication.\"",
+   "license_source_url": "https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html",
+   "download_urls": [
+    "https://freepats.zenvoid.org/Piano/UprightPianoKW/UprightPianoKW-SFZ+FLAC-20220221.7z"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Kawai upright, 2 velocity layers, stereo, bass notes looped.",
+   "quality_notes": "Recorded with a Zoom H1 in a living room: character/lo-fi upright, not a studio piano. Fits hip hop and folk colour.",
+   "roles": [
+    "piano_upright"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "vcsl",
+   "name": "Versilian Community Sample Library (VCSL)",
+   "author": "Versilian Studios LLC (Sam Gossner)",
+   "version": "1.2.2-RC (tag v1.2.2-RC)",
+   "format": "WAV 44.1/48k + SFZ",
+   "size_mb": 4000,
+   "license": "CC0-1.0",
+   "license_quote": "README: \"This collection is under a Creative Commons 0 license. Essentially it's Public Domain- you can do whatever you want with these sounds (even make commercial software), no royalties, no credit, no special terms.\" LICENSE file: CC0 1.0 Universal.",
+   "license_source_url": "https://github.com/sgossner/VCSL",
+   "download_urls": [
+    "https://github.com/sgossner/VCSL (git clone, or per-file https://raw.githubusercontent.com/sgossner/VCSL/<commit>/<path>, as refs-chamber-vcsl already does)",
+    "https://github.com/sgossner/VCSL/releases (SFZ build; asset name not confirmed: github.com HTML is blocked from this session)"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "README: \"most articulations only have a single round robin and two to three velocity layers\". Verified in the tree: Tenor Saxophone (non-vibrato, vibrato, staccato; 2 layers), Saxello, recorders (S/A/T/B), ocarinas, pipe organ + Renaissance organ, harmonicas, concert harp, folk harp, psaltery (bowed and plucked), Steinway B + Kawai grands, Knight + Yamaha uprights, 5 harpsichords, vibraphone, marimba, xylophone, glockenspiel, tubular bells (3), hand chimes, Nepalese hand bells, sleigh bells, timpani (2), bass drums (3), snares, toms, cymbals, congas, bongos, darbuka, frame drum, cajon, claves, guiro, cabasa, cowbells, shakers, tambourines, triangles, agogo, mark tree, bell tree.",
+   "quality_notes": "Consistent mid-close recordings, thin on layers by design. The widest clean-licence source there is; best for percussion, mallets, harp, keys.",
+   "roles": [
+    "tenor_sax",
+    "vibraphone",
+    "marimba",
+    "glockenspiel",
+    "tubular_bells",
+    "hand_chimes",
+    "sleigh_bells",
+    "harp",
+    "folk_harp",
+    "psaltery",
+    "organ_pipe",
+    "recorder",
+    "timpani",
+    "orch_bass_drum",
+    "latin_percussion",
+    "darbuka",
+    "frame_drum",
+    "aux_percussion",
+    "harpsichord",
+    "piano"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "vsco2ce",
+   "name": "VS Chamber Orchestra 2: Community Edition",
+   "author": "Versilian Studios LLC (Sam Gossner, Simon Dalzell)",
+   "version": "1.1.0 (SFZ), samples 2.1.1",
+   "format": "WAV 44.1k 16/24-bit; SFZ branch",
+   "size_mb": 2300,
+   "license": "CC0-1.0",
+   "license_quote": "\"The library is under a Creative Commons 0 (i.e. public domain) license.\" \"Licensed under CC0 (Creative Commons Zero) you can do whatever you want with these samples.\" LICENSE file: CC0 1.0 Universal.",
+   "license_source_url": "https://versilian-studios.com/vsco-community/ ; https://github.com/sgossner/VSCO-2-CE",
+   "download_urls": [
+    "https://github.com/sgossner/VSCO-2-CE (master = WAV, branch SFZ / tag 1.1.0 = SFZ; git clone or raw per file)"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Verified in the tree. Strings: violin, viola, cello SECTIONS (sus vib, spiccato, pizz, tremolo); SOLO violin (arco vib, spic, pizz, trem); SOLO contrabass (sus vib, sus non-vib, spic, pizz, trem). Brass (solo): trumpet (sus, sus vib, stac, straight mute, harmon mute), horn (sus, stac, mute), tenor trombone (sus, vib, stac), \"old\" trombone (sustain, short, vibrato, falls, buzz), tuba (sus, stac). Woodwinds (solo): flute (sus NV, sus vib, exp vib, stac), oboe, clarinet, bassoon, piccolo. Harp, organ (loud/quiet), 2 uprights, timpani (hits + rolls), glockenspiel, xylophone, marimba, tubular bells, orchestral and VSCO 1 percussion (snares, bass drums, toms, cymbals, gong, congas, claves, guiro, cowbell, tambourine, triangle, sleigh bells). Mostly 2-3 dynamics, 1-2 round robins, sampled in thirds or wider.",
+   "quality_notes": "The only complete CC0 orchestra (Hilbricht: \"the only orchestra library that exists under our conditions\"). Dry, small-room; honest but sparse: no legato, no bass section, no section brass. Trumpet falls/mutes are a real asset for jazz.",
+   "roles": [
+    "strings_section",
+    "solo_violin",
+    "solo_contrabass",
+    "trumpet",
+    "trumpet_muted",
+    "horn",
+    "trombone",
+    "tuba",
+    "flute",
+    "oboe",
+    "clarinet",
+    "bassoon",
+    "piccolo",
+    "harp",
+    "organ_pipe",
+    "timpani",
+    "glockenspiel",
+    "xylophone",
+    "marimba",
+    "tubular_bells",
+    "orch_percussion",
+    "latin_percussion",
+    "sleigh_bells"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "iowa_mis",
+   "name": "University of Iowa Musical Instrument Samples (MIS)",
+   "author": "Lawrence Fritts, University of Iowa Electronic Music Studios",
+   "version": "1997-2014 sets",
+   "format": "AIFF single notes (16/44.1 mono; 24/96 stereo from 2011), no mapping",
+   "size_mb": null,
+   "license": "Custom: free without restrictions",
+   "license_quote": "\"Since 1997, these recordings have been freely available on this website and may be downloaded and used for any projects, without restrictions.\"",
+   "license_source_url": "https://theremin.music.uiowa.edu/MIS.html",
+   "download_urls": [
+    "https://theremin.music.uiowa.edu/MIS.html (per-instrument pages; files under https://theremin.music.uiowa.edu/sound%20files/...)"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Every chromatic note at pp / mf / ff; strings arco and pizz per string; winds with and without vibrato. Verified on the index: Bb soprano sax, Eb alto sax, Bb trumpet, tenor and bass trombone; also horn, tuba, flutes, oboe, clarinets, bassoon, violin, viola, cello, double bass, piano, vibraphone, marimba, xylophone, bells, crotales, cymbals. No round robins. Needs our own SFZ mapping.",
+   "quality_notes": "Anechoic chamber (piano excepted): very clean, dead dry, needs a room. Used in 270+ research papers; the engine's jazz and chamber synths are already fitted to it. Three true dynamics per note is more than VSCO/VCSL give.",
+   "roles": [
+    "alto_sax",
+    "soprano_sax",
+    "trumpet",
+    "trombone",
+    "bass_trombone",
+    "horn",
+    "tuba",
+    "flute",
+    "clarinet",
+    "oboe",
+    "bassoon",
+    "solo_violin",
+    "solo_viola",
+    "solo_cello",
+    "solo_contrabass",
+    "upright_bass",
+    "piano",
+    "vibraphone",
+    "marimba"
+   ],
+   "status": "accepted",
+   "notes": "No tenor or baritone sax in MIS."
+  },
+  {
+   "id": "philharmonia",
+   "name": "Philharmonia Orchestra sound samples",
+   "author": "Philharmonia Orchestra",
+   "version": "2020 archive",
+   "format": "MP3 single notes and phrases, zip per family",
+   "size_mb": null,
+   "license": "Custom: free in music, no redistribution as samples",
+   "license_quote": "\"You are free to use these samples as you wish, including releasing them as part of a commercial work. The only restriction is that they must not be sold or made available 'as is' (i.e. as samples or as a sampler instrument).\"",
+   "license_source_url": "https://philharmonia.co.uk/resources/sound-samples/",
+   "download_urls": [
+    "https://philharmonia.co.uk/resources/sound-samples/ (zips on philharmonia-assets.s3-eu-west-1.amazonaws.com)"
+   ],
+   "redistributable": false,
+   "attribution": null,
+   "articulations": "Many lengths (0.25 s to long), dynamics pp-ff, articulations (normal, staccato, legato phrases, tongued slur, crescendo, subtone on sax). Alto saxophone, clarinet, bass clarinet, oboe, cor anglais, bassoon, flute, trumpet, trombone, horn, tuba, strings, guitar, mandolin, banjo, percussion.",
+   "quality_notes": "Fine players, but MP3 only and short notes: a measurement reference and last-resort layer, not a main instrument. NEVER mirror (already the rule for refs-sax-phil).",
+   "roles": [
+    "alto_sax",
+    "clarinet",
+    "cor_anglais",
+    "mandolin"
+   ],
+   "status": "accepted_low_rank",
+   "notes": ""
+  },
+  {
+   "id": "musescore_general",
+   "name": "MuseScore General SoundFont",
+   "author": "S. Christian Collins (from FluidR3 by Frank Wen; FluidR3Mono by Michael Cowgill)",
+   "version": "0.2 (2020-07-10)",
+   "format": "SF2 (216 MB) / SF3 (40 MB)",
+   "size_mb": 216,
+   "license": "MIT",
+   "license_quote": "\"MuseScore_General.sf2 is shared under the MIT license as described in COPYING, as was FluidR3Mono and FluidR3 before it. The acknowledgements and copyright notices above must be included in any derivative work.\" Frank Wen: \"I hereby release Fluid under the MIT license, as described in COPYING.\"",
+   "license_source_url": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General_License.md",
+   "download_urls": [
+    "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf2",
+    "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf3"
+   ],
+   "redistributable": true,
+   "attribution": "Needed only when the SoundFont itself is redistributed or modified (keep the MIT notice and the copyright lines: Frank Wen 2000-02, Michael Cowgill 2014-17, S. Christian Collins 2018-19, Ethan Winer 2002, Michael Schorsch 2016). Not needed for music; a credits-page line is a courtesy.",
+   "articulations": "Full General MIDI set + drum kits; 1-4 velocity layers; no round robins. Covers what nothing else does: celesta, accordion, dulcimer, pan flute, shakuhachi, bagpipe, fiddle, choir aahs, taiko, steel drums, orchestra hit.",
+   "quality_notes": "A GM bank: usable filler, never a lead. It supersedes FluidR3 (same MIT lineage, improved programming), so FluidR3 is not listed separately.",
+   "roles": [
+    "gm_fallback",
+    "celesta",
+    "accordion",
+    "pan_flute",
+    "dulcimer",
+    "choir",
+    "taiko",
+    "trumpet_section",
+    "sax_section",
+    "euphonium"
+   ],
+   "status": "accepted_low_rank",
+   "notes": "FluidR3_GM itself: same MIT grant by Frank Wen, quoted inside this licence file. The original author page (member.keymusician.com) was unreachable (502), so MuseScore General is the build to use."
+  },
+  {
+   "id": "drskit",
+   "name": "DRSKit (DrumGizmo)",
+   "author": "DrumGizmo team (Lars Muldjord, Bent Bisballe Nyeng and others)",
+   "version": "2.1 (DrumGizmo format); 1.0 SFZ port",
+   "format": "DrumGizmo XML + multichannel WAV (13 ch); SFZ port FLAC",
+   "size_mb": 2803,
+   "license": "CC-BY-4.0",
+   "license_quote": "\"The DRSKit drumkit source files are released under the Creative Commons Attribution 4.0 International License. When the samples are used in a composition, any context in which other credits (e.g. to performers) are presented must include an attribution.\"",
+   "license_source_url": "https://drumgizmo.org/wiki/doku.php?id=kits:drskit",
+   "download_urls": [
+    "https://drumgizmo.org/kits/DRSKit/DRSKit2_1.zip",
+    "https://github.com/sfzinstruments/DrumGizmo.DRSKit (SFZ port, 754 MB, git clone)"
+   ],
+   "redistributable": true,
+   "attribution": "Drum samples provided by DrumGizmo.org (DRSKit, CC BY 4.0).",
+   "articulations": "\"usable for everything from jazz to rock\"; 13 microphones (close, overheads, ambience); many hits per drum with power-ranked velocity selection; SFZ port has Full / No whiskers / Whiskers-only kits (\"whiskers\" = brushes).",
+   "quality_notes": "Unprocessed multi-mic kit, mixed like a real one. One of the two free kits with brushes. The SFZ port is what sfizz can play; the native format needs DrumGizmo.",
+   "roles": [
+    "drum_kit_jazz",
+    "drum_kit_brushes",
+    "drum_kit_rock"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "muldjordkit",
+   "name": "MuldjordKit (DrumGizmo)",
+   "author": "Lars Muldjord / DrumGizmo",
+   "version": "3.0; FreePats stereo SFZ 2020-10-18",
+   "format": "DrumGizmo (16 ch); SFZ/SF2 stereo (FreePats)",
+   "size_mb": 2537,
+   "license": "CC-BY-4.0",
+   "license_quote": "\"The MuldjordKit drumkit source files are released under the Creative Commons Attribution 4.0 International License. Attribution requirement as per January 2021: When used in compositions, attribution must be made in the album credits (or similar album liner notes) as 'Drum samples provided by DrumGizmo.org'.\"",
+   "license_source_url": "https://drumgizmo.org/wiki/doku.php?id=kits:muldjordkit",
+   "download_urls": [
+    "https://drumgizmo.org/kits/MuldjordKit/MuldjordKit3.zip",
+    "https://github.com/freepats/muldjordkit/releases/download/2020-10-18/MuldjordKit-SFZ+WAV-20201018.7z"
+   ],
+   "redistributable": true,
+   "attribution": "Drum samples provided by DrumGizmo.org",
+   "articulations": " Tama Superstar; 2 kicks, toms, snare, hats, 2 rides, crashes, china; velocity layers and randomised hits.",
+   "quality_notes": "\"a metal or rock kit\" (port README). Hard-hit, good for pop/rock, wrong for jazz.",
+   "roles": [
+    "drum_kit_rock"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "naked_drums",
+   "name": "Naked Drums (SFZ)",
+   "author": "Wilkinson Audio; SFZ by kinwie",
+   "version": "SFZ v2 port",
+   "format": "SFZ + FLAC 44.1k",
+   "size_mb": 1300,
+   "license": "CC-BY-4.0",
+   "license_quote": "README: \"This work is licensed under a Creative Commons Attribution 4.0 International License.\" LICENSE: Attribution 4.0 International.",
+   "license_source_url": "https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums",
+   "download_urls": [
+    "https://github.com/sfzinstruments/WilkinsonAudio.NakedDrums (git clone)"
+   ],
+   "redistributable": true,
+   "attribution": "Naked Drums by Wilkinson Audio, SFZ version by kinwie (CC BY 4.0).",
+   "articulations": "\"10 round-robins, up to 5 velocity layers and several mic layers (Direct, OH, Close room, Far rooms, Mid-side and Wide OH)\". Yamaha Recording Custom; 2 snares, 5 toms, 2 crashes, 2 chinas, 2 splashes, ride (bow + bell), variable hi-hat.",
+   "quality_notes": "The deepest round-robin count of any free kit: best pick for pop/rock realism.",
+   "roles": [
+    "drum_kit_rock",
+    "drum_kit_pop"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "virtuosity_drums",
+   "name": "Virtuosity Drums",
+   "author": "Karoryfer Samples (D. Smolken and collaborators)",
+   "version": "0.925",
+   "format": "SFZ + WAV",
+   "size_mb": 1227,
+   "license": "CC0-1.0",
+   "license_quote": "\"All our free sample libraries are under a Creative Commons Zero license. Older downloads may include a less permissive license, but we changed that and now they are all CC0.\" (https://shop.karoryfer.com/pages/free-samples); repo LICENSE = CC0 1.0 Universal",
+   "license_source_url": "https://shop.karoryfer.com/pages/free-samples",
+   "download_urls": [
+    "https://github.com/sfzinstruments/virtuosity_drums/releases/download/v0.925/Virtuosity_Drums_v0.925.zip"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Jazz kit played with sticks. Kick (snares on/off); snare: centre, off-centre, rimshot, stickshot, cross-stick, hand-muted, flam, buzz, continuous roll; 2 toms; hi-hat closed / half / 3/4 / open / pedal / splash; ride normal + bell, flat ride, crash, sizzle crash; aux percussion (cowbell, vibraslap, bongos, congas, tumba, timbales). \"Up to 36 Dynamic Layers\" on drums (wave technique, no round robins); cymbals: discrete layers x 4 round robins; 6 mixable mic positions.",
+   "quality_notes": "Source page: \"open source (Creative Commons 0) contemporary Jazz drum kit library, performed with sticks ... recorded in the style of a live recording\". The best-fitting free kit for the jazz genres. No brushes.",
+   "roles": [
+    "drum_kit_jazz",
+    "latin_percussion"
+   ],
+   "status": "accepted",
+   "notes": "Published by Versilian Studios with Karoryfer; source page https://versilian-studios.com/virtuosity-drums/ states CC0."
+  },
+  {
+   "id": "swirly_drums",
+   "name": "Swirly Drums",
+   "author": "Karoryfer Samples (D. Smolken and collaborators)",
+   "version": "1.104",
+   "format": "SFZ + WAV",
+   "size_mb": 869,
+   "license": "CC0-1.0",
+   "license_quote": "\"All our free sample libraries are under a Creative Commons Zero license. Older downloads may include a less permissive license, but we changed that and now they are all CC0.\" (https://shop.karoryfer.com/pages/free-samples); repo LICENSE = CC0 1.0 Universal (no LICENSE file found at the repo root; the vendor statement covers it)",
+   "license_source_url": "https://shop.karoryfer.com/pages/free-samples",
+   "download_urls": [
+    "https://github.com/sfzinstruments/karoryfer.swirly-drums/releases/download/v1.104/Swirly.Drums_1104.zip"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Brushes only (\"No, nothing here is played with sticks\"): snare centre, edge, dig, long and short stir, long and short flutter; hi-hat at 6 openness degrees, chick, splash; ride, crashes, splash, china; 5 toms; 20\" marching kick and cajon kick; cowbell, djembe, darbuka, bongos. 4,700+ samples.",
+   "quality_notes": "A punk/indie kit by design, not a jazz kit, but the only free library with real brush stirs (the sustained swish a jazz ballad needs).",
+   "roles": [
+    "drum_kit_brushes",
+    "darbuka"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "big_rusty",
+   "name": "Big Rusty Drums",
+   "author": "Karoryfer Samples (D. Smolken and collaborators)",
+   "version": "1.100",
+   "format": "SFZ + WAV",
+   "size_mb": 620,
+   "license": "CC0-1.0",
+   "license_quote": "\"All our free sample libraries are under a Creative Commons Zero license. Older downloads may include a less permissive license, but we changed that and now they are all CC0.\" (https://shop.karoryfer.com/pages/free-samples); repo LICENSE = CC0 1.0 Universal",
+   "license_source_url": "https://shop.karoryfer.com/pages/free-samples",
+   "download_urls": [
+    "https://github.com/sfzinstruments/karoryfer.big-rusty-drums/releases/download/v1.100/Big_Rusty_Drums_1100.zip"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Oversized 1980s Polish kit; multi-mic; sticks.",
+   "quality_notes": "Big, roomy rock character.",
+   "roles": [
+    "drum_kit_rock"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "gogodze2",
+   "name": "Gogodze Phu Vol II",
+   "author": "Karoryfer Samples (D. Smolken and collaborators)",
+   "version": "1.001",
+   "format": "SFZ + WAV",
+   "size_mb": 140,
+   "license": "CC0-1.0",
+   "license_quote": "\"All our free sample libraries are under a Creative Commons Zero license. Older downloads may include a less permissive license, but we changed that and now they are all CC0.\" (https://shop.karoryfer.com/pages/free-samples); repo LICENSE = CC0 1.0 Universal",
+   "license_source_url": "https://shop.karoryfer.com/pages/free-samples",
+   "download_urls": [
+    "https://github.com/sfzinstruments/karoryfer.gogodze-phu-vol-ii/releases/download/v1.001/Karoryfer_Gogodze_Phu_vol_II.v1.001.zip"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Variable-fidelity kit (lo-fi to hi-fi control).",
+   "quality_notes": "Suits boom-bap / lo-fi hip hop drums.",
+   "roles": [
+    "drum_kit_lofi"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "gogodze1",
+   "name": "Gogodze Phu Vol I",
+   "author": "Karoryfer Samples (D. Smolken and collaborators)",
+   "version": "1.001",
+   "format": "SFZ + WAV",
+   "size_mb": 31,
+   "license": "CC0-1.0",
+   "license_quote": "\"All our free sample libraries are under a Creative Commons Zero license. Older downloads may include a less permissive license, but we changed that and now they are all CC0.\" (https://shop.karoryfer.com/pages/free-samples); repo LICENSE = CC0 1.0 Universal",
+   "license_source_url": "https://shop.karoryfer.com/pages/free-samples",
+   "download_urls": [
+    "https://github.com/sfzinstruments/karoryfer.gogodze-phu-vol-i/releases/download/v1.001/Karoryfer.Gogodze_Phu_vol_I.v1.001.zip"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Five Ghanaian bobobo drums (2 articulations each, finger rolls with dynamics control) and a cajon; tune +-1 octave.",
+   "quality_notes": "Low hand drums; tuned down they stand in for cinematic ensemble drums.",
+   "roles": [
+    "cinematic_drums",
+    "hand_drums"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "meatbass",
+   "name": "Meatbass",
+   "author": "Karoryfer Samples (D. Smolken and collaborators)",
+   "version": "1.001",
+   "format": "SFZ + WAV",
+   "size_mb": 255,
+   "license": "CC0-1.0",
+   "license_quote": "\"All our free sample libraries are under a Creative Commons Zero license. Older downloads may include a less permissive license, but we changed that and now they are all CC0.\" (https://shop.karoryfer.com/pages/free-samples); repo LICENSE = CC0 1.0 Universal",
+   "license_source_url": "https://shop.karoryfer.com/pages/free-samples",
+   "download_urls": [
+    "https://github.com/sfzinstruments/karoryfer.meatbass/releases/download/v1.001/Karoryfer.Meatbass.v1.001.zip"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "1958 Otto Rubner double bass. Pizzicato: 4 velocity layers x 4 round robins, plus percussive noises; arco: mod-wheel dynamics, or 3 or 5 velocity layers, 2 round robins; looped and unlooped sustains.",
+   "quality_notes": "Bedroom Producers Blog: \"more consistent, cleaner and warmer sounding\" than the earlier D. Smolken bass. The standard free jazz upright.",
+   "roles": [
+    "upright_bass",
+    "solo_contrabass"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "sneakybass",
+   "name": "Sneakybass",
+   "author": "Karoryfer Samples (D. Smolken and collaborators)",
+   "version": "1.000",
+   "format": "SFZ + WAV",
+   "size_mb": 341,
+   "license": "CC0-1.0",
+   "license_quote": "\"All our free sample libraries are under a Creative Commons Zero license. Older downloads may include a less permissive license, but we changed that and now they are all CC0.\" (https://shop.karoryfer.com/pages/free-samples); repo LICENSE = CC0 1.0 Universal",
+   "license_source_url": "https://shop.karoryfer.com/pages/free-samples",
+   "download_urls": [
+    "https://github.com/sfzinstruments/karoryfer.sneakybass/releases/download/v1.000/Sneakybass_v1.000.zip"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Same bass as Meatbass, pizzicato at very quiet dynamics.",
+   "quality_notes": "A soft layer under Meatbass for ballads.",
+   "roles": [
+    "upright_bass"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "ergo_eub",
+   "name": "Ergo electric upright bass",
+   "author": "Karoryfer Samples (D. Smolken and collaborators)",
+   "version": "1.001",
+   "format": "SFZ + WAV",
+   "size_mb": 201,
+   "license": "CC0-1.0",
+   "license_quote": "\"All our free sample libraries are under a Creative Commons Zero license. Older downloads may include a less permissive license, but we changed that and now they are all CC0.\" (https://shop.karoryfer.com/pages/free-samples); repo LICENSE = CC0 1.0 Universal",
+   "license_source_url": "https://shop.karoryfer.com/pages/free-samples",
+   "download_urls": [
+    "https://github.com/sfzinstruments/karoryfer.ergo/releases/download/v1.001/Karoryfer.Ergo_EUB.v1.001.zip"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Electric upright (piezo): pizzicato and arco, round robins.",
+   "quality_notes": "Close to the \"baby bass\" of salsa and Latin pop.",
+   "roles": [
+    "baby_bass",
+    "upright_bass"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "shinyguitar",
+   "name": "Shinyguitar",
+   "author": "Karoryfer Samples (D. Smolken and collaborators)",
+   "version": "1.002",
+   "format": "SFZ + WAV",
+   "size_mb": 368,
+   "license": "CC0-1.0",
+   "license_quote": "\"All our free sample libraries are under a Creative Commons Zero license. Older downloads may include a less permissive license, but we changed that and now they are all CC0.\" (https://shop.karoryfer.com/pages/free-samples); repo LICENSE = CC0 1.0 Universal",
+   "license_source_url": "https://shop.karoryfer.com/pages/free-samples",
+   "download_urls": [
+    "https://github.com/sfzinstruments/karoryfer.shinyguitar/releases/download/v1.002/Karoryfer.Shinyguitar.v1.002.zip"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Archtop guitar played by D. Smolken; sustained notes with velocity layers and round robins, release noises.",
+   "quality_notes": "README: \"It contains samples of an archtop guitar\". The only free archtop: the jazz comping guitar.",
+   "roles": [
+    "archtop_guitar"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "black_green_guitars",
+   "name": "Black And Green Guitars",
+   "author": "Karoryfer Samples (D. Smolken and collaborators)",
+   "version": "1.000",
+   "format": "SFZ + WAV",
+   "size_mb": 482,
+   "license": "CC0-1.0",
+   "license_quote": "\"All our free sample libraries are under a Creative Commons Zero license. Older downloads may include a less permissive license, but we changed that and now they are all CC0.\" (https://shop.karoryfer.com/pages/free-samples); repo LICENSE = CC0 1.0 Universal",
+   "license_source_url": "https://shop.karoryfer.com/pages/free-samples",
+   "download_urls": [
+    "https://github.com/sfzinstruments/karoryfer.black-and-green-guitars/releases/download/v1.000/Karoryfer_Black_And_Green_Guitars_1000.zip"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Two hollowbody electrics (Gretsch Anniversary, Hofner Club), recorded direct.",
+   "quality_notes": "Clean hollowbody tone for pop/rock and jazz-adjacent parts; needs our amp/cab stage.",
+   "roles": [
+    "electric_guitar_clean",
+    "archtop_guitar"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "emilyguitar",
+   "name": "Emilyguitar",
+   "author": "Karoryfer Samples (D. Smolken and collaborators)",
+   "version": "1.001",
+   "format": "SFZ + WAV",
+   "size_mb": 104,
+   "license": "CC0-1.0",
+   "license_quote": "\"All our free sample libraries are under a Creative Commons Zero license. Older downloads may include a less permissive license, but we changed that and now they are all CC0.\" (https://shop.karoryfer.com/pages/free-samples); repo LICENSE = CC0 1.0 Universal",
+   "license_source_url": "https://shop.karoryfer.com/pages/free-samples",
+   "download_urls": [
+    "https://github.com/sfzinstruments/karoryfer.emilyguitar/releases/download/v1.001/Karoryfer.Emilyguitar.v1.001.zip"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Electric guitar recorded direct: 4 velocity layers x 3 round robins, release samples (4 RR), noises (5 RR); muted notes; power/minor/major barre chords by keyswitch.",
+   "quality_notes": "General-purpose DI guitar; feed it to the engine amp.",
+   "roles": [
+    "electric_guitar_clean",
+    "electric_guitar_dist"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "growlybass",
+   "name": "Growlybass",
+   "author": "Karoryfer Samples (D. Smolken and collaborators)",
+   "version": "1.002",
+   "format": "SFZ + WAV",
+   "size_mb": 168,
+   "license": "CC0-1.0",
+   "license_quote": "\"All our free sample libraries are under a Creative Commons Zero license. Older downloads may include a less permissive license, but we changed that and now they are all CC0.\" (https://shop.karoryfer.com/pages/free-samples); repo LICENSE = CC0 1.0 Universal",
+   "license_source_url": "https://shop.karoryfer.com/pages/free-samples",
+   "download_urls": [
+    "https://github.com/sfzinstruments/karoryfer.growlybass/releases/download/v1.002/Karoryfer.Growlybass.v1.002.zip"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Squier Jazz bass, picked, DI: sustains 4 velocity layers x 4 round robins; staccato and releases 5 RR; pick scrapes.",
+   "quality_notes": "Solid rock/pop electric bass.",
+   "roles": [
+    "electric_bass"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "black_blue_basses",
+   "name": "Black And Blue Basses",
+   "author": "Karoryfer Samples (D. Smolken and collaborators)",
+   "version": "1.002",
+   "format": "SFZ + WAV",
+   "size_mb": 1009,
+   "license": "CC0-1.0",
+   "license_quote": "\"All our free sample libraries are under a Creative Commons Zero license. Older downloads may include a less permissive license, but we changed that and now they are all CC0.\" (https://shop.karoryfer.com/pages/free-samples); repo LICENSE = CC0 1.0 Universal (no LICENSE file found at the repo root; the vendor statement covers it)",
+   "license_source_url": "https://shop.karoryfer.com/pages/free-samples",
+   "download_urls": [
+    "https://github.com/sfzinstruments/karoryfer.black-and-blue-basses/releases/download/v1.002/Black_And_Blue_Basses_1002.zip"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Two 5-string bass guitars.",
+   "quality_notes": "Largest free electric bass set; low B for modern pop.",
+   "roles": [
+    "electric_bass"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "weresax",
+   "name": "Weresax",
+   "author": "Karoryfer Samples (D. Smolken and collaborators)",
+   "version": "1.003",
+   "format": "SFZ + WAV",
+   "size_mb": 198,
+   "license": "CC0-1.0",
+   "license_quote": "\"All our free sample libraries are under a Creative Commons Zero license. Older downloads may include a less permissive license, but we changed that and now they are all CC0.\" (https://shop.karoryfer.com/pages/free-samples); repo LICENSE = CC0 1.0 Universal",
+   "license_source_url": "https://shop.karoryfer.com/pages/free-samples",
+   "download_urls": [
+    "https://github.com/sfzinstruments/karoryfer.weresax/releases/download/v1.003/Karoryfer.Weresax.v.1.003.zip"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Alto saxophone, chromatic, 256 samples; vibrato engine with nine parameters, breath-noise and mic-blend controls.",
+   "quality_notes": "Scripted vibrato rather than recorded phrasing; section use and A/B candidate.",
+   "roles": [
+    "alto_sax"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "bear_sax",
+   "name": "Bear Sax",
+   "author": "Karoryfer Samples (D. Smolken and collaborators)",
+   "version": "1.004",
+   "format": "SFZ + WAV",
+   "size_mb": 131,
+   "license": "CC0-1.0",
+   "license_quote": "\"All our free sample libraries are under a Creative Commons Zero license. Older downloads may include a less permissive license, but we changed that and now they are all CC0.\" (https://shop.karoryfer.com/pages/free-samples); repo LICENSE = CC0 1.0 Universal",
+   "license_source_url": "https://shop.karoryfer.com/pages/free-samples",
+   "download_urls": [
+    "https://github.com/sfzinstruments/karoryfer.bear-sax/releases/download/v1.004/Karoryfer.Bear_Sax.v1.004.zip"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "1926 Conn baritone sax: sustain, marcato, staccato, subtone, growl (keyswitched); CC1 dynamics on sustains; fingering and breath noises.",
+   "quality_notes": "The only free sax with subtone and growl; anchors a big-band sax section.",
+   "roles": [
+    "baritone_sax"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "war_tuba",
+   "name": "War Tuba",
+   "author": "Karoryfer Samples (D. Smolken and collaborators)",
+   "version": "1.002",
+   "format": "SFZ + WAV",
+   "size_mb": 109,
+   "license": "CC0-1.0",
+   "license_quote": "\"All our free sample libraries are under a Creative Commons Zero license. Older downloads may include a less permissive license, but we changed that and now they are all CC0.\" (https://shop.karoryfer.com/pages/free-samples); repo LICENSE = CC0 1.0 Universal",
+   "license_source_url": "https://shop.karoryfer.com/pages/free-samples",
+   "download_urls": [
+    "https://github.com/sfzinstruments/karoryfer.war-tuba/releases/download/v1.002/Karoryfer_War_Tuba_v1002.zip"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Tuba: staccatissimo, staccato, sustain (CC dynamics), valve and breath noises.",
+   "quality_notes": "Folk-punk player; good for fanfare (Romanian brass) and carol bass.",
+   "roles": [
+    "tuba"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "bigcat_cello",
+   "name": "Karoryfer x bigcat Cello",
+   "author": "Karoryfer Samples (D. Smolken and collaborators)",
+   "version": "1.001",
+   "format": "SFZ + WAV",
+   "size_mb": 133,
+   "license": "CC0-1.0",
+   "license_quote": "\"All our free sample libraries are under a Creative Commons Zero license. Older downloads may include a less permissive license, but we changed that and now they are all CC0.\" (https://shop.karoryfer.com/pages/free-samples); repo LICENSE = CC0 1.0 Universal",
+   "license_source_url": "https://shop.karoryfer.com/pages/free-samples",
+   "download_urls": [
+    "https://github.com/sfzinstruments/karoryfer-bigcat.cello/releases/download/v1.001/Karoryfer_Bigcat_cello.v1.001.zip"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Solo cello: sustain, staccato, scripted marcato, pizzicato; velocity or mod-wheel dynamics.",
+   "quality_notes": "Fills the solo cello gap VSCO 2 CE leaves (it has only a cello section).",
+   "roles": [
+    "solo_cello"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "freepats_tenor_sax",
+   "name": "FreePats Tenor Saxophone",
+   "author": "FreePats (from VCSL samples)",
+   "version": "2020-07-17",
+   "format": "SFZ+WAV / SF2",
+   "size_mb": 40,
+   "license": "CC0-1.0",
+   "license_quote": "\"Made with samples of the Versilian Community Sample Library ... Published under the terms of the Creative Commons CC0 1.0 public domain dedication.\"",
+   "license_source_url": "https://freepats.zenvoid.org/Reed/saxophone.html",
+   "download_urls": [
+    "https://freepats.zenvoid.org/Reed/TenorSaxophone/TenorSaxophone-SFZ-20200717.tar.xz"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "VCSL tenor, edited, with infinite sustain loops.",
+   "quality_notes": "Ready-made mapping of the VCSL tenor.",
+   "roles": [
+    "tenor_sax"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "mtg_solo_sax",
+   "name": "MTG Solo Sax",
+   "author": "Music Technology Group, Universitat Pompeu Fabra (Good-sounds recordings); SFZ on sfzinstruments",
+   "version": "SFZ port",
+   "format": "SFZ + FLAC 48k",
+   "size_mb": 110,
+   "license": "CC-BY-4.0",
+   "license_quote": "README: \"This work is licensed under a Creative Commons Attribution 4.0 International License.\" LICENSE: Attribution 4.0 International.",
+   "license_source_url": "https://github.com/sfzinstruments/MTG.SoloSax",
+   "download_urls": [
+    "https://github.com/sfzinstruments/MTG.SoloSax (git clone)"
+   ],
+   "redistributable": true,
+   "attribution": "MTG Solo Sax: saxophone recordings by the Music Technology Group, Universitat Pompeu Fabra (CC BY 4.0).",
+   "articulations": "Soprano, alto, tenor, baritone. \"The notes range has 3 round-robins using neighbour keys ... Mapped to 2 velocity layers, except the Baritone has 3\"; breath and key-click noises; looped and non-looped presets.",
+   "quality_notes": "Same MTG recordings the engine `sax` was fitted to (refs-sax). Classical-style sustained notes: all four saxes in one consistent set, which is what a section needs.",
+   "roles": [
+    "tenor_sax",
+    "alto_sax",
+    "soprano_sax",
+    "baritone_sax",
+    "sax_section"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "jrhodes3d",
+   "name": "jRhodes3d",
+   "author": "Jeff Learman",
+   "version": "3d",
+   "format": "SFZ + FLAC/WAV",
+   "size_mb": null,
+   "license": "CC-BY (samples) / CC0 for music use",
+   "license_quote": "LICENSE: \"License for samples: CC BY. License for everything else: CC0. License for musicians using this to make music: CC0 ... You can use the sounds in any way in your works as an artist, just as you could with a real instrument.\"",
+   "license_source_url": "https://github.com/sfzinstruments/jlearman.jRhodes3d",
+   "download_urls": [
+    "https://github.com/sfzinstruments/jlearman.jRhodes3d (git clone)"
+   ],
+   "redistributable": true,
+   "attribution": "None for music (CC0). If the samples are redistributed: jRhodes3 samples by Jeff Learman (CC BY).",
+   "articulations": "1977 Rhodes Mark I Stage 73: 5 velocity layers, 67 samples; mono, stereo and stereo-vibrato mappings, with or without velocity crossfade.",
+   "quality_notes": "The standard free Rhodes.",
+   "roles": [
+    "electric_piano"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "greg_sullivan_ep",
+   "name": "Greg Sullivan E-Pianos",
+   "author": "Greg Sullivan",
+   "version": "SFZ v2 port",
+   "format": "SFZ + FLAC",
+   "size_mb": 21.5,
+   "license": "CC-BY-3.0",
+   "license_quote": "README: \"This work is licensed under a Creative Commons Attribution 3.0 Unported License.\"",
+   "license_source_url": "https://github.com/sfzinstruments/GregSullivan.E-Pianos",
+   "download_urls": [
+    "https://github.com/sfzinstruments/GregSullivan.E-Pianos (git clone)"
+   ],
+   "redistributable": true,
+   "attribution": "E-Pianos by Greg Sullivan (CC BY 3.0).",
+   "articulations": "Three electric pianos.",
+   "quality_notes": "Small; second choice after jRhodes3d.",
+   "roles": [
+    "electric_piano"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "headroom_piano",
+   "name": "Headroom Piano",
+   "author": "Bengt Nilsson; SFZ by kinwie",
+   "version": "SFZ v2 port",
+   "format": "SFZ + FLAC",
+   "size_mb": 156,
+   "license": "CC-BY-4.0",
+   "license_quote": "LICENSE: Attribution 4.0 International.",
+   "license_source_url": "https://github.com/sfzinstruments/BengtNilsson.HeadroomPiano",
+   "download_urls": [
+    "https://github.com/sfzinstruments/BengtNilsson.HeadroomPiano (git clone)"
+   ],
+   "redistributable": true,
+   "attribution": "Headroom Piano by Bengt Nilsson (CC BY 4.0); the name must be kept.",
+   "articulations": "Yamaha C3, two mic positions, 5 velocity layers, 300 samples; an \"Intimate Piano\" preset from the softest layer.",
+   "quality_notes": "Softer alternative to Salamander; the intimate preset suits chamber/felt briefs.",
+   "roles": [
+    "piano",
+    "piano_soft"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "freepats_accordion",
+   "name": "Button Accordion HN",
+   "author": "FreePats (Jeff Stauffer, michael02022)",
+   "version": "2024-03-29",
+   "format": "SFZ+WAV / SFZ+FLAC",
+   "size_mb": 7,
+   "license": "CC0-1.0",
+   "license_quote": "\"Published under the terms of the Creative Commons CC0 1.0 public domain dedication.\"",
+   "license_source_url": "https://freepats.zenvoid.org/Organ/accordion.html",
+   "download_urls": [
+    "https://github.com/freepats/button-accordion-HN/releases/download/2024-03-29/ButtonAccordionHN-SFZ+WAV-20240329.7z"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Hohner button accordion; single dynamic, looped sustains.",
+   "quality_notes": "Tiny (7 MB) and static, but a real accordion with a clean licence; the only one found.",
+   "roles": [
+    "accordion"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "freepats_nylon",
+   "name": "Spanish Classical Guitar",
+   "author": "FreePats (Roberto)",
+   "version": "2019-06-18",
+   "format": "SFZ / SF2",
+   "size_mb": 7,
+   "license": "CC0-1.0",
+   "license_quote": "\"Published under the terms of the Creative Commons CC0 1.0 public domain dedication.\"",
+   "license_source_url": "https://freepats.zenvoid.org/Guitar/acoustic-guitar.html",
+   "download_urls": [
+    "https://freepats.zenvoid.org/Guitar/SpanishClassicalGuitar/SpanishClassicalGuitar-SFZ+FLAC-20190618.7z"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Nylon-string guitar, single layer.",
+   "quality_notes": "Source page admits \"The recording conditions were far from ideal, so several filters have been applied to reduce noise\". Weak.",
+   "roles": [
+    "nylon_guitar"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "freepats_eguitar",
+   "name": "FSBS electric guitar (clean, dist1, dist2)",
+   "author": "FreePats",
+   "version": "2026-08-07 (clean); 2022-09-11 (dist)",
+   "format": "SFZ+WAV",
+   "size_mb": null,
+   "license": "CC0-1.0",
+   "license_quote": "\"Published under the terms of the Creative Commons CC0 1.0 public domain dedication.\"",
+   "license_source_url": "https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html",
+   "download_urls": [
+    "https://github.com/freepats/electric-guitar-FSBS-clean/releases/download/2026-08-07/EGuitarFSBS-clean-SFZ+WAV-20260807.7z",
+    "https://github.com/freepats/electric-guitar-FSBS-dist1/releases/download/2022-09-11/EGuitarFSBS-dist1-SFZ+WAV-20220911.7z"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Clean and two pre-distorted electric guitars.",
+   "quality_notes": "Maintained (clean build updated 2026).",
+   "roles": [
+    "electric_guitar_clean",
+    "electric_guitar_dist"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "freepats_ebass",
+   "name": "Electric Bass YR (picked, finger)",
+   "author": "FreePats (Andrea Biasior)",
+   "version": "2019-09-30",
+   "format": "SFZ+WAV",
+   "size_mb": null,
+   "license": "CC0-1.0",
+   "license_quote": "\"...under the terms of the Creative Commons CC0 1.0 public domain dedication.\"",
+   "license_source_url": "https://freepats.zenvoid.org/ElectricGuitar/clean-electric-bass.html",
+   "download_urls": [
+    "https://github.com/freepats/electric-bass-YR/releases/download/2019-09-30/FingerBassYR-SFZ+WAV-20190930.7z",
+    "https://github.com/freepats/electric-bass-YR/releases/download/2019-09-30/PickedBassYR-SFZ+WAV-20190930.7z"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Yamaha RBX, finger and pick.",
+   "quality_notes": "The only free FINGER-style electric bass found (Karoryfer basses are picked).",
+   "roles": [
+    "electric_bass"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "freepats_world_perc",
+   "name": "World Percussion",
+   "author": "FreePats (Xavimart, Gonzalo, Roberto)",
+   "version": "2020-09-05",
+   "format": "SFZ / SF2 / Hydrogen",
+   "size_mb": 13,
+   "license": "CC0-1.0",
+   "license_quote": "\"Published under the terms of the Creative Commons CC0 1.0 public domain dedication.\"",
+   "license_source_url": "https://freepats.zenvoid.org/Percussion/world-and-rare-percussion.html",
+   "download_urls": [
+    "https://github.com/freepats/world-percussion/releases/download/2020-09-05/WorldPercussion-SFZ+WAV-20200905.7z"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Cajon, bongos, egg shaker, tambourine, hand clap, claves, castanets, conga, maracas, darbuka; round-robin and randomised layers.",
+   "quality_notes": "Small but real, with round robins.",
+   "roles": [
+    "latin_percussion",
+    "darbuka",
+    "aux_percussion"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "freepats_misc",
+   "name": "FreePats small banks (clarinet, recorder, bagpipe, jaw harp, timpani, tubular bells, xylophone, concert harp)",
+   "author": "FreePats contributors",
+   "version": "2019-2026",
+   "format": "SFZ / SF2",
+   "size_mb": null,
+   "license": "CC0-1.0",
+   "license_quote": "Each page: \"Published under the terms of the Creative Commons CC0 1.0 public domain dedication.\"",
+   "license_source_url": "https://freepats.zenvoid.org/",
+   "download_urls": [
+    "https://freepats.zenvoid.org/Reed/clarinet.html",
+    "https://freepats.zenvoid.org/Wind/recorder.html",
+    "https://freepats.zenvoid.org/Ethnic/bagpipe.html",
+    "https://freepats.zenvoid.org/Ethnic/jaw-harp.html",
+    "https://freepats.zenvoid.org/Percussion/orchestral-percussion.html"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Clarinet (real, 1 layer); wooden recorder; bagpipe with chanter F4-G6 and 2 drones (2026-08-06); jaw harp; timpani with round robins (2024); tubular bells (2024).",
+   "quality_notes": "Small single-layer banks, honest provenance. The bagpipe and jaw harp are the only clean ones of their kind.",
+   "roles": [
+    "clarinet",
+    "recorder",
+    "bagpipe",
+    "jaw_harp",
+    "timpani",
+    "tubular_bells"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "freepats_organs",
+   "name": "FreePats organ emulations (church, drawbar, percussive, rock)",
+   "author": "FreePats",
+   "version": "2019",
+   "format": "SFZ",
+   "size_mb": null,
+   "license": "CC0-1.0",
+   "license_quote": "\"Published under the terms of the Creative Commons CC0 1.0 public domain dedication.\"",
+   "license_source_url": "https://freepats.zenvoid.org/Organ/electric-organ.html",
+   "download_urls": [
+    "https://freepats.zenvoid.org/Organ/DrawbarOrganEmulation/DrawbarOrganEmulation-SFZ-20190712.tar.xz",
+    "https://freepats.zenvoid.org/Organ/RockOrganEmulation/RockOrganEmulation-SFZ-20190715.tar.xz",
+    "https://freepats.zenvoid.org/Organ/ChurchOrganEmulation/ChurchOrganEmulation-SFZ-20190924.tar.xz"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Sampled emulations (synthesised sources), looped.",
+   "quality_notes": "Emulations, so no gain over the engine's own `organ`; listed for completeness.",
+   "roles": [
+    "organ_hammond",
+    "organ_pipe"
+   ],
+   "status": "accepted_low_rank",
+   "notes": ""
+  },
+  {
+   "id": "etherealwinds_harp",
+   "name": "Etherealwinds Harp II: Community Edition",
+   "author": "Versilian Studios / Etherealwinds",
+   "version": "II CE",
+   "format": "SFZ + WAV",
+   "size_mb": 200,
+   "license": "CC-BY-4.0",
+   "license_quote": "\"we put together this reduced version of the new library under a Creative Commons Attribution 4.0 International license. You are more than welcome to use this library both commercially and non-commercially in your work\"",
+   "license_source_url": "https://versilian-studios.com/etherealwinds-harp/",
+   "download_urls": [
+    "https://versilian-studios.com/etherealwinds-harp/"
+   ],
+   "redistributable": true,
+   "attribution": "Etherealwinds Harp II CE by Versilian Studios and Etherealwinds (CC BY 4.0).",
+   "articulations": "Folk lever harp.",
+   "quality_notes": "NOTE: the sfzinstruments index lists it as CC0; the source page says CC BY 4.0. The source page wins.",
+   "roles": [
+    "folk_harp",
+    "harp"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "salamander_drumkit",
+   "name": "Salamander Drumkit",
+   "author": "Alexander Holm",
+   "version": "1",
+   "format": "SFZ + WAV",
+   "size_mb": 388,
+   "license": "Public domain per the author (2022-03-04); archive.org metadata still CC-BY-SA-3.0",
+   "license_quote": "Author blog: \"I've decided to public domain all my sampled instruments!\" archive.org item: licenseurl creativecommons.org/licenses/by-sa/3.0/.",
+   "license_source_url": "https://rytmenpinne.wordpress.com/2022/03/04/good-news-everyone/ ; https://archive.org/details/SalamanderDrumkit",
+   "download_urls": [
+    "https://archive.org/download/SalamanderDrumkit/salamanderDrumkit.tar.bz2"
+   ],
+   "redistributable": true,
+   "attribution": "None required (public domain per the author); credit Alexander Holm as a courtesy.",
+   "articulations": "Garage-recorded acoustic kit with nine cymbals; velocity layers and round robins.",
+   "quality_notes": "Usable only on the strength of the author's 2022 statement; the archive still carries the old ShareAlike tag. Lower priority than the CC0 kits.",
+   "roles": [
+    "drum_kit_rock"
+   ],
+   "status": "accepted_low_rank",
+   "notes": ""
+  },
+  {
+   "id": "voxengo_ir",
+   "name": "Voxengo free impulse responses",
+   "author": "Aleksey Vaneev (Voxengo)",
+   "version": "n/a",
+   "format": "WAV IRs",
+   "size_mb": null,
+   "license": "Custom: royalty-free incl. commercial; redistribution only complete, unaltered, free",
+   "license_quote": "\"Permission is granted to anyone to use these impulse files royalty-free for any purpose, including commercial usage. You may not sell these impulse files ... You may not copy and distribute these impulse files in whole or in part unless: a) the copyright notice and this list of conditions appear on all copies; b) copies are complete and unaltered ...; c) no charge is associated ...\"",
+   "license_source_url": "https://www.voxengo.com/impulses/",
+   "download_urls": [
+    "https://www.voxengo.com/impulses/"
+   ],
+   "redistributable": true,
+   "attribution": null,
+   "articulations": "Halls, rooms, plates, chambers.",
+   "quality_notes": "Synthetic/modelled spaces, long in use. Mirror only as the complete unaltered archive with its notice.",
+   "roles": [
+    "reverb_ir"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "aachen_air",
+   "name": "Aachen Impulse Response (AIR) database",
+   "author": "IKS, RWTH Aachen University",
+   "version": "1.4",
+   "format": "MAT + WAV",
+   "size_mb": null,
+   "license": "MIT",
+   "license_quote": "\"For license information see the included MIT license file.\"",
+   "license_source_url": "https://www.iks.rwth-aachen.de/en/research/tools-downloads/databases/aachen-impulse-response-database/",
+   "download_urls": [
+    "https://www.iks.rwth-aachen.de/en/research/tools-downloads/databases/aachen-impulse-response-database/"
+   ],
+   "redistributable": true,
+   "attribution": "MIT notice kept with the files.",
+   "articulations": "Measured rooms: studio booth, office, meeting room, lecture room, stairway, Aula Carolina (a church-like hall).",
+   "quality_notes": "Measured for speech research (binaural and mono): small rooms are right for a jazz \"one room\" sound; fewer music halls.",
+   "roles": [
+    "reverb_ir"
+   ],
+   "status": "accepted",
+   "notes": ""
+  },
+  {
+   "id": "sonatina",
+   "name": "Sonatina Symphonic Orchestra",
+   "author": "Mattias Westlund; Peter Eastman (v2-4)",
+   "version": "4.0",
+   "format": "SFZ + WAV/FLAC",
+   "size_mb": 1390,
+   "license": "CC Sampling Plus 1.0",
+   "license_quote": "LICENSE: \"It may be used and distributed under the terms of the Creative Commons Sampling Plus 1.0 license\". Deed: \"To sample, mash-up, or otherwise creatively transform this work for commercial or noncommercial purposes. To perform, display, and distribute copies of this whole work for noncommercial purposes ... You may not use this work to advertise for or promote anything but the work you create from it.\" \"Notice 2011-09-12: Creative Commons has retired this legal tool and does not recommend that it be applied to works.\"",
+   "license_source_url": "https://github.com/peastman/sso ; https://creativecommons.org/licenses/sampling+/1.0/",
+   "download_urls": [
+    "https://github.com/peastman/sso"
+   ],
+   "redistributable": false,
+   "attribution": "n/a",
+   "articulations": "Full orchestra incl. chorus, sections and solos.",
+   "quality_notes": "Good reputation, but see the licence verdict.",
+   "roles": [],
+   "status": "rejected",
+   "notes": "Not NC for the music itself, but (1) it bans use in advertising or promotion of anything but the track, a commercial-use restriction of exactly the kind the no-NC rule exists to avoid (sync, ads, trailers); (2) the library may only be copied non-commercially, so mirroring is restricted; (3) the licence is retired. Rejected; owner may overrule."
+  },
+  {
+   "id": "vpo",
+   "name": "Virtual Playing Orchestra",
+   "author": "Paul Battersby",
+   "version": "3.2",
+   "format": "SFZ + WAV",
+   "size_mb": 618,
+   "license": "Mixed: CC Sampling Plus 1.0, CC-BY-SA 3.0/4.0, CC0, others",
+   "license_quote": "\"licensing is a little complicated since different licenses apply to different parts of the library\"",
+   "license_source_url": "http://virtualplaying.com/virtual-playing-orchestra/",
+   "download_urls": [],
+   "redistributable": false,
+   "attribution": "n/a",
+   "articulations": "",
+   "quality_notes": "",
+   "roles": [],
+   "status": "rejected",
+   "notes": "Contains Sonatina (Sampling Plus) and ShareAlike material; mixed terms count as unclear."
+  },
+  {
+   "id": "generaluser_gs",
+   "name": "GeneralUser GS",
+   "author": "S. Christian Collins",
+   "version": "2.0.3",
+   "format": "SF2",
+   "size_mb": 31,
+   "license": "Custom (GeneralUser GS License v2.0)",
+   "license_quote": "\"You may use GeneralUser GS without restriction for your own music creation, private or commercial.\" but: \"I cannot be 100% sure where all of the samples originated ... many 'free' SoundFonts available on the web may indeed contain samples of questionable origin.\"",
+   "license_source_url": "https://github.com/mrbumpy409/GeneralUser-GS (documentation/LICENSE.txt)",
+   "download_urls": [],
+   "redistributable": false,
+   "attribution": "n/a",
+   "articulations": "",
+   "quality_notes": "",
+   "roles": [],
+   "status": "rejected",
+   "notes": "The author himself cannot vouch for sample provenance: unclear, so not allowed. MuseScore General (same author, MIT, documented sources) replaces it."
+  },
+  {
+   "id": "sm_drums",
+   "name": "SM Drums",
+   "author": "Scott McLean, Tod Stillwell, Suleiman Ali",
+   "version": "1.2",
+   "format": "WAV + Kontakt / SFZ",
+   "size_mb": 3300,
+   "license": "Unstated on the source page (index says \"Public Domain\")",
+   "license_quote": "No licence statement on https://smmdrums.wordpress.com/ ; \"Public Domain\" appears only on the sfzinstruments index.",
+   "license_source_url": "https://smmdrums.wordpress.com/",
+   "download_urls": [],
+   "redistributable": false,
+   "attribution": "n/a",
+   "articulations": "",
+   "quality_notes": "Deeply sampled kit.",
+   "roles": [],
+   "status": "rejected",
+   "notes": "Licence not stated at the source; downloads on Google Drive. Re-check inside the manuals if ever needed."
+  },
+  {
+   "id": "northern_trumpets",
+   "name": "Northern Trumpets (VGTrumpet)",
+   "author": "Vladimir Galaktionov",
+   "version": "",
+   "format": "SFZ",
+   "size_mb": 887,
+   "license": "Commercial now",
+   "license_quote": "Listed \"Free\" on the sfzinstruments index, but the product page shows a price (EUR 16.87) and no licence text.",
+   "license_source_url": "https://vgtrumpet.com/product/northern-trumpets-sfz/",
+   "download_urls": [],
+   "redistributable": false,
+   "attribution": "n/a",
+   "articulations": "",
+   "quality_notes": "",
+   "roles": [],
+   "status": "rejected",
+   "notes": "No longer free."
+  },
+  {
+   "id": "avl_drumkits",
+   "name": "AVL Drumkits (Black Pearl, Red Zeppelin, Blonde Bop)",
+   "author": "Glen MacArthur (AV Linux)",
+   "version": "1.1",
+   "format": "SFZ / SF2 / Hydrogen / LV2",
+   "size_mb": null,
+   "license": "CC-BY-SA-3.0 with an exception for music",
+   "license_quote": "\"AVL Drumkits are free to download and use and are licensed CC-BY-SA 3.0\"; per Hilbricht: \"CC-By-Sa with exception: non-sample-library works can be licensed freely\".",
+   "license_source_url": "http://www.bandshed.net/avldrumkits/",
+   "download_urls": [
+    "https://www.bandshed.net/sounds/AVLDrumkits_SFZ/"
+   ],
+   "redistributable": true,
+   "attribution": "n/a",
+   "articulations": "Three kits, up to 5 velocity layers; Blonde Bop is a bop-sized jazz kit.",
+   "quality_notes": "Well liked in the Linux audio world.",
+   "roles": [],
+   "status": "needs_owner_decision",
+   "notes": "ShareAlike is outside the allowed list as written. The licence PDF carves music out, but I could not open the PDF this session. Not needed: Virtuosity and DRSKit cover jazz."
+  },
+  {
+   "id": "echothief",
+   "name": "EchoThief Impulse Response Library",
+   "author": "Chris Warren",
+   "version": "",
+   "format": "WAV",
+   "size_mb": null,
+   "license": "Unclear",
+   "license_quote": "\"Copyright 2013-2026 Dr. Chris Warren ... For commercial licensing, please contact innovation@sdsu.edu.\"",
+   "license_source_url": "http://www.echothief.com/",
+   "download_urls": [],
+   "redistributable": false,
+   "attribution": "n/a",
+   "articulations": "",
+   "quality_notes": "",
+   "roles": [],
+   "status": "rejected",
+   "notes": "Commercial use needs a separate licence."
+  },
+  {
+   "id": "mit_ir_survey",
+   "name": "MIT Acoustical Reverberation Scene Statistics Survey",
+   "author": "McDermott Lab",
+   "version": "",
+   "format": "WAV (271 IRs)",
+   "size_mb": null,
+   "license": "Unstated",
+   "license_quote": "No licence on the page.",
+   "license_source_url": "https://mcdermottlab.mit.edu/Reverb/IR_Survey.html",
+   "download_urls": [],
+   "redistributable": false,
+   "attribution": "n/a",
+   "articulations": "",
+   "quality_notes": "",
+   "roles": [],
+   "status": "rejected",
+   "notes": "No licence stated: unclear."
+  },
+  {
+   "id": "openair",
+   "name": "OpenAIR (University of York)",
+   "author": "AudioLab, University of York, and contributors",
+   "version": "",
+   "format": "WAV IRs",
+   "size_mb": null,
+   "license": "Per-IR (mostly CC BY 4.0 by report)",
+   "license_quote": "NOT VERIFIED: the site returned HTTP 503 on every attempt this session. Search snippets report per-IR pages stating \"licensed under a Creative Commons Attribution 4.0 International License\" with attribution to \"www.openairlib.net, Audiolab, University of York\" plus the measurement team.",
+   "license_source_url": "https://www.openair.hosted.york.ac.uk/",
+   "download_urls": [],
+   "redistributable": false,
+   "attribution": "Per IR, from its \"Attribution\" tab.",
+   "articulations": "Real halls, churches, studios (e.g. Jack Lyons Concert Hall).",
+   "quality_notes": "The best free source of real concert halls and churches.",
+   "roles": [
+    "reverb_ir"
+   ],
+   "status": "unverified",
+   "notes": "Re-check each IR page when the site is up; licences differ per IR and some may be NC or SA."
+  },
+  {
+   "id": "polyphone_panflute",
+   "name": "Pan Flute (Polyphone #825)",
+   "author": "Polyphone user \"Samster752birdies\"",
+   "version": "",
+   "format": "SF2 (9 MB)",
+   "size_mb": 9,
+   "license": "Public domain (uploader-declared)",
+   "license_quote": "Page: \"License: public domain\". Download: \"Members only. Sign in or register to download this file.\"",
+   "license_source_url": "https://www.polyphone.io/en/soundfonts/flutes/825-pan-flute",
+   "download_urls": [],
+   "redistributable": false,
+   "attribution": null,
+   "articulations": "22-pipe bamboo pan flute, B3-E6, one layer, recorded with a USB microphone.",
+   "quality_notes": "Amateur recording (\"don't expect professional quality\").",
+   "roles": [
+    "pan_flute"
+   ],
+   "status": "needs_owner_decision",
+   "notes": "Licence is clear but the download needs an account (no pinned URL, manual fetch) and the quality is low. Not worth it unless the nai role must be sampled."
+  },
+  {
+   "id": "pianobook",
+   "name": "Pianobook packs (e.g. The Wildmother's Dulcimer, Kantele)",
+   "author": "various uploaders",
+   "version": "",
+   "format": "Kontakt / Decent Sampler / some SFZ",
+   "size_mb": null,
+   "license": "Pianobook EULA; per-pack rights unverified",
+   "license_quote": "FAQ: \"all sample packs uploaded to the Pianobook website should* be copyright free ... It is forbidden to sell or redistribute the sample libraries that you do not own the copyright to\".",
+   "license_source_url": "https://www.pianobook.co.uk/faq/",
+   "download_urls": [],
+   "redistributable": false,
+   "attribution": "n/a",
+   "articulations": "",
+   "quality_notes": "",
+   "roles": [],
+   "status": "rejected",
+   "notes": "\"should be\" copyright free, no redistribution, account needed: unclear, so not allowed. Also covers LABS-style plugin-only libraries (not SFZ/SF2, cannot be played by sfizz)."
+  }
+ ],
+ "pools": {
+  "jazz_swing_combo": {
+   "piano": [
+    "salamander_grand",
+    "headroom_piano",
+    "vcsl",
+    "iowa_mis",
+    "own_synth"
+   ],
+   "upright_bass": [
+    "meatbass",
+    "sneakybass",
+    "vsco2ce",
+    "iowa_mis",
+    "own_synth"
+   ],
+   "drum_kit_sticks": [
+    "virtuosity_drums",
+    "drskit",
+    "naked_drums",
+    "own_synth"
+   ],
+   "drum_kit_brushes": [
+    "swirly_drums",
+    "drskit",
+    "own_synth"
+   ],
+   "archtop_guitar": [
+    "shinyguitar",
+    "black_green_guitars",
+    "own_synth"
+   ],
+   "room_reverb": [
+    "aachen_air",
+    "voxengo_ir",
+    "own_synth"
+   ],
+   "lead_tenor_sax": [
+    "own_synth",
+    "mtg_solo_sax",
+    "vcsl",
+    "freepats_tenor_sax"
+   ],
+   "lead_trumpet": [
+    "vsco2ce",
+    "iowa_mis",
+    "own_synth"
+   ],
+   "vibraphone": [
+    "vcsl",
+    "iowa_mis",
+    "own_synth"
+   ]
+  },
+  "jazz_bigband": {
+   "piano": [
+    "salamander_grand",
+    "headroom_piano",
+    "vcsl",
+    "iowa_mis",
+    "own_synth"
+   ],
+   "upright_bass": [
+    "meatbass",
+    "sneakybass",
+    "vsco2ce",
+    "iowa_mis",
+    "own_synth"
+   ],
+   "drum_kit_sticks": [
+    "virtuosity_drums",
+    "drskit",
+    "naked_drums",
+    "own_synth"
+   ],
+   "drum_kit_brushes": [
+    "swirly_drums",
+    "drskit",
+    "own_synth"
+   ],
+   "archtop_guitar": [
+    "shinyguitar",
+    "black_green_guitars",
+    "own_synth"
+   ],
+   "room_reverb": [
+    "aachen_air",
+    "voxengo_ir",
+    "own_synth"
+   ],
+   "sax_section_alto": [
+    "mtg_solo_sax",
+    "weresax",
+    "iowa_mis",
+    "philharmonia",
+    "musescore_general"
+   ],
+   "sax_section_tenor": [
+    "mtg_solo_sax",
+    "vcsl",
+    "freepats_tenor_sax",
+    "musescore_general"
+   ],
+   "sax_section_baritone": [
+    "bear_sax",
+    "mtg_solo_sax"
+   ],
+   "trumpet_section": [
+    "vsco2ce",
+    "iowa_mis",
+    "musescore_general",
+    "own_synth"
+   ],
+   "trumpet_muted": [
+    "vsco2ce",
+    "own_synth"
+   ],
+   "trombone_section": [
+    "vsco2ce",
+    "iowa_mis",
+    "musescore_general",
+    "own_synth"
+   ],
+   "bass_trombone": [
+    "iowa_mis"
+   ],
+   "lead_solo_horn": [
+    "own_synth",
+    "mtg_solo_sax",
+    "vsco2ce"
+   ],
+   "strings_section": [
+    "vsco2ce",
+    "own_synth"
+   ]
+  },
+  "jazz_cool": {
+   "piano": [
+    "salamander_grand",
+    "headroom_piano",
+    "vcsl",
+    "iowa_mis",
+    "own_synth"
+   ],
+   "upright_bass": [
+    "meatbass",
+    "sneakybass",
+    "vsco2ce",
+    "iowa_mis",
+    "own_synth"
+   ],
+   "drum_kit_sticks": [
+    "virtuosity_drums",
+    "drskit",
+    "naked_drums",
+    "own_synth"
+   ],
+   "drum_kit_brushes": [
+    "swirly_drums",
+    "drskit",
+    "own_synth"
+   ],
+   "archtop_guitar": [
+    "shinyguitar",
+    "black_green_guitars",
+    "own_synth"
+   ],
+   "room_reverb": [
+    "aachen_air",
+    "voxengo_ir",
+    "own_synth"
+   ],
+   "trumpet_harmon_mute": [
+    "vsco2ce",
+    "own_synth"
+   ],
+   "lead_alto_sax": [
+    "own_synth",
+    "mtg_solo_sax",
+    "weresax",
+    "iowa_mis"
+   ],
+   "lead_tenor_sax": [
+    "own_synth",
+    "mtg_solo_sax",
+    "vcsl"
+   ],
+   "baritone_sax": [
+    "bear_sax",
+    "mtg_solo_sax"
+   ],
+   "french_horn": [
+    "vsco2ce",
+    "iowa_mis"
+   ],
+   "tuba": [
+    "war_tuba",
+    "vsco2ce",
+    "iowa_mis"
+   ],
+   "trombone": [
+    "vsco2ce",
+    "iowa_mis"
+   ],
+   "vibraphone": [
+    "vcsl",
+    "iowa_mis",
+    "own_synth"
+   ],
+   "flute": [
+    "vsco2ce",
+    "iowa_mis"
+   ],
+   "flugelhorn": [
+    "own_synth"
+   ]
+  },
+  "jazz_contemporary": {
+   "piano": [
+    "salamander_grand",
+    "headroom_piano",
+    "vcsl",
+    "iowa_mis",
+    "own_synth"
+   ],
+   "upright_bass": [
+    "meatbass",
+    "sneakybass",
+    "vsco2ce",
+    "iowa_mis",
+    "own_synth"
+   ],
+   "drum_kit_sticks": [
+    "virtuosity_drums",
+    "drskit",
+    "naked_drums",
+    "own_synth"
+   ],
+   "drum_kit_brushes": [
+    "swirly_drums",
+    "drskit",
+    "own_synth"
+   ],
+   "archtop_guitar": [
+    "shinyguitar",
+    "black_green_guitars",
+    "own_synth"
+   ],
+   "room_reverb": [
+    "aachen_air",
+    "voxengo_ir",
+    "own_synth"
+   ],
+   "electric_piano": [
+    "jrhodes3d",
+    "greg_sullivan_ep",
+    "own_synth"
+   ],
+   "electric_bass": [
+    "freepats_ebass",
+    "growlybass",
+    "black_blue_basses",
+    "own_synth"
+   ],
+   "lead_sax": [
+    "own_synth",
+    "mtg_solo_sax",
+    "weresax",
+    "vcsl"
+   ],
+   "electric_guitar_clean": [
+    "black_green_guitars",
+    "freepats_eguitar",
+    "emilyguitar",
+    "own_synth"
+   ],
+   "synth_pad": [
+    "own_synth"
+   ],
+   "aux_percussion": [
+    "vcsl",
+    "freepats_world_perc"
+   ]
+  },
+  "techno": {
+   "kick_909_and_drum_machine": [
+    "own_synth"
+   ],
+   "bass_synth": [
+    "own_synth"
+   ],
+   "stabs_pads_leads": [
+    "own_synth"
+   ],
+   "fx_risers": [
+    "own_synth"
+   ],
+   "reverb": [
+    "own_synth",
+    "voxengo_ir",
+    "aachen_air"
+   ]
+  },
+  "trance": {
+   "kick_and_drum_machine": [
+    "own_synth"
+   ],
+   "bass_synth": [
+    "own_synth"
+   ],
+   "supersaw_lead_pluck_pad": [
+    "own_synth"
+   ],
+   "breakdown_piano": [
+    "salamander_grand",
+    "headroom_piano",
+    "own_synth"
+   ],
+   "breakdown_strings": [
+    "vsco2ce",
+    "own_synth"
+   ],
+   "fx_risers": [
+    "own_synth"
+   ],
+   "reverb": [
+    "own_synth",
+    "voxengo_ir"
+   ]
+  },
+  "psytrance": {
+   "kick_and_bass": [
+    "own_synth"
+   ],
+   "leads_fm_acid": [
+    "own_synth"
+   ],
+   "fx_atmospheres": [
+    "own_synth"
+   ],
+   "ethnic_percussion_accents": [
+    "vcsl",
+    "freepats_world_perc",
+    "gogodze1",
+    "own_synth"
+   ],
+   "jaw_harp": [
+    "freepats_misc"
+   ]
+  },
+  "dubstep": {
+   "sub_and_growl_bass": [
+    "own_synth"
+   ],
+   "drum_machine": [
+    "own_synth"
+   ],
+   "acoustic_snare_layer": [
+    "naked_drums",
+    "vcsl",
+    "own_synth"
+   ],
+   "pads_leads": [
+    "own_synth"
+   ],
+   "intro_piano": [
+    "salamander_grand",
+    "upright_kw",
+    "own_synth"
+   ],
+   "intro_strings": [
+    "vsco2ce",
+    "own_synth"
+   ],
+   "fx": [
+    "own_synth"
+   ]
+  },
+  "hiphop": {
+   "808_bass_and_drum_machine": [
+    "own_synth"
+   ],
+   "acoustic_drum_breaks_boombap": [
+    "gogodze2",
+    "naked_drums",
+    "big_rusty",
+    "own_synth"
+   ],
+   "piano": [
+    "upright_kw",
+    "salamander_grand",
+    "headroom_piano",
+    "own_synth"
+   ],
+   "electric_piano": [
+    "jrhodes3d",
+    "greg_sullivan_ep",
+    "own_synth"
+   ],
+   "bass_electric": [
+    "freepats_ebass",
+    "growlybass",
+    "own_synth"
+   ],
+   "bass_upright": [
+    "meatbass",
+    "own_synth"
+   ],
+   "strings": [
+    "vsco2ce",
+    "own_synth"
+   ],
+   "brass_stabs": [
+    "vsco2ce",
+    "musescore_general",
+    "own_synth"
+   ],
+   "vibraphone_bells": [
+    "vcsl",
+    "own_synth"
+   ],
+   "vinyl_tape_noise": [
+    "own_synth"
+   ]
+  },
+  "pop_rock": {
+   "drum_kit": [
+    "naked_drums",
+    "drskit",
+    "muldjordkit",
+    "big_rusty",
+    "salamander_drumkit",
+    "own_synth"
+   ],
+   "electric_bass": [
+    "growlybass",
+    "freepats_ebass",
+    "black_blue_basses",
+    "own_synth"
+   ],
+   "electric_guitar_clean": [
+    "freepats_eguitar",
+    "black_green_guitars",
+    "emilyguitar",
+    "own_synth"
+   ],
+   "electric_guitar_distorted": [
+    "emilyguitar",
+    "freepats_eguitar",
+    "own_synth"
+   ],
+   "acoustic_guitar_steel": [
+    "own_synth"
+   ],
+   "piano": [
+    "salamander_grand",
+    "headroom_piano",
+    "own_synth"
+   ],
+   "organ_hammond": [
+    "own_synth",
+    "freepats_organs"
+   ],
+   "tambourine_shaker": [
+    "vcsl",
+    "freepats_world_perc",
+    "own_synth"
+   ],
+   "strings_pad": [
+    "vsco2ce",
+    "own_synth"
+   ],
+   "guitar_cab_ir": [
+    "own_synth"
+   ]
+  },
+  "latin_pop": {
+   "drum_machine_dembow": [
+    "own_synth"
+   ],
+   "congas_bongos_timbales": [
+    "vcsl",
+    "virtuosity_drums",
+    "freepats_world_perc",
+    "vsco2ce"
+   ],
+   "guiro_claves_cowbell_maracas_shaker": [
+    "vcsl",
+    "freepats_world_perc",
+    "vsco2ce"
+   ],
+   "nylon_guitar": [
+    "own_synth",
+    "freepats_nylon"
+   ],
+   "bass_808_or_synth": [
+    "own_synth"
+   ],
+   "baby_bass": [
+    "ergo_eub",
+    "meatbass"
+   ],
+   "electric_bass": [
+    "freepats_ebass",
+    "growlybass"
+   ],
+   "piano_montuno": [
+    "salamander_grand",
+    "headroom_piano",
+    "own_synth"
+   ],
+   "trumpets": [
+    "vsco2ce",
+    "iowa_mis",
+    "musescore_general",
+    "own_synth"
+   ],
+   "trombones": [
+    "vsco2ce",
+    "iowa_mis",
+    "own_synth"
+   ],
+   "flute": [
+    "vsco2ce",
+    "iowa_mis"
+   ],
+   "accordion": [
+    "freepats_accordion",
+    "musescore_general"
+   ],
+   "synth_plucks_pads": [
+    "own_synth"
+   ]
+  },
+  "cinematic_hybrid": {
+   "strings_high_sections": [
+    "vsco2ce",
+    "own_synth"
+   ],
+   "strings_low_section": [
+    "vsco2ce",
+    "meatbass",
+    "bigcat_cello",
+    "own_synth"
+   ],
+   "strings_spiccato_ostinato": [
+    "vsco2ce",
+    "own_synth"
+   ],
+   "horns": [
+    "vsco2ce",
+    "iowa_mis",
+    "own_synth"
+   ],
+   "trombones_tuba": [
+    "vsco2ce",
+    "war_tuba",
+    "iowa_mis",
+    "own_synth"
+   ],
+   "trumpets": [
+    "vsco2ce",
+    "iowa_mis",
+    "own_synth"
+   ],
+   "taiko_ensemble_drums": [
+    "own_synth",
+    "vcsl",
+    "gogodze1",
+    "vsco2ce",
+    "musescore_general"
+   ],
+   "timpani": [
+    "vcsl",
+    "vsco2ce",
+    "freepats_misc"
+   ],
+   "cymbals_gong_tam": [
+    "vcsl",
+    "vsco2ce"
+   ],
+   "piano": [
+    "salamander_grand",
+    "headroom_piano"
+   ],
+   "harp": [
+    "vcsl",
+    "vsco2ce",
+    "etherealwinds_harp"
+   ],
+   "choir": [
+    "own_synth",
+    "musescore_general"
+   ],
+   "synth_bass_pulses_braams_risers": [
+    "own_synth"
+   ],
+   "hall_reverb": [
+    "voxengo_ir",
+    "aachen_air",
+    "own_synth"
+   ]
+  },
+  "chamber_score": {
+   "piano_felt": [
+    "headroom_piano",
+    "salamander_grand",
+    "vcsl",
+    "own_synth"
+   ],
+   "solo_violin": [
+    "own_synth",
+    "vsco2ce",
+    "iowa_mis"
+   ],
+   "solo_viola": [
+    "own_synth",
+    "iowa_mis"
+   ],
+   "solo_cello": [
+    "bigcat_cello",
+    "own_synth",
+    "iowa_mis"
+   ],
+   "contrabass": [
+    "meatbass",
+    "vsco2ce",
+    "iowa_mis"
+   ],
+   "strings_section": [
+    "vsco2ce",
+    "own_synth"
+   ],
+   "harp": [
+    "vcsl",
+    "vsco2ce",
+    "etherealwinds_harp"
+   ],
+   "celesta": [
+    "own_synth",
+    "musescore_general"
+   ],
+   "glockenspiel": [
+    "vcsl",
+    "vsco2ce",
+    "own_synth"
+   ],
+   "vibraphone": [
+    "vcsl",
+    "iowa_mis",
+    "own_synth"
+   ],
+   "flute": [
+    "vsco2ce",
+    "iowa_mis"
+   ],
+   "clarinet": [
+    "vsco2ce",
+    "iowa_mis",
+    "freepats_misc",
+    "philharmonia"
+   ],
+   "oboe": [
+    "vsco2ce",
+    "iowa_mis"
+   ],
+   "bassoon": [
+    "vsco2ce",
+    "iowa_mis"
+   ],
+   "horn": [
+    "vsco2ce",
+    "iowa_mis"
+   ],
+   "hall_reverb": [
+    "voxengo_ir",
+    "aachen_air",
+    "own_synth"
+   ]
+  },
+  "caroling": {
+   "brass_choir_trumpets_cornets": [
+    "vsco2ce",
+    "iowa_mis",
+    "musescore_general",
+    "own_synth"
+   ],
+   "brass_choir_horn": [
+    "vsco2ce",
+    "iowa_mis",
+    "own_synth"
+   ],
+   "brass_choir_trombones": [
+    "vsco2ce",
+    "iowa_mis",
+    "own_synth"
+   ],
+   "brass_choir_euphonium": [
+    "vsco2ce",
+    "iowa_mis",
+    "musescore_general"
+   ],
+   "brass_choir_tuba": [
+    "war_tuba",
+    "vsco2ce",
+    "iowa_mis"
+   ],
+   "strings_satb": [
+    "vsco2ce",
+    "own_synth"
+   ],
+   "organ_pipe": [
+    "vcsl",
+    "vsco2ce",
+    "own_synth",
+    "freepats_organs"
+   ],
+   "handbells_handchimes": [
+    "vcsl",
+    "own_synth"
+   ],
+   "tubular_bells": [
+    "vcsl",
+    "freepats_misc",
+    "vsco2ce"
+   ],
+   "harp": [
+    "vcsl",
+    "vsco2ce",
+    "etherealwinds_harp"
+   ],
+   "celesta": [
+    "own_synth",
+    "musescore_general"
+   ],
+   "glockenspiel": [
+    "vcsl",
+    "vsco2ce",
+    "own_synth"
+   ],
+   "sleigh_bells": [
+    "vcsl",
+    "vsco2ce"
+   ],
+   "piano": [
+    "salamander_grand",
+    "headroom_piano"
+   ],
+   "lead_melody_instrument": [
+    "vsco2ce",
+    "own_synth"
+   ],
+   "church_reverb": [
+    "voxengo_ir",
+    "aachen_air",
+    "own_synth"
+   ]
+  },
+  "romanian": {
+   "trap_808_and_drums": [
+    "own_synth"
+   ],
+   "violin_lead": [
+    "own_synth",
+    "vsco2ce",
+    "iowa_mis"
+   ],
+   "tambal_cimbalom": [
+    "own_synth",
+    "musescore_general"
+   ],
+   "accordion": [
+    "freepats_accordion",
+    "musescore_general"
+   ],
+   "nai_pan_flute": [
+    "musescore_general"
+   ],
+   "fluier_whistle": [
+    "vcsl",
+    "freepats_misc"
+   ],
+   "cobza": [
+    "own_synth",
+    "freepats_nylon"
+   ],
+   "clarinet_taragot": [
+    "vsco2ce",
+    "iowa_mis",
+    "freepats_misc"
+   ],
+   "double_bass": [
+    "meatbass",
+    "vsco2ce"
+   ],
+   "fanfare_brass": [
+    "vsco2ce",
+    "war_tuba",
+    "iowa_mis"
+   ],
+   "toba_darbuka": [
+    "own_synth",
+    "vcsl",
+    "freepats_world_perc",
+    "swirly_drums"
+   ]
+  },
+  "latvian": {
+   "trap_808_and_drums": [
+    "own_synth"
+   ],
+   "kokle": [
+    "own_synth",
+    "vcsl",
+    "etherealwinds_harp"
+   ],
+   "dudas_bagpipe": [
+    "freepats_misc",
+    "musescore_general"
+   ],
+   "stabule_recorder": [
+    "vcsl",
+    "freepats_misc"
+   ],
+   "violin": [
+    "own_synth",
+    "vsco2ce",
+    "iowa_mis"
+   ],
+   "accordion_garmoska": [
+    "freepats_accordion",
+    "musescore_general"
+   ],
+   "trideksnis_percussion": [
+    "own_synth",
+    "vcsl"
+   ],
+   "frame_drum": [
+    "vcsl"
+   ]
+  },
+  "ukrainian": {
+   "trap_808_and_drums": [
+    "own_synth"
+   ],
+   "bandura": [
+    "own_synth",
+    "vcsl",
+    "etherealwinds_harp"
+   ],
+   "tsymbaly": [
+    "own_synth",
+    "musescore_general"
+   ],
+   "sopilka": [
+    "vcsl",
+    "freepats_misc"
+   ],
+   "trembita": [
+    "own_synth"
+   ],
+   "lira_hurdy_gurdy": [
+    "own_synth"
+   ],
+   "drymba_jaw_harp": [
+    "freepats_misc"
+   ],
+   "violin": [
+    "own_synth",
+    "vsco2ce",
+    "iowa_mis"
+   ],
+   "accordion_bayan": [
+    "freepats_accordion",
+    "musescore_general"
+   ],
+   "duda_bagpipe": [
+    "freepats_misc"
+   ],
+   "frame_drum_bubon": [
+    "vcsl"
+   ]
+  },
+  "joc_tiganesc": {
+   "violin_primas_lead": [
+    "own_synth",
+    "vsco2ce",
+    "iowa_mis"
+   ],
+   "accordion": [
+    "freepats_accordion",
+    "musescore_general"
+   ],
+   "tambal_cimbalom": [
+    "own_synth",
+    "musescore_general"
+   ],
+   "double_bass": [
+    "meatbass",
+    "vsco2ce",
+    "iowa_mis"
+   ],
+   "guitar_afterbeat": [
+    "own_synth",
+    "freepats_nylon",
+    "shinyguitar"
+   ],
+   "clarinet": [
+    "vsco2ce",
+    "iowa_mis",
+    "freepats_misc"
+   ],
+   "viola_contra": [
+    "own_synth",
+    "iowa_mis"
+   ],
+   "toba_darbuka": [
+    "own_synth",
+    "vcsl",
+    "freepats_world_perc"
+   ]
+  }
+ },
+ "roles_without_third_party": {
+  "techno/trance/psytrance/dubstep (all synth roles) and every 808/909 drum machine": "No drum-machine sample set with a stated clean licence was found (the TR-909 Detroit kit in third_party.json has none stated); these genres are synthesis by nature. Own synth.",
+  "cimbalom / tambal / tsymbaly": "None free with a clean licence (only paid Detunized/Spitfire, or Pianobook). GM \"Dulcimer\" as a weak stand-in. Own `cimbalom`.",
+  "nai (pan flute)": "Only the GM preset (MIT) or an amateur SF2 behind a login. No own synth exists: a gap to build.",
+  "kokle, bandura": "None. VCSL psaltery (plucked) or a folk harp is the nearest stand-in. Own `kokle`.",
+  "cobza, taragot, trembita, lira (hurdy-gurdy), trideksnis, toba": "None. Own synths or stand-ins (nylon guitar, clarinet).",
+  "celesta": "No directly downloadable clean set (Freesound pjcohen is CC BY 4.0 but needs a login for originals). GM preset only. Own `celesta`.",
+  "taiko / trailer drum ensembles": "None with a clean licence. Stand-ins: VCSL bass drums and timpani, Gogodze Phu I pitched down, Virtuosity \"Epic\". Own synth likely stays the body.",
+  "flugelhorn, cornet, euphonium": "None; trumpet and trombone/tuba stand in.",
+  "choir": "Only Sonatina (rejected) and the GM preset. Own `choir`.",
+  "steel-string acoustic guitar": "FreePats FSS guitar is GPL with a FreePats exception (not on the allowed list); nothing else. Own `acguitar`.",
+  "section brass, section saxes, bass string section": "No true section recordings; build from solo samples (unison layering with detune and timing spread) or keep the own section synth.",
+  "guitar cabinet IRs": "Not researched to a verified licence; the engine's `_cab` stays."
+ },
+ "roles_where_synth_likely_better": {
+  "jazz lead tenor/alto sax": "Samples exist and are clean (MTG Solo Sax CC BY 4.0, VCSL tenor CC0, Weresax CC0) but have 2 velocity layers, no legato, no scoops/falls/subtone/growl at tenor. `sax` is fitted to the same MTG and Iowa recordings and models slurs and subtone. Keep the synth for leads; A/B the samples for sections.",
+  "folk and chamber lead violin (primas, solo)": "VSCO 2 CE solo violin has one vibrato sustain, spiccato, pizz, tremolo: no legato, portamento or ornaments. `violin` is controllable. Keep the synth for leads; samples for pizz and section work.",
+  "nylon guitar": "The only free one admits poor recording conditions.",
+  "Hammond organ": "Free banks are sampled emulations; additive synthesis is the instrument.",
+  "all electronic roles": "Synthesis is the genre."
+ },
+ "download_hosts": [
+  {
+   "host": "github.com",
+   "use": "release assets and git clone (Karoryfer, FreePats, Versilian, sfzinstruments). NOTE: from this session github.com HTML pages and codeload archive zips return 403 for repositories not attached to the session; git clone and /releases/download/ work."
+  },
+  {
+   "host": "release-assets.githubusercontent.com",
+   "use": "where /releases/download/ redirects"
+  },
+  {
+   "host": "objects.githubusercontent.com",
+   "use": "older release-asset redirect target"
+  },
+  {
+   "host": "raw.githubusercontent.com",
+   "use": "per-file fetches (VCSL, VSCO 2 CE, licence files)"
+  },
+  {
+   "host": "codeload.github.com",
+   "use": "archive zips, if the proxy ever allows them"
+  },
+  {
+   "host": "freepats.zenvoid.org",
+   "use": "FreePats banks and Salamander builds"
+  },
+  {
+   "host": "drumgizmo.org",
+   "use": "DRSKit, MuldjordKit (flaky: answered \"empty reply\" to a custom User-Agent)"
+  },
+  {
+   "host": "archive.org",
+   "use": "Salamander originals"
+  },
+  {
+   "host": "*.us.archive.org (e.g. dn601307.us.archive.org, ia*.us.archive.org)",
+   "use": "archive.org download nodes"
+  },
+  {
+   "host": "theremin.music.uiowa.edu",
+   "use": "Iowa MIS"
+  },
+  {
+   "host": "ftp.osuosl.org",
+   "use": "MuseScore General"
+  },
+  {
+   "host": "philharmonia.co.uk and philharmonia-assets.s3-eu-west-1.amazonaws.com",
+   "use": "Philharmonia (low rank)"
+  },
+  {
+   "host": "versilian-studios.com",
+   "use": "Etherealwinds Harp, Versilian pages"
+  },
+  {
+   "host": "www.voxengo.com",
+   "use": "IRs"
+  },
+  {
+   "host": "www.iks.rwth-aachen.de",
+   "use": "Aachen AIR"
+  },
+  {
+   "host": "www.openair.hosted.york.ac.uk",
+   "use": "OpenAIR, only after verification (503 this session)"
+  },
+  {
+   "host": "shop.karoryfer.com, rytmenpinne.wordpress.com, creativecommons.org",
+   "use": "licence pages only (shop.karoryfer.com refuses curl; readable through WebFetch)"
+  }
+ ]
+}
