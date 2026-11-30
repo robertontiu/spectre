@@ -1,0 +1,122 @@
+# Caroling (`caroling`): the v2 genre
+
+American Christmas caroling: the carol at the door and in the street, close four-part harmony, handbells, a brass quartet on the corner, an organ behind the door. Converted to v2 on 2026-11-30 from [docs/CAROLING.md](../../CAROLING.md) (v1, researched 2026-11-24/25 for session 012), which stays in place until v2 is merged. A flat genre: it inherits from no other ([V2.md](../../V2.md) 2.3).
+
+**The default has no voices** (owner, 2026-11-30; V2 2.2, section 9): instruments play the four choir parts and the melody is an instrument lead. Voices are used only when the prompt asks.
+
+## Index
+
+| Step | Knowledge | Reviewer | Notes |
+|---|---|---|---|
+| Workflow | [workflow.md](workflow.md) | | order, verification of the V2 row, priority, bass, lead modes |
+| 1 Brief | [brief.md](brief.md) | [review/brief.md](review/brief.md) | strands and their instrumental ensembles; ranges |
+| 2 Palette (light) | [palette.md](palette.md) | [review/palette.md](review/palette.md) | casting the four parts on instruments |
+| 3 Melody | [melody.md](melody.md) | [review/melody.md](review/melody.md) | first musical step; given, original, or original with a quote |
+| 4 Harmony | [harmony.md](harmony.md) | [review/harmony.md](review/harmony.md) | the chart **and the bass voice** |
+| 5 Form | [form.md](form.md) | [review/form.md](review/form.md) | the verse plan |
+| 6 Parts | [parts.md](parts.md) | [review/parts.md](review/parts.md) | the instrumental choir; voice mode kept |
+| 7 Performance | [performance.md](performance.md) | [review/performance.md](review/performance.md) | played as if sung |
+| Groove | [groove.md](groove.md) (skipped) | | |
+| Detail | [detail.md](detail.md) (skipped) | | |
+| 10 Mix | [mix.md](mix.md) | [review/mix.md](review/mix.md) | |
+| 11 Holistic | [holistic.md](holistic.md) | [review/holistic.md](review/holistic.md) | nothing genre-specific |
+| 12 Master | [master.md](master.md) | [review/master.md](review/master.md) | settings per strand |
+
+Reference files (the v1 knowledge, carried verbatim; evidence and long tables, not read whole by step agents):
+
+| File | Holds |
+|---|---|
+| [reference/tradition.md](reference/tradition.md) | what American caroling is; instruments and roles; harmony, rhythm, form; nearest wrong feelings |
+| [reference/carols.md](reference/carols.md) | the public-domain list; the two verified melodies with notes, phrase tables, sources and checks |
+| [reference/strands-and-masters.md](reference/strands-and-masters.md) | configuration; the mastering decision; catalogue measurements; era assessment; the six strands, four periods, per-strand curves and masters; current practice; engine gaps; what could not be measured |
+| [reference/mixing-and-layering.md](reference/mixing-and-layering.md) | recording practice; layering; the EQ map; glue |
+| [reference/voice-mode.md](reference/voice-mode.md) | voices; mixing the voice; the session 012 diagnosis |
+| [reference/engine-mapping.md](reference/engine-mapping.md) | the v1 engine table (partly superseded) |
+
+## Granularity: why this is its own genre
+
+Both tests of V2 2.3 hold.
+- **Workflow:** the only genre where a melody comes first and is usually fixed, Harmony owns the bass, and Groove is skipped while Parts is four-part vocal-style writing. Chamber score is the nearest (score-first, no Groove) but writes its own themes with harmony in one Song step.
+- **Measured targets:** its own curves (`caroling_ref`, `caroling_choir`, `caroling_acappella`), loudness from -12 to -18 by strand, LRA 6-8 LU, and the darkest top of any Spectre genre in its church strands (27-30 dB under 1 kHz at 6-10 kHz) [R: reference/strands-and-masters.md].
+
+**The strands are not split into genres.** Their masters differ strongly (choir against a cappella: 9-10 dB in loudness, 20-25 dB at 50-100 Hz), which passes the "measured targets" test, but the workflow is the same in all of them, v1 handled them as `master_by_strand`, and four of the six have thin or no data. They stay strands of one genre. If a strand gets its own workflow (the `crooner` strand with a rhythm section would), that is the moment to split it. This is a judgment call, flagged for the owner.
+
+## What came from the v1 doc, and where it went
+
+| v1 section (CAROLING.md) | v2 place | Verbatim copy |
+|---|---|---|
+| Intro; "What American caroling is" | brief.md | reference/tradition.md |
+| Configuration table | brief.md (length, tempo), melody.md (keys, grid), form.md (form, rate of change), mix.md and master.md (loudness, dynamics, low end) | reference/strands-and-masters.md |
+| "The mastering decision" | master.md | reference/strands-and-masters.md |
+| "Instruments and roles" | palette.md, parts.md | reference/tradition.md |
+| "Harmony, rhythm, form" | melody.md, harmony.md, form.md | reference/tradition.md |
+| "Voices" | parts.md and performance.md "Voice mode"; palette.caroling.R3 | reference/voice-mode.md |
+| "Mixing and recording practice" | mix.md | reference/mixing-and-layering.md |
+| "Mixing the voice", the 012 diagnosis | mix.md (R4, R5, R7, R8), performance.caroling.R3, parts.caroling.R6, palette.caroling.R3 | reference/voice-mode.md |
+| "Catalogue measurements" | master.md | reference/strands-and-masters.md |
+| "Layering and EQ carving" | parts.md (layer roles), mix.md (EQ map, glue) | reference/mixing-and-layering.md |
+| "Era assessment" | master.md, mix.caroling.R1 | reference/strands-and-masters.md |
+| "Granularity" (strands, eras, shared core, per-strand elements, masters, current practice, engine gaps, method, limits) | brief.md (strands), form.md (last-verse devices), master.md (settings), this README | reference/strands-and-masters.md |
+| "Public-domain carols", "Verified melodies" | melody.md, brief.caroling.R4 | reference/carols.md |
+| "Nearest wrong feelings" | brief.caroling.R7, palette.md (nearest wrong sounds) | reference/tradition.md |
+| "Engine mapping" | palette.md, this README | reference/engine-mapping.md |
+| LESSONS.md, session 012 and "Across genres" (012) | brief.caroling.R6, form.caroling.R8-R10, palette.caroling.R7, R9 | (stays in LESSONS.md) |
+| MASTERING.md, caroling rows | master.md | (stays in MASTERING.md) |
+| voice/MIXING.md section 3 (choir research) | cited from parts.md, performance.md, mix.md | (stays in docs/voice/) |
+
+Every line of CAROLING.md is in one of the reference files (checked mechanically when they were written). Nothing was left unplaced.
+
+**What was changed, and why**
+
+| Change | Reason |
+|---|---|
+| The carolers are instruments by default; "the carolers carry the tune as a choir texture (voices as instruments)" becomes the voice mode only | owner, 2026-11-30 |
+| v1 "never a sung carol carried by a lead vocal" is advice in voice mode, not a rule | V2 section 9: a voice asked for by the prompt replaces the lead. The voice limits (range, words, intelligibility) stay rules |
+| The church reverb is allowed throughout an instrumental track (v1: wordless lines or a closing chord only) | the limit protected the words; there are none |
+| "Lower parts on instruments" (v1: because the voices were female only) is now the whole texture | owner decision; `brass` exists in the engine since v1 was written, and the bank adds sampled brass, organ, bells, harp |
+| Strand `acappella` only in voice mode | its identity is "no instruments" |
+| Tune-range limits (D4-E5) apply to `vocal_ready` and `voice`; an instrument lead keeps the span, not the octave | the range was a singers' limit |
+| Phrase rests moved from Melody to Performance (the lift) | carol tunes have no written rests; the shared melody check would reject a verified carol |
+
+## Instrument roles and the librarian's candidates
+
+From [docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3 ("caroling"). The pool JSON is written later.
+
+| Role | Ranked candidates | Note |
+|---|---|---|
+| brass choir: trumpets, cornets | `vsco2ce` > `iowa_mis` > `musescore_general` > `own_synth` | no cornet sample: trumpet stands in |
+| brass choir: horn | `vsco2ce` > `iowa_mis` > `own_synth` | |
+| brass choir: trombones | `vsco2ce` > `iowa_mis` > `own_synth` | |
+| brass choir: euphonium | `vsco2ce` > `iowa_mis` > `musescore_general` | no euphonium sample: trombone or tuba stands in |
+| brass choir: tuba | `war_tuba` > `vsco2ce` > `iowa_mis` | "good for ... carol bass" |
+| strings, four parts | `vsco2ce` > `own_synth` | no sampled bass section |
+| organ, pipe | `vcsl` > `vsco2ce` > `own_synth` > `freepats_organs` | the own `organ` is Hammond-like |
+| handbells, hand chimes | `vcsl` > `own_synth` | own `bell` is an FM approximation (`ratio` 3) |
+| tubular bells | `vcsl` > `freepats_misc` > `vsco2ce` | |
+| harp | `vcsl` > `vsco2ce` > `etherealwinds_harp` | the last is CC BY 4.0 (credit) |
+| celesta | `own_synth` > `musescore_general` | |
+| glockenspiel | `vcsl` > `vsco2ce` > `own_synth` | |
+| sleigh bells | `vcsl` > `vsco2ce` | missing in v1 |
+| piano | `salamander_grand` > `headroom_piano` | |
+| lead melody instrument | `vsco2ce` > `own_synth` | no legato samples: for an exposed slow lead the own synths (`violin`, `brass`) may phrase better; to be A/B-tested |
+| church reverb | `voxengo_ir` > `aachen_air` > `own_synth` | |
+| choir (voice mode) | `own_synth` (svs voices; `choir`, `vox2` pads) | no acceptable third-party choir |
+
+## Lead modes (V2 section 9)
+
+- **`instrument` (default):** the tune on a lead instrument over the four parts. No voice anywhere (palette.caroling.R1).
+- **`vocal_ready`:** no soprano line is played; alto, tenor and bass leave the tune's octave open; the guide melody is exported in D4-E5 with its phrase breaks. A carol is an unusually good fit for this mode: the lower three parts are a complete accompaniment.
+- **`voice` (experimental, opt-in):** the sung tune replaces the instrument lead; upper parts may be sung, lower parts on `hanami-male` or instruments. All of reference/voice-mode.md applies, and the checks marked "voice mode" switch on (`palette.voice_for_words`, `performance.voice_word_alignment`, `voice.words_heard`).
+
+## Open issues
+
+1. **No instrumental-carol master target is measured.** Only brass (44 tracks, one ensemble dominant) and a thin handbell set are instrumental. Measuring 20-30 brass, string, organ and handbell Christmas recordings per ensemble with `tools/refcurve.py` would replace the strand mapping of brief.md, which is inference.
+2. **The strand-to-ensemble mapping** (`street` as kettle quartet or handbells, `choir` as organ or strings) is inference; the owner may want it differently.
+3. **The loudness of the default (-14)** is a choice; v1 left "whether to move toward the albums' -19" to the owner. Still open.
+4. **A rhythm section for the `crooner` strand** needs a Groove config that does not exist. Possibly a separate genre.
+5. **Only two carols are verified.** Every other public-domain carol needs the verification procedure before it may be quoted.
+6. **The engine's grid for triple and compound metres** (a carol bar = 12 steps) is not something the shared checks know: `form.bar_counts`, `harmony.phrase_grid` and `harmony.rhythm` need a metre-aware bar.
+7. **Instrument gaps:** cornet, euphonium; a handbell model with LV, damping, martellato and shake; legato samples for the lead; no outdoor ambience.
+8. **Voice mode:** an SATB svs choir with `hanami-male` has still not been tried; no de-esser; no vocal percussion; choir-versus-accompaniment level unsourced (all from v1).
+9. **Thresholds new here are hand-tuned** (phrase lift 150 ms, ensemble spread 5-25 ms, the words-heard share of 75%, the part ranges). None has been run on a track: session 012 is voiced and predates the layers.
+10. **Sources read only as search-result summaries** (not opened): the *New Christmas Praise* layout, the BYU organ pages, the brass manual on stagger breathing, Wikipedia "Last verse harmonisation". They support guides and casting, not thresholds.
