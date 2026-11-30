@@ -9,4 +9,5 @@ Moved from AGENTS.md (section 5). Back to the router: [AGENTS.md](../../AGENTS.m
 - `master.py` only ever reads a premaster. It never touches the mix.
 - New instruments go in `instruments.py`: register them in `DRUMS`, `TONAL`, `MONO` or `TEXTURES`, add a default gain in `studio.py`, document them in `docs/MANUAL.md`, and check them with `engine/gallery.py`.
 - New effects go in `apply_fx` in `studio.py`; document them in `docs/MANUAL.md`.
+- A new project key (top level, track or section) needs an owning layer in `engine/v2/layers.py` (`TOP`, `TRACK`, `SECTION`, `LAYER_KEYS`), or a layered v2 project cannot use it; `tools/v2_smoke.py` checks every example splits and merges back.
 - Keep `docs/MANUAL.md` in sync with the code. It's the only interface the producer agent sees.

@@ -79,6 +79,13 @@ engine/
   genres.json     genre configurations (target curve, loudness and mastering settings, length, form, tempo, sources);
                   `studio.py master --genre <name>`, no default genre
   targets.json    the era target curves with provenance (written by tools/refcurve.py; docs/MASTERING.md "Era targets")
+  v2/             the v2 workflow (docs/V2.md): steps.json (the step library: 12 steps, their layers, the Song and
+                  Loop merges, bass homes, models, the ledger cap), library.py, workflow.py (genre workflow schema,
+                  loader, validation), layers.py (the layered project: ownership map, merge, split, validate; studio.py
+                  renders a session folder through it), ledger.py, scorecard.py, session.py (init, snapshots, the
+                  ownership diff, step-begin / step-end); CLI tools/v2.py
+  genres/<genre>/workflow.json  a genre's v2 workflow: units in order, merges, skips, loops back, priority, bass
+                  home, models per step (jazz_swing_combo)
   gallery.py      dev tool: spectrogram gallery of every instrument (sanity-check sound design)
   solos.sh        diagnostic: per-track RMS and band levels via solo renders (written by the producer in session 002)
 docs/
@@ -106,6 +113,9 @@ tools/
   export_midi.py  a project -> Standard MIDI File (format 1, one MIDI track per track, GM programs, drums on
                   channel 10, tempo map), from the events the render performs (`studio.performed`); what MIDI leaves
                   out in its docstring
+  v2.py           the v2 session CLI: init, status, workflow show|validate, step-begin, own-check, step-end, ledger
+                  add|show|check, scorecard add|show, merge, validate, split, render / listen / master passthroughs
+  v2_smoke.py     the v2 smoke test: v1 renders unchanged, layered = single-file renders, ownership diff, locks, ledger cap
   docsec.py       reads docs by section (toc, read, tail of a journal), so a stage agent loads only what its
                   stage needs (prompts/producer.md "READING MAP")
   humanref.py     measures how human singers time English syllables in the GTSinger corpus (the evidence in

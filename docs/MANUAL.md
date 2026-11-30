@@ -458,6 +458,31 @@ Section names must be unique. Bars per section should be multiples of 4 (2 for s
 
 **Other meters:** a pattern bar is always four beats of the project `bpm`. For 2/4 music, one pattern bar holds two bars of 2/4 (steps 0-7 and 8-15); write sections in those double bars (the ears' bar numbers count them too). For 3/8 or 7/16 feels, see the step-grid notes above (12 or 24 characters per bar for triplets).
 
+## Layered projects (v2 sessions)
+
+A v2 session (docs/V2.md) keeps its project as one file per layer instead of one project.json: `sessions/NNN-name/project/<layer>.json` for the layers brief, palette, harmony, melody, groove, form, parts, performance, detail, mix, master. Each step of the genre's workflow (`engine/genres/<genre>/workflow.json`) writes only its own layers; the render merges them, in that fixed order, into the single project this manual describes. `studio.py render sessions/NNN-name` (or the `project/` folder) renders a layered project; a session with a project.json (and its build.py) renders exactly as before. `tools/v2.py merge <session>` prints the merged project; `tools/v2.py validate <session>` checks it.
+
+Who owns what (the full map is the docstring of `engine/v2/layers.py`):
+
+| Layer | Owns |
+|---|---|
+| brief | `title`, `about`, `seed`, `seeds`, `voice_defaults`, `_` comments; v2 keys `genre`, `lead_mode`, `prompt`, `feeling`, `references`, `ensemble`, `length`, `proposed` {bpm, key} |
+| palette | the tracks and their order: `inst`, `layers`, `preset`, `role`, `rumble`, `choke`, `choke_by` |
+| tempo layer | `bpm`, `key`: the first musical layer of the workflow (harmony in jazz_swing_combo); until it sets them the merge uses brief's `proposed` |
+| harmony | its patterns; `charts` {name: "Sym:len ..."}, which any chord part reaches as `"chords": "@name"`; `key_plan` |
+| melody | its patterns |
+| groove | top `swing`; track `swing`, `swing8`, `dyn`, `roll_pitch`; its patterns; a section's `fill` (`"sections": {name: {"fill": ...}}`) |
+| form | `arrangement` (section `name`, `bars`, `play`, `bpm`, `seam`, `tension`, `loop`), `form` |
+| parts | its patterns |
+| performance | track `push_ms`, `humanize_ms`, `humanize`, `vel_jitter`, `legato`; its patterns (solos); `articulate`: how a note written by another layer is played (`{pattern: {track: {"<step>" or "<step>:<note>": {vel, len, accent, soft, glide, art, shift}}}}`) |
+| detail | `fx_model`; its patterns; a section's `enter`, `exit`, `auto`, and extra `play` (appended) |
+| mix | top `genre`, `mix`, `buses`; track `gain_db`, `pan`, `width`, `fx`, `eq`, `send_reverb`, `send_delay`, `reverb_predelay_ms`, `sends`, `sidechain`, `bus`, `mute`, `hpf` |
+| master | `master` (the quick master); `release` {genre, strand, dynamics, target, lufs, tp, eq, translate, published, legacy_master}: the settings `tools/v2.py master` passes to `studio.py master` |
+
+Rules: a pattern is defined by exactly one layer; tracks exist only if palette defines them; overlays name a form section. A section may play a pattern no layer has written yet (form before parts): the merge leaves it out with a notice until it exists, and the mix, holistic and master steps require none to be left. The bass plays only from patterns of the genre's bass home (`"bass"` in workflow.json), from performance (solos) or from fills. A new engine key needs an owning layer in `engine/v2/layers.py` before a layered project can use it.
+
+Steps, the ledger and the scorecard: `tools/v2.py init NNN-name --genre G --lead-mode M`, then for each step `step-begin <session> <step>`, write the layers, `ledger add <session> --decision ... --lock "text@layer:/json/pointer" --render vNNN --readout "..."`, `step-end <session>`. Step-end fails, and reverts, when the step changed a layer it does not own (`own-check` shows it first); fails when a later layer set breaks an earlier path lock (only a queued request, `--allow L4`, changes a lock); and fails when the step's ledger block is over the cap (about 300 tokens) or an earlier block was edited. `scorecard show <session>` sums checks, verdicts, rounds, reopenings and rulings per step and per model.
+
 ## Tips from the bench
 - Trance: `"swing": 0.5` and `humanize_ms` 0-1 on drums and bass (machine-tight is the style). Sidechain bass, chords and pads to the kick (bass depth 0.8-0.9 / release 80-110 ms, chords 0.5-0.7 / 140-180 ms). A build: snare roll pattern, `"exit": {"rise": 16, "riser": 8, "cut": {"tracks": "all", "beats": 1}}` and `auto` `hpf` sweeps on the music. The breakdown has no kick: leave the kick's pattern out (a muted pattern still sends sidechain triggers).
 - Pop rock: `humanize_ms` 4-8 on kit pieces, `push_ms` +3..+6 on the snare for a laid-back backbeat, `room` on kit pieces plus a shared reverb send. Guitars and bass are thin at 100-300 Hz: add body with `eq`/`lowshelf` there before mastering (the `rock_2015` target expects about +2 to +3.5 dB at 100-250 Hz relative to 1 kHz, and +4 dB at 80 Hz; the older `rock` curve asked for +5 to +7). Kick and bass guitar want different homes (kick body 60-80 Hz with `eq`, bass growl 150-250 Hz).
