@@ -4,7 +4,7 @@ Adds to [docs/steps/performance.md](../../steps/performance.md). Three jobs here
 
 ## The cool delivery
 
-- **Tone and attack.** Soft, light, "underblown"; attacks underplayed; little or no vibrato [V: Wikipedia "Cool jazz" (Konitz; Benny Carter "underplayed his attacks"), "Birth of the Cool" (Mulligan on "the art of underblowing"); Carnegie Hall; Columbia Jazz Glossary]. Where vibrato is used it comes late on a held note and stays shallow [R: reference.md "The voice", late vibrato: pedagogy, not measured].
+- **Tone and attack.** Soft, light, "underblown"; attacks underplayed; little or no vibrato [V: Wikipedia "Cool jazz" (Konitz; Benny Carter "underplayed his attacks"), "Birth of the Cool" (Mulligan on "the art of underblowing"); Carnegie Hall; Columbia Jazz Glossary]. Where vibrato is used it comes late on a held note and stays shallow [R: reference.md "Voice mode", late vibrato: pedagogy, not measured].
 - **Behind the beat.** Lester Young, the style's model, "tended to play behind the beat rather than drive it" [V: Wikipedia "Cool jazz"]. In numbers this is the measured soloist's feel, carried from v1 [R: reference.md "The swing feel in numbers"]:
   - downbeats late by about **25-30 ms at quarter = 150**, about 30-40 ms at 120 (hand-tuned there), 15-20 ms at 200 and over; offbeats on the ride's (Friberg & Sundström 2002; Nelias et al. 2022);
   - swung eighths at about **1.3-1.6:1**, much less than the ride (Friberg & Sundström; Nelias et al.; Corcoran & Frieler 2021). A lead as swung as the ride is the "dotted-eighth bounce", a nearest wrong sound;
@@ -41,7 +41,7 @@ Only when the prompt asks (V2 section 9). Everything v1 learned about the engine
 | performance.general.R5, long notes | at least 60% of lead notes over 600 ms carry a level curve or a delayed vibrato; where vibrato is used its onset lies after the first half of the note and its depth is at most ±25 cents | little vibrato, late [V; R]; the two values are hand-tuned |
 | performance.general.R6, ornaments | 0-10% of lead notes; kinds allowed: scoop (up to a semitone), fall, grace note, ghost note, bend up to a semitone. Not allowed: growl, flutter, honk, altissimo squeal, shake | soft tonal colours [V: Carnegie Hall]; nearest wrong sounds [palette.md]; the band is hand-tuned |
 | performance.general.R7, loudness span | at least 3 LU across the lead's phrases (shared 4) | "moderate volume" [V]; hand-tuned |
-| performance.general.R8, melody intact | 100% for a given tune; 98% otherwise; the out head may be marked `paraphrase` | shared; paraphrase moves the tune in time more than in pitch (Berliner) [R: reference.md "The voice"] |
+| performance.general.R8, melody intact | 100% for a given tune; 98% otherwise; the out head may be marked `paraphrase` | shared; paraphrase moves the tune in time more than in pitch (Berliner) [R: reference.md "Voice mode"] |
 | performance.general.R9, solo chord fit | at least 70% of strong-beat notes are chord tones or the tensions of [harmony.md](harmony.md); warn | hand-tuned |
 
 ## Rules
@@ -53,7 +53,7 @@ Only when the prompt asks (V2 section 9). Everything v1 learned about the engine
 - **performance.jazz_cool.R5** [judge] The ledger describes each solo's plan in one or two lines (where it starts from: a phrase of the head, of the counter-line or of the previous soloist; where its peak is; how it hands over), and the solo's notes agree with the plan: the named source phrase is recognisable in its first four bars, and the peak lies where stated. *Source:* performance.general.R16; "a solo on a song stays on the song" [R: LESSONS.md 021]; lyrical, linear improvisation [V: Wikipedia "Cool jazz"].
 - **performance.jazz_cool.R6** [guide] Leave bars empty in a solo. Two bars of rest after an idea is this idiom's commonest gesture and lets the bass be heard. *Source:* the low measured density [R: reference.md]; performance.general.R22.
 - **performance.jazz_cool.R7** [guide] Prefer eighth-note lines that keep going through the bar line and end off the beat, and long notes that are held without vibrato until the last third. *Source:* [V: Wikipedia "Cool jazz" (linear improvisation; Konitz)]; [R: reference.md].
-- **performance.jazz_cool.R8** [guide] Paraphrase the out head by time, not by pitch: anticipate, delay, hold. *Source:* Berliner 1994 [R: reference.md "The voice"].
+- **performance.jazz_cool.R8** [guide] Paraphrase the out head by time, not by pitch: anticipate, delay, hold. *Source:* Berliner 1994 [R: reference.md "Voice mode"].
 - **performance.jazz_cool.R9** [guide] Subtone in the low register of the saxophones, a harmon mute close to the microphone for the trumpet: both make the soft dynamic audible as a colour. *Source:* [R: LESSONS.md 021 (subtone)]; [B].
 - **performance.jazz_cool.R10** [guide] Do not perform the walking bass and the ride as leads. Their life is the declared placement and small velocity shapes; ornaments on them compete with the lines. *Source:* performance.general.R15; [I].
 
