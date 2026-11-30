@@ -10,6 +10,10 @@ Moved from AGENTS.md (section 4). Back to the router: [AGENTS.md](../../AGENTS.m
 6. Sessions can run in parallel (one folder each). Engine changes made while another session is rendering must be additive and written atomically (write a temp file, then rename), so a running render never imports a half-written module.
 7. **Publish**, only after the owner has listened to and approved the master (ORCHESTRATION.md standing rule 21), with `python3 tools/upload_track.py <id> --owner-approved` ([track-storage.md](track-storage.md)) once its line is in `site/data/tracks.json`: the session's files go to the S3 bucket, not into git (without a bucket: the tool uploads nothing, lists the files and you send them to the user in the chat; [track-storage.md](track-storage.md), "Without a bucket") (renders never leave the workspace; they are reproducible from `project.json`, because rendering is seeded and deterministic). Commit `site/data/tracks.json` (it now carries the track's uuid) and the cross-track files (docs, engine, lessons).
 
+## v2 sessions (the step workflow)
+
+A v2 session (docs/V2.md) runs the genre's workflow one unit at a time instead of one producer: `tools/v2.py init NNN-name --genre G --prompt-file F [--lead-mode ...]`, then loop on `tools/v2.py next NNN-name`, which says what runs now (a step agent with `prompts/v2/step.md`, a Sonnet reviewer with `prompts/v2/reviewer.md`, the resolver on Opus or Fable with `prompts/v2/resolver.md`, the holistic pass with `prompts/v2/holistic.md`) and prints the commands; each agent gets only its pack (`step-pack`, `review-pack`, `resolve pack`, `holistic-pack`). The queue, the caps (any cycle, per-edge 2, budget 4, hard cap 2 x units) and the rulings are enforced by the tool, not by the orchestrator's judgment. Full procedure: [ORCHESTRATION.md](../ORCHESTRATION.md) "Running a v2 session". v1 sessions run as above, unchanged.
+
 ## In your own clone (a fork or a fresh clone, run by someone other than the owner)
 
 The steps above are the owner's workspace. In your own clone the person you work for is the owner of the session: they give the brief and judge the result by ear. What changes:

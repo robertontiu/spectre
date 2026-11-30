@@ -1,4 +1,4 @@
-"""Spectre v2: the step workflow (docs/V2.md sections 2, 4, 5, 10 and 12).
+"""Spectre v2: the step workflow (docs/V2.md sections 2-5, 7, 9, 10 and 12).
 
 Modules:
   library    the 12-step library (steps.json): steps, the layer each owns, the sanctioned merges Song and Loop,
@@ -9,6 +9,12 @@ Modules:
   ledger     ledger.json: fixed-shape blocks under a size cap, accumulating locks, the lock check
   scorecard  scorecard.json: per step and per model, every check, verdict, round, reopening and ruling
   session    a v2 session on disk (v2.json): init, step-begin snapshots, the ownership diff, step-end
+  queue      the queue (queue.json): requests, the reopen graph and its caps, smart invalidation, review rounds,
+             next_action (what the orchestrator runs now)
+  resolver   the genre tie-breaker, the resolver's rulings (ledger locks at the ruling's priority), the rulings log
+  checkrun   a unit's mechanical checks against the current layers (engine/checks registry, plus built-ins)
+  packs      the input packs of the step agent, the reviewer, the resolver and the holistic pass (prompts/v2/)
+  leadmode   instrument | vocal_ready | voice: checks, the guide melody MIDI and reference stem, vocal window, fills
 
 The command line is tools/v2.py. studio.py renders a v2 session through `layers.load_project`.
 """
