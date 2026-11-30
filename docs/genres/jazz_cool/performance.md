@@ -5,7 +5,7 @@ Adds to [docs/steps/performance.md](../../steps/performance.md). Three jobs here
 ## The cool delivery
 
 - **Tone and attack.** Soft, light, "underblown"; attacks underplayed; little or no vibrato [V: Wikipedia "Cool jazz" (Konitz; Benny Carter "underplayed his attacks"), "Birth of the Cool" (Mulligan on "the art of underblowing"); Carnegie Hall; Columbia Jazz Glossary]. Where vibrato is used it comes late on a held note and stays shallow [R: reference.md "Voice mode", late vibrato: pedagogy, not measured].
-- **Behind the beat.** Lester Young, the style's model, "tended to play behind the beat rather than drive it" [V: Wikipedia "Cool jazz"]. In numbers this is the measured soloist's feel, carried from v1 [R: reference.md "The swing feel in numbers"]:
+- **Behind the beat.** Lester Young, the style's model, tended to play behind the beat rather than drive it [V: Wikipedia "Cool jazz"]. In numbers this is the measured soloist's feel, carried from v1 [R: reference.md "The swing feel in numbers"]:
   - downbeats late by about **25-30 ms at quarter = 150**, about 30-40 ms at 120 (hand-tuned there), 15-20 ms at 200 and over; offbeats on the ride's (Friberg & Sundström 2002; Nelias et al. 2022);
   - swung eighths at about **1.3-1.6:1**, much less than the ride (Friberg & Sundström; Nelias et al.; Corcoran & Frieler 2021). A lead as swung as the ride is the "dotted-eighth bounce", a nearest wrong sound;
   - **the engine recipe**: delay the whole line by d (`push_ms` = d) and set its `swing8` to the ride's minus d divided by the beat length. At 140 (beat 429 ms), ride 0.69, d 30 ms: 0.62 (1.63:1). At 120: 0.63. At 200 with the ride at 0.59 and d 15 ms: 0.54. Keep `humanize_ms` small (2-4 ms): the delay is a steady offset, not jitter.

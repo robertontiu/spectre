@@ -40,6 +40,7 @@ Listeners reject bass-drum discrepancies over about 20-30 ms (Kilchenmann & Senn
 | groove.general.R8, R9 | not applied: the bass is in Parts | V2 2.1 |
 | groove.general.R10 | `loops.run_bars` over 8 bars on the kit alone: the ride pattern varies (a skipped skip-note, a comment) at least every 8 bars | song-genre default [R: PRODUCTION.md 4c]; not calibrated on jazz: warn |
 | groove.general.R11 | not applied: Harmony locks tempo and key | workflow |
+| groove.general.R12, the hierarchy | the ride (or the brushes) states the beat; the hi-hat on 2 and 4 answers it | [R: reference.md "Per player"] |
 
 ## Rules
 
@@ -55,7 +56,6 @@ Listeners reject bass-drum discrepancies over about 20-30 ms (Kilchenmann & Senn
 ## Shared rules, overridden
 
 - groove.general.R5: off. Reason: the syncopation band was measured on funk and rock drum breaks (Witek et al. 2014); a ride pattern with feathered kick and sparse comping has not been calibrated against it and would read as near zero. Source: [I]. `groove.syncopation_index` is `"off"` in this genre's checks.
-- groove.general.R12: applies with the swing hierarchy: the ride (or brushes) states the beat, the hi-hat on 2 and 4 answers it.
 
 ## Checks needed
 

@@ -6,7 +6,7 @@ Adds to [docs/steps/palette.md](../../steps/palette.md). In this genre Palette i
 
 1. **Who carries lines.** Cool jazz ensembles have three to eight players (nine in the nonet) and often add instruments that are unusual in jazz: flute, French horn, oboe, cello, flugelhorn, vibraphone, tuba [V: Carnegie Hall "Cool Jazz"; Wikipedia "West Coast jazz"].
 2. **Who pairs with whom.** The nonet was built around paired instruments: trumpet with alto (the melody), trombone with French horn (the harmonies), baritone with tuba (the counterpoint), over piano, bass and drums [V: Wikipedia "Birth of the Cool", on "Move"]. Pair by register and by how well two tones fuse.
-3. **Piano or no piano.** Some groups left out the piano, guitar or any chordal instrument, "which gave a more open, freer sound" [V: "West Coast jazz"]. `chordal: none` moves the whole harmony into the bass and the horn lines ([parts.md](parts.md) R9).
+3. **Piano or no piano.** Some groups left out the piano, guitar or any chordal instrument, which gave a more open, freer sound [V: "West Coast jazz"]. `chordal: none` moves the whole harmony into the bass and the horn lines ([parts.md](parts.md) R9).
 4. **The tone of every instrument.** Light, soft, little or no vibrato, middle register: "softer tonal colors" [V: Carnegie Hall]; "moderate volume ... low vibrato" [V: Columbia Jazz Glossary]; Lee Konitz "used almost no vibrato"; Mulligan learned "the art of underblowing" from Thornhill, and Davis wanted the instruments "to sound like human voices singing" [V: Wikipedia "Cool jazz", "Birth of the Cool"].
 
 ## Roles and the pool
