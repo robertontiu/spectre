@@ -1,6 +1,7 @@
 """Beat studio: renders project.json into a mixed, mastered beat.
 
   python3 studio.py render [project.json]          render the whole beat (writes renders/vNNN.*)
+  python3 studio.py render sessions/NNN-name       a v2 session: its layers (project/<layer>.json) merged, then rendered
   python3 studio.py render project.json --solo T   render only track T (and its sends)
   python3 studio.py listen                         ears on the latest render (overview)
   python3 studio.py listen --bars 17-24            zoom into a bar range (hi-res + timing roll)
@@ -1550,8 +1551,20 @@ def next_version():
     return max(vs, default=0) + 1
 
 
+def load_project(path):
+    """The project to render. A file is a v1 project.json and loads exactly as before. A v2 session (its folder, its
+    project/ folder, or a project.json path that does not exist beside a project/ folder) is merged from its layer
+    files, sessions/NNN/project/<layer>.json (engine/v2/layers.py; docs/MANUAL.md "Layered projects")."""
+    if os.path.isfile(path):
+        return json.load(open(path))
+    from v2 import layers as V2L
+    if V2L.project_dir(path) is None:
+        raise SystemExit(f"no project: {path} is neither a project.json nor a v2 session")
+    return V2L.load_project(path)
+
+
 def cmd_render(args):
-    P = json.load(open(args.project))
+    P = load_project(args.project)
     mix, meta = render(P, solo=args.solo)
     if args.solo:
         path = os.path.join(RENDERS, f"solo_{args.solo}.wav")
@@ -1581,7 +1594,9 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd")
     r = sub.add_parser("render")
-    r.add_argument("project", nargs="?", default=os.path.join(WORK, "project.json"))
+    r.add_argument("project", nargs="?", default=os.path.join(WORK, "project.json"),
+                   help="a project.json (v1), or a v2 session folder or its project/ folder (default: "
+                   "$BEAT_DIR/project.json, or $BEAT_DIR/project/ when there is no project.json)")
     r.add_argument("--solo")
     l = sub.add_parser("listen")
     l.add_argument("--bars")
