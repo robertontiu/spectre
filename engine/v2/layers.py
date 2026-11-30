@@ -87,20 +87,25 @@ PATTERN_META = ("bars", "free")
 # what each layer file may hold (besides `_`-comments); TEMPO_KEYS are added to the tempo layer
 LAYER_KEYS = {
     "brief": {"title", "about", "seed", "seeds", "voice_defaults", "genre", "lead_mode", "prompt", "feeling",
-              "references", "ensemble", "length", "proposed"},
-    "palette": {"tracks"},
-    "harmony": {"key_plan", "charts", "patterns"},
-    "melody": {"patterns"},
-    "groove": {"swing", "tracks", "patterns", "sections"},
-    "form": {"arrangement", "form"},
-    "parts": {"patterns"},
-    "performance": {"tracks", "patterns", "articulate"},
-    "detail": {"patterns", "sections", "fx_model"},
-    "mix": {"genre", "tracks", "mix", "buses"},
-    "master": {"master", "release"},
+              "references", "ensemble", "length", "proposed", "wrong_feelings", "strand", "constraints",
+              "tempo_proposed", "key_proposed", "deviation", "given"},
+    "palette": {"tracks", "marks"},
+    "harmony": {"key_plan", "charts", "patterns", "marks"},
+    "melody": {"patterns", "marks"},
+    "groove": {"swing", "tracks", "patterns", "sections", "marks"},
+    "form": {"arrangement", "form", "marks"},
+    "parts": {"patterns", "marks"},
+    "performance": {"tracks", "patterns", "articulate", "marks"},
+    "detail": {"patterns", "sections", "fx_model", "marks"},
+    "mix": {"genre", "tracks", "mix", "buses", "marks"},
+    "master": {"master", "release", "marks"},
 }
+# `marks` (every layer but brief): the declarations the step docs name and engine/checks reads, never rendered:
+# section forms' keys and `irregular` reasons, chord marks (`anticipation`, `tritone_sub`), the main theme, a given
+# tune's source, energy levels, `passing` notes, doublings, solos, `paraphrase` sections, `clash` events, master
+# overrides with their reasons. The schema is in engine/checks/README (docs/MANUAL.md "Checks").
 TYPES = {"tracks": dict, "patterns": dict, "sections": dict, "charts": dict, "articulate": dict, "arrangement": list,
-         "mix": dict, "buses": dict, "master": dict, "release": dict, "form": dict, "proposed": dict}
+         "mix": dict, "buses": dict, "master": dict, "release": dict, "form": dict, "proposed": dict, "marks": dict}
 RELEASE_KEYS = ("genre", "strand", "dynamics", "target", "lufs", "tp", "eq", "translate", "published",
                 "legacy_master")
 LEAD_MODES = LIB.lib()["lead_modes"]
