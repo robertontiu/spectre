@@ -1,5 +1,5 @@
 {
- "_about": "The v2 step library (docs/V2.md 2.1, section 12; research: docs/v2/producer-workflow.md section 7). Twelve steps, each owning one layer of the layered project (sessions/NNN/project/<layer>.json); the holistic pass owns every layer. Two sanctioned merges, Song and Loop, let one agent run several steps and own all their layers. Read by engine/v2/library.py. Extension points for the next build steps: `checks` (ids of the engine/checks registry, V2 section 6; empty until the registry exists, except the two checks common to every step), `views` (V2 6.1; names the visualization code will implement), `docs` (where a step agent's and its reviewer's docs live, section 12).",
+ "_about": "The v2 step library (docs/V2.md 2.1, section 12; research: docs/v2/producer-workflow.md section 7). Twelve steps, each owning one layer of the layered project (sessions/NNN/project/<layer>.json); the holistic pass owns every layer. Any merge of 2-3 steps declared in a genre's workflow lets one agent run them and own all their layers; Song and Loop are the named presets (custom_merge). Read by engine/v2/library.py. Extension points for the next build steps: `checks` (ids of the engine/checks registry, V2 section 6; empty until the registry exists, except the two checks common to every step), `views` (V2 6.1; names the visualization code will implement), `docs` (where a step agent's and its reviewer's docs live, section 12).",
  "layers": ["brief", "palette", "harmony", "melody", "groove", "form", "parts", "performance", "detail", "mix", "master"],
  "musical_layers": ["harmony", "melody", "groove", "form", "parts"],
  "steps": [
@@ -41,16 +41,19 @@
    "views": ["loudness_over_time", "true_peak", "spectrogram"], "checks": []}
  ],
  "merges": [
-  {"id": "song", "about": "Song = Harmony + Melody, for song-first and score genres (V2 2.1)",
+  {"id": "song", "about": "Song = Harmony + Melody, for song-first and score genres (V2 2.1): a named preset",
    "steps": ["harmony", "melody"], "exact": true},
-  {"id": "loop", "about": "Loop = Palette + Groove + the hook (the hook is the melody layer), for loop-first genres (V2 2.1). The research's rows vary its members (Loop[P+G+(H)], Loop[P+G], Loop[G+M], Loop[P+H+M]): Groove is required, the others are allowed.",
-   "steps": ["palette", "groove", "melody"], "exact": false, "required": ["groove"], "allowed": ["palette", "groove", "melody", "harmony"]}
+  {"id": "loop", "about": "Loop = Palette + Groove + the hook (the hook is the melody layer), for loop-first genres (V2 2.1): a named preset. The research's rows vary its members (Loop[P+G+(H)], Loop[P+G], Loop[G+M], Loop[P+H+M]): any 2-3 of the allowed steps, none required (hip hop's Loop has no Groove).",
+   "steps": ["palette", "groove", "melody"], "exact": false, "required": [], "allowed": ["palette", "groove", "melody", "harmony"]}
  ],
+ "custom_merge": {"_about": "V2 2.1 (clarified 2026-11-30): any merge of 2-3 steps in a genre's workflow row is allowed (e.g. [D+X], [G+H], [P+A], [A+G], [P+M]); Song and Loop are the two named presets above. A custom merge gets its own unit id (lower case, not a library step id, not song or loop) and owns every member's layers. The fixed head and tail (brief; mix, holistic, master) always run alone. A step may sit in a second unit only inside a merge (psytrance: Loop[P+G] then [P+M]).",
+  "min_steps": 2, "max_steps": 3, "never": ["brief", "mix", "holistic", "master"]},
  "bass_homes": ["groove", "parts", "harmony"],
  "fixed_head": ["brief"],
  "fixed_tail": ["mix", "holistic", "master"],
  "common_checks": ["scope.layer_ownership", "ledger.block_shape"],
- "lead_modes": ["instrument", "vocal-ready", "voice"],
+ "lead_modes": ["instrument", "vocal_ready", "voice"],
+ "lead_mode_aliases": {"vocal-ready": "vocal_ready"},
  "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus"},
  "docs": {
   "knowledge": "docs/steps/{step}.md",
@@ -61,5 +64,9 @@
  "ledger_cap_tokens": 300,
  "per_edge_cap": 2,
  "reopen_budget": 4,
- "steps_run_cap_factor": 2
+ "steps_run_cap_factor": 2,
+ "review_rounds": 2,
+ "no_enqueue": ["holistic"],
+ "resolver_models": ["opus", "fable"],
+ "rulings_log": "docs/v2/rulings.jsonl"
 }

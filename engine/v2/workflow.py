@@ -11,7 +11,9 @@ Schema (every key but `about`, `source`, `light`, `either_order`, `tempo_key` an
     "steps": ["brief", "palette", ...],    the run order of UNITS: a library step id, or the id of a merge declared
                                            under "merge". Starts with "brief"; ends "mix", "holistic", "master".
     "merge": [{"id": "song", "steps": ["harmony", "melody"]}],
-                                           sanctioned library merges only (Song, Loop; engine/v2/library.py)
+                                           any 2-3 step merge (V2 2.1): the named presets Song and Loop, or a custom
+                                           id such as "dx" for [D+X] (library.check_merge). The unit owns every
+                                           member's layers
     "light": ["palette"],                  steps run light (V2's "( )"): same ownership, a short pass
     "either_order": [["loop", "groove"]],  adjacent units that may start in either order (V2's "⇄")
     "skip": ["detail"],                    library steps that never run for this genre
@@ -32,12 +34,14 @@ Schema (every key but `about`, `source`, `light`, `either_order`, `tempo_key` an
                                            model of every step agent and is recorded in the scorecard
   }
 
-Every library step appears exactly once: in one unit (alone or merged) or in `skip`.
+Every library step appears in one unit (alone or merged) or in `skip`. A step may appear in a second unit only when
+both are merges (psytrance: Loop[P+G] then [P+M]); its layer is then owned by each of those units in turn.
 
   load(genre)            the validated workflow (raises WorkflowError listing every problem)
   validate(wf)           the list of problems ([] = valid)
   units(wf)              [{"id", "steps", "layers", "light"}] in run order
-  unit_of(wf, step)      the unit id that runs a step (None if skipped)
+  unit_of(wf, step)      the first unit id that runs a step (None if skipped)
+  units_of(wf, step)     every unit id that runs a step, in run order
   tempo_layer(wf)        the layer that holds bpm and key
   model_for(wf, unit, role="creative", override=None)
   steps_run_cap(wf)      the hard cap on steps run per track: 2 x the number of units (V2 section 12)
@@ -104,6 +108,10 @@ def unit_of(wf, sid):
         if sid == u["id"] or sid in u["steps"]:
             return u["id"]
     return None
+
+
+def units_of(wf, sid):
+    return [u["id"] for u in units(wf) if sid == u["id"] or sid in u["steps"]]
 
 
 def unit(wf, uid):
@@ -203,7 +211,10 @@ def validate(wf, folder=None):
             continue
         for s in members:
             if s in seen:
-                errs.append(f"step '{s}' runs twice (in '{seen[s]}' and '{u}')")
+                if not (u in mg and seen[s] in mg):
+                    errs.append(f"step '{s}' runs twice (in '{seen[s]}' and '{u}'): a step may sit in a second unit "
+                                "only when both units are merges (V2 2.2, psytrance Loop[P+G] -> [P+M])")
+                continue
             seen[s] = u
     for m in mg:
         if m not in wf["steps"]:
@@ -265,6 +276,9 @@ def validate(wf, folder=None):
     for r in ROLES:
         if r in m and not (isinstance(m[r], str) and m[r]):
             errs.append(f"models.{r} must be a model name")
+    rm = m.get("resolver")
+    if isinstance(rm, str) and not any(x in rm.lower() for x in lib.get("resolver_models", ["opus", "fable"])):
+        errs.append(f"models.resolver '{rm}' must be one of {lib.get('resolver_models')} (V2 7.3)")
     for k in m:
         if k not in ROLES + ("per_step",):
             errs.append(f"models: unknown key '{k}'")
