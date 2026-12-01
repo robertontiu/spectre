@@ -3,20 +3,20 @@
  "engine_genre": "jazz",
  "_about": "Check settings of docs/genres/jazz_bigband/*.md ('Checks' tables, overrides, 'Checks needed'). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here.",
  "checks": {
-  "brief.fields": ["error", {"strands": ["xmas"], "constraints_lines": 3}, "brief.md R2 (Wikipedia [V]; JAZZ.md): strand, the three constraints lines (the sections and the size: brief.ensemble)"],
+  "brief.fields": ["error", {"strands": ["xmas"], "constraints_lines": 3}, "brief.md R2 (Wikipedia [V]; docs/genres/jazz_bigband/README.md): strand, the three constraints lines (the sections and the size: brief.ensemble)"],
   "brief.in_genre_range": ["error", {"tempo_by_class": {"ballad": [[60, 90]], "medium": [[100, 170]], "up": [[200, 300]]}, "default_class": "medium", "length": "3:00-3:45", "length_by_strand": {"xmas": "3:15-4:40"}}, "brief.md R1: tempo by the brief's tempo class (ballad 60-90, medium 100-170, up 200-300); measured, edges hand-tuned"],
   "tension.respiro_rise": ["off", null, "form.md: form.general.R7 off; a jazz valley is a quiet chorus, not a breakdown that must rise"],
   "groove.syncopation_index": ["off", null, "groove.md: groove.general.R5 off; the time-keeping pattern is unsyncopated by design"],
   "coherence.two_songs": ["warn", null, "form.md: combo control runs; untested here"],
   "events.drought_bars": ["warn", null, "form.md: combo control runs; untested here"],
   "events.highlight_drought": ["warn", null, "form.md: combo control runs; untested here"],
-  "clarity.low_end_owner": ["warn", {"sub_hz": 100}, "palette.md R4: bass and kick only below 100 Hz (JAZZ.md; the kick margin: clarity.kick_under_bass); hand-tuned"],
+  "clarity.low_end_owner": ["warn", {"sub_hz": 100}, "palette.md R4: bass and kick only below 100 Hz (docs/genres/jazz_bigband/README.md; the kick margin: clarity.kick_under_bass); hand-tuned"],
   "melody.range": ["error", {"span": 16}, "melody.md R1: at most 16 semitones; hand-tuned"],
   "melody.phrase_rests": ["error", {"max_bars": 4, "rest16": 4}, "melody.md R3; hand-tuned"],
   "form.energy_curve": ["warn", {"rho": 0.7, "span_lu": 6}, "form.md R4: span at least 6 LU; hand-tuned"],
-  "mix.returns_filtered": ["warn", {"hpf_min": 200}, "mix.md R2 (JAZZ.md)"],
+  "mix.returns_filtered": ["warn", {"hpf_min": 200}, "mix.md R2 (docs/genres/jazz_bigband/README.md)"],
   "mix.width": ["warn", {"range_lu": [-14, -6]}, "mix.md mix.general.R11; hand-tuned, unmeasured"],
-  "mix.low_end_mono": ["error", {"below_hz": 80}, "mix.md: mono below 80 Hz (JAZZ.md)"],
+  "mix.low_end_mono": ["error", {"below_hz": 80}, "mix.md: mono below 80 Hz (docs/genres/jazz_bigband/README.md)"],
   "master.plr": ["warn", {"min": 9}, "master.md R2; hand-tuned, untested"],
   "master.width": ["warn", {"range_lu": [-14, -6]}, "master.md master.general.R9: as mix.md, -14 to -6 LU; hand-tuned, unmeasured"],
   "master.lra": ["warn", {"range": [4, 10]}, "master.md R2; hand-tuned, untested"],
@@ -31,13 +31,13 @@
    "palette.ensemble_size": ["error", {"players": [10, 18], "max_leads": 2, "max_compers": 2}, "palette.md R1 (Wikipedia [V]): 10-18 players; hand-tuned (the 3 chairs per section: palette.section_chairs)"],
    "palette.section_spread": ["warn", null, "palette.md R2 (instrument-research.md); hand-tuned"],
    "clarity.noise_bed": ["warn", null, "palette.md R3: combo sessions 022, 023; untested here"],
-   "palette.section_chairs": ["error", null, "palette.md R1 (Wikipedia [V]; JAZZ.md strand B): sax, trumpet and trombone sections of at least 3 chairs, each its own track; hand-tuned"],
-   "clarity.kick_under_bass": ["warn", {"sub_hz": 100, "lo_hz": 20, "min_db": 6}, "palette.md R4: the kick at least 6 dB under the bass below 100 Hz (JAZZ.md); hand-tuned"]
+   "palette.section_chairs": ["error", null, "palette.md R1 (Wikipedia [V]; docs/genres/jazz_bigband/README.md): sax, trumpet and trombone sections of at least 3 chairs, each its own track; hand-tuned"],
+   "clarity.kick_under_bass": ["warn", {"sub_hz": 100, "lo_hz": 20, "min_db": 6}, "palette.md R4: the kick at least 6 dB under the bass below 100 Hz (docs/genres/jazz_bigband/README.md); hand-tuned"]
   },
   "harmony": {
    "harmony.chorus_form": ["error", null, "harmony.md R1 (Wikipedia [V])"],
-   "harmony.given_roots": ["error", {"share": 0.9}, "harmony.md R2 (JAZZ.md); hand-tuned"],
-   "harmony.colour_share": ["warn", {"share": 0.8}, "harmony.md R3 (JAZZ.md); hand-tuned"]
+   "harmony.given_roots": ["error", {"share": 0.9}, "harmony.md R2 (docs/genres/jazz_bigband/README.md); hand-tuned"],
+   "harmony.colour_share": ["warn", {"share": 0.8}, "harmony.md R3 (docs/genres/jazz_bigband/README.md); hand-tuned"]
   },
   "melody": {
    "melody.section_rhythm_match": ["warn", {"share": 0.75}, "melody.md R2; hand-tuned"],
@@ -56,7 +56,7 @@
    "groove.backbeat": ["warn", {"max_vel": 0.5}, "groove.md R5: combo sessions; hand-tuned"],
    "groove.fill_rate": ["warn", {"per8": 2}, "groove.md R6: at most 2 per 8 bars outside the shout; hand-tuned"],
    "groove.pattern_variety": ["warn", null, "groove.md R7: combo control runs; hand-tuned"],
-   "groove.tools_match_form": ["error", null, "groove.md R8 (JAZZ.md)"],
+   "groove.tools_match_form": ["error", null, "groove.md R8 (docs/genres/jazz_bigband/README.md)"],
    "clarity.masked_share": ["off", null, "groove.md: the bass is written in Parts"],
    "bass.follows_chart": ["off", null, "groove.md: the bass is written in Parts; parts.md R5 applies there"],
    "ledger.tempo_key_lock": ["off", null, "groove.md: the Song block holds the tempo and key lock"]
@@ -68,10 +68,10 @@
    "parts.background_density": ["warn", null, "parts.md R4 (Mossman [V]); hand-tuned"],
    "bass.walking": ["warn", null, "parts.md R5: combo control brief [R]"],
    "bass.follows_chart": ["error", {"share": 0.95}, "parts.md R5: root on beat 1 at 95%; combo control brief [R]"],
-   "parts.comp_density": ["warn", null, "parts.md R7 (JAZZ.md); hand-tuned"]
+   "parts.comp_density": ["warn", null, "parts.md R7 (docs/genres/jazz_bigband/README.md); hand-tuned"]
   },
   "performance": {
-   "performance.offbeat_lock": ["error", null, "performance.md R1 (JAZZ.md); hand-tuned"],
+   "performance.offbeat_lock": ["error", null, "performance.md R1 (docs/genres/jazz_bigband/README.md); hand-tuned"],
    "performance.section_together": ["warn", null, "performance.md R2; hand-tuned"],
    "performance.figure_lock": ["warn", null, "performance.md R3; hand-tuned"],
    "melody.sounding_share": ["warn", {"solo": 0.9}, "performance.md R4: combo control runs"],
@@ -80,8 +80,8 @@
    "performance.section_dynamics": ["warn", null, "performance.md R6; hand-tuned"]
   },
   "mix": {
-   "mix.bus_comp": ["error", {"max_ratio": 3, "max_gr_db": 4}, "mix.md R1 (JAZZ.md); hand-tuned"],
-   "mix.space_count": ["warn", {"max_returns": 2}, "mix.md R2 (JAZZ.md)"],
+   "mix.bus_comp": ["error", {"max_ratio": 3, "max_gr_db": 4}, "mix.md R1 (docs/genres/jazz_bigband/README.md); hand-tuned"],
+   "mix.space_count": ["warn", {"max_returns": 2}, "mix.md R2 (docs/genres/jazz_bigband/README.md)"],
    "mix.section_balance": ["warn", null, "mix.md R3; hand-tuned"],
    "mix.lead_level": ["warn", {"range_db": [2.7, 4.7]}, "mix.md R4: a featured lead +2.7 to +4.7 LU against the rest; converted from hand-tuned (+1 to +3 under the unweighted stem reading, a voice figure applied to an instrument; the K-weighted gated reading is 1.7 LU higher on the combo's renders, sessions 022-028); the 6 dB soloist-over-backgrounds part: mix.solo_backgrounds"],
    "mix.level_budget": ["error", {"max_db": 3}, "mix.md R5 (control-run1-analysis.md)"],
@@ -95,11 +95,11 @@
    "parts.horn_rest": ["warn", null, "holistic.md R1: as in parts.md"]
   },
   "brief": {
-   "brief.ensemble": ["error", {"players": [10, 18], "sections": ["sax", "trumpet", "trombone", "rhythm"], "constraints": {"tempo_class": ["ballad", "medium", "up"], "tune": ["original", "given"], "feature": null}}, "brief.md R2 (Wikipedia 'Big band' [V]; JAZZ.md strand B); bounds hand-tuned"]
+   "brief.ensemble": ["error", {"players": [10, 18], "sections": ["sax", "trumpet", "trombone", "rhythm"], "constraints": {"tempo_class": ["ballad", "medium", "up"], "tune": ["original", "given"], "feature": null}}, "brief.md R2 (Wikipedia 'Big band' [V]; docs/genres/jazz_bigband/README.md); bounds hand-tuned"]
   },
   "master": {
    "spectrum.strand_target_dev": ["warn", null, "master.md master.general.R4"],
-   "master.locked_settings": ["error", {"release_strand": {"_": "bigband", "xmas": "xmas"}, "locked": {"dynamics": "keep"}, "lufs_range": [-16, -10]}, "master.md R1: the bigband or xmas row; level -16 to -10 with a reason; dynamics not overridable (JAZZ.md)"]
+   "master.locked_settings": ["error", {"release_strand": {"_": "bigband", "xmas": "xmas"}, "locked": {"dynamics": "keep"}, "lufs_range": [-16, -10]}, "master.md R1: the bigband or xmas row; level -16 to -10 with a reason; dynamics not overridable (docs/genres/jazz_bigband/README.md)"]
   }
  }
 }

@@ -2,7 +2,7 @@
 
 **This step does not run in the `jazz_contemporary` workflow** ([workflow.md](workflow.md)). This file exists so that the lint and a reader find the decision. It has no rules and no checks.
 
-Why: fills are the drummer's playing and builds are made by the form and the parts [I: producer-workflow.md 3 and 6, "in jazz, folk and chamber it is not separate"]. One band of the reference list is described as avoiding synths and post-production altogether [V, search result text only: Electronic Sound; workflow.md].
+Why: fills are the drummer's playing and builds are made by the form and the parts [I S9]. One band of the reference list is described as avoiding synths and post-production altogether [V S10, S11].
 
 Where the content a Detail step would own lives here:
 
@@ -17,7 +17,7 @@ Where the content a Detail step would own lives here:
 
 The checks Detail would run (`seams.unprepared_swap`, `events.*`) run at Form; `seams.unprepared_swap` runs again at Mix.
 
-**Open:** a `groove`-strand brief that asks for produced transitions (reversed sounds, filter sweeps, sampled textures) has no owner in this workflow. Until it is researched, such a brief is flagged in the [README](README.md) and answered with the means above.
+**Open:** a `groove`-strand brief that asks for produced transitions (reversed sounds, filter sweeps, sampled textures) has no owner in this workflow. Until it is researched, such a brief is flagged in the review notes and answered with the means above.
 
 ## Rule room
 

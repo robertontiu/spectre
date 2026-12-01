@@ -30,9 +30,9 @@ The step order for `jazz_cool`, written 2026-11-30. **This genre has no row in [
 | Palette is a full step, before Harmony | **sourced for the principle, [I] for the position** | The nonet's instrumentation was chosen for the arranging: by Gil Evans's account the smallest number of instruments that could produce the Thornhill sound and still express its harmonies, built around paired instruments [V: Wikipedia "Birth of the Cool"]. Dropping the piano changes what every later step must do: the pianoless quartet played "improvised contrapuntal textures free from the rigid confines of a piano-enforced chordal structure" [V: Wikipedia "Gerry Mulligan"]. The casting therefore has to exist before the chart (keys that suit the horns) and before Parts. Its place right after Brief is [I] |
 | Harmony before Melody | **kept from the swing combo row** | the contrafact tradition and the standard: the changes are the given [B: Berliner 1994, via producer-workflow.md 6]. The Tristano school's heads are new lines on standard changes [B]. For a standard or a tune the user hands over, the tune arrives whole and Melody only transposes it (melody.general.R7) |
 | Form before Parts | **[I], from arranging practice** | an arranger lays out the roadmap (who has the head, where the ensemble passage and the solos fall) before writing the parts of each section [B: Nestico, *The Complete Arranger*; Dobbins, *Jazz Arranging and Composing: A Linear Approach*, as cited in producer-workflow.md 3; not re-opened]. One recording keeps the plain bebop plan: "Budo" bookends its solos like a bebop head arrangement [V: "Birth of the Cool"], so the roadmap is a real decision |
-| Groove light, before Parts | **sourced for "light", [I] for the position** | "moderate volume, quiet rhythm sections" [V: Columbia University Jazz Glossary, "cool jazz"]; "rhythmic restraint" [V: Carnegie Hall]. The feel is the swing combo's, measured in [reference.md](reference.md) "The swing feel in numbers"; what the step decides here is small (tools, two or four, the ratio for the tempo). It stays before Parts because written figures and the walking bass sit against the declared ride placement |
+| Groove light, before Parts | **sourced for "light", [I] for the position** | "moderate volume, quiet rhythm sections" [V: Columbia University Jazz Glossary, "cool jazz"]; "rhythmic restraint" [V: Carnegie Hall]. The feel is the swing combo's, measured in the background in [README.md](README.md) "The swing feel in numbers"; what the step decides here is small (tools, two or four, the ratio for the tempo). It stays before Parts because written figures and the walking bass sit against the declared ride placement |
 | Parts is written counterpoint | **sourced** | In "Move" the melody is given to trumpet and alto, baritone saxophone and tuba provide counterpoint, and trombone and French horn supply the harmonies; Thornhill's and Evans's writing moved from call-and-response between sections toward horns voiced together [V: "Birth of the Cool"]. The Modern Jazz Quartet "played classical forms quite precisely" [V: "Cool jazz"]; some composers adopted rondos and fugues [V: Carnegie Hall] |
-| Solos are created in Performance and are short | **sourced and measured** | producer-workflow.md 6 (improvisation is composing and performing at once [B: Berliner]). Measured here on the Weimar Jazz Database: 54 solos labelled COOL have a median of 2 choruses and 67 s (middle half 51-144 s), against 3 choruses and 101 s for 76 HARDBOP solos [R: reference.md "Measured on the Weimar Jazz Database"] |
+| Solos are created in Performance and are short | **sourced and measured** | producer-workflow.md 6 (improvisation is composing and performing at once [B: Berliner]). Measured here on the Weimar Jazz Database: 54 solos labelled COOL have a median of 2 choruses and 67 s (middle half 51-144 s), against 3 choruses and 101 s for 76 HARDBOP solos [R: the background in the README "Measured on the Weimar Jazz Database"] |
 | Detail skipped | **kept from the swing combo row** | fills and set-ups are the drummer's performance, endings belong to Form and Parts [I: producer-workflow.md 3 and 6] |
 | Bass in Parts | **kept** | a walking or written line (V2 2.1). In a pianoless group it is also the only statement of the roots [I] |
 
@@ -51,7 +51,7 @@ The step order for `jazz_cool`, written 2026-11-30. **This genre has no row in [
 
 ## Priority between steps (the tie-breaker, V2 7.3)
 
-1. **Melody.** A given tune is never changed for another step's convenience [R: LESSONS.md 021].
+1. **Melody.** A given tune is never changed for another step's convenience [R: the v1 lessons log 021].
 2. **Parts.** The written texture is the genre's identity; a solo adapts to its backgrounds, not the reverse [V: the sources in the table above; the ranking itself is I].
 3. **Harmony.**
 4. **Performance.**
@@ -75,7 +75,7 @@ Only rank 1 and rank 6 rest on repo sources. The middle of the order is [I]; no 
 
 - Creative model: the track's default (Opus unless the owner names another); reviewer Sonnet; resolver Opus or Fable (V2 section 10). No per-step exception.
 - Parts carries most of the craft and most of the mechanical checks. Expect the two-round review limit to be reached there first.
-- Eighth-note swing is per track (`swing8`), never the engine's 16th `swing` [R: reference.md "Engine mapping"]. Every step that writes eighth notes must know this.
+- Eighth-note swing is per track (`swing8`), never the engine's 16th `swing` [R: the background in the README "Engine mapping"]. Every step that writes eighth notes must know this.
 
 ## Sources
 
@@ -83,4 +83,4 @@ Only rank 1 and rank 6 rest on repo sources. The middle of the order is [I]; no 
 - [V] Carnegie Hall, Timeline of African American Music, "Cool Jazz": https://timeline.carnegiehall.org/genres/cool-jazz
 - [V] Columbia University, Jazz Glossary, "cool jazz": https://ccnmtl.columbia.edu/projects/jazzglossary/c/cool_jazz.html
 - [B] Berliner, *Thinking in Jazz* (1994); Nestico, *The Complete Arranger*; Dobbins, *Jazz Arranging and Composing: A Linear Approach*. Not re-opened.
-- [R] docs/v2/producer-workflow.md 3, 6, 8; docs/V2.md 2.1-2.3, 7.3, 9; docs/LESSONS.md (021); [reference.md](reference.md).
+- [R] docs/v2/producer-workflow.md 3, 6, 8; docs/V2.md 2.1-2.3, 7.3, 9; the v1 lessons log (021); the background in [README.md](README.md).

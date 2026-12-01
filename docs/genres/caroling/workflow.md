@@ -25,12 +25,12 @@ V2 2.2 row: `B → M (given) → H → F → A → X`, skipped `G, D, (P)`, loop
 
 | Part of the row | Verdict | Evidence |
 |---|---|---|
-| Melody before Harmony | **confirmed** | Harmonising a given melody is the craft: a university guide to chorale harmonisation starts from the melody, finds the key and the cadences, sketches the bass at the cadences, fills the middle voices at the cadences, then writes "the whole bass line and chord positions" [V: University of Oxford Faculty of Music, "Harmonising a chorale melody in four voice parts", read 2026-11-30]. A choir-arranging guide builds its examples from the tune, adding one part at a time [V: organistsonline.org, Choir Trainer's Toolkit, "Arranging"]. The carol books print one verse of music under a known tune [R: reference/tradition.md] |
+| Melody before Harmony | **confirmed** | Harmonising a given melody is the craft: a university guide to chorale harmonisation starts from the melody, finds the key and the cadences, sketches the bass at the cadences, fills the middle voices at the cadences, then writes "the whole bass line and chord positions" [V: University of Oxford Faculty of Music, "Harmonising a chorale melody in four voice parts", read 2026-11-30]. A choir-arranging guide builds its examples from the tune, adding one part at a time [V: organistsonline.org, Choir Trainer's Toolkit, "Arranging"]. The carol books print one verse of music under a known tune [R: the background in the README] |
 | The bass belongs to Harmony | **confirmed** | The same guide writes the bass with the chords, before any inner voice, and revises it as the harmony is revised ("be prepared to make more judicious changes of this kind to the bass line") [V: Oxford]. "The bass line is crucial to a successful hymn re-harmonization" [R: producer-workflow.md 5] |
-| Form after Harmony, before Parts | **confirmed** | The verse is the unit and verses vary by texture, not by new material [R: reference/tradition.md "Harmony, rhythm, form"]; the last verse may be re-harmonised and carry a descant [V: Wikipedia "Last verse harmonisation"; R: reference/strands-and-masters.md, strand B]. So the verse plan must exist before the parts of each verse are written, and it needs the harmonisation of one verse first |
+| Form after Harmony, before Parts | **confirmed** | The verse is the unit and verses vary by texture, not by new material [R: the background in the README "Harmony, rhythm, form"]; the last verse may be re-harmonised and carry a descant [V: Wikipedia "Last verse harmonisation"; R: the background in the README, strand B]. So the verse plan must exist before the parts of each verse are written, and it needs the harmonisation of one verse first |
 | Parts after Form | **confirmed** | inner voices come after the outer-voice frame [V: Oxford, steps two and three]; adding an alto, moving the tune to the altos under a soprano descant, and interludes taken from a phrase of the tune are per-verse arranging decisions [V: organistsonline.org] |
 | Loop-back H ↔ A | **confirmed** | an inner voice that cannot be led without parallels or a bad spacing is fixed by changing the chord position or the bass [V: Oxford, step three] |
-| Groove skipped | **confirmed for the default; see the exception** | no backbeat and no drum kit in strands A, B, E, F; "the pulse lives in the harmony changes and the bells" [R: reference/strands-and-masters.md, Configuration and "The shared core"] |
+| Groove skipped | **confirmed for the default; see the exception** | no backbeat and no drum kit in strands A, B, E, F; "the pulse lives in the harmony changes and the bells" [R: the background in the README, Configuration and "The shared core"] |
 | Detail skipped | **confirmed** | no risers or effect fills in the idiom; the only "transition" devices are the introduction, the interlude, the ritardando and a change of place, which belong to Form, Parts and Mix [I] |
 | (P) light | **confirmed, and given a position** | see change 1 |
 | "M (given)" | **widened** | see change 2 |
@@ -38,8 +38,8 @@ V2 2.2 row: `B → M (given) → H → F → A → X`, skipped `G, D, (P)`, loop
 ## Changes to the V2 row (flagged)
 
 1. **Palette gets a fixed position: right after Brief, before Melody.** The V2 row lists `(P)` as light without placing it. With instruments playing the choir parts the casting decides ranges and the key, so it has to come before the tune is transposed and locked. Evidence: a brass carol book maps the four parts onto named instruments (soprano: solo and 1st cornet; alto: 2nd cornet and 1st horn; tenor: 2nd horn, baritone, tenor instruments; bass: the basses; "other parts are employed in doubling, decoration or colouring") [V: retailer's description of the Salvation Army's *New Christmas Praise*, 4barsrest.com, via search 2026-11-30]; arranging for brass starts from "the limited range of the trumpet" [V: thetrumpetblog.com, via search]; hymnal keys are transposed for the ensemble at hand ("it's going to be necessary to transpose quite a lot of repertoire down") [V: organistsonline.org]. Placing it there is [I]; the need for it is the owner's decision of 2026-11-30.
-2. **The melody is not always given.** The only caroling track so far (012) quoted one phrase of a verified carol and wrote everything else ("a quote can be the hinge instead of the material") [R: LESSONS.md, 012], only two carols are verified for quoting, and current practice includes a new carol every year [R: reference/strands-and-masters.md, "Current practice" item 3]. Melody therefore has three cases: *given* (locked, never changed by any step), *original in the idiom*, *original with a quoted phrase*. For an original tune a second loop-back **H → M** is allowed (a line wants to bend for a cadence); for a given tune it is not.
-3. **Groove is skipped.** The one place the v1 research names a beat is the `crooner` strand: there the secular songs may swing or carry a light two-beat from a rhythm section or vocal percussion [R: reference/strands-and-masters.md, "The shared core", meter row]. The crooner record with a rhythm section became its own genre on 2026-12-01 ([`caroling_crooner`](../caroling_crooner/workflow.md): B → (P) → Song → F → G → A → X), so this workflow keeps Groove out without exception.
+2. **The melody is not always given.** The only caroling track so far (012) quoted one phrase of a verified carol and wrote everything else ("a quote can be the hinge instead of the material") [R: the v1 lessons log, 012], only two carols are verified for quoting, and current practice includes a new carol every year [R: the background in the README, "Current practice" item 3]. Melody therefore has three cases: *given* (locked, never changed by any step), *original in the idiom*, *original with a quoted phrase*. For an original tune a second loop-back **H → M** is allowed (a line wants to bend for a cadence); for a given tune it is not.
+3. **Groove is skipped.** The one place the v1 research names a beat is the `crooner` strand: there the secular songs may swing or carry a light two-beat from a rhythm section or vocal percussion [R: the background in the README, "The shared core", meter row]. The crooner record with a rhythm section became its own genre on 2026-12-01 (`caroling_crooner`: B → (P) → Song → F → G → A → X), so this workflow keeps Groove out without exception.
 
 ## Merges, skips, loop-backs
 
@@ -50,11 +50,11 @@ V2 2.2 row: `B → M (given) → H → F → A → X`, skipped `G, D, (P)`, loop
 
 ## Priority between steps (the tie-breaker, V2 7.3)
 
-1. **Melody.** A given tune is never changed for any other step's convenience [R: LESSONS.md 021 "parsed, never retyped"; reference/carols.md].
+1. **Melody.** A given tune is never changed for any other step's convenience [R: the v1 lessons log 021 "parsed, never retyped"; the background in the README].
 2. **Harmony and Parts** (the part writing). Correct four-part writing beats performance and mix wishes [I, from the idiom: the harmony is the texture].
 3. **Performance.**
 4. **Form.**
-5. **Mix**, then **Master**. Tone is never bought by re-voicing toward a curve: the targets here are loose guards [R: reference/strands-and-masters.md "Era assessment"].
+5. **Mix**, then **Master**. Tone is never bought by re-voicing toward a curve: the targets here are loose guards [R: the background in the README "Era assessment"].
 
 The order below Melody is [I]: no source ranks them, and no session has run this workflow.
 
@@ -73,7 +73,7 @@ The order below Melody is [I]: no source ranks them, and no session has run this
 
 - Creative model: the track's default (Opus unless the owner names another); reviewer Sonnet; resolver Opus or Fable (V2 section 10). No per-step exception.
 - Harmony and Parts carry most of the craft and most of the mechanical checks (parallels, spacing, ranges). Expect the two-round review limit to be reached there first.
-- The engine's grid for triple and compound metres (a carol bar of three beats = 12 steps; four carol bars = three engine bars) makes bar counting error-prone: every step counts phrases in **carol bars and steps**, never in engine bars [R: reference/carols.md "The grid"].
+- The engine's grid for triple and compound metres (a carol bar of three beats = 12 steps; four carol bars = three engine bars) makes bar counting error-prone: every step counts phrases in **carol bars and steps**, never in engine bars [R: the background in the README "The grid"].
 
 ## Sources
 
@@ -81,4 +81,4 @@ The order below Melody is [I]: no source ranks them, and no session has run this
 - [V] organistsonline.org, Choir Trainer's Toolkit, "Arranging": https://organistsonline.org/choir-trainers-toolkit/arranging.aspx
 - [V] Wikipedia, "Last verse harmonisation" (search summary, not opened in full): https://en.wikipedia.org/wiki/Last_verse_harmonisation
 - [V, via search result text only] 4barsrest.com, "Full band set of New Christmas Praise": https://www.4barsrest.com/news/41985/4br-shop-full-band-set-of-new-christmas-praise ; thetrumpetblog.com, "How to arrange music for your trumpet quartet": https://www.thetrumpetblog.com/?p=1031
-- [R] docs/v2/producer-workflow.md 2.5, 4, 5, 7; docs/V2.md 2.1, 2.2, 9; docs/LESSONS.md (012, 021); the reference files of this folder.
+- [R] docs/v2/producer-workflow.md 2.5, 4, 5, 7; docs/V2.md 2.1, 2.2, 9; the v1 lessons log (012, 021); the background in [README.md](README.md).

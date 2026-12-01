@@ -1,6 +1,6 @@
 # Carol melody check
 
-The two verified carol melodies of docs/CAROLING.md ("Verified melodies"), in engine notation on the 12-step carol grid, and the checks that verified them.
+The two verified carol melodies of docs/genres/caroling/melody.md ("The verified tunes"), in engine notation on the 12-step carol grid, and the checks that verified them.
 
 - `project.json`: piano, "It Came Upon the Midnight Clear" (tune CAROL, R. S. Willis 1850; B-flat, 6/8, 84 bpm = dotted quarter 56), then "The First Nowell" (traditional; Bramley & Stainer 1871; D, 3/4, 104 bpm). Rebuilt by `check/melodies.py`, which holds the melody strings.
 - `carols-check.mp3`: its master (`studio.py master --genre caroling`; a bare piano line is nothing like a mix, so the tonal EQ sits at its limits).
