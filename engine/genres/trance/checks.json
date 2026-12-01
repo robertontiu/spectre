@@ -27,9 +27,15 @@
      "progressive",
      "hard",
      "melodic_techno"
-    ]
+    ],
+    "values": {
+     "cut": [
+      "extended",
+      "radio"
+     ]
+    }
    },
-   "brief.md R1: strand from the list (cut is read by the reviewer: the check has no cut field)"
+   "brief.md R1: strand from the list; cut extended or radio (strand_detail: brief.strand_detail)"
   ],
   "brief.in_genre_range": [
    "error",
@@ -38,27 +44,11 @@
      [
       136,
       140
-     ],
-     [
-      136,
-      145
-     ],
-     [
-      128,
-      138
-     ],
-     [
-      142,
-      158
-     ],
-     [
-      124,
-      126
      ]
     ],
     "length": "3:00-7:30"
    },
-   "brief.md R2: any strand's tempo range passes (no per-strand tempo in the check); length covers both cuts (extended 6:00-7:30, radio 3:00-4:00) since the check has no per-cut length"
+   "brief.md R2: the strand's tempo (no strand or era_2015: 136-140; the others in their blocks); the length here covers both cuts, brief.cut_length reads the cut's own range. A strand_detail tempo outside its host strand's range (raw from 120, deep 120-128) takes a deviation entry for tempo_proposed"
   ],
   "harmony.phrase_grid": [
    "warn",
@@ -87,9 +77,21 @@
   "spectrum.target_dev": [
    "warn",
    {
-    "region_db": 4
+    "region_db": 4,
+    "window_hz": [
+     50,
+     80
+    ],
+    "window_db": [
+     -4,
+     4
+    ],
+    "window_abs_db": [
+     5,
+     9
+    ]
    },
-   "mix.md R3: within 4 dB of the target (the 50-80 Hz against 1 kHz reading is not expressible)"
+   "mix.md R3: within ±4 dB of the target per region and at 50-80 Hz; there the mean third octave lies +5 to +9 dB against 1 kHz"
   ],
   "mix.low_end_mono": [
    "error",
@@ -104,7 +106,7 @@
    {
     "normal_db": 3
    },
-   "master.md R2: 3 dB (error in `hard`: not expressible per strand)"
+   "master.md R2: 3 dB (error in `hard`: its strand block)"
   ],
   "groove.four_on_floor": [
    "error",
@@ -293,41 +295,76 @@
     "band": [
      -9.0,
      -7.5
-    ],
-    "by_strand": {
-     "era_2015": {
-      "band": [
-       -9.0,
-       -7.5
+    ]
+   },
+   "master.md R1; band edges hand-tuned"
+  ],
+  "brief.strand_detail": [
+   "error",
+   {
+    "details": {
+     "uplifting": {
+      "strands": [
+       "mainfloor"
+      ],
+      "tempo": [
+       138,
+       142
       ]
      },
-     "progressive": {
-      "band": [
-       -9.0,
-       -7.8
+     "vocal": {
+      "strands": [
+       "mainfloor"
+      ],
+      "tempo": [
+       136,
+       140
       ]
      },
-     "mainfloor": {
-      "band": [
-       -8.2,
-       -7.0
+     "tech": {
+      "strands": [
+       "mainfloor"
+      ],
+      "tempo": [
+       140,
+       145
       ]
      },
-     "hard": {
-      "band": [
-       -8.2,
-       -6.5
+     "raw": {
+      "strands": [
+       "hard"
+      ],
+      "tempo": [
+       120,
+       160
       ]
      },
-     "melodic_techno": {
-      "band": [
-       -11.5,
-       -9.2
+     "deep": {
+      "strands": [
+       "melodic_techno"
+      ],
+      "tempo": [
+       120,
+       128
       ]
+     },
+     "hypnotic": {
+      "strands": null,
+      "tempo": null
      }
     }
    },
-   "master.md R1; band edges hand-tuned"
+   "brief.md strand table: the details of each strand and their tempi; hypnotic has no measured tempo"
+  ],
+  "brief.cut_length": [
+   "error",
+   {
+    "cuts": {
+     "extended": "6:00-7:30",
+     "radio": "3:00-4:00"
+    }
+   },
+   "brief.md R1, R2; form.md R2: extended 6:00-7:30, radio 3:00-4:00"
   ]
  },
  "steps": {
@@ -445,6 +482,133 @@
     null,
     "master.md R1"
    ]
+  },
+  "brief": {
+   "brief.strand_detail": [
+    "error",
+    null,
+    "brief.md strand table"
+   ],
+   "brief.cut_length": [
+    "error",
+    null,
+    "brief.md R1, R2"
+   ]
+  }
+ },
+ "strands": {
+  "mainfloor": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        136,
+        145
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the mainfloor strand's tempo 136-145"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -8.2,
+       -7.0
+      ]
+     },
+     "reason": "master.md R1: the strand's band (mainfloor)"
+    }
+   }
+  },
+  "progressive": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        128,
+        138
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the progressive strand's tempo 128-138"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -9.0,
+       -7.8
+      ]
+     },
+     "reason": "master.md R1: the strand's band (progressive)"
+    }
+   }
+  },
+  "hard": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        142,
+        158
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the hard strand's tempo 142-158"
+    },
+    "master.limiter_gr": {
+     "severity": "error",
+     "reason": "master.md R2: error in hard"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -8.2,
+       -6.5
+      ]
+     },
+     "reason": "master.md R1: the strand's band (hard)"
+    }
+   }
+  },
+  "melodic_techno": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        124,
+        126
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the melodic_techno strand's tempo 124-126"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -11.5,
+       -9.2
+      ]
+     },
+     "reason": "master.md R1: the strand's band (melodic_techno)"
+    }
+   }
+  },
+  "era_2015": {
+   "checks": {
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -9.0,
+       -7.5
+      ]
+     },
+     "reason": "master.md R1: the strand's band (era_2015)"
+    }
+   }
   }
  }
 }

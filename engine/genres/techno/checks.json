@@ -50,54 +50,18 @@
      [
       130,
       138
-     ],
-     [
-      138,
-      140
-     ],
-     [
-      145,
-      156
-     ],
-     [
-      130,
-      140
-     ],
-     [
-      125,
-      135
-     ],
-     [
-      125,
-      128
-     ],
-     [
-      125,
-      130
-     ],
-     [
-      124,
-      126
-     ],
-     [
-      127,
-      138
-     ],
-     [
-      125,
-      140
      ]
     ],
     "length": "5:30-7:00"
    },
-   "brief.md R2: tempo in a strand's range (any strand's range passes: the check has no per-strand tempo), never above 160; length 5:30-7:00"
+   "brief.md R2: the strand's tempo (no strand: default 130-138; the strands' ranges in their blocks), never above 160; length 5:30-7:00. A strand_detail tempo outside its host strand's range (acid up to 150, hard groove 139-140 in default) takes a deviation entry for tempo_proposed; brief.strand_detail checks the detail's own range"
   ],
   "harmony.rhythm": [
    "error",
    {
     "max_changes_per_bar": 0
    },
-   "harmony.md R1: one root and mode, no changes (`melodic` allows 1 per 4 bars: not expressible per strand, so a melodic chart reads in review)"
+   "harmony.md R1: one root and mode, no changes (`melodic` 1 per 4 bars: its strand block)"
   ],
   "clarity.role_empty": [
    "error",
@@ -126,9 +90,17 @@
   "spectrum.target_dev": [
    "error",
    {
-    "region_db": 4
+    "region_db": 4,
+    "window_hz": [
+     50,
+     80
+    ],
+    "window_db": [
+     -2,
+     4
+    ]
    },
-   "mix.md R2: premaster against the strand's target; the doc's 50-80 Hz window of -2 to +4 dB is not expressible (the check takes one symmetric region limit), so 4 dB is used"
+   "mix.md R2: premaster against the strand's target, ±4 dB per region; at 50-80 Hz -2 to +4 dB (the master may add only +2 dB there)"
   ],
   "mix.low_end_mono": [
    "error",
@@ -136,7 +108,7 @@
     "below_hz": 120,
     "min_corr": 0.9
    },
-   "mix.md R3: mono point 120 Hz (150 in `hard`: not expressible per strand)"
+   "mix.md R3: mono point 120 Hz (150 in `hard`: its strand block)"
   ],
   "loops.run_bars": [
    "error",
@@ -256,18 +228,7 @@
    "error",
    {
     "breakdown_max_bars": 32,
-    "stop_max_bars": 1,
-    "by_strand": {
-     "hypnotic": {
-      "breakdown_max_bars": 8
-     },
-     "minimal": {
-      "breakdown_max_bars": 8
-     },
-     "dub": {
-      "breakdown_max_bars": 8
-     }
-    }
+    "stop_max_bars": 1
    },
    "form.md R2"
   ],
@@ -325,46 +286,7 @@
    {
     "aim": -8.75,
     "integrated": -9.5,
-    "max_lu": 3,
-    "by_strand": {
-     "default": {
-      "aim": -8.75,
-      "integrated": -9.5
-     },
-     "newest": {
-      "aim": -8.75,
-      "integrated": -9.5
-     },
-     "hard": {
-      "aim": -7.35,
-      "integrated": -8.0
-     },
-     "industrial": {
-      "aim": -8.25,
-      "integrated": -9.0
-     },
-     "hypnotic": {
-      "aim": -8.75,
-      "integrated": -9.5
-     },
-     "minimal": {
-      "aim": -10.5,
-      "integrated": -10.5
-     },
-     "melodic": {
-      "aim": -10.35,
-      "integrated": -11.0
-     },
-     "dub": {
-      "aim": null
-     },
-     "roots": {
-      "aim": null
-     },
-     "minimal_era": {
-      "aim": null
-     }
-    }
+    "max_lu": 3
    },
    "mix.md R4: the aim is the centre of the strand's loud-section band (master.md R1); integrated levels from engine/genres.json; 3 LU hand-tuned"
   ],
@@ -375,62 +297,44 @@
      -9.5,
      -8.0
     ],
-    "ceiling": -6.5,
-    "by_strand": {
-     "default": {
-      "band": [
-       -9.5,
-       -8.0
+    "ceiling": -6.5
+   },
+   "master.md R1: the band warns (soft); never above -6.5 is the error. Not enforced in dub, roots, minimal_era"
+  ],
+  "brief.strand_detail": [
+   "error",
+   {
+    "details": {
+     "acid": {
+      "strands": null,
+      "tempo": [
+       130,
+       150
       ]
      },
-     "newest": {
-      "band": [
-       -9.5,
-       -8.0
+     "hard_groove": {
+      "strands": [
+       "default",
+       "hard",
+       null
+      ],
+      "tempo": [
+       130,
+       140
       ]
      },
-     "hard": {
-      "band": [
-       -8.2,
-       -6.5
+     "schranz": {
+      "strands": [
+       "hard"
+      ],
+      "tempo": [
+       150,
+       156
       ]
-     },
-     "industrial": {
-      "band": [
-       -9.0,
-       -7.5
-      ]
-     },
-     "hypnotic": {
-      "band": [
-       -9.5,
-       -8.0
-      ]
-     },
-     "minimal": {
-      "band": [
-       -11.5,
-       -9.5
-      ]
-     },
-     "melodic": {
-      "band": [
-       -11.5,
-       -9.2
-      ]
-     },
-     "dub": {
-      "enforce": false
-     },
-     "roots": {
-      "enforce": false
-     },
-     "minimal_era": {
-      "enforce": false
      }
     }
    },
-   "master.md R1: the band warns (soft); never above -6.5 is the error. Not enforced in dub, roots, minimal_era"
+   "brief.md R1: strand_detail adds acid (any host strand, 130-150 [H]), hard_groove (130-140; master as default, or hard when fast) or schranz (hard, 150-156)"
   ]
  },
  "steps": {
@@ -465,7 +369,7 @@
    "parts.chart_fidelity": [
     "off",
     null,
-    "parts.md: parts.general.R3 off (except `melodic`, not expressible per strand); the chart is a root and a mode"
+    "parts.md: parts.general.R3 off (on in `melodic`: its strand block); the chart is a root and a mode"
    ],
    "parts.voice_motion": [
     "off",
@@ -592,6 +496,341 @@
     null,
     "master.md R1"
    ]
+  },
+  "brief": {
+   "brief.strand_detail": [
+    "error",
+    null,
+    "brief.md R1"
+   ]
+  }
+ },
+ "strands": {
+  "newest": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        138,
+        140
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the newest strand's tempo 138-140"
+    },
+    "mix.drive_in_mix": {
+     "params": {
+      "aim": -8.75,
+      "integrated": -9.5
+     },
+     "reason": "mix.md R4: the strand's loud-section aim and integrated level (newest)"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -9.5,
+       -8.0
+      ]
+     },
+     "reason": "master.md R1: the strand's band (newest)"
+    }
+   }
+  },
+  "hard": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        145,
+        156
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the hard strand's tempo 145-156 (schranz 150-156 included)"
+    },
+    "mix.low_end_mono": {
+     "params": {
+      "below_hz": 150
+     },
+     "reason": "mix.md R3: hard mono below 150 Hz (Futureproof)"
+    },
+    "mix.drive_in_mix": {
+     "params": {
+      "aim": -7.35,
+      "integrated": -8.0
+     },
+     "reason": "mix.md R4: the strand's loud-section aim and integrated level (hard)"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -8.2,
+       -6.5
+      ]
+     },
+     "reason": "master.md R1: the strand's band (hard)"
+    }
+   }
+  },
+  "industrial": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        130,
+        140
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the industrial strand's tempo 130-140"
+    },
+    "mix.drive_in_mix": {
+     "params": {
+      "aim": -8.25,
+      "integrated": -9.0
+     },
+     "reason": "mix.md R4: the strand's loud-section aim and integrated level (industrial)"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -9.0,
+       -7.5
+      ]
+     },
+     "reason": "master.md R1: the strand's band (industrial)"
+    }
+   }
+  },
+  "hypnotic": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        125,
+        135
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the hypnotic strand's tempo 125-135"
+    },
+    "mix.drive_in_mix": {
+     "params": {
+      "aim": -8.75,
+      "integrated": -9.5
+     },
+     "reason": "mix.md R4: the strand's loud-section aim and integrated level (hypnotic)"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -9.5,
+       -8.0
+      ]
+     },
+     "reason": "master.md R1: the strand's band (hypnotic)"
+    },
+    "form.kick_presence": {
+     "params": {
+      "breakdown_max_bars": 8
+     },
+     "reason": "form.md R2: the strand's breakdown length (hypnotic)"
+    }
+   }
+  },
+  "dub": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        125,
+        128
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the dub strand's tempo 125-128"
+    },
+    "mix.drive_in_mix": {
+     "params": {
+      "aim": null
+     },
+     "reason": "mix.md R4: the strand's loud-section aim and integrated level (dub)"
+    },
+    "master.loud_section": {
+     "params": {
+      "enforce": false
+     },
+     "reason": "master.md R1: the strand's band (dub)"
+    },
+    "form.kick_presence": {
+     "params": {
+      "breakdown_max_bars": 8
+     },
+     "reason": "form.md R2: the strand's breakdown length (dub)"
+    }
+   }
+  },
+  "minimal": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        125,
+        130
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the minimal strand's tempo 125-130"
+    },
+    "mix.drive_in_mix": {
+     "params": {
+      "aim": -10.5,
+      "integrated": -10.5
+     },
+     "reason": "mix.md R4: the strand's loud-section aim and integrated level (minimal)"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -11.5,
+       -9.5
+      ]
+     },
+     "reason": "master.md R1: the strand's band (minimal)"
+    },
+    "form.kick_presence": {
+     "params": {
+      "breakdown_max_bars": 8
+     },
+     "reason": "form.md R2: the strand's breakdown length (minimal)"
+    }
+   }
+  },
+  "melodic": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        124,
+        126
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the melodic strand's tempo 124-126"
+    },
+    "harmony.rhythm": {
+     "params": {
+      "max_changes_per_bar": 0.25
+     },
+     "reason": "harmony.md R1: melodic allows 1 change per 4 bars"
+    },
+    "mix.drive_in_mix": {
+     "params": {
+      "aim": -10.35,
+      "integrated": -11.0
+     },
+     "reason": "mix.md R4: the strand's loud-section aim and integrated level (melodic)"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -11.5,
+       -9.2
+      ]
+     },
+     "reason": "master.md R1: the strand's band (melodic)"
+    }
+   },
+   "steps": {
+    "parts": {
+     "parts.chart_fidelity": [
+      "error",
+      null,
+      "parts.md: parts.general.R3 on in the melodic strand"
+     ]
+    }
+   }
+  },
+  "minimal_era": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        127,
+        138
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the minimal_era strand's tempo 127-138"
+    },
+    "mix.drive_in_mix": {
+     "params": {
+      "aim": null
+     },
+     "reason": "mix.md R4: the strand's loud-section aim and integrated level (minimal_era)"
+    },
+    "master.loud_section": {
+     "params": {
+      "enforce": false
+     },
+     "reason": "master.md R1: the strand's band (minimal_era)"
+    }
+   }
+  },
+  "roots": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        125,
+        140
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the roots strand's tempo 125-140"
+    },
+    "mix.drive_in_mix": {
+     "params": {
+      "aim": null
+     },
+     "reason": "mix.md R4: the strand's loud-section aim and integrated level (roots)"
+    },
+    "master.loud_section": {
+     "params": {
+      "enforce": false
+     },
+     "reason": "master.md R1: the strand's band (roots)"
+    }
+   }
+  },
+  "default": {
+   "checks": {
+    "mix.drive_in_mix": {
+     "params": {
+      "aim": -8.75,
+      "integrated": -9.5
+     },
+     "reason": "mix.md R4: the strand's loud-section aim and integrated level (default)"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -9.5,
+       -8.0
+      ]
+     },
+     "reason": "master.md R1: the strand's band (default)"
+    }
+   }
   }
  }
 }

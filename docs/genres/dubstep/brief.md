@@ -16,7 +16,7 @@ Strand master keys in `engine/genres.json` `master_by_strand`: `modern`, `newest
 
 ## Rules
 
-- **brief.dubstep.R1** [tool] `strand` is one of the seven values above, and `tempo_proposed` and `length` lie inside that strand's range (or the brief carries a `deviation` entry). *Check:* `brief.in_genre_range`, with the strand table. *Source:* [R: reference.md "Configuration", "Catalogue measurements"].
+- **brief.dubstep.R1** [tool] `strand` is one of the seven values above, and `tempo_proposed` and `length` lie inside that strand's range (or the brief carries a `deviation` entry). *Check:* `brief.fields` (the seven strands); `brief.in_genre_range`, with the strand table (each strand's range in its block in checks.json; `hybrid` 138-142 is hand-tuned from "about 140"). *Source:* [R: reference.md "Configuration", "Catalogue measurements"].
 - **brief.dubstep.R2** [tool] `key_proposed` names a root between E1 and B1 for the sub. *Check:* `brief.sub_root_range`. *Source:* sub fundamental 40-60 Hz [R: reference.md "Configuration", Low end]; warn.
 - **brief.dubstep.R3** [judge] The brief says what the bass is in this track's story: one voice or two, and what each stands for or does (a call and its answer, one motif that never changes, a voice that is taken away). A brief that names only "heavy bass" fails. *Source:* the bass carries the identity [R: reference.md "The shared core" 3]; the session 017 arc as the worked example [R: reference.md "The strand for this brief"].
 - **brief.dubstep.R4** [judge] The brief states the direction of energy across the two drops (drop 2 higher, equal but different, or lower on purpose) and its `wrong_feelings` include at least one of the genre's own neighbours that the feeling could drift into (festival aggression, horror-trailer illustration, boss-fight cliché, sad ambient, shock without feeling, melodic catharsis). *Source:* [R: reference.md "Nearest wrong feelings"; LESSONS.md session 017 (energy falling on purpose carried acceptance)].
@@ -38,5 +38,6 @@ Strand master keys in `engine/genres.json` `master_by_strand`: `modern`, `newest
 
 | Check id | What it measures | Default here | Threshold source | Rules |
 |---|---|---|---|---|
+| `brief.fields` | strand one of the seven | error | reference.md "Strands of the modern era" | R1 |
 | `brief.in_genre_range` | tempo and length against the strand table | tempo 138-150 (strand rows above); length 3:30-4:30; error | catalogue and Mixgraph, via reference.md | R1; brief.general.R4 |
 | `brief.sub_root_range` (new) | the proposed key's root, placed in octave 1, as a frequency | 40-60 Hz (E1-B1); warn | sub guides via reference.md | R2 |

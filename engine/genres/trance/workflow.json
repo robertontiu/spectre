@@ -20,5 +20,6 @@
  ],
  "priority": [["song"], ["form", "detail"], ["palette", "performance"], ["groove"], ["parts"], ["mix"]],
  "bass": "groove",
+ "brief_keys": {"cut": "brief.trance.R1: extended (default) or radio; read by brief.fields, brief.cut_length and the by_cut params (form.dj_ends, form.break_routine)", "strand_detail": "brief.md strand table: uplifting, vocal, tech, raw, deep, hypnotic; read by brief.strand_detail and form.break_routine (hypnotic exempt)"},
  "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
 }

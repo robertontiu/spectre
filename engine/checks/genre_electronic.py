@@ -12,13 +12,19 @@ Declarations they read (all optional unless a rule makes the declaration the rul
       sub_only    true: the sub plays alone here (dubstep: the riff check skips it)
       loop        "long": a long-loop drop (dubstep riddim)
       halftime    false: the drop's bars are not half time (dubstep)
+      new_block   true: this section starts a new block although the section before has its type (two drops
+                  back to back); otherwise adjacent sections of one type are one block (one drop, one breakdown)
+      freeze      true, or a number of beats: a declared freeze or stop inside a drop (psytrance detail R2)
   palette.marks.kick_sub_apart: a reason, when the kick and the sub never sound at the same instant (dubstep)
   melody: `hook_ref` (a groove track) or marks.hook (a pattern or track name); marks.theme (a pattern name)
   harmony.marks.sections[chart].key / the project key: the root the kick is tuned to
 
 Params may carry `by_strand` and `by_cut` dicts of overrides, applied before the check runs.
 Audio: checks marked "render" read the session's render; palette checks of single sounds (kick, snare, sub,
-mid-bass) render the sound alone, one bar, from the merged layers (a few seconds, no session render needed).
+mid-bass) render the sound alone, one bar, from the merged layers (a few seconds, no session render needed), without
+its bus, sends or sidechain (docs/agents/known-limits.md). A kick layered over several tracks is measured per track:
+the kick checks read the tracks with a low body and pass a top layer (its energy under 130 Hz more than 15 dB under
+its whole) as such.
 """
 import copy
 import io
@@ -47,8 +53,8 @@ def brief(ctx):
 
 
 def bget(ctx, k):
-    """A brief field the genre docs name (`strand_detail`, `cut`): top level, or under `constraints` (the brief
-    layer's free-form dict) while engine/v2/layers.py does not yet allow these keys at the top."""
+    """A brief field the genre docs name (`strand_detail`, `cut`): at the top level (the genre's workflow.json
+    `brief_keys` let layers.validate accept them there), or, in briefs written before that, under `constraints`."""
     b = brief(ctx)
     if b.get(k) is not None:
         return b[k]
@@ -92,11 +98,14 @@ def sec_type(ctx, s):
 
 
 def blocks(ctx, typ):
-    """Runs of consecutive sections of one type: [{name, bar0, bars, start, end, secs}]."""
+    """Runs of consecutive sections of one type (or of any type in a tuple/set): [{name, bar0, bars, start, end,
+    secs}]. Adjacent sections of a type are one block (a drop written as `drop1a`, `drop1b` is one drop); a section
+    marked `new_block: true` starts a new one (a second drop straight after the first)."""
+    types = {typ} if isinstance(typ, str) else set(typ)
     out, cur = [], None
     for s in secs(ctx):
-        if sec_type(ctx, s) == typ:
-            if cur and cur["bar0"] + cur["bars"] == s["bar0"]:
+        if sec_type(ctx, s) in types:
+            if cur and cur["bar0"] + cur["bars"] == s["bar0"] and not fsec(ctx, s["name"], "new_block"):
                 cur["bars"] += s["bars"]
                 cur["end"] = s["end"]
                 cur["secs"].append(s["name"])
@@ -670,10 +679,73 @@ def sub_root_range(ctx, step, p):
              note="the tonic's lowest octave against the sub range")
 
 
+def _proposed_bpm(ctx):
+    b = brief(ctx)
+    return b.get("tempo_proposed", (b.get("proposed") or {}).get("bpm"))
+
+
+@check("brief.strand_detail")
+def strand_detail_check(ctx, step, p):
+    """`strand_detail` names schools the genre lists, each allowed in the brief's strand, and the proposed tempo
+    lies in each detail's own range (a deviation entry for `strand_detail` waives the tempo; one for `tempo_proposed`
+    only lets brief.in_genre_range pass a detail tempo outside the host strand's range)."""
+    from .music import _range, _deviation
+    det = strand_detail(ctx)
+    if not det:
+        return na("no strand_detail in the brief")
+    table = p.get("details") or {}
+    st = brief(ctx).get("strand")
+    bpm = _proposed_bpm(ctx)
+    tr = _range(bpm) if bpm is not None else None
+    waived = _deviation(brief(ctx), "strand_detail")
+    bad = []
+    for d in det:
+        if d not in table:
+            bad.append(f"strand_detail {d!r} not one of {sorted(table)}")
+            continue
+        row = table[d] or {}
+        hosts = row.get("strands")
+        if hosts is not None and st not in hosts:
+            bad.append(f"{d} belongs to the strand{'s' if len(hosts) > 1 else ''} {hosts}, not {st!r}")
+        if row.get("tempo") and tr and not waived:
+            lo, hi = _range(row["tempo"])
+            if tr[0] < lo - 1e-9 or tr[1] > hi + 1e-9:
+                bad.append(f"tempo {bpm} outside {d}'s {lo:g}-{hi:g}")
+    return R({"strand": st, "strand_detail": det, "tempo": bpm}, {d: table.get(d) for d in det}, fail=bool(bad),
+             items=bad)
+
+
+@check("brief.cut_length")
+def cut_length(ctx, step, p):
+    """`cut` is one of the genre's cuts (absent: `extended`), and the proposed `length` lies in the cut's range."""
+    from .music import _len_range, _deviation
+    cuts = p.get("cuts") or {}
+    c = cut(ctx)
+    if c not in cuts:
+        return R(c, sorted(cuts), fail=True, note=f"cut {c!r} not one of {sorted(cuts)}")
+    ln = brief(ctx).get("length")
+    if not ln:
+        return R(c, cuts[c], note="no length proposed")
+    lr, br = _len_range(cuts[c]), _len_range(ln) or _len_range([ln, ln])
+    if not lr or not br:
+        return skip(f"length {ln!r} or the cut's range {cuts[c]!r} not readable")
+    out = (br[0] < lr[0] - 1e-6 or br[1] > lr[1] + 1e-6) and not _deviation(brief(ctx), "length")
+    return R({"cut": c, "length": ln}, {c: cuts[c]}, fail=out,
+             items=[f"length {ln} outside the {c} cut's {cuts[c]}"] if out else [])
+
+
 # ====================================================================== palette: single sounds
+def low_body(x, below_hz=130.0, min_db=-15.0):
+    """True when a hit carries a low body: its energy under `below_hz` within `min_db` of its whole energy (a click
+    or top layer, high-passed, sits far under; hand-tuned)."""
+    x = np.asarray(x, float)
+    tot = float(10 * np.log10(np.mean(x ** 2) + 1e-20))
+    return band_db(x, 25.0, below_hz) - tot >= min_db
+
+
 def kick_f0(ctx, t):
     x = drum_hit(ctx, t)
-    return None if x is None else fundamental(x)
+    return None if x is None or not low_body(x) else fundamental(x)
 
 
 def key_roots(ctx, per_section):
@@ -697,10 +769,15 @@ def kick_tuning(ctx, step, p):
     lo, hi = p.get("range_hz", [45, 60])
     keys = key_roots(ctx, p.get("per_section", False))
     bad, vals = [], []
+    f0s = {t: kick_f0(ctx, t) for t in kt}
+    bodied = any(f is not None for f in f0s.values())
     for t in kt:
-        f0 = kick_f0(ctx, t)
+        f0 = f0s[t]
         if f0 is None:
-            bad.append(f"{t}: no low body to measure")
+            if bodied:
+                vals.append(f"{t}: a top layer (no low body)")
+            else:
+                bad.append(f"{t}: no low body to measure")
             continue
         m = midi_of_hz(f0)
         vals.append(f"{t} {f0:.1f} Hz ({note_name(m)}{'' if abs(m - round(m)) < 0.35 else ' off-pitch'})")
@@ -725,9 +802,14 @@ def kick_length(ctx, step, p):
         return skip("no kick track")
     eighth = 60.0 / (ctx.bpm or 120) / 2
     bad, vals = [], []
+    hits = {t: drum_hit(ctx, t) for t in kt}
+    bodies = {t for t, x in hits.items() if x is not None and low_body(x)}
     for t in kt:
-        x = drum_hit(ctx, t)
+        x = hits[t]
         if x is None:
+            continue
+        if bodies and t not in bodies:
+            vals.append(f"{t}: a top layer (no low body)")
             continue
         ft = fall_time(x, p.get("below_hz", 150), p.get("drop_db", 20))
         vals.append(f"{t} {rnd(ft or -1, 3)} s")
@@ -1317,6 +1399,45 @@ def gap_beats_before(ctx, drop, tracks):
     return gap
 
 
+def drop_freezes(ctx):
+    """[(where, beats)] of the freezes and stops inside the drops: spans where every written track rests, or the
+    kick misses whole beats, inside a drop block; a drop section's declared `freeze` (beats) and its exit cut. A
+    silence that runs into the next drop (the cliff before it, detail R1) is not a freeze."""
+    ss = secs(ctx)
+    out = []
+    kt = kick_tracks(ctx)
+    allns = [dict(n, dur16=max(n["dur16"], 1.0)) for n in ctx.notes("written")]
+    knots = sorted({round(n["pos16"], 3) for n in ctx.notes("written", kt)})
+    for blk in blocks(ctx, "drop"):
+        lo16, hi16 = (blk["bar0"] - 1) * 16, (blk["bar0"] - 1 + blk["bars"]) * 16
+        i = next((k for k, s in enumerate(ss) if s["name"] == blk["secs"][-1]), None)
+        nxt_drop = i is not None and i + 1 < len(ss) and sec_type(ctx, ss[i + 1]) == "drop"
+        sp = sounding(allns, lo16, hi16)
+        edges = [lo16] + [x for ab in sp for x in ab] + [hi16]
+        for a, b in zip(edges[0::2], edges[1::2]):
+            if b - a >= 4 - 1e-6 and a > lo16 + 1e-6 and not (b >= hi16 - 1e-6 and nxt_drop):
+                out.append((f"{blk['name']} bar {int(a // 16) + 1}: all tracks rest", (b - a) / 4))
+        if kt:
+            ks = [k for k in knots if lo16 - 1e-6 <= k < hi16]
+            for a, b in zip(ks, ks[1:] + [hi16 if not nxt_drop else None]):
+                if b is None:
+                    continue
+                miss = (b - a) / 4 - 1
+                if miss >= 1 - 1e-6 and (b - a) >= 8 - 1e-6:
+                    out.append((f"{blk['name']} bar {int(a // 16) + 1}: kick stop", miss))
+        for name in blk["secs"]:
+            fz = fsec(ctx, name, "freeze")
+            if isinstance(fz, (int, float)) and not isinstance(fz, bool):
+                out.append((f"{name}: declared freeze", float(fz)))
+            ex = fsec(ctx, name, "exit") or {}
+            c = ex.get("cut") if isinstance(ex, dict) else None
+            k = next((j for j, s in enumerate(ss) if s["name"] == name), None)
+            into_drop = k is not None and k + 1 < len(ss) and sec_type(ctx, ss[k + 1]) == "drop"
+            if isinstance(c, dict) and not into_drop and c.get("beats"):
+                out.append((f"{name}: exit cut", float(c["beats"])))
+    return out
+
+
 @check("detail.build_gap")
 def build_gap(ctx, step, p):
     if not secs(ctx):
@@ -1325,6 +1446,12 @@ def build_gap(ctx, step, p):
     lo, hi = p.get("beats", [1, 8])
     ss = secs(ctx)
     bad, vals = [], []
+    fmax = p.get("freeze_max_beats")
+    if fmax:
+        for where, beats in drop_freezes(ctx):
+            vals.append(f"{where} {beats:g}")
+            if beats > fmax + 1e-6:
+                bad.append(f"{where}: {beats:g} beats (a freeze inside a drop lasts at most {fmax:g})")
     for i, s in enumerate(ss):
         if i == 0 or sec_type(ctx, s) != "drop" or sec_type(ctx, ss[i - 1]) not in ("build", "breakdown"):
             continue
@@ -1337,7 +1464,9 @@ def build_gap(ctx, step, p):
             bad.append(f"before {s['name']}: a gap of {g:g} beats (allowed {lo}-{hi})")
     if not vals:
         return skip("no drop after a build")
-    return R(vals, [lo, hi], fail=bool(bad), items=bad, note="beats without the kick before each drop")
+    thr = {"beats": [lo, hi], "freeze_max_beats": fmax} if fmax else [lo, hi]
+    return R(vals, thr, fail=bool(bad), items=bad,
+             note="beats without the kick before each drop" + ("; freezes and stops inside the drops" if fmax else ""))
 
 
 @check("detail.predrop_gap", needs=("render",))
@@ -1577,17 +1706,7 @@ def ride_coverage(ctx, step, p):
 
 
 def blocks_of(ctx, types):
-    out, cur = [], None
-    for s in secs(ctx):
-        if sec_type(ctx, s) in types:
-            if cur and cur["bar0"] + cur["bars"] == s["bar0"]:
-                cur["bars"] += s["bars"]
-                continue
-            cur = {"name": s["name"], "bar0": s["bar0"], "bars": s["bars"]}
-            out.append(cur)
-        else:
-            cur = None
-    return out
+    return blocks(ctx, types)
 
 
 @check("performance.statement_contrast")
@@ -1771,15 +1890,15 @@ def drive_in_mix(ctx, step, p):
     if integ is None:
         return skip("the premaster is silent")
     gain = 10 ** ((p.get("integrated", -11.0) - integ) / 20)  # matched to the strand's integrated master level
-    v, at = loudest_window(x * gain, p.get("window_s", 30), 5.0)
+    v, at = loudest_window(x * gain, p.get("window_s", 120), 5.0)
     if v is None:
         return skip("the premaster is too short")
     d = aim - v
     if d > p.get("max_lu", 3):
-        bad.append(f"the loudest {p.get('window_s', 30)} s ({v:.1f} LUFS at an integrated {p.get('integrated', -11.0)})"
+        bad.append(f"the loudest {p.get('window_s', 120)} s ({v:.1f} LUFS at an integrated {p.get('integrated', -11.0)})"
                    f" is {d:.1f} LU under the aim {aim}")
     return R(rnd(v, 1), {"aim": aim, "max_lu": p.get("max_lu", 3)}, fail=bool(bad), items=bad,
-             note=f"loudest {p.get('window_s', 30)} s from {at:.0f} s, level matched to {p.get('integrated', -11.0)} LUFS"
+             note=f"loudest {p.get('window_s', 120)} s from {at:.0f} s, level matched to {p.get('integrated', -11.0)} LUFS"
                   " integrated")
 
 

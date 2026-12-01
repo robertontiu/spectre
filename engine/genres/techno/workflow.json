@@ -19,5 +19,6 @@
  ],
  "priority": [["loop"], ["harmony"], ["form"], ["dx"], ["mix"], ["parts"]],
  "bass": "groove",
+ "brief_keys": {"strand_detail": "brief.techno.R1: a school inside the host strand (acid, hard_groove, schranz), a word or a list; read by brief.strand_detail and the by_detail params of genre_electronic.py"},
  "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
 }

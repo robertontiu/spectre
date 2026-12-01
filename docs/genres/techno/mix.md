@@ -65,7 +65,7 @@ Fixed: the kick leads, the low end is supplied and mono, the drive is in the mix
 | `mix.foundation_leads` | kick stem loudness against every other stem and against the mix total, per main section | loudest stem; 3-8 dB under the total; warn | reference.md "Sound design" [S]; window hand-tuned | R1 |
 | `spectrum.target_dev` | existing; premaster against the strand's target, 50-80 Hz | -2 to +4 dB; error | reference.md "Settings per kind of brief" | R2 |
 | `mix.low_end_mono` | shared; mono point 120 Hz (150 in `hard`) | 0.9; error | reference.md "Configuration" [S] | R3 |
-| `mix.drive_in_mix` | a clip or saturation stage on the kick or drum bus (from the mix layer); loudest 30 s of the premaster against the strand's loud-section aim after matching integrated level | present; within 3 LU; warn | reference.md "Configuration" [S]; hand-tuned | R4 |
+| `mix.drive_in_mix` | a clip or saturation stage on the kick or drum bus (from the mix layer); loudest 120 s of the premaster (the window of `master.loud_section`, so the aim and the reading match) against the strand's loud-section aim after matching integrated level | present; within 3 LU; warn | reference.md "Configuration" [S]; hand-tuned | R4 |
 | `mix.returns_filtered` | shared; the rumble return exempt | warn | reference.md "EQ map" | mix.general.R10 |
 
 ## Sources

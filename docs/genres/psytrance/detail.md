@@ -28,7 +28,7 @@ The snare roll stays within the shared limit (no noise roll faster than 16ths): 
 ## Rules
 
 - **detail.psytrance.R1** [tool] Every drop is preceded by its cliff: 2 to 8 beats (aim 4) in which every track is cut or a fill plays alone, approached by a rising device, with an impact or crash on the drop's first beat. *Check:* `detail.build_gap`; `events.bare_freeze`. *Source:* [R: reference.md 4] [S]; [V: bonedo.de Crashkurs 4]; a bare kick stop was flagged in session 020 v035 (PRODUCTION.md 4c).
-- **detail.psytrance.R2** [tool] Freezes and stops inside the drops are quick and approached: none is bare, and none outside a cliff lasts more than 4 beats. *Check:* `events.bare_freeze`; `detail.build_gap` (length limit for stops typed `freeze`). *Source:* [R: PRODUCTION.md 4c: the owner on session 020 v035, "quick freeze moments ... could be more fast paced and with some transition"]; the 4-beat limit is hand-tuned.
+- **detail.psytrance.R2** [tool] Freezes and stops inside the drops are quick and approached: none is bare, and none outside a cliff lasts more than 4 beats. *Check:* `events.bare_freeze`; `detail.build_gap` (`freeze_max_beats` 4: inside each drop block, a span where every written track rests, a kick missing whole beats, a section's declared `freeze` of N beats, a drop's exit cut that does not lead into another drop; a silence running into the next drop is that drop's cliff). *Source:* [R: PRODUCTION.md 4c: the owner on session 020 v035, "quick freeze moments ... could be more fast paced and with some transition"]; the 4-beat limit is hand-tuned.
 - **detail.psytrance.R3** [guide] Long FX and delay tails are high-passed and ducked by the kick, so the roll stays clean under them. *Source:* [R: reference.md 3, Glue] [S, H].
 - **detail.psytrance.R4** [guide] Let FX answer the leads: a zap in the lead's rest is part of the conversation; a zap on top of it is noise. *Source:* [R: reference.md 1, shared core 4].
 - **detail.psytrance.R5** [guide] A device that fills a cliff (a bell, a vocal tag, a fill) is chosen once and varied; the same fill before every drop wears out by the third. *Source:* [R: docs/steps/detail.md R12; LESSONS.md session 019 v041].
@@ -41,7 +41,7 @@ Fixed: a cliff before each drop, approached stops, the shared seam and event che
 
 | Check id | What it measures here | Value, severity | Threshold source | Rules |
 |---|---|---|---|---|
-| `detail.build_gap` | per `drop`: the span before it where all tracks are cut or one fill plays; its approach; an impact or crash on beat 1. Per stop typed `freeze`: its length | 2-8 beats before a drop; freezes at most 4 beats; error | reference.md 4 [S]; limits hand-tuned | R1, R2 |
+| `detail.build_gap` | per `drop`: the span before it where all tracks are cut or one fill plays; its approach; an impact or crash on beat 1. Inside the drops: every all-track rest, kick stop, declared `freeze` (beats) and exit cut, outside a cliff | 2-8 beats before a drop; freezes at most 4 beats; error | reference.md 4 [S]; limits hand-tuned | R1, R2 |
 | `events.bare_freeze` | existing | none; error | PRODUCTION.md 4c, calibrated | R1, R2 |
 | `scope.layer_ownership` | configured for the merged step: `detail`, `performance` | error | workflow.md | (merge) |
 

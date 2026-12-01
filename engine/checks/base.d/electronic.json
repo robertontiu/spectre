@@ -131,6 +131,36 @@
    ],
    "what": "per 8-bar drop half: bars in which the mid-bass rests at least an 8th note (riddim long-loop drops exempt)"
   },
+  "brief.strand_detail": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "details": {}
+   },
+   "source": "techno brief.md strand table and 'Two schools' (acid 130-150 [H]); trance brief.md strand table [M, S]",
+   "rules": [
+    "brief.techno.R1",
+    "brief.trance.R1"
+   ],
+   "what": "each `strand_detail` (a word or a list) is one of the genre's `details`, allowed in the brief's strand (`strands`, null = any) and, where the detail has its own `tempo`, the proposed tempo lies in it (a deviation entry for strand_detail waives the tempo)"
+  },
+  "brief.cut_length": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "cuts": {}
+   },
+   "source": "trance reference.md 'Configuration', 'Radio edit' [M, S]",
+   "rules": [
+    "brief.trance.R1",
+    "brief.trance.R2"
+   ],
+   "what": "`cut` (absent: extended) is one of the genre's `cuts`, and the proposed `length` lies in that cut's range (a deviation entry for length waives it)"
+  },
   "brief.sub_root_range": {
    "steps": [],
    "severity": "off",
@@ -509,7 +539,8 @@
     "beats": [
      2,
      8
-    ]
+    ],
+    "freeze_max_beats": null
    },
    "source": "trance reference.md 'Radio edit' [S]; psytrance reference.md 4 [S]; limits hand-tuned",
    "rules": [
@@ -518,7 +549,7 @@
     "detail.psytrance.R2",
     "form.psytrance.R3"
    ],
-   "what": "beats without the kick before each drop that follows a build or breakdown (a drop marked widening is exempt)"
+   "what": "beats without the kick before each drop that follows a build or breakdown (a drop marked widening is exempt); with `freeze_max_beats`, every freeze or stop inside a drop block (all tracks resting, the kick missing whole beats, a declared `freeze` of N beats, a drop's exit cut not into another drop) lasts at most that many beats; a silence running into the next drop is the cliff, not a freeze"
   },
   "detail.predrop_gap": {
    "steps": [],
@@ -751,14 +782,14 @@
    "params": {
     "aim": null,
     "integrated": -11.0,
-    "window_s": 30,
+    "window_s": 120,
     "max_lu": 3
    },
    "source": "techno reference.md 'Configuration' [S]; the 3 LU window is hand-tuned",
    "rules": [
     "mix.techno.R4"
    ],
-   "what": "a clip or saturation stage on the kick or its bus; the premaster's loudest 30 s, level matched to the strand's integrated master, within 3 LU of the loud-section aim"
+   "what": "a clip or saturation stage on the kick or its bus; the premaster's loudest 120 s (the window master.loud_section measures the aim in), level matched to the strand's integrated master, within 3 LU of the loud-section aim"
   },
   "mix.premaster_density": {
    "steps": [],

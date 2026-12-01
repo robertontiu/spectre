@@ -57,8 +57,8 @@ A second worked set, for a progressive brief (sad ambient, festival EDM drop, co
 
 ## Rules
 
-- **brief.trance.R1** [tool] The brief's `strand` is one of `mainfloor`, `progressive`, `hard`, `melodic_techno`, `era_2015`, or `null`; `cut` is `extended` or `radio`. *Check:* `brief.fields` (strand and cut lists from this config). *Source:* [R: engine/genres.json `trance.master_by_strand`; reference.md E, "Radio edit"].
-- **brief.trance.R2** [tool] `tempo_proposed` lies in the strand's range and `length` in the cut's range. *Check:* `brief.in_genre_range`. *Source:* [R: reference.md "Configuration"; "Radio edit"] [M].
+- **brief.trance.R1** [tool] The brief's `strand` is one of `mainfloor`, `progressive`, `hard`, `melodic_techno`, `era_2015`, or `null`; `cut` is `extended` or `radio`; `strand_detail`, where given, is a detail of the strand (table above). Both are top-level brief keys (workflow.json `brief_keys`). *Check:* `brief.fields` (strand and cut lists from this config); `brief.strand_detail`; `brief.cut_length`. *Source:* [R: engine/genres.json `trance.master_by_strand`; reference.md E, "Radio edit"].
+- **brief.trance.R2** [tool] `tempo_proposed` lies in the strand's range (and in the detail's, where a `strand_detail` names one; a detail tempo outside the strand's range, `raw` or `deep`, is a `deviation` entry for `tempo_proposed`) and `length` in the cut's range. *Check:* `brief.in_genre_range` (the strand's range from its block in checks.json); `brief.strand_detail`; `brief.cut_length`. *Source:* [R: reference.md "Configuration"; "Radio edit"] [M].
 - **brief.trance.R3** [judge] `cut` is `radio` only if the prompt asks for a radio edit, a short version or a length under 4:30; otherwise it is `extended`. *Source:* [R: reference.md "Configuration" ("a radio edit ... only when the owner asks"); "Radio edit"].
 - **brief.trance.R4** [guide] For an ecstasy or euphoria brief, build the release through the arc, not only the drop: the breakdown is holding your breath with everyone, the drop is the exhale; keep the body (kick, pump, rolling bass) and the sky (supersaw, pads, reverb) both present at the peak. *Source:* [R: reference.md "Ecstasy and euphoria" (Solberg & Dibben 2019; DJ Mag)] [S].
 - **brief.trance.R5** [guide] Choose the strand from the feeling: the hands-in-the-air release is `mainfloor`; patience, infinity, impermanence are `progressive`; force is `hard`; brooding is `melodic_techno`. Say why not the neighbour. *Source:* [R: reference.md H ("Why not the others")] [H].
@@ -74,7 +74,9 @@ Fixed: strand, cut, tempo and length ranges. Free: the feeling, the key, the hoo
 | Check id | What it measures here | Value, severity | Threshold source | Rules |
 |---|---|---|---|---|
 | `brief.fields` | strand and cut in the lists above | error | engine/genres.json | R1 |
-| `brief.in_genre_range` | tempo against the strand's range; length against the cut's range | error | reference.md "Configuration", "Radio edit" [M] | R2 |
+| `brief.in_genre_range` | tempo against the strand's range; length within both cuts (3:00-7:30) | error | reference.md "Configuration", "Radio edit" [M] | R2 |
+| `brief.strand_detail` | each detail in its strand (uplifting, vocal, tech: mainfloor; raw: hard; deep: melodic_techno; hypnotic: any), the tempo in the detail's range | error | the strand table above [M, S] | R1, R2 |
+| `brief.cut_length` | cut extended or radio; length in the cut's range (6:00-7:30; 3:00-4:00) | error | reference.md "Configuration", "Radio edit" [M] | R1, R2 |
 
 ## Sources
 

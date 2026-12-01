@@ -38,27 +38,11 @@
      [
       138,
       145
-     ],
-     [
-      140,
-      148
-     ],
-     [
-      134,
-      140
-     ],
-     [
-      145,
-      150
-     ],
-     [
-      170,
-      200
      ]
     ],
     "length": "7:00-9:00"
    },
-   "brief.md R2: any strand's tempo range passes (no per-strand tempo in the check); 7-9 min (hitech 6-8 min, hand-tuned, not separately expressible)"
+   "brief.md R2: the strand's tempo (no strand: default 138-145; the others in their blocks); 7-9 min (hitech 6-8 min, hand-tuned, its block)"
   ],
   "harmony.rhythm": [
    "error",
@@ -72,7 +56,7 @@
    {
     "share": 0.8
    },
-   "harmony.md R2: the bass on the root 80% (`fullon` 60%: not expressible per strand); hand-tuned"
+   "harmony.md R2: the bass on the root 80% (`fullon` 60%: its strand block); hand-tuned"
   ],
   "clarity.role_empty": [
    "error",
@@ -100,9 +84,17 @@
   "spectrum.target_dev": [
    "error",
    {
-    "region_db": 3
+    "region_db": 4,
+    "window_hz": [
+     40,
+     63
+    ],
+    "window_db": [
+     -2,
+     3
+    ]
    },
-   "loop.md R2, mix.md R2: 40-63 Hz within -2 to +3 dB; the window is not expressible, so 3 dB on all regions"
+   "loop.md R2, mix.md R2 and mix.general.R1: ±4 dB per region; 40-63 Hz within -2 to +3 dB (window hand-tuned)"
   ],
   "mix.low_end_mono": [
    "error",
@@ -228,21 +220,7 @@
     "silent": [
      "kick",
      "bass"
-    ],
-    "by_strand": {
-     "progressive": {
-      "breakdown_bars": [
-       16,
-       32
-      ]
-     },
-     "night": {
-      "breakdown_bars": [
-       16,
-       32
-      ]
-     }
-    }
+    ]
    },
    "form.md R2; the 50-75% window hand-tuned"
   ],
@@ -252,9 +230,10 @@
     "beats": [
      2,
      8
-    ]
+    ],
+    "freeze_max_beats": 4
    },
-   "detail.md R1; limits hand-tuned"
+   "detail.md R1: 2-8 beats before a drop; R2: a freeze or stop inside a drop at most 4 beats; limits hand-tuned"
   ],
   "performance.ride_coverage": [
    "error",
@@ -314,39 +293,7 @@
     "band": [
      -8.8,
      -7.2
-    ],
-    "by_strand": {
-     "default": {
-      "band": [
-       -8.8,
-       -7.2
-      ]
-     },
-     "fullon": {
-      "band": [
-       -8.8,
-       -7.2
-      ]
-     },
-     "night": {
-      "band": [
-       -8.8,
-       -7.2
-      ]
-     },
-     "hitech": {
-      "band": [
-       -8.8,
-       -7.2
-      ]
-     },
-     "progressive": {
-      "band": [
-       -9.5,
-       -8.2
-      ]
-     }
-    }
+    ]
    },
    "master.md R1; edges hand-tuned"
   ]
@@ -491,6 +438,142 @@
     null,
     "master.md R1"
    ]
+  }
+ },
+ "strands": {
+  "fullon": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        140,
+        148
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the fullon strand's tempo 140-148"
+    },
+    "bass.follows_chart": {
+     "params": {
+      "share": 0.6
+     },
+     "reason": "harmony.md R2: fullon 60%; hand-tuned"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -8.8,
+       -7.2
+      ]
+     },
+     "reason": "master.md R1: the strand's band (fullon)"
+    }
+   }
+  },
+  "progressive": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        134,
+        140
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the progressive strand's tempo 134-140"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -9.5,
+       -8.2
+      ]
+     },
+     "reason": "master.md R1: the strand's band (progressive)"
+    },
+    "form.break_routine": {
+     "params": {
+      "breakdown_bars": [
+       16,
+       32
+      ]
+     },
+     "reason": "form.md R2: the strand's main breakdown length (progressive)"
+    }
+   }
+  },
+  "night": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        145,
+        150
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the night strand's tempo 145-150"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -8.8,
+       -7.2
+      ]
+     },
+     "reason": "master.md R1: the strand's band (night)"
+    },
+    "form.break_routine": {
+     "params": {
+      "breakdown_bars": [
+       16,
+       32
+      ]
+     },
+     "reason": "form.md R2: the strand's main breakdown length (night)"
+    }
+   }
+  },
+  "hitech": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        170,
+        200
+       ]
+      ],
+      "length": "6:00-8:00"
+     },
+     "reason": "brief.md R2: hitech 170-200; 6-8 min, hand-tuned"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -8.8,
+       -7.2
+      ]
+     },
+     "reason": "master.md R1: the strand's band (hitech)"
+    }
+   }
+  },
+  "default": {
+   "checks": {
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -8.8,
+       -7.2
+      ]
+     },
+     "reason": "master.md R1: the strand's band (default)"
+    }
+   }
   }
  }
 }

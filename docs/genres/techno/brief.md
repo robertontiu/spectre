@@ -55,8 +55,8 @@ reference.md "The strand for this brief: 'Fast & Furious'" is one complete v1 br
 
 ## Rules
 
-- **brief.techno.R1** [tool] The brief's `strand` is one of `default`, `newest`, `hard`, `industrial`, `hypnotic`, `dub`, `minimal`, `melodic`, `minimal_era`, `roots`, or `null` (read as `default`); `strand_detail` may add `acid`, `hard_groove` or `schranz`. *Check:* `brief.fields` (strand list from this config). *Source:* [R: engine/genres.json `techno.master_by_strand`; reference.md "Strands of the modern era"].
-- **brief.techno.R2** [tool] `tempo_proposed` lies inside the strand's range, and never above 160 bpm (above that the sources place hardstyle, hardcore and hardtekk). *Check:* `brief.in_genre_range`. *Source:* [R: reference.md "Configuration" Tempo; "Bleeding edge" row 11] [M, S].
+- **brief.techno.R1** [tool] The brief's `strand` is one of `default`, `newest`, `hard`, `industrial`, `hypnotic`, `dub`, `minimal`, `melodic`, `minimal_era`, `roots`, or `null` (read as `default`); `strand_detail` (a top-level brief key, workflow.json `brief_keys`; a word or a list) may add `acid`, `hard_groove` or `schranz`, each in its host strand and at its own tempo. *Check:* `brief.fields` (strand list from this config); `brief.strand_detail`. *Source:* [R: engine/genres.json `techno.master_by_strand`; reference.md "Strands of the modern era"].
+- **brief.techno.R2** [tool] `tempo_proposed` lies inside the strand's range, and never above 160 bpm (above that the sources place hardstyle, hardcore and hardtekk); a `strand_detail` tempo outside the host strand's range (acid up to 150) is a `deviation` entry for `tempo_proposed`. *Check:* `brief.in_genre_range` (the strand's range from its block in checks.json). *Source:* [R: reference.md "Configuration" Tempo; "Bleeding edge" row 11] [M, S].
 - **brief.techno.R3** [judge] The brief frames a techno track, not a song: `ensemble` puts the kick and its low end at the centre and names at most two hook sounds; it asks for no verse and chorus, no song-like lead melody and no radio-length cut, unless the prompt asks for one, in which case the conflict is named (brief.general.R9). *Source:* [R: reference.md "The shared core" 2-4; "Configuration"] [S].
 - **brief.techno.R4** [judge] In `voice` mode the brief limits the voice to fragments (a shouted or spoken loop, a chopped phrase, a pitched-down command), unless the prompt asks for a sung line, in which case the conflict with the genre is named. *Source:* [R: reference.md "Layer roles", Voice row; V2 section 9]. Changed from v1: voices were allowed by default there.
 - **brief.techno.R5** [guide] Choose the strand from the feeling: speed and fury point to `hard`; drive without speed to `default`; dread to `industrial`; depth and restraint to `hypnotic`, `dub`, `minimal`; cinematic sadness to `melodic`. Say why not the neighbouring strand. *Source:* [R: reference.md "The strand for this brief", "Why not the other strands"] [H].
@@ -74,6 +74,7 @@ Fixed: strand, tempo range, length range, the not-a-song frame. Free: the feelin
 | Check id | What it measures here | Value, severity | Threshold source | Rules |
 |---|---|---|---|---|
 | `brief.fields` | strand in the list above | error | engine/genres.json | R1 |
+| `brief.strand_detail` | each detail in the list, in its host strand (acid any; hard_groove default or hard; schranz hard), the tempo in the detail's range (acid 130-150, hard_groove 130-140, schranz 150-156) | error | this file's strand table [M, S; acid H] | R1 |
 | `brief.in_genre_range` | tempo against the strand's range (hard cap 160); length 5:30-7:00 | error | reference.md "Configuration" [M] | R2 |
 
 ## Sources

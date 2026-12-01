@@ -373,3 +373,129 @@ def test_side_under_mid():
     m = sine(50, 0.5)
     assert EL.side_under_mid(np.vstack([m, m])) > 60
     assert EL.side_under_mid(np.vstack([m, -m * 0.5])) < 10
+
+
+# ---------------------------------------------------------------------------------------------- integration pass
+def test_target_dev_window(monkeypatch):
+    """spectrum.target_dev's genre window: uneven bounds against the target, and a level against 1 kHz."""
+    import master as MA
+    from checks import audio as AU
+    TH = MA.THIRD
+    curve = np.zeros(len(TH))
+    tb = np.zeros(len(TH))
+    tb[(TH >= 50) & (TH <= 80)] = 3.0            # +3 dB in 50-80 Hz against a flat target
+    monkeypatch.setattr(AU, "need", lambda ctx: None)
+    monkeypatch.setattr(AU, "audio", lambda ctx, which: np.zeros((2, 100)))
+    monkeypatch.setattr(MA, "third_octave", lambda x: tb.copy())
+    monkeypatch.setattr(MA, "target_curve", lambda th, t: curve)
+    c = ctx_of(club())
+    fn = RG.get("spectrum.target_dev").fn
+    p = dict(CF.base()["checks"]["spectrum.target_dev"]["params"])
+    assert not fn(c, "mix", dict(p, window_hz=[50, 80], window_db=[-2, 4]))["fail"]
+    r = fn(c, "mix", dict(p, window_hz=[50, 80], window_db=[-2, 2]))
+    assert r["fail"] and any("50-80 Hz" in i for i in r["items"]), r
+    r = fn(c, "mix", dict(p, window_hz=[50, 80], window_db=[-4, 4], window_abs_db=[5, 9]))
+    assert r["fail"] and r["value"]["window_abs"] == 3.0, r
+    tb[(TH >= 50) & (TH <= 80)] = 7.0
+    p7 = dict(p, region_db=10)
+    assert not fn(c, "mix", dict(p7, window_hz=[50, 80], window_db=[-4, 8], window_abs_db=[5, 9]))["fail"]
+    assert "window" not in fn(c, "mix", p7)["value"]          # off by default
+
+
+def test_brief_keys_accepted():
+    for g, keys in (("techno", {"strand_detail"}), ("trance", {"cut", "strand_detail"})):
+        assert keys <= set(W.brief_keys(W.load(g))), g
+        errs = LY.validate_layer("brief", {"genre": g, **{k: "x" for k in keys}})
+        assert not any(k in e for e in errs for k in keys), errs
+
+
+def test_strand_detail():
+    p = CF.effective("brief.strand_detail", "brief", "techno")["params"]
+    P = club()
+    ok = ctx_of(P, brief={"strand": "hard", "strand_detail": ["schranz"], "proposed": {"bpm": 152}})
+    assert not failed(run("brief.strand_detail", ok, **p))
+    wrong_host = ctx_of(P, brief={"strand": "default", "strand_detail": "schranz", "proposed": {"bpm": 152}})
+    assert failed(run("brief.strand_detail", wrong_host, **p))
+    slow = ctx_of(P, brief={"strand": "default", "strand_detail": "acid", "proposed": {"bpm": 128}})
+    assert failed(run("brief.strand_detail", slow, **p))
+    assert run("brief.strand_detail", ctx_of(P), **p).get("na")
+    pt = CF.effective("brief.strand_detail", "brief", "trance")["params"]
+    c = ctx_of(P, "trance", brief={"strand": "mainfloor", "strand_detail": "uplifting", "proposed": {"bpm": 140}})
+    assert not failed(run("brief.strand_detail", c, **pt))
+    c = ctx_of(P, "trance", brief={"strand": "hard", "strand_detail": "uplifting", "proposed": {"bpm": 140}})
+    assert failed(run("brief.strand_detail", c, **pt))
+
+
+def test_cut_length():
+    p = CF.effective("brief.cut_length", "brief", "trance")["params"]
+    P = club()
+    assert not failed(run("brief.cut_length", ctx_of(P, "trance", brief={"length": "6:30"}), **p))
+    assert failed(run("brief.cut_length", ctx_of(P, "trance", brief={"length": "3:30"}), **p))
+    assert not failed(run("brief.cut_length", ctx_of(P, "trance", brief={"cut": "radio", "length": "3:30"}), **p))
+    old = ctx_of(P, "trance", brief={"constraints": {"cut": "radio"}, "length": "3:30-3:50"})
+    assert not failed(run("brief.cut_length", old, **p))      # the constraints fallback
+    assert failed(run("brief.cut_length", ctx_of(P, "trance", brief={"cut": "club"}), **p))
+
+
+def test_strand_blocks_resolve():
+    e = CF.effective("brief.in_genre_range", "brief", "techno", "hard")["params"]
+    assert e["tempo_classes"] == [[145, 156]]
+    assert CF.effective("brief.in_genre_range", "brief", "techno")["params"]["tempo_classes"] == [[130, 138]]
+    e = CF.effective("master.loud_section_lufs", "master", "dubstep", "deep")["params"]
+    assert e["band"] == [-9.5, -7.5]
+    assert CF.effective("master.limiter_gr", "master", "trance", "hard")["severity"] == "error"
+    assert CF.effective("palette.lead_bite", "palette", "dubstep", "deep")["severity"] == "off"
+
+
+def test_in_genre_range_by_strand():
+    P = club()
+    p = CF.effective("brief.in_genre_range", "brief", "psytrance", "hitech")["params"]
+    c = ctx_of(P, "psytrance", brief={"strand": "hitech", "proposed": {"bpm": 185}, "length": "7:00"})
+    assert not failed(run("brief.in_genre_range", c, **p))
+    p = CF.effective("brief.in_genre_range", "brief", "psytrance", "progressive")["params"]
+    c = ctx_of(P, "psytrance", brief={"strand": "progressive", "proposed": {"bpm": 185}})
+    assert failed(run("brief.in_genre_range", c, **p))
+
+
+def test_new_block():
+    P = club([("intro", 16), ("breakdown", 16), ("build", 8), ("drop", 16), ("drop2", 16), ("outro", 16)])
+    assert [b["bars"] for b in EL.blocks(ctx_of(P), "drop")] == [32]
+    c = ctx_of(P, edit=lambda L: L["form"].setdefault("marks", {}).setdefault("sections", {}).update(
+        {"drop2": {"new_block": True}}))
+    assert [b["bars"] for b in EL.blocks(c, "drop")] == [16, 16]
+    assert EL.blocks_of(c, ("drop", "build")) == EL.blocks(c, ("drop", "build"))
+
+
+def test_freeze_limit():
+    P = club()
+    p = {"beats": [2, 8], "freeze_max_beats": 4}
+    assert not failed(run("detail.build_gap", ctx_of(P, "psytrance"), **p))
+    # a two-bar kick stop inside the drop
+    P["patterns"]["stop_beat"] = {"bars": 4, "kick": FOUR * 2 + "." * 32, "hats": "..x...x...x...x." * 4}
+    P["arrangement"][3]["play"] = ["stop_beat", "low", "hook"]
+    r = run("detail.build_gap", ctx_of(P, "psytrance"), **p)
+    assert failed(r) and any("kick stop" in i for i in r["items"]), r
+    assert not failed(run("detail.build_gap", ctx_of(P, "psytrance"), beats=[2, 8]))   # off without the limit
+    # a declared freeze and a drop's exit cut into a breakdown
+    P = club([("intro", 16), ("breakdown", 16), ("build", 8), ("drop", 32), ("breakdown2", 16), ("outro", 16)])
+    c = ctx_of(P, "psytrance", edit=lambda L: L["form"].setdefault("marks", {}).setdefault("sections", {}).update(
+        {"drop": {"freeze": 2, "exit": {"cut": {"tracks": "all", "beats": 8}}}}))
+    r = run("detail.build_gap", c, **p)
+    assert failed(r) and any("exit cut" in i for i in r["items"]) and not any("declared" in i for i in r["items"]), r
+
+
+def test_kick_top_layer(monkeypatch):
+    t = np.arange(int(0.4 * SR)) / SR
+    body = np.sin(2 * np.pi * 55 * t) * np.exp(-t / 0.05)
+    click = np.random.default_rng(1).standard_normal(len(t)) * np.exp(-t / 0.005)
+    from scipy import signal
+    click = signal.sosfilt(signal.butter(4, 2000, "high", fs=SR, output="sos"), click)
+    assert EL.low_body(body) and not EL.low_body(click)
+    P = club()
+    P["tracks"]["kick_top"] = {"inst": {"type": "hat909"}, "role": "kick"}
+    c = ctx_of(P)
+    monkeypatch.setattr(EL, "drum_hit", lambda ctx, tr: body if tr == "kick" else click)
+    r = run("palette.kick_tuning", c, range_hz=[45, 60])
+    assert not any("kick_top" in i for i in r.get("items") or []), r
+    r = run("palette.kick_length", c)
+    assert not any("kick_top" in i for i in r.get("items") or []), r

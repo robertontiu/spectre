@@ -21,6 +21,21 @@
   "note": "from engine/genres.json dubstep era_targets and master_by_strand (read by the master and spectrum.target_dev through engine_genre)"
  },
  "checks": {
+  "brief.fields": [
+   "error",
+   {
+    "strands": [
+     "deep",
+     "riddim",
+     "tearout",
+     "melodic",
+     "colour",
+     "hybrid",
+     "modern"
+    ]
+   },
+   "brief.md R1: strand one of the seven (null: the producer chooses in the modern era)"
+  ],
   "brief.in_genre_range": [
    "error",
    {
@@ -28,19 +43,11 @@
      [
       138,
       150
-     ],
-     [
-      135,
-      150
      ]
     ],
-    "length": "3:30-4:30",
-    "length_by_strand": {
-     "riddim": "3:10-4:10",
-     "melodic": "3:47-5:09"
-    }
+    "length": "3:30-4:30"
    },
-   "brief.md R1: 138-150 (melodic from 135); 3:30-4:30, riddim and melodic by their catalogue middle halves"
+   "brief.md R1: the strand's tempo and length (no strand or modern: 138-150, 3:30-4:30; the others in their blocks)"
   ],
   "brief.sub_root_range": [
    "warn",
@@ -57,7 +64,7 @@
    {
     "max_changes_per_bar": 0.5
    },
-   "harmony.md R2: at most 1 change per 2 bars in drops (colour, melodic 1 per bar: not expressible per strand); hand-tuned"
+   "harmony.md R2: at most 1 change per 2 bars in drops (colour, melodic 1 per bar: their strand blocks); hand-tuned"
   ],
   "harmony.phrase_grid": [
    "warn",
@@ -78,14 +85,14 @@
    {
     "max_bars": 8
    },
-   "groove.md R6: over 8 (tearout 4, and off for long loops: not expressible per strand)"
+   "groove.md R6: over 8 bars without a change (tearout 4: its strand block; a section marked loop long is skipped by the check)"
   ],
   "melody.range": [
    "warn",
    {
     "span": 12
    },
-   "melody.md R2: at most 12 semitones outside melodic and colour (19 there: not expressible per strand); hand-tuned"
+   "melody.md R2: at most 12 semitones (melodic and colour 19: their strand blocks); hand-tuned"
   ],
   "mix.low_end_mono": [
    "error",
@@ -123,7 +130,7 @@
     "hi_hz": 5000,
     "max_under_db": 12
    },
-   "palette.md R5 (replaces palette.general.R6): the mid-bass at 2-5 kHz; off for `deep` (not expressible per strand)"
+   "palette.md R5 (replaces palette.general.R6): the mid-bass at 2-5 kHz; off for `deep` (its strand block)"
   ],
   "bass.sub_fundamental": [
    "warn",
@@ -280,7 +287,85 @@
      "drop"
     ]
    },
-   "master.md R1 (the band form of genre_popscore.py's check): error above the band, warn below. The deep strand's band (-9.5 to -7.5, hand-tuned) cannot be set per strand in checks.json: a deep master reads as a warn below -7.5"
+   "master.md R1 (the band form of genre_popscore.py's check): error above the band, warn below; deep -9.5 to -7.5 (hand-tuned) in its strand block"
+  ],
+  "groove.feel_declared": [
+   "error",
+   {
+    "ranges": {
+     "kick": {
+      "push_ms": [
+       0,
+       0
+      ],
+      "humanize_ms": [
+       0,
+       0
+      ],
+      "swing": [
+       0.5,
+       0.5
+      ]
+     },
+     "snare": {
+      "push_ms": [
+       0,
+       0
+      ],
+      "humanize_ms": [
+       0,
+       0
+      ],
+      "swing": [
+       0.5,
+       0.5
+      ]
+     },
+     "clap": {
+      "push_ms": [
+       0,
+       0
+      ],
+      "humanize_ms": [
+       0,
+       0
+      ],
+      "swing": [
+       0.5,
+       0.5
+      ]
+     },
+     "hats": {
+      "push_ms": [
+       0,
+       0
+      ],
+      "humanize_ms": [
+       0,
+       0
+      ],
+      "swing": [
+       0.5,
+       0.5
+      ]
+     },
+     "hat": {
+      "push_ms": [
+       0,
+       0
+      ],
+      "humanize_ms": [
+       0,
+       0
+      ],
+      "swing": [
+       0.5,
+       0.5
+      ]
+     }
+    }
+   },
+   "groove.md R2: tearout, riddim, melodic, modern (and no strand, hybrid): drums at 0 ms, no humanizing, straight; numbers hand-tuned"
   ]
  },
  "steps": {
@@ -354,12 +439,12 @@
    "groove.humanize_structure": [
     "off",
     null,
-    "groove.md: groove.general.R3 off for tearout, riddim, melodic, modern (machine drums); on for deep and colour, which per-strand config cannot express, so it is off and the reviewer reads those strands"
+    "groove.md: groove.general.R3 off for tearout, riddim, melodic, modern (machine drums); on in deep and colour (their strand blocks)"
    ],
    "groove.velocity_levels": [
-    "off",
+    "warn",
     null,
-    "groove.md: groove.general.R4 off for the heavy strands' kick and snare (machine drums at one velocity); hats are read in review"
+    "groove.md: groove.general.R4 on; the check reads only voices with 8 or more hits a bar, so the heavy strands' half-time kick and snare are never read (the doc's exemption) and the hats are"
    ]
   },
   "melody": {
@@ -447,6 +532,270 @@
     null,
     "master.md R1"
    ]
+  },
+  "loop": {
+   "spectrum.target_dev": [
+    "warn",
+    {
+     "window_hz": [
+      30,
+      100
+     ],
+     "window_db": [
+      -4,
+      4
+     ]
+    },
+    "loop.md R3: 30-100 Hz of the loop within ±4 dB of the strand's target; hand-tuned"
+   ]
+  }
+ },
+ "strands": {
+  "deep": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        138,
+        142
+       ]
+      ]
+     },
+     "reason": "brief.md R1: deep 138-142"
+    },
+    "palette.lead_bite": [
+     "off",
+     null,
+     "palette.md R5: off in deep"
+    ],
+    "groove.feel_declared": {
+     "params": {
+      "ranges": {
+       "kick": {
+        "push_ms": [
+         0,
+         0
+        ]
+       },
+       "snare": {
+        "push_ms": [
+         0,
+         20
+        ]
+       },
+       "clap": {
+        "push_ms": [
+         0,
+         20
+        ]
+       },
+       "hats": {
+        "swing": [
+         0.54,
+         0.62
+        ]
+       },
+       "hat": {
+        "swing": [
+         0.54,
+         0.62
+        ]
+       }
+      }
+     },
+     "reason": "groove.md R2: deep hats swing 54-62%, snare up to 20 ms late; hand-tuned"
+    },
+    "master.loud_section_lufs": {
+     "params": {
+      "band": [
+       -9.5,
+       -7.5
+      ]
+     },
+     "reason": "master.md R1: deep band, hand-tuned"
+    }
+   },
+   "steps": {
+    "groove": {
+     "groove.humanize_structure": [
+      "warn",
+      null,
+      "groove.md: groove.general.R3 on in deep"
+     ]
+    }
+   }
+  },
+  "riddim": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        144,
+        150
+       ]
+      ],
+      "length": "3:10-4:10"
+     },
+     "reason": "brief.md R1: riddim 144-150 (measured middle half), 3:10-4:10"
+    }
+   }
+  },
+  "tearout": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        138,
+        150
+       ]
+      ]
+     },
+     "reason": "brief.md R1: tearout 138-150"
+    },
+    "loops.run_bars": {
+     "params": {
+      "max_bars": 4
+     },
+     "reason": "groove.md R6: tearout 4 bars; hand-tuned"
+    }
+   }
+  },
+  "melodic": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        135,
+        150
+       ]
+      ],
+      "length": "3:47-5:09"
+     },
+     "reason": "brief.md R1: melodic 135-150, 3:47-5:09"
+    },
+    "harmony.rhythm": {
+     "params": {
+      "max_changes_per_bar": 1
+     },
+     "reason": "harmony.md R2: melodic 1 change per bar"
+    },
+    "melody.range": {
+     "params": {
+      "span": 19
+     },
+     "reason": "melody.md R2: melodic up to 19 semitones; hand-tuned"
+    },
+    "parts.drop_clearance": {
+     "params": {
+      "band_hz": [
+       100,
+       300
+      ]
+     },
+     "reason": "parts.md R1: melodic exempt above 300 Hz"
+    }
+   }
+  },
+  "colour": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        140,
+        150
+       ]
+      ]
+     },
+     "reason": "brief.md R1: colour 140-150"
+    },
+    "harmony.rhythm": {
+     "params": {
+      "max_changes_per_bar": 1
+     },
+     "reason": "harmony.md R2: colour 1 change per bar"
+    },
+    "melody.range": {
+     "params": {
+      "span": 19
+     },
+     "reason": "melody.md R2: colour up to 19 semitones; hand-tuned"
+    },
+    "parts.drop_clearance": {
+     "params": {
+      "band_hz": [
+       100,
+       300
+      ]
+     },
+     "reason": "parts.md R1: colour exempt above 300 Hz"
+    },
+    "groove.feel_declared": {
+     "params": {
+      "ranges": {
+       "kick": {
+        "push_ms": [
+         0,
+         0
+        ]
+       },
+       "snare": {
+        "push_ms": [
+         0,
+         20
+        ]
+       },
+       "clap": {
+        "push_ms": [
+         0,
+         20
+        ]
+       },
+       "hats": {
+        "swing": [
+         0.54,
+         0.62
+        ]
+       },
+       "hat": {
+        "swing": [
+         0.54,
+         0.62
+        ]
+       }
+      }
+     },
+     "reason": "groove.md R2: colour hats swing 54-62%, snare up to 20 ms late; hand-tuned"
+    }
+   },
+   "steps": {
+    "groove": {
+     "groove.humanize_structure": [
+      "warn",
+      null,
+      "groove.md: groove.general.R3 on in colour"
+     ]
+    }
+   }
+  },
+  "hybrid": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        138,
+        142
+       ]
+      ]
+     },
+     "reason": "brief.md R1: hybrid about 140 (138-142 hand-tuned)"
+    }
+   }
   }
  }
 }

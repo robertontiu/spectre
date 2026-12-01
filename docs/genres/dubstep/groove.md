@@ -49,8 +49,8 @@ Adds to [docs/steps/groove.md](../../steps/groove.md). Runs inside the Loop merg
 
 ## Shared rules, overridden
 
-- groove.general.R3: off for strands `tearout`, `riddim`, `melodic`, `modern`. Reason: the drums are declared mechanical (grid-tight heavy strands). Source: reference.md "Drums", Timing.
-- groove.general.R4: off for the same strands' kick and snare; on for hats. Reason: machine drums at one velocity are the idiom; hats still need levels. Source: reference.md "Drums" [I for the split].
+- groove.general.R3: off for strands `tearout`, `riddim`, `melodic`, `modern` (and with no strand or `hybrid`); on in `deep` and `colour` (their strand blocks in checks.json). Reason: the drums are declared mechanical (grid-tight heavy strands). Source: reference.md "Drums", Timing.
+- groove.general.R4: the hats only, in every strand (`groove.velocity_levels` reads voices with 8 or more hits a bar, so the half-time kick and snare are never read). Reason: machine drums at one velocity are the idiom; hats still need levels. Source: reference.md "Drums" [I for the split].
 
 ## Checks needed
 
