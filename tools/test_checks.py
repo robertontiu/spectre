@@ -1032,6 +1032,26 @@ def test_lead_level_reads_the_comper(monkeypatch):
     assert _fn("mix.lead_level")(c, "mix", {"range_db": [1, 3], "range_for": "voice"}).get("na")
 
 
+def test_carried_jump_reads_no_ride_as_0_db():
+    """`seams.carried_jump` (029, G3): a section gain_db ride multiplies on top of the track's gain, so the side of a
+    boundary with no ride is 0 dB, not the track's static gain_db (-8.5 read a 0 dB ride end as an 8.5 dB step)."""
+    pats = {"beat": {"bars": 1, "snare": "....x.......x..."}}
+    arr = [{"name": "pre1", "bars": 1, "play": ["beat"]}, {"name": "chorus1", "bars": 1, "play": ["beat"]}]
+    sec = {"pre1": {"auto": {"snare": {"gain_db": [-3, 0]}}}}
+    L = _layers(groove={"patterns": pats}, form={"arrangement": arr}, detail={"sections": sec},
+                mix={"tracks": {"snare": {"gain_db": -8.5}}})
+    p = _params("seams.carried_jump")
+    r = _fn("seams.carried_jump")(_ctx(L), "detail", p)
+    assert not r.get("fail") and r["value"]["db"] == 0, r
+    sec["chorus1"] = {"auto": {"snare": {"gain_db": -7}}}       # a real step: 0 -> -7 dB
+    r = _fn("seams.carried_jump")(_ctx(L), "detail", p)
+    assert r.get("fail") and r["value"]["db"] == 7, r
+    del sec["chorus1"]
+    sec["pre1"] = {"auto": {"snare": {"gain_db": [0, -9]}}}     # ends 9 dB down, the next section has no ride
+    r = _fn("seams.carried_jump")(_ctx(L), "detail", p)
+    assert r.get("fail") and r["value"]["db"] == 9, r
+
+
 def test_articulate_per_section():
     """A head pattern reused in the out-head can be played differently there (028: the out-head came out softer
     than the brief asked, articulation being per pattern): performance's articulate key "<pattern>@<section>",

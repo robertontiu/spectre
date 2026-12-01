@@ -308,10 +308,15 @@ def _db_param(k):
     return k in ("gain_db", "level_db", "send_db", "return_db", "gain", "vol_db") or k.endswith("_db")
 
 
+RIDE_ON_TOP = ("gain_db",)   # section auto keys studio._section_moves applies over the track's own setting
+
+
 @check("seams.carried_jump")
 def carried_jump(ctx, step, p):
     """A carried sound's automated filter and gain at a boundary: the value at the end of one section (its `auto`
-    end point, else the track's static value) against the start of the next."""
+    end point) against the start of the next. Where one side has no ride: a section `gain_db` ride is multiplied on
+    top of the track's own gain (studio._section_moves), so no ride is 0 dB, not the track's static gain_db; other
+    keys fall back to the track's static value."""
     arr = (ctx.P or {}).get("arrangement") or []
     if len(arr) < 2:
         return na("one section")
@@ -331,8 +336,11 @@ def carried_jump(ctx, step, p):
             tr = ctx.tracks.get(t) or {}
             for k in set((aa.get(t) or {})) | set((ba.get(t) or {})):
                 va, vb = (aa.get(t) or {}).get(k), (ba.get(t) or {}).get(k)
-                end = va[-1] if isinstance(va, list) else va if va is not None else tr.get(k)
-                start = vb[0] if isinstance(vb, list) else vb if vb is not None else tr.get(k)
+                rest = 0.0 if k in RIDE_ON_TOP else tr.get(k)
+                if isinstance(va, list) and va and va[-1] == "log":
+                    va = va[:-1]
+                end = va[-1] if isinstance(va, list) and va else va if va is not None else rest
+                start = vb[0] if isinstance(vb, list) and vb else vb if vb is not None else rest
                 if not isinstance(end, (int, float)) or not isinstance(start, (int, float)):
                     continue
                 if _hz_param(k) and end > 0 and start > 0:
