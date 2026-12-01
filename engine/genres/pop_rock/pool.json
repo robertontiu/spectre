@@ -8,6 +8,7 @@
   },
   {"role": "bass", "def": "bass.electric.growlybass", "fallback": "synth.ebass"},
   {"role": "guitar_clean", "def": "guitar.electric.emily", "fallback": "synth.cleanguitar"},
+  {"role": "guitar_distorted", "def": "synth.eguitar"},
   {"role": "piano", "def": "piano.grand.headroom", "fallback": "synth.piano"},
   {"role": "strings_pad", "def": "strings.ensemble.vsco", "fallback": "synth.strings"},
   {

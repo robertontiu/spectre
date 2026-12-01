@@ -1927,6 +1927,11 @@
     "synth": {"type": "cleanguitar"},
     "roles": ["guitar"]
    },
+   "synth.eguitar": {
+    "title": "Own synth: distorted electric guitar through the engine's amp (engine/instruments.py `eguitar`, `guitar_amp`)",
+    "synth": {"type": "eguitar"},
+    "roles": ["guitar"]
+   },
    "synth.pad": {
     "title": "Own synth: pad (engine/instruments.py `pad`)",
     "synth": {"type": "pad"},
