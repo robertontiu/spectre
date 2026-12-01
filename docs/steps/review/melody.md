@@ -20,4 +20,4 @@ Derived from [../melody.md](../melody.md). Only its `[judge]` rules, as goals. H
 
 - `melody.general.R13` **In `vocal_ready` mode, the guide melody is singable as written.**
   - Evidence: `lead_mode` and the voice range in the brief; `melody.range` and `melody.phrase_rests` results; the genre config's limits for a voice.
-  - Fail when: notes lie outside the stated voice range; a phrase starts with no rest before it; or a passage is faster than the genre config allows for a voice. In `instrument` and `voice` modes this goal passes.
+  - Fail when: notes lie outside the stated voice range; a phrase starts with no rest before it; or a passage is faster than the genre config allows for a voice. In `instrument` mode this goal passes.

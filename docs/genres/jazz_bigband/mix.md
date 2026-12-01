@@ -17,7 +17,6 @@ Genre config for [docs/steps/mix.md](../../steps/mix.md). Read that doc whole fi
 | trumpets | 150-200 Hz | 2.5-4 kHz only if harsh at the high point | 800 Hz-6 kHz | hand-tuned; unsourced |
 | trombones, bass trombone | 60-80 Hz | 200-400 Hz if the low mids crowd | 150 Hz-2.5 kHz | hand-tuned; unsourced |
 | saxes | 80-120 Hz (baritone 55-60 Hz) | 300-500 Hz if boxy | 200 Hz-4 kHz | hand-tuned; unsourced |
-| voice (voice mode) | 100-140 Hz | 200-400 Hz | 1-4 kHz, air at 8 kHz | White 2019; MANUAL, via JAZZ.md [R] |
 | reverb return | 200 Hz | -2 dB at 4.8 kHz | n/a | Senior; White, via JAZZ.md [R] |
 
 What the measured curve says about the horns [R: JAZZ.md "Tonal balance"]: against the combo curve, big-band and Christmas records have 2 dB less at 80-100 Hz, 1 dB more at 400-800 Hz and 2-3.5 dB more at 3-6 kHz. The horns fill the mids and the presence region; the bass is relatively smaller.

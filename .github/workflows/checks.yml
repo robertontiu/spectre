@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install the engine's analysis libraries (no voice, Whisper or bucket packages)
+      - name: Install the engine's analysis libraries (no bucket packages)
         run: pip install "numpy>=2.0" "scipy>=1.13" "pedalboard>=0.9" "soundfile>=0.12" "pyloudnorm>=0.1.1" "matplotlib>=3.8" "pyyaml>=6.0" pytest
       - name: Check registry tests
         if: always()

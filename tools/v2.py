@@ -5,7 +5,7 @@ A v2 session is sessions/NNN-name/ with v2.json, project/<layer>.json, ledger.js
 (engine/v2/session.py). Sessions are named NNN-name and looked up under sessions/ (or given as a path).
 
 Session
-  init NNN-name --genre G [--lead-mode instrument|vocal_ready|voice] [--creative-model M] [--title T]
+  init NNN-name --genre G [--lead-mode instrument|vocal_ready] [--creative-model M] [--title T]
        [--prompt TEXT | --prompt-file FILE]
         create the session: project/brief.json (genre, lead mode), an empty ledger and scorecard, and
         original_prompt.md (the owner's prompt, given whole to every pack; V2 2.4). The genre needs
@@ -654,7 +654,7 @@ def cmd_lead_check(a):
     sdir = _sess(a)
     wf = SS.workflow_of(SS.load_state(sdir))
     layers = LY.read_layers(SS.paths(sdir)["project"])
-    errs, warns = LM.check(layers, keeps_lead=W.voice_keeps_lead(wf))
+    errs, warns = LM.check(layers)
     print(f"lead mode: {LM.mode_of(layers)}")
     for w in warns:
         print(f"warning: {w}")

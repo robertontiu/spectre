@@ -37,7 +37,7 @@ Adds to [docs/steps/parts.md](../../steps/parts.md). **Runs merged with Groove, 
 
 ## Voices
 
-Wordless calls and whoops (`vox: "instrument"`) are parts of this layer: short, on the dance's pulse, in the gaps and at the tempo steps, never under the whole tune. Sung words are voice mode ([workflow.md](workflow.md) "Lead modes"): the voice sings the tune of a slow dance with the fiddle, often only one half of the strophe.
+Wordless calls and whoops (`vox: "instrument"`) are parts of this layer: short, on the dance's pulse, in the gaps and at the tempo steps, never under the whole tune. Sung words were removed with voice work on 2026-12-01 ([workflow.md](workflow.md) "Lead modes").
 
 ## Rule room
 

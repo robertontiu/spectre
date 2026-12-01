@@ -1887,9 +1887,9 @@
     "synth": {"type": "snap"},
     "roles": ["snap", "dancers"]
    },
-   "synth.singer": {
-    "title": "Own voice: engine/singer.py `singer` (set voice and vox on the track; `vox: instrument` for a wordless call or shout)",
-    "synth": {"type": "singer"},
+   "synth.vox2": {
+    "title": "Own voice: engine/vox2.py `vox2`, a wordless synthesised voice (vowels and soft onsets; a sung call, not a shout)",
+    "synth": {"type": "vox2"},
     "roles": ["voice", "calls"]
    },
    "synth.darbuka": {

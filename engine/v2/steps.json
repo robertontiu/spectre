@@ -53,7 +53,7 @@
  "fixed_head": ["brief"],
  "fixed_tail": ["mix", "holistic", "master"],
  "common_checks": ["scope.layer_ownership", "ledger.block_shape"],
- "lead_modes": ["instrument", "vocal_ready", "voice"],
+ "lead_modes": ["instrument", "vocal_ready"],
  "lead_mode_aliases": {"vocal-ready": "vocal_ready"},
  "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "retro": "fable", "retro_check": "sonnet"},
  "docs": {

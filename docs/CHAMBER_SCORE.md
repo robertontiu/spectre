@@ -1,5 +1,7 @@
 # Cinematic chamber score (whimsical and nostalgic): a working brief
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 For sessions that make an instrumental in the idiom of the childhood montage: the small, acoustic, slightly whimsical scores of animation and indie film (piano, a chamber string group with pizzicato, glockenspiel, celesta, vibraphone, a clarinet or flute, acoustic guitar or ukulele, a whistle, one orchestral swell), blended with the close, repeating piano of neo-classical music. A vocabulary, not a rulebook. Researched 2026-11-24 for session 015 (subject: childhood). Spectre makes instrumentals: a voice is an instrument here (a wordless line, a hum, a child-like colour), never a sung song.
 
 ## Configuration (engine: `--genre chamberscore` in engine/genres.json)
@@ -69,6 +71,8 @@ Roles in short: the piano holds the harmony and is the narrator; a struck or blo
 - **No drum kit.** If a pulse is needed beyond the waltz: brushes, a light shaker, claps from a few hands (`handclap` with `clappers` 2-3), feet, never a backbeat.
 
 ## Voices (standing rule 15: voices are instruments)
+
+*Voice work was dropped on 2026-12-01: this section is research history, not an instruction (instrumentals only).*
 - Optional. What a voice may do here: a wordless "ooh" or "la" doubling the theme once, a hum, a child-like colour in the swell. Never a song with words carried by a voice.
 - The engine has only adult female svs voices: `hanami-soft` (soft, airy: a hum), `leona` and `leona-soft` (brighter, younger character voices: the closest to a child-like colour; `leona` is wrong for "mature, serious or sad lines", docs/voice/VOICES.md). No real children's voice exists; don't fake a children's choir with pitch-shifting (formant tricks past ±0.5 hurt diction and sound processed). Range A3-D5. If English words are used at all, a few, Spectre's own, no names (docs/voice/languages/en.md).
 - Mix: the voice inside the room with the theme's instruments, behind a 60 ms reverb pre-delay (docs/MANUAL.md "Voices").

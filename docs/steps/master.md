@@ -44,7 +44,7 @@ Conventions: [README.md](README.md). **This doc builds on [MASTERING.md](../MAST
 - **master.general.R17** [guide] The target is a ruler, not a source: follow it where the mix can follow, and never carve a sound to fit a curve that is borrowed or under review. Report it instead. *Source:* PRODUCTION.md 3 and section 6, process item 4 [R].
 - **master.general.R18** [guide] One master EQ follows the loudest section; check that it has not darkened or thinned the quiet ones. *Source:* LESSONS.md, remix pass, session 015 [R].
 - **master.general.R19** [guide] Choose the target by measuring across the candidates when a genre has several, and keep the simplest master as the fallback. *Source:* LESSONS.md, remix pass [R].
-- **master.general.R20** [guide] With a voice in the track, read [voice/MIXING.md](../voice/MIXING.md) section 4 before mastering: brightening a master to reach a curve raises sibilance and breath. *Source:* voice/MIXING.md [R].
+- **master.general.R20** [guide] (retired 2026-12-01: voice work dropped, Spectre makes instrumentals only) Was: With a voice in the track, read voice/MIXING.md section 4 before mastering: brightening a master to reach a curve raises sibilance and breath.
 
 ## Rule room
 
@@ -101,6 +101,6 @@ Most read the existing master report (`master-report.json`); the work is wrappin
 ## Sources
 
 - [R] docs/MASTERING.md (all sections named above) and its source list (Spotify loudness normalization; iZotope 2024, 2025; Țînț & Drăgulin 2025; Pestana et al. 2013; Sage Audio; Sound On Sound).
-- [R] docs/PRODUCTION.md 3 and section 6; docs/LESSONS.md "Across genres" and "Remix pass"; docs/voice/MIXING.md 4; docs/ORCHESTRATION.md standing rule 20; AGENTS.md rules 9-11; docs/v2/producer-workflow.md 3, 4.
+- [R] docs/PRODUCTION.md 3 and section 6; docs/LESSONS.md "Across genres" and "Remix pass"; docs/ORCHESTRATION.md standing rule 20; AGENTS.md rules 9-11; docs/v2/producer-workflow.md 3, 4.
 - [V, secondary summaries only] AES Technical Document TD1008 (2021), Recommendations for loudness of internet audio streaming and on-demand distribution: target loudness not above -16 LUFS for music, -1 dBTP. Commentary found this session argues for a lower ceiling (-3 dBTP, EBU R 128 s2) for lossy codecs. The document itself was not opened.
 - [B] ITU-R BS.1770 (loudness and true-peak measurement); EBU R 128 and EBU Tech 3342 (loudness range); B. Katz, *Mastering Audio: The Art and the Science*.

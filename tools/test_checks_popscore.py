@@ -32,7 +32,7 @@ IDS = tuple(json.load(open(os.path.join(ROOT, "engine", "checks", "base.d", "pop
 LISTED = (
     "form.section_types", "form.timing_marks", "form.leadin_drop", "form.tempo_map", "harmony.loop_form",
     "harmony.forms_differ", "song.forms_and_sketch", "song.first_chorus_time", "melody.motif_length",
-    "melody.small_changes", "melody.syllable_rate", "melody.diatonic_share", "groove.backbeat_share",
+    "melody.small_changes", "melody.diatonic_share", "groove.backbeat_share",
     "groove.roll_target", "groove.section_patterns", "groove.playable_kit", "groove.fill_density",
     "groove.cell_match", "groove.stack_scatter", "bass.in_key", "bass.glides", "bass.range", "bass.sub_fundamental",
     "palette.bass_harmonics", "palette.kick_tail", "palette.kick_sub_tuning", "palette.low_reach", "palette.texture_lpf",
@@ -299,23 +299,6 @@ def test_small_changes():
     P["patterns"]["tune"]["lead"] = "0:C5:4 4:Eb5:4 8:G5:4 12:C6:4 16:D5:2 18:F5:2 20:Ab5:2 22:B5:2 24:D6:8"
     r = run("melody.small_changes", P, m, step="melody")
     assert r["fail"] and r["value"]["max_diff"] > 0.5, r   # a new tune, not a small change
-
-
-def test_syllable_rate():
-    P = project()
-    assert run("melody.syllable_rate", P, step="melody", genre="pop_rock").get("na")   # instrument mode
-    b = {"lead_mode": "voice"}
-    P["tracks"]["lead"] = {"inst": {"type": "singer"}, "vox": "vocal", "role": "lead"}
-
-    def sung(ns):
-        return {"notes": ns, "lyrics": " ".join(["la"] * len(ns.split()))}
-    P["patterns"]["tune"]["lead"] = sung(" ".join(f"{i * 2}:C5:2" for i in range(16)))
-    r = run("melody.syllable_rate", P, step="melody", genre="pop_rock", brief=b)
-    assert r["fail"] and r["value"] > 4, r
-    P["patterns"]["tune"]["lead"] = sung("0:C5:2 2:C5:2 4:D5:2 6:Eb5:2 8:F5:8 16:C5:2 18:D5:2 20:Eb5:4 24:C5:8")
-    assert not run("melody.syllable_rate", P, step="melody", genre="pop_rock", brief=b)["fail"]
-    P["bpm"] = 100
-    assert run("melody.syllable_rate", P, step="melody", genre="pop_rock", brief=b).get("na")
 
 
 def test_diatonic_share():

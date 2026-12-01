@@ -386,7 +386,7 @@
     "tempo": "pop rock catalogue median 115-122 bpm in every period 1995-2021 (middle half about 95-133; AcousticBrainz, folded into 80-160); pop punk about 150 (123-173); ballad builders far slower",
     "meter": "4/4 backbeat (snare on 2 and 4), straight 8ths",
     "change_rate": "every section (8 bars); dynamics between sections are the main tool",
-    "role": "the verses leave room for a voice; a vocal-like lead carries the sung melody",
+    "role": "the verses leave room for the lead; a vocal-like lead instrument carries the melody a singer would sing",
     "hand_tuned": [
       "translate 0.3",
       "eq 0.7",
@@ -1326,7 +1326,7 @@
     ]
   },
   "caroling_crooner": {
-    "name": "The crooner Christmas record with a rhythm section: a lead (an instrument by default, a singer in voice mode) in front of piano or guitar, upright bass and drums on brushes, with strings, brass or woodwinds, celesta, sleigh bells and a wordless chorus; Christmas standards in the Tin Pan Alley idiom and carols arranged that way",
+    "name": "The crooner Christmas record with a rhythm section: a lead instrument in front of piano or guitar, upright bass and drums on brushes, with strings, brass or woodwinds, celesta, sleigh bells and a wordless chorus; Christmas standards in the Tin Pan Alley idiom and carols arranged that way",
     "doc": "docs/genres/caroling_crooner/README.md",
     "status": "researched 2026-12-01 as a v2 genre, split out of caroling's `crooner` strand (owner decision of the same day); length, tempo, keys, loudness, dynamic complexity and tonal balance measured on a catalogue of 40 albums (14 classic 1942-1968 in reissues, 15 revival 1992-2020, 11 instrumental 1956-2015; MusicBrainz + AcousticBrainz); swing values carried from docs/JAZZ.md; no track made yet",
     "master": {

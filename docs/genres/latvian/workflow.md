@@ -76,7 +76,6 @@ The `folkpop_band` strand of [master.md](master.md) has no 808; its workflow is 
 
 - `instrument` (default): as above.
 - `vocal_ready`: the same order; Palette casts no lead, Melody writes the guide melody, Parts keeps 300 Hz-3 kHz open, Performance performs the exposed folk lines only and exports the guide as MIDI.
-- `voice` (only if the prompt asks): the same order; the vocal docs plug into Performance, inside the limits in [performance.md](performance.md) "Lead modes".
 
 ## Model notes
 

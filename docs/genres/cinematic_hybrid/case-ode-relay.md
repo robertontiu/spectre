@@ -1,5 +1,7 @@
 # Cinematic hybrid: a worked case (session 018, "A Beat Early")
 
+*Voice work was dropped on 2026-12-01 (instrumentals only): the `singer`, engine/voices.json and docs/voice/ named below no longer exist; the licence note is history, and the wordless `vox2` choir below remains.*
+
 Carried whole from the v1 brief [docs/CINEMATIC_HYBRID.md](../../CINEMATIC_HYBRID.md): the verified melody of Beethoven's "Ode to Joy" with its phrase table, the brief it was researched for (the arc, the wrong feelings), the folk relay and the voice licence note. It is one track's research, kept because it is sourced and because it is the model for three things the step configs point to: **a given tune** (verified from scores, written as blocks, cut by phrase), **passing a theme between voices so it reads as one story**, and **the licence limit on voices for a political subject**.
 
 It is not a rule set.

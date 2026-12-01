@@ -7,8 +7,8 @@ Derived from [../performance.md](../performance.md). Only its `[judge]` rules, a
 ## Goals
 
 - `performance.transylvania_strings.R1` **Under singing the fiddle plays on, and plainer.**
-  - Evidence: sections that carry a sung voice or are marked as sung; the performed lead in those sections and in the unsung repeats of the same tune (notes per bar, ornament marks; the `performance.ornament_density` value per section if given).
-  - Fail when: the fiddle rests in a sung section; or its ornament and figuration density there is not lower than in the unsung repeats of the same tune. If no section is sung, this goal passes.
+  - Evidence: sections marked as sung dances; the performed lead in those sections and in the unsung repeats of the same tune (notes per bar, ornament marks; the `performance.ornament_density` value per section if given).
+  - Fail when: the fiddle rests in a sung section; or its ornament and figuration density there is not lower than in the unsung repeats of the same tune. If no section is marked as sung, this goal passes.
 
 - `performance.transylvania_strings.R2` **The prímás leads every seam.**
   - Evidence: the ledger's line per new tune and new dance (alone for the first beats or bars, or a pick-up passage in the bar before); the performed lead and the accompaniment around each seam.

@@ -1,5 +1,7 @@
 # Techno for Spectre: a working brief
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 For sessions that make techno in its modern era and its strands. A vocabulary, not a rulebook. Spectre has made trance (four on the floor, a long arc of breakdowns and drops) and dubstep (the bass as lead, build-and-drop); techno shares trance's kick and DJ purpose but almost nothing of its dramaturgy: **techno is a machine for a dancefloor, made of a kick and its low end, percussion, and one or two repeating sounds that change slowly**. Its arc is a long rise in density and pressure, not a story of drops. Researched 2026-11-26 for queue item 14 (docs/ORCHESTRATION.md). Artists, labels and clubs are named only as craft schools, never as tracks to copy (standing rule 13).
 
 Labels as in docs/PRODUCTION.md: **[M]** measured (a published measurement, or one made here from open data, method stated), **[S]** a named source, **[H]** hand-tuned or a judgement of this brief.

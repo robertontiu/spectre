@@ -7,7 +7,7 @@ format of docs/MANUAL.md). A v1 session (one project.json, often written by buil
 
 The ownership map. Every key of today's project.json has exactly one owning layer:
 
-  top level           brief: title, about, seed, seeds, voice_defaults, and `_`-comments
+  top level           brief: title, about, seed, seeds, voice_defaults (legacy: the engine ignores it), and `_`-comments
                       TEMPO LAYER: bpm, key (see below)
                       groove: swing                     form: arrangement, form
                       detail: fx_model                  mix: genre (the EQ-map genre), mix, buses
@@ -34,8 +34,8 @@ workflow that owns one (engine/v2/workflow.py `tempo_layer`; harmony in jazz_swi
 "bpm" and "key"; until it does, the merge uses brief's proposal.
 
 v2-only keys (not rendered, read by the workflow):
-  brief.json        genre (the v2 workflow genre id: engine/genres/<genre>/), lead_mode (instrument | vocal_ready |
-                    voice, V2 section 9), prompt, feeling, references, ensemble, length, proposed {bpm, key},
+  brief.json        genre (the v2 workflow genre id: engine/genres/<genre>/), lead_mode (instrument | vocal_ready,
+                    V2 section 9), prompt, feeling, references, ensemble, length, proposed {bpm, key},
                     metre ("3/4", "6/8", "7/8 (2+2+3)": optional, 4/4 when absent; engine/checks/music.py
                     `parse_metre`) and tempo_plan (optional: named parts and their tempos); both are proposals
                     the first musical step locks with tempo and key (its `marks.metre`)
@@ -89,7 +89,7 @@ TOP = {"title": "brief", "about": "brief", "seed": "brief", "seeds": "brief", "v
        "bpm": TEMPO, "key": TEMPO, "swing": "groove", "arrangement": "form", "form": "form", "fx_model": "detail",
        "genre": "mix", "mix": "mix", "buses": "mix", "master": "master"}
 TRACK = {}
-for _ly, _ks in {"palette": ("inst", "layers", "preset", "role", "rumble", "choke", "choke_by", "vox"),
+for _ly, _ks in {"palette": ("inst", "layers", "preset", "role", "rumble", "choke", "choke_by"),
                  "groove": ("swing", "swing8", "dyn", "roll_pitch"),
                  "performance": ("push_ms", "humanize_ms", "humanize", "vel_jitter", "legato"),
                  "mix": ("gain_db", "pan", "width", "fx", "eq", "send_reverb", "send_delay", "reverb_predelay_ms",
@@ -394,7 +394,7 @@ def _inst_type(tr):
     return None
 
 
-def validate(layers, tempo_layer=None, bass=None, complete=False, keeps_lead=None):
+def validate(layers, tempo_layer=None, bass=None, complete=False):
     """(errors, warnings) for a whole layer set: each layer on its own, then across layers."""
     errs, warns = [], []
     tempo = _tempo_holder(layers, tempo_layer)
@@ -481,7 +481,7 @@ def validate(layers, tempo_layer=None, bass=None, complete=False, keeps_lead=Non
                 errs.append(f"{ly}: pattern '{p}' plays the bass ({', '.join(t for t, _ in hit)}), which this genre "
                             f"keeps in {', '.join(sorted({h for _, h in hit}))}")
     from . import leadmode as LM  # the lead mode against palette, melody, performance (V2 9)
-    le, lw = LM.check(layers, keeps_lead=keeps_lead)
+    le, lw = LM.check(layers)
     errs += le
     warns += lw
     if tempo and not any(k in layers.get(tempo, {}) for k in ("bpm",)):

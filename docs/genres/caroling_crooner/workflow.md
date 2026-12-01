@@ -76,7 +76,7 @@ Positions 1, 2, 8 and 9 follow V2 7.3. The order of 3-7 is this file's inference
 | tune: original, given (a verified carol), quote | how much of Song is fixed | [melody.md](melody.md), [harmony.md](harmony.md) |
 | strand `classic` | length, width, the master | [brief.md](brief.md), [mix.md](mix.md), [master.md](master.md) |
 | the orchestra: strings, a big band, both | the cast and Parts | [palette.md](palette.md), [parts.md](parts.md) |
-| lead mode `vocal_ready` or `voice` | Palette, Performance and Mix; the order stays | [README.md](README.md) "Lead modes" |
+| lead mode `vocal_ready` | Palette, Performance and Mix; the order stays | [README.md](README.md) "Lead modes" |
 
 ## Model notes
 

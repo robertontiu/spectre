@@ -10,4 +10,4 @@ Derived from [../palette.md](../palette.md). Read with [docs/steps/review/palett
 
 - `palette.pop_rock.R5` **The lead instrument can carry the sung line.**
   - Evidence: the lead's definition (sustain, range); the melody's range and its longest note; `lead_mode`.
-  - Fail when: the palette says nothing about the lead's sustain and range against the melody; the melody leaves the lead's range; or `lead_mode` is `instrument` and the lead is `vox` or `singer`.
+  - Fail when: the palette says nothing about the lead's sustain and range against the melody; the melody leaves the lead's range; or `lead_mode` is `instrument` and the lead is `vox`.

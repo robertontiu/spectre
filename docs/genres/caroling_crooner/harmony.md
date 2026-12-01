@@ -23,7 +23,7 @@ The repertoire is of two kinds, and the chart declares which it is (`harmony.mar
 ## The key
 
 - **The lead's range sets it**, as a singer's does: the arranger starts from the singer ("I sit down for a week and listen carefully to what the singer's previously done" [V: Marty Paich]). Place the tune so that its highest note is at least a minor third under the lead instrument's ceiling, plus the size of any key lift the form may want ([form.md](form.md)).
-- In `vocal_ready` and `voice` mode the tune sits in the voice's range instead ([melody.md](melody.md)).
+- In `vocal_ready` mode the tune sits in the voice's range instead ([melody.md](melody.md)).
 - **The key lift.** A late step up is a stock device of popular arranging: "When phrase modulation comes at or near the end of a musical piece, it is referred to as a truck driver's gear change", with a rise of a whole step as the page's example [V: Wikipedia "Modulation (music)"]. The lifted statement gets its own chart (the same changes a semitone or a tone higher, with its key in `harmony.marks.sections`), and the bar before it carries the new key's dominant (harmony.general.R11).
 
 ## Rules

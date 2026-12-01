@@ -69,7 +69,7 @@ Two roles are sampled, rated positive by measurement (librarian 2026-12-01; the 
 | palette.general.R5 | low roles `bass` and `kick`; sub line 150 Hz (shared) | R2 of this file |
 | palette.general.R6 | lead bite: the shared threshold; all three lead horns are bright | shared |
 | palette.general.R8 | curve `fanfare_band`; the cymbal is the one noise source to watch | reference.md section 4 |
-| palette.general.R11 | `vocal_ready`: no `lead` horn. `voice`: the sung voice is the lead; horns that answer it carry the role `brass` | [workflow.md](workflow.md) "Lead modes" |
+| palette.general.R11 | `vocal_ready`: no `lead` horn | [workflow.md](workflow.md) "Lead modes" |
 
 ## Shared rules, overridden
 

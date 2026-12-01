@@ -10,7 +10,7 @@ What it writes:
 - **Atmosphere**: pads, drones, static and noise beds for intros and breakdowns, filtered.
 - **A second hook colour** used as a weapon in short calls: a rave stab or hoover hit, a distorted lead-bass riff answering the acid.
 - **Dub chord stabs** where they are not the hook itself.
-- **Voice fragments**, in `voice` mode only.
+- **Wordless voice fragments** (`vox2`), as an instrument; worded fragments were removed with voice work on 2026-12-01.
 
 It does not write the bass (Groove) or the hook (Loop). A walk-through census counts about 6-9 sources at the peak: kick, rumble, closed hat, open hat or ride, clap, one or two percussion loops, the acid or lead, a texture [R: reference.md "Census of a reference arrangement"] [S, counted]. So this step adds one to three parts, not a band.
 

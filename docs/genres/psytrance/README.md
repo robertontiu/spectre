@@ -52,7 +52,7 @@ Could not place: nothing.
 
 **Changed from v1, and why:**
 1. No parent genre: shared material is copied (V2 2.3).
-2. A voice as an instrument was available to every track; now only in `voice` mode (V2 section 9).
+2. A voice as an instrument was available to every track; the worded voice is gone (voice work removed 2026-12-01); a wordless synthesized voice (`vox2`) stays an instrument.
 3. The foreshadowing of the breakdown's theme is now a rule at the Melody step (melody.psytrance.R2, R4), not only a check after arranging: the owner's two verdicts on session 020 were about material, and material is written there.
 
 ## Instrument roles and pool candidates
@@ -75,7 +75,7 @@ All electronic roles stay on Spectre's own synths. Seasoning instruments used in
 
 - **`instrument` (default):** the leads, acid lines and FX converse above the kick and bass; the theme lives in the breakdown. There is no single lead instrument.
 - **`vocal_ready`:** unusual; the big breakdown's 300 Hz-3 kHz window is kept open and a guide melody (the theme) is exported.
-- **`voice` (opt-in, experimental):** an svs voice as an instrument (a short spoken-style phrase, pitched down, vocoded or gated; or gated wordless vowels in the breakdown), written in Parts. Original words; no film quotes; no samples of recordings. It takes one voice's place in the conversation.
+- There is no `voice` mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only). A wordless `vox2` (gated vowels in the breakdown, pitched down or through a comb or gate) is an instrument in Parts.
 
 ## Open issues
 

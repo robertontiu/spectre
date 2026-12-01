@@ -36,7 +36,7 @@ Adds to [docs/steps/brief.md](../../steps/brief.md). Background: [reference.md](
 |---|---|---|
 | brief.general.R4, tempo | `tempo_proposed` (the first dance's quarter) inside one of the classes 40-80, 80-180, 69-138, 82-240 | [V: Pávai 1993 pp. 87-95] |
 | brief.general.R4, length | 2:00-7:00; a cycle of three or more dances may run longer with a `deviation` entry | catalogue (MusicBrainz track lengths): village-band records median 3:18, middle half 2:07 to 5:33 (142 tracks, 10 releases); revival albums median 4:57, middle half 4:09 to 6:49 (39 tracks) ([reference.md](reference.md) "Catalogue measurements"); the outer bounds are hand-tuned |
-| brief.general.R3 | `instrument` by default; `voice` keeps the fiddle ([workflow.md](workflow.md) "Lead modes") | [V: Szalay 2021] |
+| brief.general.R3 | `instrument` by default (no `voice` mode since 2026-12-01) | V2 section 9 |
 
 ## Rules
 

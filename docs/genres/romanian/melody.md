@@ -24,7 +24,7 @@ The melody layer holds the archetype of the tune: pitches, note values, phrase m
 - **melody.romanian.R6** [guide] Write the melody against the cell Groove will carry: a 2+2+3 or 3+3+2 grouping in the line's accents lets the beat and the tune limp together. Melodic notes sit on sixteenths of a four-beat bar, so an aksak melody fits only approximately (a gap: README "Open issues"). *Source:* [R: LESSONS.md 004; reference.md "Rhythm cells per subdivision"].
 - **melody.romanian.R7** [guide] For a sârba or a Maramureș de învârtit feel, write triplet runs over the duple bass (fractional sixteenth steps). *Source:* [R: reference.md "Rhythm cells"; LESSONS.md session 006 (engine fix: triplet notes as multiples of 4/3)].
 - **melody.romanian.R8** [guide] Write a line that leaves room for the ornaments: long notes where a turn or a slide will sit, plain steps where the player will fill. Ornament is part of the melody in this music, but it is performed, not notated here. *Source:* [R: reference.md, shared core]; V2 2.1 [R].
-- **melody.romanian.R9** [guide] In `vocal_ready` mode let the guide melody follow the language's metre so that words will fit: eight-syllable lines for shouted couplets (strigături), the stress rules of docs/voice/languages/ro.md. *Source:* [R: reference.md]; docs/voice/languages/ro.md [R].
+- **melody.romanian.R9** [guide] In `vocal_ready` mode let the guide melody follow the language's metre so that words will fit: eight-syllable lines for shouted couplets (strigături), each word's stressed syllable on a strong beat or a longer note. *Source:* [R: reference.md]; the Romanian language profile (voice/languages/ro.md, removed 2026-12-01 with voice work, in git history) [R].
 
 ## Rule room
 

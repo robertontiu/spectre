@@ -8,7 +8,7 @@ Adds to [docs/steps/palette.md](../../steps/palette.md). **A light step, after P
 - a drum kit or a backbeat [R];
 - a synth pad standing in for strings ("low strings read as a synth pad": session 012) [R: docs/LATIN_POP.md engine mapping; LESSONS.md];
 - an 808-like bass added to chase the curve's sub [R: master.md];
-- a children's choir faked by pitch-shifting [R: voice.md].
+- a children's choir faked by pitch-shifting [R: the former voice.md, in git history].
 
 ## Rules
 
@@ -60,7 +60,7 @@ Adds to [docs/steps/palette.md](../../steps/palette.md). **A light step, after P
 | accordion, melodica, harmonium | `organ`, `lira` | **weak** | **no free-reed instruments** |
 | orchestral percussion (timpani, suspended cymbal roll, brushes) | `tom`, `kitcrash`, `reverse` fx; `shaker` | **weak** | **no timpani, no cymbal roll, no brushes** |
 | double bass (pizzicato) | `ebass` fingers | approximate | **no upright bass** |
-| voices | `singer` svs (`hanami-soft`, `leona`, `leona-soft`), `vox2`, `choir` | usable as a wordless colour | no child voice, no children's choir |
+| voices | `vox2`, `vox2choir`, `choir` (the `singer` was removed 2026-12-01) | usable as a wordless colour | no child voice, no children's choir |
 
 Built for session 015 on 2026-11-24, each modelled on measured recordings (docs/MANUAL.md "Chamber score instruments"; A/B and spectrograms against the recordings in `examples/chamberscore/`): `celesta`, `glockenspiel`, `vibraphone`, `cello`, `viola`, `strings_section` (with section pizzicato and a swelling long bow), and `bell` `"clean": true`. Still missing: toy piano, ukulele, harp, whistle, woodwinds, brass (no French horn for the swell: the section swell carries it), free reeds, timpani and cymbal rolls, double bass. The producer works with the approximations for those and judges each soloed: the whistle is now the weakest link.
 

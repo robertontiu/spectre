@@ -19,8 +19,7 @@ After that the tool applies what the render applies on top of the events:
     next note's onset;
   - articulations that are pitches: grace notes (`g`, `g-1`, `g=C5`) become a short note (sax: at the onset, 55 ms,
     the main note after it; violin and others: before the onset, 45 ms, as `grace_at: "before"`), the violin's
-    mordent (`m`) three notes, its double stop (`d`) a second note;
-  - singer tracks carry their syllables as lyric meta events.
+    mordent (`m`) three notes, its double stop (`d`) a second note.
 
 The file: one MIDI track per Spectre track (track 0 holds the tempo map, time signature 4/4 and the title), named
 after it. Tempo from `bpm` (and the sections' `bpm`, a ramp as one tempo per beat). 960 ticks per quarter.
@@ -60,7 +59,7 @@ GM_PROGRAM = {
     # strings
     "violin": 40, "fiddle": 40, "viola": 41, "cello": 42, "strings_section": 48, "strings": 48,
     # voices
-    "choir": 52, "vox": 53, "vox2": 53, "vox2choir": 52, "singer": 53,
+    "choir": 52, "vox": 53, "vox2": 53, "vox2choir": 52,
     # winds
     "brass": 61, "woodwind": 71, "ney": 77, "nai": 75, "dudas": 109, "trembita": 60,
     # synths
@@ -191,7 +190,7 @@ def performance(P):
     sec_by = {s["name"]: s for s in sections}
     out = []
     for name, tr in P2["tracks"].items():
-        row = dict(name=name, notes=[], lyrics=[], skipped=None)
+        row = dict(name=name, notes=[], skipped=None)
         out.append(row)
         if tr.get("mute"):
             row["skipped"] = "muted"
@@ -246,8 +245,6 @@ def performance(P):
             notes = []
             for e in sorted(evs, key=lambda e: e["t"]):
                 notes += expand_note(e, typ, inst)
-                if "syl" in e and e["syl"]:
-                    row["lyrics"].append((e["t"], str(e["syl"])))
             if typ in I.MONO:  # monophonic: a note ends where the next begins (sax.py, mono_voice)
                 notes.sort(key=lambda n: n[0])
                 for i in range(len(notes) - 1):
@@ -379,8 +376,6 @@ def build(P, ppq=960):
             ev.append((b, 2, bytes([0x80 | ch, m, 0])))
             open_[m] = (a, b, len(ev) - 1)
             rng = [min(rng[0], m), max(rng[1], m)]
-        for t, syl in row["lyrics"]:
-            ev.append((clock.tick(t), 1, meta(0x05, syl.encode("utf-8"))))
         row["range"] = rng
         row["count"] = sum(1 for n in notes if 0 <= n[2] <= 127)
         row["end_s"] = max(t + d for t, d, m, v in notes)
@@ -418,8 +413,7 @@ def main():
         what = (f"drums ch10 note {r['note']}" if r["drum"] else
                 f"ch{r['channel']:<2} program {r['program']:<3} {nm(r['range'][0])}-{nm(r['range'][1])}")
         extra = f" (layer {r['layer']}; left out: {', '.join(r['layers_left_out'])})" if r.get("layer") else ""
-        lyr = f", {len(r['lyrics'])} syllables" if r["lyrics"] else ""
-        print(f"  {r['name']:<10} {r.get('type', ''):<11} {r['count']:>5} notes{lyr}  {what}{extra}")
+        print(f"  {r['name']:<10} {r.get('type', ''):<11} {r['count']:>5} notes  {what}{extra}")
 
 
 if __name__ == "__main__":

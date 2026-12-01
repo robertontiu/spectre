@@ -1,13 +1,15 @@
 # Chamber score: reference
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 Carried whole from the v1 brief [docs/CHAMBER_SCORE.md](../../CHAMBER_SCORE.md) (researched 2026-11-24 and 2026-11-25), unchanged. The step configs cite these sections. Labels inside the carried text: **[M]** measured, **[S]** a named source, **[P]** carried over from a professional trance producer's EQ map, **[H]** hand-tuned or reasoned.
 
 Read with these changes in mind:
-- **Voices.** "Standing rule 15" (voices are instruments) is replaced by V2 section 9: every voice is opt-in by the prompt ([voice.md](voice.md)).
+- **Voices.** "Standing rule 15" (voices are instruments) is replaced by V2 section 9: every voice is opt-in by the prompt (voice.md (removed 2026-12-01, in git history)).
 - **Engine.** Several gaps listed in G were closed on 2026-11-26 (woodwinds, brass, a contrabass section, timpani, a cymbal swell, the hall, the dynamic master path): [palette.md](palette.md).
 - **The trailer hybrid** measured here as a contrast is now the genre [cinematic_hybrid](../cinematic_hybrid/README.md), with its own, larger measurement.
 
-Sections of the v1 doc that live elsewhere: the idiom and form ([form.md](form.md)); instruments, roles and layer roles ([parts.md](parts.md)); harmony ([harmony.md](harmony.md)); mixing, EQ map and glue ([mix.md](mix.md)); wrong feelings ([brief.md](brief.md)); engine mapping ([palette.md](palette.md)); the mastering decision, era assessment, E and F ([master.md](master.md)); voices ([voice.md](voice.md)).
+Sections of the v1 doc that live elsewhere: the idiom and form ([form.md](form.md)); instruments, roles and layer roles ([parts.md](parts.md)); harmony ([harmony.md](harmony.md)); mixing, EQ map and glue ([mix.md](mix.md)); wrong feelings ([brief.md](brief.md)); engine mapping ([palette.md](palette.md)); the mastering decision, era assessment, E and F ([master.md](master.md)); voices (voice.md (removed 2026-12-01, in git history)).
 
 The v1 introduction:
 

@@ -31,7 +31,7 @@ No `song.md`: the genre does not use the Song merge.
 | HIPHOP "Configuration" | brief.md (tempo, length, strands), groove.md (meter), form.md (form, rate of change), mix.md (low end, width, lead level), master.md (loudness, dynamics, master) | values unchanged. "Role" (room for a rapper) is now the `vocal_ready` mode; in `instrument` mode a lead plays there |
 | "The decision: `hiphop`, unchanged" | master.md (the -1 dBTP ceiling, the open -9 LUFS test); reference.md | unchanged; the default target has been `hiphop_2015` since 2026-11-25, as the section's own revision says |
 | "Aggressive hip hop: what changes" | brief.hiphop.R3; palette.hiphop.R4; parts.hiphop.R3; detail.hiphop.R4; mix.hiphop.R6, R9; master.hiphop.R6 | unchanged |
-| "Mixing the voice" | mix.hiphop.R3, R11; performance.md "Lead modes"; whole in reference.md (chains, levels, checks) | **changed:** voices are opt-in (V2 section 9); the chains apply only in `voice` mode |
+| "Mixing the voice" | mix.hiphop.R3, R11; performance.md "Lead modes"; whole in reference.md (chains, levels, checks) | **changed:** the voice mode was removed 2026-12-01 with voice work: Spectre makes instrumentals only; the chains stay as research |
 | "Layering and EQ carving" (layer roles, EQ map, glue, where Spectre stands, how to build it) | palette.md (the table, R1-R5), loop.hiphop.R2, groove.hiphop.R6, mix.md; whole in reference.md; the map stays `engine/eqmaps.json` `hiphop` | unchanged; "the engine has no buses yet" is out of date and marked in reference.md |
 | "Era assessment of the master target" | master.md, mix.general.R1 configured; whole in reference.md | unchanged |
 | "Granularity" A (dimensions), B (shared core) | this README; groove.hiphop.R1, mix.hiphop.R4, form.hiphop.R1; holistic.hiphop.R1 | unchanged |
@@ -71,7 +71,7 @@ From [docs/v2/instrument-research.md](../../v2/instrument-research.md) "hiphop" 
 
 - **`instrument` (default):** a lead instrument carries the hook, and usually the verses in a thinner form. This is the largest change from v1, whose beats left the verses empty for a rapper. Performance is a full step.
 - **`vocal_ready`:** the genre's classic product, a beat for a rapper or singer. No lead instrument; the 300 Hz-3 kHz window open in verses (parts.hiphop.R1); a guide melody exported as MIDI for a sung hook (for rap there may be none: the brief says so, and `performance.vocal_ready` then checks only that no lead sounds); fills between where phrases would be.
-- **`voice` (opt-in, experimental):** the voice replaces the instrument lead in the hook: a sung or chanted fragment, ad-libs, chops, a choir pad (reference.md "Mixing the voice"). The engine does not rap and has no Auto-Tune effect (reference.md G 2, 3). The svs voices may not be used on a political subject (session 011).
+- There is no `voice` mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only). The hook is an instrument; a wordless `vox2` chop is an instrument too.
 
 ## Rule counts
 

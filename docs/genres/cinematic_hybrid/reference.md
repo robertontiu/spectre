@@ -1,5 +1,7 @@
 # Cinematic hybrid: reference
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 Carried whole from the v1 brief [docs/CINEMATIC_HYBRID.md](../../CINEMATIC_HYBRID.md) (researched 2026-11-26), unchanged. The step configs cite these sections. Labels inside the carried text: **[M]** measured, **[S]** a named source, **[H]** hand-tuned or a judgement of that brief, **derived** where stated.
 
 Read with these changes in mind:

@@ -49,7 +49,7 @@ Patterns (one pattern bar = two bars of 2/4 = 16 steps) [R: band-and-patterns.md
 
 ## Calls and shouts
 
-Wordless calls and shouts are instruments (owner decision 2026-12-01; `vox: "instrument"` on the track), allowed in every mode; worded ones are voice mode (opt-in), with the violin keeping the lead (`voice_keeps_lead`). Either way they are parts of this layer: short notes on the dance's rhythm, one pitch or a narrow chant, placed in the gaps of the violin's phrases; several shouters are several tracks. A wordless slow line may carry the *rar* opening. No doubles, delay throws or chops. Details and limits (Romanian words only through `hanami-ro`): [reference/voice-mode.md](reference/voice-mode.md); [workflow.md](workflow.md) "Lead modes".
+Wordless calls and shouts are instruments (owner decision 2026-12-01; `vox: "instrument"` on the track); worded ones went with the voice mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only). They are parts of this layer: short notes on the dance's rhythm, one pitch or a narrow chant, placed in the gaps of the violin's phrases; several shouters are several tracks. A wordless slow line may carry the *rar* opening. No doubles, delay throws or chops. [workflow.md](workflow.md) "Lead modes".
 
 ## Checks needed
 
@@ -65,4 +65,4 @@ Wordless calls and shouts are instruments (owner decision 2026-12-01; `vox: "ins
 
 ## Sources
 
-[V] S. Rădulescu 1993 (see [workflow.md](workflow.md)). [R] reference/band-and-patterns.md, reference/mix-and-master.md, reference/tradition.md, reference/voice-mode.md; docs/LESSONS.md (010).
+[V] S. Rădulescu 1993 (see [workflow.md](workflow.md)). [R] reference/band-and-patterns.md, reference/mix-and-master.md, reference/tradition.md, the former reference/voice-mode.md (in git history); docs/LESSONS.md (010).

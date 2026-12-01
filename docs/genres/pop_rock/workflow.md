@@ -27,7 +27,7 @@ Genre id `pop_rock` (the v1 master configuration is `--genre rock` in `engine/ge
 | From | To | Why | Source |
 |---|---|---|---|
 | mix | parts | masking is an arrangement problem: change a voicing or an octave, thin a part, take one out (in session 009 the organ was 98% masked and five sources sat within 10 dB at 150-400 Hz) | [R: reference.md "Where Spectre stands"; producer-workflow.md 4 (Senior; Owsinski)] |
-| performance | song (melody) | a phrase leaves no breath, sits badly on the lead instrument, or its words (in `voice` mode) cannot be understood at that syllable rate | [R: reference.md "Mixing the voice" ("a writing and note-length problem ... not a mix problem")]; [R: producer-workflow.md 4] [I there] |
+| performance | song (melody) | a phrase leaves no breath or sits badly on the lead instrument | [R: reference.md "Mixing the voice" ("a writing and note-length problem ... not a mix problem")]; [R: producer-workflow.md 4] [I there] |
 | form | parts | the chorus does not lift: something must leave the verse or join the chorus | [R: reference.md "Guitars" ("Drop guitars out of the verse so the chorus hits harder")] |
 | any musical step | song (tempo) | a section wants another tempo; tempos may differ by section | [V: Sound On Sound, "Inside Track: Olivia Rodrigo 'Vampire'": the tempo was debated and re-recorded; "I had to slow down the first verse by 1bpm"] |
 | mix | palette | replace a sound that does not sit (a kick head tuned on a band border) | [R: LESSONS.md sessions 008, 009] |

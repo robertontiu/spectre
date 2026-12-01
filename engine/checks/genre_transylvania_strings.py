@@ -81,8 +81,13 @@ def kontra_tracks(ctx):
     return [t for t in ctx.chord_tracks() if not _voice(ctx, t) and t not in ctx.lead_tracks()]
 
 
+VOICE_TYPES = ("vox", "vox2", "vox2choir", "choir")
+VOICE_ROLES = ("choir", "calls", "vocal", "vox", "voice")
+
+
 def _voice(ctx, t):
-    return (ctx.tracks.get(t) or {}).get("vox") == "instrument"
+    """A wordless synthesised voice (whoops, calls, a choir pad): an instrument, but not a kontra."""
+    return ctx.inst_type(t) in VOICE_TYPES or ctx.role(t) in VOICE_ROLES
 
 
 def _has(onsets, pos):

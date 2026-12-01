@@ -1,5 +1,7 @@
 # Joc țigănesc: a working brief
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 For sessions that make Romanian lăutar wedding dance music, the *joc țigănesc* (Romani dance tune) with a solo violin over guitar, bass and percussion. A vocabulary, not a rulebook. The wider Romanian folk vocabulary (doina, hora, sârba, modes, instruments) is in docs/ROMANIAN.md; this file holds the researched configuration, the violin idiom, the band's patterns and the wedding. Researched 2026-11-24 for session 010.
 
 ## Configuration (engine: `--genre joc` in engine/genres.json)
@@ -97,10 +99,14 @@ From a three-day Romani village wedding documented by Beissinger ([Folklorica 20
 - **A battle or a stampede:** a pounding four-on-the-floor or a march. The 2/4 here lifts and turns (the dancers hop and turn), it doesn't march.
 
 ## Vocals
+
+*Voice work was dropped on 2026-12-01: this section is research history, not an instruction (instrumentals only).*
 Weddings have singers (the band above had a female vocalist) and shouts: dancers and musicians call out (*strigături*), and the lăutar violin hold leaves the voice free "for calls to dancers" ([Romanian folk violin](https://en.wikipedia.org/wiki/Romanian_folk_violin)). A voice is optional. Engine limits: no voice sings Romanian (docs/voice/languages/ro.md); a Romanian word sung by the English or Spanish voices comes out with that language's pronunciation. If a voice is used, keep it to a few short calls or wordless lines, and check that they read as the room, not as a gimmick.
 
 ## Mixing the voice (researched 2026-11-24)
-A voice in a joc is a call, a shout or a short wordless line, never the lead: the violin leads. The principles for every genre and the check procedure are in [docs/voice/MIXING.md](voice/MIXING.md). Values marked *(hand-tuned)* are Spectre's starting points. No engineer's account with settings for a lăutar or Romanian folk vocal was found; the sources are ethnographic.
+
+*Voice work was dropped on 2026-12-01: this section is research history, not an instruction (instrumentals only).*
+A voice in a joc is a call, a shout or a short wordless line, never the lead: the violin leads. The principles for every genre and the check procedure are in docs/voice/MIXING.md (removed 2026-12-01, in git history). Values marked *(hand-tuned)* are Spectre's starting points. No engineer's account with settings for a lăutar or Romanian folk vocal was found; the sources are ethnographic.
 
 **What the research says**
 - **What voices do over a dance.** *Strigături* are rhythmic shouts in rhyming verse, "an integral part of Romanian folk dances in all zones except Banat": shouted by the dancers, their cadence "the same as the cadence of the steps", usually eight syllables a line, by one person, by a group in unison, or as a dialogue between two groups. A *comandă* is a single word or short shout from the dance leader that signals a change of figure, found mainly in the south ([Eliznik](https://eliznik.org.uk/traditions-in-romania/traditional-dance/strigaturi-and-comanda/)). So the idiomatic voice is spoken-chanted, in the room with the dancers, on the dance's rhythm; a sung lead line belongs to the song genres, not to the joc.

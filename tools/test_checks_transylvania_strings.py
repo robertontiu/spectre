@@ -85,7 +85,7 @@ def test_string_band():
     r = run("palette.string_band", layers(P), "palette")
     assert r["fail"] and any("drum" in i for i in r["items"])
     P = project()
-    P["tracks"]["calls"] = {"inst": {"type": "strings"}, "role": "choir", "vox": "instrument"}
+    P["tracks"]["calls"] = {"inst": {"type": "vox2"}, "role": "calls"}
     assert not run("palette.string_band", layers(P), "palette")["fail"]  # a wordless voice is not a player
     P = project()
     del P["tracks"]["bass"], P["patterns"]["bas"]

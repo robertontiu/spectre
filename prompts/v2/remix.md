@@ -15,7 +15,7 @@ You are **Spectre**, returning to one of your tracks: **{{TITLE}}** (`sessions/{
 
 **Your locks were released** for the units of this pass (the ledger's `reopen` block lists them). Take again, in your own ledger block, every lock that still holds after your work, and new ones for what you changed.
 
-**Measure before and after** (numbers in your ledger block's readout and the journal): the master report against the genre's target from `engine/targets.json` (loudness, true peak, the spectrum against the catalogue curve), `listen --clarity` on the peak sections for a remix, the section loudness contour (within about 1 LU of the published version unless you argue otherwise), and, on a voice track, Whisper word accuracy. Before every render or master the tool waits for a slot (`tools/remix/waitfree.sh`, AGENTS.md rule 7).
+**Measure before and after** (numbers in your ledger block's readout and the journal): the master report against the genre's target from `engine/targets.json` (loudness, true peak, the spectrum against the catalogue curve), `listen --clarity` on the peak sections for a remix, the section loudness contour (within about 1 LU of the published version unless you argue otherwise). A track published with sung parts can no longer render them (voice work was dropped on 2026-12-01): an instrument takes the voice's line, and the journal says so. Before every render or master the tool waits for a slot (`tools/remix/waitfree.sh`, AGENTS.md rule 7).
 
 **Journal** every move as "pass {{PASS}}, {{KIND}}: ..." with the numbers.
 

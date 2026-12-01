@@ -6,7 +6,7 @@ Derived from [../brief.md](../brief.md). Read with [docs/steps/review/brief.md](
 
 - `brief.hiphop.R2` **The lead mode's consequences are stated.**
   - Evidence: `lead_mode`, `ensemble`, `constraints`.
-  - Fail when: in `instrument` mode no lead instrument or no place for it is named; in `vocal_ready` mode the open sections are not named; in `voice` mode the voice's role is not named.
+  - Fail when: in `instrument` mode no lead instrument or no place for it is named; in `vocal_ready` mode the open sections are not named.
 
 - `brief.hiphop.R3` **An aggressive brief names its anger and the pocket matches.**
   - Evidence: `feeling`, `strand`, `pocket`, `tempo_proposed`.

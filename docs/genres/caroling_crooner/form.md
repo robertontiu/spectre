@@ -21,7 +21,7 @@ How many choruses fit depends on the feel: a ballad at 70 has room for one choru
 
 **Something changes at every statement**: who carries the tune, the drummer's tools, the bass feel, how much of the orchestra plays [R: docs/JAZZ.md "something changes every chorus"]. The orchestra grows across the routine; the lead does not get louder to compete with it ([parts.md](parts.md)).
 
-**In `vocal_ready` mode** the routine is unchanged: the guide stands where the lead would, and the handover is the band's as written. **In `voice` mode** the singer takes the lead's statements; the handover goes to an instrument or the wordless chorus.
+**In `vocal_ready` mode** the routine is unchanged: the guide stands where the lead would, and the handover is the band's as written.
 
 ## Rules
 

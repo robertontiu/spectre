@@ -357,22 +357,6 @@
    "genre_check": true,
    "primary": "min_lu"
   },
-  "melody.syllable_rate": {
-   "steps": [],
-   "severity": "off",
-   "params": {
-    "max_run": 4,
-    "min_bpm": 120,
-    "max_dur16": 2
-   },
-   "source": "pop_rock reference.md 'Mixing the voice' (session 009); the count is hand-tuned",
-   "rules": [
-    "melody.pop_rock.R4"
-   ],
-   "what": "voice mode, over 120 bpm: longest run of notes of an 8th or shorter",
-   "genre_check": true,
-   "primary": "max_run"
-  },
   "mix.stage": {
    "steps": [],
    "severity": "off",

@@ -1,5 +1,7 @@
 # Lessons log
 
+*Voice work was dropped on 2026-12-01 (owner: instrumentals only); the voice lessons below are history.*
+
 What each session taught us. Read this before changing the producer prompt or the engine, and add an entry after every session. **After every genre switch, update the "Across genres" section too.**
 
 *Session files (journals, projects, READMEs, masters) now live in the S3 bucket under each track's `uuid` from `site/data/tracks.json`, not in `sessions/` in git; `python3 tools/upload_track.py --fetch <id>` restores a session folder (docs/agents/track-storage.md). The `sessions/...` paths below are kept as history.*

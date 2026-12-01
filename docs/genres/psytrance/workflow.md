@@ -11,7 +11,7 @@ Genre id `psytrance` (the v1 master configuration `--genre psytrance` in `engine
 | 1 | brief | full | `brief` | feeling, strand, the voices of the conversation, length; proposes tempo and key |
 | 2 | loop (merge: palette + groove, with a one-line harmony) | full, the genre's foundation | `palette` (kick, bass, percussion), `groove`, `harmony` | the short tuned kick, the rolling bass, the percussion, a rough balance with the sub on the target. Locks tempo and key |
 | 3 | melody (merged with a second palette pass) | full | `melody`, `palette` (additions: leads, acid, FX, atmospheres) | the conversation of motifs, and the breakdown's theme, grown from them |
-| 4 | parts | light | `parts` | pads, atmospheres, gated pads, a doubling; voices in `voice` mode |
+| 4 | parts | light | `parts` | pads, atmospheres, gated pads, a doubling; a wordless `vox2` texture if wanted |
 | 5 | form | full | `form` | DJ intro, drives, breaks, builds, two or three drops, the big breakdown about two-thirds in, a cliff before each drop |
 | 6 | detail + performance (merged) | full, heavy | `detail`, `performance` | FX, builds and cliffs; the modulation of the leads (the track's expression) |
 | 7 | mix | full | `mix` | kick and bass lead; mono low end; no pump on the bass |

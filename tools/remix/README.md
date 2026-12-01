@@ -7,7 +7,7 @@ track (no `v2.json`) is not remixed in place: it is ported into a new v2 session
 
 | File | What it does |
 |---|---|
-| `waitfree.sh [render\|master\|whisper]` | Waits for a slot sized to the machine (AGENTS.md rule 7): `render` while fewer than `MAX_RENDERS` renders run (2 on 14 GB or more, else 1) and no master; `master` beside at most one render on a 14 GB machine (none on a smaller one), never beside another master or Whisper; `whisper` when no other Whisper and no master runs. Memory: 9000 MB free before a render or master, 5000 before Whisper (`RENDER_MB`, `MASTER_MB`, `WHISPER_MB` override). No argument: the old rule, nothing heavy running. Matches real python processes by name, so waiting shell wrappers never count. Polls every second. |
+| `waitfree.sh [render\|master]` | Waits for a slot sized to the machine (AGENTS.md rule 7): `render` while fewer than `MAX_RENDERS` renders run (2 on 14 GB or more, else 1) and no master; `master` beside at most one render on a 14 GB machine (none on a smaller one), never beside another master. Memory: 9000 MB free before a render or master (`RENDER_MB`, `MASTER_MB` override). No argument: the old rule, nothing heavy running. Matches real python processes by name, so waiting shell wrappers never count. Polls every second. |
 | `deliver.py <session> <pub mp3> <vNNN> <section[,section]> [--contour-only]` | The section loudness contour (each section relative to the whole track, remix against published; flags changes over 1 LU). Without `--contour-only` it also writes the loudness-matched `ab-published.mp3` / `ab-remix.mp3` of the peak section(s) and `remix-candidate.mp3`. |
 
 Typical end of a remix pass, once the master step has rendered and mastered the candidate:

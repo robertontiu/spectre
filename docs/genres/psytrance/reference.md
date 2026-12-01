@@ -1,5 +1,7 @@
 # Psytrance: reference (the v1 research, carried whole)
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 This file is the body of the v1 genre brief `docs/PSYTRANCE.md` (researched 2026-11-26 for the first psytrance session), **copied unchanged** on 2026-11-30 so that nothing sourced or measured is lost in the move to v2. The step configs in this folder distil it into rules and cite its sections by title ("reference.md, 'Catalogue measurements'"). A step agent reads its step config; it opens the sections of this file that the config names. Nobody has to read it whole.
 
 Two edits were made to the copy, and no others: the owner's first name is replaced by "the owner" where it occurred (AGENTS.md rule 4), and relative links are re-pointed from this folder.
@@ -99,6 +101,8 @@ A festival or full-on extended mix at 143-145 bpm (16 bars ≈ 26.5 s):
 Total about 7:30-8:30. Two or three drops [S]. The cliff is a cut of everything (`"exit": {"cut": {"tracks": "all", "beats": 4}}`, or `"silence"`), followed by an `impact` and a crash on the drop's first beat.
 
 ## 5. Voice
+
+*Voice work was dropped on 2026-12-01: this section is research history, not an instruction (instrumentals only).*
 
 Psy uses samples, not singers [S: bonedo.de 4; docs/TRANCE.md "Vocals"]. Spectre does not sample films or other recordings, and sung words come only from the owner-approved svs voices (MANUAL `singer`). So a psy track here uses the voice as an instrument: a short spoken-style phrase (few syllables, low in the register, monotone) by an svs voice, pitched down or through `vocoder`, `comb` or a gate; or `vox2` and wordless svs vowels behind a rhythmic gate (`"gate"` fx) in the breakdown. Write original words; one line, repeated, works ("all hands", "go"). Do not imitate a film quote.
 

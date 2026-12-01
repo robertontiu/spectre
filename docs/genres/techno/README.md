@@ -52,7 +52,7 @@ Both tests hold.
 Could not place: nothing.
 
 **Changed from v1, and why:**
-1. Voices were allowed by default (standing rule 15); now only in `voice` mode (V2 section 9). brief.md.
+1. Voices were allowed by default (standing rule 15); worded voice fragments are gone (voice work removed 2026-12-01); a wordless `vox2` fragment stays an instrument. brief.md.
 2. The worked example's snare roll to 16th triplets is overruled by the later owner verdict on the same track (no noise roll faster than 16ths). detail.md, groove.md.
 3. The v1 brief set "150 for this brief" as a default tempo; that was one brief's choice. The defaults per strand are in brief.md.
 
@@ -76,7 +76,7 @@ Engine instruments by role are listed in palette.md. All electronic roles stay o
 
 - **`instrument` (default):** the "lead" is the hook sound; the kick and its low end are the centre. No lead melody.
 - **`vocal_ready`:** unusual; if asked, no hook sound in the fragment's band, and the brief says what the voice will be (fragments).
-- **`voice` (opt-in, experimental):** fragments only (a shouted or spoken loop, a chopped phrase, a pitched-down command), written in Parts, never a sung song. It does not replace a lead, because there is none; it takes the second-colour slot.
+- There is no `voice` mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only). A wordless `vox2` fragment may take the second-colour slot in Parts.
 
 ## Open issues
 

@@ -27,9 +27,8 @@ SPECTRE_S3_REGION, SPECTRE_S3_ACCESS_KEY_ID and SPECTRE_S3_SECRET_ACCESS_KEY. Wi
 skipped. It holds the official files exactly as downloaded (object names in the manifest's
 "mirror" section) and is never part of a distributed package.
 
-Locations: $SPECTRE_CACHE (default ~/.cache/spectre), for the Whisper models $HF_HOME
-(default ~/.cache/spectre/svs/hf, which the Whisper scripts set themselves), and for the instrument
-bank's libraries $SPECTRE_BANK (default <cache>/bank). Bank libraries (entries with a "bank" block)
+Locations: $SPECTRE_CACHE (default ~/.cache/spectre), and for the instrument bank's libraries
+$SPECTRE_BANK (default <cache>/bank). Bank libraries (entries with a "bank" block)
 are not installed by plain `install`: only the active genres' pools are, by `bank install`.
 Standard library only (boto3 for the mirror).
 """
@@ -51,7 +50,6 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = os.path.join(REPO, "engine", "third_party.json")
 ROOTS = {
     "cache": os.path.expanduser(os.environ.get("SPECTRE_CACHE", "~/.cache/spectre")),
-    "hf": os.path.expanduser(os.environ.get("HF_HOME", "~/.cache/spectre/svs/hf")),
 }
 ROOTS["bank"] = os.path.expanduser(os.environ.get("SPECTRE_BANK", os.path.join(ROOTS["cache"], "bank")))
 UA = "spectre-setup/1.0 (python urllib)"
@@ -86,10 +84,6 @@ def sha256(path):
     return h.hexdigest()
 
 
-def hf_snapshot(r):
-    return os.path.join(where(r), "snapshots", r["revision"])
-
-
 def file_ok(path, spec, verify):
     if not os.path.isfile(path) or os.path.getsize(path) != spec["size"]:
         return False
@@ -104,15 +98,6 @@ def state(r, verify=False):
     if k == "zip":
         d = where(r)
         return "ok" if os.path.isdir(d) and os.listdir(d) else "missing"
-    if k == "hf_model":
-        snaps = os.path.join(where(r), "snapshots")
-        names = [f["name"] for f in r["files"]]
-        for s in sorted(os.listdir(snaps)) if os.path.isdir(snaps) else []:
-            if all(os.path.isfile(os.path.join(snaps, s, n)) for n in names):
-                if not verify or s != r["revision"]:
-                    return "ok"
-                return "ok" if all(file_ok(os.path.join(snaps, s, f["name"]), f, True) for f in r["files"]) else "partial"
-        return "missing"
     have = [file_ok(where(r, f["path"]), f, verify) for f in r["files"]]
     return "ok" if all(have) else "partial" if any(have) else "missing"
 
@@ -122,8 +107,6 @@ def source(r):
         return f"fetched on demand by `{r['command']}`"
     if r["kind"] == "api":
         return "queried from the APIs on demand: " + ", ".join(r["endpoints"])
-    if r["kind"] == "hf_model":
-        return f"Hugging Face {r['repo']}@{r['revision'][:7]}"
     if r.get("url"):
         return r["url"]
     if r["kind"] == "files" and all(f.get("url") for f in r["files"]):
@@ -133,7 +116,7 @@ def source(r):
 
 def status(ids, verify):
     m = load()
-    print(f"cache {ROOTS['cache']}   hf {ROOTS['hf']}")
+    print(f"cache {ROOTS['cache']}")
     ff = shutil.which("ffmpeg")
     print(f"{'ok     ' if ff else 'MISSING'} {'ffmpeg':22} required  {ff or 'apt-get install -y ffmpeg (or brew install ffmpeg)'}")
     py = sys.version_info >= (3, 11)
@@ -270,21 +253,6 @@ def install_files(r):
     print(f"ok    {r['id']} ({len(r['files'])} files in {where(r)})")
 
 
-def install_hf(r):
-    """Hugging Face cache layout (snapshots/<revision>/<file> plus refs/main), so faster-whisper finds the model."""
-    snap = hf_snapshot(r)
-    os.makedirs(snap, exist_ok=True)
-    for f in r["files"]:
-        dst = os.path.join(snap, f["name"])
-        os.makedirs(os.path.dirname(dst), exist_ok=True)  # a file in a subfolder (onnx/model.onnx)
-        if not file_ok(dst, f, False):
-            fetch(f"https://huggingface.co/{r['repo']}/resolve/{r['revision']}/{f['name']}", dst, f["size"], f["sha256"])
-    os.makedirs(os.path.join(where(r), "refs"), exist_ok=True)
-    with open(os.path.join(where(r), "refs", "main"), "w") as fh:
-        fh.write(r["revision"])
-    print(f"ok    {r['id']} -> {snap}")
-
-
 def explain(r, why, what):
     """what: 'transient' (retry later), 'nolink' (find and record the link), 'dead' or 'changed' (find the source again)."""
     print(f"todo  {r['id']}: {why}")
@@ -323,7 +291,7 @@ def install(ids, required_only):
                   + (f" ({r['note']})" if r["kind"] in ("tool", "api") else ""))
             continue
         try:
-            {"zip": install_zip, "files": install_files, "hf_model": install_hf}[r["kind"]](r)
+            {"zip": install_zip, "files": install_files}[r["kind"]](r)
         except LookupError:
             explain(r, "no direct link recorded yet", "nolink")
             failed.append(r["id"])

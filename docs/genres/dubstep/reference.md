@@ -1,5 +1,7 @@
 # Dubstep: reference (the v1 research, carried whole)
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 This file is the body of the v1 genre brief `docs/DUBSTEP.md` (researched 2026-11-25, engine notes to 2026-11-26), **copied unchanged** on 2026-11-30 so that nothing sourced or measured is lost in the move to v2. The step configs in this folder distil it into rules and cite its sections by title ("reference.md, 'Catalogue measurements'"). A step agent reads its step config; it opens the sections of this file that the config names. Nobody has to read it whole.
 
 Three things in it are superseded by v2 and are marked in the step configs, not edited here:
@@ -148,6 +150,8 @@ Disagreements kept: Cymatics high-passes the mid-bass at 100 Hz, Futureproof cut
 - **Length and versions**: one version, the original (extended mixes and radio edits under 0.5% of tagged releases; remixes 11%); measured in "Catalogue measurements".
 
 ## Vocals (standing rule 15: voices are instruments)
+
+*Voice work was dropped on 2026-12-01: this section is research history, not an instruction (instrumentals only).*
 Dubstep vocals are chopped, pitched phrases that "give a track its edge" (Output) [S]; UK roots inherited garage's habit of stripping vocals out (Futureproof) [S]; the build carries a "pre-drop vocal" (EDMProd) [S]; melodic dubstep is vocal-led ("a real vocal hook") [S]; the 2023 melodic sound has "vocal chopping floating over the rhythm" (Ticketfairy) [S]; formant-shifted voices (a voice moved "a little more female", or a "low, pitched-down, formant-shift character": Virtual Riot on his vocal processing, [Antares](https://www.antarestech.com/blog/virtual-riot-interview)) [S]. For Spectre: `singer` or `vox2` phrases of a few words, pitched and chopped (`gate`, `pitch` fx), a pre-drop call, a wordless choir in intros; formant shifting is a gap (Engine mapping).
 
 ## Catalogue measurements

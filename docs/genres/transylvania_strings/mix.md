@@ -25,7 +25,7 @@ Against 1 kHz the reference set carries its weight at 80-125 Hz (the bass: +0.5 
 - **mix.transylvania_strings.R3** [guide] Do not brighten toward a modern master. The reference set is 9 dB down at 5 kHz and the village tracks darker still; a top end under the curve is the dry band. *Source:* [reference.md](reference.md) "Catalogue measurements".
 - **mix.transylvania_strings.R4** [guide] Keep the kontra's 300-500 Hz body: it is the band's middle and the curve has it. Clear the fiddle from it by arrangement and register, not by a deep cut. *Source:* the measured curve; mix.general.R23.
 - **mix.transylvania_strings.R5** [guide] The fiddle in front and close; the kontra and the bass a step behind, near the centre; a second kontra or violin to the other side. No widening, no doubling, no throws. *Source:* [I].
-- **mix.transylvania_strings.R6** [guide] Wordless calls sit in the room, behind the band; a sung voice sits beside the fiddle, not over it ([workflow.md](workflow.md) "Lead modes"; docs/voice/MIXING.md for the voice chain). *Source:* [V: Szalay 2021] (the fiddle goes on under the singing).
+- **mix.transylvania_strings.R6** [guide] Wordless calls sit in the room, behind the band, never over the fiddle ([workflow.md](workflow.md) "Lead modes"). *Source:* [V: Szalay 2021] (the fiddle goes on under the singing).
 
 ## Rule room
 

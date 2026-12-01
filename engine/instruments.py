@@ -1562,37 +1562,33 @@ DRUMS["handclap"] = handclap
 ROUND_ROBIN = ROUND_ROBIN | {"handclap"}
 
 
-# ---------------------------------------------------------------- singer (a voice that sings words)
-# Additive block: lives in engine/singer.py (`singer` dispatches to engine/svs.py; imported only when a project uses
-# it, so projects without a voice don't need its models). It draws from its own random generators, so it changes
-# nothing elsewhere.
+# ---------------------------------------------------------------- vox2 (the improved wordless voice)
+# Additive block: lives in engine/vox2.py (pure synthesis, no model; imported only when a project uses it). It draws
+# from its own random generators, so it changes nothing elsewhere.
 _mono_voice_vox = mono_voice
 
 
-def mono_voice(kind, p, notes, total_n):  # noqa: F811  (extends the chain with "singer")
-    if kind == "singer":
-        import singer as _singer
-        return _singer.sing(p, notes, total_n)
-    if kind == "vox2":  # the improved wordless voice (pure synthesis; also in engine/singer.py)
-        import singer as _singer
-        return _singer.vox2_line(p, notes, total_n)
+def mono_voice(kind, p, notes, total_n):  # noqa: F811  (extends the chain with "vox2")
+    if kind == "vox2":
+        import vox2 as _vox2
+        return _vox2.vox2_line(p, notes, total_n)
     return _mono_voice_vox(kind, p, notes, total_n)
 
 
-MONO.update({"singer", "vox2"})
+MONO.update({"vox2"})
 
 
 # ---------------------------------------------------------------- lăutar band: violin, acoustic guitar, tobă
 # Additive block (2026-11-24, for the joc țigănesc session; docs/JOC_TIGANESC.md). Each new sound draws from its own
 # seeded generators, never from the module RNG, so projects that don't use them render exactly as before.
-_mono_voice_singer = mono_voice
+_mono_voice_vox2 = mono_voice
 
 
 def mono_voice(kind, p, notes, total_n):  # noqa: F811  (extends the chain with "violin")
     if kind == "violin":
         import violin as _violin
         return _violin.violin_line(p, notes, total_n)
-    return _mono_voice_singer(kind, p, notes, total_n)
+    return _mono_voice_vox2(kind, p, notes, total_n)
 
 
 def _violin_body(p, x):

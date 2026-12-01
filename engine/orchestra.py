@@ -515,7 +515,7 @@ def vox2choir(p, notes, total_n):
     `spread_ms` (18, on the vowel onsets), `detune_cents` (8) and a place in the section (`width` 0.6); vibrato a
     little narrower per voice (`vibrato` 0.2 by default: ensembles narrow vibrato for blend). Every `vox2` key works
     (voice, vowels, onset, rd, breath...)."""
-    import singer as _s
+    import vox2 as _s
     V = int(p.get("voices", 4))
     spread = float(p.get("spread_ms", 18.0))
     cents = float(p.get("detune_cents", 8.0))

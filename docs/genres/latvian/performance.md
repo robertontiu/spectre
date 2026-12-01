@@ -16,9 +16,8 @@ The tradition's free forms: the soloist's sections of recited songs (strict, loo
 |---|---|
 | `instrument` (default) | The call goes to the lead (kokle, stabule, dūdas chanter), the repeat to a second instrument or the lead's lower octave, the drone to the dūdas, the kokle's low strings or a held tone. The half part becomes a high, penetrating instrument entering late in the phrase. The wordless `choir` and `vox2` (v1's drone and group) are instruments (`vox: "instrument"`, owner decision 2026-12-01, V2 section 9): allowed here for the drone and the group, never the lead. |
 | `vocal_ready` | No lead. The guide melody is the caller's line in trochaic eight-syllable couplets, each repeatable; the repeat and the drone stay instrumental, low and out of 300 Hz-3 kHz. |
-| `voice` (experimental, only if the prompt asks) | **No voicebank sings Latvian**, and no language profile exists in docs/voice/languages/. Words cannot be sung; the drone as a sung vowel is possible on `vox2` (vowel changes) and `choir`. No hard, penetrating high folk voice exists for the half part or the caller. The Lotte V voices forbid political use, which a "revolution" brief may touch. |
 
-Source: [R: reference.md "Per region", "Current practice", "Missing for this tradition"; docs/voice/VOICES.md].
+Source: [R: reference.md "Per region", "Current practice", "Missing for this tradition"]. The voice mode was removed 2026-12-01 with voice work: Spectre makes instrumentals only; the drone as a sung vowel stays possible on `vox2` (vowel changes) and `choir`, as an instrument.
 
 ## Rules
 
@@ -26,7 +25,7 @@ Source: [R: reference.md "Per region", "Current practice", "Missing for this tra
 - **performance.latvian.R2** [tool] The folk lead is played, not gridded: its onset deviations have an SD of 4-25 ms or a declared constant placement of 5-30 ms behind the beat, no single unmarked onset beyond 60 ms, and where they vary they are structured (lag-1 autocorrelation at least 0.2). Notes inside a `rubato` section are exempt from the 60 ms limit. Voices the palette puts in a declared machine world are exempt. *Check:* `performance.timing_feel`. *Source:* shared defaults [R: docs/steps/performance.md]; human parts 20-30 ms behind the beat read as alive against a grid [R: LESSONS.md sessions 005, 008]; the rubato exemption follows the room rule "a given that sets off a check carries its exemption" [R: docs/steps/README.md].
 - **performance.latvian.R3** [tool] Wind leads breathe (at most 10 s of continuous sound, gaps of at least 250 ms), except bag and wheel instruments: the dūdas (bagpipe) sounds continuously, and so does a drone. *Check:* `performance.breath`, with the exemption per instrument. *Source:* shared defaults, hand-tuned; the exemption is from how the instruments work [I].
 - **performance.latvian.R4** [judge] A free-rhythm section is marked and bounded: it is marked `rubato`, it sits over a drone or held chord, and the bar where the grid returns is marked; outside marked sections the lead keeps to the locked tempo. *Source:* [R: reference.md, the free forms named above]; performance.general.R2 [R].
-- **performance.latvian.R5** [judge] In `voice` mode the licence and language limits hold: no words in Latvian (no voicebank, no profile): wordless only; no words at all on a Lotte V voice if the brief's subject is political; the ledger names the voice and its credit line. In `instrument` and `vocal_ready` mode no sung voice sounds. *Source:* [R: reference.md "Per region", "Current practice", "Missing for this tradition"; docs/voice/VOICES.md]; V2 section 9 [R].
+- **performance.latvian.R5** [judge] (retired 2026-12-01: voice work dropped, Spectre makes instrumentals only) Was: In `voice` mode the licence and language limits hold: no words in Latvian (no voicebank, no profile): wordless only; no words at all on a Lotte V voice if the brief's subject is political; the ledger names the voice and its credit line.
 - **performance.latvian.R6** [guide] Strike the kokle; do not let it ripple. *Source:* [R: reference.md "What session 006 learned"].
 - **performance.latvian.R7** [guide] Keep the communal sound from turning cosy: a dark register, a plain tone, little vibrato. *Source:* [R: LESSONS.md "Revolution doesn't have to be an attack (006)"].
 - **performance.latvian.R8** [guide] The half part is "performed powerfully, at a slow tempo": give its instrument weight and time, not agility. *Source:* [R: reference.md "Per region", Latgale].
@@ -57,4 +56,4 @@ Source: [R: reference.md "Per region", "Current practice", "Missing for this tra
 
 ## Sources
 
-- [R] docs/LATVIAN.md in [reference.md](reference.md); docs/voice/VOICES.md; docs/LESSONS.md sessions 004-006, 008, 021; engine/instruments.py (vibrato values of the v1 wind and fiddle models).
+- [R] docs/LATVIAN.md in [reference.md](reference.md); docs/LESSONS.md sessions 004-006, 008, 021; engine/instruments.py (vibrato values of the v1 wind and fiddle models).

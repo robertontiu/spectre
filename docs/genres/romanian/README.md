@@ -54,7 +54,7 @@ V2 2.3 makes a style its own genre when the research shows a different workflow 
 | Current practice (2023-2026) | brief.md (the default; item 8), palette.md (stand-ins, gaps), this file (missing instruments) |
 | Contradictions with the earlier briefs | melody.md (mode rule), groove.md (3-3-2), master.md; "What changed" below |
 | Anthem: "Deșteaptă-te, române!" | anthem.md (whole); melody.md, brief.md, harmony.md, form.md (rules) |
-| docs/voice/languages/ro.md | stays where it is; performance.md "Lead modes" points to it |
+| docs/voice/languages/ro.md | removed 2026-12-01 with voice work (in git history) |
 | MASTERING.md (Romanian sets), LESSONS.md (sessions 004, 010, 011, 021, remix pass) | master.md, mix.md; the guides of the step files |
 
 Everything in the v1 brief is in [reference.md](reference.md) (and [anthem.md](anthem.md)) unchanged, so nothing is lost; the step configs distil it into rules and cite it by section title.
@@ -94,7 +94,7 @@ The ranking is the librarian's ([docs/v2/instrument-research.md](../../v2/instru
 
 ## Lead mode (V2 section 9)
 
-Default: an instrument lead, the folk violin first. `vocal_ready`: no lead; a guide melody. `voice`: opt-in, replacing the instrument lead; Romanian words only through `hanami-ro` (approved by ear, 2026-11-26), never in a political track or with the anthem; docs/voice/languages/ro.md is the language profile. Details and sources: [performance.md](performance.md) "Lead modes".
+Default: an instrument lead, the folk violin first. `vocal_ready`: no lead; a guide melody. There is no `voice` mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only); a song that the records sing is played by the violin, the nai or the clarinet. Details and sources: [performance.md](performance.md) "Lead modes".
 
 ## Open issues
 

@@ -21,7 +21,6 @@ Adds to [docs/steps/performance.md](../../steps/performance.md). Full in `instru
 ## Lead modes
 
 - `vocal_ready`: no lead; the guide melody is exported; exposed lines still get dynamics. The shared rule performance.general.R10 applies.
-- `voice`: the voice docs plug in ([docs/voice/](../../voice/)); the hook fragment, ad-libs and chops of [reference.md](reference.md) "Mixing the voice" are the vocabulary. The engine sings; it does not rap [R: reference.md G 3].
 
 ## Rule room
 

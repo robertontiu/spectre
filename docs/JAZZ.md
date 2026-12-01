@@ -1,5 +1,7 @@
 # Jazz for Spectre: a working brief
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 For sessions that make swing jazz: a combo, a voice that sings the song, and a recording that sounds like a modern jazz record. It is a vocabulary, not a rulebook. Everything Spectre has made so far sits on a grid: hip hop's swung 16ths, techno's straight kick, the carols' even chorale. Jazz is the first genre where **the time itself is the instrument**. The swing ratio changes with the tempo. Each player sits at a different place around the beat. The soloist's downbeats land a few tens of milliseconds late while the offbeats stay locked to the ride cymbal. The harmony is re-voiced every chorus without changing what the song is. Get the time wrong and nothing else will save it. Get it right and three instruments and a voice are a whole record.
 
 Labels as in docs/PRODUCTION.md:
@@ -125,6 +127,8 @@ Minor-key folk songs and carols often sit on i, iv and V (sometimes on VII and I
 Rate of change: something changes **every chorus** (texture, drummer's tools, the bass feel, who leads). Inside a chorus, the comping answers the voice phrase by phrase. A vocal combo record is 3:15-4:30 ([M]); at 140 bpm a 16-bar verse lasts 27 s, so a song of three such verses plus one solo chorus, the tag and an intro comes to about 2:50-3:10 [H arithmetic]. Use a second solo chorus or trading fours for a longer track; there is no need to stretch the song.
 
 ## The voice
+
+*Voice work was dropped on 2026-12-01: this section is research history, not an instruction (instrumentals only).*
 **Jazz phrasing, measured and sourced:**
 - **Downbeats about 25-30 ms late at 150, offbeats on the ride's** (above). This is the swing itself, and it is under the threshold of conscious detection (Butterfield 2010: participatory discrepancies up to about 30 ms go unnoticed as such). [M]
 - **Swung eighths at about 1.3-1.6:1**, much less than the ride. [M]

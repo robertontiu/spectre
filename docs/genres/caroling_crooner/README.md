@@ -17,7 +17,7 @@ One warm, close lead in front of a quiet rhythm section (piano or guitar, uprigh
 | 4 Form | [form.md](form.md) | [review/form.md](review/form.md) | the routine: statements, handover, lift, ending |
 | 5 Groove | [groove.md](groove.md) | [review/groove.md](review/groove.md) | **the step the parent lacks**: brushes, feel classes, sleigh bells |
 | 6 Parts | [parts.md](parts.md) | [review/parts.md](review/parts.md) | **the main step**: bass, comping, the orchestra around the lead |
-| 7 Performance | [performance.md](performance.md) | [review/performance.md](review/performance.md) | crooning on an instrument; voice mode |
+| 7 Performance | [performance.md](performance.md) | [review/performance.md](review/performance.md) | crooning on an instrument |
 | Detail | [detail.md](detail.md) (skipped) | [review/detail.md](review/detail.md) | |
 | 8 Mix | [mix.md](mix.md) | [review/mix.md](review/mix.md) | from the lead outward |
 | 9 Holistic | [holistic.md](holistic.md) | [review/holistic.md](review/holistic.md) | nothing genre-specific |
@@ -80,7 +80,6 @@ V2 2.3: a style becomes its own genre "when the research shows a different workf
 |---|---|
 | `instrument` (default) | one instrument croons the tune (the tenor saxophone in subtone today; a muted trumpet when the bank has one; vibraphone, violin, piano or the strings on request). The wordless chorus, the celesta and the rest are part of the instrumental sound. The instrumental records of this sound are 2-3 dB darker at 2.5-10 kHz and about 4 dB quieter than the sung ones; the mix and the master allow for that |
 | `vocal_ready` | the record without its singer: introduction, pads, the fills between the guide's phrases, the handover, the ending; the guide exported as MIDI in the named voice's range (default a baritone, A2-E4), stems exported. The natural fit: the reference records are sung |
-| `voice` (experimental, opt-in) | the sung vocal **replaces** the instrument lead (no `voice_keeps_lead` in the workflow). `hanami-male` (B2-E4) or `hanami` (A3-D5). The instrument that would have led may be the answering voice. [performance.md](performance.md) "Voice mode" |
 
 ## Open issues
 

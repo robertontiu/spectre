@@ -87,7 +87,6 @@ Roles, chairs and the librarian's ranked candidates are in [palette.md](palette.
 |---|---|
 | `instrument` (default) | a featured horn carries the tune in front of the band, or the sections carry it in turn (`feature: sections`) |
 | `vocal_ready` | the crooner chart without the singer: intro, fills between the phrases of the guide melody, backgrounds, the shout; the guide melody exported as MIDI with a reference stem. The natural fit of this genre, since its reference records are vocal |
-| `voice` (experimental, only on request) | the voice replaces the featured horn in the theme and recap; notes on the engine's voice in [performance.md](performance.md) |
 
 ## What came from where
 

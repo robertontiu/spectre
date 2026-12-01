@@ -79,7 +79,7 @@ One contradiction to settle: the research's section 4 says no own pan-flute synt
 
 - **`instrument` (default).** The theme is the lead. It is cast in sizes: one instrument, then a section, then everyone ([palette.md](palette.md) R2). The wordless choir (`vox2choir`, `choir`: the engine's own synthesised voices) is an **instrument role** of this genre, not `voice` mode.
 - **`vocal_ready`.** Only the `pop` strand (cinematic pop and rock anthem) has a lead singer. No lead instrument; the guide melody as MIDI; the vocal range kept clear of ostinato and brass.
-- **`voice` (experimental, only if the prompt asks Spectre to sing).** The voice replaces the theme's lead. **A political subject rules out every `singer` voicebank** (Lotte V's terms: [brief.md](brief.md) R5); then only the engine's own wordless voices remain.
+- There is no `voice` mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only). The wordless choir stays an instrument.
 
 ## Open issues
 

@@ -1,6 +1,6 @@
 # Caroling: Mix (genre config)
 
-Adds to [docs/steps/mix.md](../../steps/mix.md). Background and the full EQ map: [reference/mixing-and-layering.md](reference/mixing-and-layering.md). Voice mode: [reference/voice-mode.md](reference/voice-mode.md) and [docs/voice/MIXING.md](../../voice/MIXING.md).
+Adds to [docs/steps/mix.md](../../steps/mix.md). Background and the full EQ map: [reference/mixing-and-layering.md](reference/mixing-and-layering.md). (The voice-mode references were removed on 2026-12-01 with voice work; citations to them below point into git history.)
 
 ## How this genre is mixed
 
@@ -47,29 +47,28 @@ In v1 the church setting was reserved for wordless lines or a closing chord beca
 
 ## Rules
 
-- **mix.caroling.R1** [tool] No boost below 200 Hz on any track, bus or the mix; no sub or bass-enhancement layer is added in the mix. *Check:* `mix.low_boost` (new; off for `acappella` in the strands block). *Source:* "no low-end boosts"; `max_low_boost_db` 0 [R: strands-and-masters.md "Era assessment", adopted 2026-11-25]. Strand `acappella` (voice mode) is exempt.
+- **mix.caroling.R1** [tool] No boost below 200 Hz on any track, bus or the mix; no sub or bass-enhancement layer is added in the mix. *Check:* `mix.low_boost`. *Source:* "no low-end boosts"; `max_low_boost_db` 0 [R: strands-and-masters.md "Era assessment", adopted 2026-11-25].
 - **mix.caroling.R2** [tool] Dynamics processing is light and on the group: no compressor above 2:1 on a single part, no multiband compressor, clipper or `ott` anywhere; the ensemble bus may take up to about 6 dB off peaks. *Checks:* `mix.dynamics_light` (new; reads the mix layer), `mix.bus_gr` (new; the bus compressor's gain reduction on a window render of the loudest section). *Source:* "about 6 dB of compression on the vocal subgroup's peaks"; "no compressor on a carol voice, or 2:1 at most" [R: Sound On Sound; voice-mode.md]; "nothing on single voices that the others don't get" [R: Glue].
 - **mix.caroling.R3** [tool] The four parts share one space: within a section their sends go to the same return and differ by no more than 0.1, and one return is active per section. *Check:* `mix.one_space` (new). *Source:* "one space for everything"; "one reverb send for all carolers" [R]; the 0.1 is hand-tuned.
-- **mix.caroling.R4** [tool] In `voice` mode, lines with words are understood: on the quick master of the bars that carry words, at least 75% of the line's words are transcribed in order, on the mix. *Check:* `voice.words_heard` (new; voice mode only; Whisper small.en, a heavy job: wait for a slot with `tools/remix/waitfree.sh whisper`). *Source:* the procedure and the numbers of session 012 (2 of 8 as released; 7-8 of 8 after the fixes) [R: voice-mode.md "How to check", "Diagnosis"]; 75% is hand-tuned between them; one word of difference is noise.
+- **mix.caroling.R4** [tool] (retired 2026-12-01: voice work dropped, Spectre makes instrumentals only) Was: In `voice` mode, lines with words are understood: on the quick master of the bars that carry words, at least 75% of the line's words are transcribed in order, on the mix.
 - **mix.caroling.R5** [judge] The top end is not manufactured: the ledger lists no high-shelf boost above 4 dB on any part, and where the check results show a deficit above 5 kHz against the target, the ledger either names the arrangement source that carries the top (bells, organ upper stops) or accepts the deficit with that reason. *Source:* "do not make up the difference with shelves ... accept a top-end note in the master report"; session 012's +11 dB shelves did not help [R: voice-mode.md "Mastering", "Diagnosis" item 7].
 - **mix.caroling.R6** [guide] Balance by orchestration first (who plays, in which octave); EQ last and broad. *Source:* mix.general.R23; [R].
 - **mix.caroling.R7** [guide] A change of place is one move on the whole ensemble (the return, a low-pass on the instrument behind the door), never a different room per part. Filter the instrument behind the door, not the lead. *Source:* [R: voice-mode.md "Diagnosis" item 4, the door-bar filter].
-- **mix.caroling.R8** [guide] In `voice` mode use the starting chain and the fixes of the reference in their order: clear voices on words, aligned, a rest before the line, small sends into a small room, the short EQ chain (high-pass 110 Hz, a small 800-850 Hz dip, one 3-4 dB shelf at 8 kHz). The engine has no de-esser: every dB of shelf is paid in sibilance. *Source:* [R: voice-mode.md].
+- **mix.caroling.R8** [guide] (retired 2026-12-01: voice work dropped, Spectre makes instrumentals only) Was: In `voice` mode use the starting chain and the fixes of the reference in their order: clear voices on words, aligned, a rest before the line, small sends into a small room, the short EQ chain (high-pass 110 Hz, a small 800-850 Hz dip, one 3-4 dB shelf at 8 kHz).
 
 ## Rule room
 
-**Fixed 50% / free 50%**, as shared (tested). Fixed: no boost below 200 Hz, light dynamics on the group, one space per section, understood words in `voice` mode, a top end that is not manufactured. Free: the balance of the parts, the size and level of the space, every other EQ move. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+**Fixed 50% / free 50%**, as shared (tested). Fixed: no boost below 200 Hz, light dynamics on the group, one space per section, a top end that is not manufactured. Free: the balance of the parts, the size and level of the space, every other EQ move. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |
 |---|---|---|---|---|
-| `mix.low_boost` (new) | any eq or lowshelf boost below 200 Hz (role presets included) on a track, bus or the mix; a sub layer | 0 dB (error); acappella exempt | reference | R1 |
+| `mix.low_boost` (new) | any eq or lowshelf boost below 200 Hz (role presets included) on a track, bus or the mix; a sub layer | 0 dB (error) | reference | R1 |
 | `mix.eq_extreme` | per-band limit on the parts | 3 dB (warn) | reference | mix.general.R13 |
 | `mix.dynamics_light` (new) | compressor ratios per track; presence of multiband, clipper or `ott` | at most 2:1 per part; none; warn | Sound On Sound via reference | R2 |
 | `mix.bus_gr` (new) | the bus compressor's gain reduction (99th percentile, 10 ms frames) on the loudest section | about 6 dB; warn | Sound On Sound via reference | R2 |
 | `mix.one_space` (new) | per section: returns in use; spread of the four parts' sends | one return; spread at most 0.1; warn | hand-tuned | R3 |
-| `voice.words_heard` (new, voice mode) | share of a worded line's words transcribed in order (mix, and voices alone as context) | at least 75%; warn | session 012 | R4 |
 | `spectrum.target_dev` | against the strand's curve | warn only | reference | mix.general.R1 |
 | `mix.lead_level` | the tune against the rest; the tune against each lower part | +1.2 to +4.2 LU; 2-3 dB; warn | converted from hand-tuned (session 012) | mix.general.R7 |
 | `mix.low_end_mono` | below 120 Hz | at least 0.9; error | reference | mix.general.R4 |
@@ -79,4 +78,4 @@ In v1 the church setting was reserved for wordless lines or a closing chord beca
 
 ## Sources
 
-[R] reference/mixing-and-layering.md; reference/voice-mode.md; reference/strands-and-masters.md; docs/voice/MIXING.md.
+[R] reference/mixing-and-layering.md; reference/strands-and-masters.md; the former reference/voice-mode.md and docs/voice/MIXING.md (removed 2026-12-01, in git history).

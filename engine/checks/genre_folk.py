@@ -3,7 +3,7 @@ ukrainian and latvian use library checks only). Off in base.d/folk.json, switche
 
 Declarations they read (all optional; a check whose declaration is missing says so and skips, or fails where the doc
 makes the declaration the rule):
-  brief: lead_mode (V2 9), strand (or brief.proposed.strand), metre ("3/4" | "6/8" | "4/4"; caroling)
+  brief: strand (or brief.proposed.strand), metre ("3/4" | "6/8" | "4/4"; caroling)
   palette.marks.satb: {"soprano": track, "alto": track, "tenor": track, "bass": track} (caroling four-part writing)
   palette.marks.held: [track, ...] (a held pedal or a ringing bell: exempt from the phrase lift)
   melody.marks.given: {"source": "<carol id>", ...} (melody.given_intact's declaration; `source` names the carol)
@@ -16,18 +16,14 @@ makes the declaration the rule):
       dance (false: not a dance section), opening (true), stop (true: a declared stop)
   groove.marks.fills: [{"sec", "bar"}] (bar 1-based inside the section); parts.marks.walks: [{"sec", "bar"}]
   parts.marks.cadence: [pattern, ...] (afterbeat strums allowed long on a downbeat)
-  mix.marks.words_heard: {"heard", "total", "render", "model"} (a declared Whisper word count, read only when there
-      is no render of the layers: voice.words_heard runs faster-whisper on the render itself)
 
 Metres: one engine bar is 16 sixteenth steps. Joc counts 2/4: one engine bar holds two bars of 2/4 (beats at steps 0
 and 4 of each, afterbeats at 2 and 6). A caroling bar of three beats is 12 steps; a 6/8 beat (dotted quarter) is 6.
 """
 import json
 import math
-import os
 import re
 import statistics
-import subprocess
 import unicodedata
 
 from .registry import check
@@ -51,14 +47,6 @@ def fold(s):
     s = unicodedata.normalize("NFKD", str(s or ""))
     s = "".join(c for c in s if not unicodedata.combining(c)).lower()
     return " ".join(re.sub(r"[^a-z0-9]+", " ", s).split())
-
-
-def lead_mode(ctx):
-    try:
-        from v2 import leadmode as LM
-        return LM.mode_of(ctx.layers)
-    except Exception:
-        return ctx.layer("brief").get("lead_mode") or "instrument"
 
 
 def strand(ctx):
@@ -85,20 +73,6 @@ def beat16(ctx, sec=None):
 
 def carol_bar16(ctx, sec=None):
     return float(metre(ctx, sec)["bar16"])
-
-
-def vox(tr):
-    return tr.get("vox") if tr.get("vox") in ("instrument", "vocal") else "vocal"
-
-
-def is_singer(tr):
-    inst = tr.get("inst") or {}
-    return inst.get("type") in ("singer", "choir", "vox2") or tr.get("preset") == "singer"
-
-
-def voice_id(tr):
-    inst = tr.get("inst") or {}
-    return tr.get("svs_voice") or tr.get("voice") or inst.get("svs_voice") or inst.get("voice")
 
 
 def quality(sym):
@@ -209,31 +183,6 @@ def satb(ctx):
 
 
 # ================================================================ palette
-
-@check("palette.no_voice")
-def no_voice(ctx, step, p):
-    mode = lead_mode(ctx)
-    if mode == "voice":
-        return na("voice mode: a sung-words voice is allowed")
-    bad = [f"{t}: a {((tr.get('inst') or {}).get('type'))} singing words (vox vocal) in {mode} mode"
-           for t, tr in ctx.tracks.items() if is_singer(tr) and vox(tr) == "vocal"]
-    n = sum(1 for tr in ctx.tracks.values() if is_singer(tr) and vox(tr) == "instrument")
-    return R(len(bad), 0, fail=bool(bad), items=bad,
-             note=f"{n} wordless voice(s) (vox instrument): allowed, an instrument (owner decision 2026-12-01)" if n
-             else None)
-
-
-@check("palette.voice_for_words")
-def voice_for_words(ctx, step, p):
-    if lead_mode(ctx) != "voice":
-        return na("not voice mode")
-    allowed = set(p.get("voices") or [])
-    sing = [(t, tr) for t, tr in ctx.tracks.items() if is_singer(tr) and vox(tr) == "vocal"]
-    if not sing:
-        return skip("no voice sings words yet")
-    bad = [f"{t}: {voice_id(tr) or 'the default voice'}" for t, tr in sing if voice_id(tr) not in allowed]
-    return R(len(bad), sorted(allowed), fail=bool(bad), items=bad)
-
 
 # ================================================================ melody
 
@@ -539,9 +488,7 @@ def melody_on_top(ctx, step, p):
     ln = pitched(ctx, lead)
     if not ln:
         return skip("no lead notes")
-    others = [t for t in part_tracks(ctx)
-              if not (is_singer(ctx.tracks[t]) and vox(ctx.tracks[t]) == "vocal")]
-    on = pitched(ctx, others)
+    on = pitched(ctx, part_tracks(ctx))
     tot = top = 0.0
     bad = []
     for n in ln:
@@ -962,39 +909,6 @@ def ensemble_spread(ctx, step, p):
              fail=not lo <= med <= hi or mx > p["max_ms"])
 
 
-@check("performance.voice_word_alignment")
-def voice_word_alignment(ctx, step, p):
-    if lead_mode(ctx) != "voice":
-        return na("not voice mode")
-    if not ctx.sections():
-        return skip("no arrangement yet")
-    sing = {t for t, tr in ctx.tracks.items() if is_singer(tr) and vox(tr) == "vocal"}
-    worded = [(pn, t, part) for _, pn, t, part in raw_patterns(ctx)
-              if t in sing and isinstance(part, dict) and part.get("lyrics")]
-    if not worded:
-        return skip("no line with words")
-    bad = []
-    for t in sorted({w[1] for w in worded}):
-        tr = ctx.tracks[t]
-        for k, d in (("push_ms", 0), ("humanize_ms", 4)):
-            if float(tr.get(k, d) or 0) != 0:
-                bad.append(f"{t}: {k} {tr.get(k, d)} (want 0)")
-    for pn, t, part in worded:
-        steps = [float(x.split(":")[0]) for x in str(part.get("notes") or "").split() if ":" in x]
-        if not steps:
-            continue
-        first = min(steps)
-        ns = sorted(pitched(ctx, [t]), key=lambda n: n["pos16"])
-        for o in occurrences(ctx, pn.split(".")[0]):
-            st = o + first
-            prev = [n for n in ns if n["pos16"] < st - TOL]
-            if prev:
-                rest = st - max(n["pos16"] + n["dur16"] for n in prev)
-                if rest < p["rest16"] - TOL:
-                    bad.append(f"{t} {pn} at step {rnd(st, 1)}: {rnd(rest, 2)} steps of rest before the words")
-    return R(len(bad), {"push_ms": 0, "humanize_ms": 0, "rest16": p["rest16"]}, fail=bool(bad), items=bad[:20])
-
-
 # ================================================================ mix
 
 @check("mix.dynamics_light")
@@ -1162,117 +1076,3 @@ def bus_gr(ctx, step, p):
                                                                                "measured" if nested else ""))
     note = f"section {sec}" + (f"; nested buses {nested} not measured" if nested else "")
     return R(val, p["max_db"], fail=bool(bad), items=bad, note=note)
-
-
-# ================================================================ voice
-
-def _norm_words(t):
-    t = unicodedata.normalize("NFD", str(t).lower())
-    t = "".join(ch for ch in t if unicodedata.category(ch) != "Mn")
-    return re.findall(r"[a-z]+", t.replace("-", "").replace("'", " "))  # a hyphen joins syllables (the lyrics' marks)
-
-
-def _worded_lines(ctx):
-    """[(t0, t1, words, track)] of every worded singer line (vox vocal) in the arrangement, in seconds of the render."""
-    import singer
-    if not ctx.sections():
-        return []
-    sing = {t for t, tr in ctx.tracks.items() if is_singer(tr) and vox(tr) == "vocal"}
-    out = []
-    for _, pn, t, part in raw_patterns(ctx):
-        if t not in sing or not isinstance(part, dict) or not part.get("lyrics"):
-            continue
-        words = " ".join(x[0] for x in singer.parse_lyrics(part["lyrics"]) if x != "_" and x[1] == 0)
-        steps = [float(x.split(":")[0]) for x in str(part.get("notes") or "").split() if ":" in x]
-        if not words or not steps:
-            continue
-        ns = pitched(ctx, [t], "perf")
-        for o in occurrences(ctx, pn.split(".")[0]):
-            sel = [n for n in ns if o + min(steps) - TOL <= n["pos16"] <= o + max(steps) + TOL]
-            if sel:
-                out.append((min(n["t"] for n in sel), max(n["t"] + n["dur16"] * ctx.six for n in sel), words, t))
-    return sorted(out)
-
-
-def _whisper_count(ctx, p):
-    """{heard, total, model, lines} from faster-whisper on the render (the master where there is one, else the mix):
-    each worded line cut from 0.5 s before to 0.6 s after, the line's words counted when found in order (diacritics
-    ignored, hyphenated syllables joined; sessions 012 and 021). Cached in .v2/checks/<ver>/words_heard.<model>.json."""
-    r = ctx.render
-    model = p.get("model") or "small"
-    cache = os.path.join(ctx.sdir, ".v2", "checks", r["ver"], f"words_heard.{model}.json") if ctx.sdir else None
-    if cache and os.path.exists(cache):
-        return json.load(open(cache))
-    lines = _worded_lines(ctx)
-    if not lines:
-        return None
-    if os.environ.get("SPECTRE_CHECKS_NO_WAIT") != "1":
-        repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-        subprocess.run(["bash", os.path.join(repo, "tools", "remix", "waitfree.sh"), "whisper"], check=False,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    os.environ.setdefault("HF_HOME", os.path.expanduser("~/.cache/spectre/svs/hf"))
-    import numpy as np
-    from faster_whisper import WhisperModel
-    wav = r["wav"].replace(".wav", ".master.wav")
-    wav = wav if os.path.exists(wav) else r["wav"]
-    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", wav, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
-                         capture_output=True, check=True).stdout
-    x = np.frombuffer(raw, dtype=np.float32)
-    lang = "en" if model.endswith(".en") else (p.get("language") or next(
-        ((ctx.tracks[t].get("inst") or {}).get("lang") for *_, t in lines if (ctx.tracks[t].get("inst") or {}).get("lang")),
-        None) or "en")
-    m = WhisperModel(model, device="cpu", compute_type="int8", cpu_threads=4)
-    heard = total = 0
-    rows = []
-    for t0, t1, words, _ in lines:
-        a, b = max(0, int((t0 - 0.5) * 16000)), int((t1 + 0.6) * 16000)
-        segs, _ = m.transcribe(x[a:b], language=lang, beam_size=5, condition_on_previous_text=False, vad_filter=False)
-        text = " ".join(sg.text.strip() for sg in segs)
-        got, want = _norm_words(text), _norm_words(words)
-        k = n = 0
-        for w in want:
-            if w in got[k:]:
-                k = got.index(w, k) + 1
-                n += 1
-        heard, total = heard + n, total + len(want)
-        rows.append({"t": round(t0, 2), "want": words, "got": text, "heard": n, "of": len(want)})
-    res = {"heard": heard, "total": total, "model": model, "language": lang, "render": r["ver"], "lines": rows}
-    if cache:
-        os.makedirs(os.path.dirname(cache), exist_ok=True)
-        json.dump(res, open(cache, "w"), indent=1)
-    return res
-
-
-@check("voice.words_heard", needs=("layers", "render"))
-def words_heard(ctx, step, p):
-    """The share of the worded lines' words that Whisper hears in the render (run here, cached per render); without a
-    render, a count written to mix.marks.words_heard is read instead."""
-    if lead_mode(ctx) != "voice":
-        return na("not voice mode")
-    r = ctx.render
-    m = None
-    if r and p.get("run", True):
-        try:
-            m = _whisper_count(ctx, p)
-        except Exception as e:  # no model download, no ffmpeg: fall back to a declared count
-            m = None
-            err = f"Whisper did not run ({type(e).__name__}: {str(e)[:120]})"
-        else:
-            err = None
-        if m is None and err is None:
-            return skip("no worded singer line (vox vocal, with lyrics) in the layers")
-    else:
-        err = None
-    note = err
-    if m is None:
-        m = ctx.marks("mix").get("words_heard")
-        if not isinstance(m, dict) or not m.get("total"):
-            return skip((err + "; " if err else "") + "no render of these layers to transcribe and no declared "
-                        "count (mix.marks.words_heard {heard, total, render})")
-        if r and m.get("render") and m["render"] != r["ver"]:
-            note = (note + "; " if note else "") + f"the declared count is of {m['render']}, the render is {r['ver']}"
-    share = float(m.get("heard", 0)) / float(m["total"])
-    items = [f"{x['t']} s: {x['heard']}/{x['of']} ({x['want']!r} heard as {x['got']!r})"
-             for x in (m.get("lines") or []) if x["heard"] < x["of"]][:12]
-    return R(rnd(share), p["share"], fail=share < p["share"], items=items,
-             note=note or (f"Whisper {m.get('model')} on {m.get('render')}" if m.get("lines") else None))

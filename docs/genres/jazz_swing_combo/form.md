@@ -51,7 +51,6 @@ These dynamics are played (velocities, comp density, the drummer's tools), not m
 ## Lead modes
 
 - `vocal_ready`: the heads carry the guide melody; the comper's fills are placed between its phrases (V2 section 12). Solo choruses stay instrumental.
-- `voice`: the voice sings the heads and rests in the solos; the last head may paraphrase.
 
 ## Rules
 

@@ -17,11 +17,11 @@ Genre config for [docs/steps/melody.md](../../steps/melody.md). Read that doc wh
 - **Singable, even when an instrument plays it.** Christmas songs share "a major key, an accessible pitch range and a moderate tempo", "making them both easier to sing and easier on the ear" [V: Hodgers, Trinity College Dublin]. The line moves mostly by step, in quarter and half notes, with the title phrase on long notes.
 - **It leaves room.** The orchestra answers in the tune's rests ([parts.md](parts.md)): a tune with no rests leaves the arranger nothing to do. One rest of a beat or more in every four bars, and the lead sounding for at most 85% of a statement.
 - **The bridge is other material**: another rhythm or register, usually where the highest note is [R: docs/genres/jazz_swing_combo/melody.md, the control brief].
-- **Range.** For an instrument lead, the pool or engine range of the instrument less a major second at the top, and a span of at most 17 semitones (an octave and a fourth) [hand-tuned; "accessible pitch range" is the source's phrase, the number is not sourced]. For `vocal_ready` and `voice` the brief names the voice: a baritone guide lies in A2-E4 and the engine's male voices are written B2-E4; the female voices A3-D5 [R: docs/voice/VOICES.md].
+- **Range.** For an instrument lead, the pool or engine range of the instrument less a major second at the top, and a span of at most 17 semitones (an octave and a fourth) [hand-tuned; "accessible pitch range" is the source's phrase, the number is not sourced]. For `vocal_ready` the brief names the voice: a baritone guide lies in A2-E4, a female guide in A3-D5 [R: the former docs/voice/VOICES.md, in git history].
 
 ## Rules
 
-- **melody.caroling_crooner.R1** [tool] The tune lies inside the lead's writing range (the instrument's range less a major second at the top; the named voice's range in `vocal_ready` and `voice`), with a span of at most 17 semitones. *Check:* `melody.range`. *Source:* Hodgers ("an accessible pitch range") [V]; docs/voice/VOICES.md [R]; the margin and the span are hand-tuned.
+- **melody.caroling_crooner.R1** [tool] The tune lies inside the lead's writing range (the instrument's range less a major second at the top; the brief's voice range in `vocal_ready`), with a span of at most 17 semitones. *Check:* `melody.range`. *Source:* Hodgers ("an accessible pitch range") [V]; the margin and the span are hand-tuned.
 - **melody.caroling_crooner.R2** [tool] The tune has a rest of at least one beat in every 4-bar phrase. A given tune is exempt. *Check:* `melody.phrase_rests`. *Source:* breath; the fills need the rests ([parts.md](parts.md)) [I]; the length is hand-tuned.
 - **melody.caroling_crooner.R3** [tool] The tune leaves space: over each section of the chorus the lead sounds for at most 85% of the time. A given tune is exempt. *Check:* `melody.sounding_share`. *Source:* measured on the swing combo's control runs (0.68-0.77 in the better runs, 0.95 in the weakest) [R: docs/genres/jazz_swing_combo/melody.md]; untested here, so the check warns.
 - **melody.caroling_crooner.R4** [tool] No run of more than 8 consecutive eighth notes. *Check:* `melody.eighth_run`. *Source:* seeded from the swing combo [R]; hand-tuned.
@@ -45,7 +45,7 @@ Genre config for [docs/steps/melody.md](../../steps/melody.md). Read that doc wh
 | melody.general.R1 | the writing range of R1; span at most 17 semitones | above |
 | melody.general.R5 | longest run without a rest: 4 bars; the rest at least one beat | R2 above |
 | melody.general.R9 | highest pitch at most 2 times per chorus, in the bridge or the last third | seeded from the swing combo; hand-tuned |
-| melody.general.R13 | the guide's range in `vocal_ready`: the voice the brief names (default a baritone, A2-E4) | docs/voice/VOICES.md [R] |
+| melody.general.R13 | the guide's range in `vocal_ready`: the voice the brief names (default a baritone, A2-E4) | the former docs/voice/VOICES.md (in git history) [R] |
 
 ## Ledger block, additions
 
@@ -67,4 +67,4 @@ Genre config for [docs/steps/melody.md](../../steps/melody.md). Read that doc wh
 ## Sources
 
 - [V] J. Hodgers, Trinity College Dublin; Wikipedia, "Thirty-two-bar form" (URLs and dates in [reference.md](reference.md) "Sources").
-- [R] docs/ORCHESTRATION.md standing rule 13; docs/genres/caroling/reference/carols.md; docs/genres/jazz_swing_combo/melody.md; docs/voice/VOICES.md.
+- [R] docs/ORCHESTRATION.md standing rule 13; docs/genres/caroling/reference/carols.md; docs/genres/jazz_swing_combo/melody.md; the former docs/voice/VOICES.md (in git history).

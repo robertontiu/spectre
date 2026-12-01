@@ -1,5 +1,7 @@
 # Techno: reference (the v1 research, carried whole)
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 This file is the body of the v1 genre brief `docs/TECHNO.md` (researched 2026-11-26 for queue item 14; engine work to 2026-11-26), **copied unchanged** on 2026-11-30 so that nothing sourced or measured is lost in the move to v2. The step configs in this folder distil it into rules and cite its sections by title ("reference.md, 'Catalogue measurements'"). A step agent reads its step config; it opens the sections of this file that the config names. Nobody has to read it whole.
 
 Two edits were made to the copy, and no others: the owner's first name is replaced by "the owner" where it occurred (AGENTS.md rule 4), and relative links are re-pointed from this folder.

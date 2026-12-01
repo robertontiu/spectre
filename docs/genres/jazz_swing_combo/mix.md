@@ -8,7 +8,6 @@ Carried whole from JAZZ.md "Layer roles and the EQ map" [R]. `engine/eqmaps.json
 
 | Role | High-pass | Cut | Owns | Source |
 |---|---|---|---|---|
-| voice (voice mode) | 100-140 Hz | 200-400 Hz (box), a small dip at 800 Hz on the engine voice | 1-4 kHz (a broad +3 dB at 1 kHz for projection in a live recording), air at 8 kHz | White, SOS 2019 (HPF 140, +3 dB at 1 kHz); MANUAL blend-d chain (HPF 100, -2.5 dB at 800 Hz, +3 dB shelf at 8 kHz) |
 | upright bass | 35-40 Hz | -1 to -2 dB at 300-400 Hz (mud), a dip near 2 kHz | 60-200 Hz (the body resonance about 60-70 Hz; little below it), 800 Hz-1.5 kHz (finger and string) | Senior, SOS 2008 (+1 dB shelf at 81 Hz, -2 dB at 105 Hz, -1 dB at 360 Hz); White 2019 (boost about 50 Hz, a dip near 2 kHz, highs rolled back over 7 kHz); SOS on double bass |
 | kick (jazz 18") | 40 Hz | a notch around 100 Hz if it booms against the bass | 60-80 Hz (soft), the beater 2-4 kHz quietly | Senior 2008 (kick notch -8 dB at 100 Hz); the bands hand-tuned |
 | snare (brushes / sticks) | 100 Hz | 300-500 Hz | 150-250 Hz body, 2-5 kHz the brush | Senior 2008; hand-tuned |
@@ -32,7 +31,7 @@ Per source [R: JAZZ.md "Mixing", sourced]: a voice 3:1-4:1 with up to about 4 dB
 ## Space
 
 - **One shared room.** Every instrument sends a little to it; the return is high-passed at 200 Hz (Senior used one "empty club" convolution of about 3 s as a mono send) [R: JAZZ.md]. The room stays the engine `room`: the bank's measured rooms (Aachen AIR, a return of type `ir`) are 0.24-0.84 s, none the club, so the pool's `room_reverb` is rated weak (librarian, 2026-12-01).
-- **A plate for a voice** (voice mode): 2.8 s decay, 50 ms pre-delay, lows rolled off under 200 Hz (White), close to the engine's standing voice chain (pre-delay 60 ms). Early reflections on the voice smeared the words in the engine's test: keep the voice out of `room` and send it only to the reverb [R: JAZZ.md; MANUAL.md].
+- **A plate for the lead** (carried from the voice research): 2.8 s decay, 50 ms pre-delay, lows rolled off under 200 Hz (White). Keep a horn lead out of early reflections if they smear its line, and send it only to the reverb [R: JAZZ.md; MANUAL.md].
 - **A room return is masked by its own source at any sane level.** The control runs measured it 93-98% masked and stopped there: "a louder room is the lounge" [R: sessions 026 entry 27, 027 entry 31]. That reading is not a fault ("Shared rules, configured").
 - Microphone bleed in one room makes the instruments one sound; a little shared room on everything stands in for it [R: JAZZ.md "Characteristic imperfection"].
 
@@ -46,7 +45,7 @@ From JAZZ.md "Mixing" [R; Senior for the drums and bass, the rest hand-tuned]: d
 
 ## Levels
 
-- A voice sits about +1 to +3 dB over the accompaniment (records: Gerdes & Siedenburg 2023, via docs/voice/GENERAL.md); a combo that hears its voice "in the band" sits nearer +1 [R: JAZZ.md].
+- A sung lead sits about +1 to +3 dB over the accompaniment on records (Gerdes & Siedenburg 2023, via the former docs/voice/GENERAL.md, in git history); an instrument lead in the singer's place takes the same; a combo that hears its lead "in the band" sits nearer +1 [R: JAZZ.md].
 - The comper sits 6-10 dB under the lead and comes up 3-6 dB for its own solo (White automated the guitar up) [R: JAZZ.md, hand-tuned numbers]. The best control runs measured the horn 7-10 dB over the comp [R: session 026 entry 28].
 - The bass is felt as loud as the comper in the low mids. The ride is clearly audible, because it is the time. The kick is barely there [R: JAZZ.md, hand-tuned].
 - A support horn under the lead: about 9 LU down [R: LESSONS.md session 021].
@@ -122,4 +121,4 @@ From JAZZ.md "Mixing" [R; Senior for the drums and bass, the rest hand-tuned]: d
 
 ## Sources
 
-- [R] docs/JAZZ.md "Configuration", "Layer roles and the EQ map", "Mixing"; prompts/control/fixed-point.md; docs/v2/control-run1-analysis.md 2, 4, 6, 7, 8; docs/LESSONS.md session 021; sessions 022, 023, 024, 026, 027. As cited in JAZZ.md: M. Senior (2008), Mix Rescue: jazz trio, *Sound On Sound*; P. White (2019), Mix Rescue: The Yavuz Akyazici Project, *Sound On Sound*, May 2019; iZotope, "9 tips for mixing jazz"; Gerdes & Siedenburg (2023) via docs/voice/GENERAL.md. None was re-opened in this session.
+- [R] docs/JAZZ.md "Configuration", "Layer roles and the EQ map", "Mixing"; prompts/control/fixed-point.md; docs/v2/control-run1-analysis.md 2, 4, 6, 7, 8; docs/LESSONS.md session 021; sessions 022, 023, 024, 026, 027. As cited in JAZZ.md: M. Senior (2008), Mix Rescue: jazz trio, *Sound On Sound*; P. White (2019), Mix Rescue: The Yavuz Akyazici Project, *Sound On Sound*, May 2019; iZotope, "9 tips for mixing jazz"; Gerdes & Siedenburg (2023) via the former docs/voice/GENERAL.md (in git history). None was re-opened in this session.

@@ -46,7 +46,7 @@ Adds to [docs/steps/form.md](../../steps/form.md). Here Form is **the verse plan
 - **form.caroling.R8** [guide] A key change can be a door: the lift placed where the story turns, prepared by a pivot (form.general and harmony.general.R11 apply). In session 012 the change from A♭ to B♭ was the reunion. *Source:* [R: LESSONS.md, 012].
 - **form.caroling.R9** [guide] A meeting can be small: two parts on one pitch, early and quiet. The peak does not have to be the loudest bar. *Source:* [R: LESSONS.md, 012].
 - **form.caroling.R10** [guide] Do not arrange the whole carol verse by verse just because it is strophic; with a quote as the hinge, the verses are the track's own tune and the quoted phrase arrives once. *Source:* [R: LESSONS.md, 012].
-- **form.caroling.R11** [guide] Singers slow down as the room grows (84, 79.5 and 71.7 bpm in three simulated rooms): a church section may sit a few bpm under a doorstep section. *Source:* Fischinger, Frieler & Louhivuori 2015 [R: voice-mode.md "What the research says"]; applying it to instruments is [I].
+- **form.caroling.R11** [guide] Singers slow down as the room grows (84, 79.5 and 71.7 bpm in three simulated rooms): a church section may sit a few bpm under a doorstep section. *Source:* Fischinger, Frieler & Louhivuori 2015 [R: the former reference/voice-mode.md "What the research says", removed 2026-12-01, in git history]; applying it to instruments is [I].
 
 ## Rule room
 
@@ -71,4 +71,4 @@ Adds to [docs/steps/form.md](../../steps/form.md). Here Form is **the verse plan
 
 ## Sources
 
-[R] reference/tradition.md, reference/strands-and-masters.md, reference/mixing-and-layering.md, reference/voice-mode.md; docs/LESSONS.md (012); docs/v2/producer-workflow.md 7. [V] organistsonline.org "Arranging"; Wikipedia "Last verse harmonisation" (search summary).
+[R] reference/tradition.md, reference/strands-and-masters.md, reference/mixing-and-layering.md; docs/LESSONS.md (012); docs/v2/producer-workflow.md 7. [V] organistsonline.org "Arranging"; Wikipedia "Last verse harmonisation" (search summary).

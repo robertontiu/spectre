@@ -1,12 +1,14 @@
 # Latin pop: reference
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 Carried whole from the v1 brief [docs/LATIN_POP.md](../../LATIN_POP.md) (researched 2026-11-24 and 2026-11-25), unchanged except for heading levels. The step configs cite these sections. Labels inside the carried text: **[M]** measured, **[S]** a named source, **[P]** carried over from a professional trance producer's EQ map, **[H]** hand-tuned.
 
 Read with two changes in mind:
-- **Voices.** The v1 text speaks of a voice used as an instrument in any track (standing rules 14 and 15). In v2 every voice is opt-in by the prompt (V2 section 9); see [voice.md](voice.md).
+- **Voices.** The v1 text speaks of a voice used as an instrument in any track (standing rules 14 and 15). In v2 every voice is opt-in by the prompt (V2 section 9); see voice.md (removed 2026-12-01, in git history).
 - **Mastering.** The first table's "Master" row and "The mastering decision" describe the borrowed `rock` curve; the default has been `latinpop_ref` since 2026-11-25 ([master.md](master.md)).
 
-Sections of the v1 doc that live in step configs, not here: instruments, layer roles and engine mapping ([palette.md](palette.md)); rhythm patterns ([groove.md](groove.md)); harmony ([harmony.md](harmony.md)); nearest wrong feelings ([brief.md](brief.md)); EQ map and glue ([mix.md](mix.md)); the mastering decision, era assessment and mastering per subdivision ([master.md](master.md)); voices ([voice.md](voice.md)).
+Sections of the v1 doc that live in step configs, not here: instruments, layer roles and engine mapping ([palette.md](palette.md)); rhythm patterns ([groove.md](groove.md)); harmony ([harmony.md](harmony.md)); nearest wrong feelings ([brief.md](brief.md)); EQ map and glue ([mix.md](mix.md)); the mastering decision, era assessment and mastering per subdivision ([master.md](master.md)); voices (voice.md (removed 2026-12-01, in git history)).
 
 The v1 introduction:
 

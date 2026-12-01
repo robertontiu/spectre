@@ -47,7 +47,6 @@ Two things the control runs learned about walking lines [R]:
 ## Lead modes
 
 - `vocal_ready`: the comper's fills fall between the guide melody's phrases, and the 300 Hz-3 kHz window stays open (parts.general.R8).
-- `voice`: as above; one comper only under the voice.
 
 ## Rules
 

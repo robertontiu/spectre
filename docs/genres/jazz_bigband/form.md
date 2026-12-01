@@ -38,7 +38,6 @@ These are labels, not bars. What is played inside them is Parts' and Groove's.
 ## Lead modes
 
 - `vocal_ready`: the theme and the recap carry the guide melody; the band plays fills between its phrases and backgrounds under it; the shout and the solos are the band's. This is the crooner chart as written [R: JAZZ.md strand B].
-- `voice`: as above, with the voice in.
 
 ## Rules
 

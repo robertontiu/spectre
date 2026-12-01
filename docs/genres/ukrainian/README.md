@@ -87,11 +87,11 @@ The ranking is the librarian's ([docs/v2/instrument-research.md](../../v2/instru
 
 ## Lead mode (V2 section 9)
 
-Default: an instrument lead (sopilka or violin) that carries the white voice's character: straight, open, forward. `vocal_ready`: no lead; a guide melody in the documented upper-voice register. `voice`: opt-in, but **no voicebank sings Ukrainian and no language profile exists**: wordless lines only, and no Lotte V voice for words in a statement track. Details and sources: [performance.md](performance.md) "Lead modes".
+Default: an instrument lead (sopilka or violin) that carries the white voice's character: straight, open, forward. `vocal_ready`: no lead; a guide melody in the documented upper-voice register. There is no `voice` mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only). Details and sources: [performance.md](performance.md) "Lead modes".
 
 ## Open issues
 
-1. **No voicebank sings Ukrainian, and docs/voice/languages/ has no `uk` profile.** `voice` mode can only be wordless.
+1. **Closed 2026-12-01: no `voice` mode.** Voice work was dropped (Spectre makes instrumentals only); the white voice's character is carried by the sopilka or violin lead.
 2. **Granularity:** the genre's separate standing is thin by V2 2.3 ("Granularity basis"). The `ethno_acoustic` strand has a stop-gap target and an unverified workflow. Decision for the owner.
 3. **The workflow after Melody is inferred**, and Melody-first rests on descriptions of the scene, not on a producer's account ([workflow.md](workflow.md)).
 4. **Missing instruments** (v1's list): a bandura of its own, a sopilka with its overblown register and the telenka, drymba, buben with jingles, accordion or bayan, duda, a Hutsul-style bowed fiddle; no hard, shouting or "white" voice, no male bass. The librarian ranks third-party candidates for sopilka (a recorder), drymba, bayan, duda and the frame drum (not yet evaluated by A/B).

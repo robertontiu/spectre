@@ -10,7 +10,7 @@ Genre id `techno` (the v1 master configuration `--genre techno` in `engine/genre
 |---|---|---|---|---|
 | 1 | brief | full | `brief` | feeling, strand, hook sound in words, length; proposes tempo and key |
 | 2 | loop (merge: palette + groove, with a one-line harmony and the hook's notes) | full, the genre's main craft | `palette`, `groove`, `harmony`, `melody` | the 8-bar loop: kick, its one sub source, hats, clap, percussion, the hook sound and its pattern, a rough balance. Locks tempo and key |
-| 3 | parts | light | `parts` | atmosphere beds, a second hook colour, dub stabs, voice fragments in `voice` mode |
+| 3 | parts | light | `parts` | atmosphere beds, a second hook colour, dub stabs, a wordless `vox2` fragment if wanted |
 | 4 | form | full | `form` | the DJ form by subtraction and return; an element in or out about every 16 bars |
 | 5 | detail + performance (merged) | full | `detail`, `performance` | the rides (the track's expression) and the few transition devices |
 | 6 | mix | full | `mix` | the kick leads; the low end and the drive are made here |

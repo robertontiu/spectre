@@ -19,7 +19,7 @@ Adds to [docs/steps/brief.md](../../steps/brief.md). All numbers and their prove
 | `ensemble` | 3-6 players: the instruments, which one leads | a proposal; Palette settles it |
 | `feel` | `straight` (default), `swing`, `mixed` | straight eighths are the idiom's main feel [V: a drum educator's account of the "ECM feel": "Even 8th notes"; reference.md] |
 | `meter_idea` | one line: the meter and grouping the piece is built on, or "4/4" | a proposal; the `cycle` step designs and locks it |
-| `lead_mode` | `instrument` (default), `vocal_ready`, `voice` | V2 section 9 |
+| `lead_mode` | `instrument` (default), `vocal_ready` (no `voice` mode: removed 2026-12-01 with voice work: Spectre makes instrumentals only) | V2 section 9 |
 | `given` | a tune the user supplies (parsed, never retyped), or `null` | melody.general.R7 |
 
 ## Nearest wrong feelings for this genre

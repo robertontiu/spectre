@@ -37,7 +37,7 @@ Cross-check carried from v1: the three sources agree on a dark guitar, a high-pa
 | mix.general.R1, target | the strand's curve ([master.md](master.md)); within ±4 dB per region | measured, see master.md |
 | mix.general.R2, lead masked share | at most 35% (shared); the counter-line at most 50% while the head plays | shared; the second value hand-tuned |
 | mix.general.R4, mono point | 80 Hz | v1, hand-tuned [R] |
-| mix.general.R7, lead level | +1.7 to +4.7 LU against the rest in head sections; +1 to +3 dB in `voice` mode | Gerdes & Siedenburg via reference.md (voice); instrument range converted from hand-tuned (sessions 022-028) |
+| mix.general.R7, lead level | +1.7 to +4.7 LU against the rest in head sections | Gerdes & Siedenburg via reference.md (a sung lead: +1 to +3 dB); instrument range converted from hand-tuned (sessions 022-028) |
 | mix.general.R10, returns | high-pass at least 200 Hz | Senior; White [R] |
 | mix.general.R11, width | not measured (the catalogue data is mono); warn outside -16 to -8 LU side minus mid; `classic`: no lower limit | hand-tuned; [R: MASTERING.md "Stereo width" for the scale] |
 | mix.general.R12, crest | per-region crest in the peak section at least 10 dB in the mids; warn | dynamics are kept [R: reference.md]; the value is hand-tuned, not measured |
@@ -52,7 +52,7 @@ Cross-check carried from v1: the three sources agree on a dark guitar, a high-pa
 - **mix.jazz_cool.R4** [tool] The timing offsets of Groove, Parts and Performance are intact: no track is time-aligned or delayed in the mix by more than 1 ms against its layer's placement. *Check:* `mix.timing_untouched`. *Source:* "do not 'fix' the hi-hat's early placement" [R: reference.md "Mixing", time alignment]; the players "are not quantised and not aligned" [R: "Characteristic imperfection"].
 - **mix.jazz_cool.R5** [guide] Balance a horn pair by level, not by EQ: within about 2 dB of each other when they are equals, and if they do not fuse, send it back to Parts for a register change (mix.general.R14). *Source:* PRODUCTION.md 2, point 7 [R]; [I].
 - **mix.jazz_cool.R6** [guide] Ride the soloist up 2-4 dB for the solo and back for the ensemble; that is the only automation the idiom needs. *Source:* White 2019 [R: reference.md].
-- **mix.jazz_cool.R7** [guide] Keep early reflections off a sung lead in `voice` mode: they smeared the words in the engine's test; send the voice to the reverb only. *Source:* [R: reference.md "Mixing", from MANUAL.md].
+- **mix.jazz_cool.R7** [guide] (retired 2026-12-01: voice work dropped, Spectre makes instrumentals only) Was: Keep early reflections off a sung lead in `voice` mode: they smeared the words in the engine's test; send the voice to the reverb only.
 - **mix.jazz_cool.R8** [guide] Brushes are noise: check them on the phone view between the hits, and lower or low-pass them in the mix, never in the master. *Source:* mix.general.R24; LESSONS.md [R].
 
 ## Rule room

@@ -24,7 +24,6 @@ Adds to [docs/steps/performance.md](../../steps/performance.md). The lead **sing
 ## Lead modes
 
 - `vocal_ready`: no lead; the guide melody is exported; exposed band lines are performed. performance.general.R10 applies.
-- `voice`: the voice replaces the instrument lead; [docs/voice/](../../voice/) plugs in; reference.md "Mixing the voice" holds the chain and the measured levels. Words: keep syllable rates singable ([melody.md](melody.md) R4); expect 50-60% of words on a dense guitar chorus at best.
 
 ## Rule room
 

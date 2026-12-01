@@ -42,7 +42,7 @@ The v1 source is [docs/JAZZ.md](../../JAZZ.md) (a brief for a sung swing cover).
 | "The swing feel in numbers" (all of it) | reference.md, whole; groove.md; performance.md | no |
 | "Harmony: keeping the chords and re-voicing them" | harmony.md, whole | no |
 | "Form and arrangement" | reference.md (v1's table); form.md | adapted: written sections, shorter solos, no shout |
-| "The voice" | reference.md "Voice mode", whole; used only in `voice` mode | no |
+| "The voice" | reference.md "Voice mode", kept as history; the voice mode was removed 2026-12-01 with voice work: Spectre makes instrumentals only | no |
 | "Layer roles and the EQ map", glue, low and top end, imperfection, nearest wrong sounds, census | reference.md; mix.md; palette.md | the rhythm-section rows unchanged; `lead` and `horn` rows added, hand-tuned |
 | "Mixing" | reference.md "Mixing"; mix.md | no |
 | "Catalogue measurements" (strands A-D) | not carried: the other genres' data. `jazz_combo` appears only as the comparison | |
@@ -63,7 +63,7 @@ Roles, the librarian's ranked candidates and the gaps are in [palette.md](palett
 
 - **Instrument lead (default).** A horn, the vibraphone, piano or guitar plays the head; a second voice plays the counter-line.
 - **Vocal-ready.** No lead; `exports/guide_melody.mid`; the counter-line and backgrounds keep 300 Hz-3 kHz open (parts.general.R8); fills between the guide melody's phrases.
-- **Voice (opt-in, experimental).** The voice replaces the instrument lead; the horns keep the counter-line and answer between phrases; reference.md "Voice mode". Unproven on swing material (session 021 went instrumental).
+- **No voice mode** (removed 2026-12-01 with voice work: Spectre makes instrumentals only).
 
 ## New check ids this genre asks for
 

@@ -73,7 +73,7 @@ Jazz has always re-arranged folk and sacred songs. Jan Johansson's *Jazz på sve
 | "The swing feel in numbers" | groove.md (ratios, studies, per-player table, drum vocabulary, ballads, up-tempo, set-ups, ghost notes); performance.md (soloist ratio, late downbeat, the recipe, singers); parts.md (bass and comping rows, kicks, bass ghost notes); form.md (trading fours, kicks as devices); brief.md ("Tempo and the song") |
 | "Harmony: keeping the chords and re-voicing them" | harmony.md (whole) |
 | "Form and arrangement" | form.md (the table, rate of change, length arithmetic); harmony.md (intro, tag and ending chords) |
-| "The voice" | performance.md ("Playing the head" for phrasing; "Voice mode" for the engine's voice); melody.md (range, syllables) |
+| "The voice" | performance.md ("Playing the head" for phrasing; the "Voice mode" section was removed 2026-12-01 with voice work); melody.md (range, syllables) |
 | "Layer roles and the EQ map": roles | parts.md |
 | ... EQ table, cross-check, glue, low end and top end | mix.md |
 | ... characteristic imperfection | groove.md, mix.md |
@@ -146,7 +146,6 @@ Roles, the librarian's ranked candidates and today's engine instruments are in [
 |---|---|
 | `instrument` (default) | one instrument in the voice's role: tenor sax in sessions 021-027; piano, guitar, trumpet, alto or vibraphone also fit. The comper answers between its phrases |
 | `vocal_ready` | the head arrangement with no lead; the head is exported as the guide melody (`exports/guide_melody.mid`) with a reference stem; fills sit between its phrases; the 300 Hz-3 kHz window stays open; solos stay instrumental |
-| `voice` (experimental, only on request) | the voice replaces the instrument lead in the heads; instruments answer and solo. All of v1's voice knowledge is in [performance.md](performance.md) "Voice mode" and [melody.md](melody.md) "Lead modes". No sung jazz track has been approved yet (session 021 went instrumental) |
 
 ## Engine mapping, then and now
 
@@ -162,7 +161,7 @@ JAZZ.md "Engine mapping" listed what the engine had on 2026-11-28 and ten gaps. 
 | 6. tempo-dependent swing | open: `swing8` is fixed per track; set it per section across a tempo ramp |
 | 7. downbeat-only delay for the lead | open as a key; done with `push_ms` plus a lower `swing8` (the recipe in performance.md) |
 | 8. rubato lead in ballads and intros | open |
-| 9. voice expression (scoop, fall, late vibrato, breath in `svs`) | open; the `sax` has all four |
+| 9. voice expression (scoop, fall, late vibrato, breath in `svs`) | closed 2026-12-01: the `svs` voice was removed with voice work; the `sax` has all four |
 | 10. walking-bass and comping generators | open by choice: every note is written by hand |
 
 Also there since: `jazzpiano` (fitted to the Iowa piano; usable for mid-register comping and exposed solo piano) and `sax` (tenor, alto). Keys, guitars, horns and chord tools as JAZZ.md lists them: `piano`, `ep`, `organ`, `vibraphone`; `cleanguitar`, `acguitar`; `ebass`, `bass`; `kitkick`, `kitsnare` (ghost notes by velocity), `kithat`, `kitride`, `kitcrash`; `brass` (sections), `woodwind`; chord qualities `6/9`, `13`, `7b9`, `m7b5`, `mmaj7`, `7b13`, `dim7`; chord styles `sustain`, `strum`, `stabs`, `arp`; section `bpm` ramps for the tag.

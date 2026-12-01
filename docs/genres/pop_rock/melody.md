@@ -8,10 +8,10 @@ The **sung melody**, whoever plays it. "Write it like a singer would: phrases wi
 
 ## Rules
 
-- **melody.pop_rock.R1** [tool] The verse theme's range is at most 9 semitones and the whole sung melody's at most 16 (a tenth), inside the lead instrument's range and, in `vocal_ready` and `voice` modes, the brief's voice range. *Check:* `melody.range`. *Source:* "a verse in a narrow low range" [R: reference.md]; the numbers are hand-tuned from a singer's comfortable range [I].
+- **melody.pop_rock.R1** [tool] The verse theme's range is at most 9 semitones and the whole sung melody's at most 16 (a tenth), inside the lead instrument's range and, in `vocal_ready` mode, the brief's voice range. *Check:* `melody.range`. *Source:* "a verse in a narrow low range" [R: reference.md]; the numbers are hand-tuned from a singer's comfortable range [I].
 - **melody.pop_rock.R2** [tool] Phrases breathe: no stretch of notes longer than 4 bars without a rest of at least a quarter note. *Check:* `melody.phrase_rests`, 4 bars. *Source:* "phrases with breaths (rests)" [R: reference.md]; 4 bars hand-tuned.
 - **melody.pop_rock.R3** [tool] The highest note of the whole melody occurs in a chorus, and its longest statement (at least 2 beats) is in the last chorus's variant. *Check:* `melody.climax`, configured: section kind `chorus`; held at least 2 beats in the final variant. *Source:* "one held peak note in the last chorus" [R: reference.md]; warn.
-- **melody.pop_rock.R4** [tool] In `voice` mode syllables are not too fast for words: no run of more than 4 syllables on 8th notes or shorter at tempos above 120. *Check:* `melody.syllable_rate`. *Source:* words lost in session 009 were "short syllables on 8th notes with soft consonants: that is a writing and note-length problem" [R: reference.md "Mixing the voice"]; the count is hand-tuned; warn.
+- **melody.pop_rock.R4** [tool] (retired 2026-12-01: voice work dropped, Spectre makes instrumentals only) Was: In `voice` mode syllables are not too fast for words: no run of more than 4 syllables on 8th notes or shorter at tempos above 120.
 - **melody.pop_rock.R5** [judge] The chorus melody has a hook a listener can name: the ledger gives the hook's notes and rhythm; it is stated at least twice inside one chorus; and the verse does not use it. *Source:* melody.general.R10 [R]; song.general.R8 [R]; the withholding in the verse is [I].
 - **melody.pop_rock.R6** [guide] If the song has a rhythmic cell (a 3-cycle against 4), let the hook's rhythm carry it too. *Source:* [R: LESSONS.md session 009].
 - **melody.pop_rock.R7** [guide] Verses speak, choruses sing: more notes and shorter values in the verse, fewer and longer in the chorus. *Source:* [R: reference.md "The 'vocal' role"]; [B: Perricone].
@@ -37,5 +37,4 @@ The **sung melody**, whoever plays it. "Write it like a singer would: phrases wi
 | `melody.range` | verse theme span; total span | at most 9; at most 16; warn | hand-tuned | R1 |
 | `melody.phrase_rests` | longest run without a quarter rest | 4 bars; error | hand-tuned | R2 |
 | `melody.climax` | where the highest note sits and how long it is held in the last chorus variant | in a chorus; at least 2 beats; warn | reference.md | R3 |
-| `melody.syllable_rate` (new; `voice` mode) | longest run of syllables on 8ths or shorter above 120 bpm | at most 4; warn | session 009 via reference.md; hand-tuned | R4 |
 | other `melody.*` checks | as shared | shared | shared | melody.general |

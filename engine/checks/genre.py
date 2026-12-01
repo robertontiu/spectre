@@ -1104,7 +1104,7 @@ def space_count(ctx, step, p):
     if len(rets) > p["max_returns"]:
         bad.append(f"{len(rets)} returns: {rets}")
     for t, tr in ctx.tracks.items():
-        if ctx.role(t) == "vocal" or ctx.inst_type(t) == "singer":
+        if ctx.role(t) == "vocal":
             continue
         if not (tr.get("sends") or tr.get("send_reverb") or tr.get("bus") and
                 ((ctx.P.get("buses") or {}).get(tr["bus"]) or {}).get("sends")):

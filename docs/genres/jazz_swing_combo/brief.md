@@ -58,7 +58,7 @@ Which of these fits is the tune's question. The brief proposes; Harmony locks.
 
 - `instrument` (default): one instrument takes the role the voice has on the reference records. Sessions 021-027 used the tenor saxophone "in the voice's role" [R: prompts/control/fixed-point.md]. Piano, archtop guitar, trumpet, alto or vibraphone can lead instead.
 - `vocal_ready`: the band plays the head arrangement with no lead; the comper's fills sit between the phrases of the guide melody.
-- `voice`: only when the prompt asks Spectre to sing (V2 section 9). Everything v1 learned about a sung jazz lead is in [performance.md](performance.md) "Voice mode".
+- No `voice` mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only): a prompt that asks for a sung jazz lead gets a horn or clarinet in the singer's place.
 
 History: JAZZ.md opened with a flagged conflict between a sung carol cover and ORCHESTRATION.md standing rules 13 and 15. V2 section 9 settles the lead question (instrument by default, voice on request). Rule 13 (no cover of a quoted piece unless the owner supplies it) is unchanged and is covered by brief.general.R8.
 

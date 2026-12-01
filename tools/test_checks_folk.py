@@ -18,10 +18,10 @@ from checks.ctx import Ctx  # noqa: E402
 from v2 import layers as LY  # noqa: E402
 from v2 import workflow as W  # noqa: E402
 
-CAROL = ["palette.no_voice", "palette.voice_for_words", "melody.given_source_verified", "melody.syncopation",
+CAROL = ["melody.given_source_verified", "melody.syncopation",
          "harmony.vocabulary", "form.strophic", "form.final_rit", "parts.satb_texture", "parts.melody_on_top",
-         "performance.phrase_lift", "performance.ensemble_spread", "performance.voice_word_alignment",
-         "mix.dynamics_light", "mix.one_space", "voice.words_heard", "parts.voice_parallels", "mix.low_boost",
+         "performance.phrase_lift", "performance.ensemble_spread",
+         "mix.dynamics_light", "mix.one_space", "parts.voice_parallels", "mix.low_boost",
          "mix.bus_gr"]
 JOC = ["melody.strain_bars", "melody.scale_membership", "harmony.vocabulary", "groove.afterbeat",
        "groove.low_drum_density", "parts.bass_on_beats", "parts.tiitura_constant", "performance.vibrato_placement",
@@ -91,30 +91,8 @@ def test_registered_and_configured():
         assert set(ids) <= on, (genre, sorted(set(ids) - on))
 
 
-def test_no_voice():
-    L = carol()
-    assert not bad(run("palette.no_voice", L, G))
-    L["palette"]["tracks"]["choir"] = {"inst": {"type": "choir"}, "vox": "instrument"}
-    r = run("palette.no_voice", L, G)
-    assert not bad(r) and "wordless" in (r.get("note") or ""), r
-    L["palette"]["tracks"]["sing"] = {"inst": {"type": "singer"}}          # vox defaults to vocal
-    assert bad(run("palette.no_voice", L, G))
-    L["brief"]["lead_mode"] = "voice"
-    assert not bad(run("palette.no_voice", L, G))
-
-
-def test_voice_for_words():
-    L = carol()
-    L["brief"]["lead_mode"] = "voice"
-    L["palette"]["tracks"]["sing"] = {"inst": {"type": "singer", "voice": "hanami"}, "role": "vocal"}
-    assert not bad(run("palette.voice_for_words", L, G))
-    L["palette"]["tracks"]["sing"]["inst"]["voice"] = "hanami-dark"
-    assert bad(run("palette.voice_for_words", L, G))
-
-
 def test_given_source_verified():
     L = carol()
-    assert run("palette.no_voice", L, G)  # smoke
     L["melody"].setdefault("marks", {})["given"] = {"source": "The First Nowell"}
     assert not bad(run("melody.given_source_verified", L, G))
     L["melody"]["marks"]["given"] = {"source": "Silent Night"}
@@ -200,26 +178,6 @@ def test_ensemble_spread():
         assert bad(run("performance.ensemble_spread", L, G, median_ms=[500, 1000]))
 
 
-def test_voice_word_alignment():
-    L = carol()
-    assert run("performance.voice_word_alignment", L, G).get("na") or \
-        not bad(run("performance.voice_word_alignment", L, G))
-    L["brief"]["lead_mode"] = "voice"
-    L["palette"]["tracks"]["sing"] = {"inst": {"type": "singer", "voice": "hanami"}, "role": "vocal"}
-    L["palette"]["tracks"]["tune"]["role"] = "keys"                         # the sung tune replaces the lead
-    L.setdefault("performance", {}).setdefault("tracks", {})["sing"] = {"push_ms": 0, "humanize_ms": 0}
-    L["melody"]["patterns"]["w"] = {"bars": 4, "sing": {"notes": "2:C5:4 8:D5:4", "lyrics": "hark the"}}
-    L["melody"]["patterns"]["w2"] = {"bars": 4, "sing": {"notes": "0:C5:4", "lyrics": "glad"}}
-    arr = L["form"]["arrangement"]
-    arr[0]["play"].append("w")
-    arr[1]["play"].append("w2")
-    r = run("performance.voice_word_alignment", L, G)
-    assert not any("push_ms" in i for i in r.get("items") or []), r
-    L["performance"]["tracks"]["sing"]["push_ms"] = 10
-    r = run("performance.voice_word_alignment", L, G)
-    assert bad(r) and any("push_ms" in i for i in r["items"]), r
-
-
 def test_dynamics_light():
     L = carol()
     assert not bad(run("mix.dynamics_light", L, G))
@@ -251,17 +209,6 @@ def test_one_space():
     _set_track(L2, "tune", "send_delay", 0.2)
     _set_track(L2, "sop", "send_reverb", 0.2)
     assert bad(run("mix.one_space", L2, G))                               # two returns
-
-
-def test_words_heard():
-    L = carol()
-    assert run("voice.words_heard", L, G).get("na")
-    L["brief"]["lead_mode"] = "voice"
-    assert run("voice.words_heard", L, G).get("skip")
-    L["mix"].setdefault("marks", {})["words_heard"] = {"heard": 7, "total": 8}
-    assert not bad(run("voice.words_heard", L, G))
-    L["mix"]["marks"]["words_heard"] = {"heard": 2, "total": 8}
-    assert bad(run("voice.words_heard", L, G))
 
 
 # ---------------------------------------------------------------- joc fixture: 4 bars of the dance at 120
@@ -535,23 +482,6 @@ def test_phrase_dip():
     assert GF._dip_db([], 0.05, 1.0, 0.15) is None
 
 
-def test_words_heard_lines():
-    import checks.genre_folk as GF
-    assert GF._norm_words("Ș-a dus, Domnu'! Glo-ri-a") == ["sa", "dus", "domnu", "gloria"]
-    L = carol()
-    L["brief"]["lead_mode"] = "voice"
-    L["palette"]["tracks"]["sing"] = {"inst": {"type": "singer", "voice": "hanami"}, "role": "vocal"}
-    L["palette"]["tracks"]["tune"]["role"] = "keys"
-    L["melody"]["patterns"]["w"] = {"bars": 4, "sing": {"notes": "2:C5:4 8:D5:4 12:E5:2", "lyrics": "Glo-ri-a"}}
-    for a in L["form"]["arrangement"]:
-        a["play"].append("w")
-    c = Ctx(None, layers=L, genre=G)
-    assert c.P, "the fixture merges"
-    lines = GF._worded_lines(c)
-    assert len(lines) == 3 and lines[0][2] == "Glo-ri-a" and lines[0][3] == "sing", lines
-    assert lines[0][0] < lines[1][0] and lines[0][1] > lines[0][0]
-
-
 def test_bus_gr(tmp_path):
     import json as _json
     P = {"title": "bus test", "bpm": 120, "seed": 3,
@@ -593,7 +523,6 @@ def test_folk_strand_blocks():
     assert eff("master.plr", "master", "caroling")["params"]["min"] == 12
     assert eff("master.plr", "master", "caroling", strand="choir")["params"]["min"] == 14
     assert eff("mix.low_boost", "mix", "caroling")["severity"] == "error"
-    assert eff("mix.low_boost", "mix", "caroling", strand="acappella")["severity"] == "off"
     for g, s in (("romanian", "taraf"), ("romanian", "acoustic_unmeasured"), ("ukrainian", "ethno_acoustic")):
         assert "kick" in eff("clarity.role_empty", "palette", g)["params"]["core"]
         assert "kick" not in eff("clarity.role_empty", "palette", g, strand=s)["params"]["core"]

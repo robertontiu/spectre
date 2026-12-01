@@ -1,6 +1,6 @@
 # Joc țigănesc: Mix (genre config)
 
-Adds to [docs/steps/mix.md](../../steps/mix.md). Background, the full EQ map and its sources: [reference/mix-and-master.md](reference/mix-and-master.md) ("Layering and EQ carving", "Era assessment"). Voices: [reference/voice-mode.md](reference/voice-mode.md).
+Adds to [docs/steps/mix.md](../../steps/mix.md). Background, the full EQ map and its sources: [reference/mix-and-master.md](reference/mix-and-master.md) ("Layering and EQ carving", "Era assessment"). The voice reference (reference/voice-mode.md) was removed on 2026-12-01 with voice work; citations to it point into git history.
 
 ## How this band is mixed
 
@@ -43,7 +43,7 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). Background, the full EQ map and
 
 - **mix.joc_tiganesc.R1** [tool] No `ott`, no clipper, no multiband compressor, no added air layer; the band bus compressor is at most 2:1 with at most 2 dB of gain reduction. *Checks:* `mix.dynamics_light` (new; reads the mix layer), `mix.bus_gr` (new; the bus's gain-reduction trace on a window render of the loudest section). *Source:* "No `ott`, no `clip`, no air layer"; 2:1 and 1-2 dB (Beat Kitchen) [R: mix-and-master.md "Glue", "How to build it"].
 - **mix.joc_tiganesc.R2** [tool] One space for the band: every instrument sends to the same single return, and no second reverb or delay return is active (strand `taraf`: no delay at all). *Check:* `mix.one_space` (new). *Source:* "one shared short room or plate for the whole band"; "one short `room` return sent from every instrument (no hall)" [R].
-- **mix.joc_tiganesc.R3** [tool] A call or shout (a wordless one in any mode, a worded one in `voice` mode) sits under the violin: the call stems are 3-6 LU under the violin stem in the sections where both sound. *Check:* `mix.lead_level`, applied to the `call` role against the lead. *Source:* [R: voice-mode.md "Starting chains"; hand-tuned there].
+- **mix.joc_tiganesc.R3** [tool] A wordless call or shout sits under the violin: the call stems are 3-6 LU under the violin stem in the sections where both sound. *Check:* `mix.lead_level`, applied to the `call` role against the lead. *Source:* hand-tuned (in the voice-mode reference's "Starting chains", removed 2026-12-01 with voice work, in git history).
 - **mix.joc_tiganesc.R4** [judge] The space matches the brief's sound world, and the ledger says which of the two tastes it is: for the dry acoustic reading a short room with small sends and no long tail; for the studio or wedding-band reading a plate of about 1.4-2.1 s. A `taraf` brief described as dry with a long plate on everything, or the reverse with no reason, fails. *Source:* [R: band-and-patterns.md "Chitară rece"; voice-mode.md, Stoichiță 2024]. (Read with mix.general.R16.)
 - **mix.joc_tiganesc.R5** [guide] Do not brighten the band, or a voice, to meet a curve. Where the top sits under the target, say so and leave it. *Source:* [R: LESSONS.md, 010; voice-mode.md "Mastering"].
 - **mix.joc_tiganesc.R6** [guide] If the low mids are thick, the cause is usually the guitar's body against the bass and the tobă's knock: change the tuning or the voicing before cutting. The measured taraf is 4-5 dB leaner at 125-250 Hz than a pop-rock mix. *Source:* [R: "Era assessment"]; mix.general.R20.
@@ -61,7 +61,7 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). Background, the full EQ map and
 | `mix.dynamics_light` (new) | presence of `ott`, clipper, multiband; bus compressor ratio | none; at most 2:1; warn | reference (Beat Kitchen) | R1 |
 | `mix.bus_gr` (new) | the bus compressor's gain reduction (99th percentile, 10 ms frames) | at most 2 dB; warn | reference (Beat Kitchen) | R1 |
 | `mix.one_space` (new) | returns in use; every instrument's send target | one return; warn | reference | R2 |
-| `mix.lead_level` | violin against the rest; in voice mode, `call` stems against the violin | -7.5 to +1.5 LU; calls 3-6 LU under; warn | measured (session 010); calls hand-tuned | mix.general.R7; R3 |
+| `mix.lead_level` | violin against the rest; `call` stems against the violin | -7.5 to +1.5 LU; calls 3-6 LU under; warn | measured (session 010); calls hand-tuned | mix.general.R7; R3 |
 | `spectrum.target_dev` | against the strand's curve | warn only; up to 6 dB deficit above 6.4 kHz accepted (`taraf`) | reference | mix.general.R1 |
 | `mix.width` | side minus mid | at most -8.5 LU; warn | reference; hand-tuned | mix.general.R11 |
 | `mix.eq_extreme` | per-band gain | at most 3 dB; warn | reference | mix.general.R13 |
@@ -72,4 +72,4 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). Background, the full EQ map and
 
 ## Sources
 
-[R] reference/mix-and-master.md; reference/band-and-patterns.md; reference/voice-mode.md; docs/LESSONS.md (010).
+[R] reference/mix-and-master.md; reference/band-and-patterns.md; the former reference/voice-mode.md (in git history); docs/LESSONS.md (010).

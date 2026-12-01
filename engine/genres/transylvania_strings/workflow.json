@@ -16,6 +16,5 @@
  "priority": [["ga"], ["melody", "performance"], ["mix"]],
  "bass": "parts",
  "tempo_key": "melody",
- "voice_keeps_lead": "the fiddle never hands the tune over: dancers sing over it while it plays on, more plainly ('it is mandatory to go on with the melody as long as the dancers still sing it', Pávai 2020 via Szalay 2021), and often sing only one half of the tune (Pávai 1993 p. 178)",
  "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
 }

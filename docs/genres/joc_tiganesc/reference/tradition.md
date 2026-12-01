@@ -1,5 +1,7 @@
 # Joc țigănesc reference: the term, the players, the wedding, the map of regions
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 Used by [../brief.md](../brief.md), [../form.md](../form.md) and the [README](../README.md).
 
 Carried **verbatim** from `docs/JOC_TIGANESC.md` (v1, lines 1-4, 27-30, 88-97, 207-220) on 2026-11-30, so that nothing is lost when the v1 doc is retired. Paths such as `docs/...` and `examples/...` are repository paths. Step agents do not read this file whole: the step configs cite the section they need.

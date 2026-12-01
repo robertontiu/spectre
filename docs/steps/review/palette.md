@@ -16,4 +16,4 @@ Derived from [../palette.md](../palette.md). Only its `[judge]` rules, as goals.
 
 - `palette.general.R11` **The lead mode is respected.**
   - Evidence: `lead_mode` in the brief; the tracks whose role is `lead`.
-  - Fail when: `vocal_ready` and a lead instrument is cast; or `voice` and an instrument is cast as the lead alongside the voice (an instrument that answers between phrases passes).
+  - Fail when: `vocal_ready` and a lead instrument is cast.

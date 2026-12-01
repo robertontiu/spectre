@@ -34,7 +34,7 @@ A brief that names no strand aims at the modern era and the Brief step picks the
 
 - `instrument` (default): the lead synth is the singer. In the breakdown a piano or the lead states the theme slowly.
 - `vocal_ready`: natural for the mainstream end of the genre, which is now mostly vocal (at least 5 of the A State of Trance 2024 top 10 credit a singer; underground uplifting about 96% instrumental) [R: reference.md "Vocals", How common each is]. The brief names the range to keep clear; the sources describe "mezzo-soprano to soprano female soloists" (male singers too), mostly without verse and chorus. The breakdown is the voice's classic home.
-- `voice` (experimental, only when the prompt asks): **changed from v1**, where a voice was "the producer's choice for each track". When it is on, reference.md "Vocals", "Vocals in a radio edit" and "Mixing the voice" hold everything v1 learned (three ways to use a voice, where and how much, processing, svs voices in a trance mix), and the voice replaces the lead synth as the carrier of the hook.
+- No `voice` mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only). v1 let the producer choose a voice per track; reference.md "Vocals" stays as research for `vocal_ready`, and the lead synth carries the hook.
 
 ## The feeling, and the nearest wrong ones
 

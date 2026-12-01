@@ -25,7 +25,7 @@ Adds to [docs/steps/performance.md](../../steps/performance.md). **The main step
 
 ## Rules
 
-- **performance.transylvania_strings.R1** [judge] Where a section is sung (voice mode) or marked as a sung dance, the fiddle keeps playing the tune and plays it plainer than in the unsung repeats of the same tune: fewer ornaments and no running figuration there. A sung section in which the fiddle rests, or figures as densely as elsewhere, fails. *Source:* [V: Szalay 2021].
+- **performance.transylvania_strings.R1** [judge] Where a section is marked as a sung dance (on the records the dancers sing; here wordless calls or nothing), the fiddle keeps playing the tune and plays it plainer than in the unsung repeats of the same tune: fewer ornaments and no running figuration there. A sung section in which the fiddle rests, or figures as densely as elsewhere, fails. *Source:* [V: Szalay 2021].
 - **performance.transylvania_strings.R2** [judge] The prímás leads every seam: for each new tune and each new dance the ledger says how the fiddle brings it in (alone for the first beats or bars, or with a pick-up passage in the last bar of the tune before), and the performed lead shows it. *Source:* [V: Szalay 2021].
 - **performance.transylvania_strings.R3** [guide] Build each tune's repeats as a rise: first plain, then figured, then with the drone string or in the low octave, the most figured last. *Source:* [V: Szalay 2021]; the order is [I].
 - **performance.transylvania_strings.R4** [guide] Use the open string as a drone under the tune where the key gives one (G, D, A, E), in the engine `d=` on the neighbouring string. *Source:* [V: Szalay 2021].
@@ -34,9 +34,9 @@ Adds to [docs/steps/performance.md](../../steps/performance.md). **The main step
 - **performance.transylvania_strings.R7** [guide] The exposed lines after the lead are the kontra's accents and the bass's attacks: perform them (velocity per pulse, a shorter note before the accent) before adding anything to the fiddle. *Source:* [V: Pávai 1993 pp. 90-92].
 - **performance.transylvania_strings.R8** [guide] No concert rubato in a dance, no wide continuous vibrato, no portamento on every interval: those are the restaurant orchestra. *Source:* [I]; [brief.md](brief.md) R5.
 
-## Voice mode (opt-in) and wordless voices
+## Wordless voices
 
-Sung words: the dancers' song over a slow dance or a csárdás, with the fiddle (R1); one strophe or half a strophe at a time. Shouted verses: on the dance's pulse, at the tempo steps. Wordless whoops are instruments and may sound in any mode. The vocal docs (docs/voice/) apply to the sung voice; a Hungarian text cannot be sung by the engine today ([README.md](README.md) "Open issues").
+Wordless whoops and calls are instruments: on the dance's pulse, at the tempo steps. Sung words (the dancers' song over a slow dance or a csárdás) were removed with voice work on 2026-12-01; on a sung dance the fiddle plays more cantabile (R1).
 
 ## Rule room
 

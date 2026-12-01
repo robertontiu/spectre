@@ -1,5 +1,7 @@
 # Joc țigănesc reference: the band, harmony and scales, the patterns, the engine mapping, session 010
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 Used by [../palette.md](../palette.md), [../harmony.md](../harmony.md), [../groove.md](../groove.md) and [../parts.md](../parts.md). Engine instrument names are v1 synth names; v2 casting (bank instruments) is in [../palette.md](../palette.md). The cimbalom stays Spectre's own synth: no third-party sample has an acceptable licence ([instrument-research.md](../../../v2/instrument-research.md) section 4).
 
 Carried **verbatim** from `docs/JOC_TIGANESC.md` (v1, lines 48-74, 134-144) on 2026-11-30, so that nothing is lost when the v1 doc is retired. Paths such as `docs/...` and `examples/...` are repository paths. Step agents do not read this file whole: the step configs cite the section they need.
