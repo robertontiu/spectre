@@ -21,3 +21,7 @@ Derived from [../mix.md](../mix.md). Only its `[judge]` rules, as goals. How rev
 - `mix.general.R17` **The mix keeps what was locked.**
   - Evidence: the performance block's locks and its lead loudness span; the lead's span in the premaster (`performance.loudness_span` re-run); the detail block's locked stops and silences; level in those bars.
   - Fail when: the lead's span has shrunk below the genre's minimum or by more than half; or a locked silence or stop now carries reverb or delay tails above the level the detail block recorded.
+
+- `mix.general.R30` **The depth plan is written and the moves follow it.**
+  - Evidence: the ledger's front and back lists and the moves for each source behind; the `mix.front_back`, `mix.shared_space` and `mix.aliasing` results (warnings included); queued requests.
+  - Fail when: no source is named as in front or behind; or a source stated as behind has no move that puts it there (level, shared-room send, pre-delay, high cut); or a warning from one of the three checks has no mix move, queued request or stated reason in the ledger. Name the source or the check.

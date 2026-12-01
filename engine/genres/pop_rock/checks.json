@@ -432,6 +432,25 @@
      }
     },
     "mix.md R6, R10: bus and mix-bus compression 2:1 taking 2-3 dB (reference.md 'Glue', 'How to build'); a drum bus up to 4:1 moving 4-5 dB (reference.md D table: CLA, SOS 2007)"
+   ],
+   "mix.front_back": [
+    "warn",
+    {
+     "min_lu": 3
+    },
+    "mix.md R15: the lead at least 3 LU over the drums in every section it plays; De Man et al. 2014 (64 mixes: the lead vocal about 6.4 LU over the drums' sum, SD 1.5 for the vocal), the mean less about two SD, rounded down; measured on sung leads, applied to an instrument lead [I]"
+   ],
+   "mix.shared_space": [
+    "warn",
+    {
+     "lead_in_common": true
+    },
+    "mix.md R16: one shared room carries the band and the lead (a small send; the lead's front comes from level and pre-delay: Heimer, SOS 2025; Senior, SOS 2008); RRL -20 to -9 LU as shared (De Man et al. 2017)"
+   ],
+   "mix.aliasing": [
+    "warn",
+    null,
+    "mix.md R17: as shared (-10 dB ANMR, Kahles et al. 2019)"
    ]
   },
   "master": {
