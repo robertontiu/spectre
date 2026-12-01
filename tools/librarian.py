@@ -136,14 +136,16 @@ def entry(lid, a):
     if probs:
         return 1
     if a.write:
-        m = B.load_manifest()
-        old = next((x for x in m["resources"] if x["id"] == lid), None)
-        if old:
-            r["bank"]["ratings"] = (old.get("bank") or {}).get("ratings", {})
-            m["resources"][m["resources"].index(old)] = r
-        else:
-            m["resources"].append(r)
-        _manifest_write(m)
+        import manifest
+        with manifest.locked(B.MANIFEST):
+            m = B.load_manifest()
+            old = next((x for x in m["resources"] if x["id"] == lid), None)
+            if old:
+                r["bank"]["ratings"] = (old.get("bank") or {}).get("ratings", {})
+                m["resources"][m["resources"].index(old)] = r
+            else:
+                m["resources"].append(r)
+            _manifest_write(m)
         print(f"recorded {lid} in engine/third_party.json")
     return 0
 
@@ -350,15 +352,23 @@ def verdict(folder, pick, by):
 # ------------------------------------------------------------------ ratings
 
 def _store(lid, role, part, value):
-    m = B.load_manifest()
-    lib = next(r for r in m["resources"] if r["id"] == lid)
-    rt = lib["bank"].setdefault("ratings", {}).setdefault(role, {})
-    rt[part] = value
-    _manifest_write(m)
+    import manifest
+    with manifest.locked(B.MANIFEST):
+        m = B.load_manifest()
+        lib = next(r for r in m["resources"] if r["id"] == lid)
+        rt = lib["bank"].setdefault("ratings", {}).setdefault(role, {})
+        rt[part] = value
+        _manifest_write(m)
     print(f"stored {part} for {lid} / {role} in engine/third_party.json")
 
 
 def rate(lid, role, verdict_=None, note=None):
+    import manifest
+    with manifest.locked(B.MANIFEST):
+        return _rate(lid, role, verdict_, note)
+
+
+def _rate(lid, role, verdict_=None, note=None):
     m = B.load_manifest()
     lib = next((r for r in m["resources"] if r["id"] == lid and r.get("bank")), None)
     if not lib:

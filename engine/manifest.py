@@ -8,9 +8,13 @@ manifest's folder). `load` puts the lists back inline, so every reader sees `lib
 
     python3 engine/manifest.py split   # move inline bank file lists out (idempotent)
 """
+import contextlib
+import fcntl
+import hashlib
 import json
 import os
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MANIFEST = os.path.join(HERE, "third_party.json")
@@ -19,6 +23,25 @@ FILES_DIR = "bank_files"
 
 def _external(r):
     return r.get("kind") == "files" and "bank" in r
+
+
+@contextlib.contextmanager
+def locked(path=MANIFEST):
+    """Hold this around a load-change-save, so two agents writing at once cannot drop each other's change."""
+    tag = hashlib.sha1(os.path.abspath(path).encode()).hexdigest()[:12]
+    with open(os.path.join(tempfile.gettempdir(), f"spectre-manifest-{tag}.lock"), "w") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(f, fcntl.LOCK_UN)
+
+
+def _write(p, text):
+    """Atomic: a reader never sees half a file."""
+    tmp = f"{p}.{os.getpid()}.tmp"
+    open(tmp, "w", encoding="utf-8").write(text)
+    os.replace(tmp, p)
 
 
 def load(path=MANIFEST):
@@ -50,14 +73,15 @@ def save(m, path=MANIFEST, split=False):
             os.makedirs(os.path.dirname(p), exist_ok=True)
             text = _dump_files(r["id"], r["files"])
             if not (os.path.exists(p) and open(p, encoding="utf-8").read() == text):
-                open(p, "w", encoding="utf-8").write(text)
+                _write(p, text)
             r = dict(r, files=rel)
         out["resources"].append(r)
-    open(path, "w", encoding="utf-8").write(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
+    _write(path, json.dumps(out, indent=1, ensure_ascii=False) + "\n")
 
 
 if __name__ == "__main__":
     if sys.argv[1:] != ["split"]:
         sys.exit(__doc__)
-    save(load(), split=True)
+    with locked():
+        save(load(), split=True)
     print(f"bank file lists in engine/{FILES_DIR}/")
