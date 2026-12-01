@@ -1,0 +1,178 @@
+{
+ "genre": "caroling",
+ "_about": "The caroling pool (docs/genres/caroling/palette.md; librarian: docs/v2/instrument-research.md, caroling row). The four parts are cast on one family (palette.caroling.R4): brass, strings, organ or bells. Every role is an own synth today; the librarian's sampled first choices (vsco2ce, war_tuba, vcsl, salamander_grand) are under `wanted` until they are bank definitions. Wordless voices are instruments (owner decision 2026-12-01) but not cast as the parts by default.",
+ "instruments": [
+  {
+   "role": "trumpet",
+   "def": "synth.brass",
+   "override": {
+    "synth": {
+     "section": "trumpets",
+     "players": 1
+    }
+   }
+  },
+  {
+   "role": "horn",
+   "def": "synth.brass",
+   "override": {
+    "synth": {
+     "section": "horns",
+     "players": 1
+    }
+   }
+  },
+  {
+   "role": "trombone",
+   "def": "synth.brass",
+   "override": {
+    "synth": {
+     "section": "trombones",
+     "players": 1
+    }
+   }
+  },
+  {
+   "role": "tuba",
+   "def": "synth.brass",
+   "override": {
+    "synth": {
+     "section": "tuba"
+    }
+   }
+  },
+  {
+   "role": "violin",
+   "def": "synth.violin"
+  },
+  {
+   "role": "viola",
+   "def": "synth.viola"
+  },
+  {
+   "role": "cello",
+   "def": "synth.cello"
+  },
+  {
+   "role": "strings",
+   "def": "synth.strings"
+  },
+  {
+   "role": "organ",
+   "def": "synth.organ"
+  },
+  {
+   "role": "handbells",
+   "def": "synth.bell"
+  },
+  {
+   "role": "tubular_bells",
+   "def": "synth.bell"
+  },
+  {
+   "role": "celesta",
+   "def": "synth.celesta"
+  },
+  {
+   "role": "glockenspiel",
+   "def": "synth.glockenspiel"
+  },
+  {
+   "role": "sleigh_bells",
+   "def": "synth.sleighbells"
+  },
+  {
+   "role": "piano",
+   "def": "synth.piano"
+  },
+  {
+   "role": "guitar",
+   "def": "synth.acguitar"
+  },
+  {
+   "role": "lead_flute",
+   "def": "synth.woodwind",
+   "override": {
+    "synth": {
+     "instrument": "flute"
+    }
+   }
+  },
+  {
+   "role": "lead_oboe",
+   "def": "synth.woodwind",
+   "override": {
+    "synth": {
+     "instrument": "oboe"
+    }
+   }
+  }
+ ],
+ "wanted": [
+  {
+   "role": "trumpet",
+   "why": "weak",
+   "note": "librarian: vsco2ce > iowa_mis > musescore_general > own synth (trumpets and cornets); not yet bank definitions"
+  },
+  {
+   "role": "horn",
+   "why": "weak",
+   "note": "librarian: vsco2ce > iowa_mis > own synth"
+  },
+  {
+   "role": "trombone",
+   "why": "weak",
+   "note": "librarian: vsco2ce > iowa_mis > own synth"
+  },
+  {
+   "role": "tuba",
+   "why": "weak",
+   "note": "librarian: war_tuba > vsco2ce > iowa_mis; the own tuba is the worst-fitted brass model (MANUAL.md)"
+  },
+  {
+   "role": "euphonium",
+   "why": "missing",
+   "note": "librarian: vsco2ce > iowa_mis > musescore_general; no cornet, euphonium or flugelhorn model: trumpet and trombone stand in (palette.caroling.R5)"
+  },
+  {
+   "role": "violin",
+   "why": "weak",
+   "note": "librarian: vsco2ce > own synth (strings SATB); not yet bank definitions"
+  },
+  {
+   "role": "organ",
+   "why": "weak",
+   "note": "librarian: vcsl > vsco2ce > own synth > freepats_organs (pipe organ); not yet bank definitions"
+  },
+  {
+   "role": "handbells",
+   "why": "weak",
+   "note": "librarian: vcsl > own synth (handbells, handchimes); the own `bell` is a generic bell, no hand-chime model"
+  },
+  {
+   "role": "harp",
+   "why": "missing",
+   "note": "librarian: vcsl > vsco2ce > etherealwinds_harp; no own harp model"
+  },
+  {
+   "role": "glockenspiel",
+   "why": "weak",
+   "note": "librarian: vcsl > vsco2ce > own synth"
+  },
+  {
+   "role": "sleigh_bells",
+   "why": "weak",
+   "note": "librarian: vcsl > vsco2ce"
+  },
+  {
+   "role": "piano",
+   "why": "weak",
+   "note": "librarian: salamander_grand > headroom_piano"
+  },
+  {
+   "role": "church_reverb",
+   "why": "missing",
+   "note": "librarian: voxengo_ir > aachen_air > own synth; a mix return, not a pool instrument: the bank has no impulse-response definitions"
+  }
+ ]
+}

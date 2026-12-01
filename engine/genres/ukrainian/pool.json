@@ -1,0 +1,115 @@
+{
+ "genre": "ukrainian",
+ "_about": "The Ukrainian folk-trap pool (docs/genres/ukrainian/palette.md; librarian: docs/v2/instrument-research.md, ukrainian row). The trap side uses the own kit and the `808` type directly (Groove); the folk side is own synths today, most of them declared stand-ins (palette.ukrainian.R5). Wordless voices (`vox2`, `choir`) are instruments (owner decision 2026-12-01) played through the singer types, not bank definitions.",
+ "instruments": [
+  {
+   "role": "sopilka",
+   "def": "synth.nai"
+  },
+  {
+   "role": "violin",
+   "def": "synth.violin"
+  },
+  {
+   "role": "tsymbaly",
+   "def": "synth.cimbalom"
+  },
+  {
+   "role": "bandura",
+   "def": "synth.cimbalom"
+  },
+  {
+   "role": "kobza",
+   "def": "synth.pluck"
+  },
+  {
+   "role": "trembita",
+   "def": "synth.trembita"
+  },
+  {
+   "role": "lira",
+   "def": "synth.lira"
+  },
+  {
+   "role": "duda",
+   "def": "synth.dudas"
+  },
+  {
+   "role": "accordion",
+   "def": "synth.accordion"
+  },
+  {
+   "role": "kit",
+   "def": "synth.kit"
+  },
+  {
+   "role": "pluck",
+   "def": "synth.pluck"
+  },
+  {
+   "role": "keys",
+   "def": "synth.piano"
+  },
+  {
+   "role": "pad",
+   "def": "synth.strings"
+  }
+ ],
+ "wanted": [
+  {
+   "role": "808",
+   "why": "missing",
+   "note": "the own `808` synth type (engine/instruments.py) is the librarian's only choice for the 808 and the trap drums (docs/v2/instrument-research.json `pools` `trap_808_and_drums`: own_synth); it is not a bank definition, so tracks use the type directly, as in the hiphop pool"
+  },
+  {
+   "role": "tsymbaly",
+   "why": "weak",
+   "note": "the own `cimbalom` synth has never been ear-tested against a recording (flagged, not judged); librarian: own_synth > musescore_general"
+  },
+  {
+   "role": "bandura",
+   "why": "missing",
+   "note": "no bandura model (v1: `cimbalom` damped 0.5-0.8 or `pluck`); librarian: own_synth > vcsl > etherealwinds_harp, not yet bank definitions"
+  },
+  {
+   "role": "sopilka",
+   "why": "weak",
+   "note": "the generic wind model stands in: no overblown register, no telenka; librarian: vcsl > freepats_misc (a recorder), not yet bank definitions"
+  },
+  {
+   "role": "trembita",
+   "why": "weak",
+   "note": "librarian: own_synth only; play only its natural harmonics (palette.ukrainian.R6)"
+  },
+  {
+   "role": "lira",
+   "why": "weak",
+   "note": "librarian: own_synth only"
+  },
+  {
+   "role": "drymba",
+   "why": "missing",
+   "note": "librarian: freepats_misc; no own model, not a bank definition"
+  },
+  {
+   "role": "violin",
+   "why": "weak",
+   "note": "librarian: own_synth > vsco2ce > iowa_mis; no Hutsul-style fiddle"
+  },
+  {
+   "role": "accordion",
+   "why": "weak",
+   "note": "librarian: freepats_accordion > musescore_general (bayan); not yet bank definitions"
+  },
+  {
+   "role": "duda",
+   "why": "weak",
+   "note": "librarian: freepats_misc; the own `dudas` stands in"
+  },
+  {
+   "role": "frame_drum",
+   "why": "missing",
+   "note": "buben with jingles: librarian vcsl; no own model"
+  }
+ ]
+}

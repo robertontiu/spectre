@@ -1,0 +1,105 @@
+{
+ "genre": "latvian",
+ "_about": "The Latvian folk-trap pool (docs/genres/latvian/palette.md; librarian: docs/v2/instrument-research.md, latvian row). The trap side uses the own kit and the `808` type directly (Groove); the folk side is own synths today, several declared stand-ins (palette.latvian.R5). Wordless `choir` and `vox2` for the drone and the group are instruments (owner decision 2026-12-01), played through the singer types, not bank definitions.",
+ "instruments": [
+  {
+   "role": "kokle",
+   "def": "synth.kokle"
+  },
+  {
+   "role": "dudas",
+   "def": "synth.dudas"
+  },
+  {
+   "role": "drone",
+   "def": "synth.dudas"
+  },
+  {
+   "role": "stabule",
+   "def": "synth.nai"
+  },
+  {
+   "role": "violin",
+   "def": "synth.violin"
+  },
+  {
+   "role": "giga",
+   "def": "synth.lira"
+  },
+  {
+   "role": "taure",
+   "def": "synth.trembita"
+  },
+  {
+   "role": "accordion",
+   "def": "synth.accordion"
+  },
+  {
+   "role": "toba",
+   "def": "synth.toba"
+  },
+  {
+   "role": "kit",
+   "def": "synth.kit"
+  },
+  {
+   "role": "pluck",
+   "def": "synth.pluck"
+  },
+  {
+   "role": "keys",
+   "def": "synth.piano"
+  },
+  {
+   "role": "pad",
+   "def": "synth.strings"
+  }
+ ],
+ "wanted": [
+  {
+   "role": "808",
+   "why": "missing",
+   "note": "the own `808` synth type (engine/instruments.py) is the librarian's only choice for the 808 and the trap drums (docs/v2/instrument-research.json `pools` `trap_808_and_drums`: own_synth); it is not a bank definition, so tracks use the type directly, as in the hiphop pool"
+  },
+  {
+   "role": "kokle",
+   "why": "weak",
+   "note": "librarian: own_synth > vcsl > etherealwinds_harp; one kokle type only (no second type)"
+  },
+  {
+   "role": "dudas",
+   "why": "weak",
+   "note": "librarian: freepats_misc > musescore_general; not yet bank definitions; the own `dudas` stays"
+  },
+  {
+   "role": "stabule",
+   "why": "weak",
+   "note": "the generic wind model stands in; librarian: vcsl > freepats_misc (a recorder), not yet bank definitions"
+  },
+  {
+   "role": "accordion",
+   "why": "weak",
+   "note": "librarian: freepats_accordion > musescore_general (garmoška); not yet bank definitions"
+  },
+  {
+   "role": "tridekšnis",
+   "why": "weak",
+   "note": "librarian: own_synth (`tridksnis`) > vcsl; not a bank definition yet, tracks use the type"
+  },
+  {
+   "role": "frame_drum",
+   "why": "missing",
+   "note": "librarian: vcsl; bungas and tree-trunk drums have no model"
+  },
+  {
+   "role": "vargans",
+   "why": "missing",
+   "note": "no jaw harp model"
+  },
+  {
+   "role": "half_part_voice",
+   "why": "missing",
+   "note": "no hard, penetrating high folk voice; no voicebank sings Latvian"
+  }
+ ]
+}

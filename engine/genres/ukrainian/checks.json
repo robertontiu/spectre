@@ -1,26 +1,427 @@
 {
  "extends": "base",
- "_about": "The new checks of docs/genres/ukrainian/*.md 'Checks needed' tables, turned on at their steps. The other rows of those tables (overrides of library checks) are not yet carried over: TODO when the ukrainian workflow is first run.",
+ "engine_genre": "hiphop",
+ "_about": "Check settings of docs/genres/ukrainian/*.md (tool rules, 'Checks needed', overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. checks.json cannot key a setting by strand, lead mode or brief style: the default strand (folk_trap, 808-led) is configured and the reason says what is read in review.",
+ "checks": {
+  "brief.in_genre_range": [
+   "error",
+   {
+    "tempo": [
+     130,
+     160
+    ],
+    "length": "2:30-3:30"
+   },
+   "brief.md brief.ukrainian.R1: 130-160 bpm, 2:30-3:30 (genres.json trap, hiphop); an acoustic strand carries a deviation"
+  ],
+  "brief.fields": [
+   "error",
+   {
+    "strands": [
+     "folk_trap",
+     "ethno_acoustic"
+    ]
+   },
+   "brief.md brief.ukrainian.R2: the strand list of master.md (null = folk_trap)"
+  ],
+  "clarity.role_empty": [
+   "error",
+   {
+    "core": [
+     "kick",
+     "808|sub",
+     "snare|clap",
+     "hats",
+     "lead",
+     "pluck|keys|pad"
+    ]
+   },
+   "palette.md palette.ukrainian.R1 (palette.general.R3): eqmaps hiphop; folk roles [I]. vocal_ready mode (no folk lead) and acoustic strands (no kit) are not keyable: read in review"
+  ],
+  "clarity.low_end_owner": [
+   "warn",
+   {
+    "sub_hz": 150,
+    "min_down_db": 12,
+    "low_roles": [
+     "kick",
+     "808",
+     "sub"
+    ]
+   },
+   "palette.md palette.ukrainian.R3, parts.md parts.ukrainian.R1: below 150 Hz only kick and 808; at least 12 dB down; hand-tuned (shared)"
+  ],
+  "melody.range": [
+   "warn",
+   {
+    "span": 19
+   },
+   "melody.md melody.general.R1: 19 semitones (shared default); the ritual layer's 9 is not keyable by brief: read in review; hand-tuned"
+  ],
+  "melody.motif_recurrence": [
+   "warn",
+   0.5,
+   "melody.md melody.general.R6: at least 50% (repetition with variation); hand-tuned"
+  ],
+  "harmony.rhythm": [
+   "warn",
+   {
+    "max_changes_per_bar": 1,
+    "strong": [
+     0,
+     8
+    ]
+   },
+   "harmony.md harmony.ukrainian.R1 (harmony.general.R4): changes on beat 1 or 3, at most 1 per bar; hand-tuned"
+  ],
+  "groove.feel_declared": [
+   "error",
+   {
+    "ranges": {
+     "kick": {
+      "swing": [
+       0.5,
+       0.52
+      ],
+      "swing8": [
+       0.5,
+       0.52
+      ]
+     },
+     "snare": {
+      "swing": [
+       0.5,
+       0.52
+      ],
+      "swing8": [
+       0.5,
+       0.52
+      ]
+     },
+     "clap": {
+      "swing": [
+       0.5,
+       0.52
+      ],
+      "swing8": [
+       0.5,
+       0.52
+      ]
+     },
+     "808": {
+      "swing": [
+       0.5,
+       0.52
+      ],
+      "swing8": [
+       0.5,
+       0.52
+      ]
+     },
+     "hats": {
+      "swing": [
+       0.5,
+       0.52
+      ]
+     },
+     "perc": {
+      "push_ms": [
+       0,
+       30
+      ]
+     },
+     "pluck": {
+      "push_ms": [
+       0,
+       30
+      ]
+     }
+    }
+   },
+   "groove.md groove.ukrainian.R1: kit and 808 straight (swing 50-52%, CRAFT.md 1); folk percussion and plucked afterbeats 0-30 ms late (LESSONS.md 005, 008; ceiling hand-tuned)"
+  ],
+  "clarity.masked_share": [
+   "warn",
+   {
+    "bass_max": 0.45,
+    "lead_max": 0.35
+   },
+   "groove.md groove.ukrainian.R4, mix.md mix.ukrainian.R2, mix.md mix.ukrainian.R3: 808 against kick at most 45%, the lead at most 35% (LESSONS.md remix pass); hand-tuned"
+  ],
+  "loops.run_bars": [
+   "error",
+   {
+    "max_bars": 8
+   },
+   "groove.general.R10, form.general.R6: over 8 bars (PRODUCTION.md 4c)"
+  ],
+  "form.bar_counts": [
+   "error",
+   {
+    "unit": 4
+   },
+   "form.md form.general.R1: multiples of 4 (CRAFT.md 6)"
+  ],
+  "tension.respiro_rise": [
+   "off",
+   null,
+   "form.md form.general.R7, detail.md detail.general.R5: off (not a DJ genre)"
+  ],
+  "clarity.lowmid_crowd": [
+   "warn",
+   4,
+   "parts.md parts.ukrainian.R1: at most 4 sources within 10 dB at 150-400 Hz (PRODUCTION.md 6, hand-tuned)"
+  ],
+  "parts.chart_fidelity": [
+   "error",
+   0.95,
+   "parts.md parts.ukrainian.R2: 95% of spans; the mode from Melody"
+  ],
+  "performance.ornament_density": [
+   "warn",
+   {
+    "band": [
+     0.1,
+     0.4
+    ],
+    "max_run": 3
+   },
+   "performance.md performance.general.R6: 10-40% of lead notes, at most 3 of one kind in a row; hand-tuned from the descriptions"
+  ],
+  "performance.timing_feel": [
+   "error",
+   {
+    "sd_ms": [
+     4,
+     25
+    ],
+    "max_ms": 60,
+    "autocorr": 0.2,
+    "placement_ms": [
+     5,
+     30
+    ]
+   },
+   "performance.md performance.ukrainian.R2: SD 4-25 ms or a declared placement 5-30 ms late; max 60 ms; autocorrelation 0.2 (LESSONS.md 005, 006; shared defaults)"
+  ],
+  "performance.breath": [
+   "error",
+   {
+    "max_s": 10,
+    "gap_ms": 250,
+    "exempt_insts": [
+     "lira",
+     "duda",
+     "dudas"
+    ]
+   },
+   "performance.md performance.ukrainian.R3: wind leads at most 10 s, gaps 250 ms (hand-tuned, shared); the lira (hurdy-gurdy) and the duda (stand-in `dudas`) sound continuously"
+  ],
+  "performance.melody_intact": [
+   "error",
+   {
+    "share": 0.98,
+    "given_share": 1.0
+   },
+   "performance.md performance.general.R8: 98% (shared default); a given tune 100%"
+  ],
+  "performance.long_note_motion": [
+   "warn",
+   {
+    "vibrato_hz": [
+     4.5,
+     7
+    ]
+   },
+   "performance.md performance.general.R5: vibrato 4.5-7 Hz (engine/instruments.py v1 values)"
+  ],
+  "spectrum.target_dev": [
+   "warn",
+   {
+    "region_db": 4
+   },
+   "mix.md mix.ukrainian.R1: within 4 dB of the strand's target (shared limit)"
+  ],
+  "mix.lead_level": [
+   "warn",
+   {
+    "range_db": [
+     -8,
+     -2
+    ]
+   },
+   "mix.md mix.ukrainian.R3: -8 to -2 LU; hand-tuned"
+  ],
+  "mix.width": [
+   "warn",
+   {
+    "range_lu": [
+     -16,
+     -8.5
+    ]
+   },
+   "mix.md mix.ukrainian.R4: -16 to -8.5 LU (MASTERING.md; lower bound hand-tuned)"
+  ],
+  "mix.low_end_mono": [
+   "error",
+   {
+    "below_hz": 120,
+    "min_corr": 0.9
+   },
+   "mix.md mix.ukrainian.R4: mono below 120 Hz (genres.json hiphop)"
+  ],
+  "mix.returns_filtered": [
+   "warn",
+   {
+    "hpf_min": 200
+   },
+   "mix.md mix.general.R10: high-pass at 200 Hz or above (eqmaps.json hiphop, return)"
+  ],
+  "master.settings_from_genre": [
+   "error",
+   null,
+   "master.md master.ukrainian.R1: the strand table. Strand names of master.md differ from genres.json keys (hiphop: ro_fusion, ua_ethno, lv_folkpop; the acoustic Romanian strands live under joc): a strand other than folk_trap is compared against hiphop's default unless the master layer names the genres.json strand"
+  ],
+  "master.lufs": [
+   "error",
+   {
+    "tol": 0.5
+   },
+   "master.md master.ukrainian.R2: the strand's value within 0.5 LU (default -10.5)"
+  ],
+  "master.true_peak": [
+   "error",
+   {
+    "ceiling": -1.0
+   },
+   "master.md master.ukrainian.R2: at most -1 dBTP (MASTERING.md)"
+  ],
+  "master.plr": [
+   "warn",
+   {
+    "min": 8
+   },
+   "master.md master.ukrainian.R3: at least 8 dB on the default strand (HIPHOP.md; hand-tuned); on folk strands read as a report"
+  ],
+  "master.lra": [
+   "warn",
+   {
+    "range": [
+     3,
+     8
+    ]
+   },
+   "master.md master.ukrainian.R3: 3-8 LU on the default strand (HIPHOP.md; hand-tuned); on folk strands read as a report"
+  ],
+  "master.laptop_loss": [
+   "warn",
+   {
+    "max_lu": 3
+   },
+   "master.md master.ukrainian.R4: at most 3 LU (sessions 004-006 measured 1.8-2.1)"
+  ],
+  "master.low_end_mono": [
+   "error",
+   {
+    "min_corr": 0.9
+   },
+   "master.md master.ukrainian.R4"
+  ],
+  "master.width": [
+   "warn",
+   {
+    "range_lu": [
+     -16,
+     -8.5
+    ]
+   },
+   "master.md master.ukrainian.R4: -16 to -8.5 LU; lower bound hand-tuned"
+  ]
+ },
  "steps": {
   "harmony": {
-   "harmony.chord_count": ["warn", null, "harmony.md harmony.ukrainian.R1; hand-tuned"],
-   "harmony.mode_fit": ["warn", null, "harmony.md harmony.ukrainian.R2; hand-tuned"]
+   "harmony.chord_count": [
+    "warn",
+    null,
+    "harmony.md harmony.ukrainian.R1; hand-tuned"
+   ],
+   "harmony.mode_fit": [
+    "warn",
+    null,
+    "harmony.md harmony.ukrainian.R2: at least 95% of chord tones in the mode; hand-tuned"
+   ],
+   "ledger.tempo_key_lock": [
+    "off",
+    null,
+    "harmony.md: harmony.general.R7 off; Melody is the first musical step and locks tempo and key (melody.md melody.ukrainian.R1)"
+   ]
   },
   "melody": {
-   "melody.mode_fit": ["warn", null, "melody.md melody.ukrainian.R2; hand-tuned"]
+   "melody.mode_fit": [
+    "warn",
+    0.9,
+    "melody.md melody.ukrainian.R2: at least 90% of the theme in the declared mode; hand-tuned"
+   ],
+   "ledger.tempo_key_lock": [
+    "error",
+    null,
+    "melody.md melody.ukrainian.R1: the first musical step locks tempo and key (V2 2.1)"
+   ]
   },
   "groove": {
-   "groove.backbeat_position": ["warn", null, "groove.md groove.ukrainian.R2; share hand-tuned"],
-   "groove.cell_present": ["warn", null, "groove.md groove.ukrainian.R3; hand-tuned"],
-   "groove.bass_pitch_variety": ["warn", null, "groove.md groove.ukrainian.R4; hand-tuned"],
-   "groove.even_quarters": ["warn", null, "groove.md groove.ukrainian.R5; hand-tuned"]
+   "groove.backbeat_position": [
+    "warn",
+    null,
+    "groove.md groove.ukrainian.R2; share hand-tuned"
+   ],
+   "groove.cell_present": [
+    "warn",
+    null,
+    "groove.md groove.ukrainian.R3; hand-tuned"
+   ],
+   "groove.bass_pitch_variety": [
+    "warn",
+    null,
+    "groove.md groove.ukrainian.R4; hand-tuned"
+   ],
+   "groove.even_quarters": [
+    "warn",
+    null,
+    "groove.md groove.ukrainian.R5; hand-tuned"
+   ],
+   "ledger.tempo_key_lock": [
+    "off",
+    null,
+    "groove.md: groove.general.R11 off; Melody locks tempo and key; Groove may queue Melody to move the tempo inside 130-160"
+   ]
   },
   "form": {
-   "form.hook_has_theme": ["error", null, "form.md form.ukrainian.R1"],
-   "form.tempo_plan": ["warn", null, "form.md form.ukrainian.R2; brief range"]
+   "form.hook_has_theme": [
+    "error",
+    null,
+    "form.md form.ukrainian.R1"
+   ],
+   "form.tempo_plan": [
+    "warn",
+    null,
+    "form.md form.ukrainian.R2; brief range"
+   ]
   },
   "mix": {
-   "mix.duck_keys": ["warn", null, "mix.md mix.ukrainian.R2"]
+   "mix.duck_keys": [
+    "warn",
+    null,
+    "mix.md mix.ukrainian.R2"
+   ]
+  },
+  "parts": {
+   "clarity.low_end_owner": [
+    "warn",
+    {
+     "sub_hz": 100
+    },
+    "parts.md parts.ukrainian.R1: sustained energy below 100 Hz in parts other than a declared bass, at least 12 dB down; hand-tuned (shared)"
+   ]
   }
  }
 }

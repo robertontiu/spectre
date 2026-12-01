@@ -1,0 +1,399 @@
+"""Tests for the checks of engine/checks/genre_folk.py (caroling and joc_tiganesc), each on a synthetic layer set
+(no render).
+
+    python3 -m pytest tools/test_checks_folk.py -q
+"""
+import copy
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "engine"))
+sys.path.append(os.path.join(ROOT, "tools"))
+
+import checks as CK  # noqa: E402,F401  (imports the genre modules)
+from checks import config as CF  # noqa: E402
+from checks import registry as RG  # noqa: E402
+from checks.ctx import Ctx  # noqa: E402
+from v2 import layers as LY  # noqa: E402
+from v2 import workflow as W  # noqa: E402
+
+CAROL = ["palette.no_voice", "palette.voice_for_words", "melody.given_source_verified", "melody.syncopation",
+         "harmony.vocabulary", "form.strophic", "form.final_rit", "parts.satb_texture", "parts.melody_on_top",
+         "performance.phrase_lift", "performance.ensemble_spread", "performance.voice_word_alignment",
+         "mix.dynamics_light", "mix.one_space", "voice.words_heard"]
+JOC = ["melody.strain_bars", "melody.scale_membership", "harmony.vocabulary", "groove.afterbeat",
+       "groove.low_drum_density", "parts.bass_on_beats", "parts.tiitura_constant", "performance.vibrato_placement",
+       "performance.grace_placement", "performance.double_stop_playable", "performance.violin_syntax",
+       "mix.dynamics_light", "mix.one_space"]
+IDS = sorted(set(CAROL) | set(JOC))
+
+
+def run(cid, L, genre, **over):
+    p = dict(CF.base()["checks"][cid]["params"], **over)
+    return RG.get(cid).fn(Ctx(None, layers=L, genre=genre), "x", p)
+
+
+def bad(r):
+    return r.get("fail") and not r.get("skip")
+
+
+# ---------------------------------------------------------------- caroling fixture: 4 bars of 4/4, tune + SATB
+
+def carol(**kw):
+    tune = "0:E5:4 4:D5:4 8:C5:8 16:D5:4 20:E5:4 24:C5:6 32:E5:4 36:D5:4 40:C5:8 48:D5:4 52:B4:4 56:C5:6"
+    P = {
+        "title": "carol test", "bpm": 90, "seed": 1,
+        "tracks": {
+            "tune": {"inst": {"type": "organ"}, "role": "lead"},
+            "sop": {"inst": {"type": "brass"}, "role": "keys"},
+            "alto": {"inst": {"type": "brass"}, "role": "alto"},
+            "ten": {"inst": {"type": "brass"}, "role": "tenor"},
+            "bas": {"inst": {"type": "brass"}, "role": "bass"},
+        },
+        "patterns": {
+            "v": {"bars": 4, "tune": tune,
+                  "sop": " ".join(f"{b * 16}:C5:14" for b in range(4)),
+                  "alto": " ".join(f"{b * 16}:G4:14" for b in range(4)),
+                  "ten": " ".join(f"{b * 16}:E4:14" for b in range(4)),
+                  "bas": " ".join(f"{b * 16}:C3:14" for b in range(4)),
+                  "_chords": None},
+        },
+        "arrangement": [{"name": "verse1", "bars": 4, "play": ["v"]},
+                        {"name": "verse2", "bars": 4, "play": ["v"]},
+                        {"name": "end", "bars": 4, "play": ["v"], "bpm": [90, 70]}],
+    }
+    del P["patterns"]["v"]["_chords"]
+    P.update(kw)
+    L = LY.split(P, bass="harmony", skip=[], tempo_layer="melody")[0]
+    for ly in LY.LAYERS:
+        L.setdefault(ly, {})
+    L["harmony"]["charts"] = {"c": "C:16 F:16 G7:16 C:16"}
+    L["form"].setdefault("marks", {})["sections"] = {
+        "verse1": {"verse": True, "chart": "c", "texture": "four parts"},
+        "verse2": {"verse": True, "chart": "c"}, "end": {"chart": "c", "fermata": True}}
+    L["palette"].setdefault("marks", {})["satb"] = {"soprano": "sop", "alto": "alto", "tenor": "ten", "bass": "bas"}
+    return L
+
+
+G = "caroling"
+
+
+def test_registered_and_configured():
+    assert set(IDS) <= set(RG.ids())
+    for cid in IDS:
+        c = CF.base()["checks"][cid]
+        assert c["severity"] == "off" and c["source"] and c["rules"] and c["what"], cid
+    for genre, ids in (("caroling", CAROL), ("joc_tiganesc", JOC)):
+        wf = W.load(genre)
+        on = {cid for u in W.units(wf) for cid in CF.ids_for(u["steps"], genre)}
+        assert set(ids) <= on, (genre, sorted(set(ids) - on))
+
+
+def test_no_voice():
+    L = carol()
+    assert not bad(run("palette.no_voice", L, G))
+    L["palette"]["tracks"]["choir"] = {"inst": {"type": "choir"}, "vox": "instrument"}
+    r = run("palette.no_voice", L, G)
+    assert not bad(r) and "wordless" in (r.get("note") or ""), r
+    L["palette"]["tracks"]["sing"] = {"inst": {"type": "singer"}}          # vox defaults to vocal
+    assert bad(run("palette.no_voice", L, G))
+    L["brief"]["lead_mode"] = "voice"
+    assert not bad(run("palette.no_voice", L, G))
+
+
+def test_voice_for_words():
+    L = carol()
+    L["brief"]["lead_mode"] = "voice"
+    L["palette"]["tracks"]["sing"] = {"inst": {"type": "singer", "voice": "hanami"}, "role": "vocal"}
+    assert not bad(run("palette.voice_for_words", L, G))
+    L["palette"]["tracks"]["sing"]["inst"]["voice"] = "hanami-dark"
+    assert bad(run("palette.voice_for_words", L, G))
+
+
+def test_given_source_verified():
+    L = carol()
+    assert run("palette.no_voice", L, G)  # smoke
+    L["melody"].setdefault("marks", {})["given"] = {"source": "The First Nowell"}
+    assert not bad(run("melody.given_source_verified", L, G))
+    L["melody"]["marks"]["given"] = {"source": "Silent Night"}
+    assert bad(run("melody.given_source_verified", L, G))
+
+
+def test_syncopation():
+    L = carol()
+    assert not bad(run("melody.syncopation", L, G))
+    L2 = copy.deepcopy(L)
+    pat = next(p for p in L2["melody"]["patterns"].values() if "tune" in p)
+    pat["tune"] = "0:E5:2 2:D5:4 8:C5:8"                                      # step 2 held across beat 4
+    assert bad(run("melody.syncopation", L2, G))
+
+
+def test_vocabulary_caroling():
+    L = carol()
+    assert not bad(run("harmony.vocabulary", L, G))
+    L["harmony"]["charts"]["c"] = "C:16 Fmaj7:16 G7:16 C:16"
+    assert bad(run("harmony.vocabulary", L, G))
+    assert not bad(run("harmony.vocabulary", L, G, allowed=["maj", "dom7", "maj7"]))
+    L.setdefault("harmony", {}).setdefault("marks", {})["sections"] = {"c": {"reharmonised": True}}
+    assert not bad(run("harmony.vocabulary", L, G, reharmonised=["maj7"]))
+
+
+def test_strophic():
+    L = carol()
+    r = run("form.strophic", L, G)
+    assert not bad(r) and r["value"] == 2, r
+    assert bad(run("form.strophic", L, G, count=[3, 4]))
+
+
+def test_final_rit():
+    L = carol()
+    assert not bad(run("form.final_rit", L, G)), run("form.final_rit", L, G)
+    L2 = carol(arrangement=[{"name": "verse1", "bars": 4, "play": ["v"]}, {"name": "verse2", "bars": 4, "play": ["v"]}])
+    assert bad(run("form.final_rit", L2, G))
+
+
+def test_satb_texture():
+    L = carol()
+    assert not bad(run("parts.satb_texture", L, G)), run("parts.satb_texture", L, G)
+    pat = next(p for p in L["parts"]["patterns"].values() if "alto" in p)
+    pat["alto"] = " ".join(f"{b * 16}:D5:14" for b in range(4))           # alto above soprano
+    assert bad(run("parts.satb_texture", L, G))
+
+
+def test_melody_on_top():
+    L = carol()
+    assert bad(run("parts.melody_on_top", L, G))                          # sop C5 sits over the B4
+    assert not bad(run("parts.melody_on_top", L, G, share=0.8))
+    pat = next(p for p in L["parts"]["patterns"].values() if "sop" in p)
+    pat["sop"] = " ".join(f"{b * 16}:A4:14" for b in range(4))
+    assert not bad(run("parts.melody_on_top", L, G))
+
+
+def test_phrase_lift():
+    L = carol()
+    pn = next(k for k, p in L["melody"]["patterns"].items() if "tune" in p)
+    L["melody"].setdefault("marks", {})["phrase_ends"] = {pn: [24]}         # C5 at 24 lasts 6, next at 32: a gap
+    r = run("performance.phrase_lift", L, G)
+    assert not any("ms before" in i for i in r.get("items") or []), r
+    L["melody"]["marks"]["phrase_ends"] = {pn: [8]}                         # C5 at 8 lasts 8: no gap before 16
+    r = run("performance.phrase_lift", L, G)
+    assert bad(r) and any("ms before" in i for i in r["items"]), r
+
+
+def test_ensemble_spread():
+    L = carol()
+    r = run("performance.ensemble_spread", L, G)
+    assert r.get("skip") or "median_ms" in r["value"], r
+    if not r.get("skip"):
+        assert not bad(run("performance.ensemble_spread", L, G, median_ms=[0, 1000], max_ms=1000))
+        assert bad(run("performance.ensemble_spread", L, G, median_ms=[500, 1000]))
+
+
+def test_voice_word_alignment():
+    L = carol()
+    assert run("performance.voice_word_alignment", L, G).get("na") or \
+        not bad(run("performance.voice_word_alignment", L, G))
+    L["brief"]["lead_mode"] = "voice"
+    L["palette"]["tracks"]["sing"] = {"inst": {"type": "singer", "voice": "hanami"}, "role": "vocal"}
+    L["palette"]["tracks"]["tune"]["role"] = "keys"                         # the sung tune replaces the lead
+    L.setdefault("performance", {}).setdefault("tracks", {})["sing"] = {"push_ms": 0, "humanize_ms": 0}
+    L["melody"]["patterns"]["w"] = {"bars": 4, "sing": {"notes": "2:C5:4 8:D5:4", "lyrics": "hark the"}}
+    L["melody"]["patterns"]["w2"] = {"bars": 4, "sing": {"notes": "0:C5:4", "lyrics": "glad"}}
+    arr = L["form"]["arrangement"]
+    arr[0]["play"].append("w")
+    arr[1]["play"].append("w2")
+    r = run("performance.voice_word_alignment", L, G)
+    assert not any("push_ms" in i for i in r.get("items") or []), r
+    L["performance"]["tracks"]["sing"]["push_ms"] = 10
+    r = run("performance.voice_word_alignment", L, G)
+    assert bad(r) and any("push_ms" in i for i in r["items"]), r
+
+
+def test_dynamics_light():
+    L = carol()
+    assert not bad(run("mix.dynamics_light", L, G))
+    L["mix"].setdefault("tracks", {}).setdefault("tune", {})["fx"] = [{"type": "comp", "ratio": 4}]
+    L2 = copy.deepcopy(L)
+    L2["palette"]["tracks"]["tune"]["fx"] = [{"type": "comp", "ratio": 4}]
+    r1, r2 = run("mix.dynamics_light", L, G), run("mix.dynamics_light", L2, G)
+    assert bad(r1) or bad(r2), (r1, r2)
+    L3 = carol()
+    L3["palette"]["tracks"]["tune"]["fx"] = [{"type": "ott"}]
+    L3["mix"].setdefault("tracks", {}).setdefault("tune", {})["fx"] = [{"type": "ott"}]
+    assert bad(run("mix.dynamics_light", L3, G))
+
+
+def _set_track(L, t, k, v):
+    for ly in ("mix", "palette"):
+        L[ly].setdefault("tracks", {}).setdefault(t, {})[k] = v
+
+
+def test_one_space():
+    L = carol()
+    for t in ("sop", "alto", "ten", "bas", "tune"):
+        _set_track(L, t, "send_reverb", 0.2)
+    r = run("mix.one_space", L, G, every_track=True, max_spread=0.1)
+    assert not bad(r), r
+    _set_track(L, "alto", "send_reverb", 0.5)
+    assert bad(run("mix.one_space", L, G, max_spread=0.1))
+    L2 = carol()
+    _set_track(L2, "tune", "send_delay", 0.2)
+    _set_track(L2, "sop", "send_reverb", 0.2)
+    assert bad(run("mix.one_space", L2, G))                               # two returns
+
+
+def test_words_heard():
+    L = carol()
+    assert run("voice.words_heard", L, G).get("na")
+    L["brief"]["lead_mode"] = "voice"
+    assert run("voice.words_heard", L, G).get("skip")
+    L["mix"].setdefault("marks", {})["words_heard"] = {"heard": 7, "total": 8}
+    assert not bad(run("voice.words_heard", L, G))
+    L["mix"]["marks"]["words_heard"] = {"heard": 2, "total": 8}
+    assert bad(run("voice.words_heard", L, G))
+
+
+# ---------------------------------------------------------------- joc fixture: 4 bars of the dance at 120
+
+J = "joc_tiganesc"
+
+
+def joc(lead=None, bass=None, guitar=None, boom=None):
+    lead = lead or " ".join(f"{b * 16}:A5:4 {b * 16 + 4}:G#5:2 {b * 16 + 6}:A5:2 {b * 16 + 8}:B5:4 "
+                            f"{b * 16 + 12}:C6:4" for b in range(4))
+    P = {
+        "title": "joc test", "bpm": 130, "seed": 2,
+        "tracks": {
+            "vln": {"inst": {"type": "violin", "vib_delay": 0.1}, "role": "lead"},
+            "gtr": {"inst": {"type": "acguitar"}, "role": "afterbeat"},
+            "bass": {"inst": {"type": "bass"}, "role": "bass"},
+            "boom": {"inst": {"type": "toba", "stroke": "boom"}},
+            "cinel": {"inst": {"type": "toba", "stroke": "cinel"}},
+        },
+        "patterns": {
+            "strain": {"bars": 4, "vln": lead},
+            "band": {"bars": 1,
+                     "gtr": guitar or "2:A3:1 6:A3:1 10:A3:1 14:A3:1",
+                     "bass": bass or "0:A2:2 4:E2:2 8:A2:2 12:E2:2",
+                     "boom": boom or "x...x...x...x...",
+                     "cinel": "..x...x...x...x."},
+        },
+        "arrangement": [{"name": "dance", "bars": 4, "play": ["strain", "band"]}],
+    }
+    L = LY.split(P, bass="parts", skip=[], tempo_layer="melody")[0]
+    for ly in LY.LAYERS:
+        L.setdefault(ly, {})
+    L["harmony"]["charts"] = {"a": "Am:16 E:16 Am:16 E:16"}
+    L["melody"].setdefault("marks", {})["mode"] = {"tonic": "A", "scale": [0, 2, 3, 6, 7, 8, 10, 11]}
+    return L
+
+
+def test_strain_bars():
+    L = joc()
+    r = run("melody.strain_bars", L, J)
+    assert not bad(r), r                                                   # 4 engine bars = 8 of 2/4
+    L["melody"]["patterns"]["strain"]["bars"] = 3
+    assert bad(run("melody.strain_bars", L, J))
+    L["melody"]["marks"]["irregular"] = {"strain": "a 12-bar strain"}
+    assert not bad(run("melody.strain_bars", L, J))
+
+
+def test_scale_membership():
+    L = joc()
+    r = run("melody.scale_membership", L, J)
+    assert not bad(r) and r["value"] == 1.0, r
+    L["melody"]["patterns"]["strain"]["vln"] = "0:A5:4 4:A#5:4 8:A5:8"
+    assert bad(run("melody.scale_membership", L, J))
+    L["melody"]["marks"]["chromatic"] = {"strain": [4]}
+    assert not bad(run("melody.scale_membership", L, J, share=0.6))
+
+
+def test_vocabulary_joc():
+    L = joc()
+    p = dict(allowed=["maj", "min", "dom7", "dim7", "fifth"], minor_dominant=True)
+    assert not bad(run("harmony.vocabulary", L, J, **p))
+    L["harmony"]["charts"]["a"] = "Am:16 Em:16 Am:16 E:16"
+    r = run("harmony.vocabulary", L, J, **p)
+    assert bad(r) and any("minor v" in i for i in r["items"]), r
+
+
+def test_afterbeat():
+    L = joc()
+    r = run("groove.afterbeat", L, J)
+    assert not bad(r) and r["value"] == 1.0, r
+    L2 = joc(guitar="0:A3:1 4:A3:1", boom="x...............")
+    for t in ("cinel",):
+        for ly in LY.PATTERN_LAYERS:
+            for pat in (L2[ly].get("patterns") or {}).values():
+                pat.pop(t, None)
+    assert bad(run("groove.afterbeat", L2, J))
+
+
+def test_low_drum_density():
+    L = joc()
+    assert not bad(run("groove.low_drum_density", L, J))
+    L2 = joc(boom="xxx.xxx.xxx.xxx.")
+    assert bad(run("groove.low_drum_density", L2, J))
+    L2["groove"].setdefault("marks", {})["fills"] = [{"sec": "dance", "bar": b} for b in range(1, 5)]
+    assert not bad(run("groove.low_drum_density", L2, J))
+
+
+def test_bass_on_beats():
+    L = joc()
+    assert not bad(run("parts.bass_on_beats", L, J))
+    L2 = joc(bass="0:A2:2 5:E2:2 8:A2:2 13:E2:2")
+    assert bad(run("parts.bass_on_beats", L2, J))
+
+
+def test_tiitura_constant():
+    L = joc()
+    r = run("parts.tiitura_constant", L, J)
+    assert not bad(r), r
+    L2 = joc(guitar="2:A3:4 6:A3:1 10:A3:1 14:A3:1")                         # a long strum, not a cadence
+    assert bad(run("parts.tiitura_constant", L2, J))
+
+
+def test_vibrato_placement():
+    L = joc()
+    r = run("performance.vibrato_placement", L, J)
+    assert r.get("skip") or not any("vib_delay" in i for i in r.get("items") or []), r
+    L["palette"]["tracks"]["vln"]["inst"]["vib_delay"] = 0.0
+    r = run("performance.vibrato_placement", L, J)
+    assert r.get("skip") or (bad(r) and any("vib_delay" in i for i in r["items"])), r
+
+
+def test_grace_placement():
+    L = joc(lead="0:A5:4/g 4:G#5:4/g 8:A5:8")
+    assert not bad(run("performance.grace_placement", L, J))
+    L2 = joc(lead="1:A5:3/g 5:G#5:3/g 9:A5:3/g")
+    assert bad(run("performance.grace_placement", L2, J))
+    assert run("performance.grace_placement", joc(), J).get("na")
+
+
+def test_double_stop_playable():
+    L = joc(lead="0:A4:4/d=E5 4:B4:4/d-3 8:E5:4/d")
+    assert not bad(run("performance.double_stop_playable", L, J))
+    L2 = joc(lead="0:B4:4/d=C7")
+    assert bad(run("performance.double_stop_playable", L2, J))
+    assert run("performance.double_stop_playable", joc(), J).get("na")
+
+
+def test_violin_syntax():
+    L = joc(lead="0:A5:4/g:90 4:B5:4")
+    assert not bad(run("performance.violin_syntax", L, J))
+    L2 = joc(lead="0:A5:4:90/g 4:B5")
+    assert bad(run("performance.violin_syntax", L2, J))
+
+
+def test_joc_mix():
+    L = joc()
+    _set_track(L, "vln", "fx", [{"type": "comp", "ratio": 3}])
+    assert bad(run("mix.dynamics_light", L, J))
+    L2 = joc()
+    for t in ("vln", "gtr", "bass", "boom", "cinel"):
+        _set_track(L2, t, "send_reverb", 0.2)
+    assert not bad(run("mix.one_space", L2, J, every_track=True))
+    L2["brief"]["strand"] = "taraf"
+    _set_track(L2, "vln", "send_delay", 0.1)
+    assert bad(run("mix.one_space", L2, J, no_delay_strands=["taraf"], max_returns=2))

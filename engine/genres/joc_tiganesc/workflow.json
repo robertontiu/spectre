@@ -1,0 +1,78 @@
+{
+  "genre": "joc_tiganesc",
+  "about": "Lautar wedding dance: Palette casts the band first (the key is chosen for the violin's open strings), Melody writes the plain strains and locks key and base tempo, Harmony lays the conventional chords under them, one merged Groove + Parts agent writes the tiitura (drum, afterbeat chords and the bass as one formula), Form builds the rounds and the tempo climb, Performance is the primas's playing. Detail is skipped. In the dance sections the band's time wins a conflict about time; the violin wins a conflict about notes.",
+  "source": "docs/genres/joc_tiganesc/workflow.md (2026-11-30): V2 2.2 row B > M > H > [G+A] > F > X, skipped D, (P), loop-back X <> M; changed: Palette placed light right after Brief, X > [G+A] added (the band follows the primas's held bar or stop). No shared merge doc exists for Groove + Parts yet.",
+  "steps": [
+    "brief",
+    "palette",
+    "melody",
+    "harmony",
+    "ga",
+    "form",
+    "performance",
+    "mix",
+    "holistic",
+    "master"
+  ],
+  "merge": [
+    {
+      "id": "ga",
+      "steps": [
+        "groove",
+        "parts"
+      ]
+    }
+  ],
+  "light": [
+    "palette"
+  ],
+  "either_order": [],
+  "skip": [
+    "detail"
+  ],
+  "loops_back": [
+    {
+      "from": "performance",
+      "to": "melody",
+      "mutual": true,
+      "why": "each round is a variation; a variation that changes a strain's pitches, not only its ornaments, is Melody's declared variant strain"
+    },
+    {
+      "from": "performance",
+      "to": "ga",
+      "why": "where the primas takes a breathing space or lingers on the dominant, the band holds with it: a held bar or a stop requested from the tiitura (Radulescu 1993)"
+    }
+  ],
+  "priority": [
+    [
+      "melody",
+      "performance"
+    ],
+    [
+      "groove",
+      "parts"
+    ],
+    [
+      "harmony"
+    ],
+    [
+      "form"
+    ],
+    [
+      "mix"
+    ],
+    [
+      "master"
+    ]
+  ],
+  "_priority_note": "workflow.md: in the dance sections a conflict about time is settled for Groove (the band's time wins over the violin); a conflict about notes for the violin. The tier order cannot express that split; the resolver applies it.",
+  "bass": "parts",
+  "tempo_key": "melody",
+  "voice_keeps_lead": "The violin keeps the dance in voice mode: the idiomatic voice over a joc is a call or shout (strigaturi, a comanda) in the violin's gaps, 'never the lead: the violin leads', and a voice may carry only the slow opening (docs/genres/joc_tiganesc/reference/voice-mode.md; workflow.md 'Lead modes'). Calls and shouts are instruments (vox instrument) by default.",
+  "models": {
+    "creative": "opus",
+    "reviewer": "sonnet",
+    "resolver": "opus",
+    "per_step": {}
+  }
+}

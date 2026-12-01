@@ -1,0 +1,85 @@
+{
+ "extends": "base",
+ "engine_genre": "joc",
+ "_about": "Check settings of docs/genres/joc_tiganesc/*.md (tool rules, 'Checks needed', overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. The workflow merges Groove and Parts ([G+A]): their checks are listed under groove and parts and run together. checks.json cannot key a setting by strand or lead mode: the default strand (taraf) is configured and the reason says what is read in review.",
+ "checks": {
+  "brief.fields": ["error", {"required": ["feeling", "wrong_feelings", "genre", "strand", "lead_mode", "ensemble", "length", "tempo_proposed", "key_proposed", "references", "constraints", "tempo_plan"], "strands": ["taraf", "wedding_band", "manele", "fusion", "fanfare", "transylvania_strings", "acoustic_unmeasured", "urban_period"]}, "brief.md R1: a tempo_plan (opening, dance_start, dance_end); strand from genres.json joc.master_by_strand (null = taraf). That dance_end is at or above dance_start is read in review"],
+  "brief.in_genre_range": ["error", {"tempo": [110, 140], "length": "3:00-5:00"}, "brief.md R1, brief.general.R4: the dance 110-140 bpm in 2/4; 3:00-5:00 (reference/mix-and-master.md); a slow opening is a deviation"],
+  "palette.roles_declared": ["error", {"extra": ["afterbeat", "drum", "dancers", "colour", "shadow", "room", "call"], "forbidden": ["pad", "air", "sub"], "counts": {"bass": 1}}, "palette.md R1, R2: no pad, air or sub (strand taraf), exactly one bass; the roles are the doc's proposal (mix-and-master.md 'Layer roles'). Forbidden is set for taraf, the default strand; an amplified strand lists an override in the ledger"],
+  "clarity.role_empty": ["error", {"core": ["lead", "afterbeat|acoustic|pluck", "bass", "drum|perc|snare"]}, "palette.md palette.general.R3: lead (not in vocal_ready, not keyable: read in review), afterbeat, bass, drum"],
+  "clarity.low_end_owner": ["warn", {"sub_hz": 120, "min_down_db": 12, "low_roles": ["bass", "drum", "kick"]}, "palette.md R2, palette.general.R5: below 120 Hz only the bass and the toba's boom; 12 dB (shared)"],
+  "melody.range": ["error", {"lo": "G3", "span": 24}, "melody.md melody.general.R1: from G3 (the violin's lowest note); span at most 24 (the reference spans 20; hand-tuned)"],
+  "melody.chord_fit": ["warn", {"share": 0.5}, "melody.md melody.general.R4, harmony.general.R6: at least 50% (Radulescu 1993: much of the tune is dissonant against the chords); hand-tuned"],
+  "melody.phrase_rests": ["error", {"max_bars": 4, "rest16": 1}, "melody.md melody.general.R5: a sixteenth rest at least every 4 pattern bars (one strain); hand-tuned"],
+  "harmony.rhythm": ["error", {"strong": [0, 8], "max_changes_per_bar": 2}, "harmony.md harmony.general.R4: changes on the first beat of each 2/4 bar (steps 0 and 8), at most 2 per pattern bar; transitional chords are read in review"],
+  "harmony.phrase_grid": ["warn", {"unit": 2}, "harmony.md harmony.general.R5: 2 pattern bars (4 bars of 2/4)"],
+  "groove.feel_declared": ["error", {"ranges": {"drum": {"swing": [0.5, 0.5], "push_ms": [0, 0]}, "perc": {"swing": [0.5, 0.5], "push_ms": [0, 0]}, "snare": {"swing": [0.5, 0.5], "push_ms": [0, 0]}}}, "groove.md groove.general.R1: drums and percussion straight, placement 0 ms ('steady'; no measured placement data)"],
+  "groove.microtiming_range": ["error", {"sd_ms": 10, "max_ms": 30}, "groove.md groove.general.R2: SD 10 ms, max 30 ms (the band is the anchor); hand-tuned"],
+  "loops.run_bars": ["error", {"max_bars": 8}, "groove.general.R10, form.general.R6: over 8 pattern bars (one long strain); hand-tuned"],
+  "events.drought_bars": ["error", {"max_bars": 16}, "form.md form.general.R6: 16 (calibrated, shared)"],
+  "tension.respiro_rise": ["off", null, "form.md form.general.R7: off (DJ genres only)"],
+  "form.bar_counts": ["error", {"unit": 4}, "form.md form.general.R1: 4 pattern bars (8 bars of 2/4)"],
+  "form.energy_curve": ["warn", {"rho": 0.7, "span_lu": 6}, "form.md form.general.R3: rank agreement 0.7; span at least 6 LU (folk masters keep LRA 6 LU or more); hand-tuned"],
+  "clarity.lowmid_crowd": ["warn", 3, "parts.md parts.general.R6: at most 3 sources (guitar, bass, toba); the taraf is lean at 125-250 Hz; hand-tuned"],
+  "clarity.masked_share": ["error", {"bass_max": 0.45}, "parts.md: the bass against the toba's boom at most 45% (shared); any stem over 90% fails"],
+  "parts.parallels": ["off", null, "parts.md parts.general.R9: off (not independent part writing)"],
+  "performance.breath": ["off", null, "performance.md: performance.general.R4 off; the lead is a bowed string (the pool's instrument marking)"],
+  "performance.timing_feel": ["error", {"sd_ms": [8, 25], "max_ms": 60, "autocorr": 0.2, "placement_ms": null}, "performance.md performance.general.R2: SD 8-25 ms, max 60 ms, autocorrelation 0.2; the lower bound hand-tuned"],
+  "performance.long_note_motion": ["warn", {"vibrato_hz": [5, 7]}, "performance.md performance.general.R5: 5-7 Hz (Timmers & Desain 2003, shifted to the slow wide end; hand-tuned). The 0.2-0.4 semitone extent is not a parameter: read in review"],
+  "performance.ornament_density": ["warn", {"band": [0.08, 0.35], "max_run": 2}, "performance.md performance.general.R6: 8-35% (35 graces on 445 notes in the reference score); at most 2 of a kind; upper bound hand-tuned"],
+  "performance.loudness_span": ["warn", {"min_lu": 6}, "performance.md performance.general.R7: at least 6 LU (LRA at least 6 LU); hand-tuned"],
+  "spectrum.target_dev": ["warn", {"top_deficit_db": 6, "top_from_hz": 6400}, "mix.md mix.general.R1, master.md master.general.R4: warn only; up to 6 dB deficit above 6.4 kHz (taraf: the set spreads 8-11 dB there)"],
+  "mix.lead_level": ["warn", {"range_db": [1, 4]}, "mix.md mix.general.R7: the violin 1-4 LU over the band; hand-tuned. R3's calls 3-6 LU under the violin (voice mode) is read in review"],
+  "mix.width": ["warn", {"range_lu": [-30, -8.5]}, "mix.md mix.general.R11: at most -8.5 LU (the 2024 chart average as a ceiling; hand-tuned); -30 stands for no lower bound"],
+  "mix.eq_extreme": ["warn", {"max_db": 3}, "mix.md mix.general.R13: 3 dB per band ('cuts of 1-3 dB, wide')"],
+  "mix.low_end_mono": ["error", {"below_hz": 120, "min_corr": 0.9}, "mix.md mix.general.R4: mono below 120 Hz"],
+  "mix.returns_filtered": ["warn", {"hpf_min": 200}, "mix.md mix.general.R10: high-pass at least 200 Hz (EQ map)"],
+  "clarity.crest": ["off", null, "mix.md mix.general.R12: no minimum (unmeasured)"],
+  "master.settings_from_genre": ["error", null, "master.md R1: genres.json joc and the strand; a taraf loudness override only within -13 to -12 with a dance-floor reason (read in review)"],
+  "master.lufs": ["error", {"tol": 0.5}, "master.md R1, master.general.R2: the strand's value within 0.5 LU (taraf -13)"],
+  "master.true_peak": ["error", {"ceiling": -1.0}, "master.md master.general.R3: -1 dBTP"],
+  "master.lra": ["warn", {"range": [6, 30]}, "master.md master.general.R5: at least 6 LU (Sage Audio); 30 stands for no upper bound"],
+  "master.plr": ["warn", {"min": 10}, "master.md master.general.R5: at least 10 dB; hand-tuned"],
+  "master.width": ["warn", {"range_lu": [-30, -8.5]}, "master.md master.general.R9: at most -8.5 LU; hand-tuned"]
+ },
+ "steps": {
+  "palette": {
+   "palette.in_pool": ["error", null, "palette.md R1, R3: per-strand instrument lists; the tambal role resolves only to the own cimbalom"]
+  },
+  "melody": {
+   "ledger.tempo_key_lock": ["error", null, "melody.md R1: the first musical step locks the key and the base tempo (V2 2.1)"],
+   "melody.strain_bars": ["warn", {"bars": [8, 16], "per_engine_bar": 2}, "melody.md R2: strains of 8 or 16 bars of 2/4 (Configuration, Form)"],
+   "melody.scale_membership": ["warn", 0.9, "melody.md R3: at least 90% in the declared pitch set; hand-tuned"]
+  },
+  "harmony": {
+   "ledger.tempo_key_lock": ["off", null, "harmony.md harmony.general.R7: does not apply, Melody locked the key"],
+   "harmony.vocabulary": ["error", {"allowed": ["maj", "min", "dim", "dom7", "dim7", "fifth"], "minor_dominant": true}, "harmony.md R1, R2: triads, dominant and diminished sevenths (Radulescu 1993); a major V before a phrase-final minor tonic; the list is hand-tuned"]
+  },
+  "groove": {
+   "ledger.tempo_key_lock": ["off", null, "groove.md groove.general.R11: does not apply, Melody locked tempo and key"],
+   "groove.afterbeat": ["error", 0.9, "groove.md R1: a low onset on each beat and a mid or high onset on each afterbeat in 90% of dance bars, over groove and parts; share hand-tuned"],
+   "groove.low_drum_density": ["warn", {"max": 2}, "groove.md R2: at most 2 boom strokes per 2/4 bar outside fills; hand-tuned"],
+   "clarity.masked_share": ["off", null, "groove.md groove.general.R8: run in Parts (the bass is in Parts)"],
+   "bass.follows_chart": ["off", null, "groove.md groove.general.R9: run in Parts"]
+  },
+  "parts": {
+   "bass.follows_chart": ["error", {"share": 0.9}, "parts.md R1, parts.general.R4: roots on beat 1, root or fifth on beat 2, 90% of bars; hand-tuned"],
+   "parts.bass_on_beats": ["warn", 0.9, "parts.md R1: a bass onset on both beats in 90% of dance bars; hand-tuned"],
+   "parts.tiitura_constant": ["warn", {"share": 0.7, "max_variants": 3, "max_len16": 1}, "parts.md R2, R3: one tiitura (Radulescu 1993; LESSONS.md 010); values hand-tuned"]
+  },
+  "form": {
+   "form.tempo_plan": ["error", {"range": [110, 140]}, "form.md R1: every dance section in 110-140. The climb (no round slower than the one before, the last the fastest) is not measured by the check: read in review"],
+   "form.section_share": ["warn", {"select": {"field": "dance", "values": [true]}, "measure": "duration", "min": 0.7, "max": null}, "form.md R2: the dance sections are at least 70% of the duration ('a door, not the room'); hand-tuned. Sections are marked `dance: true` in the form layer"]
+  },
+  "performance": {
+   "performance.vibrato_placement": ["error", null, "performance.md R1: no vibrato on a sixteenth or shorter; delayed onset (LESSONS.md 010)"],
+   "performance.grace_placement": ["warn", {"placed": 0.7, "approach": 0.7}, "performance.md R2: 70% on a beat or a phrase-final long note, 70% by a semitone or tone (the reference score); hand-tuned"],
+   "performance.double_stop_playable": ["error", null, "performance.md R3: adjacent strings within one position, or an open string (Adler; LESSONS.md 010)"],
+   "performance.violin_syntax": ["error", null, "performance.md R4: velocity after the articulations (LESSONS.md 010)"]
+  },
+  "mix": {
+   "mix.dynamics_light": ["warn", {"no_air": true, "bus_max_ratio": 2, "bus_max_gr_db": 2}, "mix.md R1: no ott, clipper, multiband or air layer; bus at most 2:1 and 2 dB (Beat Kitchen via mix-and-master.md). Gain reduction is not measured"],
+   "mix.one_space": ["warn", {"max_returns": 1, "every_track": true, "no_delay_strands": ["taraf"]}, "mix.md R2: one shared short room for the band; no delay in taraf"]
+  }
+ }
+}

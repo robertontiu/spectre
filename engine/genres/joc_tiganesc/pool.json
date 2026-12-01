@@ -1,0 +1,109 @@
+{
+ "genre": "joc_tiganesc",
+ "_about": "The joc țigănesc pool (docs/genres/joc_tiganesc/palette.md; librarian: docs/v2/instrument-research.md 3-5, joc_tiganesc row). palette.in_pool is on: every instrument of a joc must resolve to one of these entries. The țambal role resolves only to the own `cimbalom` (palette.joc_tiganesc.R3). Every role is an own synth today; sampled first choices are under `wanted`.",
+ "instruments": [
+  {
+   "role": "lead",
+   "def": "synth.violin"
+  },
+  {
+   "role": "afterbeat",
+   "def": "synth.acguitar"
+  },
+  {
+   "role": "accordion",
+   "def": "synth.accordion"
+  },
+  {
+   "role": "cimbalom",
+   "def": "synth.cimbalom"
+  },
+  {
+   "role": "bass",
+   "def": "synth.bass"
+  },
+  {
+   "role": "drum",
+   "def": "synth.toba"
+  },
+  {
+   "role": "toba",
+   "def": "synth.tobastroke"
+  },
+  {
+   "role": "snare",
+   "def": "synth.kitsnare"
+  },
+  {
+   "role": "dancers",
+   "def": "synth.handclap"
+  },
+  {
+   "role": "snaps",
+   "def": "synth.snap"
+  },
+  {
+   "role": "darbuka",
+   "def": "synth.darbuka"
+  },
+  {
+   "role": "clarinet",
+   "def": "synth.woodwind",
+   "override": {
+    "synth": {
+     "instrument": "clarinet"
+    }
+   }
+  },
+  {
+   "role": "contra",
+   "def": "synth.viola"
+  },
+  {
+   "role": "calls",
+   "def": "synth.singer"
+  }
+ ],
+ "wanted": [
+  {
+   "role": "cimbalom",
+   "why": "weak",
+   "note": "the own `cimbalom` synth has never been ear-tested against a recording (flagged, not judged); librarian: own_synth > musescore_general; no acceptable third-party țambal (only paid libraries or unclear licences; the GM dulcimer is a weak stand-in)"
+  },
+  {
+   "role": "lead",
+   "why": "weak",
+   "note": "librarian: own_synth > vsco2ce > iowa_mis; the sampled solo violins have no legato, portamento or ornaments"
+  },
+  {
+   "role": "bass",
+   "why": "weak",
+   "note": "a string bass is the taraf's own instrument: librarian meatbass > vsco2ce > iowa_mis, not yet bank definitions; the own generic `bass` stands in (v1 used `ebass`; the own `upright` is not yet a committed bank definition)"
+  },
+  {
+   "role": "afterbeat",
+   "why": "weak",
+   "note": "librarian: own_synth > freepats_nylon > shinyguitar (guitar chops)"
+  },
+  {
+   "role": "accordion",
+   "why": "weak",
+   "note": "librarian: freepats_accordion > musescore_general; not yet bank definitions"
+  },
+  {
+   "role": "clarinet",
+   "why": "weak",
+   "note": "librarian: vsco2ce > iowa_mis > freepats_misc"
+  },
+  {
+   "role": "drum",
+   "why": "weak",
+   "note": "librarian: own_synth > vcsl > freepats_world_perc; the own tobă has no recording it was fitted to"
+  },
+  {
+   "role": "calls",
+   "why": "weak",
+   "note": "calls and shouts: the wordless voice of engine/singer.py (`vox: instrument`, owner decision 2026-12-01) is a sung voice, not a shout"
+  }
+ ]
+}

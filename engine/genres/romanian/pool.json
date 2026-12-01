@@ -1,0 +1,148 @@
+{
+ "genre": "romanian",
+ "_about": "The Romanian folk-trap pool (docs/genres/romanian/palette.md; librarian: docs/v2/instrument-research.md, romanian row). The trap side uses the own kit and the `808` type directly (Groove); the folk side is own synths today, several of them declared stand-ins (palette.romanian.R5). Sampled first choices are under `wanted` until they are bank definitions and the A/B of V2 8.4 has run.",
+ "instruments": [
+  {
+   "role": "violin_lead",
+   "def": "synth.violin"
+  },
+  {
+   "role": "cimbalom",
+   "def": "synth.cimbalom"
+  },
+  {
+   "role": "accordion",
+   "def": "synth.accordion"
+  },
+  {
+   "role": "nai",
+   "def": "synth.nai"
+  },
+  {
+   "role": "fluier",
+   "def": "synth.nai"
+  },
+  {
+   "role": "cimpoi",
+   "def": "synth.dudas"
+  },
+  {
+   "role": "cobza",
+   "def": "synth.acguitar"
+  },
+  {
+   "role": "clarinet",
+   "def": "synth.woodwind",
+   "override": {
+    "synth": {
+     "instrument": "clarinet"
+    }
+   }
+  },
+  {
+   "role": "brass",
+   "def": "synth.brass",
+   "override": {
+    "synth": {
+     "section": "trumpets",
+     "players": 1
+    }
+   }
+  },
+  {
+   "role": "double_bass",
+   "def": "synth.bass"
+  },
+  {
+   "role": "toba",
+   "def": "synth.toba"
+  },
+  {
+   "role": "darbuka",
+   "def": "synth.darbuka"
+  },
+  {
+   "role": "kit",
+   "def": "synth.kit"
+  },
+  {
+   "role": "pluck",
+   "def": "synth.pluck"
+  },
+  {
+   "role": "keys",
+   "def": "synth.piano"
+  },
+  {
+   "role": "pad",
+   "def": "synth.strings"
+  }
+ ],
+ "wanted": [
+  {
+   "role": "808",
+   "why": "missing",
+   "note": "the own `808` synth type (engine/instruments.py) is the librarian's only choice for the 808 and the trap drums (docs/v2/instrument-research.json `pools` `trap_808_and_drums`: own_synth); it is not a bank definition, so tracks use the type directly, as in the hiphop pool"
+  },
+  {
+   "role": "nai",
+   "why": "missing",
+   "note": "no acceptable sample and no own model: the librarian found only the General MIDI pan-flute preset (musescore_general, MIT) and an amateur SF2 behind a login (docs/v2/instrument-research.json `pools` `nai_pan_flute`). `synth.nai` is a setting of the generic wind model shared with `ney`, kept as a declared stand-in (session 004); a nai model or a clean sample set is to be built or found and A/B'd (docs/genres/romanian/README.md open issue 1)"
+  },
+  {
+   "role": "cimbalom",
+   "why": "weak",
+   "note": "the own `cimbalom` synth has never been ear-tested against a recording (flagged, not judged); librarian: own_synth > musescore_general (the GM dulcimer, a weak stand-in); no acceptable third-party țambal exists"
+  },
+  {
+   "role": "violin_lead",
+   "why": "weak",
+   "note": "librarian: own_synth > vsco2ce > iowa_mis; the sampled violins have no legato, portamento or ornaments, so the own synth stays first"
+  },
+  {
+   "role": "accordion",
+   "why": "weak",
+   "note": "librarian: freepats_accordion > musescore_general; not yet bank definitions, the own `accordion` stands in"
+  },
+  {
+   "role": "fluier",
+   "why": "weak",
+   "note": "librarian: vcsl > freepats_misc; not yet bank definitions; the generic wind model stands in"
+  },
+  {
+   "role": "cobza",
+   "why": "weak",
+   "note": "librarian: own_synth > freepats_nylon; v1 used a damped `oud` or `acguitar` strums; there is no own cobza model"
+  },
+  {
+   "role": "clarinet",
+   "why": "weak",
+   "note": "librarian: vsco2ce > iowa_mis > freepats_misc (clarinet and taragot); not yet bank definitions; no taragot model"
+  },
+  {
+   "role": "double_bass",
+   "why": "weak",
+   "note": "librarian: meatbass > vsco2ce; not yet bank definitions; the own generic bass stands in"
+  },
+  {
+   "role": "brass",
+   "why": "weak",
+   "note": "librarian: vsco2ce > war_tuba > iowa_mis (fanfare brass); not yet bank definitions"
+  },
+  {
+   "role": "toba",
+   "why": "weak",
+   "note": "librarian: own_synth > vcsl > freepats_world_perc > swirly_drums (toba and darbuka); the own tobă has no recording it was fitted to"
+  },
+  {
+   "role": "cimpoi",
+   "why": "weak",
+   "note": "the own `dudas` bagpipe stands in for the cimpoi (v1 stand-in)"
+  },
+  {
+   "role": "voice_shouts",
+   "why": "weak",
+   "note": "strigături: the wordless voice of engine/singer.py (`vox: instrument`, owner decision 2026-12-01) is a sung voice, not a shout; worded Romanian only through `hanami-ro` in voice mode"
+  }
+ ]
+}
