@@ -350,6 +350,24 @@ def _usage_delta(S, unit, tokens_in, tokens_out, cost_usd):
     return out
 
 
+def _own_locks_retaken(L, n_old, unit, bad):
+    """A unit re-running (its review failed, or a request reopened it) may change the machine locks it took itself,
+    when its new block takes the same layer and path again at the value the layers hold now. Other units' locks
+    still bind. Returns (still bad, retaken)."""
+    own = {lk["id"] for b in L["blocks"][:n_old] if b.get("unit") == unit for lk in b.get("locked", [])}
+    new = {}
+    for b in L["blocks"][n_old:]:
+        for lk in b.get("locked", []):
+            if "layer" in lk:
+                new[(lk["layer"], lk["path"])] = lk
+    still, retaken = [], []
+    for v in bad:
+        lk, again = v["lock"], new.get((v["lock"].get("layer"), v["lock"].get("path")))
+        ok = lk["id"] in own and again is not None and v["now"] != "(gone)" and again.get("value") == v["now"]
+        (retaken if ok else still).append(v)
+    return still, retaken
+
+
 def step_end(sdir, allow=(), tokens_in=None, tokens_out=None, cost_usd=None, note=None, abort=False, checks=True,
              audio=True):
     st = load_state(sdir)
@@ -399,6 +417,9 @@ def step_end(sdir, allow=(), tokens_in=None, tokens_out=None, cost_usd=None, not
     man = _manifest(sdir)
     old = man["blocks"]
     bad, allowed = LG.check_locks({"blocks": L["blocks"][:len(old)]}, layers, allow=allow) if layers else ([], [])
+    bad, retaken = _own_locks_retaken(L, len(old), cur["unit"], bad)
+    for v in retaken:
+        rep["warnings"].append(f"lock {v['lock']['id']} (this unit's own) changed and retaken in its new block")
     for v in bad:
         lk = v["lock"]
         rep["failures"].append(f"lock {lk['id']} broken: '{lk['text']}' ({lk['layer']}{lk['path']} was "

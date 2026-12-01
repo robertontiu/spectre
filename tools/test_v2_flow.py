@@ -902,3 +902,28 @@ def test_lock_released_ignores_a_lock_the_unit_retook():
         assert res["v2.lock_released"]["result"] == "fail"
     finally:
         s.close()
+
+
+def test_rerun_may_change_its_own_locks_when_it_retakes_them():
+    """A unit re-run after its review failed changes a path it locked itself: allowed when its new block locks the
+    path again at the new value; a path it did not relock, or another unit's lock, still fails."""
+    from v2 import session as SS
+    L = {"blocks": []}
+    layers = copy.deepcopy(JAZZ_LAYERS)
+    LG.append(L, LG.new_block(L, "form", "form", "fable", 1, ["sections"],
+                              [{"text": "sections", "layer": "form", "path": "/arrangement"}], [],
+                              {"version": None, "readout": "-"}, layers=layers))
+    n_old = len(L["blocks"])
+    layers = copy.deepcopy(layers)
+    layers["form"]["arrangement"][0]["play"].append("extra")
+    bad, _ = LG.check_locks({"blocks": L["blocks"][:n_old]}, layers)
+    assert len(bad) == 1
+    still, retaken = SS._own_locks_retaken(L, n_old, "form", bad)
+    assert still == bad and retaken == []                     # not relocked yet
+    LG.append(L, LG.new_block(L, "form", "form", "fable", 2, ["play entry added"],
+                              [{"text": "sections", "layer": "form", "path": "/arrangement"}], [],
+                              {"version": None, "readout": "-"}, layers=layers))
+    still, retaken = SS._own_locks_retaken(L, n_old, "form", bad)
+    assert still == [] and len(retaken) == 1
+    still, retaken = SS._own_locks_retaken(L, n_old, "mix", bad)  # someone else's lock binds
+    assert still == bad and retaken == []
