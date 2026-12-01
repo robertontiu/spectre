@@ -59,7 +59,7 @@ The step order for `jazz_contemporary` (small-group jazz composition since about
 6. **Performance.**
 7. **Mix**, then **Master** (V2 7.3: in jazz, melody and lead beat mix concerns).
 
-Rank 1 rests on LESSONS.md 021 [R], rank 7 on V2. The rest is [I] from the sources' emphasis on the rhythmic design; no session has run this workflow.
+Rank 1 rests on the v1 lessons log 021 [R], rank 7 on V2. The rest is [I] from the sources' emphasis on the rhythmic design; no session has run this workflow.
 
 ## Where the bass lives
 
@@ -76,7 +76,7 @@ Rank 1 rests on LESSONS.md 021 [R], rank 7 on V2. The rest is [I] from the sourc
 
 - Creative model: the track's default (Opus unless the owner names another); reviewer Sonnet; resolver Opus or Fable (V2 section 10). No per-step exception.
 - The merged `cycle` step carries the most craft and the checks most likely to fail first (grouping, alignment of cycles).
-- **Bar counting is the main practical risk.** An engine pattern bar is always four beats; 5/4, 7/8 and layered cycles are written on step grids across those bars [R: reference.md "Engine mapping"]. Every step counts in the piece's own bars and pulses and states both in its ledger block.
+- **Bar counting is the main practical risk.** An engine pattern bar is always four beats; 5/4, 7/8 and layered cycles are written on step grids across those bars [R: the background in the README "Engine mapping"]. Every step counts in the piece's own bars and pulses and states both in its ledger block.
 
 ## Sources
 
@@ -84,4 +84,4 @@ Rank 1 rests on LESSONS.md 021 [R], rank 7 on V2. The rest is [I] from the sourc
 - [V] Schumann, S., "Asymmetrical Meter, Ostinati, and Cycles in the Music of Tigran Hamasyan", *Music Theory Online*: https://mtosmt.org/ojs/index.php/mto/article/view/688/152
 - [V, search result text only, pages not opened] Relix, "Swing Time: GoGo Penguin": https://relix.com/features/detail/swing-time-gogo-penguin ; Electronic Sound, a review of the same band: https://www.electronicsound.co.uk/?p=11375
 - [B] Berliner, *Thinking in Jazz* (1994). Not re-opened.
-- [R] docs/v2/producer-workflow.md 2.2, 2.3, 4, 6, 8; docs/V2.md 2.1-2.3, 7.3, 9; docs/LESSONS.md (021); [reference.md](reference.md).
+- [R] docs/v2/producer-workflow.md 2.2, 2.3, 4, 6, 8; docs/V2.md 2.1-2.3, 7.3, 9; the v1 lessons log (021); the background in [README.md](README.md).

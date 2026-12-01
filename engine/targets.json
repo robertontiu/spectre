@@ -534,7 +534,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.21,
-  "note": "the five reference albums of docs/CAROLING.md (Ray Conniff Singers, Pentatonix, Straight No Chaser, Chanticleer, King's College); they differ by 15-18 dB at the low end and 12-18 dB on top, so this is a loose guard: eq 0.3 and no low-end boosts (max_low_boost_db 0); the default of --genre caroling since 2026-11-25",
+  "note": "the five reference albums of docs/genres/caroling/README.md (Ray Conniff Singers, Pentatonix, Straight No Chaser, Chanticleer, King's College); they differ by 15-18 dB at the low end and 12-18 dB on top, so this is a loose guard: eq 0.3 and no low-end boosts (max_low_boost_db 0); the default of --genre caroling since 2026-11-25",
   "bark_median": [
    -14.7,
    1.4,
@@ -2001,7 +2001,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.64,
-  "note": "choir carols, 23 albums 1986-2012 (docs/CAROLING.md, Granularity)",
+  "note": "choir carols, 23 albums 1986-2012 (docs/genres/caroling/README.md, Granularity)",
   "bark_median": [
    -19.8,
    -13.8,
@@ -2114,7 +2114,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.29,
-  "note": "a cappella Christmas, 8 albums 1991-2018 (docs/CAROLING.md, Granularity)",
+  "note": "a cappella Christmas, 8 albums 1991-2018 (docs/genres/caroling/README.md, Granularity)",
   "bark_median": [
    -9.6,
    8.3,
@@ -5158,7 +5158,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.47,
-  "note": "docs/JAZZ.md 'Catalogue measurements': 14 vocal small-combo albums 2013-2021 (data/catalogue_references.json albums.jazz, strand combo); the default jazz target",
+  "note": "docs/genres/jazz_swing_combo/README.md 'Catalogue measurements': 14 vocal small-combo albums 2013-2021 (data/catalogue_references.json albums.jazz, strand combo); the default jazz target",
   "bark_median": [
    -14.6,
    7.9,
@@ -5271,7 +5271,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.3,
-  "note": "docs/JAZZ.md 'Catalogue measurements': 5 big-band / crooner and 6 jazz Christmas albums 2003-2020 (albums.jazz, strands bigband and xmas)",
+  "note": "docs/genres/jazz_bigband/README.md 'Catalogue measurements': 5 big-band / crooner and 6 jazz Christmas albums 2003-2020 (albums.jazz, strands bigband and xmas)",
   "bark_median": [
    -11.7,
    6.4,
@@ -5497,7 +5497,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.21,
-  "note": "docs/genres/caroling_crooner/reference.md 'Catalogue measurements': 15 crooner Christmas albums of 1992-2020 (albums.caroling_crooner, strand revival; all sung). Within 1.5 dB of jazz_bigband everywhere (five albums are in both lists). Instrumental records of the same sound measure 2-3 dB lower at 2.5-8 kHz and about 4 dB quieter",
+  "note": "docs/genres/caroling_crooner/README.md 'Catalogue measurements': 15 crooner Christmas albums of 1992-2020 (albums.caroling_crooner, strand revival; all sung). Within 1.5 dB of jazz_bigband everywhere (five albums are in both lists). Instrumental records of the same sound measure 2-3 dB lower at 2.5-8 kHz and about 4 dB quieter",
   "bark_median": [
    -11.3,
    6.7,
@@ -5610,7 +5610,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.3,
-  "note": "docs/genres/caroling_crooner/reference.md 'Catalogue measurements': 14 crooner Christmas albums recorded 1942-1968, measured in reissues (albums.caroling_crooner, strand classic; four of them from docs/CAROLING.md's crooner set): a lean low end and a rolled-off top",
+  "note": "docs/genres/caroling_crooner/README.md 'Catalogue measurements': 14 crooner Christmas albums recorded 1942-1968, measured in reissues (albums.caroling_crooner, strand classic; four of them from docs/genres/caroling/README.md's crooner set): a lean low end and a rolled-off top",
   "bark_median": [
    -20.9,
    -0.4,

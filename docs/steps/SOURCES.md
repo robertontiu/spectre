@@ -121,7 +121,7 @@ Contents: Source ids; Lessons across genres (S3); Remix pass (S4); Depth, shared
 - **S56** P. Berliner 1994, *Thinking in Jazz*.
   - P. Berliner (1994), *Thinking in Jazz*, University of Chicago Press
 - **S57** Swing ratios: A. Friberg, A. Sundström (2002), Swing ratios and ensemble timing in jazz performance, *Music Perception* 19(3); H. Honing, W. B. de Haas (2008), on timing and tempo in expert jazz drumming, *Music Perception* 25(5); Nelias et al. 2022 (swing ratios by player and tempo).
-- **S58** The swing-jazz genre research (docs/genres/jazz_swing_combo/ and its reference).
+- **S58** The swing-jazz genre research (docs/genres/jazz_*/README.md).
 - **S59** Witek et al. 2014.
   - M. Witek, E. Clarke, M. Wallentin, M. Kringelbach, P. Vuust (2014), Syncopation, body-movement and pleasure in groove music, *PLoS ONE* 9(4): e94446 (abstract; a 2015 correction fixed stimulus indexing without changing the findings)
 - **S60** Janata, Tomic & Haberman 2012.
@@ -177,6 +177,7 @@ Contents: Source ids; Lessons across genres (S3); Remix pass (S4); Depth, shared
 - **S81** Project rules: [AGENTS.md](../../AGENTS.md) and the standing rules in [docs/ORCHESTRATION.md](../ORCHESTRATION.md).
 - **S82** Genre docs under docs/genres/ (caroling, joc_tiganesc, romanian).
 - **S83** The voice-mixing research (the former voice mixing doc, removed with voice work and kept in git history).
+- **S84** The owner's port decision (2026-12-01): v1 retired; songs ported to v2 by essence (theme, feeling and recognisable elements as a reference) or by composition, each as a new track, the old version untouched; the v1 mix and master are not targets; a complete instrument change in both modes.
 
 ## Lessons across genres (S3)
 
@@ -259,6 +260,7 @@ Genres so far: boom-bap/trap hybrid (001), rage-trap/industrial (002), oriental 
 Behind mix rules R27-R30 and the checks `mix.front_back`, `mix.shared_space` and `mix.aliasing` (sources S41, S42, S43, S12, S44, S45).
 
 - **One room, the lead in front by level, and nothing folding (a listener's feedback on 029, 2026-12-01):** three notes ("EQ makes some frequencies sound broken", "the instruments sound as if from different spaces", "keep the guitar in front, push the percussion back") were measured before any move. Two were confirmed: the returns sat -28.5 LU under the dry mix (the desirable level is about -14, De Man et al. 2017) with the lead outside the shared room, and the lead guitar sat only -1.1 to +1.5 LU over the kit where 64 reference mixes put the lead about 6 LU over the drums (De Man et al. 2014). The third was not an EQ fault: no resonance stood out in 1-8 kHz, but gtrL's power chords through a `cleanguitar` amp at drive 3.0, run at 44.1 kHz without oversampling, folded audibly (-6.8 dB ANMR; the audible line is -10, Kahles et al. 2019). Lessons: treat "broken EQ" as a symptom and check aliasing before EQ; put the band in one room and the lead in front by level and pre-delay; measure the lead against the drums, not only against everything (the lead can sit inside the band and still be level with the kit). Now checked: `mix.front_back`, `mix.shared_space`, `mix.aliasing` (mix.general.R27-R30, palette.general.R19, mix.pop_rock.R15-R18).
+- **Aliasing measured on 029:** of its nonlinear stages only gtrL's `cleanguitar` amp at drive 3.0 folded audibly (-6.8 dB ANMR against the same stage oversampled; gtrR at drive 2.2 read -11.8, the lead's 34 dB `drive` after a +6 dB high shelf -31.7). Kahles, Esqueda & Välimäki 2019 put the audibility threshold at -10 dB ANMR, with naive hard clipping audible above about 554 Hz. The engine runs these stages oversampled since 2026-12-01 (MANUAL "Oversampled distortion"); the reference is the same stage at 32x.
 
 ## Production research (S9, S10, S17, S22, S23, S31)
 
@@ -302,7 +304,7 @@ The cross-genre production research of 2026-11-25 to 2026-11-27, kept as written
 | Hip hop / trap | kick for the hit and 808 for the sustain, kept apart by decay, by a dynamic notch at the kick's fundamental and by ducking (iZotope); an 808 made of a sine plus an octave and added 2nd/3rd harmonics so it reads on small speakers (iZotope); clap layered on the snare a few ms early (the beat-craft notes); doubles and ad-libs around a lead voice (HIPHOP.md) | [B] |
 | Pop rock | double-tracked rhythm guitars left and right with different tones or voicings (POP_ROCK.md); a kit heard through close and room microphones at once; bass and kick sharing the low end by register; lead voice with a quieter wide double and harmonies | [B] |
 | Lăutar band (joc) | few players, no stacks: the layering is in the band's roles (violin lead, guitar afterbeat, bass, tobă with its cymbal) and in doublings at climaxes (a second violin or cimbalom in thirds or octaves) | [I] from JOC_TIGANESC.md |
-| Caroling | the choir itself is the stack: several voices per part, parts spaced by register; bells and organ double the choir at the octave | [I] from CAROLING.md |
+| Caroling | the choir itself is the stack: several voices per part, parts spaced by register; bells and organ double the choir at the octave | [I] from the v1 caroling brief |
 | Latin pop (bachata, bolero) | requinto lead over second guitar (segunda) and bass; bongó and güira or maracas as one percussion layer in separate bands; a voice with a soft double | [I] from LATIN_POP.md |
 | Chamber / orchestral score | orchestral doubling: a line on two timbres in unison or at the octave (glockenspiel or celesta over piano or violins; violas inside, celli below), strings as three layers, highs, mids and lows, spaced by fifths and octaves so they don't crowd (Thinkspace). Here orchestration *is* the mix: carving EQ is the wrong tool (below) | [B] |
 
@@ -658,6 +660,8 @@ Each rule's or check's source note as it stood before the fold (2026-12-01), aga
 | brief.general.R14 | [I]; the size is hand-tuned. | [I]; the size is hand-tuned |
 | brief.general.R15 | producer-workflow.md 7, point 10 [I there]. | [I S2] |
 | brief.general.R16 | the genres that need them (caroling: 3/4, 6/8 or 4/4 with a tempo range per metre; joc: a slow opening and a climbing dance; the Romanian and Balkan asymmetric dances) [R: docs/genres/caroling/brief.md, joc_tiganesc/brief.md, romanian/groove.md]; the field shapes are a proposal. | [R S82]; the field shapes are a proposal |
+| brief.general.R17 | the owner's port decision, 2026-12-01 (v1 retired; songs ported to v2 by essence or by composition, each as a new track, the old version untouched) [R]. | [R S84] |
+| brief.general.R18 | as R17 [R]. | [R S84] |
 | check `brief.fields` | V2 2.1 and section 9; "at least 2" is hand-tuned | [R S1]; "at least 2" is hand-tuned |
 | check `brief.in_genre_range` | each genre's measured ranges (genres.json, genre configs) | [R S7] |
 | check `ledger.tempo_key_lock` | V2 2.1 | [R S1] |
@@ -889,6 +893,7 @@ Each rule's or check's source note as it stood before the fold (2026-12-01), aga
 | mix.general.R28 | De Man, McNally & Reiss 2017 (every mix at -9 LU RRL or over was judged too reverberant, -14 LU was the desirable level, and the direct-to-reverberant JND is about 5-6 dB, so -20 is the desirable level less one JND) [R]; Senior, SOS 2008; Heimer, SOS 2025 (one room algorithm for the whole kit; depth from pre-delay and high-frequency roll-off) [R]; the 60% share is hand-tuned; a listener's feedback on 029 ("the instruments sound as if they come from different acoustic spaces"): its returns sat at -28.5 LU, the lead outside the shared room [R: measured]. | [R S42, S12, S44, S5]; the 60% share is hand-tuned |
 | mix.general.R29 | Kahles, Esqueda & Välimäki 2019 (ANMR; -10 dB separates audible from inaudible aliasing in their listening tests; 8x oversampling) [R]; Esqueda, Bilbao & Välimäki 2016 (aliasing as beating, inharmonicity and heterodyning) [R]; the 75 dB SPL listening level is hand-tuned; a listener's feedback on 029 ("EQ makes some frequencies sound broken"): gtrL's amp read -6.8 dB [R: measured]. | [R S45, S5]; the 75 dB SPL listening level is hand-tuned |
 | mix.general.R30 | Kolarik et al. 2016 (level, then direct-to-reverberant ratio; both together best) [R]; Heimer, SOS 2025 (depth of field: pre-delay and high-frequency roll-off move a source back) [R]; mix.general.R14 [R]. | [R S43, S44] |
+| mix.general.R31 | the owner's port decision, 2026-12-01 [R]. | [R S84] |
 | check `mix.trial_master` | docs/agents/mastering.md "Trial master" (measured on 028) | [R S34] |
 | check `clarity.masked_share` | Aichinger et al. via the production research; lead value hand-tuned | [R S10, S13]; lead value hand-tuned |
 | check `clarity.lowmid_crowd` | the production research | [R S10] |
@@ -925,6 +930,7 @@ Each rule's or check's source note as it stood before the fold (2026-12-01), aga
 | palette.general.R17 | the lessons log, remix pass, session 008 [R]. | [R S4] |
 | palette.general.R18 | the production research 1 and section 6, process item 3 [R]. | [R S9, S31] |
 | palette.general.R19 | Kahles, Esqueda & Välimäki 2019 (-10 dB ANMR audibility threshold; naive hard clipping audible above about 554 Hz) [R]; Esqueda, Bilbao & Välimäki 2016 [R]; a listener's feedback on 029 ("frequencies sound broken"): of its stages only gtrL's `cleanguitar` amp at drive 3.0 folded audibly (-6.8 dB ANMR; gtrR at drive 2.2 read -11.8, the lead's 34 dB `drive` after a +6 dB high shelf -31.7) [R: measured]. | [R S45, S5] |
+| palette.general.R20 | the owner's port decision, 2026-12-01 (a complete instrument change in both modes) [R]. | [R S84] |
 | check `palette.in_pool` | V2 8.2, section 12 | [R S1] |
 | check `palette.roles_declared` | the production research; engine/eqmaps.json; sessions 016-027 | [R S10, S80, S7] |
 | check `clarity.role_empty` | the production research 2; core roles per genre | [R S10]; core roles per genre |
@@ -996,5 +1002,6 @@ Each rule's or check's source note as it stood before the fold (2026-12-01), aga
 | song.general.R6 | producer-workflow.md 4, 7 [R]. | [R S2] |
 | song.general.R7 | the production research 4 [R]; [I]. | [R S17]; [I] |
 | song.general.R8 | the lessons log session 007 [R]. | [R S3] |
+| song.general.R9 | the owner's port decision, 2026-12-01 (essence: theme, feeling and recognisable elements as a reference) [R]. | [R S84] |
 | check `scope.layer_ownership` | V2 2.1 | [R S1] |
 | check `song.section_contrast` | Perricone; values hand-tuned | [R S69]; values hand-tuned |

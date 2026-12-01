@@ -54,6 +54,7 @@ from . import REPO
 from . import layers as LY
 from . import ledger as LG
 from . import library as LIB
+from . import port as PT
 from . import scorecard as SC
 from . import workflow as W
 
@@ -233,7 +234,8 @@ def run_cap(st, wf):
 
 
 def runs_used(st):
-    return len(st["steps_run"]) - pass_base(st)
+    """Steps run in the current pass; a port's entries (engine/v2/port.py) are passes, not runs."""
+    return sum(1 for r in st["steps_run"][pass_base(st):] if not r.get("port"))
 
 
 def _passed(st):
@@ -295,7 +297,7 @@ def step_begin(sdir, unit, model=None, requested_by=None, reason=None, lock=None
     # finished runs in this pass + 1
     rnd = QU.next_review_round(QU.load(sdir), unit)
     attempt = sum(1 for r in st["steps_run"][pass_base(st):]
-                  if r["unit"] == unit and r.get("result") in ("pass", "fail")) + 1
+                  if r["unit"] == unit and r.get("result") in ("pass", "fail") and not r.get("port")) + 1
     u = W.unit(wf, unit)
     mdl = model or W.model_for(wf, unit, override=st.get("creative_model"))
     snapshot(sdir)
@@ -375,7 +377,32 @@ def _own_locks_retaken(L, n_old, unit, bad):
     return still, retaken
 
 
-def step_end(sdir, allow=(), tokens_in=None, tokens_out=None, cost_usd=None, note=None, abort=False, checks=True,
+def _retake_port_locks(path, L, n_old, cur, allowed, rep):
+    """A port lock (engine/v2/port.py) the queue allowed this run to change is taken again in the run's new block at
+    the layers' new value, so the changed composition binds the later units as the ported one did. Only on the
+    unit's own layers, only when its block does not lock that place itself, and only with exactly one new block
+    (block_shape reports anything else)."""
+    new = L["blocks"][n_old:]
+    if len(new) != 1 or new[0].get("unit") != cur["unit"]:
+        return
+    b = new[0]
+    have = {(lk.get("layer"), lk.get("path")) for lk in b.get("locked") or []}
+    nid, n0 = LG.next_lock_id(L), len(b.get("locked") or [])
+    for v in allowed:
+        lk = v["lock"]
+        if not PT.is_port_lock(L, lk["id"]) or v["now"] == "(gone)" or lk.get("layer") not in (cur["layers"] or []) \
+                or (lk["layer"], lk["path"]) in have:
+            continue
+        b.setdefault("locked", []).append({"id": f"L{nid}", "text": f"{lk['text']} (changed by this run)",
+                                           "layer": lk["layer"], "path": lk["path"], "value": v["now"]})
+        rep["warnings"].append(f"port lock {lk['id']} retaken as L{nid} at the changed {lk['layer']}")
+        nid += 1
+        have.add((lk["layer"], lk["path"]))
+    if len(b.get("locked") or []) > n0:
+        LG.save(path, L)
+
+
+def step_end(sdir, allow=(),tokens_in=None, tokens_out=None, cost_usd=None, note=None, abort=False, checks=True,
              audio=True):
     st = load_state(sdir)
     wf = workflow_of(st)
@@ -434,6 +461,7 @@ def step_end(sdir, allow=(), tokens_in=None, tokens_out=None, cost_usd=None, not
                                "only through a queued request (step-end --allow " + lk["id"] + ")")
     for v in allowed:
         rep["warnings"].append(f"lock {v['lock']['id']} changed, allowed by a queued request")
+    _retake_port_locks(P["ledger"], L, len(old), cur, allowed, rep)
     SC.add(S, kind="check", id="ledger.locks", role="tool", result="fail" if bad else "pass",
            items=[v["lock"]["id"] for v in bad] or None,
            note=("allowed: " + ",".join(v["lock"]["id"] for v in allowed)) if allowed else None, **base)
@@ -544,10 +572,15 @@ def status(sdir):
              f"{st.get('creative_model') or W.model_for(wf, 'brief')} "
              f"({runs_used(st)}/{run_cap(st, wf)} steps run"
              + (f" in pass {pss['n']}, {pss['kind']} from {pss['unit']}: {pss['reason']}" if pss else "") + ")"]
+    po = st.get("port")
+    frozen = PT.port_frozen(st)
+    if po:
+        lines.append(f"  ported from v1 {PT._name(po['source'])} "
+                     f"({po['mode']}): {po['reason']}")
     for u in W.units(wf):
-        runs = [r for r in st["steps_run"][pass_base(st):] if r["unit"] == u["id"]]
+        runs = [r for r in st["steps_run"][pass_base(st):] if r["unit"] == u["id"] and not r.get("port")]
         mark = "open" if (st.get("current") or {}).get("unit") == u["id"] else (
-            "passed" if u["id"] in passed else ("ran" if runs else "-"))
+            "ported" if u["id"] in frozen else "passed" if u["id"] in passed else ("ran" if runs else "-"))
         lines.append(f"  {u['id']:12s} {mark:7s} runs {len(runs)}  owns "
                      f"{'all' if u['layers'] == 'all' else ','.join(u['layers'])}")
     edges, total = reopen_stats(st)

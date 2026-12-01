@@ -72,8 +72,14 @@ import os
 
 from . import ledger as LG
 from . import library as LIB
+from . import port as PT
 from . import scorecard as SC
 from . import workflow as W
+
+# a ported unit (engine/v2/port.py, composition mode) that has not run since the port is never queued by smart
+# invalidation or the completion gate: its layers are the kept v1 composition, changed only through a request that
+# names the port lock (--lock) or a ruling (V2 7.6)
+PORT_NOTE = "a ported unit: it changes only through a request naming its port lock (--lock)"
 
 
 class QueueError(ValueError):
@@ -442,6 +448,7 @@ def invalidate(sdir, Q, st, wf, unit, run_idx, earlier=False):
     i = order.index(unit)
     targets = [u for u in (order[:i] if earlier else order[i + 1:]) if u in p]
     owed = {i["unit"] for i in Q["items"] if i["status"] in ("pending", "held", "running")}
+    pfrozen = set(PT.port_frozen(st))
     rec = {"after": unit, "run": run_idx, "checked": {}, "queued": [], "registry": None, "at": _now()}
     if earlier:
         rec["earlier"] = True
@@ -461,6 +468,10 @@ def invalidate(sdir, Q, st, wf, unit, run_idx, earlier=False):
             continue
         msg = "; ".join(f"{r['id']}: {r.get('message', '')}".strip(": ") for r in res["results"]
                         if r["id"] in res["failed"])
+        if u in pfrozen:
+            add_open_item(Q, u, f"failing checks on the ported composition ({PORT_NOTE}): {msg}"[:400], "port",
+                          f"run{run_idx}")
+            continue
         if room(Q, st, wf) >= 1:
             _item(Q, u, "invalidation", f"run{run_idx}", f"re-check after {unit} {verb}: {msg}"[:400], why)
             rec["queued"].append(u)
@@ -490,6 +501,7 @@ def complete_gate(sdir, Q, st, wf):
     owed = {i["unit"] for i in Q["items"] if i["status"] in ("pending", "held", "running")}
     have = {(o["unit"], o["text"]) for o in Q["open_items"]}
     p = set(passed(st))
+    pfrozen = set(PT.port_frozen(st))
     queued = []
     rec = {"after": "complete", "run": n, "checked": {}, "queued": [], "registry": None, "at": _now(), "gate": True}
     for u in [x for x in W.unit_ids(wf) if x in p]:
@@ -507,16 +519,17 @@ def complete_gate(sdir, Q, st, wf):
                         if r["id"] in res["failed"])
         new = [c for c in res["failed"] if (u, c) not in seen]
         frozen = bool(pss) and u not in pss["units"]
+        ported = u in pfrozen
         if u in owed:
             continue
-        if new and not frozen and room(Q, st, wf) >= 1:
+        if new and not frozen and not ported and room(Q, st, wf) >= 1:
             _item(Q, u, "invalidation", "complete", f"checks fail on the finished layers: {msg}"[:400],
                   "the track is not complete while an error check of this unit fails")
             seen |= {(u, c) for c in res["failed"]}
             queued.append(u)
             rec["queued"].append(u)
             continue
-        why = ("the pass froze this unit" if frozen else "still failing after the gate re-ran it" if not new
+        why = ("the pass froze this unit" if frozen else PORT_NOTE if ported else "still failing after the gate re-ran it" if not new
                else "no room under the hard cap")
         text = f"checks fail on the finished layers ({why}): {msg}"[:400]
         if (u, text) not in have:

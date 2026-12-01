@@ -22,7 +22,3 @@ The values of the two steps it merges: Harmony 50 / 50 (75 / 25 for a given caro
 ## Checks needed
 
 The check sets of [harmony.md](harmony.md) and [melody.md](melody.md); `scope.layer_ownership` configured with both layers; `ledger.tempo_key_lock` in this step's block; `song.section_contrast` as shared.
-
-## Sources
-
-- [workflow.md](workflow.md), "Evidence for each position" (the song as a lead sheet).

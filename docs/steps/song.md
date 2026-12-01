@@ -30,6 +30,7 @@ Conventions: [README.md](README.md). **Read first:** [merge.md](merge.md) (how a
 - **song.general.R6** [guide] Go back and forth freely; change a chord for the line or a note for the chord. That freedom is the reason for the merge. *Source:* [R S2].
 - **song.general.R7** [guide] One of the two is the simple one. *Source:* [R S17]; [I].
 - **song.general.R8** [guide] Write the hook first and make everything else lead to it; withhold it where the form will want to. *Source:* [R S3].
+- **song.general.R9** [judge] In an essence port the hook refers to the elements `brief.port.keeps` names (its contour, rhythm or chord loop, recognisable against `port/essence.md`) and is written for the new genre, not copied note for note from the v1 hook; nothing else of the v1 song is taken over unless `port.keeps` names it. *Source:* [R S84].
 
 ## Rule room
 

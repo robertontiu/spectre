@@ -35,7 +35,7 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). A trap mix (808 and kick forwar
 | mix.general.R2 | lead masked share at most 35% (shared default) | hand-tuned (shared) |
 | mix.general.R3 | `clarity.lowmid_crowd`: more than 4 sources within 10 dB at 150-400 Hz; core roles as in palette.md | PRODUCTION.md [R] |
 | mix.general.R10 | returns high-passed at 200 Hz or above and low-passed at 12 kHz or below | engine/eqmaps.json `hiphop`, `return` [R] |
-| mix.general.R12 | `clarity.crest`: no genre minimum is measured; the shared default stands and results are read as context | none (unmeasured) |
+| mix.general.R12 | `clarity.crest`: mid-region crest at least 5 dB in the peak sections; warn | measured [M, 2026-12-01]: `listen --clarity` on the published versions of the three folk-trap tracks, peak sections: 004 (Romanian) 7.2-10.5 dB, 005 (Ukrainian) 7.4-13.7, 006 (Latvian) 5.0-6.4; the floor is the lowest approved reading (006 hook2, 5.0), above the 4.5 dB heard as a fault [R: LESSONS.md remix pass]; one track per genre, so the three share one value |
 | mix.general.R9 | `mix.section_contour` within 1.5 LU (shared) | hand-tuned (shared) |
 
 ## Checks needed

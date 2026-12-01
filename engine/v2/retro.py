@@ -148,7 +148,7 @@ def runs_summary(st):
     """Per unit: how many times it ran in the whole track, and with what results."""
     out = {}
     for r in st.get("steps_run", []):
-        out.setdefault(r["unit"], []).append(r.get("result"))
+        out.setdefault(r["unit"], []).append("ported" if r.get("port") else r.get("result"))
     return out
 
 
