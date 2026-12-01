@@ -818,6 +818,26 @@
    "genre_check": true,
    "primary": "min_semitones"
   },
+  "palette.low_reach": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "ref_hz": [
+     80,
+     125
+    ],
+    "max_hz": 63,
+    "max_deficit_db": 4,
+    "low_midi": 28
+   },
+   "source": "the master EQ's +4 dB boost limit (engine/master.py _v2_limits, MASTERING.md) and the genre's counted floor (master.eq_at_limit min_hz); a mix's band ratio is a power-weighted mean of its members' ratios, so it is at most the best member's; E1 (MIDI 28) is a four-string bass's lowest open string; ref 80-125 Hz hand-tuned",
+   "rules": [
+    "palette.pop_rock.R10"
+   ],
+   "what": "per third octave from the master's counted floor (master.eq_at_limit min_hz) to max_hz: the target's level against its ref_hz band minus the best kick's or bass's (each rendered alone: one hit; the lowest octave from low_midi, power-averaged over the written notes there or the key's scale); fails over max_deficit_db; bands under the floor reported, not counted",
+   "genre_check": true,
+   "primary": "max_deficit_db"
+  },
   "master.loud_section_lufs": {
    "steps": [],
    "severity": "off",

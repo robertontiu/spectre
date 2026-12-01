@@ -35,7 +35,7 @@ LISTED = (
     "melody.small_changes", "melody.syllable_rate", "melody.diatonic_share", "groove.backbeat_share",
     "groove.roll_target", "groove.section_patterns", "groove.playable_kit", "groove.fill_density",
     "groove.cell_match", "groove.stack_scatter", "bass.in_key", "bass.glides", "bass.range", "bass.sub_fundamental",
-    "palette.bass_harmonics", "palette.kick_tail", "palette.kick_sub_tuning", "palette.texture_lpf",
+    "palette.bass_harmonics", "palette.kick_tail", "palette.kick_sub_tuning", "palette.low_reach", "palette.texture_lpf",
     "palette.guitar_pair", "parts.pair_differs", "parts.bass_kick_lock", "parts.register_overlap",
     "parts.kit_absent", "performance.repeat_variation", "performance.glide_range", "detail.section_setup",
     "detail.dropout_depth", "detail.sweetening_level", "detail.device_kinds", "detail.device_rate",

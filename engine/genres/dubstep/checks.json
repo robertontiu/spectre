@@ -102,6 +102,36 @@
    },
    "mix.md R1: mono below 150 Hz; hand-tuned"
   ],
+  "mix.width": [
+   "warn",
+   {
+    "range_lu": [
+     -10.9,
+     -6
+    ]
+   },
+   "mix.md 'Shared rules, configured' mix.general.R11: no genre measurement; the shared range (MASTERING.md 'Stereo width': half the 2024 top 10 between -10.9 and -6 LU) as warn; hand-tuned for this genre"
+  ],
+  "master.width": [
+   "warn",
+   {
+    "range_lu": [
+     -10.9,
+     -6
+    ]
+   },
+   "master.md 'Shared rules, configured' master.general.R9: the shared range as mix.width; no genre measurement"
+  ],
+  "master.lra": [
+   "warn",
+   {
+    "range": [
+     3,
+     12
+    ]
+   },
+   "master.md 'Shared rules, configured' master.general.R5: LRA unmeasured, warn outside 3-12 LU; hand-tuned"
+  ],
   "clarity.crest": [
    "warn",
    {

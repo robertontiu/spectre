@@ -28,7 +28,7 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). Evidence: [reference.md](refere
 
 | Rule | Value here | Source |
 |---|---|---|
-| mix.general.R1 | target by strand: `rock_2015` (default), `rock_punk`, `rock_altpop`; ±4 dB per region, and R5's +3 dB at 100-500 Hz | measured curves, reference.md "Era assessment", B |
+| mix.general.R1 | target by strand: `rock_2015` (default), `rock_punk`, `rock_altpop`; ±4 dB per region, and R5's +3 dB at 100-500 Hz; the target deviation and the trial master's EQ limits counted from 50 Hz: refitting rock_2015 from its catalogue with the unreliable under-32 Hz Bark band left out moves its 31.5 and 40 Hz by 7.3 and 4.2 dB on the lossless files (8.6 and 5.0 on all 442), more than the EQ's +4 dB boost; 50 Hz moves 1.4 dB. Bands under it at the limit are reported, not counted (master.md) | measured curves, reference.md "Era assessment", B; the floor measured with tools/refcurve.py (targets.json rock_2015 fit note: 31.5-40 Hz rest on one Bark band and the unreliable band under 32 Hz) |
 | mix.general.R4 | mono point 120 Hz | engine default (hand-tuned); "no measurement separates the strands" |
 | mix.general.R7 | see R1 | Gerdes & Siedenburg |
 | mix.general.R10 | return high-pass at least 200 Hz, low-pass 6-12 kHz | reference.md "EQ map" |

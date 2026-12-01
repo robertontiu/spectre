@@ -26,6 +26,10 @@ Errors (exit 1):
                  that is not allowed (engine/bank.py pool_problems)
   override       a line under "Shared rules, overridden" with no reason, or naming a rule that does not exist
   override.off   a [tool] rule switched off in a genre doc whose check is not "off" in the genre's checks.json
+  configured     a row under "Shared rules, configured" that states a value (a number) where the rule's check
+                 needs a genre threshold (it skips with "needs a genre threshold (checks.json <check> <param>)") and
+                 the genre's checks.json has none: the doc states a value the engine never reads (a row stating no
+                 number, such as "no genre minimum set", is a warning)
 
   python3 tools/docs_lint.py [--update-lock] [--json] [--quiet]
 """
@@ -387,6 +391,70 @@ def lint_overrides(L, rules):
                                                        f"switched off in the docs are not off: {sorted(set(missing_cfg))}")
 
 
+CONFIGURED_ROW = re.compile(r"^\|\s*`?([a-z_]+\.general\.R\d+)`?\s*\|(.*)$")
+NEEDS_THRESHOLD = re.compile(r"needs a genre threshold \(checks\.json ([a-z_]+\.[a-z0-9_]+) ([a-z0-9_ ]+)\)")
+
+
+def configured_rows(genre):
+    """[(rule id, value text, where)] of the table rows under each 'Shared rules, configured' heading."""
+    out = []
+    gd = os.path.join(GENRES_DIR, genre)
+    for fn in sorted(os.listdir(gd)):
+        if not fn.endswith(".md") or fn[:-3] in NOT_RULE_FILES:
+            continue
+        p = os.path.join(gd, fn)
+        inside = False
+        with open(p, encoding="utf-8") as fh:
+            for i, ln in enumerate(fh.read().splitlines(), 1):
+                if ln.startswith("#"):
+                    inside = "shared rules, configured" in ln.lower()
+                    continue
+                m = CONFIGURED_ROW.match(ln) if inside else None
+                if m:
+                    out.append((m.group(1), m.group(2).split("|")[0].strip(), f"{rel(p)}:{i}"))
+    return out
+
+
+def threshold_checks():
+    """{check id: [param, ...]}: the checks that skip without a genre threshold, read from their own skip notes
+    ('needs a genre threshold (checks.json <id> <param>[ or <param>])') in engine/checks/*.py."""
+    out = {}
+    d = os.path.join(ENGINE, "checks")
+    for fn in sorted(os.listdir(d)):
+        if fn.endswith(".py"):
+            with open(os.path.join(d, fn), encoding="utf-8") as fh:
+                for m in NEEDS_THRESHOLD.finditer(fh.read()):
+                    out.setdefault(m.group(1), []).extend(x for x in m.group(2).split(" or ") if x.strip())
+    return out
+
+
+def lint_configured(L, rules):
+    """A 'Shared rules, configured' row states a value; where the rule's check needs a genre threshold, the genre's
+    checks.json must carry it, or the check skips and the stated value is never read (029-clockwork: clarity.crest
+    and master.width)."""
+    from checks import config as CF
+    need = threshold_checks()
+    for g in genres():
+        if not os.path.exists(os.path.join(ENGINE_GENRES, g, "checks.json")):
+            continue
+        for rid, val, where in configured_rows(g):
+            r = rules.get(rid)
+            if r is None or r["tag"] != "tool" or r["retired"]:
+                continue
+            for cid in r["checks"]:
+                if cid not in need:
+                    continue
+                eff = CF.effective(cid, r["step"], g)
+                if eff["severity"] == "off":
+                    continue
+                if all(eff["params"].get(k) is None for k in need[cid]):
+                    # a row that states a number states a threshold: an error; a row with none ('no genre
+                    # minimum set', 'see R5') says the check reads as context: a warning
+                    (L.err if re.search(r"\d", val) else L.warn)("configured", where, f"{rid} is configured here ('{val}') but `{cid}` has no "
+                                               f"{' or '.join(need[cid])} in engine/genres/{g}/checks.json: "
+                                               "the check skips")
+
+
 def run(update_lock=False):
     L = Lint()
     rules = parse_rules(L)
@@ -398,6 +466,7 @@ def run(update_lock=False):
     lint_shared_room(L)
     lint_pools(L)
     lint_overrides(L, rules)
+    lint_configured(L, rules)
     return L, rules
 
 

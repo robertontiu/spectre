@@ -79,7 +79,7 @@ TARGETS = {
 
 GENRES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "genres.json")
 SETTINGS = ("target", "lufs", "tp", "eq", "translate", "mono_below", "max_low_boost_db", "dynamics")
-DYNAMICS = ("normal", "keep")
+DYNAMICS = ("normal", "keep", "contour")
 # the dynamics path of the current master() call (set by master(); "normal" unless a genre or --dynamics asks for "keep")
 _DYN = {"mode": "normal"}
 
@@ -566,6 +566,76 @@ PHONE_FLAT_NOTE = 0.35
 
 
 
+def _drive(pre, meter, lufs, tp, keep, gr_trace, drive=None):
+    """Stages 6-7: the drive that lands clip + true-peak limiter on the loudness target. (y, limiter gain, drive)."""
+    if drive is None:
+        drive = lufs - meter.integrated_loudness(pre.T)
+    y = None
+    for it in range(6):
+        del y
+        y = pre * db(drive)
+        if not keep:  # the dynamic path has no clipper: the true-peak limiter alone
+            y = soft_clip(y, tp + 0.5, 0.5)
+        y, lim_gr = tp_limit(y, tp - 0.1, trace=gr_trace)
+        L = meter.integrated_loudness(y.T)
+        if abs(L - lufs) < 0.15:
+            break
+        drive += lufs - L
+    return y, lim_gr, drive
+
+
+# dynamics "contour" (2026-12-01, docs/MASTERING.md "Dynamics"): the normal chain, then a slow gain on the
+# pre-limiter signal that puts each moment's short-term loudness (3 s, K-weighted, relative to the track) back where
+# the master's input had it, solved again through the clipper and limiter (CONTOUR_RUNS times). Measured on track
+# 029's premaster: the normal chain moved sections by -1.06 to +2.61 LU, of which the multiband 1.0, the glue 0.75,
+# clip and limiter 0.4 and the EQ 0.5 LU (docs/genres/pop_rock/master.md).
+CONTOUR_WIN_S, CONTOUR_HOP_S, CONTOUR_GATE_LU, CONTOUR_MAX_DB, CONTOUR_RUNS = 3.0, 0.1, 20.0, 6.0, 4
+
+
+def _st_env(x, meter):
+    """Short-term loudness envelope (dB, K-weighted channel sum, CONTOUR_WIN_S centred, every CONTOUR_HOP_S)."""
+    pw = np.zeros(x.shape[1])
+    for ch in x:
+        k = ch
+        for f in meter._filters.values():
+            k = signal.lfilter(f.b, f.a, k)
+        pw += k ** 2
+    m = uniform_filter1d(pw, int(CONTOUR_WIN_S * SR), mode="nearest")[::int(CONTOUR_HOP_S * SR)]
+    return 10 * np.log10(np.maximum(m, 1e-12))
+
+
+def _contour_gain(env, n):
+    """A per-sample gain (linear) from a correction envelope in dB at CONTOUR_HOP_S."""
+    t = np.arange(len(env)) * CONTOUR_HOP_S * SR
+    return db(np.interp(np.arange(n), t, env))
+
+
+def _restore_contour(pre, y, lim_gr, drive, rep, meter, lufs, tp, gr_trace):
+    ref = _DYN["ref_env"]
+    gate = ref > ref.max() - CONTOUR_GATE_LU
+    corr = np.zeros(len(ref))
+    res = []
+    for run in range(CONTOUR_RUNS):
+        e = _st_env(y, meter)[:len(ref)]
+        d = np.zeros(len(ref))
+        d[:len(e)] = e - ref[:len(e)]
+        d -= np.median(d[gate])
+        d = np.where(gate, d, 0.0)
+        res.append(round(float(np.abs(d[gate]).max()), 2))
+        if res[-1] <= 0.5:
+            break
+        # the update is smoothed over the same window the envelope is measured with: a gain change at one frame
+        # moves every frame within the window, so an unsmoothed update overshoots where the input falls off a cliff
+        w = int(CONTOUR_WIN_S / CONTOUR_HOP_S)
+        g = gate.astype(float)
+        upd = uniform_filter1d(d * g, w, mode="nearest") / np.maximum(uniform_filter1d(g, w, mode="nearest"), 1e-3)
+        corr = np.clip(corr - np.where(gate, upd, 0.0), -CONTOUR_MAX_DB, CONTOUR_MAX_DB)
+        y, lim_gr, drive = _drive(pre * _contour_gain(corr, pre.shape[1]), meter, lufs, tp, False, gr_trace, drive)
+    rep["contour"] = dict(runs=len(res), residual_db=res, gain_db=[round(float(corr.min()), 1),
+                                                                    round(float(corr.max()), 1)])
+    return y, lim_gr, drive
+
+
 def _dynamics(x, rep, meter, lufs, tp, translate):
     """Stages 3-7 (multiband, translation, glue, clip + limit, loudness). Returns the master and the
     pre-limiter signal. Shared by every master version."""
@@ -615,20 +685,10 @@ def _dynamics(x, rep, meter, lufs, tp, translate):
     # 6-7. solve drive so clip + true-peak limiter lands on the loudness target
     pre = x  # never modified below
     del x
-    L0 = meter.integrated_loudness(pre.T)
-    drive = lufs - L0
-    y = None
     gr_trace = []
-    for it in range(6):
-        del y
-        y = pre * db(drive)
-        if not keep:  # the dynamic path has no clipper: the true-peak limiter alone
-            y = soft_clip(y, tp + 0.5, 0.5)
-        y, lim_gr = tp_limit(y, tp - 0.1, trace=gr_trace)
-        L = meter.integrated_loudness(y.T)
-        if abs(L - lufs) < 0.15:
-            break
-        drive += lufs - L
+    y, lim_gr, drive = _drive(pre, meter, lufs, tp, keep, gr_trace)
+    if _DYN["mode"] == "contour" and _DYN.get("ref_env") is not None:
+        y, lim_gr, drive = _restore_contour(pre, y, lim_gr, drive, rep, meter, lufs, tp, gr_trace)
     rep["limiter_max_gr_db"] = round(-lim_gr, 1)
     # the limiter's gain reduction over time (dB, the largest per 100 ms) of the final drive pass
     rep["limiter_gr_trace"] = {"hop_s": 0.1, "gr_db": gr_trace}
@@ -647,10 +707,12 @@ def master(x, lufs=-11.0, tp=-1.0, mono_below=120.0, eq_strength=0.7, translate=
     """version 1 reproduces the masters released before 2026-11-24 sample for sample; version 2 is the default.
     dynamics "keep" (opt-in per genre or strand, or --dynamics keep): no multiband peak riding, a light 1.5:1 glue
     and no soft clipper, only the true-peak limiter: for the acoustic genres, whose records move more (docs/MASTERING.md
-    "Dynamics")."""
+    "Dynamics"). dynamics "contour" (opt-in, pop_rock): the normal chain, then a slow gain before the clipper and
+    limiter that keeps each section's loudness relative to the track as the input had it (_restore_contour)."""
     if dynamics not in DYNAMICS:
         raise SystemExit(f"master: dynamics must be one of {DYNAMICS}, not {dynamics!r}")
     _DYN["mode"] = dynamics
+    _DYN["ref_env"] = None
     rep = report if report is not None else {}
     rep["master_version"] = version
     rep["genre"] = genre
@@ -672,6 +734,8 @@ def master(x, lufs=-11.0, tp=-1.0, mono_below=120.0, eq_strength=0.7, translate=
     M, S = (x[0] + x[1]) / 2, (x[0] - x[1]) / 2
     S = S - lin_lowpass(S, mono_below, 8193)
     x = np.stack([M + S, M - S])
+    if dynamics == "contour":  # the input's short-term loudness, for the contour the dynamics put back
+        _DYN["ref_env"] = _st_env(x, meter)
 
     tgt = target_curve(THIRD, target)
     if version == 1:
@@ -845,8 +909,9 @@ def main():
     ap.add_argument("--strand", help="the genre's strand (genres.json `master_by_strand`: target, lufs, eq, dynamics...; "
                     "explicit flags still override). Strands by genre: " + strand_help())
     ap.add_argument("--dynamics", choices=DYNAMICS, help="normal: multiband peak riding, 2:1 glue, soft clipper, "
-                    "true-peak limiter; keep: no multiband, light 1.5:1 glue, no clipper, the limiter only (default: the "
-                    "genre's or strand's)")
+                    "true-peak limiter; keep: no multiband, light 1.5:1 glue, no clipper, the limiter only; contour: the "
+                    "normal chain, then a slow gain that puts the input's short-term loudness contour back (default: "
+                    "the genre's or strand's)")
     ap.add_argument("--lufs", type=float, help="integrated loudness target (default: the genre's)")
     ap.add_argument("--tp", type=float, help="true-peak ceiling dBTP (default: the genre's)")
     ap.add_argument("--mono-below", type=float)

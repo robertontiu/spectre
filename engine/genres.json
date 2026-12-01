@@ -329,7 +329,8 @@
       "tp": -1.0,
       "eq": 0.7,
       "translate": 0.3,
-      "mono_below": 120.0
+      "mono_below": 120.0,
+      "dynamics": "contour"
     },
     "master_published": {
       "target": "rock",
