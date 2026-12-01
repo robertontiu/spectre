@@ -188,6 +188,70 @@
    "roles": [
     "kit"
    ]
-  }
+  },
+   "synth.brass": {
+    "title": "Own synth: brass (engine/instruments.py `brass`: section horns, trumpets, trombones, bass_trombone or tuba; set `section` and `players` in the pool's override)",
+    "synth": {
+     "type": "brass"
+    },
+    "roles": [
+     "brass",
+     "trumpet",
+     "horn",
+     "trombone",
+     "tuba"
+    ]
+   },
+   "synth.woodwind": {
+    "title": "Own synth: woodwind (`woodwind`: instrument flute, oboe, clarinet or bassoon; set `instrument` in the pool's override)",
+    "synth": {
+     "type": "woodwind"
+    },
+    "roles": [
+     "woodwind",
+     "clarinet",
+     "flute",
+     "oboe",
+     "bassoon"
+    ]
+   },
+   "synth.sax": {
+    "title": "Own synth: solo saxophone (engine/sax.py: voice tenor or alto; graces, slurs, tongued notes)",
+    "synth": {
+     "type": "sax"
+    },
+    "roles": [
+     "sax",
+     "lead"
+    ]
+   },
+   "synth.toba": {
+    "title": "Own synth: tobă mare, the big double-headed drum of village bands and fanfares with its cymbal (one piece per stroke)",
+    "kind": "kit",
+    "synth": {
+     "pieces": {
+      "boom": {
+       "type": "toba",
+       "stroke": "boom"
+      },
+      "both": {
+       "type": "toba",
+       "stroke": "both"
+      },
+      "cinel": {
+       "type": "toba",
+       "stroke": "cinel"
+      },
+      "rim": {
+       "type": "toba",
+       "stroke": "rim"
+      }
+     }
+    },
+    "roles": [
+     "kit",
+     "toba"
+    ]
+   }
  }
 }
