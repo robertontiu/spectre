@@ -11,7 +11,7 @@ Adds to [docs/steps/master.md](../../steps/master.md). Evidence labels as in [do
 | `trapmanele` | manele vocals or melodies over trap production | `ro_fusion`; with an 808 trap beat `hiphop_2015` (or `trap_2015`) | 0.5 | -11 | -1 | [R, thin] 14 manele tracks agree with fusion within 1-3 dB |
 | `wedding_band` | today's amplified wedding band | `ro_fusion` | 0.5 | -11 | -1 | [R, indirect] no wedding data; the nearest measured amplified band |
 | `taraf` | acoustic village taraf, Muntenia or Oltenia | `joc_taraf` | 0.4 | -13 (-12 for a dance-floor version) | -1 | [R, measured] 103 tracks |
-| `fanfare` | Moldavian brass | `ro_fanfare` | 0.5 | -12 | -1 | [R, measured] 105 tracks, one band |
+| (`fanfare`) | Moldavian brass | | | | | **not a strand here since 2026-12-01**: the genre `fanfare` (target `fanfare_band`, `eq` 0.5, -12 LUFS: [../fanfare/master.md](../fanfare/master.md)). The v1 setting `--genre joc --strand fanfare` (`ro_fanfare`, 105 tracks of one band) stays in engine/genres.json |
 | `transylvania_strings` | the village string trio | `ro_transylvania_revival` (interim proxy) | 0.3 | -15 | -1 | [R, measured] 69 tracks of revival bands |
 | `acoustic_unmeasured` | Maramureș, Bihor, Banat, Dobrogea, peasant and pastoral | `joc_taraf` | 0.3 | -14 | -1 | no data: the nearest acoustic set, lighter and quieter; hand-tuned |
 | `urban_period` | urban lăutărească, folk orchestra, muzică populară | `joc_taraf` | 0.3 | -13.5 | -1 | period sets are band-limited and not a target; the loudness is their median |

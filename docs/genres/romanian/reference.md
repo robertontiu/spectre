@@ -224,7 +224,7 @@ The taraf row reproduces the existing `joc_taraf` measurement (docs/JOC_TIGANESC
 | Brief | Target | `eq` | LUFS | True peak | Basis |
 |---|---|---|---|---|---|
 | Acoustic village taraf, Muntenia or Oltenia (the joc brief) | `joc_taraf` | 0.4 | **-13** (the measured median; -12 is the upper quartile, for a dance-floor version) | -1 | [M] 103 tracks |
-| Moldavian fanfare | `ro_fanfare` (proposed) | 0.5 | -12 | -1 | [M] 105 tracks, one band: keep `eq` moderate |
+| Moldavian fanfare | `ro_fanfare` (proposed) | 0.5 | -12 | -1 | [M] 105 tracks, one band: keep `eq` moderate. Since 2026-12-01 the genre `fanfare`, re-measured by album (`fanfare_band`): [../fanfare/reference.md](../fanfare/reference.md) |
 | Transylvanian string band (village trio) | `ro_transylvania_revival` (proposed, **interim proxy**) | 0.3 | -15 | -1 | [M] 69 tracks of revival bands; replace with village recordings measured locally |
 | Maramureș, Bihor, Banat, Dobrogea, peasant and pastoral | `joc_taraf` | 0.3 | -14 | -1 | **no data**: the nearest acoustic set, lighter, quieter [H] |
 | Urban lăutărească, folk orchestra, muzică populară | `joc_taraf` | 0.3 | -13.5 | -1 | period sets too band-limited and thin to be a target; the loudness median of the period set [M] |
