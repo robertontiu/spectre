@@ -1,6 +1,6 @@
 # Romanian: the national anthem as a given tune
 
-This file is the section "Anthem: Deșteaptă-te, române!" of the v1 brief `docs/ROMANIAN.md` (researched 2026-11-24 for session 011), **copied unchanged** on 2026-11-30. It is the source for a `given` melody: [melody.md](melody.md) takes its notes from the engine blocks below (parsed, never retyped) and applies its rules; [brief.md](brief.md) carries its constraints. The check project it names is `examples/anthem/` at the repository root. Not legal advice.
+This file is the section "Anthem: Deșteaptă-te, române!" of the v1 brief the v1 Romanian brief (researched 2026-11-24 for session 011), **copied unchanged** on 2026-11-30. It is the source for a `given` melody: [melody.md](melody.md) takes its notes from the engine blocks below (parsed, never retyped) and applies its rules; [brief.md](brief.md) carries its constraints. The check project it names is `examples/anthem/` at the repository root. Not legal advice.
 
 ---
 ## Anthem: "Deșteaptă-te, române!" (researched 2026-11-24 for Session 011)

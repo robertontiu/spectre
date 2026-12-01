@@ -1585,7 +1585,7 @@ MONO.update({"vox2"})
 
 
 # ---------------------------------------------------------------- lăutar band: violin, acoustic guitar, tobă
-# Additive block (2026-11-24, for the joc țigănesc session; docs/JOC_TIGANESC.md). Each new sound draws from its own
+# Additive block (2026-11-24, for the joc țigănesc session; docs/genres/joc_tiganesc/README.md). Each new sound draws from its own
 # seeded generators, never from the module RNG, so projects that don't use them render exactly as before.
 _mono_voice_vox2 = mono_voice
 

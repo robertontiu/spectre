@@ -15,3 +15,4 @@ Derived from [../melody.md](../melody.md). Only its `[judge]` rules, as goals. R
 - `melody.romanian.R5` **An anthem quote is exact, whole-phrase and partial.**
   - Evidence: the melody layer's `given` blocks against the phrase table of [anthem.md](../anthem.md); the ledger.
   - Fail when: the full a-b-b melody is stated as one clean performance; a clean quote differs from the block; a fragment ends on the next line's upbeat without the ledger naming that as intended. If the anthem is not quoted, this goal passes.
+

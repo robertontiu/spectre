@@ -13,3 +13,4 @@ Derived from [../form.md](../form.md). Only its `[judge]` rules, as goals. Read 
 - `form.fanfare.R3` **A cue before the improvisation, a known strain after it.**
   - Evidence: the arrangement order; the section kinds; which melody pattern each section plays.
   - Fail when: an improvisation section is not directly preceded by a section of kind `cue` (or one marked `break`); or the section after it plays no strain heard before it. Passes when the track has no improvisation section.
+

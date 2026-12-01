@@ -5,3 +5,4 @@ Derived from [../master.md](../master.md). Only its `[judge]` rules, as goals. R
 ## Goals
 
 No genre goals. This genre's config for the step has no `[judge]` rule; the shared reviewer doc applies alone.
+

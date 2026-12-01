@@ -74,7 +74,7 @@ Work on the lead first. Render and read after each pass.
 - An ornament **marks a note that already matters**: a phrase's goal, a long note, a cadence, a repeat that needs to differ. It is not sprinkled evenly.
 - Use the idiom's ornaments and no others (the genre config lists them): grace notes, mordents, turns and trills; slides, bends, scoops, falls; ghosted and dead notes. The engine's instruments write many as articulations after the note [R S80].
 - **Vary repeats.** The second statement of a phrase is the place for an added pickup, a changed ending, an ornament the first did not have.
-- **Density is a dial with a genre setting**: nearly none in a trance lead, dense and essential on a lăutar violin (JOC_TIGANESC.md).
+- **Density is a dial with a genre setting**: nearly none in a trance lead, dense and essential on a lăutar violin (docs/genres/joc_tiganesc/performance.md).
 
 ### 6. Tone over time
 

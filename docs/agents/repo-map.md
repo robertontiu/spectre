@@ -185,7 +185,7 @@ sessions/
                   (.gitignore); `upload_track.py --fetch <id>` restores one
 examples/
   anthem/         the verified melody of Romania's anthem: a piano check render, the CC BY-SA score it was read
-                  from, the check scripts (transcription in docs/ROMANIAN.md, "Verified melody")
+                  from, the check scripts (transcription in docs/genres/romanian/anthem.md, "Verified melody")
   chamberscore/   chamber-score instruments A/B (old stand-ins vs celesta, glockenspiel, vibraphone, cello, viola,
                   strings_section) and spectrograms against reference recordings (build.py)
   production/     the production upgrade A/B: First Light and Half of Me excerpts as published vs rebuilt with stacks

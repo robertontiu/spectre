@@ -4,7 +4,7 @@
  "_about": "Check settings of docs/genres/joc_tiganesc/*.md (tool rules, 'Checks needed', overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. The workflow merges Groove and Parts ([G+A]): their checks are listed under groove and parts and run together. checks.json cannot key a setting by strand or lead mode: the default strand (taraf) is configured and the reason says what is read in review.",
  "checks": {
   "brief.fields": ["error", {"required": ["feeling", "wrong_feelings", "genre", "strand", "lead_mode", "ensemble", "length", "tempo_proposed", "key_proposed", "references", "constraints", "tempo_plan"], "strands": ["taraf", "wedding_band", "manele", "fusion", "acoustic_unmeasured", "urban_period"]}, "brief.md R1: a tempo_plan (opening, dance_start, dance_end); strand from genres.json joc.master_by_strand (null = taraf); fanfare and transylvania_strings are genres of their own since 2026-12-01. That dance_end is at or above dance_start is read in review"],
-  "brief.in_genre_range": ["error", {"tempo": [110, 140], "length": "3:00-5:00"}, "brief.md R1, brief.general.R4: the dance 110-140 bpm in 2/4; 3:00-5:00 (reference/mix-and-master.md); a slow opening is a deviation"],
+  "brief.in_genre_range": ["error", {"tempo": [110, 140], "length": "3:00-5:00"}, "brief.md R1, brief.general.R4: the dance 110-140 bpm in 2/4; 3:00-5:00 (catalogue lengths, README); a slow opening is a deviation"],
   "palette.roles_declared": ["error", {"extra": ["afterbeat", "drum", "dancers", "colour", "shadow", "room", "call"], "forbidden": ["pad", "air", "sub"], "counts": {"bass": 1}}, "palette.md R1, R2: no pad, air or sub (strand taraf), exactly one bass; the roles are the doc's proposal (mix-and-master.md 'Layer roles'). Forbidden is set for taraf, the default strand; an amplified strand lists an override in the ledger"],
   "clarity.role_empty": ["error", {"core": ["lead", "afterbeat|acoustic|pluck", "bass", "drum|perc|snare"]}, "palette.md palette.general.R3: lead (not in vocal_ready, not keyable: read in review), afterbeat, bass, drum"],
   "clarity.low_end_owner": ["warn", {"sub_hz": 120, "min_down_db": 12, "low_roles": ["bass", "drum", "kick"]}, "palette.md R2, palette.general.R5: below 120 Hz only the bass and the toba's boom; 12 dB (shared)"],
@@ -65,7 +65,7 @@
   "parts": {
    "bass.follows_chart": ["error", {"share": 0.9}, "parts.md R1, parts.general.R4: roots on beat 1, root or fifth on beat 2, 90% of bars; hand-tuned"],
    "parts.bass_on_beats": ["warn", 0.9, "parts.md R1: a bass onset on both beats in 90% of dance bars; hand-tuned"],
-   "parts.tiitura_constant": ["warn", {"share": 0.7, "max_variants": 3, "max_len16": 1}, "parts.md R2, R3: one tiitura (Radulescu 1993; LESSONS.md 010); values hand-tuned"]
+   "parts.tiitura_constant": ["warn", {"share": 0.7, "max_variants": 3, "max_len16": 1}, "parts.md R2, R3: one tiitura (Radulescu 1993; a tested track); values hand-tuned"]
   },
   "form": {
    "form.tempo_plan": ["error", {"range": [110, 140]}, "form.md R1: every dance section in 110-140; the climb is form.tempo_climb's"],
@@ -73,10 +73,10 @@
    "form.section_share": ["warn", {"select": {"field": "dance", "values": [true]}, "measure": "duration", "min": 0.7, "max": null}, "form.md R2: the dance sections are at least 70% of the duration ('a door, not the room'); hand-tuned. Sections are marked `dance: true` in the form layer"]
   },
   "performance": {
-   "performance.vibrato_placement": ["error", null, "performance.md R1: no vibrato on a sixteenth or shorter; delayed onset (LESSONS.md 010)"],
+   "performance.vibrato_placement": ["error", null, "performance.md R1: no vibrato on a sixteenth or shorter; delayed onset (a tested track)"],
    "performance.grace_placement": ["warn", {"placed": 0.7, "approach": 0.7}, "performance.md R2: 70% on a beat or a phrase-final long note, 70% by a semitone or tone (the reference score); hand-tuned"],
-   "performance.double_stop_playable": ["error", null, "performance.md R3: adjacent strings within one position, or an open string (Adler; LESSONS.md 010)"],
-   "performance.violin_syntax": ["error", null, "performance.md R4: velocity after the articulations (LESSONS.md 010)"]
+   "performance.double_stop_playable": ["error", null, "performance.md R3: adjacent strings within one position, or an open string (Adler; a tested track)"],
+   "performance.violin_syntax": ["error", null, "performance.md R4: velocity after the articulations (a tested track)"]
   },
   "mix": {
    "mix.dynamics_light": ["warn", {"no_air": true, "bus_max_ratio": 2, "bus_max_gr_db": 2}, "mix.md R1: no ott, clipper, multiband or air layer; bus at most 2:1 (Beat Kitchen via mix-and-master.md); the 2 dB is mix.bus_gr's"],

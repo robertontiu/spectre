@@ -9,3 +9,4 @@ This step runs merged with Parts: the same output is also reviewed with [parts.m
 - `groove.transylvania_strings.R2` **The bow is declared and written.**
   - Evidence: the ledger's line per dance (pulses to a stroke, the accented pulse); the kontra's note velocities per bar in each dance (the onset grid view, numeric).
   - Fail when: a dance has no such line; the kontra plays one velocity throughout a dance; or the accents sit on another pulse than the ledger says in most bars.
+

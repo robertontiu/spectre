@@ -1,6 +1,6 @@
 # Fanfare: workflow
 
-The step order for `fanfare` ([V2.md](../../V2.md) 2.2), researched 2026-12-01. Evidence labels as in [docs/steps/README.md](../../steps/README.md); the evidence itself is in [reference.md](reference.md) section 3 (TOL = Toledo 2013, fieldwork in Zece Prăjini). The manifest is `engine/genres/fanfare/workflow.json`.
+The step order for `fanfare` ([V2.md](../../V2.md) 2.2), researched 2026-12-01. Evidence labels as in [docs/steps/README.md](../../steps/README.md); the evidence itself is in [README.md](README.md) "How the tunes are built and played" (TOL = Toledo 2013, fieldwork in Zece Prăjini). The manifest is `engine/genres/fanfare/workflow.json`.
 
 **Family:** oral tradition, dance band (producer-workflow.md 2.5, 7 [R]). The tune is a given the players all know; the band lays one accompaniment under it; the life is in how the lead horns play it.
 
@@ -28,7 +28,7 @@ V2 2.2 has no fanfare row: until 2026-12-01 the scene was a mastering strand of 
 | The brief names the dance and the key | **confirmed** | "all it takes is indicating the dance style (Hora, Manea, Sirba, Batuta, etc.), and the starting tonality" [V: TOL p. 57] |
 | Melody before Harmony | **confirmed** | pieces "are often made up of pre-composed melodies, which are arranged and developed to performer's taste and ability" [V: TOL p. 57]; tunes are learned by imitating the line, and sung when imitation fails [V: TOL p. 60] |
 | Harmony is light | **confirmed** | "The musical complexities in these dance styles lie mostly in the melodic line, while harmonizations tend to play a less prominent role than in Western common practice" [V: TOL p. 70]; "frequently accompanied only by tonic drones" in the raised-fourth mode [V: TOL p. 85, quoting Manuel 1989] |
-| Groove and Parts as one step | **confirmed for the fact, inferred for the merge** | the accompaniment is one thing to the players: "the accompanying instruments continue performing the piece's rhythmic and harmonic groove" [V: TOL p. 114]; "Tubas, trombone, and big drum provide the accompaniment" [V: EZ-brass]. In a brass band the drum, the tubas and the afterbeat horns make the beat together, so drum patterns cannot be written apart from the tuba and the afterbeat [I]. The lăutar band's accompaniment is one formula, the *țiitură* [R: docs/genres/joc_tiganesc/workflow.md, Rădulescu 1993]; no source read here says the same of a brass band in so many words |
+| Groove and Parts as one step | **confirmed for the fact, inferred for the merge** | the accompaniment is one thing to the players: "the accompanying instruments continue performing the piece's rhythmic and harmonic groove" [V: TOL p. 114]; "Tubas, trombone, and big drum provide the accompaniment" [V: EZ-brass]. In a brass band the drum, the tubas and the afterbeat horns make the beat together, so drum patterns cannot be written apart from the tuba and the afterbeat [I]. The lăutar band's accompaniment is one formula, the *țiitură* [R: the joc țigănesc workflow research, Rădulescu 1993]; no source read here says the same of a brass band in so many words |
 | The bass (tuba) belongs to Parts | **confirmed by inference** | a played part inside the accompaniment [I] |
 | Form after the band, before Performance | **inferred** | in life the form is made while playing: players "alternated in assembling together four-beat and eight-beat melodic phrases one after the other" [V: TOL p. 72]. For step agents the chain has to exist before each repeat is varied [I, as in producer-workflow.md] |
 | Performance is the main step | **confirmed** | ornaments are "added or taken away from the melodic line"; articulation and ornamentation are what the lessons taught; a player varies "his rendition every time" [V: TOL pp. 64-67, 97] |
@@ -89,4 +89,4 @@ The order of 3-5 is [I].
 
 ## Sources
 
-[V] TOL, EZ-brass, FCW, BC ([reference.md](reference.md) "Sources"). [R] docs/v2/producer-workflow.md 2.5, 7; docs/V2.md 2.1, 2.2, 9; docs/genres/joc_tiganesc/workflow.md; docs/v2/instrument-research.md; docs/MANUAL.md.
+[V] TOL, EZ-brass, FCW, BC ([README.md](README.md) "Research source list"). [R] docs/v2/producer-workflow.md 2.5, 7; docs/V2.md 2.1, 2.2, 9; the joc țigănesc workflow research; docs/v2/instrument-research.md; docs/MANUAL.md.

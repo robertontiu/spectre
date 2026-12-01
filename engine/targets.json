@@ -421,7 +421,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.25,
-  "note": "the acoustic string taraf (Taraf de Haidouks, releases 1993-2015): one band's records; a modern amplified lautar band is 9-11 dB brighter above 7.7 kHz (docs/JOC_TIGANESC.md); use lightly (eq 0.4); the default of --genre joc since 2026-11-25",
+  "note": "the acoustic string taraf (Taraf de Haidouks, releases 1993-2015): one band's records; a modern amplified lautar band is 9-11 dB brighter above 7.7 kHz (docs/genres/joc_tiganesc/README.md); use lightly (eq 0.4); the default of --genre joc since 2026-11-25",
   "bark_median": [
    -11.5,
    7.8,
@@ -2566,7 +2566,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.24,
-  "note": "Moldavian brass fanfare (Fanfare Ciocarlia), docs/ROMANIAN.md 'Mastering by subdivision'",
+  "note": "Moldavian brass fanfare (Fanfare Ciocarlia), docs/genres/romanian/master.md",
   "bark_median": [
    -14.5,
    7.8,
@@ -2905,7 +2905,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.15,
-  "note": "STOP-GAP, THIN: acoustic Ukrainian ethno-fusion (DakhaBrakha), n 48, one act, AcousticBrainz <=2022, low lossless share; for briefs naming acoustic Ukrainian ethno-fusion, not for folk-fusion trap (docs/UKRAINIAN.md 'Granularity')",
+  "note": "STOP-GAP, THIN: acoustic Ukrainian ethno-fusion (DakhaBrakha), n 48, one act, AcousticBrainz <=2022, low lossless share; for briefs naming acoustic Ukrainian ethno-fusion, not for folk-fusion trap (docs/genres/ukrainian/README.md 'Granularity basis')",
   "bark_median": [
    -5.0,
    11.6,
@@ -3018,7 +3018,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.04,
-  "note": "STOP-GAP, THIN: Latvian band-led folk-pop (Tautumeitas, Auli), n 26, two acts, AcousticBrainz <=2022, low lossless share; for briefs naming Latvian band-led folk-pop, not for folk-fusion trap (docs/LATVIAN.md 'Granularity')",
+  "note": "STOP-GAP, THIN: Latvian band-led folk-pop (Tautumeitas, Auli), n 26, two acts, AcousticBrainz <=2022, low lossless share; for briefs naming Latvian band-led folk-pop, not for folk-fusion trap (docs/genres/latvian/README.md 'Granularity basis')",
   "bark_median": [
    -2.0,
    11.9,
@@ -5384,7 +5384,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.12,
-  "note": "Moldavian brass fanfare, the band's own albums (Fanfare Ciocarlia, 5 releases 1998-2016); the v2 genre fanfare; docs/genres/fanfare/reference.md 'Catalogue measurements'",
+  "note": "Moldavian brass fanfare, the band's own albums (Fanfare Ciocarlia, 5 releases 1998-2016); the v2 genre fanfare; docs/genres/fanfare/README.md 'Catalogue measurements'",
   "bark_median": [
    -18.2,
    7.4,

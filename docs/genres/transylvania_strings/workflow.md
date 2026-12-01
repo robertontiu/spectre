@@ -1,6 +1,6 @@
 # Transylvanian string band: workflow
 
-The step order for `transylvania_strings` ([V2.md](../../V2.md) 2.2), researched 2026-12-01. Evidence labels as in [docs/steps/README.md](../../steps/README.md); the short source names ([Szalay 2021], [Pávai 1993], [Árendás 2018], [Kotansky]) are spelled out in [reference.md](reference.md). The manifest is `engine/genres/transylvania_strings/workflow.json`.
+The step order for `transylvania_strings` ([V2.md](../../V2.md) 2.2), researched 2026-12-01. Evidence labels as in [docs/steps/README.md](../../steps/README.md); the short source names ([Szalay 2021], [Pávai 1993], [Árendás 2018], [Kotansky]) are spelled out in [README.md](README.md) "Research source list". The manifest is `engine/genres/transylvania_strings/workflow.json`.
 
 **Family:** oral tradition, dance band (producer-workflow.md 2.5, 7 [R]). The tunes are a stock attached to each dance; the dance fixes the accompaniment's rhythm; the prímás (primaş, the lead fiddler) chains the tunes and the band follows.
 
@@ -79,4 +79,4 @@ The voice mode (the dancers' song with the fiddle, `voice_keeps_lead`) was remov
 
 ## Sources
 
-[reference.md](reference.md) "Sources" (all read 2026-12-01 unless marked [R]); docs/v2/producer-workflow.md 2.5, 7; docs/V2.md 2.1, 2.2, 9; docs/genres/joc_tiganesc/workflow.md.
+[README.md](README.md) "Research source list" (all read 2026-12-01 unless marked [R]); docs/v2/producer-workflow.md 2.5, 7; docs/V2.md 2.1, 2.2, 9; the joc țigănesc workflow research.

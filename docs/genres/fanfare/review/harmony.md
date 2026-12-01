@@ -9,3 +9,4 @@ Derived from [../harmony.md](../harmony.md). Only its `[judge]` rules, as goals.
 - `harmony.fanfare.R4` **Each strain's chart closes on the chord of its centre.**
   - Evidence: the charts; `melody.marks.strains` (each strain's `centre`); which chart each strain uses (`melody.marks.on`, or the names).
   - Fail when: the last chord of a strain's chart does not have the strain's declared centre as its root. A chart marked as a drone on the centre passes.
+

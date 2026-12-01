@@ -13,3 +13,4 @@ This step runs merged with Groove: the same output is also reviewed with [groove
 - `parts.fanfare.R3` **The doubling plan is stated.**
   - Evidence: the ledger's decisions; the parts layer's melody-horn tracks.
   - Fail when: the ledger does not say, per strain and repeat, which horns play the tune, at what interval (unison, octave, third) and which lay out; or a horn plays the tune in a strain where the plan says it lays out.
+

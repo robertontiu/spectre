@@ -13,3 +13,4 @@ Derived from [../melody.md](../melody.md). Only its `[judge]` rules, as goals. R
 - `melody.joc_tiganesc.R5` **At least two strains, contrasting and related.**
   - Evidence: the strains in the melody layer; the contrast and the shared cell the ledger names.
   - Fail when: there is one strain only; or the ledger names no contrast between strains; or the strains share neither the mode nor any cell the ledger can point to in both.
+

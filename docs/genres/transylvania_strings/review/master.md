@@ -5,3 +5,4 @@ Derived from [../master.md](../master.md). Only its `[judge]` rules, as goals. R
 ## Goals
 
 No genre goal: [../master.md](../master.md) has no `[judge]` rule. Apply the shared reviewer doc. For `master.general.R13`: a brief with no strand takes `village`; both strands share one set of settings. For `master.general.R14`: a loudness other than -16.5 LUFS needs a reason that names a measurement.
+
