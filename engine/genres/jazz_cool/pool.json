@@ -8,24 +8,21 @@
   {"role": "archtop_guitar", "def": "guitar.archtop.shinyguitar", "fallback": "synth.archtop"},
   {"role": "lead_alto_sax", "def": "synth.sax", "override": {"synth": {"voice": "alto"}}},
   {"role": "lead_tenor_sax", "def": "synth.sax", "override": {"synth": {"voice": "tenor"}}},
-  {"role": "trumpet", "def": "synth.brass", "override": {"synth": {"section": "trumpet", "players": 1}}},
+  {"role": "trumpet", "def": "trumpet.vsco.open", "fallback": "synth.brass", "override": {"synth": {"section": "trumpet", "players": 1}}},
   {"role": "trombone", "def": "synth.brass", "override": {"synth": {"section": "trombone", "players": 1}}},
-  {"role": "french_horn", "def": "synth.brass", "override": {"synth": {"section": "horn", "players": 1}}},
-  {"role": "tuba", "def": "synth.brass", "override": {"synth": {"section": "tuba", "players": 1}}},
-  {"role": "flute", "def": "synth.woodwind", "override": {"synth": {"instrument": "flute"}}},
-  {"role": "vibraphone", "def": "synth.vibraphone"}
+  {"role": "french_horn", "def": "horn.vsco.sus", "fallback": "synth.brass", "override": {"synth": {"section": "horn", "players": 1}}},
+  {"role": "tuba", "def": "tuba.wartuba", "fallback": "synth.brass", "override": {"synth": {"section": "tuba", "players": 1}}},
+  {"role": "flute", "def": "flute.vsco", "fallback": "synth.woodwind", "override": {"synth": {"instrument": "flute"}}},
+  {"role": "vibraphone", "def": "synth.vibraphone"},
+  {"role": "baritone_sax", "def": "sax.baritone.bear", "fallback": "synth.sax", "override": {"synth": {"voice": "tenor"}}}
  ],
  "wanted": [
   {"role": "kit", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): sticks virtuosity_drums > drskit > naked_drums; brushes swirly_drums > drskit. No sampled kit is a bank definition yet; the own brush sweep is synthesized noise (LESSONS.md, the top end), so brushes are the weakest piece"},
   {"role": "room_reverb", "why": "missing", "note": "librarian (docs/v2/instrument-research.json `pools`): aachen_air > voxengo_ir (small-room impulse responses); a mix return, not a pool instrument: the bank has no impulse-response definitions, the engine reverb stands in"},
-  {"role": "trumpet_harmon_mute", "why": "missing", "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > own synth; the own `brass` has no mute: the harmon-muted trumpet, the genre's most recognisable sound (palette.md R8), has no model"},
-  {"role": "trumpet", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`) (swing combo's lead trumpet row): vsco2ce > iowa_mis > own synth; the own trumpet is an orchestral model"},
-  {"role": "baritone_sax", "why": "missing", "note": "librarian (docs/v2/instrument-research.json `pools`): bear_sax > mtg_solo_sax; the own `sax` has tenor and alto voices only"},
-  {"role": "french_horn", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > iowa_mis; not yet bank definitions"},
-  {"role": "tuba", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): war_tuba > vsco2ce > iowa_mis; the own tuba is the worst-fitted brass model (MANUAL.md)"},
-  {"role": "trombone", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > iowa_mis; not yet bank definitions"},
-  {"role": "flute", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > iowa_mis; the own `woodwind` flute is fitted at one dynamic"},
+  {"role": "trumpet_harmon_mute", "why": "missing", "note": "the genre's most recognisable sound (palette.md R8). vsco2ce has real straight- and harmon-mute samples (definitions trumpet.vsco.straight, trumpet.vsco.harmon: playable by `def`), rated weak without a measurement: no legally usable reference recording of a muted trumpet was found (Iowa MIS and Philharmonia have none) and the own `brass` has no mute to compare with; the same library's open trumpet is soft and slow-speaking (rise 0.33 s), two dynamics, no legato. The role is not filled until a reference or the owner's ear rates it"},
+  {"role": "trumpet", "why": "weak", "note": "the role plays vsco2ce with a brightening preset (trumpet.vsco.open: 5.30 dB against the Iowa MIS and Philharmonia trumpet references, own brass 6.19; blind phrase the same). An orchestral trumpet: no falls, scoops or half-valve, rise 0.33 s"},
+  {"role": "trombone", "why": "weak", "note": "vsco2ce (definition trombone.vsco.sus; trombone.vsco.stac for short notes) rated weak as a solo trombone: far closer in spectrum than the own brass on single notes against the Iowa MIS and Philharmonia references (5.57 dB, own 12.52) and the blind phrase picked it, but its sustains speak slowly (rise 0.32 s against the references' 0.06 s), which fails the envelope measure; no legato, slides, falls or plunger. iowa_mis cannot be a bank library: its terms are not an SPDX licence on engine/bank.json's allowed list (the owner's decision)"},
   {"role": "vibraphone", "why": "weak", "note": "vcsl (definition vibraphone.vcsl) rated weak by the jazz_swing_combo librarian: far closer than the own synth in spectrum and decay against the Iowa vibraphone references (5.66 dB against 14.42), but its soft-mallet attack fails the measure (27.5 ms against 17.5 ms) and the blind phrase could not tell them apart; F3-G#3 are dead notes. iowa_mis is reference recordings, not a playable library. The own vibraphone stays"},
-  {"role": "flugelhorn", "why": "missing", "note": "librarian (docs/v2/instrument-research.json `pools`): own synth only; no flugelhorn model or library: a soft trumpet stands in (instrument-research.md section 4)"}
+  {"role": "flugelhorn", "why": "missing", "note": "no flugelhorn library under an allowed licence (searched: the vsco2ce and vcsl trees and the FreePats catalogue; the librarian research lists none elsewhere): a soft trumpet stands in (instrument-research.md section 4)"}
  ]
 }

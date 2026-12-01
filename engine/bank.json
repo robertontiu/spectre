@@ -1323,7 +1323,7 @@
    "kind": "tonal",
    "range": ["C2", "G#4"],
    "articulations": {"sustain": {"keyswitch": "C1"}, "marcato": {"keyswitch": "C#1"}, "stac": {"keyswitch": "D1"}, "growl": {"keyswitch": "D#1"}, "sub": {"keyswitch": "E1"}},
-   "preset": {"articulation": "sustain", "gain_db": 20, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "preset": {"articulation": "sustain", "gain_db": 16, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
    "roles": ["baritone_sax"],
    "about": "The sustains take their dynamic from MIDI CC 1, which the player leaves at the program's default (64). Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
   },

@@ -71,11 +71,7 @@
    "note": "librarian: own_synth > freepats_nylon > shinyguitar (guitar chops)"
   },
   {"role": "accordion", "why": "weak", "note": "freepats_accordion (definition accordion.hn, Button Accordion HN, CC0) rated weak: closer than the own accordion to a General MIDI accordion preset's notes (3.46 dB against 4.25) and the blind phrase picked it (8.19 against 9.95), but the measure fails on the attack (62 ms against the preset's 162 ms, own 160 ms); one dynamic, looped, 18-24 cents flat on three notes. No legal recording of an accordion could be fetched as the reference, which is the weak point of this rating. musescore_general is a GM preset, ranked under it. The own accordion stays"},
-  {
-   "role": "clarinet",
-   "why": "weak",
-   "note": "librarian: vsco2ce > iowa_mis > freepats_misc"
-  },
+  {"role": "clarinet", "why": "weak", "note": "vsco2ce (definition clarinet.vsco, sustain and staccato by keyswitch) rated weak: closer in spectrum than the own woodwind on single notes against the Iowa MIS and Philharmonia references (4.16 dB, own 6.42) and the blind phrase picked it, but its sustains speak slowly (rise 0.21 s against 0.07 s), which fails the envelope measure; an orchestral clarinet with no legato, graces, trills or glissando. Not tried: freepats clarinet (CC0; 9 samples, one dynamic, published only as a tar.xz archive, which the bank's per-file download cannot record)"},
   {
    "role": "drum",
    "why": "weak",

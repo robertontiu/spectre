@@ -62,16 +62,8 @@
    "note": "the own `808` synth type (engine/instruments.py) is the librarian's only choice for the 808 and the trap drums (docs/v2/instrument-research.json `pools` `trap_808_and_drums`: own_synth); it is not a bank definition, so tracks use the type directly, as in the hiphop pool"
   },
   {"role": "kokle", "why": "weak", "note": "no clean-licence kokle (or kantele) samples exist: searched 2026-12-01 (the librarian research, a web search, VCSL, FreePats, the sfzinstruments folk index): a Pianobook kantele under its EULA only. VCSL's plucked psaltery and a folk harp are the nearest stand-ins; the research ranks them under the own `kokle`, so they were not recorded. One kokle type only (no second type)"},
-  {
-   "role": "dudas",
-   "why": "weak",
-   "note": "librarian: freepats_misc > musescore_general; not yet bank definitions; the own `dudas` stays"
-  },
-  {
-   "role": "stabule",
-   "why": "weak",
-   "note": "the generic wind model stands in; librarian: vcsl > freepats_misc (a recorder), not yet bank definitions"
-  },
+  {"role": "dudas", "why": "weak", "note": "freepats bagpipe (CC0, definition bagpipe.freepats: chanter E4-A5, two drones) is in the bank but rated weak without a measurement: no legally usable reference recording of this instrument was found, and it is a French-Flemish bagpipe in G with one dynamic and no ornaments, a stand-in of the family. Not tried: musescore_general's GM bagpipe preset (a GM filler). The own `dudas` stays"},
+  {"role": "stabule", "why": "weak", "note": "vcsl recorders (CC0, definitions recorder.soprano/alto/tenor.vcsl) rated negative for this role: the alto measures 12.66 dB against the FreePats wooden recorder references (the own generic wind model 9.91), rises in 0.17 s against 0.02 s, and the blind phrase went to the own synth. No stabule recording under a usable licence was found; freepats recorder (CC0) is published only as a 7z archive, which the bank cannot record. The generic wind model stands in"},
   {"role": "accordion", "why": "weak", "note": "freepats_accordion (definition accordion.hn, Button Accordion HN, CC0) rated weak: closer than the own accordion to a General MIDI accordion preset's notes (3.46 dB against 4.25) and the blind phrase picked it (8.19 against 9.95), but the measure fails on the attack (62 ms against the preset's 162 ms, own 160 ms); one dynamic, looped, 18-24 cents flat on three notes. No legal recording of an accordion could be fetched as the reference, which is the weak point of this rating. musescore_general is a GM preset, ranked under it. The own accordion stays (garmoška)"},
   {
    "role": "tridekšnis",

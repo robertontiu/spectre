@@ -46,11 +46,7 @@
    "note": "librarian (docs/v2/instrument-research.json `pools`): boombap breaks gogodze2 > naked_drums > big_rusty > own synth; the own kit is a rock/pop kit, not a drum machine; none is a bank definition yet"
   },
   {"role": "bass", "why": "weak", "note": "growlybass (bass.electric.growlybass, a Jazz Bass recorded direct) fills the role, rated positive by measurement: 14.55 dB from the reference against the own ebass's 20.76, blind phrase 13.56 against 18.90. The only legal reference found is the other candidate's raw samples (FreePats Finger Bass YR, a second DI'd electric bass, E1-E2), so both numbers are large and the rating says only that the sampled bass is the nearer of the two to a recorded electric bass. freepats_ebass rated negative: twelve samples, nothing above A2. black_blue_basses not tried (librarian, 2026-12-01)"},
-  {
-   "role": "brass_stabs",
-   "why": "weak",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > musescore_general > own synth; none is a bank definition yet"
-  },
+  {"role": "brass_stabs", "why": "weak", "note": "vsco2ce staccato trumpet (definition trumpet.vsco.stac) rated weak: the blind phrase picked it over the own two-trumpet section (7.41 dB against 9.60), but single notes are no closer (6.85 dB, own 6.54) and the only references are sustained notes (Iowa MIS, Philharmonia), so the envelope measure fails. One solo trumpet, not a section. Not tried: musescore_general's GM brass (a GM filler)"},
   {
    "role": "vinyl_texture",
    "why": "missing",

@@ -4,35 +4,9 @@
  "instruments": [
   {"role": "strings_high", "def": "strings.violins.vsco", "fallback": "synth.strings"},
   {"role": "strings_low", "def": "strings.cellos.vsco", "fallback": "synth.strings"},
-  {
-   "role": "horns",
-   "def": "synth.brass",
-   "override": {
-    "synth": {
-     "section": "horns",
-     "players": 4
-    }
-   }
-  },
-  {
-   "role": "trombones",
-   "def": "synth.brass",
-   "override": {
-    "synth": {
-     "section": "trombones",
-     "players": 3
-    }
-   }
-  },
-  {
-   "role": "tuba",
-   "def": "synth.brass",
-   "override": {
-    "synth": {
-     "section": "tuba"
-    }
-   }
-  },
+  {"role": "horns", "def": "horn.vsco.sus", "fallback": "synth.brass", "override": {"synth": {"section": "horns", "players": 4}}},
+  {"role": "trombones", "def": "trombone.vsco.sus", "fallback": "synth.brass", "override": {"synth": {"section": "trombones", "players": 3}}},
+  {"role": "tuba", "def": "tuba.wartuba", "fallback": "synth.brass", "override": {"synth": {"section": "tuba"}}},
   {
    "role": "trumpets",
    "def": "synth.brass",
@@ -64,16 +38,8 @@
   {"role": "harp", "def": "harp.vcsl", "fallback": "synth.pluck"}
  ],
  "wanted": [
-  {
-   "role": "horns",
-   "why": "weak",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > iowa_mis > own synth; none is a bank definition yet"
-  },
-  {
-   "role": "trombones",
-   "why": "weak",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > war_tuba > iowa_mis > own synth; none is a bank definition yet"
-  },
+  {"role": "horns", "why": "weak", "note": "the role plays ONE sampled solo horn (vsco2ce, horn.vsco.sus: 6.16 dB against the Iowa MIS and Philharmonia references, own section 3.95, inside the band; blind phrase the same). No section recordings exist under an allowed licence: a four-horn section is several tracks of it (detune, timing spread) or the own section synth (the fallback, players 4)"},
+  {"role": "trombones", "why": "weak", "note": "the role plays ONE sampled solo tenor trombone (vsco2ce, trombone.vsco.sus: 5.57 dB against the Iowa MIS and Philharmonia references, own section 12.31; blind phrase picked it; rise 0.32 s, slower than the references' 0.06 s). No section recordings exist: a section is several tracks of it, or the own section synth (the fallback, players 3)"},
   {
    "role": "taiko",
    "why": "missing",

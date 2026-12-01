@@ -7,22 +7,22 @@
   {"role": "kit", "def": "synth.jazzkit"},
   {"role": "archtop_guitar", "def": "guitar.archtop.shinyguitar", "fallback": "synth.archtop"},
   {"role": "alto_sax", "def": "synth.sax", "override": {"synth": {"voice": "alto"}}},
-  {"role": "tenor_sax", "def": "synth.sax", "override": {"synth": {"voice": "tenor"}}},
-  {"role": "trumpet", "def": "synth.brass", "override": {"synth": {"section": "trumpet", "players": 1}}},
+  {"role": "tenor_sax", "def": "sax.tenor.mtg", "fallback": "synth.sax", "override": {"synth": {"voice": "tenor"}}},
+  {"role": "trumpet", "def": "trumpet.vsco.open", "fallback": "synth.brass", "override": {"synth": {"section": "trumpet", "players": 1}}},
   {"role": "trombone", "def": "synth.brass", "override": {"synth": {"section": "trombone", "players": 1}}},
-  {"role": "bass_trombone", "def": "synth.brass", "override": {"synth": {"section": "bass_trombone", "players": 1}}},
+  {"role": "bass_trombone", "def": "trombone.vsco.sus", "fallback": "synth.brass", "override": {"synth": {"section": "bass_trombone", "players": 1}}},
   {"role": "lead_horn", "def": "synth.sax", "override": {"synth": {"voice": "tenor"}}},
-  {"role": "strings", "def": "strings.ensemble.vsco", "fallback": "synth.strings"}
+  {"role": "strings", "def": "strings.ensemble.vsco", "fallback": "synth.strings"},
+  {"role": "baritone_sax", "def": "sax.baritone.bear", "fallback": "synth.sax", "override": {"synth": {"voice": "tenor"}}}
  ],
  "wanted": [
   {"role": "kit", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): sticks virtuosity_drums > drskit > naked_drums; brushes swirly_drums > drskit. No sampled kit is a bank definition yet; the own brush sweep is synthesized noise (LESSONS.md, the top end), so brushes are the weakest piece"},
   {"role": "room_reverb", "why": "missing", "note": "librarian (docs/v2/instrument-research.json `pools`): aachen_air > voxengo_ir (small-room impulse responses); a mix return, not a pool instrument: the bank has no impulse-response definitions, the engine reverb stands in"},
-  {"role": "alto_sax", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): mtg_solo_sax > weresax > iowa_mis > philharmonia > musescore_general for section chairs; the own `sax` has no section model"},
-  {"role": "tenor_sax", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): mtg_solo_sax > vcsl > freepats_tenor_sax > musescore_general for section chairs"},
-  {"role": "baritone_sax", "why": "missing", "note": "librarian (docs/v2/instrument-research.json `pools`): bear_sax > mtg_solo_sax; the own `sax` has tenor and alto voices only, so the sax section lacks its bottom chair"},
-  {"role": "trumpet", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > iowa_mis > musescore_general > own synth; the own trumpet is an orchestral model with no falls, shakes or doits"},
-  {"role": "trumpet_muted", "why": "missing", "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > own synth; the own `brass` has no mute"},
-  {"role": "trombone", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > iowa_mis > musescore_general > own synth"},
-  {"role": "bass_trombone", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): iowa_mis; the own bass trombone borrows the trombone's fit"}
+  {"role": "alto_sax", "why": "weak", "note": "mtg_solo_sax (CC BY 4.0, definition sax.alto.mtg) rated weak: 4.73 dB on single notes against the Iowa MIS and Philharmonia alto references (own sax 2.63), the blind phrase went to the own synth (10.47 against 12.22). Not tried: weresax (CC0). No section recordings exist"},
+  {"role": "tenor_sax", "why": "weak", "note": "the section chair plays mtg_solo_sax (sax.tenor.mtg, CC BY 4.0: credit needed), rated positive on half-circular references (4.18 dB, own sax 2.63, inside the band; blind phrase the same; half of the reference notes are the MTG recordings the library and the own sax both come from). Classical sustained notes with no legato, scoops, falls or subtone: the lead (`lead_horn`) stays the own `sax`. Not tried: vcsl tenor, freepats_tenor_sax"},
+  {"role": "trumpet", "why": "weak", "note": "the chair plays vsco2ce with a brightening preset (trumpet.vsco.open: 5.30 dB against the Iowa MIS and Philharmonia trumpet references, own brass 6.19; blind phrase the same). Still missing: falls, shakes, doits, a fast attack (rise 0.33 s on sustains; trumpet.vsco.stac has the short notes) and a section recording"},
+  {"role": "trumpet_muted", "why": "missing", "note": "vsco2ce has real straight- and harmon-mute samples (definitions trumpet.vsco.straight, trumpet.vsco.harmon: playable by `def`), rated weak without a measurement: no legally usable reference recording of a muted trumpet was found (Iowa MIS and Philharmonia have none) and the own `brass` has no mute to compare with; the same library's open trumpet is soft and slow-speaking (rise 0.33 s), two dynamics, no legato. The role is not filled until a reference or the owner's ear rates it"},
+  {"role": "trombone", "why": "weak", "note": "vsco2ce (definition trombone.vsco.sus; trombone.vsco.stac for short notes) rated weak as a solo trombone: far closer in spectrum than the own brass on single notes against the Iowa MIS and Philharmonia references (5.57 dB, own 12.52) and the blind phrase picked it, but its sustains speak slowly (rise 0.32 s against the references' 0.06 s), which fails the envelope measure; no legato, slides, falls or plunger. iowa_mis cannot be a bank library: its terms are not an SPDX licence on engine/bank.json's allowed list (the owner's decision)"},
+  {"role": "bass_trombone", "why": "weak", "note": "the role plays the sampled TENOR trombone (vsco2ce, trombone.vsco.sus: 3.44 dB against the Iowa MIS bass trombone references, own bass trombone 3.64; blind phrase the same), which stops at A#1: a line below that takes the own synth (the fallback). No bass trombone library under an allowed licence (iowa_mis has one; its terms are not on the allowed list)"}
  ]
 }
