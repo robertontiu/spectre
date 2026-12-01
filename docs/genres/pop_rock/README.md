@@ -69,7 +69,7 @@ From [docs/v2/instrument-research.md](../../v2/instrument-research.md) "pop_rock
 
 - **`instrument` (default):** an instrument sings the melody: a lead guitar, a piano, a synth lead, with a second instrument doubling or answering late in the song. The wordless `vox` is a voice and is not used. The lead's level and wet-to-dry targets are the measured rock vocal figures, applied to an instrument (marked [I] in mix.md).
 - **`vocal_ready`:** a song for a singer to add elsewhere: no lead instrument; the sung melody exported as `exports/guide_melody.mid` with a reference stem; the guitars keep their 1-2.6 kHz slot open and the 300 Hz-3 kHz window is watched in sections with the guide; fills and lead lines sit between the phrases.
-- **`voice` (opt-in, experimental):** the voice replaces the instrument lead (instruments answer between phrases). reference.md "Mixing the voice" holds the researched chain, the measured level (-1 to +0.5 LU in a chorus), the wet-to-dry figures and the word-check procedure; expect 50-60% of words on a dense guitar chorus at best.
+- **`voice` (opt-in, experimental):** the voice replaces the instrument lead (instruments answer between phrases). reference.md "Mixing the voice" holds the researched chain, the measured level (-3 to +1 LU against the rest in a chorus), the wet-to-dry figures and the word-check procedure; expect 50-60% of words on a dense guitar chorus at best.
 
 ## Rule counts
 

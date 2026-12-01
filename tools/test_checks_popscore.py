@@ -921,7 +921,7 @@ def test_strand_blocks_resolve():
     assert E("groove.feel_declared", "groove", "hiphop", "trap")["params"]["swing"] == [0.5, 0.52]
     assert E("groove.feel_declared", "groove", "hiphop", "trap")["params"]["ranges"]["snare"]   # merged, not replaced
     assert E("master.lra", "master", "pop_rock", "ballad")["params"]["range"] == [6, 17]
-    assert E("mix.lead_level", "mix", "pop_rock", "altpop")["params"]["range_db"] == [1, 3.5]
+    assert E("mix.lead_level", "mix", "pop_rock", "altpop")["params"]["range_db"] == [-1, 2]
     assert E("master.plr", "master", "latin_pop", "urbano")["params"]["min"] == 8
     assert E("form.energy_curve", "form", "latin_pop", "bolero")["params"]["span_lu"] == 5
     assert E("melody.interval_profile", "melody", "cinematic_hybrid", "sounddesign")["severity"] == "off"
