@@ -30,7 +30,7 @@ No `loop.md`: the genre does not use the Loop merge.
 | The references | reference.md | kept as craft schools; under brief.general.R8 none is a target |
 | Tempo and the kit | groove.md (the table and rules), palette.md (drum sound, tom tuning) | unchanged; the patterns stay marked as unsourced craft |
 | Guitars; Bass and keys | parts.md (the table, R1-R7), palette.md (the pair, tones), performance.md (lead lines) | unchanged |
-| Song form, and dynamics as the main tool | song.md (forms, lift tricks), form.md (order, lengths, the worked shape, lifts) | the worked 102-bar shape is kept as one example, with a warning not to copy it (form.general.R18) |
+| Song form, and dynamics as the main tool | song.md (forms, lift tricks), form.md (order, lengths, the worked shape, lifts) | the worked 102-bar shape is kept as one example, with a warning not to copy it |
 | Mixing and loudness | mix.md (R1, R2, R9), master.md | unchanged |
 | The "vocal" role (instrumental) | melody.md (writing the sung line), performance.md (singing it on an instrument), palette.pop_rock.R5 | **changed:** v1's carrier was the wordless `vox`; v2's default is an instrument lead, and `vox` is a voice (opt-in). v1 itself found the `vox` buried and suggested a lead guitar or piano |
 | Mixing the voice | mix.md (R1, R3, R4, R12), performance.md "Lead modes", melody.pop_rock.R4; chain and measurements whole in reference.md | applies in `voice` mode; the measured levels and wet-to-dry figures are also used for an instrument lead, marked [I] |

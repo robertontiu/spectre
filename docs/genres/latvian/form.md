@@ -4,7 +4,7 @@ Adds to [docs/steps/form.md](../../steps/form.md). A beat's song form with the f
 
 ## The frame
 
-Intro (4-8 bars), hook (8), verse (16), hook (8), verse (16), hook (8), an optional bridge (8), outro (4-8); everything in multiples of 4 bars; something changes every 4-8 bars; 2:30-3:30 in all. Intro: fewer elements, often the melody alone or filtered. Verse: a simpler beat. Hook: the fullest version [R: CRAFT.md 6; engine/genres.json `hiphop`]. Sessions 004-006 ran 2:43-3:01 [R: LESSONS.md]. This is a frame, not a template: do not reuse an earlier track's section list (form.general.R18).
+Intro (4-8 bars), hook (8), verse (16), hook (8), verse (16), hook (8), an optional bridge (8), outro (4-8); everything in multiples of 4 bars; something changes every 4-8 bars; 2:30-3:30 in all. Intro: fewer elements, often the melody alone or filtered. Verse: a simpler beat. Hook: the fullest version [R: CRAFT.md 6; engine/genres.json `hiphop`]. Sessions 004-006 ran 2:43-3:01 [R: LESSONS.md]. This is a frame, not a template.
 
 ## The folk side
 
