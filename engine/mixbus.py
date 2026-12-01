@@ -70,6 +70,9 @@ def load_map(genre):
     m = dict(d[g])
     roles = dict(d[m["inherit"]]["roles"]) if m.get("inherit") else {}
     roles.update(m["roles"])
+    for a, r in d.get("_role_aliases", {}).items():  # an alias reads as its role where the map has no row of its own
+        if not a.startswith("_") and a not in roles and r in roles:
+            roles[a] = roles[r]
     m["roles"] = roles
     return m
 

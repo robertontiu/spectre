@@ -86,6 +86,97 @@ def _pat_tracks(p):
     return [k for k in p if k not in ("bars", "free") and not k.startswith("_")]
 
 
+# ====================================================================== metre
+# The engine's bar is always 16 sixteenth steps. A piece in another metre writes its bars inside that grid (a 3/4
+# bar is 12 steps, a 6/8 bar 12, a 7/8 bar 14, a 7/16 bar 7: n * 16 / d), or makes one pattern bar one bar of the
+# metre by giving the pattern its own grid (`bar16: 16`: a 7-step string in "bars": 1). A check that counts bars,
+# phrase lengths or strong positions asks `metre_of` and counts in the metre's bars, never in engine bars.
+def parse_metre(m):
+    """'3/4', '6/8', '7/8 (2+2+3)', '2+2+3/8' or {"sig", "grouping", "bar16", "offset16"} ->
+    {sig, n, den, bar16, unit16, groups, strong, offset16, plain}; None when it does not parse.
+    bar16: sixteenth steps per bar of the metre; unit16: steps per counted unit; strong: the step of each group's
+    start inside the bar (the positions a chord change or a strong-beat note is measured against); offset16: steps
+    before the first barline (an upbeat written into the pattern); plain: 4/4 on the engine's own bar."""
+    d = m if isinstance(m, dict) else {}
+    sig = str(d.get("sig") or d.get("metre") or d.get("meter") or "") if d else str(m or "")
+    mm = re.search(r"(\d+(?:\s*\+\s*\d+)*)\s*/\s*(\d+)", sig)
+    if not mm:
+        return None
+    nums = [int(x) for x in re.split(r"\s*\+\s*", mm.group(1))]
+    n, den = sum(nums), int(mm.group(2))
+    grp = d.get("grouping") or d.get("groups") or (nums if len(nums) > 1 else None)
+    g2 = re.search(r"(\d+(?:\s*\+\s*\d+)+)", sig[mm.end():])
+    if grp is None and g2:
+        grp = g2.group(1)
+    if isinstance(grp, str):
+        grp = [int(x) for x in re.split(r"\s*\+\s*", grp.strip())]
+    if den not in (1, 2, 4, 8, 16, 32) or n < 1:
+        return None
+    if grp is None:
+        grp = [2, 2] if (n, den) == (4, 4) else [3] * (n // 3) if den >= 8 and n % 3 == 0 and n > 3 else [n]
+    try:
+        grp = [int(x) for x in grp]
+    except (TypeError, ValueError):
+        return None
+    if sum(grp) != n or min(grp) < 1:
+        return None
+    unit16 = 16.0 / den
+    bar16 = float(d.get("bar16") or n * unit16)
+    if d.get("bar16"):
+        unit16 = bar16 / n
+    strong, acc = [], 0
+    for g in grp:
+        strong.append(acc * unit16)
+        acc += g
+    return {"sig": f"{n}/{den}", "n": n, "den": den, "bar16": bar16, "unit16": unit16, "groups": grp,
+            "strong": strong, "offset16": float(d.get("offset16") or 0),
+            "plain": (n, den) == (4, 4) and abs(bar16 - 16) < 1e-9}
+
+
+METRE_44 = parse_metre("4/4")
+
+
+def metre_of(ctx, sec=None, chart=None):
+    """The metre a section, a chart or the track is written in: form.marks.sections[sec].metre, then
+    harmony.marks.sections[chart].metre (the section's own chart when it names one), then the locked metre
+    (`marks.metre` of melody, harmony, groove or form: the first musical step writes it with tempo and key), then
+    the brief's proposal (`brief.metre`); 4/4 when nothing is declared or the declaration does not parse."""
+    fm = (ctx.marks("form").get("sections") or {}).get(sec) or {} if sec else {}
+    hs = ctx.marks("harmony").get("sections") or {}
+    cands = [fm.get("metre") if isinstance(fm, dict) else None,
+             (hs.get(chart) or {}).get("metre") if chart else None,
+             (hs.get(fm.get("chart")) or {}).get("metre") if isinstance(fm, dict) and fm.get("chart") else None,
+             (hs.get(sec) or {}).get("metre") if sec else None]
+    cands += [ctx.marks(ly).get("metre") for ly in ("melody", "harmony", "groove", "form")]
+    cands.append(ctx.layer("brief").get("metre"))
+    for c in cands:
+        if c:
+            m = parse_metre(c)
+            if m:
+                return m
+    return METRE_44
+
+
+def metre_pos(pos16, m, start16=0.0):
+    """(bar index, step inside the bar) of a position in sixteenths, counted in the metre's bars from start16."""
+    x = pos16 - start16 - m["offset16"]
+    b = int(np.floor(x / m["bar16"] + 1e-6))
+    return b, x - b * m["bar16"]
+
+
+def on_strong(pos, strong, bar16, tol=0.26):
+    return any(min(abs(pos - s), bar16 - abs(pos - s)) < tol for s in strong)
+
+
+def _strong(p, m):
+    """The strong positions of a check: its `strong` parameter in 4/4 (the genre sets the list), the metre's group
+    starts otherwise, or `strong_by_metre` {"6/8": [0, 6]} where the genre gives its own."""
+    by = p.get("strong_by_metre") or {}
+    if m["sig"] in by:
+        return [float(x) for x in by[m["sig"]]]
+    return [float(x) for x in p.get("strong", [0, 8])] if m["plain"] else m["strong"]
+
+
 # ====================================================================== brief
 @check("brief.fields")
 def brief_fields(ctx, step, p):
@@ -124,7 +215,39 @@ def brief_fields(ctx, step, p):
     if p.get("constraints_lines") and isinstance(b.get("constraints"), list) and \
             len(b["constraints"]) > p["constraints_lines"]:
         bad.append(f"constraints: at most {p['constraints_lines']} lines")
+    if b.get("metre") is not None:
+        m = parse_metre(b["metre"])
+        if not m:
+            bad.append(f"metre {b['metre']!r}: write beats/unit with its grouping, e.g. 3/4, 6/8, 7/8 (2+2+3)")
+        elif p.get("metres") and m["sig"] not in p["metres"]:
+            bad.append(f"metre {m['sig']} not one of {p['metres']}")
+    if b.get("tempo_plan") is not None:
+        bad += _tempo_plan_errors(b["tempo_plan"])
     return R(len(bad), 0, fail=bool(bad), items=bad)
+
+
+def _tempo_plan_errors(tp):
+    """brief.tempo_plan: {name: bpm | "none" | {"bpm": n, "metre": "3/4", "free": true}} or a list of
+    {"part" or "section", "bpm", ...}: every stated tempo a positive number, every stated metre parseable."""
+    rows = list(tp.items()) if isinstance(tp, dict) else \
+        [(r.get("part") or r.get("section") or f"#{i + 1}", r) for i, r in enumerate(tp) if isinstance(r, dict)] \
+        if isinstance(tp, list) else None
+    if not rows:
+        return ["tempo_plan: a map of named parts to tempos (or a list of {part, bpm}), at least one entry"]
+    bad = []
+    for k, v in rows:
+        if str(k).startswith("_") or v in (None, "none"):
+            continue
+        d = v if isinstance(v, dict) else {"bpm": v}
+        bpm = d.get("bpm")
+        if bpm is None and (d.get("free") or d.get("rubato")):
+            continue
+        r = _range(bpm) if not isinstance(bpm, bool) else None
+        if not r or r[0] <= 0:
+            bad.append(f"tempo_plan.{k}: no tempo ({bpm!r})")
+        if d.get("metre") is not None and not parse_metre(d["metre"]):
+            bad.append(f"tempo_plan.{k}: metre {d['metre']!r}")
+    return bad
 
 
 def ctx_repo():
@@ -172,8 +295,9 @@ def tempo_key_lock(ctx, step, p):
     tl = W.tempo_layer(wf)
     first = next((u["id"] for u in W.units(wf) if tl in u["layers"]), None)
     blocks = ctx.ledger.get("blocks", [])
-    bad = []
+    bad, soft = [], []
     seen_first = False
+    bm = ctx.layer("brief").get("metre")
     for b in blocks:
         locked = [lk for lk in b.get("locked") or [] if isinstance(lk, dict)]
         tk = [lk for lk in locked if lk.get("layer") in (tl, "@tempo") and str(lk.get("path", "")).strip("/") in ("bpm", "key")
@@ -182,6 +306,11 @@ def tempo_key_lock(ctx, step, p):
             seen_first = True
             if not tk and step != "brief":
                 bad.append(f"the {first} block locks neither tempo nor key")
+            pm = parse_metre(bm) if bm else None
+            if pm and not pm["plain"] and step != "brief" and not any(
+                    re.search(r"\b(metre|meter)\b", str(lk.get("text", "")) + " " + str(lk.get("path", "")), re.I)
+                    for lk in locked):
+                soft.append(f"the brief proposes {pm['sig']}; the {first} block does not lock the metre")
         elif not seen_first and tk:
             bad.append(f"the {b.get('unit')} block locks tempo or key before {first}")
     if step == "brief":
@@ -190,7 +319,8 @@ def tempo_key_lock(ctx, step, p):
             return skip("no brief block yet")
     elif not seen_first:
         return skip(f"the {first} step has not written its block yet")
-    return R(len(bad), 0, fail=bool(bad), items=bad, note=f"tempo layer {tl}, first musical unit {first}")
+    return R(len(bad), 0, fail=bool(bad), soft=bool(soft), items=bad + soft,
+             note=f"tempo layer {tl}, first musical unit {first}")
 
 
 # ====================================================================== palette (declarations)
@@ -232,15 +362,31 @@ def palette_in_pool(ctx, step, p):
 def roles_declared(ctx, step, p):
     import clarity as CL
     em, gname = CL.load_eqmap(ctx.engine_genre)
-    vocab = set((em or {}).get("roles", {})) | {"fx", "other"}
-    bad = []
+    roles, aliases = CL.role_vocabulary()
+    rows = set((em or {}).get("roles", {}))
+    vocab = roles | set(aliases) | rows | set(p.get("extra") or [])
+    forbidden = set(p.get("forbidden") or [])
+    bad, soft, n = [], [], {}
     for t, tr in ctx.tracks.items():
         r = tr.get("role")
         if not r:
             bad.append(f"{t}: no role")
-        elif em and r not in vocab:
-            bad.append(f"{t}: role '{r}' not in the {gname} EQ map")
-    return R(len(bad), 0, fail=bool(bad), items=bad, note=None if em else "no EQ map for the genre: roles only checked present")
+            continue
+        c = aliases.get(r, r)
+        n[c] = n.get(c, 0) + 1
+        if r not in vocab:
+            bad.append(f"{t}: role '{r}' is not in the role vocabulary (engine/eqmaps.json _roles) or the {gname} map")
+        elif r in forbidden or c in forbidden:
+            bad.append(f"{t}: role '{r}' is not used in this genre")
+        elif em and r not in rows and c not in ("fx", "other", "return"):
+            soft.append(f"{t}: role '{r}' has no row in the {gname} EQ map (no EQ check, no eq preset)")
+    for role, lim in (p.get("counts") or {}).items():
+        lo, hi = (lim if isinstance(lim, (list, tuple)) else (lim, lim))
+        if not lo <= n.get(role, 0) <= hi:
+            bad.append(f"{n.get(role, 0)} tracks with the role '{role}' (want {lo}-{hi})" if lo != hi else
+                       f"{n.get(role, 0)} tracks with the role '{role}' (want {lo})")
+    return R(len(bad), 0, fail=bool(bad), soft=bool(soft), items=bad + soft,
+             note=None if em else "no EQ map for the genre: roles checked against the shared vocabulary only")
 
 
 # ====================================================================== harmony
@@ -259,10 +405,13 @@ def chart_complete(ctx, step, p):
     for name in ch:
         ln = ctx.chart_len16(name)
         d = hs.get(name) or {}
-        if ln % 16:
-            bad.append(f"{name}: {ln / 16:g} bars (not whole)")
-        if d.get("bars") and abs(d["bars"] * 16 - ln) > 1e-6:
-            bad.append(f"{name}: lengths sum to {ln / 16:g} bars, declared {d['bars']}")
+        m = metre_of(ctx, chart=name)
+        b16 = m["bar16"]
+        nb = ln / b16
+        if abs(nb - round(nb)) > 1e-6:
+            bad.append(f"{name}: {nb:g} bars of {m['sig']} (not whole; a bar is {b16:g} sixteenths)")
+        if d.get("bars") and abs(d["bars"] * b16 - ln) > 1e-6:
+            bad.append(f"{name}: lengths sum to {nb:g} bars of {m['sig']}, declared {d['bars']}")
         if not d.get("key") and not (ctx.P or {}).get("key"):
             bad.append(f"{name}: no key (harmony.marks.sections.{name}.key)")
         if not d.get("mode") and not (ctx.P or {}).get("key"):
@@ -307,15 +456,41 @@ def no_voicings(ctx, step, p):
             sym = tok.rsplit(":", 1)[0]
             if re.search(r"[A-G][#b]?-?\d$", sym) and not re.search(r"(6|7|9|11|13)$", sym):
                 bad.append(f"{name}: {tok} (octave-specific)")
+    allow = p.get("bass_voice")
+    if allow is None:  # the genre's bass home decides: a workflow with the bass in Harmony writes it here (caroling)
+        home = (ctx.wf or {}).get("bass")
+        allow = home == "harmony" or (isinstance(home, dict) and "harmony" in
+                                      [home.get("default")] + list((home.get("by_role") or {}).values()) +
+                                      list((home.get("by_type") or {}).values()))
+    bass = set(ctx.bass_tracks())
+    voices = []
     for pn, pat in (H.get("patterns") or {}).items():
         for t, part in pat.items():
             if t in ("bars", "free") or t.startswith("_"):
                 continue
             if not (isinstance(part, dict) and "chords" in part):
-                bad.append(f"pattern {pn}.{t}: notes in the harmony layer")
+                if allow and t in bass:
+                    if t not in voices:
+                        voices.append(t)
+                    over = _overlaps(ctx.pattern_notes(pn, [t]))
+                    if over:
+                        bad.append(f"pattern {pn}.{t}: the bass voice is not one line ({over} notes sound together)")
+                else:
+                    bad.append(f"pattern {pn}.{t}: notes in the harmony layer" +
+                               (" (only a bass track may hold the one bass voice)" if allow else ""))
             elif any(k in part for k in ("register", "voicing", "rhythm", "style")):
                 bad.append(f"pattern {pn}.{t}: per-instrument fields")
-    return R(len(bad), 0, fail=bool(bad), items=bad)
+    if len(voices) > 1:
+        bad.append(f"{len(voices)} bass voices in the harmony layer ({', '.join(voices)}): one is allowed")
+    return R(len(bad), 0, fail=bool(bad), items=bad,
+             note="one monophonic bass voice allowed (the bass home is Harmony)" if allow else None)
+
+
+def _overlaps(notes):
+    """How many notes of a line start together with another (a chord or a second voice). Notes that only overlap at
+    their ends are a slur on a monophonic instrument, not a second voice."""
+    ns = sorted((n for n in notes if n["midi"] is not None), key=lambda n: n["pos16"])
+    return sum(1 for a, b in zip(ns, ns[1:]) if b["pos16"] - a["pos16"] < 1e-3)
 
 
 def _chord_marks(ctx):
@@ -325,19 +500,22 @@ def _chord_marks(ctx):
 @check("harmony.rhythm")
 def harmony_rhythm(ctx, step, p):
     cm = _chord_marks(ctx)
-    strong = set(p.get("strong", [0, 8]))
-    bad, over = [], []
+    bad, over, used = [], [], {}
     for name in ctx.charts():
+        m = metre_of(ctx, chart=name)
+        strong = _strong(p, m)
+        used[m["sig"]] = sorted(strong)
         per_bar = {}
         for s, ln, sym, i in ctx.chart_tokens(name):
-            b, pos = int(s // 16), s % 16
+            b, pos = metre_pos(s, m)
             per_bar[b] = per_bar.get(b, 0) + 1
-            if pos not in strong and "anticipation" not in (cm.get(f"{name}:{i}") or []):
+            if not on_strong(pos, strong, m["bar16"], 1e-3) and "anticipation" not in (cm.get(f"{name}:{i}") or []):
                 bad.append(f"{name} bar {b + 1} pos {pos:g}: {sym}")
         mx = p.get("max_changes_per_bar", 2)
         over += [f"{name} bar {b + 1}: {n} changes" for b, n in per_bar.items() if n > mx]
-    return R({"off_strong": len(bad), "bars_over": len(over)}, {"strong": sorted(strong), "max_changes_per_bar":
-             p.get("max_changes_per_bar", 2)}, fail=bool(bad), soft=bool(over), items=bad + over)
+    return R({"off_strong": len(bad), "bars_over": len(over)},
+             {"strong": used.get("4/4") if list(used) == ["4/4"] else used, "max_changes_per_bar":
+              p.get("max_changes_per_bar", 2)}, fail=bool(bad), soft=bool(over), items=bad + over)
 
 
 @check("harmony.phrase_grid")
@@ -346,9 +524,10 @@ def phrase_grid(ctx, step, p):
     hs = _section_forms(ctx)
     bad = []
     for name in ctx.charts():
-        bars = ctx.chart_len16(name) / 16
-        if bars % u and not (hs.get(name) or {}).get("irregular"):
-            bad.append(f"{name}: {bars:g} bars")
+        m = metre_of(ctx, chart=name)
+        bars = ctx.chart_len16(name) / m["bar16"]
+        if abs(bars / u - round(bars / u)) > 1e-6 and not (hs.get(name) or {}).get("irregular"):
+            bad.append(f"{name}: {bars:g} bars" + ("" if m["plain"] else f" of {m['sig']}"))
     return R(len(bad), f"multiple of {u}", fail=bool(bad), items=bad)
 
 
@@ -382,21 +561,18 @@ def chord_fit(ctx, step, p):
     lines = ctx.lead_lines()
     if not lines:
         return skip("no lead notes")
-    strong = set(p.get("strong", [0, 8]))
-    solos = set(ctx.marks("performance").get("solo") or [])
     tot = fit = 0
     miss = []
-    passing = set(map(str, ctx.marks("parts").get("passing") or []))
+    on = ctx.marks("melody").get("on") or {}
     for ln in lines:
         if ln["tl"] is None:
             continue
-        if p.get("solo_only") and step == "performance" and ln["name"] not in (ctx.marks("form").get("sections") or {}) \
-                and not solos:
-            pass
+        m = metre_of(ctx, sec=ln["name"], chart=on.get(ln["name"]))
+        strong = _strong(p, m)
+        start = (ln["bar0"] - 1) * 16.0
         dr = _drone_for(ctx, ln["name"])
         for n in ln["notes"]:
-            pos = round(n["pos16"]) % 16
-            if pos not in strong:
+            if not on_strong(metre_pos(n["pos16"], m, start)[1], strong, m["bar16"]):
                 continue
             c = ctx.chord_at(ln["tl"], n["pos16"])
             al = _allowed_pcs(c, _tensions(p), dr)
@@ -498,24 +674,68 @@ def leap_recovery(ctx, step, p):
     return R(rnd(ok / tot), p["share"], fail=ok / tot < p["share"], items=miss[:10], value_n=tot)
 
 
+def _given_scope(ctx):
+    """(patterns, whole): what a declared given tune covers. A given tune cannot be changed to meet a check on how a
+    line is composed, so those checks leave it out (rule room 3: "a given that sets off a check carries its
+    exemption"). `given` is melody.marks.given or brief.given: {"source", "pattern" (a name or a list), ...}, a list
+    of those, or a bare source name (the whole melody is given). An entry marked `"quote": true` is a quoted phrase
+    inside an original tune: it exempts nothing."""
+    g = _given(ctx)
+    pats, whole = set(), False
+    for x in (g if isinstance(g, list) else [g] if g else []):
+        if isinstance(x, dict):
+            if x.get("quote"):
+                continue
+            pp = x.get("pattern")
+            pp = pp if isinstance(pp, list) else [pp] if pp else []
+            pats |= set(pp)
+            whole = whole or not pp
+        elif x:
+            whole = True
+    return pats, whole
+
+
+def _composed_lines(ctx, lines):
+    """(the lines this track composed, how many given ones were left out)."""
+    pats, whole = _given_scope(ctx)
+    if whole:
+        return [], len(lines)
+    if not pats:
+        return lines, 0
+    plays = {a["name"]: set(a.get("play") or []) for a in ctx.layer("form").get("arrangement") or []}
+    keep = [ln for ln in lines if ln["name"] not in pats and not (plays.get(ln["name"], set()) & pats)]
+    return keep, len(lines) - len(keep)
+
+
+GIVEN_NA = "the tune is given: it is kept as it is (melody.given_intact), not measured as a composed line"
+
+
 @check("melody.phrase_rests")
 def phrase_rests(ctx, step, p):
     worst, where = 0.0, None
     rest16 = p.get("rest16", 4)
-    for ln in ctx.lead_lines():
+    lines, given = _composed_lines(ctx, ctx.lead_lines()) if p.get("given_exempt", True) else (ctx.lead_lines(), 0)
+    if given and not lines:
+        return na(GIVEN_NA)
+    for ln in lines:
         ns = ln["notes"]
         if not ns:
             continue
+        m = metre_of(ctx, sec=ln["name"])
+        b16, a0 = m["bar16"], (ln["bar0"] - 1) * 16.0 + m["offset16"]
         start = ns[0]["pos16"]
         for a, b in zip(ns, ns[1:] + [None]):
             end = a["pos16"] + a["dur16"]
             if b is None or b["pos16"] - end >= rest16 - 1e-6:
-                run = (end - start) / 16
+                run = (end - start) / b16
                 if run > worst:
-                    worst, where = run, f"{ln['name']} bars {start / 16 + 1:.0f}-{end / 16 + 1:.0f}"
+                    worst = run
+                    where = f"{ln['name']} bars {(start - a0) / b16 + 1:.0f}-{(end - a0) / b16 + 1:.0f}" + \
+                        ("" if m["plain"] else f" of {m['sig']}")
                 if b is not None:
                     start = b["pos16"]
-    return R(rnd(worst, 2), p["max_bars"], fail=worst > p["max_bars"], items=[where] if where else None)
+    return R(rnd(worst, 2), p["max_bars"], fail=worst > p["max_bars"] + 1e-6, items=[where] if where else None,
+             note=f"{given} given line(s) left out" if given else None)
 
 
 def _cells(m, k=4):
@@ -612,6 +832,11 @@ def climax(ctx, step, p):
     lines = _theme_lines(ctx)
     if not lines:
         return skip("no theme")
+    given = 0
+    if p.get("given_exempt", True):
+        lines, given = _composed_lines(ctx, lines)
+        if given and not lines:
+            return na(GIVEN_NA)
     bad, val = [], []
     for ln in lines:
         m = [n["midi"] for n in ln["notes"]]
@@ -624,7 +849,8 @@ def climax(ctx, step, p):
         val.append({"line": ln["name"], "count": len(idx), "at": rnd(pos / span, 2)})
         if len(idx) > p["max_count"] or pos / span < p["after"]:
             bad.append(f"{ln['name']}: top {top} x{len(idx)} at {pos / span:.0%}")
-    return R(val[:8], {"max_count": p["max_count"], "after": p["after"]}, fail=bool(bad), items=bad)
+    return R(val[:8], {"max_count": p["max_count"], "after": p["after"]}, fail=bool(bad), items=bad,
+             note=f"{given} given line(s) left out" if given else None)
 
 
 # ====================================================================== groove
@@ -743,6 +969,10 @@ def syncopation_index(ctx, step, p):
     s = ctx.schedule("written")
     if not s:
         return skip("no arrangement")
+    m = metre_of(ctx)
+    if not m["plain"]:
+        return na(f"the index and its band are defined for 4/4 (Witek et al. 2014 measured 4/4 breaks); the metre is "
+                  f"{m['sig']}: the genre's own check carries the grouping")
     drums = [t for t in ctx.tracks if ctx.is_drum(t)]
     bars = {}
     for t in drums:
@@ -764,17 +994,24 @@ def roll_rate(ctx, step, p):
     s = ctx.schedule("written")
     if not s:
         return skip("no arrangement")
-    tr = [t for t in ctx.tracks if ctx.role(t) in set(p.get("roles", ["clap", "snare"]))]
-    worst, where = None, None
-    for t in tr:
+    hard, warn = set(p.get("roles", ["clap"])), set(p.get("warn_roles", ["snare"]))
+    lim = p.get("min16", 1.0)
+    val, bad, soft = {}, [], []
+    for t in ctx.tracks:
+        r = ctx.role(t)
+        if r not in hard | warn:
+            continue
         ts = sorted(e["t"] for e in s["events"].get(t) or [])
         d = np.diff(ts) / s["six"] if len(ts) > 1 else []
         d = [x for x in d if x > 1e-3]
-        if d and (worst is None or min(d) < worst):
-            worst, where = min(d), t
-    if worst is None:
+        if not d:
+            continue
+        val[t] = rnd(min(d), 3)
+        if min(d) < lim - 1e-3:
+            (bad if r in hard else soft).append(f"{t} ({r}): {min(d):.3g} sixteenths")
+    if not val:
         return na("no clap or snare")
-    return R(rnd(worst, 3), p.get("min16", 1.0), fail=worst < p.get("min16", 1.0) - 1e-3, items=[where])
+    return R(min(val.values()), lim, fail=bool(bad), soft=bool(soft), items=bad + soft)
 
 
 @check("bass.follows_chart")
@@ -819,16 +1056,45 @@ def bar_counts(ctx, step, p):
     fm = ctx.marks("form").get("sections") or {}
     secrules = p.get("sections") or {}
     bad = []
-    for a in arr:
-        n = a.get("bars", 0)
+    # A section may be off the phrase unit when its neighbours bring the count back: a 6-bar head and its 2-bar
+    # break, a 7-bar build and its 1-bar cliff, a 30-bar chorus and a 2-bar break. Measured on sessions 016-027:
+    # every off-unit section is resolved inside a group of at most 3 consecutive sections, except the ending.
+    group_max, free_end = p.get("group", 3), p.get("free_ending", True)
+    grp, acc = [], 0
+
+    def close(final=False):
+        if grp and acc % u and not (final and free_end):
+            bad.append(" + ".join(grp) + f": {acc} bars, off the {u}-bar unit" + ("" if len(grp) > 1 else
+                       " and not resolved by the next sections"))
+    for i, a in enumerate(arr):
+        m = metre_of(ctx, sec=a["name"])
+        n = (a.get("bars", 0) * 16.0 - m["offset16"]) / m["bar16"]   # the section's length in bars of its metre
+        of = "" if m["plain"] else f" of {m['sig']}"
+        irregular = (fm.get(a["name"]) or {}).get("irregular")
+        if abs(n - round(n)) > 1e-6:
+            if not irregular:
+                bad.append(f"{a['name']}: {a.get('bars', 0)} engine bars are {n:g} bars{of} (not whole)")
+            continue
+        n = int(round(n))
         kind = re.sub(r"[_\d]+$", "", a["name"])
         r = secrules.get(a["name"]) or secrules.get(kind)
         if r:
             lo, hi = _range(r)
             if not lo <= n <= hi:
-                bad.append(f"{a['name']}: {n} bars (genre {r})")
-        elif n % u and not (fm.get(a["name"]) or {}).get("irregular"):
-            bad.append(f"{a['name']}: {n} bars")
+                bad.append(f"{a['name']}: {n} bars{of} (genre {r})")
+            continue
+        if irregular:
+            continue
+        if not grp and n % u == 0:
+            continue
+        grp.append(f"{a['name']} {n}{of}")
+        acc += n
+        if acc % u == 0:
+            grp, acc = [], 0
+        elif len(grp) >= group_max:
+            close()
+            grp, acc = [], 0
+    close(final=True)
     total = sum(a.get("bars", 0) for a in arr) * 4 * 60.0 / ctx.bpm
     lr = _len_range(ctx.layer("brief").get("length"))
     if lr and not (lr[0] - 5 <= total <= lr[1] + 5):
@@ -1011,6 +1277,118 @@ def parallels(ctx, step, p):
 
 
 # ====================================================================== performance
+# What an instrument can do decides which performance checks apply to it (a kokle cannot swell a held note, an organ
+# has no touch dynamics, a violin does not run out of breath). The family of a track comes from, in this order:
+# palette.marks.family {track: family}; the pool entry's or the bank definition's "family"; the instrument type;
+# for a bank instrument, a keyword in its definition id or pool role. Unknown stays None: a check then applies its
+# default (`unknown` in the table below).
+FAMILIES = ("wind", "voice", "bowed", "plucked", "struck", "organ", "bellows", "drone", "synth", "drums")
+FAMILY_BY_TYPE = {
+    "sax": "wind", "woodwind": "wind", "brass": "wind", "nai": "wind", "ney": "wind", "trembita": "wind",
+    "singer": "voice", "vox": "voice", "vox2": "voice", "vox2choir": "voice", "choir": "voice",
+    "violin": "bowed", "fiddle": "bowed", "viola": "bowed", "cello": "bowed", "strings": "bowed",
+    "strings_section": "bowed",
+    "acguitar": "plucked", "cleanguitar": "plucked", "eguitar": "plucked", "archtop": "plucked", "kokle": "plucked",
+    "oud": "plucked", "pluck": "plucked", "upright": "plucked", "ebass": "plucked",
+    "piano": "struck", "jazzpiano": "struck", "ep": "struck", "bell": "struck", "celesta": "struck",
+    "glockenspiel": "struck", "musicbox": "struck", "vibraphone": "struck", "cimbalom": "struck", "timpani": "struck",
+    "organ": "organ", "accordion": "bellows", "dudas": "drone", "lira": "drone",
+    "polysynth": "synth", "supersaw": "synth", "lead": "synth", "pad": "synth", "acid": "synth", "wavetable": "synth",
+    "fmgrowl": "synth", "sine": "synth", "808": "synth", "sub": "synth", "bass": "synth", "trancebass": "synth",
+    "air": "synth", "sampler": "synth",
+}
+FAMILY_KEYWORDS = [
+    (r"sax|clarinet|flute|oboe|bassoon|cor_anglais|piccolo|recorder|whistle|pan_?flute|nai|kaval|fluier|sopilka|duduk|"
+     r"taragot|trumpet|cornet|trombone|horn|tuba|euphonium|brass|woodwind|ocarina", "wind"),
+    (r"choir|voice|vocal|singer|vox", "voice"),
+    (r"bagpipe|hurdy|lira|drone", "drone"),
+    (r"accordion|bandoneon|melodica|harmonium", "bellows"),
+    (r"organ", "organ"),
+    (r"violin|viola|cello|contrabass|fiddle|strings", "bowed"),
+    (r"guitar|harp|mandolin|cobza|kokle|bandura|oud|lute|psaltery|zither|banjo|upright|bass", "plucked"),
+    (r"piano|celesta|glock|vibra|marimba|xylo|bell|chime|cimbalom|dulcimer|timpani|harpsichord|clav", "struck"),
+    (r"kit|drum|perc|taiko|darbuka", "drums"),
+]
+# which families a check measures (base.json may replace a list per check with `families`); unknown: whether a track
+# of no known family is measured
+APPLIES = {
+    "performance.breath": {"families": ["wind", "voice"], "unknown": False},                       # needs air
+    "performance.long_note_motion": {"families": ["wind", "voice", "bowed", "bellows", "synth"], "unknown": True},
+    "performance.velocity_shape": {"families": ["wind", "voice", "bowed", "plucked", "struck", "bellows", "synth"],
+                                   "unknown": True},                                               # touch dynamics
+    "performance.articulation_variety": {"families": ["wind", "voice", "bowed", "plucked", "struck", "organ",
+                                                      "bellows", "synth"], "unknown": True},
+}
+
+
+def family_of(ctx, t):
+    """The instrument family of a track (one of FAMILIES) or None."""
+    d = (ctx.marks("palette").get("family") or {}).get(t)
+    if d in FAMILIES:
+        return d
+    tr = ctx.tracks.get(t) or {}
+    inst = tr.get("inst") or ((tr.get("layers") or [{}])[0].get("inst")) or {}
+    ty = inst.get("type", "")
+    if ty in ("bank", "bankkit"):
+        text = f"{inst.get('def') or ''} {inst.get('role') or ''}".lower()
+        try:
+            import bank as BK
+            e = None
+            for x in (BK.load_pool(inst.get("genre") or ctx.genre).get("instruments") or []):
+                if (inst.get("role") and x.get("role") == inst["role"]) or (inst.get("def") and x.get("def") == inst["def"]):
+                    e = x
+                    break
+            dd = BK.definitions().get((e or {}).get("def") or inst.get("def")) or {}
+            fam = (e or {}).get("family") or dd.get("family")
+            if fam in FAMILIES:
+                return fam
+            text += f" {(e or {}).get('def') or ''} {dd.get('kind') or ''}".lower()
+        except Exception:
+            pass
+        if ty == "bankkit":
+            return "drums"
+        for pat, fam in FAMILY_KEYWORDS:
+            if re.search(pat, text):
+                return fam
+        return None
+    if ctx.is_drum(t):
+        return "drums"
+    if ty in FAMILY_BY_TYPE:
+        return FAMILY_BY_TYPE[ty]
+    if ctx.canon_role(t) == "vocal":
+        return "voice"
+    return None
+
+
+def applicable(ctx, cid, p, tracks=None):
+    """(tracks the check measures, {track: family} of those it leaves out): the lead tracks (or `tracks`) whose
+    family is in the check's list. `families` in the parameters replaces the list, `exempt_insts` (track names or
+    instrument types) removes tracks, `unknown` says whether a track of no known family is measured."""
+    spec = APPLIES.get(cid, {"families": list(FAMILIES), "unknown": True})
+    fams = set(p.get("families") or spec["families"])
+    unknown = p.get("unknown", spec["unknown"])
+    ex = set(p.get("exempt_insts") or [])
+    keep, out = [], {}
+    for t in (ctx.lead_tracks() if tracks is None else tracks):
+        fam = family_of(ctx, t)
+        if t in ex or ctx.inst_type(t) in ex:
+            out[t] = "exempt"
+        elif (fam in fams) if fam else unknown:
+            keep.append(t)
+        else:
+            out[t] = fam or "unknown"
+    return keep, out
+
+
+def _not_applicable(cid, out):
+    return na(f"not measured on {', '.join(f'{t} ({f})' for t, f in sorted(out.items()))}: {cid} needs "
+              f"{'/'.join(APPLIES.get(cid, {}).get('families', []))}") if out else None
+
+
+def _left_out(out):
+    return f"not measured on {', '.join(f'{t} ({f})' for t, f in sorted(out.items()))}" if out else None
+
+
 def _phrases(notes, gap16=4):
     out, cur = [], []
     for n in notes:
@@ -1030,18 +1408,27 @@ def _rubato_secs(ctx):
 
 @check("performance.velocity_shape")
 def velocity_shape(ctx, step, p):
-    ns = [n for n in ctx.notes("perf", ctx.lead_tracks()) if n["midi"] is not None]
-    if not ns:
+    if not ctx.lead_tracks():
         return skip("no lead")
-    ph = [x for x in _phrases(ns) if len(x) >= 4]
+    tr, out = applicable(ctx, "performance.velocity_shape", p)
+    if not tr:
+        return _not_applicable("performance.velocity_shape", out)
+    ph, ac = [], []
+    for t in tr:  # phrases per instrument: two leads answering each other are two lines
+        ns = [n for n in ctx.notes("perf", [t]) if n["midi"] is not None]
+        ph += [x for x in _phrases(ns) if len(x) >= 4]
+        # the correlation of a note's velocity with the next note's, over the whole line: inside a phrase of four
+        # to seven notes (the median on sessions 022-027) the estimate is biased negative and mostly noise
+        a = _lag1([n["vel"] for n in ns]) if len(ns) >= 8 else None
+        if a is not None:
+            ac.append(a)
     if not ph:
         return skip("no phrase of 4 notes or more")
     rng = [max(n["vel"] for n in x) - min(n["vel"] for n in x) for x in ph]
     sh = float(np.mean([r >= p["range"] for r in rng]))
-    ac = [a for a in (_lag1([n["vel"] for n in x]) for x in ph) if a is not None]
     acm = float(np.mean(ac)) if ac else 0.0
     return R({"share": rnd(sh), "autocorr": rnd(acm, 2)}, {"range": p["range"], "share": p["share"],
-             "autocorr": p["autocorr"]}, fail=sh < p["share"] or acm <= p["autocorr"])
+             "autocorr": p["autocorr"]}, fail=sh < p["share"] or acm <= p["autocorr"], note=_left_out(out))
 
 
 @check("performance.timing_feel")
@@ -1069,7 +1456,8 @@ def timing_feel(ctx, step, p):
     ac = _lag1(d) or 0.0
     val = {"sd_ms": rnd(sd, 1), "max_ms": rnd(mx, 1), "autocorr": rnd(ac, 2), "placement_ms": rnd(float(np.mean(dd)), 1)}
     lo, hi = p["sd_ms"]
-    fail = not (lo <= sd <= hi) or mx > p["max_ms"] or ac < p["autocorr"]
+    placed = abs(push) >= p.get("placement_min_ms", 1.0)   # a declared constant placement other than zero (R2)
+    fail = sd > hi or (sd < lo and not placed) or mx > p["max_ms"] or ac < p["autocorr"]
     if p.get("placement_ms"):
         a, b = p["placement_ms"]
         fail = fail or not (a <= np.mean(dd) <= b)
@@ -1080,41 +1468,43 @@ def timing_feel(ctx, step, p):
 
 @check("performance.articulation_variety")
 def articulation_variety(ctx, step, p):
-    ns = [n for n in ctx.notes("perf", ctx.lead_tracks()) if n["midi"] is not None]
-    if len(ns) < 8:
+    if not ctx.lead_tracks():
+        return skip("no lead")
+    tr, out = applicable(ctx, "performance.articulation_variety", p)
+    if not tr:
+        return _not_applicable("performance.articulation_variety", out)
+    cls, kinds, total = [], {}, 0
+    for t in tr:  # per instrument: the gap to the next note of the same line
+        ns = [n for n in ctx.notes("perf", [t]) if n["midi"] is not None]
+        total += len(ns)
+        for a, b in zip(ns, ns[1:]):
+            ioi = b["t"] - a["t"]
+            if ioi <= 0:
+                continue
+            r = a["dur16"] * ctx.six / ioi
+            cls.append(0 if r > 0.95 else 1 if r >= 0.6 else 2)
+        for n in ns:  # the instrument's own marks: a slur, a tongued or bowed stroke, a pizzicato, a staccato
+            for a in (n.get("art") or []) if isinstance(n.get("art"), (list, tuple)) else []:
+                k = re.match(r"[a-z]+", str(a).lower())
+                if k and not ORN.match(str(a)):
+                    kinds[k.group(0)] = kinds.get(k.group(0), 0) + 1
+    if total < 8:
         return skip("too few lead notes")
-    nxt = {}
-    for a, b in zip(ns, ns[1:]):
-        nxt[id(a)] = b["t"] - a["t"]
-    cls = []
-    for n in ns:
-        ioi = nxt.get(id(n))
-        if not ioi or ioi <= 0:
-            continue
-        r = n["dur16"] * ctx.six / ioi
-        cls.append(0 if r > 0.95 else 1 if r >= 0.6 else 2)
     sh = [cls.count(k) / len(cls) for k in range(3)] if cls else [0, 0, 0]
     n_ok = sum(1 for x in sh if x >= p["share"])
-    return R({"legato": rnd(sh[0]), "normal": rnd(sh[1]), "short": rnd(sh[2])}, {"classes": p["classes"],
-             "share": p["share"]}, fail=n_ok < p["classes"])
+    marked = sorted(k for k, c in kinds.items() if c / total >= p["share"])
+    plain = 1 if marked and sum(kinds.values()) < total else 0    # unmarked notes are a kind of their own
+    return R({"legato": rnd(sh[0]), "normal": rnd(sh[1]), "short": rnd(sh[2]), "marks": marked},
+             {"classes": p["classes"], "share": p["share"]},
+             fail=n_ok < p["classes"] and len(marked) + plain < p["classes"], note=_left_out(out))
 
 
 @check("performance.breath")
 def breath(ctx, step, p):
-    fams = set(p.get("families", ["wind", "voice"]))
-    wind = {"sax", "flute", "clarinet", "trumpet", "brass", "horn", "oboe", "trombone", "winds", "pan", "nai", "kaval",
-            "fluier", "sopilka", "duduk", "whistle"}
-    ex = set(p.get("exempt_insts") or [])
-    tr = []
-    for t in ctx.lead_tracks():
-        ty = ctx.inst_type(t)
-        if ty in ex or t in ex:
-            continue
-        if ("wind" in fams and (ty in wind or any(w in ty for w in wind))) or \
-                ("voice" in fams and (ctx.role(t) == "vocal" or ty in ("voice", "svs", "singer"))):
-            tr.append(t)
+    tr, out = applicable(ctx, "performance.breath", p)
     if not tr:
-        return na("no wind or voice lead")
+        return na("no wind or voice lead" + (f" ({', '.join(f'{t}: {f}' for t, f in sorted(out.items()))})" if out
+                                             else ""))
     worst, where = 0.0, None
     for t in tr:
         ns = [n for n in ctx.notes("perf", [t]) if n["midi"] is not None]
@@ -1128,22 +1518,31 @@ def breath(ctx, step, p):
                     worst, where = end - st, f"{t} at {st:.1f} s"
                 if b is not None:
                     st = b["t"]
-    return R(rnd(worst, 2), p["max_s"], fail=worst > p["max_s"], items=[where] if where else None)
+    return R(rnd(worst, 2), p["max_s"], fail=worst > p["max_s"], items=[where] if where else None,
+             note=_left_out(out))
 
 
 @check("performance.long_note_motion")
 def long_note_motion(ctx, step, p):
-    ns = [n for n in ctx.notes("perf", ctx.lead_tracks()) if n["midi"] is not None and
-          n["dur16"] * ctx.six * 1000 >= p["long_ms"]]
-    if not ns:
+    if not ctx.lead_tracks():
+        return na("no lead")
+    lt, out = applicable(ctx, "performance.long_note_motion", p)
+    if not lt:
+        return _not_applicable("performance.long_note_motion", out)
+    tot = mv = 0
+    for t in lt:  # per instrument: one lead's vibrato does not move another lead's long notes
+        ns = [n for n in ctx.notes("perf", [t]) if n["midi"] is not None and
+              n["dur16"] * ctx.six * 1000 >= p["long_ms"]]
+        moving_inst = any((ctx.tracks[t].get("inst") or {}).get(k) for k in
+                          ("vib_depth", "vibrato", "vib", "swell", "breath"))
+        tot += len(ns)
+        mv += sum(1 for n in ns if n.get("art") or n.get("glide") or moving_inst)
+    if not tot:
         return na("no long lead notes")
-    lt = ctx.lead_tracks()
-    moving_inst = any((ctx.tracks[t].get("inst") or {}).get(k) for t in lt for k in
-                      ("vib_depth", "vibrato", "vib", "swell", "breath"))
-    mv = sum(1 for n in ns if n.get("art") or n.get("glide") or moving_inst)
-    sh = mv / len(ns)
+    sh = mv / tot
     return R(rnd(sh), p["share"], fail=sh < p["share"],
-             note="a long note moves through its articulation (/swell, /vib, glide) or the instrument's vibrato or breath")
+             note="a long note moves through its articulation (/swell, /vib, glide) or the instrument's vibrato or breath"
+             + (f"; {_left_out(out)}" if out else ""))
 
 
 ORN = re.compile(r"^(g|grace|tr|trill|mord|turn|scoop|fall|doit|shake|orn|ac|acc|flip|bend)", re.I)
@@ -1334,13 +1733,15 @@ def internal_motion(ctx, step, p):
     if not pats:
         return skip("no loop patterns")
     differs = False
+    m = metre_of(ctx)
     for pn, pat in pats.items():
-        if pat.get("bars", 1) < 2:
+        if pat.get("bars", 1) * 16 / m["bar16"] < 2 - 1e-6:
             continue
         ns = ctx.pattern_notes(pn)
         bars = {}
         for n in ns:
-            bars.setdefault(n["bar"], []).append((n["track"], round(n["pos16"] % 16, 2), n["midi"]))
+            b, pos = metre_pos(n["pos16"], m)
+            bars.setdefault(b, []).append((n["track"], round(pos, 2), n["midi"]))
         if len({tuple(sorted(v)) for v in bars.values()}) > 1:
             differs = True
     moving = any(ctx.marks(ly).get("moving") for ly in ("groove", "palette", "melody", "harmony")) or \

@@ -45,14 +45,16 @@
     "wrong_feelings_min": 2,
     "strands": null,
     "constraints_lines": null,
-    "ensemble": null
+    "ensemble": null,
+    "metres": null
    },
-   "source": "V2 2.1 and 9; 'at least 2' hand-tuned",
+   "source": "V2 2.1 and 9; 'at least 2' hand-tuned; metre and tempo_plan are optional fields, checked for form when present",
    "rules": [
     "brief.general.R1",
-    "brief.general.R2"
+    "brief.general.R2",
+    "brief.general.R16"
    ],
-   "what": "every brief field present and well-formed"
+   "what": "every brief field present and well-formed; a stated metre or tempo plan parses"
   },
   "brief.in_genre_range": {
    "steps": [
@@ -75,6 +77,7 @@
    "steps": [
     "brief",
     "harmony",
+    "melody",
     "groove",
     "loop"
    ],
@@ -83,9 +86,10 @@
    "source": "V2 2.1",
    "rules": [
     "brief.general.R5",
-    "harmony.general.R7",
     "groove.general.R11",
-    "loop.general.R6"
+    "harmony.general.R7",
+    "loop.general.R6",
+    "melody.general.R20"
    ],
    "what": "tempo and key locked first in the block of the workflow's first musical step, not before"
   },
@@ -106,12 +110,16 @@
     "palette"
    ],
    "severity": "error",
-   "params": {},
-   "source": "PRODUCTION.md",
+   "params": {
+    "extra": null,
+    "forbidden": null,
+    "counts": null
+   },
+   "source": "PRODUCTION.md; the shared vocabulary is engine/eqmaps.json _roles and _role_aliases. Calibrated 2026-12-01 on sessions 016-027: accepting only the genre map's rows failed 5 of 12 (perc, bells, texture in maps without those rows); those are now a warn",
    "rules": [
     "palette.general.R2"
    ],
-   "what": "every track has a role from the genre's EQ map"
+   "what": "every track has a role from the shared vocabulary or the genre's map; forbidden roles and role counts where the genre sets them"
   },
   "palette.lead_bite": {
    "steps": [
@@ -251,12 +259,14 @@
     "harmony"
    ],
    "severity": "error",
-   "params": {},
+   "params": {
+    "bass_voice": null
+   },
    "source": "V2 2.1",
    "rules": [
     "harmony.general.R3"
    ],
-   "what": "no octave-specific notes, per-instrument fields, events shorter than their chord"
+   "what": "no octave-specific chords, per-instrument fields or notes in the harmony layer; one monophonic bass voice where the genre's bass home is Harmony"
   },
   "harmony.rhythm": {
    "steps": [
@@ -269,9 +279,10 @@
      8
     ],
     "onset_share": 1.0,
-    "max_changes_per_bar": 2
+    "max_changes_per_bar": 2,
+    "strong_by_metre": null
    },
-   "source": "sourced tendency, hand-tuned values",
+   "source": "sourced tendency, hand-tuned values; in a metre other than 4/4 the strong positions are the metre's group starts",
    "rules": [
     "harmony.general.R4"
    ],
@@ -306,9 +317,10 @@
      0,
      8
     ],
-    "tensions": null
+    "tensions": null,
+    "strong_by_metre": null
    },
-   "source": "hand-tuned; allowed tensions per quality hand-tuned",
+   "source": "hand-tuned; allowed tensions per quality hand-tuned. Sessions 016-027 (2026-12-01): the 9 measurable tracks reach 0.73-0.97, none under 0.70",
    "rules": [
     "harmony.general.R6",
     "melody.general.R4",
@@ -343,7 +355,7 @@
     "steps_min": 0.5,
     "over_octave_max": 0.03
    },
-   "source": "sourced tendency, hand-tuned values",
+   "source": "sourced tendency, hand-tuned values. Sessions 016-027 (2026-12-01): 5 of 12 reach 0.5; the four control runs measure 0.40-0.46 with solos counted: stays a warn, not calibrated",
    "rules": [
     "melody.general.R2"
    ],
@@ -358,7 +370,7 @@
     "share": 0.7,
     "leap": 7
    },
-   "source": "von Hippel & Huron; value hand-tuned",
+   "source": "von Hippel & Huron; value hand-tuned. Sessions 016-027 (2026-12-01): 7 of 10 measurable tracks reach 0.8-1.0 (all jazz and trance); 018-020 measure 0-0.58",
    "rules": [
     "melody.general.R3"
    ],
@@ -372,9 +384,10 @@
    "severity": "error",
    "params": {
     "max_bars": 8,
-    "rest16": 4
+    "rest16": 4,
+    "given_exempt": true
    },
-   "source": "hand-tuned (the v1 runs-of-notes check)",
+   "source": "hand-tuned (the v1 runs-of-notes check). Sessions 016-027 (2026-12-01): the four control runs measure 8.0, 8.0, 7.9, 2.4 bars (the limit does not separate the weakest run; performance.breath does); four published v1 tracks exceed it (11-40 bars, arps and solos counted as lead): not calibrated",
    "rules": [
     "melody.general.R5"
    ],
@@ -389,7 +402,7 @@
    "params": {
     "share": 0.4
    },
-   "source": "hand-tuned",
+   "source": "hand-tuned. Sessions 016-027 (2026-12-01): all 11 measurable tracks reach 0.60-1.0",
    "rules": [
     "melody.general.R6"
    ],
@@ -431,9 +444,10 @@
    "params": {
     "max_count": 2,
     "after": 0.25,
-    "where": null
+    "where": null,
+    "given_exempt": true
    },
-   "source": "hand-tuned",
+   "source": "hand-tuned; not measurable on v1 sessions (no theme marks)",
    "rules": [
     "melody.general.R9"
    ],
@@ -468,7 +482,7 @@
     "sd_ms": 15,
     "max_ms": 40
    },
-   "source": "sourced direction, hand-tuned values",
+   "source": "sourced direction, hand-tuned values. Sessions 016-027 (2026-12-01): the largest SD is 7.9 ms and the largest single deviation 14.7 ms; no track near the limits",
    "rules": [
     "groove.general.R2"
    ],
@@ -483,7 +497,7 @@
    "params": {
     "autocorr": 0.2
    },
-   "source": "Hennig et al.; value hand-tuned",
+   "source": "Hennig et al.; calibrated 2026-12-01 on the control runs 024-027 (owner-ranked): the weakest measures 0.01-0.09 per voice, the other three 0.27-0.87; 0.2 separates them",
    "rules": [
     "groove.general.R3"
    ],
@@ -519,7 +533,7 @@
     "min": 0.0,
     "max": null
    },
-   "source": "Witek et al. 2014; band per genre, hand-tuned",
+   "source": "Witek et al. 2014 (4/4 only: not measured in another metre); band per genre, hand-tuned. Sessions 016-027 (2026-12-01): 5 of 12 measure exactly 0 (four-on-the-floor and ride patterns): the genre sets the band",
    "rules": [
     "groove.general.R5"
    ],
@@ -535,16 +549,18 @@
    "params": {
     "min16": 1.0,
     "roles": [
-     "clap",
+     "clap"
+    ],
+    "warn_roles": [
      "snare"
     ]
    },
-   "source": "LESSONS.md session 019",
+   "source": "LESSONS.md session 019 (a clap at 32nds). Calibrated 2026-12-01 on sessions 016-027: every clap is at a sixteenth or slower; three published tracks roll or flam a snare faster (019 sixteenth triplets, 020 64ths in the builds, 022 a ruff): the snare is a warn",
    "rules": [
     "groove.general.R6",
     "detail.general.R6"
    ],
-   "what": "shortest inter-onset interval of clap/snare (noise) voices against a sixteenth"
+   "what": "shortest inter-onset interval of clap voices (error) and snare voices (warn) against a sixteenth"
   },
   "clarity.masked_share": {
    "steps": [
@@ -611,13 +627,15 @@
    "severity": "error",
    "params": {
     "unit": 4,
+    "group": 3,
+    "free_ending": true,
     "sections": null
    },
-   "source": "genre configs; the brief",
+   "source": "genre configs; the brief. Calibrated 2026-12-01 on sessions 016-027: a per-section multiple of 4 failed 8 of 12 (6+2, 7+1, 30+2, 3+1 bar groups); every off-unit section returns to the unit within 3 consecutive sections except the ending (12 of 12 pass)",
    "rules": [
     "form.general.R1"
    ],
-   "what": "section lengths modulo the phrase unit; total against the brief's length",
+   "what": "section lengths in bars of their metre: on the phrase unit, or back on it within a group of sections; the ending free; total duration inside the brief's length",
    "primary": "unit"
   },
   "form.references_resolve": {
@@ -769,7 +787,7 @@
     "fifth_from": 48,
     "third_from": 53
    },
-   "source": "Plomp & Levelt; Pease & Pullig; values hand-tuned",
+   "source": "Plomp & Levelt; Pease & Pullig; values hand-tuned. Control runs 024-027 (2026-12-01): 15 cases in the weakest, 0 in the other three; three published jazz and cinematic tracks have 20-49",
    "rules": [
     "parts.general.R2"
    ],
@@ -785,7 +803,7 @@
     "tensions": null,
     "min16": 4
    },
-   "source": "Levine; share hand-tuned",
+   "source": "Levine; share hand-tuned. Not calibrated: v1 sessions carry no `passing` marks, and all 9 measurable ones fall under it (0.37-0.86)",
    "rules": [
     "parts.general.R3"
    ],
@@ -798,10 +816,10 @@
    ],
    "severity": "warn",
    "params": {
-    "share": 0.1,
+    "share": 0.2,
     "semitones": 2
    },
-   "source": "hand-tuned",
+   "source": "calibrated 2026-12-01 on the control runs: the two best-ranked measure 0.13 and 0.15, so the hand-tuned 0.10 failed them; 0.20 is hand-tuned above that (four published tracks measure 0.32-0.52)",
    "rules": [
     "parts.general.R5"
    ],
@@ -831,9 +849,9 @@
    ],
    "severity": "warn",
    "params": {
-    "max_mean": 2.5
+    "max_mean": 3.5
    },
-   "source": "hand-tuned",
+   "source": "calibrated 2026-12-01 on sessions 016-027: the best-ranked control run measures 3.1 semitones, so the hand-tuned 2.5 failed it; 3.5 is hand-tuned above that (a trance pad measures 3.9)",
    "rules": [
     "parts.general.R7"
    ],
@@ -873,11 +891,13 @@
    ],
    "severity": "error",
    "params": {
-    "range": 0.15,
+    "range": 0.05,
     "share": 0.7,
-    "autocorr": 0.1
+    "autocorr": 0.1,
+    "families": null,
+    "exempt_insts": []
    },
-   "source": "hand-tuned",
+   "source": "calibrated 2026-12-01 on sessions 022-027: the hand-tuned range of 0.15 was reached in 18-25% of the phrases of the three best-ranked control runs; at 0.05 the shaped leads measure 0.83-1.0. The correlation is taken over the whole line (controls 0.70-0.86; a flat published lead -0.12); 0.1 and the 70% share stay hand-tuned",
    "rules": [
     "performance.general.R1"
    ],
@@ -896,9 +916,10 @@
     "max_ms": 60,
     "autocorr": 0.2,
     "placement_ms": null,
-    "rubato_exempt": true
+    "rubato_exempt": true,
+    "placement_min_ms": 1.0
    },
-   "source": "sourced direction; values hand-tuned",
+   "source": "sourced direction; values hand-tuned. Control runs 024-027 (2026-12-01): the autocorrelation of 0.2 separates the weakest run (0.08) from the others (0.60-0.81); two of those have an SD under 4 ms and pass by their declared placement",
    "rules": [
     "performance.general.R2"
    ],
@@ -911,9 +932,11 @@
    "severity": "warn",
    "params": {
     "classes": 2,
-    "share": 0.1
+    "share": 0.1,
+    "families": null,
+    "exempt_insts": []
    },
-   "source": "hand-tuned",
+   "source": "hand-tuned. Sessions 016-027 (2026-12-01): 10 of 12 pass; the two that fail are a trance arp and a techno stab",
    "rules": [
     "performance.general.R3"
    ],
@@ -927,13 +950,10 @@
    "params": {
     "max_s": 10,
     "gap_ms": 250,
-    "families": [
-     "wind",
-     "voice"
-    ],
+    "families": null,
     "exempt_insts": []
    },
-   "source": "hand-tuned",
+   "source": "calibrated 2026-12-01 on the control runs 024-027 (owner-ranked): 121.9 s and 16.8 s in the two weakest, 6.6 s and 4.6 s in the two best; 10 s separates them. Three published v1 tracks exceed it (24-29 s). The 250 ms gap is hand-tuned",
    "rules": [
     "performance.general.R4"
    ],
@@ -951,9 +971,11 @@
     "vibrato_hz": [
      4.5,
      7
-    ]
+    ],
+    "families": null,
+    "exempt_insts": []
    },
-   "source": "Prame 1994 for the rate; rest hand-tuned",
+   "source": "Prame 1994 for the rate. Control runs 024-027 (2026-12-01): 0.15 in the weakest, 1.0 in the other three; 0.6 and 600 ms stay hand-tuned",
    "rules": [
     "performance.general.R5"
    ],
@@ -1233,7 +1255,7 @@
    "params": {
     "max_db": 6
    },
-   "source": "hand-tuned",
+   "source": "hand-tuned. Sessions 016-027 (2026-12-01): 11 of 12 stay at or under 5 dB; one has a 7 dB cut",
    "rules": [
     "mix.general.R13"
    ],

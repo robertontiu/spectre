@@ -199,13 +199,22 @@ class Ctx:
             return out
         return self._once("roles", f).get(t, "other")
 
+    def canon_role(self, t):
+        """The track's role in the shared vocabulary: an alias (`comp`, `ride`, `voice`: engine/eqmaps.json
+        `_role_aliases`) reads as its role; `role(t)` keeps the declared name."""
+        def f():
+            import clarity as CL
+            return CL.role_vocabulary()[1]
+        r = self.role(t)
+        return self._once("role_aliases", f).get(r, r)
+
     def is_drum(self, t):
         import studio as ST
         return self.inst_type(t) in ST.DRUM_TYPES
 
     def tracks_with(self, roles):
         roles = set(roles)
-        return [t for t in self.tracks if self.role(t) in roles]
+        return [t for t in self.tracks if self.role(t) in roles or self.canon_role(t) in roles]
 
     def lead_tracks(self):
         L = self.tracks_with(LY.LEAD_ROLES)
@@ -217,7 +226,7 @@ class Ctx:
         return [t for t in self.tracks if t in mel]
 
     def bass_tracks(self):
-        return [t for t in self.tracks if self.role(t) in LY.BASS_ROLES or
+        return [t for t in self.tracks if self.canon_role(t) in LY.BASS_ROLES or
                 (not self.tracks[t].get("role") and self.inst_type(t) in LY.BASS_TYPES)]
 
     def chord_tracks(self):
@@ -228,7 +237,7 @@ class Ctx:
                 if isinstance(part, dict) and "chords" in part and t not in out:
                     out.append(t)
         for t in self.tracks:
-            if self.role(t) in ("keys", "comp", "pad", "guitar", "chords", "support") and t not in out:
+            if self.canon_role(t) in ("keys", "pad", "guitar", "support") and t not in out:
                 out.append(t)
         return [t for t in out if t not in self.bass_tracks()]
 

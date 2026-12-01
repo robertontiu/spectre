@@ -196,6 +196,270 @@ def test_run_unit_jazz_no_audio():
     assert not [r for r in res if r.get("raised")], [r["message"] for r in res if r.get("raised")]
 
 
+# ---------------------------------------------------------------- the shared-doc pass: metre, locks, givens, families
+from checks import music as MU  # noqa: E402
+
+
+def _fn(cid):
+    return RG.get(cid).fn
+
+
+def _params(cid, **over):
+    return dict(copy.deepcopy(CF.base()["checks"][cid]["params"]), **over)
+
+
+def _layers(**over):
+    """A small layered project: a sax lead, a kokle, an upright bass, a clap and a snare."""
+    L = {"brief": {"genre": "x", "proposed": {"bpm": 120, "key": "C major"}},
+         "palette": {"tracks": {"lead": {"inst": {"type": "sax"}, "role": "lead"},
+                                "kokle": {"inst": {"type": "kokle"}, "role": "pluck"},
+                                "bass": {"inst": {"type": "upright"}, "role": "bass"},
+                                "clap": {"inst": {"type": "clap"}, "role": "clap"},
+                                "snare": {"inst": {"type": "snare"}, "role": "snare"}}},
+         "harmony": {}, "melody": {}, "groove": {}, "form": {}, "parts": {}, "performance": {}, "detail": {},
+         "mix": {}, "master": {}}
+    for k, v in over.items():
+        L[k] = dict(L.get(k, {}), **v)
+    return L
+
+
+def _ctx(L, wf=None, ledger=None):
+    c = Ctx(None, layers=L, genre=None, wf=wf)
+    if wf is None:
+        c.c["wf"] = None
+    if ledger is not None:
+        c.c["ledger"] = {"blocks": ledger}
+    return c
+
+
+def _wf(steps, bass="groove"):
+    return {"genre": "x", "steps": steps, "merge": [], "light": [], "skip": [], "loops_back": [], "priority": [],
+            "bass": bass}
+
+
+def test_metre_parse():
+    m = MU.parse_metre("7/8 (2+2+3)")
+    assert (m["bar16"], m["strong"], m["plain"]) == (14.0, [0.0, 4.0, 8.0], False)
+    assert MU.parse_metre("6/8")["strong"] == [0.0, 6.0] and MU.parse_metre("3/4")["bar16"] == 12.0
+    assert MU.parse_metre("2+2+3/16")["bar16"] == 7.0
+    assert MU.parse_metre({"sig": "7/16", "grouping": [2, 2, 3], "bar16": 16})["bar16"] == 16.0
+    assert MU.parse_metre("4/4")["plain"] and MU.parse_metre("waltz") is None
+    assert MU.parse_metre("7/8 (2+2+2)") is None  # the grouping must sum to the bar
+    assert MU.metre_pos(30.0, MU.parse_metre("3/4"), 0.0) == (2, 6.0)
+
+
+def test_metre_harmony_checks():
+    hs = {"marks": {"sections": {"A": {"key": "C", "mode": "major"}}}, "charts": {"A": "C:12 F:12 G:12 C:12"}}
+    waltz = _ctx(_layers(brief={"metre": "3/4"}, harmony=hs))
+    four = _ctx(_layers(harmony=hs))
+    assert not _fn("harmony.chart_complete")(waltz, "harmony", {})["fail"]
+    assert not _fn("harmony.rhythm")(waltz, "harmony", _params("harmony.rhythm"))["fail"]
+    assert _fn("harmony.rhythm")(four, "harmony", _params("harmony.rhythm"))["fail"]  # 12 and 4 are weak in 4/4
+    assert not _fn("harmony.phrase_grid")(waltz, "harmony", {"unit": 4})["fail"]      # four bars of 3/4
+    assert _fn("harmony.phrase_grid")(four, "harmony", {"unit": 4})["fail"]           # three bars of 4/4
+    # a chart-level declaration beats the brief; an aksak bar takes its group starts as the strong positions
+    hs2 = {"marks": {"sections": {"A": {"key": "D", "mode": "dorian", "metre": "7/8 (2+2+3)"}}},
+           "charts": {"A": "Dm:8 C:6 Dm:14"}}
+    ak = _ctx(_layers(harmony=hs2))
+    assert not _fn("harmony.chart_complete")(ak, "harmony", {})["fail"]
+    assert not _fn("harmony.rhythm")(ak, "harmony", _params("harmony.rhythm"))["fail"]
+    hs2["charts"]["A"] = "Dm:6 C:8 Dm:14"   # a change on step 6: inside the second group
+    assert _fn("harmony.rhythm")(_ctx(_layers(harmony=hs2)), "harmony", _params("harmony.rhythm"))["fail"]
+    hs2["charts"]["A"] = "Dm:8 C:6 Dm:12"   # 26 sixteenths: not whole bars of 7/8
+    assert _fn("harmony.chart_complete")(_ctx(_layers(harmony=hs2)), "harmony", {})["fail"]
+
+
+def _form(bars, **marks):
+    return {"arrangement": [{"name": f"s{i}", "bars": b, "play": []} for i, b in enumerate(bars)],
+            "marks": marks}
+
+
+def test_bar_counts_metre_and_groups():
+    bc, P = _fn("form.bar_counts"), _params("form.bar_counts")
+    assert not bc(_ctx(_layers(form=_form([8, 6, 2, 8, 7, 1, 30, 2, 5]))), "form", P)["fail"]  # 6+2, 7+1, 30+2, a free end
+    r = bc(_ctx(_layers(form=_form([8, 6, 4, 4, 4, 8]))), "form", P)
+    assert r["fail"] and "s1" in r["items"][0]                                    # never back on the unit
+    assert bc(_ctx(_layers(form=_form([8, 5]))), "form", dict(P, free_ending=False))["fail"]
+    assert not bc(_ctx(_layers(form=_form([8, 5], sections={"s1": {"irregular": "a cut"}}))), "form",
+                  dict(P, free_ending=False))["fail"]
+    # 3/4: three engine bars are four bars; two engine bars are not whole bars
+    assert not bc(_ctx(_layers(brief={"metre": "3/4"}, form=_form([3, 6, 12]))), "form", P)["fail"]
+    r = bc(_ctx(_layers(brief={"metre": "3/4"}, form=_form([3, 2, 3]))), "form", P)
+    assert r["fail"] and "not whole" in r["items"][0]
+    # a section's own metre, with an upbeat bar written before its first barline
+    f = _form([13, 4], sections={"s0": {"metre": {"sig": "6/8", "offset16": 16}}})
+    assert not bc(_ctx(_layers(form=f)), "form", P)["fail"]                       # 16 bars of 6/8 after the upbeat
+
+
+def test_syncopation_only_in_four_four():
+    L = _layers(brief={"metre": "7/8 (2+2+3)"}, groove={"patterns": {"g": {"bars": 1, "clap": "x..x..x...x..x.."}}},
+                form={"arrangement": [{"name": "a", "bars": 4, "play": ["g"]}]})
+    r = _fn("groove.syncopation_index")(_ctx(L), "groove", _params("groove.syncopation_index"))
+    assert "na" in r and "7/8" in r["na"]
+    L["brief"].pop("metre")
+    assert "value" in _fn("groove.syncopation_index")(_ctx(L), "groove", _params("groove.syncopation_index"))
+
+
+def test_tempo_key_lock_melody_first():
+    wf = _wf(["brief", "melody", "palette", "harmony", "groove", "form", "parts", "performance", "detail", "mix",
+              "holistic", "master"])
+    assert "ledger.tempo_key_lock" in CF.ids_for(["melody"])
+    lock = {"unit": "melody", "locked": [{"text": "tempo 96 and key D dorian"}]}
+    tk = _fn("ledger.tempo_key_lock")
+    assert not tk(_ctx(_layers(), wf, [{"unit": "brief", "locked": []}, lock]), "melody", {})["fail"]
+    r = tk(_ctx(_layers(), wf, [{"unit": "brief", "locked": []}, {"unit": "melody", "locked": []}]), "melody", {})
+    assert r["fail"] and "melody" in r["items"][0]
+    r = tk(_ctx(_layers(), wf, [{"unit": "brief", "locked": [{"text": "key D"}]}, lock]), "melody", {})
+    assert r["fail"]                                                    # the brief may not lock
+    assert "skip" in tk(_ctx(_layers(), wf, [{"unit": "brief", "locked": []}]), "melody", {})
+    # a proposed metre other than 4/4 is locked with tempo and key (a warn when it is not)
+    L = _layers(brief={"metre": "6/8"})
+    assert tk(_ctx(L, wf, [lock]), "melody", {}).get("soft")
+    lock2 = {"unit": "melody", "locked": [{"text": "tempo 56 to the dotted quarter, key Bb major, metre 6/8"}]}
+    r = tk(_ctx(L, wf, [lock2]), "melody", {})
+    assert not r["fail"] and not r["soft"]
+
+
+def test_no_voicings_one_bass_voice():
+    nv = _fn("harmony.no_voicings")
+    H = {"charts": {"A": "C F G C"}, "patterns": {"h": {"bars": 4, "bass": "0:C2:16 16:F2:16 32:G2:16 48:C2:16"}}}
+    assert nv(_ctx(_layers(harmony=H)), "harmony", {"bass_voice": None})["fail"]          # the bass home is not Harmony
+    assert not nv(_ctx(_layers(harmony=H)), "harmony", {"bass_voice": True})["fail"]
+    assert not nv(_ctx(_layers(harmony=H), _wf(["brief"], bass="harmony")), "harmony", {"bass_voice": None})["fail"]
+    H2 = copy.deepcopy(H)
+    H2["patterns"]["h"]["bass"] = "0:C2:16 0:G2:16 16:F2:16"                              # two notes at once
+    assert nv(_ctx(_layers(harmony=H2)), "harmony", {"bass_voice": True})["fail"]
+    H3 = copy.deepcopy(H)
+    H3["patterns"]["h"]["lead"] = "0:E4:16"                                               # a second voice, not a bass
+    assert nv(_ctx(_layers(harmony=H3)), "harmony", {"bass_voice": True})["fail"]
+    H4 = copy.deepcopy(H)
+    H4["charts"]["A"] = "C3 F G C"                                                        # an octave-specific chord
+    assert nv(_ctx(_layers(harmony=H4)), "harmony", {"bass_voice": True})["fail"]
+
+
+RUN = " ".join(f"{i * 2}:{n}:2" for i, n in enumerate(["C5", "D5", "E5", "D5"] * 40))   # 20 bars, no rest
+
+
+def test_given_tune_exemption():
+    pr, cl = _fn("melody.phrase_rests"), _fn("melody.climax")
+    mel = {"patterns": {"tune": {"bars": 20, "lead": RUN}}, "marks": {"theme": ["tune"]}}
+    P, Q = _params("melody.phrase_rests"), _params("melody.climax")
+    assert pr(_ctx(_layers(melody=mel)), "melody", P)["fail"]
+    assert cl(_ctx(_layers(melody=mel)), "melody", Q)["fail"]
+    g = copy.deepcopy(mel)
+    g["marks"]["given"] = {"source": "a traditional tune", "pattern": "tune", "track": "lead"}
+    assert "na" in pr(_ctx(_layers(melody=g)), "melody", P) and "na" in cl(_ctx(_layers(melody=g)), "melody", Q)
+    assert "na" in pr(_ctx(_layers(brief={"given": "the tune the user handed over"}, melody=mel)), "melody", P)
+    q = copy.deepcopy(g)
+    q["marks"]["given"]["quote"] = True                  # a quoted phrase inside an original tune exempts nothing
+    assert pr(_ctx(_layers(melody=q)), "melody", P)["fail"]
+    assert pr(_ctx(_layers(melody=g)), "melody", dict(P, given_exempt=False))["fail"]
+    # an original line beside the given one is still measured
+    g["patterns"]["own"] = {"bars": 20, "lead": RUN}
+    r = pr(_ctx(_layers(melody=g)), "melody", P)
+    assert r["fail"] and "own" in r["items"][0] and "left out" in r["note"]
+    # counted in the metre's bars: 20 engine bars of 3/4 are 26.7 bars
+    r = pr(_ctx(_layers(brief={"metre": "3/4"}, melody=mel)), "melody", P)
+    assert abs(r["value"] - 320 / 12) < 0.01
+
+
+def _perf(lead_inst, role="lead", notes=None, **marks):
+    notes = notes or " ".join(f"{i * 16}:C5:16" for i in range(8))     # eight whole notes, no gap
+    L = _layers(melody={"patterns": {"m": {"bars": 8, "lead": notes}}},
+                form={"arrangement": [{"name": "a", "bars": 8, "play": ["m"]}]})
+    L["palette"]["tracks"]["lead"] = {"inst": {"type": lead_inst}, "role": role}
+    if marks:
+        L["palette"]["marks"] = marks
+    return L
+
+
+def test_performance_families():
+    c = _ctx(_perf("sax"))
+    assert [MU.family_of(c, t) for t in ("lead", "kokle", "bass", "clap")] == ["wind", "plucked", "plucked", "drums"]
+    br, ln = _fn("performance.breath"), _fn("performance.long_note_motion")
+    B, N = _params("performance.breath"), _params("performance.long_note_motion")
+    assert br(_ctx(_perf("sax")), "performance", B)["fail"]              # 16 s of sax without a breath
+    assert "na" in br(_ctx(_perf("violin")), "performance", B)           # a bow does not breathe
+    assert "na" in br(_ctx(_perf("kokle")), "performance", B)
+    assert br(_ctx(_perf("polysynth", family={"lead": "wind"})), "performance", B)["fail"]   # declared in the palette
+    assert "na" in br(_ctx(_perf("sax")), "performance", dict(B, exempt_insts=["sax"]))
+    assert br(_ctx(_perf("violin")), "performance", dict(B, families=["wind", "voice", "bowed"]))["fail"]
+    assert ln(_ctx(_perf("violin")), "performance", N)["fail"]           # a bowed long note must move
+    for struck in ("kokle", "piano", "organ"):                           # plucked, struck, organ: nothing to move
+        assert "na" in ln(_ctx(_perf(struck)), "performance", N), struck
+    vs = _fn("performance.velocity_shape")
+    assert "na" in vs(_ctx(_perf("organ")), "performance", _params("performance.velocity_shape"))
+    assert "na" not in vs(_ctx(_perf("piano")), "performance", _params("performance.velocity_shape"))
+    # a role alias counts: a track declared `voice` is a vocal lead
+    assert MU.family_of(_ctx(_perf("polysynth", role="voice")), "lead") == "synth"
+    assert _ctx(_perf("singer", role="voice")).lead_tracks() == ["lead"]
+
+
+def test_role_vocabulary():
+    import clarity as CL
+    roles, aliases = CL.role_vocabulary()
+    assert {"lead", "keys", "perc", "bells"} <= roles and aliases["comp"] == "keys" and aliases["ride"] == "cymbals"
+    assert set(aliases.values()) <= roles
+    em, _ = CL.load_eqmap("jazz")
+    assert em["roles"]["comp"] == em["roles"]["keys"] and "guitar|keys|piano|ep|comp|chords" in em["core"]
+    import mixbus
+    assert mixbus.role_eq("jazz", "comp") == mixbus.role_eq("jazz", "keys") != []
+    rd = _fn("palette.roles_declared")
+
+    def run(roles_, **p):
+        L = _layers(mix={"genre": "jazz"})
+        L["palette"]["tracks"] = {f"t{i}": {"inst": {"type": "piano"}, "role": r} for i, r in enumerate(roles_)}
+        return rd(_ctx(L), "palette", dict(_params("palette.roles_declared"), **p))
+    assert not run(["lead", "comp", "bass", "ride"])["fail"] and not run(["lead", "comp"]).get("soft")
+    r = run(["lead", "perc"])                                 # in the vocabulary, no row in the jazz map: a warn
+    assert not r["fail"] and r["soft"]
+    assert run(["lead", "tenor_sax"])["fail"]                 # a pool slot is not a role
+    assert not run(["lead", "horn"], extra=["horn"])["fail"]
+    assert run(["lead", None])["fail"]
+    assert run(["lead", "sub"], forbidden=["sub", "808"])["fail"]
+    assert run(["bass", "bass"], counts={"bass": 1})["fail"] and not run(["bass"], counts={"bass": 1})["fail"]
+    assert run(["lead", "piano"], forbidden=["keys"])["fail"]  # an alias is its role
+
+
+def test_brief_metre_and_tempo_plan():
+    bf = _fn("brief.fields")
+    base = dict(jazz_layers()["brief"])
+
+    def items(**kw):
+        r = bf(_ctx({"brief": dict(base, **kw)}), "brief", _params("brief.fields"))
+        return [i for i in r.get("items") or [] if "metre" in i or "tempo_plan" in i]
+    assert items() == []
+    assert items(metre="6/8", tempo_plan={"opening": "none", "dance_start": 120, "dance_end": 132}) == []
+    assert items(metre={"sig": "7/16", "grouping": [2, 2, 3]}) == []
+    assert items(tempo_plan=[{"part": "doina", "free": True}, {"part": "dance", "bpm": 126, "metre": "2/4"}]) == []
+    assert len(items(metre="waltz")) == 1 and len(items(metre="7/8 (3+3)")) == 1
+    assert len(items(tempo_plan={"dance": "fast"})) == 1 and len(items(tempo_plan={})) == 1
+    assert len(items(tempo_plan={"dance": {"bpm": 120, "metre": "x"}})) == 1
+    r = bf(_ctx({"brief": dict(base, metre="5/4")}), "brief", dict(_params("brief.fields"), metres=["3/4", "6/8"]))
+    assert any("5/4" in i for i in r["items"])
+    assert LY.validate_layer("brief", dict(base, metre="3/4", tempo_plan={"a": 90})) == []
+
+
+def test_calibrated_checks():
+    # groove.roll_rate: a clap faster than sixteenths is an error, a snare roll a warn (sessions 019, 020, 022)
+    def roll(track):
+        L = _layers(groove={"patterns": {"g": {"bars": 1, track: "x" * 32}}},
+                    form={"arrangement": [{"name": "a", "bars": 4, "play": ["g"]}]})
+        return _fn("groove.roll_rate")(_ctx(L), "groove", _params("groove.roll_rate"))
+    assert roll("clap")["fail"]
+    r = roll("snare")
+    assert not r["fail"] and r["soft"]
+    # performance.timing_feel: an SD under the floor passes with a declared placement (docs: "or a declared
+    # constant placement"); thresholds from base.json
+    P = _params("performance.timing_feel")
+    assert P["placement_min_ms"] == 1.0 and _params("performance.velocity_shape")["range"] == 0.05
+    L = _perf("sax", notes=" ".join(f"{i * 4}:C5:3" for i in range(32)))
+    assert _fn("performance.timing_feel")(_ctx(L), "performance", P)["fail"]              # dead on the grid
+    L["performance"] = {"tracks": {"lead": {"push_ms": 20}}}
+    r = _fn("performance.timing_feel")(_ctx(L), "performance", dict(P, autocorr=-1))
+    assert not r["fail"], r
+
+
 # ---------------------------------------------------------------- holistic, on a synthetic snapshot
 def test_holistic_budget_and_cause():
     tmp = tempfile.mkdtemp(prefix="checks-hol-")

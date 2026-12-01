@@ -101,7 +101,32 @@ def load_eqmap(genre):
     roles = dict(d[m["inherit"]]["roles"]) if m.get("inherit") else {}
     roles.update(m["roles"])
     m["roles"] = roles
+    apply_role_aliases(m, d)
     return m, g
+
+
+def role_vocabulary():
+    """(roles, aliases): the shared role vocabulary of engine/eqmaps.json (`_roles`) and the other names it accepts
+    (`_role_aliases`: alias -> role)."""
+    d = json.load(open(EQMAPS_PATH))
+    return ({k for k in d.get("_roles", {}) if not k.startswith("_")},
+            {k: v for k, v in d.get("_role_aliases", {}).items() if not k.startswith("_")})
+
+
+def apply_role_aliases(m, d):
+    """An alias (`comp`, `ride`, `voice`...) reads as its role where the genre's map has no row of that name, and
+    counts for the core alternatives its role counts for."""
+    al = {k: v for k, v in d.get("_role_aliases", {}).items() if not k.startswith("_")}
+    for a, r in al.items():
+        if a not in m["roles"] and r in m["roles"]:
+            m["roles"][a] = m["roles"][r]
+    core = []
+    for alt in m.get("core", []):
+        parts = alt.split("|")
+        parts += [a for a, r in al.items() if r in parts and a not in parts]
+        core.append("|".join(parts))
+    if core:
+        m["core"] = core
 
 
 # ------------------------------------------------------------------ analysis

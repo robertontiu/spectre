@@ -30,7 +30,10 @@ workflow that owns one (engine/v2/workflow.py `tempo_layer`; harmony in jazz_swi
 
 v2-only keys (not rendered, read by the workflow):
   brief.json        genre (the v2 workflow genre id: engine/genres/<genre>/), lead_mode (instrument | vocal_ready |
-                    voice, V2 section 9), prompt, feeling, references, ensemble, length, proposed {bpm, key}
+                    voice, V2 section 9), prompt, feeling, references, ensemble, length, proposed {bpm, key},
+                    metre ("3/4", "6/8", "7/8 (2+2+3)": optional, 4/4 when absent; engine/checks/music.py
+                    `parse_metre`) and tempo_plan (optional: named parts and their tempos); both are proposals
+                    the first musical step locks with tempo and key (its `marks.metre`)
   harmony.json      key_plan (free form), charts {name: "Sym:len ..."}: the chord charts. A chord part in any layer
                     may say "chords": "@name" (or mix "@a @a @b" tokens); the merge expands each @name to the chart
   performance.json  articulate {pattern: {track: {"<step>" or "<step>:<note>": {vel, len, accent, soft, glide, art,
@@ -89,7 +92,7 @@ PATTERN_META = ("bars", "free")
 LAYER_KEYS = {
     "brief": {"title", "about", "seed", "seeds", "voice_defaults", "genre", "lead_mode", "prompt", "feeling",
               "references", "ensemble", "length", "proposed", "wrong_feelings", "strand", "constraints",
-              "tempo_proposed", "key_proposed", "deviation", "given"},
+              "tempo_proposed", "key_proposed", "deviation", "given", "metre", "tempo_plan"},
     "palette": {"tracks", "marks"},
     "harmony": {"key_plan", "charts", "patterns", "marks"},
     "melody": {"patterns", "marks"},

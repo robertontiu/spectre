@@ -103,6 +103,17 @@ def is_lead(row, ctx):
     return row.get("role") in ("lead", "vocal", "vox", "voice") or row.get("name") in ctx.lead_tracks()
 
 
+def _engine_bars_note(ctx):
+    """These spans were calibrated by ear on 4/4 tracks, as time: a bar here is the engine's bar (16 sixteenths, four
+    quarter notes), whatever the metre. In another metre the note says what the limit is in that metre's bars."""
+    from .music import metre_of
+    m = metre_of(ctx)
+    if m["plain"]:
+        return None
+    return (f"counted in engine bars of 16 sixteenths (the calibrated span is a duration); one engine bar is "
+            f"{16.0 / m['bar16']:g} bars of {m['sig']}")
+
+
 # ====================================================================== listen --events / --loops / --tension / --ring
 @check("events.drought_bars", needs=("render", "listen"))
 def drought_bars(ctx, step, p):
@@ -113,7 +124,8 @@ def drought_bars(ctx, step, p):
     if not rd or "events" not in rd:
         return listen_failed(r, "events")
     lw = rd["events"].get("longest_without_event") or {}
-    return R(lw.get("n"), p["max_bars"], fail=(lw.get("n") or 0) > p["max_bars"], items=[f"bars {lw.get('bars')}"])
+    return R(lw.get("n"), p["max_bars"], fail=(lw.get("n") or 0) > p["max_bars"], items=[f"bars {lw.get('bars')}"],
+             note=_engine_bars_note(ctx))
 
 
 @check("events.highlight_drought", needs=("render", "listen"))
@@ -125,7 +137,8 @@ def highlight_drought(ctx, step, p):
     if not rd or "events" not in rd:
         return listen_failed(r, "events")
     lw = rd["events"].get("longest_without_highlight") or {}
-    return R(lw.get("n"), p["max_bars"], fail=(lw.get("n") or 0) > p["max_bars"], items=[f"bars {lw.get('bars')}"])
+    return R(lw.get("n"), p["max_bars"], fail=(lw.get("n") or 0) > p["max_bars"], items=[f"bars {lw.get('bars')}"],
+             note=_engine_bars_note(ctx))
 
 
 @check("events.bare_freeze", needs=("render", "listen"))
@@ -166,7 +179,7 @@ def run_bars(ctx, step, p):
         worst = max(worst, run.get("n", 0))
         if run.get("n", 0) > mx:
             bad.append(f"bars {run.get('bars', run.get('start'))}: {run.get('n')} bars")
-    return R(worst, mx, fail=bool(bad), items=bad)
+    return R(worst, mx, fail=bool(bad), items=bad, note=_engine_bars_note(ctx))
 
 
 @check("tension.respiro_rise", needs=("render", "listen"))
@@ -328,10 +341,14 @@ def role_empty(ctx, step, p):
         return e
     bad = []
     core = p.get("core")
+    import clarity as CL
+    al = CL.role_vocabulary()[1]
     for sec in peak_rows(cl):
         if core:
             have = {st.get("role") for st in sec.get("stems") or []}
             have |= {ly["role"] for stck in sec.get("stacks") or [] for ly in stck["layers"]}
+            have |= {al[r] for r in have if r in al}  # `comp` fills `keys`, `ride` fills `cymbals` (eqmaps _role_aliases)
+            have |= {a for a, r in al.items() if r in have}
             bad += [f"{sec['section']}: {alt}" for alt in core if not any(a in have for a in alt.split("|"))]
         else:
             bad += [f"{sec['section']}: {f}" for f in sec.get("flags") or [] if f.startswith("role empty")]
@@ -863,9 +880,11 @@ def render_and_balance(ctx, step, p):
     if not rr:
         bad.append(NO_RENDER)
     else:
-        bars = sum(a.get("bars", 0) for a in (ctx.P or {}).get("arrangement") or [])
-        if bars not in p["bars"]:
-            bad.append(f"the loop render is {bars} bars (want {p['bars']})")
+        from .music import metre_of
+        m = metre_of(ctx)
+        bars = sum(a.get("bars", 0) for a in (ctx.P or {}).get("arrangement") or []) * 16.0 / m["bar16"]
+        if not any(abs(bars - b) < 1e-6 for b in p["bars"]):
+            bad.append(f"the loop render is {bars:g} bars{'' if m['plain'] else ' of ' + m['sig']} (want {p['bars']})")
     blk = [b for b in ctx.ledger.get("blocks", []) if b.get("unit") == (ctx.unit or "loop")]
     text = " ".join(str(b) for b in blk[-1:])
     if not blk:
