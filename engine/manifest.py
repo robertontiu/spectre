@@ -4,7 +4,7 @@ A bank library pins every sample file (path, size, sha256, link). Kept inline, t
 megabytes long and a file every librarian edits at once. So each bank library's list lives in its own file,
 engine/bank_files/<id>.json, and the library's entry names it: `"files": "bank_files/<id>.json"` (relative to the
 manifest's folder). `load` puts the lists back inline, so every reader sees `lib["files"]` as a list either way;
-`save` moves inline lists of bank libraries out again. Other resources keep their files inline (they are short).
+`save` writes them back to their own files (`split` moves inline lists out the first time). Other resources keep their files inline (they are short).
 
     python3 engine/manifest.py split   # move inline bank file lists out (idempotent)
 """
@@ -37,14 +37,16 @@ def _dump_files(lid, rows):
     return '{"id": ' + json.dumps(lid) + ', "files": [\n' + body + "\n]}\n"
 
 
-def save(m, path=MANIFEST):
+def save(m, path=MANIFEST, split=False):
+    """Write the manifest. A bank library's list goes to its own file when it already has one, or with split=True
+    (the one-off migration); otherwise the entry keeps its layout, so a write never reshapes other entries."""
     base = os.path.dirname(os.path.abspath(path))
     out = dict(m)
     out["resources"] = []
     for r in m.get("resources") or []:
-        if _external(r) and isinstance(r.get("files"), list):
-            rel = f"{FILES_DIR}/{r['id']}.json"
-            p = os.path.join(base, rel)
+        rel = f"{FILES_DIR}/{r.get('id')}.json"
+        p = os.path.join(base, rel)
+        if _external(r) and isinstance(r.get("files"), list) and (split or os.path.exists(p)):
             os.makedirs(os.path.dirname(p), exist_ok=True)
             text = _dump_files(r["id"], r["files"])
             if not (os.path.exists(p) and open(p, encoding="utf-8").read() == text):
@@ -57,5 +59,5 @@ def save(m, path=MANIFEST):
 if __name__ == "__main__":
     if sys.argv[1:] != ["split"]:
         sys.exit(__doc__)
-    save(load())
+    save(load(), split=True)
     print(f"bank file lists in engine/{FILES_DIR}/")
