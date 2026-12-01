@@ -1,0 +1,19 @@
+{
+ "genre": "transylvania_strings",
+ "_about": "The Transylvanian string band's pool (docs/genres/transylvania_strings/palette.md; librarian: docs/v2/instrument-research.md section 3, the joc_tiganesc rows 'violin primas lead', 'viola contra' and 'double bass'). Every role is an own synth today. The lead has a real model (`violin`); the kontra and the bowed bass are declared stand-ins (palette.transylvania_strings.R2) and are listed under `wanted`.",
+ "instruments": [
+  {"role": "lead", "def": "synth.violin"},
+  {"role": "second_violin", "def": "synth.violin"},
+  {"role": "comp", "def": "synth.strings"},
+  {"role": "bass", "def": "synth.cello"},
+  {"role": "bass_plucked", "def": "synth.upright"},
+  {"role": "cimbalom", "def": "synth.cimbalom"},
+  {"role": "calls", "def": "synth.singer"}
+ ],
+ "wanted": [
+  {"role": "comp", "why": "missing", "note": "the kontra (contră, braci): a viola with a flat bridge and three strings tuned g-d1-a that bows two- and three-note chords, two pulses to a stroke, with a hard bow accent (Árendás 2018 ch. 2.3, 3.2). Nothing models it: the own `viola` is a solo line with two-note `d=` stops (librarian: own_synth > iowa_mis for 'viola contra', single notes only); the own `strings` pad stands in for the chords and has no bow stroke. Wanted: an own model (three bowed strings sounding together, a short accented stroke) or sampled double and triple stops"},
+  {"role": "bass", "why": "missing", "note": "a bowed village double bass: two or three gut strings, a short thick bow, a percussive attack, also beaten with the bow (Pávai 2020 via Szalay 2021). The own `cello` played low stands in (classical, an octave high); the own `upright` is plucked jazz bass. Librarian: meatbass (arco, CC0) > vsco2ce contrabass > iowa_mis; none is a bank definition yet"},
+  {"role": "lead", "why": "weak", "note": "the own `violin` carries the lăutar articulations (slurs, graces, trills, slides, double stops) and was approved by ear in session 010 as a taraf lead; it has never been compared with a Transylvanian village fiddle (open-string drones, the bow accents of the dance). Librarian: own_synth > vsco2ce > iowa_mis (samples have no legato or ornaments)"},
+  {"role": "calls", "why": "missing", "note": "dancers' whoops, whistles and shouted calls: the wordless voice of engine/singer.py (`vox: instrument`) is a sung voice, not a shout"}
+ ]
+}
