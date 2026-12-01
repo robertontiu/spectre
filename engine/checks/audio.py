@@ -670,8 +670,27 @@ def target_dev(ctx, step, p):
     top = dev[TH >= p.get("top_from_hz", 5000)]
     if "regions" not in p and len(top) and top.min() < -p["top_deficit_db"]:
         bad.append(f"top end: {top.min():+.1f} dB at worst above {p.get('top_from_hz', 5000)} Hz")
-    return R(val, {"region_db": p["region_db"], "top_deficit_db": p.get("top_deficit_db")}, fail=bool(bad),
-             items=bad, note=f"premaster against {target}, laid at its 1 kHz level")
+    thr = {"region_db": p["region_db"], "top_deficit_db": p.get("top_deficit_db")}
+    if p.get("window_hz"):
+        # a genre's own window with uneven bounds (techno 50-80 Hz at -2..+4 dB against the target; trance also
+        # +5..+9 dB against the 1 kHz third octave itself): the mean over the window's third octaves
+        wlo, whi = p["window_hz"]
+        sel = (TH >= wlo) & (TH <= whi)
+        if sel.any():
+            d = float(np.mean(dev[sel]))
+            val["window"] = rnd(d, 1)
+            lo, hi = p.get("window_db") or [-p["region_db"], p["region_db"]]
+            thr["window"] = {"hz": [wlo, whi], "db": [lo, hi]}
+            if not lo <= d <= hi:
+                bad.append(f"{wlo:g}-{whi:g} Hz: {d:+.1f} dB against the target (allowed {lo:+g} to {hi:+g})")
+            if p.get("window_abs_db"):
+                a = float(np.mean(tb[sel]) - tb[np.argmin(np.abs(TH - 1000))])
+                val["window_abs"] = rnd(a, 1)
+                alo, ahi = p["window_abs_db"]
+                thr["window"]["abs_db"] = [alo, ahi]
+                if not alo <= a <= ahi:
+                    bad.append(f"{wlo:g}-{whi:g} Hz: {a:+.1f} dB against 1 kHz (allowed {alo:+g} to {ahi:+g})")
+    return R(val, thr, fail=bool(bad), items=bad, note=f"premaster against {target}, laid at its 1 kHz level")
 
 
 @check("phone.top_end", needs=("render",))

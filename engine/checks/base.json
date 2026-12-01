@@ -1112,7 +1112,10 @@
     "region_db": 4,
     "top_deficit_db": 2,
     "top_from_hz": 5000,
-    "min_hz": 20
+    "min_hz": 20,
+    "window_hz": null,
+    "window_db": null,
+    "window_abs_db": null
    },
    "source": "derived from the master's limits; hand-tuned",
    "rules": [
@@ -1120,7 +1123,7 @@
     "master.general.R4",
     "loop.general.R4"
    ],
-   "what": "deviation per region from the genre target",
+   "what": "deviation per region from the genre target; optionally a genre window `window_hz` [lo, hi] whose mean deviation must lie in `window_db` [under, over] (uneven bounds) and whose level against the 1 kHz third octave in `window_abs_db`",
    "primary": "region_db"
   },
   "mix.low_end_mono": {
