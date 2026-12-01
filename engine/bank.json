@@ -104,6 +104,16 @@
    ],
    "about": "The end-to-end test instrument (tools/test_bank.py): small, CC0, two articulations on keyswitches. Its range is the SFZ's own (keys 81-97, which this engine calls A5-C#7: C4 = 60). Preset values hand-tuned for the test, not rated."
   },
+  "bass.upright.meatbass.pizz": {
+   "title": "Upright bass, pizzicato (Karoryfer Meatbass: a 1958 Otto Rubner double bass, 4 velocity layers x 4 round robins)",
+   "library": "meatbass",
+   "file": "Programs/04_pizz.sfz",
+   "kind": "tonal",
+   "range": ["C1", "F4"],
+   "preset": {"gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "fx": [{"type": "lowshelf", "hz": 300, "gain_db": 6}, {"type": "highshelf", "hz": 2000, "gain_db": -8}]},
+   "roles": ["bass", "upright_bass"],
+   "about": "The library's pizzicato program in its default poly mapping (the SFZ's Voices control at 0). Range: the bass's low C string (fifths tuning) to the top of the samples; keys 72-79 hold the library's percussive noises. Preset: the two shelves are fitted to the Iowa MIS pizzicato references (refs-jazz-iowa; the library is close-miked on steel strings, 8 dB lighter under 300 Hz and 8 dB brighter over 2.5 kHz than those; with them the 1/3-octave distance falls from 4.8 to 2.2 dB); values hand-tuned (librarian, 2026-12-01)."
+  },
   "synth.piano": {
    "title": "Own synth: piano (engine/instruments.py)",
    "synth": {
