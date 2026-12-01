@@ -1002,3 +1002,31 @@ def test_peak_sections_from_declared_energy(monkeypatch):
     assert seen == [("--section", "all", "--peaks", "solo,shout")], seen
     L["form"]["marks"] = {"sections": {"head": {"energy": 3}, "solo": {"energy": 4}}}   # two: chosen by level
     assert AU.declared_peaks(_ctx(L)) is None
+
+
+def test_lead_level_reads_the_comper(monkeypatch):
+    """`mix.lead_level` takes the jazz combo's range (028: `range_db` null, measured by hand): the lead against the
+    comper (`comp_range_db`) where both sound and no soloist is declared, and the rest range only for a voice lead
+    (`range_for: "voice"`)."""
+    import checks.audio as AU
+    lv = {("lead",): {0: -10, 1: -10}, ("kokle",): {0: -14, 1: -30},
+          ("kokle", "bass", "clap", "snare"): {0: -20, 1: -20}}
+    monkeypatch.setattr(AU, "need", lambda ctx: None)
+    monkeypatch.setattr(AU, "stem_env", lambda ctx, names: (tuple(names), 1) if names else (None, 1))
+    monkeypatch.setattr(AU, "env_db", lambda e, hop, a, b: lv.get(e, {}).get(a))
+    monkeypatch.setattr(AU, "section_spans", lambda ctx: [("head", 0, 1), ("solo", 1, 2)])
+    monkeypatch.setattr(AU, "section_soloists", lambda ctx, s: ["lead"] if s == "solo" else None)
+    c = _ctx(_layers())
+    monkeypatch.setattr(c, "meta", lambda: {"stems_rms": {t: 0.1 for t in ("lead", "kokle", "bass", "clap", "snare")}})
+    monkeypatch.setattr(c, "chord_tracks", lambda: ["kokle"])
+    p = {"range_db": [1, 3], "range_for": "voice", "comp_range_db": [6, 10]}
+    r = _fn("mix.lead_level")(c, "mix", p)
+    assert r.get("fail") and r["items"] == ["head: +4.0 dB over the comp (kokle)"], r   # solo: given to the soloist
+    assert r["value"] == {"head vs comp": 4.0}, r                                     # a sax: no rest range
+    lv[("kokle",)][0] = -18
+    assert not _fn("mix.lead_level")(c, "mix", p).get("fail")
+    monkeypatch.setattr(c, "role", lambda t: "vocal" if t == "lead" else "x")
+    r = _fn("mix.lead_level")(c, "mix", p)
+    assert r.get("fail") and r["items"] == ["head: +10.0 dB over the rest", "solo: +10.0 dB over the rest"], r
+    monkeypatch.setattr(c, "role", lambda t: "lead")
+    assert _fn("mix.lead_level")(c, "mix", {"range_db": [1, 3], "range_for": "voice"}).get("na")

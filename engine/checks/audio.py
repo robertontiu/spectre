@@ -664,30 +664,59 @@ def env_db(e, hop, a, b):
     return float(10 * np.log10(seg.mean() + 1e-20)) if len(seg) else None
 
 
+def _is_voice(ctx, t):
+    return ctx.inst_type(t) == "singer" or ctx.role(t) in ("vocal", "vox", "voice")
+
+
 @check("mix.lead_level", needs=("render",))
 def lead_level(ctx, step, p):
-    rng = p.get("range_db")
-    if rng is None:
-        return skip("needs a genre threshold (checks.json mix.lead_level range_db)")
+    """range_db: the lead stem against the sum of the rest, per section (`range_for: "voice"`: only when the lead is
+    a voice). comp_range_db: the lead against the comper (the chord tracks that are not the lead), in the sections
+    where both sound and the form does not give the section to a soloist."""
+    rng, crng = p.get("range_db"), p.get("comp_range_db")
+    if rng is None and crng is None:
+        return skip("needs a genre threshold (checks.json mix.lead_level range_db or comp_range_db)")
     n = need(ctx)
     if n:
         return n
     lt = [t for t in ctx.lead_tracks()]
-    others = [t for t in (ctx.meta().get("stems_rms") or {}) if t not in lt]
+    if rng is not None and p.get("range_for") == "voice" and not any(_is_voice(ctx, t) for t in lt):
+        rng = None
+        if crng is None:
+            return na("the lead is not a voice (range_for: voice)")
+    stems = ctx.meta().get("stems_rms") or {}
+    others = [t for t in stems if t not in lt]
+    comp = [t for t in ctx.chord_tracks() if t not in lt and t in stems]
     le, hop = stem_env(ctx, lt)
     oe, _ = stem_env(ctx, others)
-    if le is None or oe is None:
+    ce, _ = stem_env(ctx, comp)
+    if le is None or (rng is not None and oe is None) or (crng is not None and rng is None and ce is None):
         return skip("no lead or no other stem in the render's envelopes")
-    bad, val = [], {}
+    bad, val, thr = [], {}, {}
     for name, a, b in section_spans(ctx):
-        x, y = env_db(le, hop, a, b), env_db(oe, hop, a, b)
-        if x is None or y is None or x < -90:
+        x = env_db(le, hop, a, b)
+        if x is None or x < -90:
             continue
-        d = x - y
-        val[name] = rnd(d, 1)
-        if not rng[0] <= d <= rng[1]:
-            bad.append(f"{name}: {d:+.1f} dB")
-    return R(val, rng, fail=bool(bad), items=bad, note="RMS of the stems' envelopes (not K-weighted)")
+        if rng is not None:
+            y = env_db(oe, hop, a, b)
+            if y is not None:
+                d = x - y
+                val[name] = rnd(d, 1)
+                if not rng[0] <= d <= rng[1]:
+                    bad.append(f"{name}: {d:+.1f} dB over the rest")
+        if crng is not None and ce is not None and section_soloists(ctx, name) is None:
+            y = env_db(ce, hop, a, b)
+            if y is not None and y > -90:
+                d = x - y
+                val[f"{name} vs comp"] = rnd(d, 1)
+                if not crng[0] <= d <= crng[1]:
+                    bad.append(f"{name}: {d:+.1f} dB over the comp ({', '.join(comp)})")
+    if rng is not None:
+        thr["range_db"] = rng
+    if crng is not None:
+        thr["comp_range_db"] = crng
+    return R(val, thr if len(thr) > 1 else next(iter(thr.values())), fail=bool(bad), items=bad,
+             note="RMS of the stems' envelopes (not K-weighted)")
 
 
 def _phrase_spans(ctx):

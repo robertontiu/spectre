@@ -87,6 +87,7 @@
    "mix.space_count": ["warn", null, "mix.md R2"],
    "clarity.noise_bed": ["error", null, "mix.md R3"],
    "mix.level_budget": ["error", null, "mix.md R6"],
+   "mix.lead_level": ["warn", {"comp_range_db": [6, 10], "range_db": [1, 3], "range_for": "voice"}, "mix.md R4: the lead 6-10 dB over the comper, where both sound and no soloist is declared (JAZZ.md \"Mixing\", Levels: hand-tuned; matched by sessions 026 and 027, horn 7-10 dB over the comp); a voice lead 1-3 dB over the sum of the rest (Gerdes & Siedenburg 2023)"],
    "mix.peak_outlier": ["warn", null, "mix.md R7; hand-tuned"],
    "mix.track_comp": ["warn", null, "mix.md R8"],
    "clarity.masked_share": ["error", {"lead_max": 0.35, "exempt": ["(room)", "sweep"]}, "mix.md mix.general.R2: room return and sweep left out of the 90% test"],

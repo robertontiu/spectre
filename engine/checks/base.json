@@ -1189,7 +1189,7 @@
    "rules": [
     "mix.general.R7"
    ],
-   "what": "lead stem loudness minus the rest, per section",
+   "what": "lead stem loudness minus the rest, per section (range_for voice: only a voice lead); comp_range_db: the lead minus the comper where both sound and no soloist is declared",
    "primary": "range_db"
   },
   "mix.section_contour": {
