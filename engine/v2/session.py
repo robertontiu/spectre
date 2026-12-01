@@ -37,7 +37,9 @@ The lifecycle of one step (one unit of the genre's workflow: a library step or a
                         5. the unit's registry checks (engine/checks; docs/MANUAL.md "Checks"), with the genre's
                            checks.json: a failing `error` check fails the step, a `warn` is a warning for the
                            reviewer; checks=False skips them (tests), audio=False skips the ones that read a render
-                        A failed step-end leaves the step open (fix and call again); abort=True restores the
+                        A failed step-end leaves the step open (fix and call again), unless only its checks failed
+                        and it filed a request this run that re-enqueues it: then it closes as handed_off.
+                        abort=True restores the
                         snapshot and closes the step as aborted. Every check result goes to the scorecard.
 """
 import datetime
@@ -406,14 +408,26 @@ def step_end(sdir, allow=(), tokens_in=None, tokens_out=None, cost_usd=None, not
            value=LG.tokens(new[0]) if len(new) == 1 else None, threshold=LG.CAP, **base)
     # 5. the step's registry checks (engine/checks, docs/MANUAL.md "Checks"): an error that fails keeps the step
     # open; every result goes to the scorecard; warns are the reviewer's context
+    n_before_checks = len(rep["failures"])
     if checks and layers and not errs:
         rep["checks"] = run_checks(sdir, cur["unit"], wf, layers, S, base, rep, audio=audio)
     rep["ok"] = not rep["failures"]
-    SC.add(S, kind="step", role="creative", result="pass" if rep["ok"] else "fail", note=note, tokens_in=tokens_in,
+    # a step that filed a request this run (and re-enqueued itself) and fails only its own checks is handed off:
+    # it closes without passing, its continuation runs after the target (V2 7.1); scope, lock and ledger failures
+    # still keep it open
+    handed = None
+    if not rep["ok"] and n_before_checks == 0:
+        handed = _own_request(sdir, cur["unit"], man.get("at"))
+        if handed:
+            rep["handed_off"] = handed["id"]
+            rep["warnings"].append(f"handed off: {handed['id']} to {handed['to']} is queued and {cur['unit']} runs "
+                                   "again after it; these check failures stay for that run")
+    result = "pass" if rep["ok"] else "handed_off" if handed else "fail"
+    SC.add(S, kind="step", role="creative", result=result, note=note, tokens_in=tokens_in,
            tokens_out=tokens_out, cost_usd=cost_usd, **base)
     SC.save(P["scorecard"], S)
-    if rep["ok"]:
-        st["steps_run"].append(dict(cur, ended=_now(), result="pass", allowed=list(allow) or None))
+    if rep["ok"] or handed:
+        st["steps_run"].append(dict(cur, ended=_now(), result=result, allowed=list(allow) or None))
         st["current"] = None
         save_state(sdir, st)
         # keep the closed step's snapshot as .v2/last until the next step-begin: the review pack re-runs the
@@ -423,6 +437,17 @@ def step_end(sdir, allow=(), tokens_in=None, tokens_out=None, cost_usd=None, not
             shutil.rmtree(last)
         shutil.move(P["snap"], last)
     return rep
+
+
+def _own_request(sdir, unit, since):
+    """The request `unit` filed since `since` (ISO time) that is still queued and re-enqueues the requester."""
+    from . import queue as QU
+    Q = QU.load(sdir)
+    for r in reversed(Q["requests"]):
+        if r.get("from") == unit and r.get("status") == "queued" and r.get("requeue_self", True) \
+                and (since is None or (r.get("at") or "") >= since):
+            return r
+    return None
 
 
 def run_checks(sdir, unit, wf, layers, S, base, rep, audio=True):

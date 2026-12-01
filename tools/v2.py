@@ -211,6 +211,9 @@ def cmd_step_end(a):
         print(f"warning: {w}")
     for f in r["failures"]:
         print(f"FAIL {f}")
+    if r.get("handed_off"):
+        print(f"step {r['unit']}: handed off to {r['handed_off']}, closed without passing (it runs again after)")
+        return 0
     print(f"step {r['unit']}: {'passed, closed' if r['ok'] else 'failed, still open (fix and step-end again, or --abort)'}")
     return 0 if r["ok"] else 1
 

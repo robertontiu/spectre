@@ -1726,17 +1726,28 @@ def main():
             raise SystemExit(rc)
         out = pre.replace(".premaster.wav", ".master.wav")
         mp3 = out.replace(".wav", ".mp3")
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", out, "-b:a", "320k", mp3], check=True)
-        # the MP3 encoder adds inter-sample overshoot: measure the file that ships and keep it in the report
+        # the MP3 encoder adds inter-sample overshoot (0.2-0.7 dB, MASTERING.md "MP3 true peak"): measure the file
+        # that ships; if it is over the master's ceiling, trim the encoder's input by the overshoot and encode again
+        # (at most twice). The trim is in the report (mp3_trim_db); the WAV is untouched.
         import master as _m
-        dec = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", mp3, "-f", "f32le", "-ac", "2", "-"],
-                             capture_output=True, check=True).stdout
-        tp_mp3 = round(_m.true_peak_db(np.frombuffer(dec, dtype=np.float32).reshape(-1, 2).T.astype(np.float64)), 2)
         rp = out.replace(".wav", ".report.json")
         rep = json.load(open(rp))
+        ceiling = float((rep.get("settings") or {}).get("tp", -1.0))
+        trim = 0.0
+        for _ in range(3):
+            af = ["-af", f"volume={-trim:.2f}dB"] if trim else []
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", out] + af + ["-b:a", "320k", mp3], check=True)
+            dec = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", mp3, "-f", "f32le", "-ac", "2", "-"],
+                                 capture_output=True, check=True).stdout
+            tp_mp3 = round(_m.true_peak_db(np.frombuffer(dec, dtype=np.float32).reshape(-1, 2).T.astype(np.float64)), 2)
+            if tp_mp3 <= ceiling or trim >= 1.0:
+                break
+            trim = round(min(1.0, trim + tp_mp3 - ceiling + 0.05), 2)
         rep["out"]["mp3_true_peak"] = tp_mp3
+        rep["out"]["mp3_trim_db"] = trim
         json.dump(rep, open(rp, "w"), indent=1)
-        print(f"mp3: {mp3}  (true peak of the MP3 {tp_mp3} dBTP)")
+        print(f"mp3: {mp3}  (true peak of the MP3 {tp_mp3} dBTP" + (f", trimmed {trim} dB before encoding)" if trim
+                                                                        else ")"))
     elif a.cmd == "listen":
         import ear
         ear.listen(a, RENDERS)

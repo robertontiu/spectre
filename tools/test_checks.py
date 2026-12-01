@@ -592,6 +592,41 @@ def test_step_end_runs_checks():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def test_step_with_own_request_is_handed_off_on_check_fails():
+    from v2 import queue as QU
+    tmp = tempfile.mkdtemp(prefix="checks-sess-")
+    try:
+        sdir = SS.init("991-hand", "jazz_swing_combo", root=tmp)
+        L = jazz_layers()
+        st = SS.load_state(sdir)
+        st["steps_run"] = [{"unit": "brief", "result": "pass"}]
+        SS.save_state(sdir, st)
+        SS.step_begin(sdir, "palette")
+        LY.write_layers(os.path.join(sdir, "project"), {"brief": L["brief"], "palette": L["palette"]})
+        from v2 import ledger as LG
+        P = SS.paths(sdir)
+        Lg = LG.load(P["ledger"])
+        Lg["blocks"].append({"unit": "palette", "decisions": ["x"], "locked": [], "open": [],
+                             "render": {"version": None, "readout": "-"}})
+        LG.save(P["ledger"], Lg)
+        real = CK.run_unit
+        CK.run_unit = lambda *a, **k: [{"id": "t.x", "result": "fail", "severity": "error", "message": "t.x: fail"}]
+        try:
+            assert not SS.step_end(sdir).get("handed_off"), "no request: the step stays open"
+            r = QU.request(sdir, "palette", "brief", "spec", "why")
+            assert r["status"] == "queued"
+            rep = SS.step_end(sdir)
+        finally:
+            CK.run_unit = real
+        assert rep["handed_off"] == r["request"]["id"] and not rep["ok"]
+        st = SS.load_state(sdir)
+        assert st["current"] is None and st["steps_run"][-1]["result"] == "handed_off"
+        assert "palette" not in SS.passed_units(st)
+        assert QU.next_action(sdir)["unit"] == "brief"
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 # ---------------------------------------------------------------- docs lint, on a synthetic docs tree
 def test_docs_lint_synthetic():
     import docs_lint as DL
