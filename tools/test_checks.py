@@ -683,3 +683,12 @@ def test_raise_never_passes_and_empty_project_skips_audio():
         ctx = Ctx(None, unit="s", steps=["s"], layers=cast, genre="g")
         r = CK.run_one(ctx, "t.audio", "s")
         assert r["result"] == "skip" and "no notes" in r["note"], r
+
+
+def test_colour_share_before_form():
+    """Harmony runs before Form: with no arrangement the check reads the charts themselves."""
+    L = {"harmony": {"bpm": 116, "key": "F major", "charts": {"A": "Fmaj7 Gm7 C7 F", "B": "Bb6 C9"}}}
+    ctx = Ctx(None, unit="harmony", steps=["harmony"], layers=L, genre="jazz_swing_combo")
+    r = RG.get("harmony.colour_share").fn(ctx, "harmony", {"share": 0.8})
+    assert abs(r["value"] - 5 / 6) < 0.01, r
+    assert r["items"] == ["F"] and r["fail"] is False, r

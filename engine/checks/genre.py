@@ -313,6 +313,8 @@ def sub_count(ctx, step, p):
 @check("harmony.colour_share")
 def colour_share(ctx, step, p):
     tl = [c for c in (ctx.chord_timeline() or []) if c.get("root") is not None]
+    if not tl:  # before Form there is no arrangement: read every chart once (Harmony runs first in most rows)
+        tl = [c for ch in ctx.charts() for c in ctx.chart_timeline(ch) if c.get("root") is not None]
     if not tl:
         return skip("no chords")
     col = [c for c in tl if any(iv in c["ivs"] for iv in (9, 10, 11)) or any(iv > 12 for iv in c["ivs"])]
