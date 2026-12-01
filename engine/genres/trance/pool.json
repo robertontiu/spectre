@@ -58,10 +58,7 @@
    "role": "piano",
    "def": "synth.piano"
   },
-  {
-   "role": "strings",
-   "def": "synth.strings"
-  },
+  {"role": "strings", "def": "strings.ensemble.vsco", "fallback": "synth.strings"},
   {
    "role": "fx",
    "def": "synth.whoosh"
@@ -73,16 +70,7 @@
    "why": "weak",
    "note": "librarian (docs/v2/instrument-research.json `pools` `breakdown_piano`): salamander_grand > headroom_piano > own synth; not yet bank definitions"
   },
-  {
-   "role": "strings",
-   "why": "weak",
-   "note": "librarian (docs/v2/instrument-research.json `pools` `breakdown_strings`): vsco2ce > own synth; not yet a bank definition"
-  },
-  {
-   "role": "choir",
-   "why": "weak",
-   "note": "the classic third pad colour (palette.md 'Pad'): the engine `choir` type has no bank definition; tracks use it directly"
-  },
+  {"role": "choir", "why": "weak", "note": "the classic third pad colour (palette.md 'Pad'): the engine `choir` type has no bank definition; tracks use it directly. Librarian 2026-12-01: musescore_general (MIT; definitions choir.aahs.msgeneral, choir.oohs.msgeneral) rated weak, a General MIDI pad of one looped layer, not measured (no legal choir recording at hand). A better candidate is not installable yet: epic-choir (github.com/thepok/epic-choir, CC BY 4.0 verified on its page and on VocalSet's Zenodo record; SATB vowels of real singers) ships its samples as four release zips with no top folder, which the bank's archive install cannot express (one url, one top folder); not evaluated. "},
   {
    "role": "reverb",
    "why": "missing",

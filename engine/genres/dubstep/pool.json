@@ -42,10 +42,7 @@
    "role": "piano",
    "def": "synth.piano"
   },
-  {
-   "role": "strings",
-   "def": "synth.strings"
-  },
+  {"role": "strings", "def": "strings.ensemble.vsco", "fallback": "synth.strings"},
   {
    "role": "fx",
    "def": "synth.impact"
@@ -65,11 +62,6 @@
    "role": "piano",
    "why": "weak",
    "note": "librarian (docs/v2/instrument-research.json `pools` `intro_piano`): salamander_grand > upright_kw > own synth; not yet bank definitions"
-  },
-  {
-   "role": "strings",
-   "why": "weak",
-   "note": "librarian (docs/v2/instrument-research.json `pools` `intro_strings`): vsco2ce > own synth; not yet a bank definition"
   },
   {
    "role": "808",

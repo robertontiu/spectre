@@ -18,14 +18,8 @@
    "role": "bass",
    "def": "synth.ebass"
   },
-  {
-   "role": "upright_bass",
-   "def": "synth.upright"
-  },
-  {
-   "role": "strings",
-   "def": "synth.strings"
-  },
+  {"role": "upright_bass", "def": "bass.upright.meatbass.pizz", "fallback": "synth.upright"},
+  {"role": "strings", "def": "strings.ensemble.vsco", "fallback": "synth.strings"},
   {
    "role": "pad",
    "def": "synth.pad"
@@ -74,11 +68,6 @@
    "role": "bass",
    "why": "weak",
    "note": "librarian (docs/v2/instrument-research.json `pools`): freepats_ebass > growlybass > own synth; upright: meatbass; none is a bank definition yet"
-  },
-  {
-   "role": "strings",
-   "why": "weak",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > own synth; none is a bank definition yet"
   },
   {
    "role": "brass_stabs",

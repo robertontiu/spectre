@@ -2,14 +2,8 @@
  "genre": "cinematic_hybrid",
  "_about": "The cinematic hybrid pool (docs/genres/cinematic_hybrid/palette.md; librarian: docs/v2/instrument-research.md, cinematic_hybrid row). Own synths fill the orchestral roles the bank defines; taiko, timpani and the sub, braams and risers are own synth types played directly. The choir is a wordless voice (`vox: \"instrument\"`), not a pool instrument. Sampled first choices are under `wanted`.",
  "instruments": [
-  {
-   "role": "strings_high",
-   "def": "synth.strings"
-  },
-  {
-   "role": "strings_low",
-   "def": "synth.strings"
-  },
+  {"role": "strings_high", "def": "strings.violins.vsco", "fallback": "synth.strings"},
+  {"role": "strings_low", "def": "strings.cellos.vsco", "fallback": "synth.strings"},
   {
    "role": "horns",
    "def": "synth.brass",
@@ -68,24 +62,10 @@
   {
    "role": "suspended_cymbal",
    "def": "cymbal.suspended.vcsl"
-  }
+  },
+  {"role": "strings_spiccato", "def": "strings.ensemble.vsco", "fallback": "synth.strings", "override": {"articulation": "spic"}}
  ],
  "wanted": [
-  {
-   "role": "strings_high",
-   "why": "weak",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > own synth; none is a bank definition yet"
-  },
-  {
-   "role": "strings_low",
-   "why": "weak",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > meatbass > bigcat_cello > own synth; none is a bank definition yet"
-  },
-  {
-   "role": "strings_spiccato",
-   "why": "missing",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > own synth; the own strings have no spiccato ostinato articulation"
-  },
   {
    "role": "horns",
    "why": "weak",

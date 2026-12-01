@@ -43,10 +43,7 @@
     }
    }
   },
-  {
-   "role": "strings",
-   "def": "synth.strings"
-  },
+  {"role": "strings", "def": "strings.ensemble.vsco", "fallback": "synth.strings"},
   {
    "role": "pad",
    "def": "synth.pad"

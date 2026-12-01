@@ -53,10 +53,7 @@
    "role": "cello",
    "def": "synth.cello"
   },
-  {
-   "role": "strings",
-   "def": "synth.strings"
-  },
+  {"role": "strings", "def": "strings.ensemble.vsco", "fallback": "synth.strings"},
   {
    "role": "organ",
    "def": "synth.organ"
@@ -135,11 +132,7 @@
    "why": "missing",
    "note": "librarian: vsco2ce > iowa_mis > musescore_general; no cornet, euphonium or flugelhorn model: trumpet and trombone stand in (palette.caroling.R5)"
   },
-  {
-   "role": "violin",
-   "why": "weak",
-   "note": "librarian: vsco2ce > own synth (strings SATB); not yet bank definitions"
-  },
+  {"role": "violin", "why": "weak", "note": "the SATB string lines. vsco2ce (definition violin.solo.vsco) rated negative: closer than the own violin on single notes against the Iowa MIS violin references (4.17 dB, own 5.41), but it fails the attack measure and the blind phrase went to the own synth (5.22 against 6.30 dB); a classical solo violin with no legato, slides, graces or trills. The sampled sections are rated positive and can be named by definition for a section line (strings.violins.vsco, strings.cellos.vsco; strings.violas.vsco failed the attack measure); the role `strings` plays the sampled ensemble (ratings: engine/third_party.json bank.ratings, 2026-12-01)"},
   {
    "role": "organ",
    "why": "weak",

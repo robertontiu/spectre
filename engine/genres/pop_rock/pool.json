@@ -18,10 +18,7 @@
    "role": "piano",
    "def": "synth.piano"
   },
-  {
-   "role": "strings_pad",
-   "def": "synth.strings"
-  },
+  {"role": "strings_pad", "def": "strings.ensemble.vsco", "fallback": "synth.strings"},
   {
    "role": "pad",
    "def": "synth.pad"

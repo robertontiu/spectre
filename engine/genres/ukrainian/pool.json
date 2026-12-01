@@ -81,21 +81,13 @@
    "why": "weak",
    "note": "librarian: own_synth only; play only its natural harmonics (palette.ukrainian.R6)"
   },
-  {
-   "role": "lira",
-   "why": "weak",
-   "note": "librarian: own_synth only"
-  },
+  {"role": "lira", "why": "weak", "note": "librarian: own_synth only. Search 2026-12-01: no hurdy-gurdy library under an allowed licence (none in VCSL, VSCO 2 CE, Karoryfer, FreePats or the sfzinstruments lists; Sonokinetic's free Hurdy Gurdy is a Kontakt instrument under its own terms)"},
   {
    "role": "drymba",
    "why": "missing",
    "note": "librarian: freepats_misc; no own model, not a bank definition"
   },
-  {
-   "role": "violin",
-   "why": "weak",
-   "note": "librarian: own_synth > vsco2ce > iowa_mis; no Hutsul-style fiddle"
-  },
+  {"role": "violin", "why": "weak", "note": "vsco2ce (definition violin.solo.vsco) rated negative: closer than the own violin on single notes against the Iowa MIS violin references (4.17 dB, own 5.41), but it fails the attack measure and the blind phrase went to the own synth (5.22 against 6.30 dB); a classical solo violin with no legato, slides, graces or trills. No Hutsul-style fiddle anywhere; the own violin stays (ratings: engine/third_party.json bank.ratings, 2026-12-01)"},
   {
    "role": "accordion",
    "why": "weak",

@@ -49,10 +49,7 @@
     }
    }
   },
-  {
-   "role": "double_bass",
-   "def": "synth.bass"
-  },
+  {"role": "double_bass", "def": "bass.upright.meatbass.pizz", "fallback": "synth.bass"},
   {
    "role": "toba",
    "def": "synth.toba"
@@ -95,11 +92,7 @@
    "why": "weak",
    "note": "the own `cimbalom` synth has never been ear-tested against a recording (flagged, not judged); librarian: own_synth > musescore_general (the GM dulcimer, a weak stand-in); no acceptable third-party țambal exists"
   },
-  {
-   "role": "violin_lead",
-   "why": "weak",
-   "note": "librarian: own_synth > vsco2ce > iowa_mis; the sampled violins have no legato, portamento or ornaments, so the own synth stays first"
-  },
+  {"role": "violin_lead", "why": "weak", "note": "vsco2ce (definition violin.solo.vsco) rated negative: closer than the own violin on single notes against the Iowa MIS violin references (4.17 dB, own 5.41), but it fails the attack measure and the blind phrase went to the own synth (5.22 against 6.30 dB); a classical solo violin with no legato, slides, graces or trills. The own violin stays first, as the librarian research ranked it (ratings: engine/third_party.json bank.ratings, 2026-12-01)"},
   {
    "role": "accordion",
    "why": "weak",
@@ -121,11 +114,6 @@
    "note": "librarian: vsco2ce > iowa_mis > freepats_misc (clarinet and taragot); not yet bank definitions; no taragot model"
   },
   {
-   "role": "double_bass",
-   "why": "weak",
-   "note": "librarian: meatbass > vsco2ce; not yet bank definitions; the own generic bass stands in"
-  },
-  {
    "role": "brass",
    "why": "weak",
    "note": "librarian: vsco2ce > war_tuba > iowa_mis (fanfare brass); not yet bank definitions"
@@ -140,10 +128,6 @@
    "why": "weak",
    "note": "the own `dudas` bagpipe stands in for the cimpoi (v1 stand-in)"
   },
-  {
-   "role": "voice_shouts",
-   "why": "weak",
-   "note": "strigături: the wordless voice of engine/singer.py (`vox: instrument`, owner decision 2026-12-01) is a sung voice, not a shout; worded Romanian only through `hanami-ro` in voice mode"
-  }
+  {"role": "voice_shouts", "why": "weak", "note": "strigături: the wordless voice of engine/singer.py (`vox: instrument`, owner decision 2026-12-01) is a sung voice, not a shout; worded Romanian only through `hanami-ro` in voice mode. Librarian search 2026-12-01: no library of calls or shouts under an allowed licence. The sample packs found (Sample Focus, Loopmasters, Splice) are royalty-free under their own terms, not on engine/bank.json's list; Freesound has single CC0 clips, each file's licence to be checked and none a playable instrument; Karoryfer's CC0 '272 Merry Orks' is death-metal screaming. "}
  ]
 }

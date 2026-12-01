@@ -96,10 +96,6 @@
    "why": "missing",
    "note": "no jaw harp model"
   },
-  {
-   "role": "half_part_voice",
-   "why": "missing",
-   "note": "no hard, penetrating high folk voice; no voicebank sings Latvian"
-  }
+  {"role": "half_part_voice", "why": "missing", "note": "no hard, penetrating high folk voice; no voicebank sings Latvian. Librarian search 2026-12-01: no sampled folk voice of this kind under an allowed licence."}
  ]
 }

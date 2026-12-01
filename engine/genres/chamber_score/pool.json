@@ -6,10 +6,7 @@
    "role": "piano",
    "def": "synth.piano"
   },
-  {
-   "role": "strings_section",
-   "def": "synth.strings"
-  },
+  {"role": "strings_section", "def": "strings.ensemble.vsco", "fallback": "synth.strings"},
   {
    "role": "flute",
    "def": "synth.woodwind",
@@ -60,10 +57,7 @@
    "role": "vibraphone",
    "def": "synth.vibraphone"
   },
-  {
-   "role": "contrabass",
-   "def": "synth.upright"
-  },
+  {"role": "contrabass", "def": "contrabass.vsco", "fallback": "synth.upright"},
   {
    "role": "solo_violin",
    "def": "synth.violin"
@@ -72,10 +66,7 @@
    "role": "solo_viola",
    "def": "synth.viola"
   },
-  {
-   "role": "solo_cello",
-   "def": "synth.cello"
-  },
+  {"role": "solo_cello", "def": "cello.solo.bigcat", "fallback": "synth.cello"},
   {
    "role": "celesta",
    "def": "synth.celesta"
@@ -90,21 +81,6 @@
    "role": "piano",
    "why": "weak",
    "note": "librarian (docs/v2/instrument-research.json `pools`): felt piano: headroom_piano > salamander_grand > vcsl > own synth; none is a bank definition yet"
-  },
-  {
-   "role": "solo_cello",
-   "why": "weak",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): bigcat_cello > own synth > iowa_mis; the own cello stands in"
-  },
-  {
-   "role": "contrabass",
-   "why": "weak",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): meatbass > vsco2ce > iowa_mis; the own upright is a jazz pizzicato bass, no arco"
-  },
-  {
-   "role": "strings_section",
-   "why": "weak",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > own synth; none is a bank definition yet"
   },
   {
    "role": "harp",
@@ -125,6 +101,7 @@
    "role": "hall_reverb",
    "why": "missing",
    "note": "librarian (docs/v2/instrument-research.json `pools`): voxengo_ir > aachen_air > own; the bank has no impulse-response definitions"
-  }
+  },
+  {"role": "solo_violin", "why": "weak", "note": "vsco2ce (definition violin.solo.vsco) rated negative: closer than the own violin on single notes against the Iowa MIS violin references (4.17 dB, own 5.41), but it fails the attack measure and the blind phrase went to the own synth (5.22 against 6.30 dB); a classical solo violin with no legato, slides, graces or trills. The own violin stays (ratings: engine/third_party.json bank.ratings, 2026-12-01)"}
  ]
 }
