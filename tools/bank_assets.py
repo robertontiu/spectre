@@ -6,6 +6,7 @@ libraries of engine/bank.py. Reached as `python3 tools/engine_assets.py bank <co
                                       bank's size against its budget, the players, librarian flags
     bank check                        validate libraries, definitions and pools (licences, files, roles); exit 1 on errors
     bank activate <genre>... [--add]  set (or extend) the active genre list; the orchestrator does this before a session
+                                      (never set on a machine: engine/bank.json "default_active")
     bank active                       print it
     bank install [lib...] [--genre G] [--def D] [--all]
                                       no argument: what the active pools use. Every file is checked against its pinned
@@ -78,7 +79,9 @@ def active():
     try:
         return list(json.load(open(_p("active.json")))["genres"])
     except (OSError, ValueError, KeyError):
-        return []
+        # never set on this machine: the genres engine/bank.json names as active by default (the genres in work
+        # whose pools play sampled instruments), so a fresh machine's setup installs their libraries and players
+        return [g for g in B.load_catalogue().get("default_active") or [] if g in B.pool_genres()]
 
 
 def set_active(genres, add=False):

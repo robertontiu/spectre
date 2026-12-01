@@ -1,5 +1,7 @@
 {
  "about": "The instrument bank (docs/V2.md section 8; docs/MANUAL.md \"Bank instruments\"). LIBRARIES are recorded once, in engine/third_party.json (licence, author, source, sha256 per file, size, ratings per role); this file holds the licences a library may carry and the INSTRUMENT DEFINITIONS: a source (a library's .sfz/.sf2 file, or one of our synths), an articulation set and a processing preset. Genre pools (engine/genres/<genre>/pool.json) name definitions by role. Validate with `python3 tools/engine_assets.py bank check`.",
+ "default_active": ["jazz_swing_combo"],
+ "default_active_about": "The active genres of a machine where `engine_assets.py bank activate` was never run: tools/setup.sh installs their pools' libraries and players, and `engine_assets.py status` counts those as required. The genres in work whose pools play sampled instruments (docs/V2.md 8.6); `bank activate` on a machine replaces the list there.",
  "licences": {
   "about": "The only licences a bank library may carry. Anything not listed (CC-BY-SA, GPL, a custom licence, terms not recorded) counts as unclear and is NOT allowed until the owner adds it here; a non-commercial (NC) licence is never allowed. attribution: the credits page and the track's credits must name it; redistribute: the private mirror may hold a copy.",
   "allowed": {
@@ -210,7 +212,7 @@
    },
    "preset": {"gain_db": 0, "hold_s": 2.0, "velocity": {"curve": 1.0, "min": 0.2, "max": 1.0}},
    "roles": ["kit"],
-   "about": "Piece names follow the own jazz kit (synth.jazzkit) so a track plays either: kick, snare, xstick, rimshot, ride, hat (the pedal), hatstick (closed, with the stick), tom, plus crash. The basic kit has no snare cross-stick: `xstick` plays its stickshot (a stick struck on the other stick lying on the head), louder and brighter than a cross-stick. No brushes: those are kit.brushes.swirly. Preset values hand-tuned (librarian, 2026-12-01)."
+   "about": "Piece names follow the own jazz kit (synth.jazzkit) so a track plays either: kick, snare, xstick, rimshot, ride, hat (the pedal), hatstick (closed, with the stick), tom, plus crash. The basic kit has no snare cross-stick: `xstick` plays its stickshot (a stick struck on the other stick lying on the head), louder and brighter than a cross-stick. No brushes: those are kit.brushes.swirly. The cymbals are as quiet as the overheads heard them (the ride peaks about 15 dB under the snare): balance with each track's gain_db. A hi-hat pedal hit on the very first step of a render is silent (the library plays the pedal's travel before the clash). sfizz holds the kit in memory, about 1 GB while a kit track renders. Preset values hand-tuned (librarian, 2026-12-01)."
   },
   "kit.brushes.swirly": {
    "title": "Jazz kit played with brushes (Karoryfer Swirly Drums, basic kit: hits, digs, stirs and flutters)",
@@ -230,7 +232,7 @@
    },
    "preset": {"gain_db": 0, "hold_s": 2.0, "velocity": {"curve": 1.0, "min": 0.2, "max": 1.0}},
    "roles": ["kit", "kit_brushes"],
-   "about": "Everything is played with brushes. Piece names follow the own jazz kit's brush pieces: sweep (a stir on the snare head, slow; `fast`, `flutter`), tap (a brush hit; `edge`), slap (the library's dig, the brush pressed into the head), plus kick, hat (the pedal), hatstick (tight), ride, crash, tom. Preset values hand-tuned (librarian, 2026-12-01)."
+   "about": "Everything is played with brushes. Piece names follow the own jazz kit's brush pieces: sweep (a stir on the snare head, slow; `fast`, `flutter`), tap (a brush hit; `edge`), slap (the library's dig, the brush pressed into the head), plus kick, hat (the pedal), hatstick (tight), ride, crash, tom. The stirs are as quiet as they were played, about 30 dB under a tap: raise the sweep track's gain_db. sfizz holds the kit in memory, about 2.5 GB while a kit track renders. Preset values hand-tuned (librarian, 2026-12-01)."
   },
   "synth.piano": {
    "title": "Own synth: piano (engine/instruments.py)",

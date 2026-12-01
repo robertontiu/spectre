@@ -353,13 +353,17 @@ def palette_in_pool(ctx, step, p):
     entries = pool.get("instruments") or []
     by_def = {e.get("def"): e for e in entries}
     by_role = {e.get("role"): e for e in entries}
-    synth_types = {(defs.get(e.get("def")) or {}).get("synth", {}).get("type") for e in entries}
+    synth_types = set()  # the own synths a role may play: its def or its fallback; a kit: each piece's synth
+    for e in entries:
+        for k in ("def", "fallback"):
+            sy = (defs.get(e.get(k)) or {}).get("synth") or {}
+            synth_types |= {sy.get("type")} | {(pc or {}).get("type") for pc in (sy.get("pieces") or {}).values()}
     bad = []
     for t, tr in ctx.tracks.items():
         insts = [tr.get("inst")] if tr.get("inst") else [la.get("inst") for la in tr.get("layers") or []]
         for inst in insts:
             inst = inst or {}
-            if inst.get("type") == "bank":
+            if inst.get("type") in ("bank", "bankkit"):
                 e = by_role.get(inst.get("role")) if inst.get("role") else by_def.get(inst.get("def"))
                 if not e:
                     bad.append(f"{t}: {inst.get('def') or inst.get('role')} not in the pool")

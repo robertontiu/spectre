@@ -26,19 +26,21 @@ The reference arrangement (JAZZ.md "Census of a reference arrangement": a typica
 
 ## The pool: ranked candidates (librarian, docs/v2/instrument-research.md section 3)
 
-Rankings rest on licence, content and reviews; the measurement and blind A/B of V2 8.4 have not been run. `own_synth` is today's engine instrument. The JSON pool is `engine/genres/jazz_swing_combo/pool.json` (2026-12-01): every role is an own synth today; the sampled first choices are under its `wanted`.
+The candidates were measured against reference recordings and compared blind by measurement (V2 8.4; librarian, 2026-12-01; the numbers are each library's `bank.ratings` in `engine/third_party.json`). A role whose candidate was rated positive plays it, with the own synth as the fallback; the others stay own synths, the measured reason under `wanted` in `engine/genres/jazz_swing_combo/pool.json`. A track names its instrument by pool role (`{"type": "bank", "role": "piano"}`, a kit piece `{"type": "bankkit", "role": "kit", "piece": "ride"}`) or names the own synth.
 
-| Role | Ranked candidates | Engine instrument today |
+| Role (pool) | Plays | Fallback, or why the own synth stays |
 |---|---|---|
-| piano | `salamander_grand` > `headroom_piano` > `vcsl` > `iowa_mis` > `own_synth` | `jazzpiano` |
-| upright bass | `meatbass` > `sneakybass` > `vsco2ce` > `iowa_mis` > `own_synth` | `upright` |
-| drum kit, sticks | `virtuosity_drums` > `drskit` > `naked_drums` > `own_synth` | `jazzkick`, `jazzride`, `jazzhat`, `kitsnare`, `kitcrash` |
-| drum kit, brushes | `swirly_drums` > `drskit` > `own_synth` | `brushes` |
-| archtop guitar | `shinyguitar` > `black_green_guitars` > `own_synth` | `archtop` |
-| room reverb | `aachen_air` > `voxengo_ir` > `own_synth` | `room` |
-| lead tenor sax | `own_synth` > `mtg_solo_sax` > `vcsl` > `freepats_tenor_sax` | `sax` (`voice` tenor or alto) |
-| lead trumpet | `vsco2ce` > `iowa_mis` > `own_synth` | `brass` (`trumpets`), a section sound |
-| vibraphone | `vcsl` > `iowa_mis` > `own_synth` | `vibraphone` |
+| `piano` | `piano.grand.headroom` (Headroom Piano, CC BY 4.0) | `jazzpiano`. The Salamander was rated weak (a tie; the blind phrase went to the own synth) |
+| `upright_bass` | `bass.upright.meatbass.pizz` (Meatbass, CC0), range C1-F4 | `upright` |
+| `kit` (sticks) | `kit.jazz.virtuosity` (Virtuosity Drums, CC0): kick, snare, xstick (a stickshot, not a cross-stick), rimshot, ride (`art` bell, flat), hat, hatstick, tom, crash | `jazzkick`, `jazzsnare`, `jazzride`, `jazzhat`, `jazztom`. Rated on the ride and the hi-hat only (the pieces with reference recordings) |
+| `kit_brushes` | own `brushes` (sweep, tap, slap) | Swirly Drums (`kit.brushes.swirly`) rated weak: taps positive, stirs closer in spectrum but failing the rise-time measure against two reference stirs |
+| `archtop_guitar` | `guitar.archtop.shinyguitar` (Shinyguitar, CC0; articulations pickup, blend, mic) | `archtop`. The reference was an acoustic guitar, so this rating is the least certain |
+| room reverb | engine `room` | no impulse-response definitions in the bank (`aachen_air` > `voxengo_ir` stay wanted) |
+| `lead_tenor_sax` | own `sax` (`voice` tenor or alto) | the librarian's ranking, below |
+| `lead_trumpet` | own `brass` (`trumpets`), a section sound | VSCO 2 CE trumpet rated weak (the blind phrase went to the own synth; no jazz articulations) |
+| `vibraphone` | own `vibraphone` | VCSL vibraphone rated weak (attack; F3-G#3 dead) |
+
+Sampled instruments have their own levels and no synth parameters: the cymbals of the stick kit are about 15 dB under its snare (raise them with `gain_db`), the piano takes the preset key `pedal`. The static guard below is a preset of the own-synth brushes, hat and ride.
 
 The lead sax stays a synth for now: the free sampled saxes have two velocity layers and no legato, scoops, falls, subtone or growl; `sax` is fitted to the same recordings and models slurs and subtone (instrument-research.md section 5) [R]. Its limits: tenor sounding A♭2-E5, alto D♭3-A♭5, **no altissimo** [R: MANUAL.md; LESSONS.md session 021].
 
