@@ -76,7 +76,7 @@ V2 2.2 row: `B → Loop[P+G+(H)] → F → [D+X]`; M and A minimal; loop-backs F
 steps: brief, loop, harmony, parts, form, dx, mix, holistic, master
 merge: loop = [palette, groove, melody (the hook)]; dx = [detail, performance]
 light: parts
-skip: (none as layers; harmony and melody have no step of their own)
+skip: (none as layers; melody has no step of its own: the hook is written inside loop)
 either_order: []
 loops_back: form->loop; mix->loop; detail->form; master->mix
 priority: [[loop], [form], [detail], [mix], [parts]]

@@ -233,7 +233,7 @@ So the lifeless risk in these runs did not come from the amount fixed. It came f
 
 **Reading the table against the control.** The control's overall 75/25 was not uniform: it was near 100% in five steps and near 30% in Performance. The first values keep that shape (high where a genre's facts live: palette pool, form plan, master target; low where the playing lives: melody, performance) and loosen two steps the control showed to be over-fixed (Groove, Palette).
 
-**What a genre config does with a value.** It states its own value for the step. A value above the shared one needs a reason line, as an override does: a given tune fixes Melody at 100% (caroling, joc), a machine genre may fix Groove's grid at 75%. A value below needs none.
+**What a genre config does with a value.** It states its own value for the step. A value above the shared one needs a reason line, as an override does: a given tune fixes Melody at 100% (caroling), a machine genre may fix Groove's grid at 75%. A value below needs none.
 
 ## 8. What this means for checks and configs (for the build)
 
