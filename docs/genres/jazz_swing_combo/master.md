@@ -54,7 +54,7 @@ Lessons from those masters:
 
 ## Rules
 
-- **master.jazz_swing_combo.R1** [tool] The master uses the row of the settings table for the brief's `strand`: target, -14, -12 or -15 LUFS, -1 dBTP, `dynamics` keep, `eq` 0.4, `translate` 0.2, mono below 80 Hz. A level between -18 and -12 with a reason from the brief is an allowed override; the dynamics path is not overridable. *Check:* `master.settings_from_genre`. *Source:* JAZZ.md "Mastering per strand" (measured curves and loudness; hand-tuned levels) [R].
+- **master.jazz_swing_combo.R1** [tool] The master uses the row of the settings table for the brief's `strand`: target, -14, -12 or -15 LUFS, -1 dBTP, `dynamics` keep, `eq` 0.4, `translate` 0.2, mono below 80 Hz. A level between -18 and -12 with a reason from the brief is an allowed override; the dynamics path is not overridable. *Check:* `master.settings_from_genre` (the row, overrides with a reason); `master.locked_settings` (the strand's row, the level range, dynamics not overridable). *Source:* JAZZ.md "Mastering per strand" (measured curves and loudness; hand-tuned levels) [R].
 - **master.jazz_swing_combo.R2** [tool] The dynamics are kept: PLR at least 11 dB and loudness range between 4 and 10 LU. *Checks:* `master.plr`, `master.lra`. *Source:* our masters (PLR 13.0 three times; LRA 5.2-6.8) [R]; the catalogue's dynamic complexity [R]; the floors are hand-tuned under the measured values.
 - **master.jazz_swing_combo.R3** [tool] The limiter only catches peaks: its largest gain reduction is at most 6 dB. *Check:* `master.limiter_gr`. *Source:* sessions 022-027 (2.5-4.1 dB when clean; 7.2 and 9.1 dB when one event was at fault) [R]; "a limiter that only catches peaks" (Senior; White) [R]; the 6 dB line is hand-tuned between the two groups.
 - **master.jazz_swing_combo.R4** [tool] The form's order survives: on the master, the sections keep the declared energy order, and the span between the quietest and the loudest full-band section is still at least 4 LU. *Check:* `form.energy_curve`, run on the master. *Source:* control-run1-analysis.md 2, 8 [R].
@@ -93,6 +93,7 @@ Lessons from those masters:
 | Check id | What it measures | Value here | Threshold source | Rules |
 |---|---|---|---|---|
 | `master.settings_from_genre` | the strand's row; overrides with reasons | error | JAZZ.md | R1 |
+| `master.locked_settings` | the release strand for the brief's strand; `dynamics` keep whatever the overrides say; level -18 to -12 | warn while this genre is the pilot (the rule's severity is error) | JAZZ.md; hand-tuned | R1 |
 | `master.lufs` | integrated loudness | -14 (`xmas` -12, `classic` -15) ±0.5 LU; error | measured medians; levels hand-tuned | R1, shared R2 |
 | `master.true_peak` | WAV and MP3 | at most -1 dBTP; error | JAZZ.md | shared R3 |
 | `master.plr`, `master.lra` | report | at least 11 dB; 4-10 LU; warn | our masters; hand-tuned | R2 |

@@ -35,7 +35,7 @@ Source: [I], from the sources' own descriptions ("subdued", "rhythmic restraint"
 
 ## Rules
 
-- **brief.jazz_cool.R1** [tool] The brief has the genre fields above: `strand` is `null` or `classic`; `ensemble` lists 3 to 9 players, marks the line instruments and gives `chordal`. *Check:* `brief.fields`, configured with these fields. *Source:* three to eight players [V: Carnegie Hall]; the nonet [V: Wikipedia "Birth of the Cool"]; the pianoless group [V: Wikipedia "West Coast jazz"].
+- **brief.jazz_cool.R1** [tool] The brief has the genre fields above: `strand` is `null` or `classic`; `ensemble` lists 3 to 9 players, marks the line instruments and gives `chordal`. *Check:* `brief.fields` (the strand), `brief.ensemble` (the size, the line marks, `chordal`). *Source:* three to eight players [V: Carnegie Hall]; the nonet [V: Wikipedia "Birth of the Cool"]; the pianoless group [V: Wikipedia "West Coast jazz"].
 - **brief.jazz_cool.R2** [judge] The proposed ensemble can carry two lines over time: at least two line instruments, or one line instrument plus a chordal instrument, besides bass and drums; or the brief says in one sentence why this track has a single voice (a ballad for one horn and rhythm). *Source:* arrangement and counterpoint are the genre's identity [V: the sources in [workflow.md](workflow.md)]; the single-horn quartet "through feel alone" is the caveat [R: producer-workflow.md 8].
 - **brief.jazz_cool.R3** [judge] If the prompt asks for something the genre's research places elsewhere (a shout chorus, a fast and loud blowing session, electric instruments, straight eighths and odd-meter ostinati as the whole piece), the brief names the neighbouring genre (`jazz_bigband`, `jazz_swing_combo`, `jazz_contemporary`) and says which side it follows. *Source:* brief.general.R9; V2 2.3 (the split) [R].
 - **brief.jazz_cool.R4** [guide] Say what is written and what is improvised in this track, in one line ("a canon for two horns as the intro, one chorus each for alto and trumpet"). It is the decision every later step leans on. *Source:* [workflow.md](workflow.md).
@@ -46,7 +46,8 @@ Source: [I], from the sources' own descriptions ("subdued", "rhythmic restraint"
 
 | Check id | What it measures | Default here | Threshold source | Rules |
 |---|---|---|---|---|
-| `brief.fields` | shared fields, plus `strand` in (`null`, `classic`), `ensemble` with 3-9 players, line instruments marked, `chordal` one of four values | error | this config | R1; brief.general.R1, R2 |
+| `brief.fields` | shared fields, plus `strand` in (`null`, `classic`) | error | this config | R1; brief.general.R1, R2 |
+| `brief.ensemble` | `ensemble` with 3-9 players, line instruments marked, `chordal` one of four values | error | this config | R1 |
 | `brief.in_genre_range` | `length` 4:00-6:40 (classic 3:05-5:20); `tempo_proposed` 60-240 | error, or a `deviation` entry | measured (reference.md) | brief.general.R4 |
 | `ledger.tempo_key_lock` | the brief locks neither; Harmony does | error | V2 2.1 | brief.general.R5 |
 

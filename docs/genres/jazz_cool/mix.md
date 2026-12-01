@@ -14,7 +14,7 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). The mix is a small group in one
 
 ## EQ map
 
-The rhythm-section rows are the v1 `jazz` map (engine/eqmaps.json, tolerance 9 dB) [R: reference.md "EQ map", with its sources per row]. `lead` and `horn` are new roles for this genre; their rows are hand-tuned and need a sourced pass (README open issue 4).
+The rhythm-section rows are the v1 `jazz` map (engine/eqmaps.json, tolerance 9 dB) [R: reference.md "EQ map", with its sources per row]. `lead` and `horn` are new roles for this genre; their rows are hand-tuned and need a sourced pass (README open issue 4). The map is `jazz_cool` in engine/eqmaps.json: set the mix layer's `genre` to `jazz_cool` for `eq: auto` to use it.
 
 | Role | High-pass | Cut or control | Owns | Source |
 |---|---|---|---|---|
@@ -60,10 +60,11 @@ Cross-check carried from v1: the three sources agree on a dark guitar, a high-pa
 | Check id | What it measures | Default here | Threshold source | Rules |
 |---|---|---|---|---|
 | `mix.bus_dynamics` (new) | presence of sidechain or ducking keyed from a drum track; mix-bus compressor ratio and largest gain reduction | none; at most 2:1; at most 4 dB; error | Senior, White via reference.md | R1 |
-| `mix.returns_filtered` | high-pass and low-pass per return; number of reverb returns; every instrument has a send to the room | at least 200 Hz; at most 2 returns; warn | Senior, White via reference.md | R2, mix.general.R10 |
-| `clarity.low_end_owner` | kick stem against bass stem below 120 Hz | at least 6 dB under; warn | hand-tuned | R3 |
+| `mix.returns_filtered` | high-pass per return | at least 200 Hz; warn | Senior, White via reference.md | R2, mix.general.R10 |
+| `mix.space_count` | number of returns; every instrument has a send to the room | at most 2 returns; warn | Senior, White via reference.md | R2, mix.general.R10 |
+| `clarity.kick_under_bass` | kick stem against bass stem below 120 Hz, every section | at least 6 dB under; warn | hand-tuned | R3 |
 | `mix.timing_untouched` (new) | per track: mix-layer delay or alignment offset | at most 1 ms; error | reference.md | R4 |
-| `spectrum.target_dev` | premaster against the strand's curve | ±4 dB per region; warn | shared | mix.general.R1 |
+| `spectrum.strand_target_dev` (`spectrum.target_dev` off) | premaster against the strand's curve (`jazz_cool_modern`, or `jazz_cool_classic`) | ±4 dB per region; warn | shared | mix.general.R1 |
 | `clarity.masked_share` | lead; counter-line during the head; any stem | 35%; 50%; 90% | shared; hand-tuned | mix.general.R2 |
 | `mix.low_end_mono` | below 80 Hz | at least 0.9; error | v1, hand-tuned | mix.general.R4 |
 | `mix.lead_level` | lead against the rest in head sections | 0 to +3 dB; warn | hand-tuned | mix.general.R7 |

@@ -32,7 +32,7 @@ None of these settings has been used on a track.
 
 ## Rules
 
-- **master.jazz_cool.R1** [tool] The master uses `dynamics: keep`, no clipper and no multiband stage, and applies no tonal boost above 6.3 kHz. *Check:* `master.settings_from_genre`, configured so that these settings cannot be overridden without an entry. *Source:* loudness is reached "barely" (Senior 2008; White 2019) [R: reference.md "Mixing"]; the measured dark top (3.5-5 dB under the vocal combo curve at 6.3-10 kHz) [R: reference.md "Tonal balance"].
+- **master.jazz_cool.R1** [tool] The master uses `dynamics: keep`, no clipper and no multiband stage, and applies no tonal boost above 6.3 kHz. *Check:* `master.settings_from_genre` (the table, overrides with a reason); `master.locked_settings` (the release strand, `dynamics` keep and no boost above 6.3 kHz, not overridable). *Source:* loudness is reached "barely" (Senior 2008; White 2019) [R: reference.md "Mixing"]; the measured dark top (3.5-5 dB under the vocal combo curve at 6.3-10 kHz) [R: reference.md "Tonal balance"].
 - **master.jazz_cool.R2** [judge] If the master was made against a stop-gap target (any curve other than the strand's own), the ledger says so, names the curve and lists the bands where the report's deviation is explained by the difference between the two curves. *Source:* PRODUCTION.md section 5, item 4 (a borrowed curve is labelled a stop-gap) [R]; master.general.R17.
 - **master.jazz_cool.R3** [guide] A quieter master is as idiomatic as a louder one: the measured albums run from -22.7 to -10.5. Stay at the strand's level unless the brief asks otherwise; never raise the level to make the track "present". *Source:* measured [R: reference.md]; master.general.R16.
 - **master.jazz_cool.R4** [guide] The `classic` strand's sound is made in the mix (narrow, midrange-forward) and only confirmed here: do not let the master's EQ pull a modern mix 9 dB down at 16 kHz. *Source:* master.general.R17; [I].
@@ -41,10 +41,11 @@ None of these settings has been used on a track.
 
 | Check id | What it measures | Default here | Threshold source | Rules |
 |---|---|---|---|---|
-| `master.settings_from_genre` | settings against the table; `dynamics` is `keep`; no clipper, no multiband; no boost above 6.3 kHz; overrides listed with a reason | error | this config | R1; master.general.R1 |
+| `master.settings_from_genre` | settings against the table; overrides listed with a reason | error | this config | R1; master.general.R1 |
+| `master.locked_settings` | release strand `cool` (or `cool_classic`); `dynamics` is `keep` (no clipper, no multiband) whatever the overrides say; no EQ boost at or above 6.3 kHz in the master report | error | this config | R1 |
 | `master.lufs` | -16 (classic -17) | ±0.5 LU; error | measured | master.general.R2 |
 | `master.true_peak` | WAV and MP3 | at most -1 dBTP; error | v1; MASTERING.md | master.general.R3 |
-| `spectrum.target_dev` | top-end deviation against the strand's curve | at most 3 dB at 1-16 kHz; warn | hand-tuned | master.general.R4 |
+| `spectrum.strand_target_dev` (`spectrum.target_dev` off) | top-end deviation against the strand's curve | at most 3 dB at 1-16 kHz; warn | hand-tuned | master.general.R4 |
 | `master.plr` | PLR | at least 14 dB; warn | hand-tuned | master.general.R5 |
 | `master.lra` | loudness range | report only | no measurement | master.general.R5 |
 | `master.low_end_mono` | below 80 Hz | at least 0.9; error | v1, hand-tuned | master.general.R7 |

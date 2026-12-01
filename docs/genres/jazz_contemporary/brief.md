@@ -35,7 +35,7 @@ Source: [I]; v1 names the line to "jazz-hop" ("hip-hop drums or a trap hat ... a
 
 ## Rules
 
-- **brief.jazz_contemporary.R1** [tool] The brief has the genre fields above: `strand` is `null`, `acoustic` or `groove`; `ensemble` lists 3 to 6 players; `feel` is one of three values; `meter_idea` is present. *Check:* `brief.fields`, configured with these fields. *Source:* the reference lists are trios to sextets [R: reference.md]; the group size is otherwise hand-tuned.
+- **brief.jazz_contemporary.R1** [tool] The brief has the genre fields above: `strand` is `null`, `acoustic` or `groove`; `ensemble` lists 3 to 6 players; `feel` is one of three values; `meter_idea` is present. *Check:* `brief.fields` (strand, `feel`, `meter_idea`; both are workflow.json `brief_keys`), `brief.ensemble` (3 to 6 players). *Source:* the reference lists are trios to sextets [R: reference.md]; the group size is otherwise hand-tuned.
 - **brief.jazz_contemporary.R2** [judge] `meter_idea` is tied to the feeling in one sentence (what the meter or the cell does for this track: a limp, a pull forward, a circle that never closes), or it is "4/4" and the brief says where the track's rhythmic interest lies instead. *Source:* the rhythmic design is the composition [V: Orco; Schumann]; "look for the rhythm that carries the subject" [R: groove.general.R19; LESSONS.md sessions 004, 009]. A floor against an odd meter chosen as decoration; it does not judge the choice.
 - **brief.jazz_contemporary.R3** [judge] If the prompt asks for something the genre's research places elsewhere (a standard played head-solos-head in swing, a big band, programmed drums and trap hats as the kit), the brief names the neighbouring genre (`jazz_swing_combo`, `jazz_cool`, `jazz_bigband`, hip hop) and says which side it follows. *Source:* brief.general.R9; V2 2.3 [R]; the jazz-hop line [R: reference.md].
 - **brief.jazz_contemporary.R4** [guide] Name the one place where the track leaves its cycle: a bar of 4/4, a silence, a swing passage. The cycle is the certainty; that place is the surprise. *Source:* form.general.R15; cycles disrupted to keep the phrase length [V: Schumann 1.2].
@@ -46,7 +46,8 @@ Source: [I]; v1 names the line to "jazz-hop" ("hip-hop drums or a trap hat ... a
 
 | Check id | What it measures | Default here | Threshold source | Rules |
 |---|---|---|---|---|
-| `brief.fields` | shared fields, plus `strand`, `ensemble` with 3-6 players, `feel`, `meter_idea` | error | this config | R1; brief.general.R1, R2 |
+| `brief.fields` | shared fields, plus `strand`, `feel` (one of three), `meter_idea` | error | this config | R1; brief.general.R1, R2 |
+| `brief.ensemble` | `ensemble` with 3-6 players | error | this config | R1 |
 | `brief.in_genre_range` | `length` 4:10-7:20 (groove 4:00-6:30); `tempo_proposed` 80-200 | error, or a `deviation` entry | measured for length; tempo hand-tuned | brief.general.R4 |
 | `ledger.tempo_key_lock` | the brief locks neither; the first of `cycle` and Melody does | error | V2 2.1 | brief.general.R5 |
 

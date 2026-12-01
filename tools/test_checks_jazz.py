@@ -90,7 +90,7 @@ def bad(r):
 
 
 def test_registered_and_configured():
-    assert len(IDS) == 33 and set(IDS) <= set(RG.ids())
+    assert len(IDS) == 46 and set(IDS) <= set(RG.ids())
     for cid in IDS:
         c = CF.base()["checks"][cid]
         assert c["severity"] == "off" and c["source"] and c["rules"] and c["what"], cid
@@ -506,3 +506,241 @@ def test_genre_configs_resolve():
             for cid in CF.ids_for(u["steps"], g):
                 eff = CF.effective(cid, u["steps"][-1], g) if hasattr(CF, "effective") else None
                 assert eff is None or isinstance(eff, dict), (g, cid)
+
+
+# ---------------------------------------------------------------- integration: doc rules the engine now enforces
+
+def with_brief(L, **kw):
+    L.setdefault("brief", {}).update(kw)
+    return L
+
+
+def test_brief_ensemble():
+    cons = {"tempo_class": ["ballad", "medium", "up"], "tune": ["original", "given"]}
+    L = with_brief(layers(), ensemble=["tenor sax (line)", "piano", "bass", "drums"],
+                   constraints=["tempo_class: medium", "tune: original"])
+    r = ok(run("brief.ensemble", L, players=[3, 5], one_bass=True, one_drummer=True, lines_marked=True,
+               constraints=cons))
+    assert r["value"]["players"] == 4
+    bad(run("brief.ensemble", L, players=[5, 9]))
+    bad(run("brief.ensemble", with_brief(layers(), ensemble=["tenor sax", "2 basses", "drums"]), one_bass=True))
+    bad(run("brief.ensemble", with_brief(layers(), ensemble=["tenor sax", "piano", "bass", "drums"]),
+            lines_marked=True))
+    bad(run("brief.ensemble", with_brief(copy.deepcopy(L), constraints=["tempo_class: frantic"]), constraints=cons))
+    bb = with_brief(layers(), ensemble={"sax": 5, "trumpet": 4, "trombone": 4, "rhythm": ["piano", "bass", "drums"]})
+    r = ok(run("brief.ensemble", bb, "jazz_bigband", players=[10, 18], sections=["sax", "trumpet", "trombone", "rhythm"]))
+    assert r["value"]["players"] == 16
+    bb["brief"]["ensemble"].pop("trombone")
+    bad(run("brief.ensemble", bb, "jazz_bigband", players=[10, 18], sections=["sax", "trumpet", "trombone", "rhythm"]))
+    L = with_brief(layers(), ensemble=["trumpet (line)", "baritone sax (line)", "bass", "drums"])
+    L["palette"]["marks"]["chordal"] = "none"
+    ok(run("brief.ensemble", L, chordal=["piano", "guitar", "vibraphone", "none"]))
+    L["palette"]["marks"]["chordal"] = "organ"
+    bad(run("brief.ensemble", L, chordal=["piano", "guitar", "vibraphone", "none"]))
+    assert "skip" in run("brief.ensemble", layers())
+
+
+def pianoless(chart="Cmaj7:32 Dm7:16 G7:16", tones=None):
+    """The combo with no piano: the chords come from a chart the form names. tones: four notes every pitched line
+    plays per bar instead of its own."""
+    P = combo()
+    if tones:
+        def line(octave, n):
+            return bars(lambda b: " ".join(f"{b * 16 + 4 * i}:{t}{octave}:4" for i, t in enumerate(tones)), n)
+        P["patterns"]["head"]["lead"] = line(4, 4)
+        P["patterns"]["solo"]["lead"] = line(4, 8)
+        P["patterns"]["time"]["bass"] = line(2, 8)
+    del P["tracks"]["piano"]
+    P["patterns"]["time"].pop("piano")
+    L = layers(P, form={s: {"chart": "A"} for s in ("head1", "solo", "head2")})
+    L["harmony"]["charts"] = {"A": chart}
+    L["palette"]["marks"]["chordal"] = "none"
+    L["palette"]["marks"]["function"] = {}
+    return L
+
+
+def test_tension_limit():
+    ok(run("harmony.tension_limit", pianoless()))
+    bad(run("harmony.tension_limit", pianoless("C13:32 Dm7:16 G7:16")))
+    L = layers()
+    assert "skip" in run("harmony.tension_limit", L)          # chordal not declared yet
+    L["palette"]["marks"]["chordal"] = "piano"
+    assert "na" in run("harmony.tension_limit", L)
+
+
+def test_head_statements():
+    ok(run("form.head_statements", layers()))                  # head1 at the top, head2 at the end
+    L = layers()
+    L["harmony"]["marks"]["chorus_form"]["bars"] = 8          # head1 no longer a complete head
+    bad(run("form.head_statements", L))
+    P = combo()
+    P["arrangement"] = [{"name": "head1", "bars": 4, "play": ["head", "time"]},
+                        {"name": "solo", "bars": 8, "play": ["solo", "time"]},
+                        {"name": "solo2", "bars": 8, "play": ["solo", "time"]}]
+    bad(run("form.head_statements", layers(P)))                # no head at the end
+
+
+def test_section_chairs():
+    L = bb_layers()
+    bad(run("palette.section_chairs", L, "jazz_bigband", sections=["sax", "trumpet"]))    # 2 chairs each
+    ok(run("palette.section_chairs", L, "jazz_bigband", sections=["sax", "trumpet"], min_chairs=2))
+    P = bigband()
+    P["patterns"]["ens"]["alto1"] += " 0:C4:8 0:E4:8 16:C4:8 16:E4:8"
+    bad(run("palette.section_chairs", bb_layers(P), "jazz_bigband", sections=["sax"], min_chairs=2))
+
+
+def test_chart_fidelity_by_chordal():
+    L = layers()
+    L["palette"]["marks"]["chordal"] = "piano"
+    a = run("parts.chart_fidelity_by_chordal", L)
+    b = run("parts.chart_fidelity", L)
+    assert a.get("value") == b.get("value") and a.get("fail") == b.get("fail")
+    r = bad(run("parts.chart_fidelity_by_chordal", pianoless()))   # the combo's lines play A and Bb over Cmaj7
+    assert r["note"].startswith("chordal none")
+    ok(run("parts.chart_fidelity_by_chordal", pianoless("Cmaj7:64", ["C", "E", "G", "B"])))
+    bad(run("parts.chart_fidelity_by_chordal", pianoless("Cmaj7:64", ["C", "G", "B", "C"])))   # no third
+
+
+def test_bass_chart_by_chordal():
+    L = layers()
+    L["palette"]["marks"]["chordal"] = "piano"
+    r = run("bass.chart_by_chordal", L)
+    assert "skip" not in r and r["value"]["beats_1_3"] is not None, r
+    ok(run("bass.chart_by_chordal", L, share=0.0, beat13_share=0.5))
+    P = combo()
+    P["patterns"]["time"]["bass"] = bars(lambda b: f"{b * 16}:F#2:4 {b * 16 + 4}:D2:4 {b * 16 + 8}:F#2:4 "
+                                                   f"{b * 16 + 12}:G2:4", 8)
+    L = layers(P)
+    L["palette"]["marks"]["chordal"] = "piano"
+    r = bad(run("bass.chart_by_chordal", L, share=0.0))
+    assert r["value"]["beats_1_3"] < 0.85
+
+
+def arts(marks):
+    """The combo with articulations on the head's last note of each bar ({bar: art})."""
+    P = combo()
+    P["patterns"]["head"]["lead"] = bars(
+        lambda b: f"{b * 16}:A3:4 {b * 16 + 4}:C4:4 {b * 16 + 8}:D4:4 {b * 16 + 12}:E4:2"
+                  + (f"/{marks[b]}" if b in marks else ""), 4)
+    return P
+
+
+def test_ornament_kinds():
+    p = {"rest16": 2}
+    ok(run("performance.ornament_kinds", layers(arts({0: "fall"})), **p, fall_phrase_max=0.25))
+    r = bad(run("performance.ornament_kinds", layers(arts({0: "fall", 1: "fall", 2: "fall"})), **p,
+                fall_phrase_max=0.25))
+    assert r["value"]["fall_end_share"] > 0.25
+    bad(run("performance.ornament_kinds", layers(arts({0: "growl"})), **p, forbidden=["growl"]))
+    bad(run("performance.ornament_kinds", layers(arts({0: "doit"})), **p, allowed=["scoop", "fall"]))
+    ok(run("performance.ornament_kinds", layers(arts({0: "scoop"})), **p, allowed=["scoop", "fall"]))
+    rough = arts({0: "growl", 1: "growl", 2: "honk"})
+    bad(run("performance.ornament_kinds", layers(rough), **p, rough_phrases_max=2))
+    ok(run("performance.ornament_kinds", layers(rough, form={"head1": {"crowd": True}, "head2": {"crowd": True}}),
+           **p, rough_phrases_max=2))
+
+
+def test_return_count():
+    P = combo()
+    P["mix"] = {"returns": {"room": {"hpf": 200}, "plate": {"hpf": 200}, "slap": {"hpf": 200}, "hall": {"hpf": 200}}}
+    bad(run("mix.return_count", layers(P), max_returns=3))
+    P["mix"]["returns"].pop("hall")
+    ok(run("mix.return_count", layers(P), max_returns=3))
+
+
+def test_render_checks_need_a_render():
+    for cid in ("mix.solo_backgrounds", "clarity.kick_under_bass", "spectrum.strand_target_dev"):
+        r = run(cid, bb_layers(), "jazz_bigband")
+        assert "skip" in r or "no render" in (r.get("note") or ""), (cid, r)
+
+
+def test_release_strand_map():
+    from checks import genre_jazz as GJ
+    m = {"release_strand": {"_": "cool", "classic": "cool_classic"}}
+    assert GJ.release_strand(Ctx(None, layers=layers(), genre="jazz_cool"), m) == "cool"
+    L = with_brief(layers(), strand="classic")
+    assert GJ.release_strand(Ctx(None, layers=L, genre="jazz_cool"), m) == "cool_classic"
+    rc = GJ._ReleaseCtx(Ctx(None, layers=L, genre="jazz_cool"), "cool_classic")
+    assert rc.layer("master")["release"]["strand"] == "cool_classic"
+    L["master"] = {"release": {"strand": "cool"}}
+    assert GJ._ReleaseCtx(Ctx(None, layers=L, genre="jazz_cool"), "cool_classic").layer("master")["release"][
+        "strand"] == "cool"                                     # the layer's own choice is kept
+
+
+def test_locked_settings():
+    cool = {"release_strand": {"_": "cool", "classic": "cool_classic"}, "locked": {"dynamics": "keep"},
+            "no_boost_above_hz": 6300}
+    L = layers()
+    L["master"] = {"release": {"genre": "jazz", "strand": "cool"}}
+    r = ok(run("master.locked_settings", L, **cool))
+    assert r["value"]["dynamics"] == "keep" and "no master report" in (r.get("note") or "")
+    L["master"]["release"]["dynamics"] = "glue"
+    L["master"].setdefault("marks", {})["overrides"] = {"dynamics": "the brief asks for more weight"}
+    bad(run("master.locked_settings", L, **cool))              # an override does not open a locked setting
+    L = layers()
+    bad(run("master.locked_settings", L, **cool))              # no release strand: the jazz default would master it
+    L = with_brief(layers(), strand="classic")
+    L["master"] = {"release": {"strand": "cool"}}
+    bad(run("master.locked_settings", L, **cool))              # classic takes cool_classic
+    combo_p = {"release_strand": {"_": None, "xmas": "xmas", "classic": "classic"}, "locked": {"dynamics": "keep"},
+               "lufs_range": [-18, -12]}
+    ok(run("master.locked_settings", layers(), "jazz_swing_combo", **combo_p))
+    ok(run("master.locked_settings", with_brief(layers(), strand="xmas"), "jazz_swing_combo", **combo_p))
+    L = layers()
+    L["master"] = {"release": {"lufs": -9}}
+    bad(run("master.locked_settings", L, "jazz_swing_combo", **combo_p))
+
+
+def test_genre_locks():
+    import json
+    import shutil
+    import tempfile
+    tmp = tempfile.mkdtemp(prefix="checks-jazz-locks-")
+    try:
+        L = layers()
+        snap = os.path.join(tmp, ".v2", "snap", "project")
+        os.makedirs(snap)
+        LY.write_layers(snap, L)
+        json.dump({"blocks": []}, open(os.path.join(tmp, ".v2", "snap", "ledger.json"), "w"))
+
+        def go(L2, locks=("head",)):
+            return RG.get("holistic.genre_locks").fn(Ctx(tmp, layers=L2, genre="jazz_cool"), "holistic",
+                                                     {"locks": list(locks)})
+        ok(go(copy.deepcopy(L)))
+        L2 = copy.deepcopy(L)
+        pat = L2["melody"]["patterns"]["head"]
+        pat["lead"] = pat["lead"].replace("0:A3:4", "0:G3:4", 1)
+        bad(go(L2))
+        L2["melody"].setdefault("marks", {})["changes"] = [{"item": "x", "what": "head pickup", "lock": "head"}]
+        ok(go(L2))
+        assert go(copy.deepcopy(L), ("ostinato", "meter", "head_parts"))["fail"] is False
+        r = RG.get("holistic.genre_locks").fn(Ctx(None, layers=L, genre="jazz_cool"), "holistic", {"locks": ["head"]})
+        assert r["fail"] and "snapshot" in r["note"]
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_contemporary_strands_and_brief_keys():
+    eff = CF.effective("mix.low_end_mono", "mix", "jazz_contemporary", "groove")
+    assert eff["params"]["below_hz"] == 100
+    assert CF.effective("mix.low_end_mono", "mix", "jazz_contemporary", None)["params"]["below_hz"] == 80
+    assert CF.effective("clarity.low_end_owner", "palette", "jazz_contemporary", "groove")["params"]["sub_hz"] == 150
+    assert CF.effective("clarity.low_end_owner", "palette", "jazz_contemporary", "acoustic")["params"]["sub_hz"] == 100
+    assert CF.effective("master.locked_settings", "master", "jazz_contemporary", "groove")["params"]["locked"] == {}
+    assert set(W.brief_keys(W.load("jazz_contemporary"))) == {"feel", "meter_idea"}
+    req = CF.effective("brief.fields", "brief", "jazz_contemporary")["params"]["required"]
+    assert "feel" in req and "meter_idea" in req
+
+
+def test_eqmaps_cool_and_contemporary():
+    """The jazz_cool and jazz_contemporary EQ maps inherit jazz and add their own rows (reached through `eq: auto`
+    with mix.genre; the clarity checks read the jazz map, docs/agents/known-limits.md)."""
+    import clarity as CL
+    import mixbus
+    cool, _ = CL.load_eqmap("jazz_cool")
+    assert {"lead", "horn", "bass", "kick", "cymbals"} <= set(cool["roles"])
+    assert not any("keys" in alt for alt in cool["core"])              # a pianoless group fills the core
+    con, _ = CL.load_eqmap("jazz_contemporary")
+    assert {"ep", "pad", "perc", "lead"} <= set(con["roles"]) and con["roles"]["kick"]["own"][0] == [50, 80]
+    assert con["roles"]["ep"] != con["roles"]["keys"]                  # ep has its own row, not the keys alias
+    assert mixbus.role_eq("jazz_cool", "horn") and mixbus.role_eq("jazz_contemporary", "ep")

@@ -16,5 +16,6 @@
  ],
  "priority": [["melody", "cycle"], ["form"], ["parts"], ["performance"], ["mix"], ["master"]],
  "bass": "groove",
+ "brief_keys": {"feel": "brief.md R1: the feel, straight (default), swing or mixed", "meter_idea": "brief.md R1: the meter and grouping proposed, or 4/4; the cycle step designs and locks it"},
  "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
 }

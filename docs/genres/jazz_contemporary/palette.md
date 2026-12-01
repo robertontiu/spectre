@@ -59,7 +59,7 @@ Not in the librarian's table for this genre: trumpet and vibraphone as leads (th
 | `palette.cast` (new; shared with `jazz_cool`) | number of players; presence of a bass and a drum kit; roles not allowed for the strand | 3-6 players; no `ep`, `pad`, `sub` or electric bass in `acoustic` unless named in the brief; error | this config | R1 |
 | `palette.in_pool`, `palette.roles_declared` | as shared | error | shared | palette.general.R1, R2 |
 | `clarity.role_empty` | core roles in the fullest loop | error | this config | palette.general.R3 |
-| `clarity.low_end_owner` | non-low-end stems below the strand's sub line | at least 12 dB down; warn | hand-tuned | palette.general.R5 |
+| `clarity.low_end_owner` | non-low-end stems below the strand's sub line (100 Hz, bass and kick; `groove`: 150 Hz, bass, kick and sub, in `strands.groove`) | at least 12 dB down; warn | hand-tuned | palette.general.R5 |
 | `clarity.stack_overlap`, `palette.lead_bite`, `ring.tone`, `phone.top_end` | as shared | shared | shared | palette.general |
 
 ## Sources

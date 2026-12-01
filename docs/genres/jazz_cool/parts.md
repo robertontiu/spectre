@@ -42,7 +42,7 @@ Adds to [docs/steps/parts.md](../../steps/parts.md). **The main step of this gen
 - **parts.jazz_cool.R6** [judge] Backgrounds behind a solo are subordinate: they enter after the solo has begun, they are simpler than the head's counter-line (longer notes or a repeated figure), and the ledger marks them for Performance as non-exposed. *Source:* backgrounds [B: Nestico; Rayburn Wright 1982 via reference.md]; [I] for the floor.
 - **parts.jazz_cool.R7** [judge] With a chordal instrument cast, it rests or thins in every passage declared `harmonised` or `counter` for three or more horns, or the ledger says why it stays. *Source:* two harmonic layers at once clash [R: reference.md "Why one comper"]; [I] for extending it to the horn choir.
 - **parts.jazz_cool.R8** [guide] Guide tones by step: thirds and sevenths are the shortest path between chords, and a line made of them harmonises anything. *Source:* [B: Levine 1995]; [R: LESSONS.md 021].
-- **parts.jazz_cool.R9** [judge] With `chordal: none`, the ledger names, per section, which voice carries the guide tones (the thirds and sevenths), and the `parts.chart_fidelity` result for that section is not below the configured share. *Source:* the pianoless texture [V: Wikipedia "Gerry Mulligan"]; [I] for the floor.
+- **parts.jazz_cool.R9** [judge] With `chordal: none`, the ledger names, per section, which voice carries the guide tones (the thirds and sevenths), and the `parts.chart_fidelity_by_chordal` result for that section is not below the configured share. *Source:* the pianoless texture [V: Wikipedia "Gerry Mulligan"]; [I] for the floor.
 - **parts.jazz_cool.R10** [guide] Pair by register and trade the pairs: trumpet with alto, trombone with horn, baritone with tuba; then, for one chorus, trumpet with baritone two octaves apart. *Source:* [V: "Birth of the Cool"]; the trade is [I].
 - **parts.jazz_cool.R11** [guide] Comping answers the lead phrase by phrase and says less than it could: one or two placed chords a bar under the head (parts.general.R15). *Source:* [R: reference.md]; "quiet rhythm sections" [V: Columbia Jazz Glossary].
 - **parts.jazz_cool.R12** [guide] Let the bass leave the walk once: a pedal under the bridge, a written unison with the baritone, two bars out. *Source:* [I]; form.general.R14.
@@ -54,11 +54,11 @@ Adds to [docs/steps/parts.md](../../steps/parts.md). **The main step of this gen
 |---|---|---|---|---|
 | `groove.feel_declared` | the bass track's placement against the ride's declared placement | within ±5 ms; error | Hofmann et al. via reference.md; tolerance hand-tuned | R1 |
 | `parts.bass_style` (new) | share of bars in `walking` sections with four quarter-note onsets, and in `two_feel` sections with onsets on 1 and 3 | at least 75% of bars; warn | hand-tuned | R1 |
-| `bass.follows_chart` | root or chart bass note on chord onsets; chord tone on beats 1 and 3 | at least 60% (75% with `chordal: none`); at least 85%; warn | hand-tuned | parts.general.R4 |
+| `bass.chart_by_chordal` (`bass.follows_chart` off) | root or chart bass note on chord onsets; chord tone on beats 1 and 3 | at least 60% (75% with `chordal: none`); at least 85%; warn | hand-tuned | parts.general.R4 |
 | `parts.counter_independence` (new) | for parts declared `counter`: share of onsets coinciding with lead onsets; share of contrary or oblique motion among simultaneous moves | at most 50%; at least 50%; warn | hand-tuned | R2 |
 | `parts.block_voicing` (new) | for passages declared `harmonised`: share of onsets in rhythmic unison; the melody as top voice; largest gap between adjacent voices | at least 90%; top unless declared; at most 12 semitones; warn | hand-tuned | R3 |
 | `melody.tessitura` | wind parts against their middle bands | at least 80%; warn | measured for saxophones and trumpet; others hand-tuned | R4 |
-| `parts.chart_fidelity` | as configured above | 95% of spans, or 70% for the third with `chordal: none`; error | hand-tuned | parts.general.R3 |
+| `parts.chart_fidelity_by_chordal` (`parts.chart_fidelity` off) | as configured above | 95% of spans, or 70% for the third (or suspension) with `chordal: none`; error | hand-tuned | parts.general.R3 |
 | `parts.range`, `parts.low_interval_limit`, `parts.lead_clearance`, `parts.voice_motion`, `clarity.masked_share`, `clarity.role_empty`, `clarity.lowmid_crowd`, `parts.vocal_window` | as shared | shared | shared | parts.general |
 | `parts.parallels` | | off | config above | parts.general.R9 |
 

@@ -37,7 +37,7 @@ Minor keys are rare in the measured set (17% of tracks, against 36% in the combo
 ## Rules
 
 - **brief.jazz_bigband.R1** [tool] `tempo_proposed` lies in the range of the brief's tempo class and `length` in the range of its strand, or the brief carries a `deviation`. *Check:* `brief.in_genre_range`. *Source:* JAZZ.md catalogue measurements [R]; class edges hand-tuned.
-- **brief.jazz_bigband.R2** [tool] `strand` is `null` or `xmas`; `constraints` holds a `tempo_class`, a `tune` and a `feature` line; `ensemble` names a sax, a trumpet and a trombone section and a rhythm section, 10 to 18 players in all. *Check:* `brief.fields`. *Source:* Wikipedia "Big band" [V]; JAZZ.md strand B [R]; the bounds are hand-tuned.
+- **brief.jazz_bigband.R2** [tool] `strand` is `null` or `xmas`; `constraints` holds a `tempo_class`, a `tune` and a `feature` line; `ensemble` names a sax, a trumpet and a trombone section and a rhythm section, 10 to 18 players in all. *Check:* `brief.fields` (the strand), `brief.ensemble` (the constraints lines, the sections, the size). *Source:* Wikipedia "Big band" [V]; JAZZ.md strand B [R]; the bounds are hand-tuned.
 - **brief.jazz_bigband.R3** [judge] The brief says what the chart is for and where its high point is meant to be (a shout chorus, a last chorus, an ending), in one line each. *Source:* Mossman, steps 1 and 2 [V].
 - **brief.jazz_bigband.R4** [judge] `strand` is `xmas` only if the prompt asks for a Christmas record or repertoire. *Source:* JAZZ.md "Strands" [R].
 - **brief.jazz_bigband.R5** [guide] Write a mission statement for the chart, as an arranger does: one sentence that names the feature, the mood and the surprise. *Source:* Mossman, step 2 [V].
@@ -60,7 +60,8 @@ Minor keys are rare in the measured set (17% of tracks, against 36% in the combo
 | Check id | What it measures | Value here | Threshold source | Rules |
 |---|---|---|---|---|
 | `brief.in_genre_range` | tempo by class; length by strand | ballad 60-90, medium 100-170, up 200-300; 3:00-3:45 (default), 3:15-4:40 (`xmas`); error | measured; edges hand-tuned | R1 |
-| `brief.fields` | strand; the three `constraints` lines; the four sections; 10-18 players | error | Wikipedia [V]; JAZZ.md | R2 |
+| `brief.fields` | strand | error | Wikipedia [V]; JAZZ.md | R2 |
+| `brief.ensemble` | the three `constraints` lines; the four sections; 10-18 players | error | Wikipedia [V]; JAZZ.md | R2 |
 
 ## Sources
 

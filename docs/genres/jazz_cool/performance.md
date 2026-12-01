@@ -66,7 +66,8 @@ Only when the prompt asks (V2 section 9). Everything v1 learned about the engine
 | `melody.tessitura` | wind solo notes against the middle band | at least 75%; warn | Weimar measurement | R3 |
 | `performance.timing_feel` | declared placement per tempo; SD; maximum | +15 to +40 ms; SD at most 8 ms; maximum 60 ms (80 ms in `rubato` phrases); error | reference.md; limits hand-tuned | performance.general.R2 |
 | `performance.long_note_motion` | as shared, plus vibrato onset position and depth | at least 60%; onset after 50% of the note; at most ±25 cents; warn | hand-tuned | performance.general.R5 |
-| `performance.ornament_density` | share and kinds | 0-10%; allowed kinds as listed; warn | hand-tuned | performance.general.R6 |
+| `performance.ornament_density` | share | 0-10%; warn | hand-tuned | performance.general.R6 |
+| `performance.ornament_kinds` | kinds (note articulations) | allowed and not-allowed kinds as listed; the semitone depth of scoops and bends is not measured; warn | hand-tuned | performance.general.R6 |
 | `performance.loudness_span` | lead stem, per phrase | at least 3 LU; warn | hand-tuned | performance.general.R7 |
 | `melody.chord_fit` | solo notes | at least 70%; warn | hand-tuned | performance.general.R9 |
 | `performance.velocity_shape`, `performance.articulation_variety`, `performance.breath`, `performance.melody_intact`, `performance.vocal_ready` | as shared | shared | shared | performance.general |

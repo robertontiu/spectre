@@ -1,6 +1,11 @@
 """Jazz genre checks: the ids the step configs of docs/genres/jazz_cool, jazz_bigband and jazz_contemporary add
-("Checks needed", marked new). Each is off in base.d/jazz.json and switched on by the genre's checks.json.
-form.section_share is also named by docs/genres/joc_tiganesc/form.md; it is implemented once here, with a selector.
+("Checks needed", marked new), and (the integration section at the end) the rules of all four jazz genres, the
+swing combo's included, that a shared check named in the docs did not measure: the brief's line-up, the tension
+limit and the head statements of chordal-less cool, the big band's chairs and solo backgrounds, the shares with
+chordal none, ornament kinds, the return count, the kick under the bass, the strand's own curve, the master settings
+no override opens, and the genre's holistic locks. Each is off in base.d/jazz.json and switched on by the genre's
+checks.json. form.section_share is also named by docs/genres/joc_tiganesc/form.md; it is implemented once here,
+with a selector.
 
 Declarations they read (all optional unless the rule makes the declaration the rule; a missing one skips or fails
 as the doc says):
@@ -29,7 +34,21 @@ as the doc says):
            parts.marks.doubles: {track: source track}
            parts.marks.figures: [{"sec": name, "bar": 1-based bar of the section, "beat": 1-based beat (4.5 = the
                and of 4)}] (ensemble figures for the drums to catch; form kicks count too)
-  brief    strand, deviation, ensemble (the brief layer or its `proposed`)
+           form.marks.sections[sec].crowd: true (a crowd-raising section: growls and honks are not counted by
+               performance.ornament_kinds)
+  performance  note articulations (`"0:C4:4/fall"`): the kinds performance.ornament_kinds reads are grace, scoop,
+               fall, doit, shake, growl, honk, flutter, bend, ghost, tremolo, crushed, altissimo, trill, mordent,
+               turn, flip, subtone, read from the leading word (`fall-7`, `g+2`, `growl=0.8`); engine/sax.py plays
+               scoop, fall, doit, g (grace) and growl today, the rest are names a producer may mark. `acc` (an
+               accent), `ftr` (the violin's false trill) and the other playing marks are not ornament kinds
+  brief    strand, deviation, ensemble (the brief layer or its `proposed`). brief.ensemble reads an ensemble written
+               as a list (["tenor sax (line)", "2 trumpets", {"name": "bass", "count": 1, "line": false}]), a dict of
+               sections ({"sax": 5, "rhythm": ["piano", "bass", "drums"]}, or {"players": [...], "lines": [...],
+               "chordal": "none"}) or a comma-separated string; `constraints` lines as "key: value" strings
+  master   master.release.strand: master.locked_settings and spectrum.strand_target_dev map the brief's strand to
+               the jazz master strand (checks.json `release_strand`; "_" = no strand) when the layer names none
+  holistic marks.changes[*].lock: a change record naming a genre lock (head, head_parts, ostinato, meter) lets
+               holistic.genre_locks pass a change to it
 """
 from collections import Counter
 from math import gcd
@@ -1368,3 +1387,646 @@ def section_balance(ctx, step, p):
     if not out:
         return skip("no chair stems in the render")
     return R(out, p["max_db_over"], fail=bool(bad), items=bad, note="section RMS of the stems")
+
+
+# ================================================================ integration (2026-12-01): rules the docs named on
+# shared checks that do not take the setting. Each id below is the genre's own form of that rule.
+
+def chordal_of(ctx):
+    """The declared chordal instrument (palette marks, the palette layer, or the brief's ensemble), or None."""
+    ens = brief(ctx).get("ensemble")
+    e = ens.get("chordal") if isinstance(ens, dict) else None
+    if e is None and isinstance(ens, list):
+        e = next((x.get("chordal") for x in ens if isinstance(x, dict) and x.get("chordal")), None)
+    return ctx.marks("palette").get("chordal") or ctx.layer("palette").get("chordal") or e
+
+
+# ---------------------------------------------------------------- brief: the ensemble
+
+_ENS_META = ("chordal", "lead", "leads", "line", "lines", "note", "notes", "feature", "why", "comment")
+_FAM_WORDS = (("sax", ("sax", "alto", "tenor", "bari", "reed", "clarinet")),
+              ("trumpet", ("trumpet", "flugel", "tpt", "cornet")),
+              ("trombone", ("trombone", "bone", "tbn")),
+              ("rhythm", ("piano", "guitar", "bass", "drum", "kit", "vibe", "rhythm")))
+
+
+def _count_name(s):
+    """'2 trumpets' / '3x trombone' / 'tenor sax (line)' -> (name, count, line flag)."""
+    import re
+    s = str(s).strip()
+    line = bool(re.search(r"\((?:[^)]*\b)?line\b", s, re.I))
+    m = re.match(r"^(\d+)\s*[x*]?\s+(.*)$", s) or re.match(r"^(\d+)\s*x\s*(.*)$", s)
+    if m:
+        return m.group(2).strip(), int(m.group(1)), line
+    return s, 1, line
+
+
+def ensemble_items(ens):
+    """[{"name", "count", "line", "section"}] of a brief ensemble written as a list (strings or dicts), a dict
+    (players/instruments lists, or section: count / section: [players]) or a comma-separated string; None when it
+    cannot be read."""
+    import re
+    if ens is None:
+        return None
+    raw = []
+    if isinstance(ens, str):
+        raw = [x for x in re.split(r"[,;+]|\band\b", ens) if x.strip()]
+    elif isinstance(ens, list):
+        raw = list(ens)
+    elif isinstance(ens, dict):
+        lst = next((ens[k] for k in ("players", "instruments", "members", "list") if isinstance(ens.get(k), list)),
+                   None)
+        if lst is not None:
+            raw = list(lst)
+        else:
+            for k, v in ens.items():
+                if k in _ENS_META:
+                    continue
+                if isinstance(v, bool):
+                    continue
+                if isinstance(v, (int, float)):
+                    raw.append({"name": k, "count": int(v), "section": k})
+                elif isinstance(v, list):
+                    raw += [dict(x, section=k) if isinstance(x, dict) else {"name": str(x), "section": k} for x in v]
+                elif isinstance(v, str):
+                    raw.append({"name": v, "section": k})
+        lines = ens.get("lines") or ens.get("line")
+    else:
+        return None
+    out = []
+    for x in raw:
+        if isinstance(x, dict):
+            if set(x) <= set(_ENS_META):
+                continue
+            nm = x.get("name") or x.get("instrument") or x.get("inst") or x.get("type") or ""
+            n0, c0, l0 = _count_name(nm)
+            out.append({"name": n0.lower(), "count": int(x.get("count") or x.get("n") or c0),
+                        "line": bool(x.get("line") or l0 or str(x.get("role") or x.get("function")) == "line"),
+                        "section": x.get("section")})
+        elif isinstance(x, str):
+            n0, c0, l0 = _count_name(x)
+            if n0:
+                out.append({"name": n0.lower(), "count": c0, "line": l0, "section": None})
+    if isinstance(ens, dict) and isinstance(lines, list):
+        for it in out:
+            if any(str(l).lower() in it["name"] for l in lines):
+                it["line"] = True
+    return out or None
+
+
+def _is_bass(nm):
+    return "bass" in nm and not any(w in nm for w in ("clarinet", "trombone", "sax", "flute", "drum"))
+
+
+def _is_drummer(nm):
+    return any(w in nm for w in ("drum", "kit")) and "bass drum" not in nm
+
+
+def _family(it):
+    s = f"{it.get('section') or ''} {it['name']}".lower()
+    for fam, words in _FAM_WORDS:
+        if any(w in s for w in words):
+            if fam == "sax" and "bass" in s and "sax" not in s:
+                continue
+            return fam
+    return None
+
+
+@check("brief.ensemble")
+def brief_ensemble(ctx, step, p):
+    """The brief's ensemble against the genre's line-up rule: player count, one bass and one drummer, the big band's
+    sections, the line instruments marked and the chordal value; and the genre's constraints lines."""
+    B = brief(ctx)
+    bad, val = [], {}
+    cons = p.get("constraints") or {}
+    if cons:
+        lines = B.get("constraints") or []
+        lines = lines if isinstance(lines, list) else [lines]
+        got = {}
+        for ln in lines:
+            if isinstance(ln, str) and ":" in ln:
+                k, v = ln.split(":", 1)
+                got[k.strip().lower()] = v.strip().lower()
+            elif isinstance(ln, dict):
+                got.update({str(k).lower(): str(v).lower() for k, v in ln.items()})
+        for k, allowed in cons.items():
+            if k not in got:
+                bad.append(f"constraints: no '{k}:' line")
+            elif allowed and got[k] not in allowed:
+                bad.append(f"constraints: {k} {got[k]!r} not one of {allowed}")
+        val["constraints"] = {k: got.get(k) for k in cons}
+    items = ensemble_items(B.get("ensemble"))
+    if items is None:
+        if bad:
+            return R(val, "brief line-up and constraints", fail=True, items=bad)
+        return skip("no ensemble in the brief (brief.fields reports a missing field), or not readable")
+    n = sum(it["count"] for it in items)
+    val["players"] = n
+    if p.get("players"):
+        lo, hi = p["players"]
+        if not lo <= n <= hi:
+            bad.append(f"{n} players ({lo}-{hi})")
+    if p.get("one_bass"):
+        nb = sum(it["count"] for it in items if _is_bass(it["name"]))
+        val["bass"] = nb
+        if nb != 1:
+            bad.append(f"{nb} basses (exactly one)")
+    if p.get("one_drummer"):
+        nd = sum(it["count"] for it in items if _is_drummer(it["name"]))
+        val["drummers"] = nd
+        if nd != 1:
+            bad.append(f"{nd} drummers (exactly one)")
+    if p.get("sections"):
+        fams = Counter()
+        for it in items:
+            f = _family(it)
+            if f:
+                fams[f] += it["count"]
+        val["sections"] = dict(fams)
+        for f in p["sections"]:
+            if not fams.get(f):
+                bad.append(f"no {f} section named")
+    if p.get("lines_marked") and not any(it["line"] for it in items):
+        bad.append("no instrument marked as a line instrument")
+    if p.get("chordal"):
+        ch = chordal_of(ctx)
+        val["chordal"] = ch
+        if ch not in p["chordal"]:
+            bad.append(f"chordal {ch!r} is not one of {p['chordal']}")
+    return R(val, {k: p.get(k) for k in ("players", "one_bass", "one_drummer", "sections", "chordal")
+                   if p.get(k)}, fail=bool(bad), items=bad)
+
+
+# ---------------------------------------------------------------- harmony
+
+@check("harmony.tension_limit")
+def tension_limit(ctx, step, p):
+    """With chordal none: tensions beyond the seventh per chord symbol (intervals of 12 or more in the symbol's
+    quality) at most max_tensions."""
+    ch = chordal_of(ctx)
+    if ch is None:
+        return skip("chordal not declared yet (Palette)")
+    if p.get("when_chordal") and ch not in p["when_chordal"]:
+        return na(f"chordal {ch}")
+    tl = ctx.chord_timeline()
+    if not tl:
+        return skip("no chord timeline")
+    worst, bad, seen = 0, [], set()
+    for c in tl:
+        k = sum(1 for iv in c["ivs"] if iv >= 12)
+        worst = max(worst, k)
+        if k > p["max_tensions"] and c["sym"] not in seen:
+            seen.add(c["sym"])
+            bad.append(f"{c['sym']} ({c['sec']}): {k} tensions beyond the seventh")
+    return R(worst, p["max_tensions"], fail=bool(bad), items=bad[:12])
+
+
+# ---------------------------------------------------------------- form
+
+def _head_runs(ctx):
+    """[(first section, start bar0, bars)] of runs of adjacent head sections."""
+    ss = sec_list(ctx)
+    heads = {s["name"] for s in head_sections(ctx)}
+    runs, cur = [], None
+    for s in ss:
+        if s["name"] in heads:
+            if cur and cur[1] + cur[2] == s["bar0"]:
+                cur[2] += s["bars"]
+            else:
+                cur = [s["name"], s["bar0"], s["bars"]]
+                runs.append(cur)
+        else:
+            cur = None
+    return [tuple(r) for r in runs]
+
+
+@check("form.head_statements")
+def head_statements(ctx, step, p):
+    """A complete head (adjacent head sections covering the chorus form) starting in the first part of the track,
+    and a head (complete, or at least the given share of it) ending in the last part."""
+    ss = sec_list(ctx)
+    if not ss:
+        return skip("no arrangement")
+    cb = (chorus_form(ctx) or {}).get("bars")
+    if not cb:
+        return skip("no chorus form length (harmony.marks.chorus_form.bars)")
+    runs = _head_runs(ctx)
+    total = sum(s["bars"] for s in ss)
+    b0 = ss[0]["bar0"]
+    first = [r for r in runs if r[2] >= cb and (r[1] - b0) < total * p["first_within"]]
+    last = [r for r in runs if r[2] >= cb * p["last_min_share"] - 1e-6 and
+            (r[1] - b0 + r[2]) > total * (1 - p["last_within"])]
+    bad = []
+    if not first:
+        bad.append(f"no complete head ({cb} bars) starting in the first {p['first_within']:.0%} of the track")
+    if not last:
+        bad.append(f"no head of at least {p['last_min_share']:.0%} of the form ending in the last "
+                   f"{p['last_within']:.0%} of the track")
+    return R({"runs": [{"from": r[0], "bars": r[2]} for r in runs]},
+             {k: p[k] for k in ("first_within", "last_within", "last_min_share")}, fail=bool(bad), items=bad)
+
+
+# ---------------------------------------------------------------- palette
+
+def _fam_key(k):
+    k = str(k).lower()
+    if "trombone" in k or "bone" in k or "tbn" in k:
+        return "trombone"
+    if "trumpet" in k or "tpt" in k or "brass" == k:
+        return "trumpet"
+    if "sax" in k or "reed" in k:
+        return "sax"
+    return k
+
+
+@check("palette.section_chairs")
+def section_chairs(ctx, step, p):
+    """Each named horn section has at least min_chairs chairs, each chair its own (single-voice) track."""
+    C = chairs(ctx)
+    have = {}
+    for k, d in C.items():
+        have.setdefault(_fam_key(k), []).extend(d["chairs"])
+    bad, val = [], {}
+    for sec in p["sections"]:
+        ch = have.get(sec) or []
+        val[sec] = len(ch)
+        if len(ch) < p["min_chairs"]:
+            bad.append(f"{sec}: {len(ch)} chairs (at least {p['min_chairs']})")
+        for t in ch:
+            ns = [n for n in ctx.notes("written", [t]) if n["midi"] is not None]
+            if not ns:
+                continue
+            on = Counter(round(n["pos16"], 2) for n in ns)
+            sh = sum(c for c in on.values() if c > 1) / len(ns)
+            if sh > p["max_chord_share"]:
+                bad.append(f"{sec}: {t} plays {sh:.0%} of its notes as chords (one chair per track)")
+    return R(val, {"min_chairs": p["min_chairs"]}, fail=bool(bad), items=bad)
+
+
+# ---------------------------------------------------------------- parts (chordal none)
+
+def _with(p, **kw):
+    q = dict(p)
+    q.update(kw)
+    return q
+
+
+@check("parts.chart_fidelity_by_chordal")
+def chart_fidelity_by_chordal(ctx, step, p):
+    """With a chordal instrument: parts.chart_fidelity at `share`. With chordal none: the third (or the suspension)
+    sounds in at least `share_none` of chord spans (the seventh not required), with no undeclared pitch class."""
+    from .music import chart_fidelity, _allowed_pcs, _tensions, _part_tracks
+    ch = chordal_of(ctx)
+    if ch != "none":
+        r = chart_fidelity(ctx, step, _with(p, share=p["share"]))
+        if isinstance(r, dict) and "note" not in r and ch is None:
+            r["note"] = "chordal not declared: the chordal-instrument share applies"
+        return r
+    tl = ctx.chord_timeline()
+    if not tl:
+        return skip("no chord timeline")
+    tr = [t for t in _part_tracks(ctx) if not ctx.is_drum(t)]
+    bt = ctx.bass_tracks()
+    ns = [n for n in ctx.notes("written", list(set(tr) | set(bt) | set(ctx.lead_tracks()))) if n["midi"] is not None]
+    pas = {str(x) for x in (ctx.marks("parts").get("passing") or [])}
+    tot = ok = 0
+    miss = []
+    for c in tl:
+        if c["e"] - c["s"] < p.get("min16", 4) or c["root"] is None:
+            continue
+        sn = [n for n in ns if c["s"] - 0.5 <= n["pos16"] < c["e"] - 0.5]
+        if not sn:
+            continue
+        tot += 1
+        allowed = _allowed_pcs(c, _tensions(p), ctx.drone_pcs(c["sec"])) or set()
+        got = {n["midi"] % 12 for n in sn}
+        stray = {g for g in got - allowed
+                 if not any(f"{n['track']}:{round(n['pos16'])}" in pas for n in sn if n["midi"] % 12 == g)}
+        third = {(c["root"] + iv) % 12 for iv in c["ivs"] if iv % 12 in (3, 4)}
+        if not third:
+            third = {(c["root"] + iv) % 12 for iv in c["ivs"] if iv % 12 in (2, 5)}
+        if not stray and (not third or third & got):
+            ok += 1
+        else:
+            miss.append(f"{c['sec']} {c['sym']} bar {c['s'] / 16 + 1:.0f}: " +
+                        (f"undeclared pcs {sorted(stray)}" if stray else "no third or suspension"))
+    if not tot:
+        return skip("no part notes over chords")
+    return R(rnd(ok / tot), p["share_none"], fail=ok / tot < p["share_none"], items=miss[:12],
+             note="chordal none: third or suspension per span")
+
+
+@check("bass.chart_by_chordal")
+def bass_chart_by_chordal(ctx, step, p):
+    """Root or chart bass on chord onsets (share, or share_none with chordal none: bass.follows_chart), and a chord
+    tone on beats 1 and 3 (beat13_share)."""
+    from .music import follows_chart
+    ch = chordal_of(ctx)
+    sh = p["share_none"] if ch == "none" else p["share"]
+    r = follows_chart(ctx, step, _with(p, share=sh))
+    if not isinstance(r, dict) or "skip" in r or "na" in r:
+        return r
+    tl = ctx.chord_timeline()
+    ns = [n for n in ctx.notes("written", ctx.bass_tracks()) if n["midi"] is not None]
+    tot = hit = 0
+    miss = []
+    for n in ns:
+        if round(n["pos16"] % 16, 2) not in (0.0, 8.0):
+            continue
+        c = next((c for c in tl if c["s"] - 1e-6 <= n["pos16"] < c["e"] - 1e-6), None)
+        if not c or c["root"] is None:
+            continue
+        tot += 1
+        tones = {(c["root"] + iv) % 12 for iv in c["ivs"] if iv < 12} | ({c["bass"]} if c["bass"] is not None else set())
+        if n["midi"] % 12 in tones:
+            hit += 1
+        else:
+            miss.append(f"{c['sec']} {c['sym']} bar {n['pos16'] / 16 + 1:.0f} beat {int(n['pos16'] % 16 / 4) + 1}")
+    b13 = hit / tot if tot else None
+    fail = bool(r.get("fail")) or (b13 is not None and b13 < p["beat13_share"])
+    items = list(r.get("items") or []) + [f"no chord tone: {m}" for m in miss[:8]]
+    return R({"onsets": r.get("value"), "beats_1_3": rnd(b13) if b13 is not None else None},
+             {"onsets": sh, "beats_1_3": p["beat13_share"]}, fail=fail, items=items,
+             note=f"chordal {ch}" if ch else "chordal not declared: the chordal-instrument share applies")
+
+
+# ---------------------------------------------------------------- performance: ornament kinds
+
+_ORN_KINDS = (("grace", ("g", "grace")), ("scoop", ("scoop",)), ("fall", ("fall",)), ("doit", ("doit",)),
+              ("shake", ("shake",)), ("growl", ("growl",)), ("honk", ("honk",)), ("flutter", ("flutter",)),
+              ("bend", ("bend",)), ("ghost", ("ghost", "gh")), ("tremolo", ("trem", "tremolo", "rep", "repeat")),
+              ("crushed", ("crush", "crushed")), ("altissimo", ("alt", "altissimo", "squeal")),
+              ("trill", ("tr", "trill")), ("mordent", ("mord",)), ("turn", ("turn",)), ("flip", ("flip",)),
+              ("subtone", ("subtone",)))
+
+
+def orn_kind(a):
+    import re
+    m = re.match(r"^([a-z]+)", str(a).lower())
+    if not m:
+        return None
+    w = m.group(1)
+    for k, ws in _ORN_KINDS:
+        if w in ws:
+            return k
+    return None
+
+
+def _phrases(ns, rest16):
+    out, cur = [], []
+    for n in ns:
+        if cur and (n["pos16"] - max(m["pos16"] + m["dur16"] for m in cur) >= rest16 or n["sec"] != cur[-1]["sec"]):
+            out.append(cur)
+            cur = []
+        cur.append(n)
+    if cur:
+        out.append(cur)
+    return out
+
+
+@check("performance.ornament_kinds")
+def ornament_kinds(ctx, step, p):
+    """The lead's ornament kinds (note `art`): none outside `allowed` (when given), none in `forbidden`; falls end
+    at most fall_phrase_max of the phrases; rough kinds (growl, honk) in at most rough_phrases_max phrases outside
+    sections the form marks `crowd: true`."""
+    ns = sorted((n for n in ctx.notes("perf", ctx.lead_tracks()) if n["midi"] is not None),
+                key=lambda n: n["pos16"])
+    if not ns:
+        return skip("no lead")
+    kinds = Counter()
+    bad = []
+    for n in ns:
+        for a in n.get("art") or []:
+            k = orn_kind(a)
+            if k:
+                kinds[k] += 1
+    if p.get("allowed") is not None:
+        off = sorted(k for k in kinds if k not in p["allowed"] and k != "subtone")
+        if off:
+            bad.append(f"kinds outside the idiom: {off}")
+    hit = sorted(k for k in kinds if k in (p.get("forbidden") or []))
+    if hit:
+        bad.append(f"forbidden kinds: {hit}")
+    val = {"kinds": dict(kinds)}
+    ph = _phrases(ns, p["rest16"])
+    if p.get("fall_phrase_max") is not None and ph:
+        fe = sum(1 for x in ph if any(orn_kind(a) == "fall" for a in (x[-1].get("art") or [])))
+        val["fall_end_share"] = rnd(fe / len(ph))
+        if fe / len(ph) > p["fall_phrase_max"]:
+            bad.append(f"falls end {fe} of {len(ph)} phrases ({fe / len(ph):.0%}; at most {p['fall_phrase_max']:.0%})")
+    if p.get("rough_phrases_max") is not None:
+        rough = set(p.get("rough_kinds") or ["growl", "honk"])
+        rp = [x for x in ph if not fsec(ctx, x[0]["sec"], "crowd") and
+              any(orn_kind(a) in rough for n in x for a in (n.get("art") or []))]
+        val["rough_phrases"] = len(rp)
+        if len(rp) > p["rough_phrases_max"]:
+            bad.append(f"{len(rp)} phrases with {'/'.join(sorted(rough))} outside crowd sections "
+                       f"(at most {p['rough_phrases_max']})")
+    return R(val, {k: p.get(k) for k in ("allowed", "forbidden", "fall_phrase_max", "rough_phrases_max")
+                   if p.get(k) is not None}, fail=bool(bad), items=bad)
+
+
+# ---------------------------------------------------------------- mix
+
+@check("mix.return_count")
+def return_count(ctx, step, p):
+    """The number of named returns (mix.returns) at most max_returns; no send requirement (mix.space_count has one)."""
+    from .music import _returns
+    rs = list(_returns(ctx))
+    return R(len(rs), p["max_returns"], fail=len(rs) > p["max_returns"],
+             items=[f"{len(rs)} returns: {rs}"] if len(rs) > p["max_returns"] else [])
+
+
+@check("mix.solo_backgrounds", needs=("render",))
+def solo_backgrounds(ctx, step, p):
+    """In solo sections: the soloist's stem at least min_db over the sum of the other horn stems (the backgrounds)."""
+    ss = solo_sections(ctx)
+    if not ss:
+        return skip("no solo section")
+    n = A.need(ctx)
+    if n:
+        return n
+    if not ctx.meta():
+        return skip("no render meta")
+    horns = {t for d in chairs(ctx).values() for t in d["chairs"]} | \
+        {t for t in ctx.tracks if instrument(ctx, t)}
+    spans = {nm: (a, b) for nm, a, b in A.section_spans(ctx)}
+    out, bad = {}, []
+    for s in ss:
+        solo = [t for t in soloist_tracks(ctx, s["name"]) if t in ctx.tracks]
+        bg = sorted(horns - set(solo))
+        if not solo or not bg or s["name"] not in spans:
+            continue
+        se, hop = A.stem_env(ctx, solo)
+        be, _ = A.stem_env(ctx, bg)
+        if se is None or be is None:
+            continue
+        a, b = spans[s["name"]]
+        x, y = A.env_db(se, hop, a, b), A.env_db(be, hop, a, b)
+        if x is None or y is None or y < -90:
+            continue
+        out[s["name"]] = rnd(x - y, 1)
+        if x - y < p["min_db"]:
+            bad.append(f"{s['name']}: soloist {x - y:+.1f} dB over the backgrounds (at least {p['min_db']})")
+    if not out:
+        return skip("no solo section with a soloist and background stems")
+    return R(out, p["min_db"], fail=bool(bad), items=bad, note="section RMS of the stems")
+
+
+@check("clarity.kick_under_bass", needs=("render", "stems"))
+def kick_under_bass(ctx, step, p):
+    """The kick stem's level between lo_hz and sub_hz at least min_db under the bass stem's, in the peak section
+    (sections: "peak") or every section ("all")."""
+    n = A.need(ctx)
+    if n:
+        return n
+    kick = drum_tracks(ctx, {"kick"})
+    bass = ctx.bass_tracks()
+    if not kick or not bass:
+        return na("no kick stem or no bass stem")
+    TH = A.third()
+    sel = (TH >= p.get("lo_hz", 20)) & (TH < p["sub_hz"])
+    names = [s for s, _, _ in A.section_spans(ctx)] if p.get("sections") == "all" else [None]
+    out, bad = {}, []
+    for s in names:
+        sb = A.stem_bands(ctx, s)
+        kb = sum(sb["bands"][t][sel].sum() for t in kick if t in sb["bands"])
+        bb = sum(sb["bands"][t][sel].sum() for t in bass if t in sb["bands"])
+        if kb <= 0 or bb <= 0:
+            continue
+        d = float(10 * np.log10(bb / kb))
+        out[sb["section"]] = rnd(d, 1)
+        if d < p["min_db"]:
+            bad.append(f"{sb['section']}: kick {d:.1f} dB under the bass below {p['sub_hz']} Hz (at least {p['min_db']})")
+    if not out:
+        return skip("kick or bass silent in the measured sections")
+    return R(out, p["min_db"], fail=bool(bad), items=bad)
+
+
+class _ReleaseCtx:
+    """A ctx whose master layer names the release strand the genre maps the brief's strand to."""
+    def __init__(self, ctx, st):
+        self._c, self._st = ctx, st
+
+    def __getattr__(self, k):
+        return getattr(self._c, k)
+
+    def layer(self, ly):
+        d = self._c.layer(ly)
+        if ly == "master" and self._st and not (d.get("release") or {}).get("strand"):
+            d = dict(d)
+            d["release"] = dict(d.get("release") or {}, strand=self._st)
+        return d
+
+
+def release_strand(ctx, p):
+    m = p.get("release_strand") or {}
+    s = strand(ctx)
+    return m.get(s if s is not None else "_", m.get("_"))
+
+
+@check("spectrum.strand_target_dev", needs=("render",))
+def strand_target_dev(ctx, step, p):
+    """spectrum.target_dev against the curve of the master strand the genre maps the brief's strand to
+    (release_strand), when the master layer names none yet."""
+    return A.target_dev(_ReleaseCtx(ctx, release_strand(ctx, p)), step, p)
+
+
+# ---------------------------------------------------------------- master
+
+@check("master.locked_settings")
+def locked_settings(ctx, step, p):
+    """The master's release strand (master.release.strand, else the brief's strand where it names a master strand)
+    is the one the genre maps the brief's strand to; `locked` settings equal their value whatever the overrides say
+    (master.settings_from_genre accepts any override with a reason); the level stays in lufs_range; the master report
+    shows no EQ boost at or above no_boost_above_hz (when there is a report)."""
+    M = ctx.layer("master")
+    rel = M.get("release") or {}
+    ov = ctx.marks("master").get("overrides") or {}
+    bad, val = [], {}
+    want = release_strand(ctx, p)
+    if p.get("release_strand"):
+        import master as MA
+        got = rel.get("strand") or (ctx.strand if ctx.strand in MA.strands(ctx.engine_genre or "") else None)
+        val["strand"] = got
+        if got != want:
+            bad.append(f"release strand {got!r}; the brief's strand {strand(ctx)!r} takes {want!r}")
+    from .music import release_settings
+    _, s, err = release_settings(_ReleaseCtx(ctx, want))
+    for k, v in (p.get("locked") or {}).items():
+        got = rel.get(k, (M.get("master") or {}).get(k, s.get(k)))
+        val[k] = got
+        if got is not None and got != v:
+            bad.append(f"{k} {got!r}: locked at {v!r} in this genre" + (" (an override does not open it)"
+                                                                        if ov.get(k) else ""))
+    if p.get("lufs_range"):
+        lv = rel.get("lufs", (M.get("master") or {}).get("lufs", s.get("lufs")))
+        val["lufs"] = lv
+        lo, hi = p["lufs_range"]
+        if lv is not None and not lo <= float(lv) <= hi:
+            bad.append(f"level {lv} LUFS outside {lo} to {hi} (an override reason does not widen it)")
+    note = None
+    if p.get("no_boost_above_hz"):
+        rep = ctx.master_report()
+        if rep:
+            up = {k: g for k, g in (rep.get("eq_db") or {}).items()
+                  if float(k) >= p["no_boost_above_hz"] - 1 and g > p.get("boost_tol_db", 0)}
+            val["boost_above"] = up
+            if up:
+                bad.append(f"EQ boost at or above {p['no_boost_above_hz']} Hz: {up}")
+        else:
+            note = "no master report: the boost part waits for the master"
+    return R(val, {k: p.get(k) for k in ("release_strand", "locked", "lufs_range", "no_boost_above_hz")
+                   if p.get(k)}, fail=bool(bad), items=bad, note=note)
+
+
+# ---------------------------------------------------------------- holistic
+
+def _lock_events(ctx, layers, lock):
+    """The note events (holistic._events strings) a genre lock covers in a layer set."""
+    from .holistic import _events
+    if lock == "head":
+        return sorted(_events((layers or {}).get("melody")))
+    if lock == "head_parts":
+        pm = ((layers or {}).get("parts") or {}).get("marks") or {}
+        tr = set()
+        cn = pm.get("counter") or []
+        tr |= set(cn if isinstance(cn, list) else cn.keys())
+        hs = {s["name"] for s in head_sections(ctx)}
+        hm = pm.get("harmonised") or []
+        if isinstance(hm, dict):
+            tr |= {t for k, v in hm.items() if k in hs for t in v}
+        else:
+            tr |= {t for x in hm if isinstance(x, dict) and x.get("sec") in hs for t in x.get("tracks") or []}
+        arr = ((layers or {}).get("form") or {}).get("arrangement") or []
+        pats = {pn for a in arr if a.get("name") in hs for pn in a.get("play") or []}
+        return sorted(e for e in _events((layers or {}).get("parts"))
+                      if e.split("/")[0] in pats and e.split("/")[1] in tr)
+    if lock == "ostinato":
+        bt = set(ctx.bass_tracks())
+        return sorted(e for e in _events((layers or {}).get("groove")) if e.split("/")[1] in bt)
+    if lock == "meter":
+        import json
+        return [json.dumps(((((layers or {}).get("groove") or {}).get("marks") or {}).get("meter")), sort_keys=True)]
+    return []
+
+
+@check("holistic.genre_locks")
+def genre_locks(ctx, step, p):
+    """The genre's extra holistic locks (head: the melody's notes; head_parts: parts declared counter or harmonised
+    in head sections; ostinato: the groove layer's bass notes; meter: groove.marks.meter) unchanged since the
+    snapshot, unless a change record names the lock (`"lock": "<name>"`)."""
+    from .holistic import snap_layers, no_snap, records
+    before = snap_layers(ctx)
+    if before is None:
+        return no_snap()
+    allow = {str(r.get("lock")) for ly in (ctx.layers or {}) for r in records(ctx, ly) if r.get("lock")}
+    bad, val = [], {}
+    for lk in p["locks"]:
+        a, b = _lock_events(ctx, before, lk), _lock_events(ctx, ctx.layers, lk)
+        ch = len(set(a) ^ set(b)) if lk != "meter" else int(a != b)
+        val[lk] = ch
+        if ch and lk not in allow:
+            bad.append(f"{lk}: {ch} change(s) with no change record naming the lock")
+    return R(val, 0, fail=bool(bad), items=bad, note=f"opened by records: {sorted(allow & set(p['locks']))}"
+             if allow & set(p["locks"]) else None)

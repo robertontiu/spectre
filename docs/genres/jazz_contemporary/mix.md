@@ -20,7 +20,7 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). Two pictures, one per strand. T
 
 ## EQ map
 
-Rhythm-section rows: the v1 `jazz` map (engine/eqmaps.json, tolerance 9 dB) [R: reference.md "EQ map", with a source per row]. Rows for `lead`, `ep`, `pad`, `perc` and the electric bass are new and hand-tuned (README open issue 4).
+Rhythm-section rows: the v1 `jazz` map (engine/eqmaps.json, tolerance 9 dB) [R: reference.md "EQ map", with a source per row]. Rows for `lead`, `ep`, `pad`, `perc` and the electric bass are new and hand-tuned (README open issue 4). The map is `jazz_contemporary` in engine/eqmaps.json (one `bass` row covers upright and electric: the electric's 700 Hz edge widens the upright's 800 Hz band): set the mix layer's `genre` to `jazz_contemporary` for `eq: auto` to use it.
 
 | Role | High-pass | Cut or control | Owns | Source |
 |---|---|---|---|---|
@@ -69,10 +69,11 @@ Rhythm-section rows: the v1 `jazz` map (engine/eqmaps.json, tolerance 9 dB) [R: 
 | `mix.bus_dynamics` (new; shared with `jazz_cool`) | sidechain or ducking present; mix-bus compressor ratio and largest gain reduction; mix-bus limiter gain reduction in the premaster | acoustic: none, 2:1, 3 dB, 1 dB. groove: 4:1, 4 dB, limiter bypassed; error | Tape Op 91; SonicScoop; values hand-tuned | R1 |
 | `clarity.masked_share` | bass against its doubling and the reverse; the lead; any stem | 50%; 35%; 90% | hand-tuned; shared | R2; mix.general.R2 |
 | `mix.timing_untouched` (new; shared with `jazz_cool`) | per track: mix-layer delay or alignment offset | at most 1 ms; error | reference.md | R3 |
-| `spectrum.target_dev` | premaster against the strand's curve | ±4 dB per region; warn | shared | mix.general.R1 |
+| `spectrum.strand_target_dev` (`spectrum.target_dev` off) | premaster against the strand's curve (`jazz_contemporary_acoustic` or `_groove`) | ±4 dB per region; warn | shared | mix.general.R1 |
 | `mix.low_end_mono` | below 80 Hz (acoustic), 100 Hz (groove) | at least 0.9; error | hand-tuned | mix.general.R4 |
 | `mix.lead_level` | lead against the rest in theme sections | 0 to +3 dB; warn | hand-tuned | mix.general.R7 |
-| `mix.returns_filtered` | high-pass per return; number of returns | at least 150 Hz; at most 3; warn | hand-tuned | mix.general.R10 |
+| `mix.returns_filtered` | high-pass per return | at least 150 Hz; warn | hand-tuned | mix.general.R10 |
+| `mix.return_count` | number of returns | at most 3; warn | hand-tuned | mix.general.R10 |
 | `mix.width` | side minus mid | -16 to -8 LU (acoustic); -14 to -6 LU (groove); warn | hand-tuned, unmeasured | mix.general.R11 |
 | `clarity.crest` | mid-region crest in the peak section | 10 dB (acoustic); 8 dB (groove); warn | hand-tuned | mix.general.R12 |
 | `mix.eq_extreme` | largest static EQ move per band | 4 dB (acoustic); 6 dB (groove); warn | hand-tuned | mix.general.R13 |

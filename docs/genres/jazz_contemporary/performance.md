@@ -47,7 +47,8 @@ Only when the prompt asks (V2 section 9). [reference.md](reference.md) "Voice mo
 | `performance.solo_density` (new; shared with `jazz_cool`) | notes per second per solo | 2.0-6.0; warn | Weimar measurement of neighbouring styles; quantile choice hand-tuned | R2 |
 | `performance.timing_feel` | placement, SD, maximum | straight: -5 to +15 ms, SD 4-15 ms, maximum 40 ms; swing: +15 to +40 ms; error | hand-tuned; reference.md | performance.general.R2 |
 | `performance.long_note_motion` | sustaining leads only | at least 60%; warn | shared | performance.general.R5 |
-| `performance.ornament_density` | share and kinds | 0-15%; allowed kinds as listed; warn | hand-tuned | performance.general.R6 |
+| `performance.ornament_density` | share | 0-15%; warn | hand-tuned | performance.general.R6 |
+| `performance.ornament_kinds` | kinds (note articulations) | allowed kinds as listed; the semitone depth of scoops and bends is not measured; warn | hand-tuned | performance.general.R6 |
 | `performance.loudness_span` | lead stem per phrase | at least 6 LU; warn | hand-tuned | performance.general.R7 |
 | `melody.chord_fit` | solo notes on strong pulses | at least 60%; warn | hand-tuned | performance.general.R9 |
 | `performance.velocity_shape`, `performance.articulation_variety`, `performance.breath`, `performance.melody_intact`, `performance.vocal_ready` | as shared | shared | shared | performance.general |

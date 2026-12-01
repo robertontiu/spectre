@@ -3,7 +3,7 @@
  "engine_genre": "jazz",
  "_about": "Check settings of docs/genres/jazz_cool/*.md ('Checks' tables, overrides, 'Checks needed'). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here.",
  "checks": {
-  "brief.fields": ["error", {"strands": ["classic"]}, "brief.md R1: strand null or classic; the ensemble's size and chordal are measured by palette.cast"],
+  "brief.fields": ["error", {"strands": ["classic"]}, "brief.md R1: strand null or classic (the ensemble's size, line instruments and chordal: brief.ensemble)"],
   "brief.in_genre_range": ["error", {"tempo": [60, 240], "length": "4:00-6:40", "length_by_strand": {"classic": "3:05-5:20"}}, "brief.md brief.general.R4: measured (reference.md)"],
   "tension.respiro_rise": ["off", null, "form.md: form.general.R7 off; a jazz valley is a quiet chorus, not a breakdown that must rise"],
   "groove.syncopation_index": ["off", null, "groove.md: groove.general.R5 off; the time-keeping pattern is unsyncopated by design"],
@@ -20,28 +20,30 @@
   "groove.microtiming_range": ["error", {"sd_ms": 10, "max_ms": 30}, "groove.md groove.general.R2; hand-tuned inside the sourced limits"],
   "groove.velocity_levels": ["warn", {"levels": 3, "ghost": [0.15, 0.3]}, "groove.md groove.general.R4; hand-tuned (v1)"],
   "groove.roll_rate": ["warn", null, "groove.md groove.general.R6: press and brush rolls are vocabulary"],
-  "parts.chart_fidelity": ["error", {"share": 0.95}, "parts.md parts.general.R3: 95% of spans (70% for the third with chordal none is not modelled); hand-tuned"],
+  "parts.chart_fidelity": ["off", null, "parts.md parts.general.R3: replaced by parts.chart_fidelity_by_chordal (95% with a chordal instrument, the third in 70% with chordal none)"],
   "performance.timing_feel": ["error", {"placement_ms": [15, 40], "sd_ms": [0, 8], "max_ms": 60}, "performance.md performance.general.R2: placement +15 to +40 ms, SD at most 8 ms, max 60 ms; limits hand-tuned"],
-  "performance.ornament_density": ["warn", {"band": [0, 0.1]}, "performance.md performance.general.R6: 0-10%; hand-tuned"],
+  "performance.ornament_density": ["warn", {"band": [0, 0.1]}, "performance.md performance.general.R6: 0-10% (the kinds: performance.ornament_kinds); hand-tuned"],
   "performance.loudness_span": ["warn", {"min_lu": 3}, "performance.md performance.general.R7: at least 3 LU; hand-tuned"],
-  "mix.returns_filtered": ["warn", {"hpf_min": 200}, "mix.md R2 (Senior; White): high-pass at least 200 Hz"],
+  "mix.returns_filtered": ["warn", {"hpf_min": 200}, "mix.md R2 (Senior; White): high-pass at least 200 Hz (the count and the sends: mix.space_count)"],
   "clarity.masked_share": ["error", {"lead_max": 0.35}, "mix.md mix.general.R2: lead 35%; hand-tuned"],
   "mix.low_end_mono": ["error", {"below_hz": 80}, "mix.md mix.general.R4: mono below 80 Hz; v1, hand-tuned"],
   "mix.lead_level": ["warn", {"range_db": [0, 3]}, "mix.md mix.general.R7: lead 0 to +3 dB in head sections; hand-tuned"],
   "mix.width": ["warn", {"range_lu": [-16, -8]}, "mix.md mix.general.R11; hand-tuned, unmeasured"],
   "clarity.crest": ["warn", {"min_db": 10}, "mix.md mix.general.R12; hand-tuned"],
   "mix.eq_extreme": ["warn", {"max_db": 4}, "mix.md mix.general.R13; hand-tuned"],
-  "spectrum.target_dev": ["warn", {"region_db": 4, "top_deficit_db": 3, "top_from_hz": 1000}, "mix.md mix.general.R1 (4 dB per region); master.md master.general.R4: at most 3 dB at 1-16 kHz; hand-tuned"],
+  "spectrum.target_dev": ["off", null, "mix.md mix.general.R1: replaced by spectrum.strand_target_dev (the jazz_cool curves, not the genre's jazz_combo)"],
   "master.plr": ["warn", {"min": 14}, "master.md master.general.R5; hand-tuned"],
   "master.low_end_mono": ["error", {"min_corr": 0.9}, "master.md master.general.R7: below 80 Hz, at least 0.9; v1, hand-tuned"],
-  "master.width": ["warn", {"range_lu": [-16, -8]}, "master.md master.general.R9; hand-tuned, unmeasured"]
+  "master.width": ["warn", {"range_lu": [-16, -8]}, "master.md master.general.R9; hand-tuned, unmeasured"],
+  "spectrum.strand_target_dev": ["warn", {"region_db": 4, "top_deficit_db": 3, "top_from_hz": 1000, "release_strand": {"_": "cool", "classic": "cool_classic"}}, "mix.md mix.general.R1 (4 dB per region); master.md master.general.R4: at most 3 dB at 1-16 kHz; against jazz_cool_modern or jazz_cool_classic; hand-tuned"]
  },
  "steps": {
   "palette": {
    "palette.cast": ["error", {"players": [3, 9], "max_compers": 1, "chordal": ["piano", "guitar", "vibraphone", "none"]}, "palette.md R1 (Carnegie Hall; Levine via reference.md)"]
   },
   "harmony": {
-   "harmony.chorus_form": ["error", {"lengths": [12, 16, 24, 32]}, "harmony.md R2 (Berliner)"]
+   "harmony.chorus_form": ["error", {"lengths": [12, 16, 24, 32]}, "harmony.md R2 (Berliner)"],
+   "harmony.tension_limit": ["warn", null, "harmony.md R3: with chordal none at most 1 tension beyond the seventh per symbol; hand-tuned"]
   },
   "melody": {
    "melody.tessitura": ["warn", {"scope": "head", "share": 0.8}, "melody.md R1: Weimar Jazz Database; share hand-tuned"],
@@ -49,7 +51,8 @@
   },
   "form": {
    "form.section_share": ["warn", null, "form.md R1: at most 50% solo bars, at most 2 choruses (3 on a 12-bar form); Weimar measurement, share hand-tuned"],
-   "loops.run_bars": ["warn", null, "form.md form.general.R6: not calibrated on swing"]
+   "loops.run_bars": ["warn", null, "form.md form.general.R6: not calibrated on swing"],
+   "form.head_statements": ["error", null, "form.md R2 (Berliner; 'Birth of the Cool' [V]): a complete head in the first third, a head (or its last half) in the last third"]
   },
   "groove": {
    "groove.swing_kit_roles": ["warn", null, "groove.md R1 (Riley via reference.md); hand-tuned"],
@@ -65,17 +68,32 @@
    "parts.counter_independence": ["warn", null, "parts.md R2; hand-tuned"],
    "parts.block_voicing": ["warn", null, "parts.md R3; hand-tuned"],
    "melody.tessitura": ["warn", {"scope": "winds", "share": 0.8}, "parts.md R4: measured for saxophones and trumpet, others hand-tuned"],
-   "bass.follows_chart": ["warn", {"share": 0.6}, "parts.md parts.general.R4: at least 60% (75% with chordal none is not modelled); hand-tuned"]
+   "bass.follows_chart": ["off", null, "parts.md parts.general.R4: replaced by bass.chart_by_chordal (60%, or 75% with chordal none; chord tone on 1 and 3)"],
+   "parts.chart_fidelity_by_chordal": ["error", null, "parts.md parts.general.R3: 95% of spans, or the third in 70% with chordal none; hand-tuned"],
+   "bass.chart_by_chordal": ["warn", null, "parts.md parts.general.R4: 60% (75% with chordal none); a chord tone on 85% of beats 1 and 3; hand-tuned"]
   },
   "performance": {
    "performance.swing_recipe": ["warn", null, "performance.md R1 (Friberg & Sundstrom; Nelias et al.); tolerance hand-tuned"],
    "performance.solo_density": ["warn", null, "performance.md R2: Weimar measurement; quantile choice hand-tuned"],
-   "melody.tessitura": ["warn", {"scope": "solos", "share": 0.75}, "performance.md R3: Weimar measurement"]
+   "melody.tessitura": ["warn", {"scope": "solos", "share": 0.75}, "performance.md R3: Weimar measurement"],
+   "performance.ornament_kinds": ["warn", {"allowed": ["scoop", "fall", "grace", "ghost", "bend"], "forbidden": ["growl", "flutter", "honk", "altissimo", "shake"]}, "performance.md performance.general.R6: allowed and not allowed kinds (Carnegie Hall [V]; palette.md)"]
   },
   "mix": {
    "mix.bus_dynamics": ["error", null, "mix.md R1 (Senior; White via reference.md)"],
    "mix.timing_untouched": ["error", null, "mix.md R4 (reference.md)"],
-   "clarity.low_end_owner": ["warn", {"sub_hz": 120, "kick_under_bass_db": 6}, "mix.md R3: kick at least 6 dB under the bass below 120 Hz; hand-tuned"]
+   "clarity.kick_under_bass": ["warn", {"sub_hz": 120, "lo_hz": 20, "min_db": 6, "sections": "all"}, "mix.md R3: below 120 Hz the kick at least 6 dB under the bass in every section; hand-tuned"],
+   "mix.space_count": ["warn", {"max_returns": 2}, "mix.md R2: at most 2 returns; every instrument sends to the room (reference.md)"],
+   "spectrum.strand_target_dev": ["warn", null, "mix.md mix.general.R1"]
+  },
+  "brief": {
+   "brief.ensemble": ["error", {"players": [3, 9], "lines_marked": true, "chordal": ["piano", "guitar", "vibraphone", "none"]}, "brief.md R1 (Carnegie Hall; Wikipedia 'Birth of the Cool' [V])"]
+  },
+  "master": {
+   "spectrum.strand_target_dev": ["warn", null, "master.md master.general.R4"],
+   "master.locked_settings": ["error", {"release_strand": {"_": "cool", "classic": "cool_classic"}, "locked": {"dynamics": "keep"}, "no_boost_above_hz": 6300}, "master.md R1: dynamics keep (no clipper, no multiband) and no boost above 6.3 kHz, not overridable (Senior; White; reference.md)"]
+  },
+  "holistic": {
+   "holistic.genre_locks": ["error", {"locks": ["head", "head_parts"]}, "holistic.md R1: the head and the parts declared counter or harmonised in head statements"]
   }
  }
 }

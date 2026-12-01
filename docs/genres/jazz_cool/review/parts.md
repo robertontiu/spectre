@@ -19,5 +19,5 @@ Derived from [../parts.md](../parts.md). Only its `[judge]` rules, as goals. Rea
   - Fail when: the comper plays through such a passage as densely as elsewhere and the ledger gives no reason. With `chordal: none` this goal passes.
 
 - `parts.jazz_cool.R9` **Without a piano, a named voice carries the guide tones.**
-  - Evidence: the palette's `chordal`; the ledger's statement per section; the `parts.chart_fidelity` result per section.
+  - Evidence: the palette's `chordal`; the ledger's statement per section; the `parts.chart_fidelity_by_chordal` result per section.
   - Fail when: `chordal` is `none` and a section has no named guide-tone voice, or the check result for a section is under the configured share with no entry in the ledger's open items. Otherwise this goal passes.

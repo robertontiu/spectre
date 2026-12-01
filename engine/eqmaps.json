@@ -254,6 +254,33 @@
       "return": {"hp": [200, 200], "lp": [4800, 8000], "cut": [[300, 500]]}
     }
   },
+  "jazz_cool": {
+    "source": "docs/genres/jazz_cool/mix.md 'EQ map': the rhythm section and the return as the jazz map (Senior, Sound On Sound Mix Rescue 2008; White, Sound On Sound Mix Rescue 2019; via reference.md); `lead` (horn, vibraphone) and `horn` (supporting winds) hand-tuned, no source read for horn EQ; no chordal role in the core (a pianoless group is the genre's own format); band edges [H]; gentle, broad moves",
+    "tolerance_db": 9,
+    "inherit": "jazz",
+    "core": ["lead", "bass", "cymbals|hats"],
+    "roles": {
+      "lead": {"hp": [100, 150], "cut": [[200, 400]], "own": [[400, 3000]]},
+      "horn": {"hp": [40, 150], "cut": [[200, 400]], "own": [[300, 2000]]}
+    }
+  },
+  "jazz_contemporary": {
+    "source": "docs/genres/jazz_contemporary/mix.md 'EQ map': the upright bass, snare, cymbals and return as the jazz map (Senior, Sound On Sound Mix Rescue 2008; White, Sound On Sound Mix Rescue 2019; via reference.md); a fuller kick that owns its 50-80 Hz and beater, the electric bass, piano, guitar, `lead`, `ep`, `pad` and `perc` hand-tuned; band edges [H]; gentle, broad moves",
+    "tolerance_db": 9,
+    "inherit": "jazz",
+    "core": ["lead|keys", "bass", "cymbals|hats"],
+    "roles": {
+      "bass": {"hp": [30, 40], "cut": [[300, 400], [1800, 2200]], "own": [[50, 200], [700, 1500]]},
+      "kick": {"hp": [35, 40], "cut": [[90, 110]], "own": [[50, 80], [2000, 4000]]},
+      "keys": {"hp": [40, 80], "cut": [[200, 400]], "own": [[80, 4000]]},
+      "guitar": {"hp": [75, 100], "cut": [[200, 300]], "own": [[200, 3000]]},
+      "lead": {"hp": [100, 150], "cut": [[200, 400]], "own": [[400, 4000]]},
+      "ep": {"hp": [80, 100], "cut": [[200, 400]], "own": [[300, 3000]]},
+      "pad": {"hp": [150, 200], "cut": [[200, 400]]},
+      "perc": {"hp": [200, 200], "own": [[2000, 10000]]},
+      "return": {"hp": [150, 200], "lp": [4800, 8000], "cut": [[300, 500]]}
+    }
+  },
   "caroling_crooner": {
     "source": "docs/genres/caroling_crooner/mix.md 'The EQ map': the rhythm section, the lead and the return as the jazz map (Senior, Sound On Sound Mix Rescue 2008; White, Sound On Sound Mix Rescue 2019; via docs/JAZZ.md); bells, brass and the wordless chorus as the caroling map (iZotope EQ cheat sheet, Rossing; via docs/CAROLING.md); no sourced row for a string section; band edges [H]; gentle, broad moves",
     "tolerance_db": 9,

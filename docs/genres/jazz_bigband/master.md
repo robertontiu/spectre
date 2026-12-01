@@ -32,7 +32,7 @@ What was measured [R: JAZZ.md "Catalogue measurements"; method: MusicBrainz rele
 
 ## Rules
 
-- **master.jazz_bigband.R1** [tool] The master uses the settings row: target `jazz_bigband`, -12 LUFS, -1 dBTP, `dynamics` keep, `eq` 0.4, `translate` 0.2, mono below 80 Hz. A level between -16 and -10 with a reason from the brief is an allowed override; the dynamics path is not overridable. *Check:* `master.settings_from_genre`. *Source:* JAZZ.md "Mastering per strand" (measured curve and loudness; hand-tuned level) [R].
+- **master.jazz_bigband.R1** [tool] The master uses the settings row: target `jazz_bigband`, -12 LUFS, -1 dBTP, `dynamics` keep, `eq` 0.4, `translate` 0.2, mono below 80 Hz. A level between -16 and -10 with a reason from the brief is an allowed override; the dynamics path is not overridable. *Check:* `master.settings_from_genre` (the row, overrides with a reason); `master.locked_settings` (the strand's row, the level range, dynamics not overridable). *Source:* JAZZ.md "Mastering per strand" (measured curve and loudness; hand-tuned level) [R].
 - **master.jazz_bigband.R2** [tool] The dynamics are kept: PLR at least 9 dB and loudness range between 4 and 10 LU. *Checks:* `master.plr`, `master.lra`. *Source:* the catalogue's dynamic complexity (5.2, a loose proxy) [R]; our combo masters at -14 measured PLR 13.0 and LRA 5.2-6.8 [R]; a master 2 dB louder gives up about 2 dB of PLR [I]. Both floors are hand-tuned and untested.
 - **master.jazz_bigband.R3** [tool] The limiter's largest gain reduction is at most 7 dB. *Check:* `master.limiter_gr`. *Source:* the shared `keep` value; combo masters were clean at 2.5-4.1 dB and faulty at 7.2 and 9.1 [R]; a big band's ensemble hits will ask more of it [I]. Untested.
 - **master.jazz_bigband.R4** [tool] The high point is still the loudest section on the master, and the valley before it is still at least 3 LU under it. *Check:* `form.energy_curve`, run on the master. *Source:* control-run1-analysis.md 2, 8 (the combo master narrowed the span by up to 1.3 LU) [R]; [form.md](form.md) R4.
@@ -60,6 +60,7 @@ What was measured [R: JAZZ.md "Catalogue measurements"; method: MusicBrainz rele
 | Check id | What it measures | Value here | Threshold source | Rules |
 |---|---|---|---|---|
 | `master.settings_from_genre` | the settings row; overrides with reasons | error | JAZZ.md | R1 |
+| `master.locked_settings` | release strand `bigband` (or `xmas`); `dynamics` keep whatever the overrides say; level -16 to -10 | error | JAZZ.md; hand-tuned | R1 |
 | `master.lufs` | integrated loudness | -12 ±0.5 LU; error | measured median; hand-tuned level | R1 |
 | `master.plr`, `master.lra` | report | at least 9 dB; 4-10 LU; warn | hand-tuned; untested | R2 |
 | `master.limiter_gr` | largest gain reduction | at most 7 dB; warn | shared; untested | R3 |

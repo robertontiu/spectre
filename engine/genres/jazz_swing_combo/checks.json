@@ -3,6 +3,7 @@
  "engine_genre": "jazz",
  "_about": "Check settings of docs/genres/jazz_swing_combo/*.md ('Values' tables, overrides, 'Checks needed'). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here.",
  "checks": {
+  "brief.fields": ["error", {"strands": ["xmas", "classic"]}, "brief.md R2: strand null, xmas or classic (the constraints lines and the ensemble: brief.ensemble)"],
   "tension.respiro_rise": ["off", null, "form.md: form.general.R7 off; a jazz valley is a quiet chorus, not a breakdown that must rise"],
   "groove.syncopation_index": ["off", null, "groove.md: groove.general.R5 off; the time-keeping pattern is unsyncopated by design"],
   "clarity.stack_overlap": ["off", null, "palette.md: palette.general.R4 off; the genre has no stacks"],
@@ -30,7 +31,9 @@
    "palette.ensemble_size": ["error", null, "palette.md R1"],
    "palette.no_stacks": ["error", null, "palette.md R2"],
    "palette.static_guard": ["warn", null, "palette.md R3; hand-tuned"],
-   "clarity.noise_bed": ["error", null, "palette.md R4; measured on 023"]
+   "clarity.noise_bed": ["error", null, "palette.md R4; measured on 023"],
+   "clarity.low_end_owner": ["warn", {"sub_hz": 100}, "palette.md R5: others at least 12 dB down below the 100 Hz sub line; hand-tuned"],
+   "clarity.kick_under_bass": ["warn", {"sub_hz": 100, "lo_hz": 20, "min_db": 6, "sections": "peak"}, "palette.md R5: below 100 Hz the kick at least 6 dB under the bass (JAZZ.md); hand-tuned"]
   },
   "harmony": {
    "harmony.chorus_form": ["error", null, "harmony.md R1"],
@@ -74,7 +77,8 @@
    "melody.sounding_share": ["warn", null, "performance.md R3; warn until calibrated"],
    "melody.eighth_run": ["error", null, "performance.md R4"],
    "performance.solo_peak": ["error", null, "performance.md R5"],
-   "coherence.lead_on_head": ["warn", null, "performance.md R6; uncalibrated"]
+   "coherence.lead_on_head": ["warn", null, "performance.md R6; uncalibrated"],
+   "performance.ornament_kinds": ["warn", {"fall_phrase_max": 0.25, "rough_phrases_max": 2}, "performance.md R7: falls end at most 25% of phrases; growl or honk in at most 2 phrases outside sections marked crowd (control-run1-analysis.md 4); hand-tuned"]
   },
   "mix": {
    "mix.bus_comp": ["error", null, "mix.md R1"],
@@ -83,7 +87,14 @@
    "mix.level_budget": ["error", null, "mix.md R6"],
    "mix.peak_outlier": ["warn", null, "mix.md R7; hand-tuned"],
    "mix.track_comp": ["warn", null, "mix.md R8"],
-   "clarity.masked_share": ["error", {"lead_max": 0.35, "exempt": ["(room)", "sweep"]}, "mix.md mix.general.R2: room return and sweep left out of the 90% test"]
+   "clarity.masked_share": ["error", {"lead_max": 0.35, "exempt": ["(room)", "sweep"]}, "mix.md mix.general.R2: room return and sweep left out of the 90% test"],
+   "clarity.kick_under_bass": ["warn", {"sub_hz": 120, "lo_hz": 40, "min_db": 6, "sections": "all"}, "mix.md R5: at 40-120 Hz the kick at least 6 dB under the bass in every section (JAZZ.md); hand-tuned"]
+  },
+  "brief": {
+   "brief.ensemble": ["warn", {"players": [3, 5], "one_bass": true, "one_drummer": true, "constraints": {"tempo_class": ["ballad", "medium", "up"], "harmony": ["functional", "modal"], "tune": ["original", "given"]}}, "brief.md R2, R3 (JAZZ.md census); warn in the pilot until it has read real briefs (the doc says error)"]
+  },
+  "master": {
+   "master.locked_settings": ["warn", {"release_strand": {"_": null, "xmas": "xmas", "classic": "classic"}, "locked": {"dynamics": "keep"}, "lufs_range": [-18, -12]}, "master.md R1: the strand's row; level -18 to -12 with a reason; dynamics not overridable (JAZZ.md); warn in the pilot (the doc says error)"]
   }
  }
 }

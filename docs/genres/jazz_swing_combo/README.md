@@ -179,6 +179,8 @@ Shared checks changed for this genre, with the evidence in the named file:
 - `groove.roll_rate`: `warn` (groove.md).
 - `clarity.masked_share`: the room return and the brush sweep are left out of the 90% test (mix.md).
 
+Rules the integration pass (2026-12-01) wired to their own checks, at `warn` while this genre is the pilot: `brief.ensemble` (brief R2, R3), `clarity.kick_under_bass` (palette R5, mix R5), `performance.ornament_kinds` (performance R7; a section marked `crowd: true` in form.marks.sections is where growls and honks are free) and `master.locked_settings` (master R1).
+
 ## Open issues
 
 1. **X ↔ A happens on every track with a solo** and would use the reopen budget; a "planned loop-back" in the manifest is proposed ([workflow.md](workflow.md)).

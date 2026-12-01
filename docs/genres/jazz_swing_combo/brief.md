@@ -79,8 +79,8 @@ Carried from JAZZ.md "Bleeding edge and current practice" [R; sources there]. Ea
 ## Rules
 
 - **brief.jazz_swing_combo.R1** [tool] `tempo_proposed` lies in the range of the brief's tempo class and `length` in the range of its strand (table above), or the brief carries a `deviation`. *Check:* `brief.in_genre_range`. *Source:* JAZZ.md "Configuration", catalogue measurements [R]; the class edges are hand-tuned.
-- **brief.jazz_swing_combo.R2** [tool] `strand` is `null`, `xmas` or `classic`; `constraints` holds a `tempo_class`, a `harmony` and a `tune` line with one of the listed values each. *Check:* `brief.fields`. *Source:* V2 2.3 (variants, not genres) [R]; the line format is a proposal.
-- **brief.jazz_swing_combo.R3** [tool] `ensemble` lists 3 to 5 instruments, with exactly one bass and one drummer. *Check:* `brief.fields`. *Source:* JAZZ.md census [R]; the bounds are hand-tuned.
+- **brief.jazz_swing_combo.R2** [tool] `strand` is `null`, `xmas` or `classic`; `constraints` holds a `tempo_class`, a `harmony` and a `tune` line with one of the listed values each. *Check:* `brief.fields` (the strand), `brief.ensemble` (the constraints lines). *Source:* V2 2.3 (variants, not genres) [R]; the line format is a proposal.
+- **brief.jazz_swing_combo.R3** [tool] `ensemble` lists 3 to 5 instruments, with exactly one bass and one drummer. *Check:* `brief.ensemble`. *Source:* JAZZ.md census [R]; the bounds are hand-tuned.
 - **brief.jazz_swing_combo.R4** [judge] `strand` is `classic` or `xmas` only if the user's prompt asks for that sound or that repertoire; otherwise it is `null`. *Source:* JAZZ.md "Strands" (D "only on request"); ORCHESTRATION.md standing rule 20 [R].
 - **brief.jazz_swing_combo.R5** [judge] For a given tune, the brief says which of the three tempo treatments above it proposes and gives the tune's own tempo as the reason. *Source:* JAZZ.md "Tempo and the song" [R].
 - **brief.jazz_swing_combo.R6** [guide] Describe the feeling in terms of time and room: how far behind the beat the lead sits, how hard the drummer plays, how big the room is. Those are the dials this genre has. *Source:* JAZZ.md, opening [R]; [I].
@@ -103,7 +103,8 @@ Carried from JAZZ.md "Bleeding edge and current practice" [R; sources there]. Ea
 | Check id | What it measures | Value here | Threshold source | Rules |
 |---|---|---|---|---|
 | `brief.in_genre_range` | tempo against the class range; length against the strand range | ballad 60-90, medium 100-170, up 200-300; length 3:15-4:30 (default), 3:15-4:40 (`xmas`), 2:25-3:15 (`classic`); error | measured and sourced; class edges hand-tuned | R1 |
-| `brief.fields` | strand value; the three `constraints` lines; ensemble size 3-5 with one bass and one drummer | error | V2 2.3; JAZZ.md | R2, R3 |
+| `brief.fields` | strand value | error | V2 2.3; JAZZ.md | R2 |
+| `brief.ensemble` | the three `constraints` lines; ensemble size 3-5 with one bass and one drummer | warn while this genre is the pilot (error once it has read real briefs) | V2 2.3; JAZZ.md | R2, R3 |
 
 ## Sources
 

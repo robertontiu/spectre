@@ -1,9 +1,9 @@
 {
  "extends": "base",
  "engine_genre": "jazz",
- "_about": "Check settings of docs/genres/jazz_contemporary/*.md ('Checks' tables, overrides, 'Checks needed'). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. Where a doc gives a value per strand and the check takes one value, the acoustic value is set and the reason names the groove one.",
+ "_about": "Check settings of docs/genres/jazz_contemporary/*.md ('Checks' tables, overrides, 'Checks needed'). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. The genre's settings are the acoustic strand's (the default when the brief's strand is null); `strands.groove` sets the groove strand's values where the docs give one.",
  "checks": {
-  "brief.fields": ["error", {"strands": ["acoustic", "groove"]}, "brief.md R1: strand, ensemble, feel, meter_idea"],
+  "brief.fields": ["error", {"strands": ["acoustic", "groove"], "required": ["feeling", "wrong_feelings", "genre", "strand", "lead_mode", "ensemble", "length", "tempo_proposed", "key_proposed", "references", "constraints", "feel", "meter_idea"], "values": {"feel": ["straight", "swing", "mixed"]}}, "brief.md R1: strand, ensemble, feel (straight, swing, mixed), meter_idea (the ensemble's size: brief.ensemble)"],
   "brief.in_genre_range": ["error", {"tempo": [80, 200], "length": "4:10-7:20", "length_by_strand": {"groove": "4:00-6:30"}}, "brief.md brief.general.R4: length measured; tempo hand-tuned"],
   "tension.respiro_rise": ["off", null, "form.md: form.general.R7 off; shared default"],
   "groove.syncopation_index": ["warn", null, "groove.md groove.general.R5: 4/4 sections only; warn"],
@@ -20,19 +20,21 @@
   "parts.chart_fidelity": ["error", {"share": 0.9}, "parts.md parts.general.R3: 90% of spans; hand-tuned"],
   "parts.parallels": ["off", null, "parts.md: parts.general.R9 not applied here"],
   "performance.timing_feel": ["error", {"placement_ms": [-5, 40], "sd_ms": [4, 15], "max_ms": 40}, "performance.md performance.general.R2: straight -5 to +15 ms, swing +15 to +40 ms (one range here covers both), SD 4-15 ms, max 40 ms; hand-tuned"],
-  "performance.ornament_density": ["warn", {"band": [0, 0.15]}, "performance.md performance.general.R6: 0-15%; hand-tuned"],
+  "performance.ornament_density": ["warn", {"band": [0, 0.15]}, "performance.md performance.general.R6: 0-15% (the kinds: performance.ornament_kinds); hand-tuned"],
   "performance.loudness_span": ["warn", {"min_lu": 6}, "performance.md performance.general.R7: at least 6 LU; hand-tuned"],
-  "mix.returns_filtered": ["warn", {"hpf_min": 150}, "mix.md mix.general.R10: at least 150 Hz; hand-tuned"],
-  "mix.low_end_mono": ["error", {"below_hz": 80}, "mix.md mix.general.R4: 80 Hz acoustic (100 Hz groove); hand-tuned"],
+  "mix.returns_filtered": ["warn", {"hpf_min": 150}, "mix.md mix.general.R10: at least 150 Hz (the count: mix.return_count); hand-tuned"],
+  "mix.low_end_mono": ["error", {"below_hz": 80}, "mix.md mix.general.R4: 80 Hz acoustic (groove: strands.groove); hand-tuned"],
   "mix.lead_level": ["warn", {"range_db": [0, 3]}, "mix.md mix.general.R7: 0 to +3 dB in theme sections; hand-tuned"],
-  "mix.width": ["warn", {"range_lu": [-16, -8]}, "mix.md mix.general.R11: -16 to -8 LU acoustic (-14 to -6 groove); hand-tuned, unmeasured"],
-  "clarity.crest": ["warn", {"min_db": 10}, "mix.md mix.general.R12: 10 dB acoustic (8 dB groove); hand-tuned"],
-  "mix.eq_extreme": ["warn", {"max_db": 4}, "mix.md mix.general.R13: 4 dB acoustic (6 dB groove); hand-tuned"],
+  "mix.width": ["warn", {"range_lu": [-16, -8]}, "mix.md mix.general.R11: -16 to -8 LU acoustic (groove: strands.groove); hand-tuned, unmeasured"],
+  "clarity.crest": ["warn", {"min_db": 10}, "mix.md mix.general.R12: 10 dB acoustic (groove: strands.groove); hand-tuned"],
+  "mix.eq_extreme": ["warn", {"max_db": 4}, "mix.md mix.general.R13: 4 dB acoustic (groove: strands.groove); hand-tuned"],
   "clarity.masked_share": ["error", {"lead_max": 0.35}, "mix.md mix.general.R2: lead 35%; hand-tuned"],
-  "spectrum.target_dev": ["warn", {"region_db": 4, "top_deficit_db": 3, "top_from_hz": 1000}, "mix.md mix.general.R1 (4 dB per region); master.md master.general.R4: at most 3 dB at 1-16 kHz; hand-tuned"],
-  "master.plr": ["warn", {"min": 14}, "master.md master.general.R5: 14 dB acoustic (12 dB groove); hand-tuned"],
+  "spectrum.target_dev": ["off", null, "mix.md mix.general.R1: replaced by spectrum.strand_target_dev (the strand's curve, not the genre's jazz_combo)"],
+  "master.plr": ["warn", {"min": 14}, "master.md master.general.R5: 14 dB acoustic (groove: strands.groove); hand-tuned"],
   "master.low_end_mono": ["error", {"min_corr": 0.9}, "master.md master.general.R7; hand-tuned"],
-  "master.width": ["warn", {"range_lu": [-16, -8]}, "master.md master.general.R9: by strand, acoustic shown; hand-tuned, unmeasured"]
+  "master.width": ["warn", {"range_lu": [-16, -8]}, "master.md master.general.R9: -16 to -8 LU acoustic (groove: strands.groove); hand-tuned, unmeasured"],
+  "clarity.low_end_owner": ["warn", {"sub_hz": 100, "min_down_db": 12, "low_roles": ["bass", "kick"]}, "palette.md palette.general.R5: acoustic sub line 100 Hz, low roles bass and kick (groove: strands.groove); hand-tuned"],
+  "spectrum.strand_target_dev": ["warn", {"region_db": 4, "top_deficit_db": 3, "top_from_hz": 1000, "release_strand": {"_": "contemporary", "acoustic": "contemporary", "groove": "contemporary_groove"}}, "mix.md mix.general.R1 (4 dB per region, against jazz_contemporary_acoustic or _groove); master.md master.general.R4: at most 3 dB at 1-16 kHz; hand-tuned"]
  },
  "steps": {
   "palette": {
@@ -59,11 +61,42 @@
   },
   "performance": {
    "performance.swing_recipe": ["warn", {"straight_max": 0.54}, "performance.md R1 (reference.md); tolerances hand-tuned"],
-   "performance.solo_density": ["warn", {"chorus_max": null, "solo_range": [2.0, 6.0]}, "performance.md R2: Weimar measurement of neighbouring styles; quantile choice hand-tuned"]
+   "performance.solo_density": ["warn", {"chorus_max": null, "solo_range": [2.0, 6.0]}, "performance.md R2: Weimar measurement of neighbouring styles; quantile choice hand-tuned"],
+   "performance.ornament_kinds": ["warn", {"allowed": ["grace", "ghost", "bend", "scoop", "fall", "crushed", "tremolo"]}, "performance.md performance.general.R6: allowed kinds; hand-tuned"]
   },
   "mix": {
    "mix.bus_dynamics": ["error", {"strands": {"acoustic": {"sidechain": "any", "max_ratio": 2, "max_gr_db": 3, "limiter": "catch", "limiter_max_db": 1}, "groove": {"max_ratio": 4, "max_gr_db": 4, "drum_bus_ok": true, "limiter": "bypass"}}}, "mix.md R1; hand-tuned"],
-   "mix.timing_untouched": ["error", null, "mix.md R3 (reference.md)"]
+   "mix.timing_untouched": ["error", null, "mix.md R3 (reference.md)"],
+   "mix.return_count": ["warn", {"max_returns": 3}, "mix.md mix.general.R10: at most 3 reverb or delay returns; hand-tuned"],
+   "spectrum.strand_target_dev": ["warn", null, "mix.md mix.general.R1"]
+  },
+  "brief": {
+   "brief.ensemble": ["error", {"players": [3, 6]}, "brief.md R1: 3-6 players (reference lists: trios to sextets); hand-tuned"]
+  },
+  "master": {
+   "spectrum.strand_target_dev": ["warn", null, "master.md master.general.R4"],
+   "master.locked_settings": ["error", {"release_strand": {"_": "contemporary", "acoustic": "contemporary", "groove": "contemporary_groove"}, "locked": {"dynamics": "keep"}}, "master.md R1: acoustic: dynamics keep (no clipper, no multiband), not overridable (Tape Op 91 [V])"]
+  },
+  "holistic": {
+   "holistic.genre_locks": ["error", {"locks": ["meter", "ostinato"]}, "holistic.md R1: the meter, grouping and cycle (groove.marks.meter) and the ostinato (the groove layer's bass)"]
+  }
+ },
+ "strands": {
+  "groove": {
+   "checks": {
+    "mix.low_end_mono": ["error", {"below_hz": 100}, "mix.md mix.general.R4: 100 Hz groove; hand-tuned"],
+    "mix.width": ["warn", {"range_lu": [-14, -6]}, "mix.md mix.general.R11: -14 to -6 LU groove; hand-tuned, unmeasured"],
+    "clarity.crest": ["warn", {"min_db": 8}, "mix.md mix.general.R12: 8 dB groove; hand-tuned"],
+    "mix.eq_extreme": ["warn", {"max_db": 6}, "mix.md mix.general.R13: 6 dB groove; hand-tuned"],
+    "master.plr": ["warn", {"min": 12}, "master.md master.general.R5: 12 dB groove; hand-tuned"],
+    "master.width": ["warn", {"range_lu": [-14, -6]}, "master.md master.general.R9: -14 to -6 LU groove; hand-tuned, unmeasured"],
+    "clarity.low_end_owner": ["warn", {"sub_hz": 150, "low_roles": ["bass", "kick", "sub"]}, "palette.md palette.general.R5: groove sub line 150 Hz, low roles bass, kick, sub; hand-tuned"]
+   },
+   "steps": {
+    "master": {
+     "master.locked_settings": ["error", {"locked": {}}, "master.md R3 [judge]: a groove master may leave the keep path with a measured ledger reason (master.settings_from_genre still wants the override reason)"]
+    }
+   }
   }
  }
 }

@@ -61,10 +61,10 @@ Brushes, hi-hat and ride made of noise read as "static" when they sit over the b
 
 ## Rules
 
-- **palette.jazz_bigband.R1** [tool] The cast has a sax, a trumpet and a trombone section of at least 3 chairs each, each chair its own track, plus bass and drums; 10 to 18 players in all. *Check:* `palette.ensemble_size`. *Source:* Wikipedia "Big band" [V]; JAZZ.md strand B [R]; the bounds are hand-tuned.
+- **palette.jazz_bigband.R1** [tool] The cast has a sax, a trumpet and a trombone section of at least 3 chairs each, each chair its own track, plus bass and drums; 10 to 18 players in all. *Check:* `palette.section_chairs` (the chairs), `palette.ensemble_size` (the size). *Source:* Wikipedia "Big band" [V]; JAZZ.md strand B [R]; the bounds are hand-tuned.
 - **palette.jazz_bigband.R2** [tool] The chairs of one section are not copies: each chair differs from its neighbours in tuning offset or sample set, and the section declares a timing spread. *Check:* `palette.section_spread`. *Source:* instrument-research.md section 4 ("unison layering with detune and timing spread") [R]; values hand-tuned.
 - **palette.jazz_bigband.R3** [tool] The noise bed stays under the band in the audition loop: the brush sweep at least 12 dB under the lead or the loudest section, and no noise source the loudest stem above 3 kHz in more than 30% of frames. *Check:* `clarity.noise_bed`. *Source:* sessions 022, 023 (measured on a combo) [R]; untested on a big band.
-- **palette.jazz_bigband.R4** [tool] Below 100 Hz only the bass and the kick have energy, and the kick is at least 6 dB under the bass. *Check:* `clarity.low_end_owner`. *Source:* JAZZ.md "Low end and top end" [R]; hand-tuned.
+- **palette.jazz_bigband.R4** [tool] Below 100 Hz only the bass and the kick have energy, and the kick is at least 6 dB under the bass. *Check:* `clarity.low_end_owner` (the other stems), `clarity.kick_under_bass` (the kick margin). *Source:* JAZZ.md "Low end and top end" [R]; hand-tuned.
 - **palette.jazz_bigband.R5** [judge] Each section names its lead chair, and the palette says who is featured (an instrument or `sections`), matching the brief. *Source:* Wikipedia "Big band" (lead parts) [V]; Mossman, step 1 [V].
 - **palette.jazz_bigband.R6** [judge] Every mute or double the palette casts has a stated place in the chart's plan (a section, a colour), and none is cast that the brief's mission does not need. *Source:* scoredchanges.com (colour choices; a mute takes time to put in) [V].
 - **palette.jazz_bigband.R7** [guide] Think of colour as combinations: a muted trumpet with an alto, trombones under a tenor, saxes in unison against brass in harmony. *Source:* scoredchanges.com; Mossman [V].
@@ -88,10 +88,12 @@ Brushes, hi-hat and ride made of noise read as "static" when they sit over the b
 
 | Check id | What it measures | Value here | Threshold source | Rules |
 |---|---|---|---|---|
-| `palette.ensemble_size` | chairs per section; players in all | at least 3 per horn section; 10-18; error | Wikipedia [V]; hand-tuned | R1 |
+| `palette.section_chairs` | chairs per horn section (palette.marks.sections), each chair a one-voice track | at least 3 per horn section; error | Wikipedia [V]; hand-tuned | R1 |
+| `palette.ensemble_size` | players in all | 10-18; error | Wikipedia [V]; hand-tuned | R1 |
 | `palette.section_spread` (new) | per section: distinct tuning offsets or sample sets across chairs; a declared timing spread | every chair distinct; spread 5-20 ms; warn | instrument-research.md; hand-tuned | R2 |
 | `clarity.noise_bed` | sweep against the loudest pitched stem; noise stems above 3 kHz | at least 12 dB under; at most 30%; warn (untested here) | combo sessions 022, 023 | R3 |
-| `clarity.low_end_owner` | energy below 100 Hz per stem | bass and kick only; kick 6 dB under; warn | JAZZ.md; hand-tuned | R4 |
+| `clarity.low_end_owner` | energy below 100 Hz per stem | bass and kick only; warn | JAZZ.md; hand-tuned | R4 |
+| `clarity.kick_under_bass` | kick stem against bass stem below 100 Hz, peak section | at least 6 dB under; warn | JAZZ.md; hand-tuned | R4 |
 | `palette.in_pool`, `palette.roles_declared`, `clarity.role_empty`, `clarity.stack_overlap`, `palette.lead_bite`, `ring.tone`, `phone.top_end` | as shared | shared defaults | shared | shared R1-R8 |
 
 ## Sources

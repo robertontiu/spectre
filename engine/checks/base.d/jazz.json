@@ -575,6 +575,247 @@
    "what": "in concerted sections: each chair's stem level against its lead chair's (needs a render)",
    "genre_check": true,
    "primary": "max_db_over"
+  },
+  "brief.ensemble": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "players": null,
+    "one_bass": false,
+    "one_drummer": false,
+    "sections": null,
+    "lines_marked": false,
+    "chordal": null,
+    "constraints": null
+   },
+   "source": "the genres' brief.md line-up rules: JAZZ.md census and strand B; Wikipedia 'Big band' [V]; Carnegie Hall [V]; reference lists (trios to sextets); bounds hand-tuned",
+   "rules": [
+    "brief.jazz_swing_combo.R2",
+    "brief.jazz_swing_combo.R3",
+    "brief.jazz_bigband.R2",
+    "brief.jazz_cool.R1",
+    "brief.jazz_contemporary.R1"
+   ],
+   "what": "the brief's ensemble (a list, a dict or a comma-separated line) and constraints lines: player count, exactly one bass and one drummer, the named sections, line instruments marked, the chordal value; constraints {key: allowed values}",
+   "genre_check": true,
+   "primary": "players"
+  },
+  "harmony.tension_limit": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_tensions": 1,
+    "when_chordal": [
+     "none"
+    ]
+   },
+   "source": "hand-tuned (docs/genres/jazz_cool/harmony.md R3, from the pianoless texture [V: Wikipedia 'Gerry Mulligan'])",
+   "rules": [
+    "harmony.jazz_cool.R3"
+   ],
+   "what": "with the declared chordal in when_chordal: tensions beyond the seventh per chord symbol (intervals of 12 or more in its quality)",
+   "genre_check": true,
+   "primary": "max_tensions"
+  },
+  "form.head_statements": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "first_within": 0.34,
+    "last_within": 0.34,
+    "last_min_share": 0.5
+   },
+   "source": "the head arrangement [B: Berliner 1994; R: docs/genres/jazz_cool/reference.md]; the thirds are hand-tuned (docs/genres/jazz_cool/form.md R2)",
+   "rules": [
+    "form.jazz_cool.R2"
+   ],
+   "what": "a complete head (adjacent head sections covering the chorus form's bars) starting in the first third of the track, and a head of at least half the form ending in the last third",
+   "genre_check": true,
+   "primary": "first_within"
+  },
+  "palette.section_chairs": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "sections": [
+     "sax",
+     "trumpet",
+     "trombone"
+    ],
+    "min_chairs": 3,
+    "max_chord_share": 0.2
+   },
+   "source": "Wikipedia 'Big band' [V]; JAZZ.md strand B; the bounds are hand-tuned (docs/genres/jazz_bigband/palette.md R1)",
+   "rules": [
+    "palette.jazz_bigband.R1"
+   ],
+   "what": "each named horn section (palette.marks.sections, else grouped by instrument) has at least min_chairs chairs, each chair a single-voice track",
+   "genre_check": true,
+   "primary": "min_chairs"
+  },
+  "parts.chart_fidelity_by_chordal": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.95,
+    "share_none": 0.7,
+    "tensions": null,
+    "min16": 4
+   },
+   "source": "hand-tuned (docs/genres/jazz_cool/parts.md: three pitched voices cannot hold every defining tone [I])",
+   "rules": [
+    "parts.general.R3",
+    "parts.jazz_cool.R9"
+   ],
+   "what": "parts.chart_fidelity at share with a chordal instrument; with chordal none the third or suspension in share_none of chord spans (lead, parts and bass together), no undeclared pitch class",
+   "genre_check": true,
+   "primary": "share_none"
+  },
+  "bass.chart_by_chordal": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.6,
+    "share_none": 0.75,
+    "beat13_share": 0.85,
+    "drone_ok": true
+   },
+   "source": "chord tones on 1 and 3 [R: docs/genres/jazz_cool/reference.md, from Wikipedia 'Walking bass']; the shares are hand-tuned",
+   "rules": [
+    "parts.general.R4"
+   ],
+   "what": "bass.follows_chart at share (share_none with chordal none), and a chord tone on at least beat13_share of the bass notes on beats 1 and 3",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "performance.ornament_kinds": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "allowed": null,
+    "forbidden": [],
+    "fall_phrase_max": null,
+    "rough_kinds": [
+     "growl",
+     "honk"
+    ],
+    "rough_phrases_max": null,
+    "rest16": 4
+   },
+   "source": "control-run1-analysis.md 4 (45 falls against one); Carnegie Hall [V] for the cool kinds; limits hand-tuned",
+   "rules": [
+    "performance.jazz_swing_combo.R7",
+    "performance.general.R6"
+   ],
+   "what": "the lead's ornament kinds (note art: scoop, fall, grace, growl, ...): none outside allowed, none forbidden; falls ending at most fall_phrase_max of the phrases; growl or honk in at most rough_phrases_max phrases outside sections marked crowd: true",
+   "genre_check": true,
+   "primary": "fall_phrase_max"
+  },
+  "mix.return_count": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_returns": 3
+   },
+   "source": "hand-tuned (docs/genres/jazz_contemporary/mix.md, mix.general.R10 row)",
+   "rules": [
+    "mix.general.R10"
+   ],
+   "what": "the number of named returns (mix.returns); no send requirement",
+   "genre_check": true,
+   "primary": "max_returns"
+  },
+  "mix.solo_backgrounds": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "min_db": 6
+   },
+   "source": "Mossman; scoredchanges.com [V]; the 6 dB is hand-tuned (docs/genres/jazz_bigband/mix.md R4)",
+   "rules": [
+    "mix.jazz_bigband.R4"
+   ],
+   "what": "in solo sections: the soloist's stem level over the sum of the other horn stems (needs a render)",
+   "genre_check": true,
+   "primary": "min_db"
+  },
+  "clarity.kick_under_bass": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "sub_hz": 100,
+    "lo_hz": 20,
+    "min_db": 6,
+    "sections": "peak"
+   },
+   "source": "JAZZ.md 'Low end and top end'; docs/genres/jazz_cool/reference.md; the 6 dB is hand-tuned",
+   "rules": [
+    "palette.jazz_swing_combo.R5",
+    "mix.jazz_swing_combo.R5",
+    "palette.jazz_bigband.R4",
+    "mix.jazz_cool.R3"
+   ],
+   "what": "the kick stems' level between lo_hz and sub_hz against the bass stems' (sections peak: the loudest section; all: every section; needs a render)",
+   "genre_check": true,
+   "primary": "min_db"
+  },
+  "spectrum.strand_target_dev": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "release_strand": {},
+    "region_db": 4,
+    "top_deficit_db": 2,
+    "top_from_hz": 5000,
+    "min_hz": 20,
+    "window_hz": null,
+    "window_db": null,
+    "window_abs_db": null
+   },
+   "source": "the strands' measured curves (docs/MASTERING.md 'Era targets'); limits as spectrum.target_dev",
+   "rules": [
+    "mix.general.R1",
+    "master.general.R4"
+   ],
+   "what": "spectrum.target_dev against the curve of the master strand the genre maps the brief's strand to (release_strand {brief strand or _: master strand}), when the master layer names none",
+   "genre_check": true,
+   "primary": "region_db"
+  },
+  "master.locked_settings": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "release_strand": null,
+    "locked": {},
+    "lufs_range": null,
+    "no_boost_above_hz": null,
+    "boost_tol_db": 0
+   },
+   "source": "docs/genres/jazz_*/master.md R1 (JAZZ.md 'Mastering per strand'; reference.md tonal balance); ranges hand-tuned",
+   "rules": [
+    "master.jazz_swing_combo.R1",
+    "master.jazz_bigband.R1",
+    "master.jazz_cool.R1",
+    "master.jazz_contemporary.R1"
+   ],
+   "what": "the master's release strand is the genre's for the brief's strand; locked settings (dynamics keep: no clipper, no multiband) whatever the overrides; level inside lufs_range; no EQ boost at or above no_boost_above_hz in the master report",
+   "genre_check": true,
+   "primary": "locked"
+  },
+  "holistic.genre_locks": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "locks": []
+   },
+   "source": "the priority order of the genre's workflow.md; holistic.general.R4",
+   "rules": [
+    "holistic.jazz_cool.R1",
+    "holistic.jazz_contemporary.R1"
+   ],
+   "what": "the genre's extra locks unchanged since the snapshot (head: melody notes; head_parts: parts declared counter or harmonised in head sections; ostinato: the groove layer's bass; meter: groove.marks.meter) unless a change record names the lock",
+   "genre_check": true,
+   "primary": "locks"
   }
  }
 }
