@@ -579,6 +579,8 @@ def _allowed_pcs(c, tens=None, drone=None):
     if c is None or c["root"] is None:
         return None
     s = {(c["root"] + iv) % 12 for iv in c["ivs"]}
+    if not {6, 8, 20} & set(c["ivs"]):
+        s.add((c["root"] + 7) % 12)   # a chord whose spelling drops the fifth (9, 7b9, 13) still has it: only an altered fifth excludes it
     if c.get("bass") is not None:
         s.add(c["bass"])
     q = c["sym"]
@@ -643,7 +645,7 @@ def _pool_range(ctx, t):
     tr = ctx.tracks.get(t) or {}
     inst = tr.get("inst") or {}
     for e in pool.get("instruments") or []:
-        if e.get("role") == tr.get("role") or e.get("def") == inst.get("def"):
+        if e.get("role") in (tr.get("role"), inst.get("role")) or (inst.get("def") and e.get("def") == inst.get("def")):
             r = e.get("range") or (BK.definitions().get(e.get("def")) or {}).get("range")
             if r:
                 return BK.note_number(r[0]), BK.note_number(r[1])

@@ -692,3 +692,18 @@ def test_colour_share_before_form():
     r = RG.get("harmony.colour_share").fn(ctx, "harmony", {"share": 0.8})
     assert abs(r["value"] - 5 / 6) < 0.01, r
     assert r["items"] == ["F"] and r["fail"] is False, r
+
+
+def test_chord_fit_implied_fifth_and_bank_range():
+    """A chord spelled without its fifth (7b9, 9) still has it; an altered fifth does not. A bank inst's role finds
+    its pool entry, so melody.range has a range to check against."""
+    from checks import music as MU
+    import hand
+    pc = lambda sym: MU._allowed_pcs(dict(zip(("root", "ivs", "bass"), hand.parse_chord(sym)), sym=sym))  # noqa: E731
+    assert 9 in pc("D7b9") and 9 in pc("D9")          # A over D7b9 / D9: the fifth
+    assert 9 not in pc("D7b13") and 9 not in pc("Daug") and 8 in pc("Ddim")
+
+    class C:
+        genre = "jazz_swing_combo"
+        tracks = {"g": {"role": "lead", "inst": {"type": "bank", "role": "archtop_guitar"}}}
+    assert MU._pool_range(C(), "g") is not None
