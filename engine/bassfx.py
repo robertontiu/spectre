@@ -1,4 +1,4 @@
-"""Bass-music effects (docs/DUBSTEP.md "Engine mapping", gaps 6, 7, 10, 11, 12; docs/MANUAL.md "Bass music").
+"""Bass-music effects (docs/genres/dubstep/palette.md; docs/MANUAL.md "Bass music").
 Additive: studio.py calls into this module only for these fx types, so every earlier project renders as before.
 Nothing here draws random numbers.
 

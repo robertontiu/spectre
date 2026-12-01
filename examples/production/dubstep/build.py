@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A/Bs of the bass-music tools (2026-11-25; docs/DUBSTEP.md "Engine mapping"; docs/MANUAL.md "Bass music"): for each
+"""A/Bs of the bass-music tools (2026-11-25; docs/genres/dubstep/palette.md; docs/MANUAL.md "Bass music"): for each
 new sound, A = the old approximation the research names ("Without it"), B = the new tool, same notes; then a drop
 excerpt with the voice, modulation and fx chain together. 140 bpm, 8 bars (13.7 s), through the engine's quick master
 (both loudness-matched at -10.5 LUFS, no tonal EQ), 192 kbps MP3, mel spectrograms (<case>.png), numbers.json.

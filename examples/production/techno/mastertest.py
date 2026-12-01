@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""The loud-techno master test (docs/TECHNO.md "Engine mapping" gap 4): does `--genre techno --strand hard` land the
+"""The loud-techno master test (docs/genres/techno/palette.md): does `--genre techno --strand hard` land the
 loudest 2 minutes of a hard-techno track at about -7.5 to -7 LUFS short-term with a sane true peak, and how does the
 default `--genre techno` (-9.5 LUFS integrated) behave on a track with long DJ intros and outros?
 
     bash tools/remix/waitfree.sh master && python3 examples/production/techno/mastertest.py     # ~8 minutes
 
 The track: the A/B excerpt's fitted sounds (build.py `excerpt(True)`: hardkick with its rumble, 909 hats and clap,
-congas, bongos, a free-running 909 tom, acid, hoover) at 150 bpm in TECHNO.md's DJ form, 176 bars (4:42): intro 32
+congas, bongos, a free-running 909 tom, acid, hoover) at 150 bpm in the techno DJ form (docs/genres/techno/form.md), 176 bars (4:42): intro 32
 bars of kick and rumble (hats from bar 17), main 48 adding percussion and acid, a 16-bar breakdown without the kick, the
 peak 48 with the hoover, an outro 32 back to kick, rumble and hats. A second version has 8-bar ends instead (the
 loud section is most of the track). Each premaster goes through engine/master.py with the flags below; the numbers go

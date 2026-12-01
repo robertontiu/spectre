@@ -24,7 +24,7 @@
   "performance.timing_feel": ["error", {"sd_ms": [4, 15], "max_ms": 40, "placement_ms": null}, "performance.md performance.general.R2: lead SD 4-15 ms around the beat, no placement, max 40 ms; hand-tuned"],
   "performance.ornament_density": ["warn", {"band": [0, 0.05]}, "performance.md performance.general.R6: 0-5% of lead notes ('plain'); a descant's 10% is read in review; hand-tuned"],
   "performance.breath": ["error", {"max_s": 10, "gap_ms": 150, "families": ["wind", "voice", "bowed", "plucked", "struck", "organ", "bellows", "synth"]}, "performance.md performance.general.R4: every lead breathes, at most 10 s, gap 150 ms (shared; 'phrases end with breaths')"],
-  "performance.melody_intact": ["error", {"given_share": 1.0}, "performance.md performance.general.R8: 100% for a given tune (LESSONS.md 021)"],
+  "performance.melody_intact": ["error", {"given_share": 1.0}, "performance.md performance.general.R8: 100% for a given tune [R S7]"],
   "performance.loudness_span": ["warn", {"min_lu": 4}, "performance.md performance.general.R7: at least 4 LU (shared)"],
   "performance.long_note_motion": ["warn", {"exempt_insts": ["organ", "bells", "handbell", "celesta", "glockenspiel", "piano"]}, "performance.md override of performance.general.R5: off for organ, handbell, celesta, glockenspiel and piano leads (they cannot change a note after its attack)"],
   "mix.eq_extreme": ["warn", {"max_db": 3}, "mix.md R1, mix.general.R13: 3 dB per band on the parts ('gentle, broad moves of 1-3 dB'). The 'no boost below 200 Hz' limit is mix.low_boost's (the master's max_low_boost_db 0 is checked by master.settings_from_genre)"],

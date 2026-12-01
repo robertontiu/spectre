@@ -1,4 +1,4 @@
-"""TR-909-style snare, clap and ride (docs/TRANCE.md G 7 and I 4; docs/MANUAL.md "909 drums"). Additive: used only
+"""TR-909-style snare, clap and ride (docs/genres/trance/palette.md; docs/MANUAL.md "909 drums"). Additive: used only
 when a track names `snare909`, `clap909` or `ride909`; they draw from the module generator `instruments.RNG` at call
 time (as engine/synth.py does), so per-track seeds give each track its own stream.
 

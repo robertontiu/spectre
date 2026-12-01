@@ -1,6 +1,6 @@
 # Psytrance: workflow
 
-Genre id `psytrance` (the v1 master configuration `--genre psytrance` in `engine/genres.json` keeps its name). Family: loop-first, foundation-first ([producer-workflow.md](../../v2/producer-workflow.md) 6). Evidence labels as in [docs/steps/README.md](../../steps/README.md): [V] verified in this research session (2026-11-30), [B] cited from memory, [R] sourced or measured in this repository, [I] inference, hand-tuned.
+Genre id `psytrance` (the master configuration `--genre psytrance` in `engine/genres.json` keeps its name). Family: loop-first, foundation-first ([producer-workflow.md](../../v2/producer-workflow.md) 6). Evidence labels as in [docs/steps/README.md](../../steps/README.md): [V] verified in this research session (2026-11-30), [B] cited from memory, [R] sourced or measured in this repository, [I] inference, hand-tuned.
 
 ## The verified order
 
@@ -27,21 +27,21 @@ Genre id `psytrance` (the v1 master configuration `--genre psytrance` in `engine
 
 | From | To | Mutual | Why | Source |
 |---|---|---|---|---|
-| groove | palette | yes (inside Loop) | kick and bass tuning: a kick that rings into the bass, a bass envelope that does not close. Inside the merged step this costs nothing | [R: V2 2.2 row; reference.md 3 ("a kick that rings into the bass" is wrong)] |
-| melody | loop | no | the planned last trim of kick and bass (phase, lengths) once the track's idea exists | [V: bonedo.de Crashkurs 4: early on only a rough match; then the fine-tuning "sollte ... nachgeholt werden"]; [V: Waldorf, Protonica: "drums and bass (which I refine later)"] |
-| melody | loop (harmony) | no | the breakdown's theme wants a chord the one-line chart does not have | [R: producer-workflow.md 4 (Melody to Harmony)] |
-| form | melody | no | a pre-echo of the theme is needed earlier, or act 2 needs material grown from act 1 | [R: PRODUCTION.md 4b, 4c (owner verdicts on session 020)] |
-| detail + performance | form | no | a cliff or a build needs a bar or a cut point | [R: producer-workflow.md 4] [I there] |
-| mix | loop | no | the kick-and-bass sub misses the target: set their levels and tuning, do not carve | [R: reference.md 6, First engine check; LESSONS.md "When the bass carries the sub"] |
-| master | mix | no | the master's low EQ sits at a limit, or the loud section misses its band | [R: reference.md 6] |
+| groove | palette | yes (inside Loop) | kick and bass tuning: a kick that rings into the bass, a bass envelope that does not close. Inside the merged step this costs nothing | [R S12, S1, S10] |
+| melody | loop | no | the planned last trim of kick and bass (phase, lengths) once the track's idea exists | [V S1]; [V S6] |
+| melody | loop (harmony) | no | the breakdown's theme wants a chord the one-line chart does not have | [R S12] |
+| form | melody | no | a pre-echo of the theme is needed earlier, or act 2 needs material grown from act 1 | [R S9] |
+| detail + performance | form | no | a cliff or a build needs a bar or a cut point | [R S12] [I there] |
+| mix | loop | no | the kick-and-bass sub misses the target: set their levels and tuning, do not carve | [R S7, S3, S8] |
+| master | mix | no | the master's low EQ sits at a limit, or the loud section misses its band | [R S7, S3] |
 
 ## Where the bass lives
 
-**Groove** (V2 2.1), inside the Loop step. The bass and the kick are one interlocking pattern (K-B-B-B), and the bass carries the sub: there is no separate sub track in this genre [R: reference.md 3; LESSONS.md "When the bass carries the sub"].
+**Groove** (V2 2.1), inside the Loop step. The bass and the kick are one interlocking pattern (K-B-B-B), and the bass carries the sub: there is no separate sub track in this genre [R S1, S10, S8].
 
 ## Priority between steps (the tie-breaker, V2 7.3)
 
-1. **loop**: "Psytrance is a kick and a bass" [R: reference.md, the short version]. Nothing may thicken, lengthen or mask the two.
+1. **loop**: "Psytrance is a kick and a bass" [R S1]. Nothing may thicken, lengthen or mask the two.
 2. **melody** (the conversation and the theme) and **form**: one piece, not two acts; the form's shape and the material that holds it together are decided together.
 3. **detail + performance**: builds, cliffs and movement serve the form.
 4. **mix**: it queues Loop or Melody before it thins the conversation; it outranks Parts.
@@ -57,11 +57,11 @@ V2 2.2 row: `B → Loop[P+G] → [P+M] → F → D`; H nearly skipped, A minimal
 |---|---|---|
 | Kick and bass first | **Holds**, now at interview level too | [V] bonedo.de workshop 1 ("the basic framework of every psytrance track is the combination of kick and bass", verified in producer-workflow.md); [V] bonedo.de Crashkurs 4 (opened 2026-11-30): "Das Fundament aus Kick und Bass". [V] Waldorf Music interview, Piet Kämpfer (Protonica): "I usually start with drums and bass (which I refine later)" |
 | Percussion inside the Loop | **Holds.** | [V] Protonica: "followed by groove elements like percussions, crashes, and FX" |
-| [P+M]: leads after the foundation, sound and line together | **Holds.** | [V] Protonica: then "I move on to leads and sequences". That sound design and line are one act is the workflow research's inference [I], supported by reference.md 1, shared core 4 ("leads, acid lines and FX are sound design that answer each other") |
-| H nearly skipped | **Changed in placement only: the one-line `harmony` layer is written by the Loop step** (root and mode), as in techno. The bass needs a root, and the key is locked by the kick's tuning | [R] reference.md 3; docs/steps/loop.md ("in kick-and-bass genres the key is in effect set by the kick and bass tuning") |
-| A minimal | **Changed: Parts is kept as a light step after Melody.** | [V] Protonica: he finishes with "pads, atmospheres, and voices". [R] reference.md 3 (pad, atmosphere row) |
+| [P+M]: leads after the foundation, sound and line together | **Holds.** | [V] Protonica: then "I move on to leads and sequences". That sound design and line are one act is the workflow research's inference [I], supported by [R S1, S2] shared core 4 ("leads, acid lines and FX are sound design that answer each other") |
+| H nearly skipped | **Changed in placement only: the one-line `harmony` layer is written by the Loop step** (root and mode), as in techno. The bass needs a root, and the key is locked by the kick's tuning | [R S1, S10]; docs/steps/loop.md ("in kick-and-bass genres the key is in effect set by the kick and bass tuning") |
+| A minimal | **Changed: Parts is kept as a light step after Melody.** | [V] Protonica: he finishes with "pads, atmospheres, and voices". [R S1, S10] (pad, atmosphere row) |
 | F after the material exists | **Holds.** | [V] bonedo.de Crashkurs 4 (the arrangement chapter follows sound design); [R] producer-workflow.md 2.2 |
-| D heavy, X inside D | **Holds.** | [V] bonedo.de Crashkurs 4: automation is used mainly in build-ups (pitch and filter moves, also on kick and bass). [R] reference.md 2, 4 |
+| D heavy, X inside D | **Holds.** | [V] bonedo.de Crashkurs 4: automation is used mainly in build-ups (pitch and filter moves, also on kick and bass). [R S2, S4, S1, S5] |
 | G ↔ P | **Holds**, and a second, later return to the Loop is sourced (the fine-tuning) | table above |
 | Mix | **Partly integrated.** "Much of the mixing is done during production"; final checks after the arrangement | [V] bonedo.de Crashkurs 4 |
 
@@ -89,10 +89,3 @@ loops_back: melody->loop; form->melody; detail->form; mix->loop; master->mix
 priority: [[loop], [melody, form], [detail], [mix], [parts]]
 bass: groove
 ```
-
-## Sources
-
-- [V] bonedo.de, Crashkurs Psytrance produzieren 4 (vocals, arrangement, mixing): https://www.bonedo.de/?p=1930567 (opened 2026-11-30); Workshop 1: https://www.bonedo.de/artikel/psytrance-produzieren-workshop-1-kick-bass-percussion/ (verified in docs/v2/producer-workflow.md).
-- [V] Waldorf Music, "Piet Kämpfer: Protonica and Deep Roots in Trance": https://waldorfmusic.com/?p=207881 (opened 2026-11-30).
-- Not reachable: Beat magazine via Everand, "Hands-on: Psytrance, from idea to finished track" (the page did not load).
-- [R] docs/v2/producer-workflow.md 2.2, 3, 4, 6, 7; docs/V2.md 2.1, 2.2; reference.md; docs/PRODUCTION.md 4b, 4c; docs/LESSONS.md.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Why session 017 "Captive" doesn't peak: measurements of its drops against docs/DUBSTEP.md and the references
+"""Why session 017 "Captive" doesn't peak: measurements of its drops against docs/genres/dubstep/ and the references
 (README.md, "Why Captive doesn't peak"). Reads a render of sessions/017-captive/project.json made OUTSIDE the
 session folder, mastered as published (bit-identical to the published master: -8.7 LUFS, -1.03 dBTP, PLR 7.6):
 

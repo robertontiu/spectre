@@ -110,7 +110,7 @@
      -6
     ]
    },
-   "mix.md 'Shared rules, configured' mix.general.R11: no genre measurement; the shared range (MASTERING.md 'Stereo width': half the 2024 top 10 between -10.9 and -6 LU) as warn; hand-tuned for this genre"
+   "mix.md 'Shared rules, configured' mix.general.R11: no genre measurement; the shared range (half the 2024 top 10 between -10.9 and -6 LU, docs/steps/mix.md) as warn; hand-tuned for this genre"
   ],
   "master.width": [
    "warn",

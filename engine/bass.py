@@ -1,4 +1,4 @@
-"""Bass-music voices for the modern dubstep strands (docs/DUBSTEP.md "Engine mapping", gaps 1-4; docs/MANUAL.md "Bass
+"""Bass-music voices for the modern dubstep strands (docs/genres/dubstep/palette.md; docs/MANUAL.md "Bass
 music"). Additive: used only when a track names `fmgrowl` or `wavetable` (polyphonic, stereo), or a `vowel` fx;
 the module RNG (instruments.RNG) is drawn at call time, so per-track seeds give each track its own stream.
 

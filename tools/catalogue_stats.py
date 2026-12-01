@@ -13,8 +13,8 @@ with tools/refcurve.py.
                                   (range; octave-folded into the strand's range), est. LUFS median (range), minor keys
   tag --tag T --years Y0-Y1 [--per-year N] [--fold LO-HI]
                                   length, tempo and est. LUFS medians of a MusicBrainz tag by first-release year
-                                  (the era tables, e.g. docs/TRANCE.md section C)
-  versions --tag T                radio edits against extended and original mixes (docs/TRANCE.md "Radio edit"):
+                                  (the era tables, e.g. docs/genres/trance/README.md (S9))
+  versions --tag T                radio edits against extended and original mixes (docs/genres/trance/form.md "The radio cut"):
                                   lengths, pairs, era, loudness difference of the pairs, featured-singer credits
   calibrate [mp3 ...]             the ReplayGain-to-LUFS constant (LUFS ~ C - RG): Essentia's ReplayGain (the
                                   algorithm AcousticBrainz ran) against integrated loudness (pyloudnorm) on Spectre's

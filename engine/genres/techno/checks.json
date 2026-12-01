@@ -73,7 +73,7 @@
      "lead"
     ]
    },
-   "loop.md R1: core roles kick, sub, hats, lead (reference.md 'Layer roles')"
+   "loop.md R1: core roles kick, sub, hats, lead (palette.md layer roles)"
   ],
   "clarity.low_end_owner": [
    "warn",
@@ -115,7 +115,7 @@
    {
     "max_bars": 12
    },
-   "form.md R3: no loop unchanged over 12 bars (PRODUCTION.md 4c)"
+   "form.md R3: no loop unchanged over 12 bars"
   ],
   "events.drought_bars": [
    "error",

@@ -1,6 +1,6 @@
 # Modern-strand tools: A/B and demos
 
-Built 2026-11-25 for the next trance session (standing rule 19: never start a session without what the producer needs), from the gaps in docs/TRANCE.md "Modern trance production" G and I. Each case is a short project (138 bpm, 8 bars, about 14 s) rendered twice: **A** = what the engine could do before, **B** = the new tool; both through the engine's quick master at -10.5 LUFS (loudness-matched, no tonal EQ), 192 kbps MP3. Pictures: mel spectrograms, A left, B right. Numbers: [numbers.json](numbers.json). Parameters and measurements: docs/MANUAL.md "Modern strands".
+Built 2026-11-25 for the next trance session (standing rule 19: never start a session without what the producer needs), from the gaps in docs/genres/trance/palette.md. Each case is a short project (138 bpm, 8 bars, about 14 s) rendered twice: **A** = what the engine could do before, **B** = the new tool; both through the engine's quick master at -10.5 LUFS (loudness-matched, no tonal EQ), 192 kbps MP3. Pictures: mel spectrograms, A left, B right. Numbers: [numbers.json](numbers.json). Parameters and measurements: docs/MANUAL.md "Modern strands".
 
 | Case | A | B | Picture | What to listen for |
 |---|---|---|---|---|

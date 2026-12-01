@@ -2,9 +2,9 @@
 
 Genre config for step Loop (merge). Read the shared doc [docs/steps/loop.md](../../steps/loop.md) first and whole; this file holds only what psytrance adds or changes. Where the two disagree, this file wins.
 
-Evidence: [reference.md](reference.md) is the v1 brief carried whole; sections are cited by title. Labels: [V] [B] [R] [I] and hand-tuned as in [docs/steps/README.md](../../steps/README.md); [M] measured, [S] a named source, [H] hand-tuned are the v1 brief's own labels, kept where a value is carried over.
+Evidence tags as in [docs/steps/README.md](../../steps/README.md) "Sources": [V] verified, [B] a book, [R] sourced or measured (the source is named), [I] inference, hand-tuned (a starting value that moves with the owner's verdicts). An id after the tag ([R S6]) names the source group in this genre's README "Sources".
 
-The first musical step: the kick, the bass and the percussion. "The basic framework of every psytrance track is the combination of kick and bass" [V: bonedo.de workshop 1, via producer-workflow.md]; a progressive-psy producer: "I usually start with drums and bass (which I refine later)", "followed by groove elements like percussions, crashes, and FX" [V: Waldorf Music, interview with Piet Kämpfer (Protonica)].
+The first musical step: the kick, the bass and the percussion. The basic framework of every psytrance track is the combination of kick and bass [V S1, S12]; a progressive-psy producer starts with drums and bass (refined later), followed by groove elements: percussion, crashes and FX [V S6].
 
 Read [docs/steps/loop.md](../../steps/loop.md), [palette.md](../../steps/palette.md), [groove.md](../../steps/groove.md), then the genre configs [palette.md](palette.md) (the kick, bass and percussion parts of it), [groove.md](groove.md) and [harmony.md](harmony.md).
 
@@ -22,7 +22,7 @@ It locks tempo and key.
 
 1. **Kick**, short and tuned to the root.
 2. **Bass**: the three 16ths after each kick, each with a fast filter envelope, the first softer.
-3. **Align them roughly, not finally.** The foundation comes first, but phase alignment need not be finished at the start: detailed tuning too early costs the idea; once the track's basic idea exists, the fine-tuning "sollte ... nachgeholt werden" (should be caught up) [V: bonedo.de Crashkurs 4]. So this step sets tuning, lengths and the no-overlap; the last trim is a planned loop-back from Melody or Form.
+3. **Align them roughly, not finally.** The foundation comes first, but phase alignment need not be finished at the start: detailed tuning too early costs the idea; once the track's basic idea exists, the fine-tuning should be caught up later [V S1]. So this step sets tuning, lengths and the no-overlap; the last trim is a planned loop-back from Melody or Form.
 4. **Percussion**: closed 16ths, open offbeat, snare and clap on 2 and 4, a crash at 16-bar lines.
 5. **Rough balance:** kick and bass are the loudest elements; set their summed sub against the target now (rule R2).
 
@@ -32,15 +32,15 @@ It locks tempo and key.
 
 | Shared rule | Value here | Source |
 |---|---|---|
-| loop.general.R3 loop length | 8 bars | hand-tuned inside the genre's 16-bar passages [R: reference.md 1, shared core 5] |
-| loop.general.R4 `clarity.masked_share` (bass against kick) | 35%: the two never overlap, so the share should be low | hand-tuned below the shared 45%; [R: reference.md 2, Sidechain row] |
+| loop.general.R3 loop length | 8 bars | hand-tuned inside the genre's 16-bar passages [R S1, S2] |
+| loop.general.R4 `clarity.masked_share` (bass against kick) | 35%: the two never overlap, so the share should be low | hand-tuned below the shared 45%; [R S2, S4] |
 
 ## Rules
 
-- **loop.psytrance.R1** [tool] The loop render is 8 bars of kick, bass and percussion at the locked tempo. *Check:* `loop.render_and_balance` (8 bars); `clarity.role_empty` (core roles: kick, bass, hats). *Source:* [R: reference.md 1, shared core 1-2]; the length is hand-tuned.
-- **loop.psytrance.R2** [tool] Kick and bass together sit on the target in the sub: at 40-63 Hz the loop render is within -2 to +3 dB of `psytrance_2015` (or the strand's target). *Check:* `spectrum.target_dev` (40-63 Hz, on the loop render). *Source:* [R: reference.md 6, First engine check (a kick sub plus a bass with its own sub ran about 5 dB over the target at 40-50 Hz and the master's EQ hit its -8 dB limit); LESSONS.md "When the bass carries the sub"] [M]; the window is hand-tuned.
-- **loop.psytrance.R3** [guide] Kick and bass are judged as one instrument: listen to the roll, not to either sound. *Source:* [R: reference.md, short version; docs/steps/loop.md step 4].
-- **loop.psytrance.R4** [guide] Do not polish the phase now. Set tuning, kick length and the bass envelope; come back for the last trim when the leads exist. *Source:* [V: bonedo.de Crashkurs 4].
+- **loop.psytrance.R1** [tool] The loop render is 8 bars of kick, bass and percussion at the locked tempo. *Check:* `loop.render_and_balance` (8 bars); `clarity.role_empty` (core roles: kick, bass, hats). *Source:* [R S1, S2]; the length is hand-tuned.
+- **loop.psytrance.R2** [tool] Kick and bass together sit on the target in the sub: at 40-63 Hz the loop render is within -2 to +3 dB of `psytrance_2015` (or the strand's target). *Check:* `spectrum.target_dev` (40-63 Hz, on the loop render). *Source:* [R S7, S3, S8]; the window is hand-tuned.
+- **loop.psytrance.R3** [guide] Kick and bass are judged as one instrument: listen to the roll, not to either sound. *Source:* [R S1; docs/steps/loop.md].
+- **loop.psytrance.R4** [guide] Do not polish the phase now. Set tuning, kick length and the bass envelope; come back for the last trim when the leads exist. *Source:* [V S1].
 
 ## Rule room
 
@@ -51,12 +51,6 @@ The merge adds no room of its own; the values of the steps it merges apply to th
 | Check id | What it measures here | Value, severity | Threshold source | Rules |
 |---|---|---|---|---|
 | `loop.render_and_balance` | an 8-bar loop render; balance entries for kick, bass, hats | 8 bars; error | hand-tuned | R1 |
-| `clarity.role_empty` | core roles kick, bass, hats in the loop | error | reference.md 3 | R1 |
-| `spectrum.target_dev` | existing; 40-63 Hz on the loop render against the strand's target | -2 to +3 dB; error | reference.md 6 [M]; window hand-tuned | R2 |
+| `clarity.role_empty` | core roles kick, bass, hats in the loop | error | [R S1, S10] | R1 |
+| `spectrum.target_dev` | existing; 40-63 Hz on the loop render against the strand's target | -2 to +3 dB; error | [R S7, S3]; window hand-tuned | R2 |
 | `scope.layer_ownership` | configured: `palette`, `groove`, `harmony` | error | workflow.md | loop.general.R2 |
-
-## Sources
-
-- [V] bonedo.de, Psytrance produzieren, Workshop 1 (kick, bass, percussion): https://www.bonedo.de/artikel/psytrance-produzieren-workshop-1-kick-bass-percussion/ (verified in docs/v2/producer-workflow.md); Crashkurs 4 (vocals, arrangement, mixing): https://www.bonedo.de/?p=1930567 (opened 2026-11-30).
-- [V] Waldorf Music, "Piet Kämpfer: Protonica and Deep Roots in Trance": https://waldorfmusic.com/?p=207881 (opened 2026-11-30).
-- [R] reference.md sections 1-3, 6; docs/LESSONS.md "When the bass carries the sub".

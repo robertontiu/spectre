@@ -265,7 +265,7 @@
      "mid": 5
     }
    },
-   "mix.md 'Shared rules, configured' mix.general.R12: mid crest at least 5 dB in the peak sections; measured [M, 2026-12-01]: the lowest peak-section mid crest of the three published folk-trap tracks (006 hook2 5.0 dB; 004 at least 7.2, 005 at least 7.4), above the 4.5 dB heard as a fault (LESSONS.md remix pass)"
+   "mix.md 'Shared rules, configured' mix.general.R12: mid crest at least 5 dB in the peak sections; measured [M, 2026-12-01]: the lowest peak-section mid crest of the three published folk-trap tracks (006 hook2 5.0 dB; 004 at least 7.2, 005 at least 7.4), above the 4.5 dB heard as a fault [M S138]"
   ],
   "mix.width": [
    "warn",
@@ -275,7 +275,7 @@
      -8.5
     ]
    },
-   "mix.md mix.latvian.R4: -16 to -8.5 LU (MASTERING.md; lower bound hand-tuned)"
+   "mix.md mix.latvian.R4: -16 to -8.5 LU [R S123, S124]; lower bound hand-tuned"
   ],
   "mix.low_end_mono": [
    "error",
@@ -309,14 +309,14 @@
    {
     "ceiling": -1.0
    },
-   "master.md master.latvian.R2: at most -1 dBTP (MASTERING.md)"
+   "master.md master.latvian.R2: at most -1 dBTP [R S132]"
   ],
   "master.plr": [
    "warn",
    {
     "min": 8
    },
-   "master.md master.latvian.R3: at least 8 dB on the default strand (HIPHOP.md; hand-tuned); on folk strands read as a report"
+   "master.md master.latvian.R3: at least 8 dB on the default strand (docs/genres/hiphop/README.md S3, S9: PLR about 9.3 dB and LRA mostly 3.7-6.8 LU in current rap and pop; hand-tuned); on folk strands read as a report"
   ],
   "master.lra": [
    "warn",
@@ -326,7 +326,7 @@
      8
     ]
    },
-   "master.md master.latvian.R3: 3-8 LU on the default strand (HIPHOP.md; hand-tuned); on folk strands read as a report"
+   "master.md master.latvian.R3: 3-8 LU on the default strand (docs/genres/hiphop/README.md S3, S9: PLR about 9.3 dB and LRA mostly 3.7-6.8 LU in current rap and pop; hand-tuned); on folk strands read as a report"
   ],
   "master.laptop_loss": [
    "warn",

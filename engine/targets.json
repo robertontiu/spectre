@@ -1099,7 +1099,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.56,
-  "note": "the 2018-2026 sub-eras of modern trance (docs/TRANCE.md 'Modern trance production', C continued and D): measured 2018-2021, the last years with AcousticBrainz data; 2022-2026 extrapolated. Against a 2015-2017 refit (415 tracks): +1.4 to +1.6 dB at 32-183 Hz, top within 0.4 dB; against trance_2015 (pooled 2015-2021): +1 to +1.5 dB at 50-200 Hz, 0.5 dB darker at 1.25-10 kHz. Use with --genre trance --target trance_2018",
+  "note": "the 2018-2026 sub-eras of modern trance (docs/genres/trance/master.md): measured 2018-2021, the last years with AcousticBrainz data; 2022-2026 extrapolated. Against a 2015-2017 refit (415 tracks): +1.4 to +1.6 dB at 32-183 Hz, top within 0.4 dB; against trance_2015 (pooled 2015-2021): +1 to +1.5 dB at 50-200 Hz, 0.5 dB darker at 1.25-10 kHz. Use with --genre trance --target trance_2018",
   "bark_median": [
    3.0,
    16.1,
@@ -4932,7 +4932,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.57,
-  "note": "psytrance of 2015-2021 (MusicBrainz tags psytrance, psychedelic trance, psy-trance, full on, progressive psytrance; 458 tracks, 57% lossless); the default of --genre psytrance (docs/PSYTRANCE.md 'Mastering by strand')",
+  "note": "psytrance of 2015-2021 (MusicBrainz tags psytrance, psychedelic trance, psy-trance, full on, progressive psytrance; 458 tracks, 57% lossless); the default of --genre psytrance (docs/genres/psytrance/master.md)",
   "bark_median": [
    7.1,
    18.7,
@@ -5045,7 +5045,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.6,
-  "note": "progressive psytrance by artist (Neelix, Ticon, Liquid Soul, Interactive Noise, Ace Ventura, Zen Mechanics, Captain Hook; 165 tracks 2000-2021, 60% lossless): +1 to +2 dB at 63-250 Hz and +1 to +1.5 dB at 6-12.5 kHz against psytrance_2015; --strand progressive (docs/PSYTRANCE.md)",
+  "note": "progressive psytrance by artist (Neelix, Ticon, Liquid Soul, Interactive Noise, Ace Ventura, Zen Mechanics, Captain Hook; 165 tracks 2000-2021, 60% lossless): +1 to +2 dB at 63-250 Hz and +1 to +1.5 dB at 6-12.5 kHz against psytrance_2015; --strand progressive (docs/genres/psytrance/)",
   "bark_median": [
    7.3,
    20.0,

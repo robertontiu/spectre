@@ -19,7 +19,7 @@ Genre id `dubstep` (the v1 master configuration `--genre dubstep` in `engine/gen
 | 9 | holistic | rare | any but `master` | |
 | 10 | master | full | `master` | by strand; the drop's short-term loudness is the number read |
 
-**Merge:** Loop here merges Groove and Melody only. Palette runs before it as its own step, because the bass sounds are designed (and resampled) before they are played [V: Noisia; Sound On Sound].
+**Merge:** Loop here merges Groove and Melody only. Palette runs before it as its own step, because the bass sounds are designed (and resampled) before they are played [V S13].
 **Skipped:** Performance as a step. Its content is split: what a sound does on every note is Palette's; the per-note modulation rate of the riff is written with the riff in `groove`; movement across sections is Detail's. See [performance.md](performance.md).
 **Light:** Harmony, Parts.
 
@@ -27,10 +27,10 @@ Genre id `dubstep` (the v1 master configuration `--genre dubstep` in `engine/gen
 
 | From | To | Mutual | Why | Source |
 |---|---|---|---|---|
-| loop | palette | yes | resampling: a bass phrase is printed to audio, chopped, re-pitched and processed again, which makes a new palette entry; and a sound that does not sit in the drop is redesigned, not EQ'd | [R: DUBSTEP.md "Sound design", Resampling, Neuro (MusicRadar/CM: "extremely difficult - if not impossible ... without further processing and resampling"; Futureproof "serial resampling")]; [V: SOS "bounce each bass line down to audio and slice them up"; Cymatics "Resampling synth parts into audio can be a great way to lock in an idea"; Noisia "work on a loop as a whole"] |
-| form | loop | no | drop 2 needs a variant of the riff, a new drum loop or a second bass voice | [R: DUBSTEP.md "Arrangement" (Cymatics: vary the second drop)] |
-| detail | form | no | a false drop or a gap needs a cut point or an extra bar | [R: producer-workflow.md 4] [I there] |
-| mix | palette | no | replace or re-tune the sound instead of carving it (kick sub layer against the sub) | [R: LESSONS.md session 017, "Tune before you EQ, again"] |
+| loop | palette | yes | resampling: a bass phrase is printed to audio, chopped, re-pitched and processed again, which makes a new palette entry; and a sound that does not sit in the drop is redesigned, not EQ'd | [R S5, S3]; [V S13, S6, S5] |
+| form | loop | no | drop 2 needs a variant of the riff, a new drum loop or a second bass voice | [R S6] |
+| detail | form | no | a false drop or a gap needs a cut point or an extra bar | [R S12] [I there] |
+| mix | palette | no | replace or re-tune the sound instead of carving it (kick sub layer against the sub) | [R S11] |
 
 The resampling loop-back is the genre's normal working cycle, not a fault. To keep it inside the reopen budget (V2 7.2), the Palette step prints its resampled variants before Loop starts, and Loop requests a new print only when the riff needs one that does not exist ([palette.md](palette.md) R9).
 
@@ -40,8 +40,8 @@ The resampling loop-back is the genre's normal working cycle, not a fault. To ke
 
 ## Priority between steps (the tie-breaker, V2 7.3)
 
-1. **loop** (groove and the riff) and **palette**: the bass is the identity of the track [R: DUBSTEP.md "The shared core" 3].
-2. **form** and **detail**: the arrival comes from subtraction at the transition, not from better sounds [R: LESSONS.md session 017, revision].
+1. **loop** (groove and the riff) and **palette**: the bass is the identity of the track [R S3].
+2. **form** and **detail**: the arrival comes from subtraction at the transition, not from better sounds [R S11].
 3. **mix**: loud and dense, but a mix concern does not thin the riff; it queues Palette.
 4. **harmony**, **parts**: they serve the intro and breakdown and give way everywhere.
 
@@ -56,10 +56,10 @@ V2 2.2 row: `B → P → Loop[G+M] → (H) → F → D`, A minimal, X inside P, 
 | Palette before the loop | **Holds** as the default. Producers build and file bass sounds before writing, then pull them into a loop | [V] Noisia (MusicRadar): sounds are made with synths and plug-in chains and saved "to folders that we categorise by month", then used when writing; "Work on a loop as a whole, and make all the elements sound right together". [V] SOS "Dubstep basics": "a lot of tracks are built around their dominant low-frequency elements" |
 | Order inside the loop | **Not fixed**; the merge covers it. No change to the row | [V] SOS: "There is no set method to making dubstep"; one producer lays a bass line or riff first, "Otherwise I tend to start with the beats"; EDMProd's guide goes tempo and structure, drums, bass, intro hook, build-up |
 | Loop ↔ P (resampling) | **Holds**, sourced | table above |
-| (H) light, after the loop | **Holds for deep, riddim, tearout.** **Changed for the melodic and colour-bass strands:** Harmony is a full step and runs before Loop, because the chords are in the drop itself (colour bass: growls "made to ring as chords"; melodic dubstep: chords and a hook set up the drop) | [R: DUBSTEP.md "Strands", Colour bass, Melodic dubstep (Futureproof; Wikipedia)]; [V] SOS: one producer starts from "the melodies". The reordering itself is [I] |
-| A minimal | **Changed: Parts is kept as a light step** after Harmony. The genre's atmosphere bed (pad, choir, drones, foley) and the melodic strand's supersaw stack are accompaniment parts and need an owning layer; without the step nobody may write them | [R: DUBSTEP.md "Layering", Atmosphere row; census from EDMProd's riddim walk-through: "an atmosphere bed of pad, choir and foley"] |
-| X inside P | **Holds**, with one precision: per-note modulation rates are written with the riff (in `groove`), because "the rhythm of the wobble is the riff" | [R: DUBSTEP.md "Sound design", Wobble (MusicRadar, SOS, EDMProd)] |
-| F → D | **Holds** | [R: DUBSTEP.md "Arrangement"; EDMProd] |
+| (H) light, after the loop | **Holds for deep, riddim, tearout.** **Changed for the melodic and colour-bass strands:** Harmony is a full step and runs before Loop, because the chords are in the drop itself (colour bass: growls "made to ring as chords"; melodic dubstep: chords and a hook set up the drop) | [R S3, S5]; [V] SOS: one producer starts from "the melodies". The reordering itself is [I] |
+| A minimal | **Changed: Parts is kept as a light step** after Harmony. The genre's atmosphere bed (pad, choir, drones, foley) and the melodic strand's supersaw stack are accompaniment parts and need an owning layer; without the step nobody may write them | [R S6] |
+| X inside P | **Holds**, with one precision: per-note modulation rates are written with the riff (in `groove`), because "the rhythm of the wobble is the riff" | [R S5, S13, S6] |
+| F → D | **Holds** | [R S6] |
 
 **Proposed row:** `B → P → Loop[G+M] → (H) → (A) → F → D`; strand variant for `melodic` and `colour`: `B → P → H → Loop[G+M] → (A) → F → D`. Loop-backs: Loop ↔ P (resampling); F → Loop (the second drop).
 
