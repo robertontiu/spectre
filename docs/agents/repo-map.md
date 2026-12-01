@@ -112,7 +112,6 @@ engine/
   genres/<genre>/workflow.json  a genre's v2 workflow: units in order, merges, skips, loops back, priority, bass
                   home, models per step (jazz_swing_combo)
   gallery.py      dev tool: spectrogram gallery of every instrument (sanity-check sound design)
-  solos.sh        diagnostic: per-track RMS and band levels via solo renders (written by the producer in session 002)
 docs/
   V2.md           the v2 specification (owner-approved): steps, review, ledger, layers, checks, queue, instruments,
                   lead modes, models
@@ -125,17 +124,15 @@ docs/
   v2/             v2 research: producer-workflow.md (the step library's basis), instrument-research.md and .json (the
                   librarian's per-instrument findings), control-run1-analysis.md (rule room from 024-027); rulings.jsonl
                   (the resolver's rulings log, written by tools/v2.py resolve apply)
-  agents/         the agent handbook AGENTS.md routes to (project, repo map, engine rules and setup, session workflow,
-                  track storage, git, known limits)
-  MANUAL.md       the studio manual the producer agent reads (project format, commands, how to read the ears)
+  agents/         the agent handbook AGENTS.md routes to (project, repo map, engine rules and setup, track storage,
+                  git, known limits)
+  MANUAL.md       the studio manual the step agents read (project format, layers, commands, how to read the ears)
   CRAFT.md        beat craft brief: groove, drums, 808, harmony, timbre, arrangement, transitions, mix
   MASTERING.md    mastering research brief and how master.py implements it
   LESSONS.md      what each session taught us; read before changing the agent prompt or engine
   voice/          voice research: VOICES.md (the svs voice catalogue, licences, what is missing), MIXING.md (mixing a
                   voice), GENERAL.md (speech and singing science, timing, intelligibility), languages/<code>.md
 prompts/
-  producer.md     the v1 producer agent prompt template (persona, brief, studio, stages, loop, finish)
-  remix.md        the remix brief template (a published track brought to the production principles; v1)
   control/        control-test briefs given word for word to several runs (fixed-point.md) and their results (README.md)
   v2/             v2 session templates: step.md (a step agent), reviewer.md (Sonnet, [judge] goals and the output
                   only), resolver.md (Opus or Fable, the ruling JSON), holistic.md (the pass before master),
@@ -181,11 +178,9 @@ tools/
                   drift against docs/review-goals.lock.json, [tool] checks, overrides, workflows, pools); CI
                   .github/workflows/checks.yml
   backup_sessions.py  copies running session folders (without WAVs) to the private mirror bucket and back
-  remix/          remix and job tools: waitfree.sh (waits for a memory slot before a render, master or Whisper), stage
-                  scripts, event check, Bark comparison, A/B delivery (tools/remix/README.md)
-  v2_smoke.py     the v2 smoke test: v1 renders unchanged, layered = single-file renders, ownership diff, locks, ledger cap
-  docsec.py       reads docs by section (toc, read, tail of a journal), so a stage agent loads only what its
-                  stage needs (prompts/producer.md "READING MAP")
+  remix/          job and remix tools: waitfree.sh (waits for a memory slot before a render, master or Whisper),
+                  deliver.py (the section contour and the A/B pair of a remix pass; tools/remix/README.md)
+  v2_smoke.py     the v2 smoke test: v1 projects render unchanged, layered = single-file renders, ownership diff, locks, ledger cap
   humanref.py     measures how human singers time English syllables in the GTSinger corpus (the evidence in
                   docs/voice/GENERAL.md "Timing"; data cached in ~/.cache/spectre/refs, never committed)
   vocal_ref.py    a Romanian reference take (sung or spoken) -> phoneme timing per note for a voice part's `phon_ref`, and a

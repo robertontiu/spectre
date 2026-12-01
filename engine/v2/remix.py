@@ -3,7 +3,8 @@
 A v2 track is remixed by reopening ONE unit of its workflow in the same session folder (restored from the bucket with
 `tools/upload_track.py --fetch <id>` when it is not in the workspace). The reopening starts a new PASS of the track
 (the first make is pass 1); the unit and every unit after it in the workflow run again, in order, each checked,
-reviewed and logged in the ledger as in the first make. The v1 remix path (prompts/remix.md) stays for v1 tracks.
+reviewed and logged in the ledger as in the first make. A v1 track is ported instead
+(tools/v2.py port, docs/V2.md "Porting a v1 track").
 
   kind         reopened unit                            what may change
   remaster     master                                   the master layer only
