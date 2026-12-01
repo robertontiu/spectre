@@ -155,6 +155,68 @@ def test_palette_low_reach_warns_on_a_cast_without_low_end(monkeypatch):
             assert [i.split(":")[0] for i in r["items"]] == ["50 Hz", "63 Hz"], r
 
 
+# ---------------------------------------------------------------- G14: the master keeps the section contour
+def _song(levels=(-30, -24, -18, -24, -17, -28), durs=(6, 8, 8, 8, 8, 6), seed=7):
+    """A band-like signal (pink noise, a bass tone, a kick on every beat, a snare on two and four), the same in every
+    section, each section at its own level: a quiet intro and verses, loud choruses."""
+    import numpy as np
+    from scipy import signal as sg
+    sr = 44100
+    rng = np.random.default_rng(seed)
+    b, a = sg.butter(1, 200, "low", fs=sr)
+    out, spans, t = [], [], 0.0
+    for name, dur, lvl in zip(("intro", "verse", "chorus", "verse2", "chorus2", "outro"), durs, levels):
+        n = int(dur * sr)
+        tt = np.arange(n) / sr
+        w = rng.standard_normal((2, n))
+        pink = sg.lfilter(b, a, w) * 3 + w * 0.15
+        beat = (tt * 2.0) % 1.0
+        kick = np.exp(-beat * 18) * np.sin(2 * np.pi * 60 * beat * 0.5)
+        snare = np.exp(-((tt * 2.0 + 0.5) % 1.0) * 30) * rng.standard_normal(n) * ((np.floor(tt * 2) % 2) == 1)
+        x = pink * 0.5 + (kick * 2.5 + snare * 1.2 + 0.4 * np.sin(2 * np.pi * 55 * tt))[None, :]
+        x *= 10 ** (lvl / 20) / np.sqrt(np.mean(x ** 2))
+        out.append(x)
+        spans.append((name, t, t + dur))
+        t += dur
+    return np.concatenate(out, 1), spans
+
+
+def _contour(y, spans):
+    import pyloudnorm as pyln
+    m = pyln.Meter(44100)
+    tot = m.integrated_loudness(y.T)
+    return {n: m.integrated_loudness(y[:, int(a * 44100):int(b * 44100)].T) - tot for n, a, b in spans}
+
+
+def test_contour_dynamics_keep_the_sections():
+    """pop_rock masters on dynamics "contour": on a quiet-verse, loud-chorus signal at the genre's -8.5 LUFS every
+    section stays within 1.5 LU (master.contour_delta) of the input's loudness relative to the track, with PLR at
+    least 7 (master.plr) and the true peak at the -1 dBTP ceiling; the normal chain lifts the verses by more (029:
+    +1.7 LU on verse 1a, +2.6 on the intro). Other genres keep their own path."""
+    import numpy as np
+    import master as MA
+    g, s = MA.resolve_settings("rock", strand="current")
+    assert s["dynamics"] == "contour", s
+    assert MA.resolve_settings("rock", published=True)[1].get("dynamics", "normal") == "normal"
+    for other in ("trap", "trance", "hiphop", "techno"):
+        assert MA.resolve_settings(other)[1].get("dynamics", "normal") == "normal", other
+    x, spans = _song()
+    c0 = _contour(x, spans)
+    res = {}
+    for mode in ("normal", "contour"):
+        y, rep = MA.master(x.copy(), s["lufs"], s["tp"], s["mono_below"], s["eq"], s["translate"], {}, s["target"],
+                           g, phone=False, dynamics=mode, closed_runs=1)
+        c = _contour(np.asarray(y, float), spans)
+        res[mode] = ({k: c[k] - c0[k] for k in c}, rep)
+    d, rep = res["contour"]
+    assert max(abs(v) for v in d.values()) <= 1.5, d
+    assert rep["out"]["plr"] >= 7.0 and rep["out"]["true_peak"] <= s["tp"] + 0.005, rep["out"]
+    assert abs(rep["out"]["lufs"] - s["lufs"]) <= 0.2, rep["out"]
+    assert rep["contour"]["runs"] >= 1, rep.get("contour")
+    dn = res["normal"][0]
+    assert max(abs(v) for v in dn.values()) > 1.5, dn       # the gap the setting closes
+
+
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))

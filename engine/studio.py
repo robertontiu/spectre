@@ -1753,8 +1753,9 @@ def main():
                    "rock_2015, the reference curves in engine/targets.json, or the older hiphop, trance, rock")
     m.add_argument("--strand", help="the genre's strand (engine/genres.json `master_by_strand`), e.g. --genre latinpop "
                    "--strand bolero; `master.py --help` lists them")
-    m.add_argument("--dynamics", choices=("normal", "keep"), help="keep: the dynamic path (no multiband, light glue, no "
-                   "clipper); default: the genre's or strand's")
+    m.add_argument("--dynamics", choices=("normal", "keep", "contour"), help="keep: the dynamic path (no multiband, "
+                   "light glue, no clipper); contour: the normal chain with the input's section loudness put back; "
+                   "default: the genre's or strand's")
     m.add_argument("--published", action="store_true",
                    help="the genre's settings from before its era target (what its released tracks were mastered with)")
     m.add_argument("--legacy-master", action="store_true",
