@@ -1,0 +1,68 @@
+{
+ "genre": "techno",
+ "_about": "The techno pool (docs/genres/techno/palette.md; librarian: docs/v2/instrument-research.md, techno). Every role is an own-synth definition (engine/bank.json `synth.*`): the librarian found no drum-machine or synth sample set with a clean licence, and rates synthesis the right source for every electronic role. A role filled by an own-synth definition renders as that engine instrument (engine/bank.py), so a track may name the role or the engine type directly; the pool names the sound the genre doc describes and its preset defaults. Layered kicks (a `kit` definition with one piece per layer) and per-strand variants (distorted kicks, 6-bit hats) are set on the track, not here.",
+ "instruments": [
+  {
+   "role": "kick",
+   "def": "synth.drummachine909"
+  },
+  {
+   "role": "drum_machine",
+   "def": "synth.drummachine909"
+  },
+  {
+   "role": "sub",
+   "def": "synth.sub"
+  },
+  {
+   "role": "bass",
+   "def": "synth.trancebass"
+  },
+  {
+   "role": "acid",
+   "def": "synth.acid"
+  },
+  {
+   "role": "lead",
+   "def": "synth.polysynth"
+  },
+  {
+   "role": "hats",
+   "def": "synth.metalhat"
+  },
+  {
+   "role": "pad",
+   "def": "synth.pad"
+  },
+  {
+   "role": "fx",
+   "def": "synth.whoosh"
+  },
+  {
+   "role": "impact",
+   "def": "synth.impact"
+  }
+ ],
+ "wanted": [
+  {
+   "role": "rumble",
+   "why": "missing",
+   "note": "palette.techno.R3: the rumble is a processed return of the kick (reverb, distortion, low-pass, duck), built in the mix chain, not an instrument; no definition can stand for it"
+  },
+  {
+   "role": "perc",
+   "why": "weak",
+   "note": "hard-groove congas and bongos: the engine types `conga` and `bongo` (engine/techno.py) have no bank definition yet; tracks use the types directly"
+  },
+  {
+   "role": "vocal",
+   "why": "missing",
+   "note": "a shouted or spoken loop (palette.md 'Voice'): a wordless `singer` with `vox: instrument` or a chopped print; no definition here"
+  },
+  {
+   "role": "reverb",
+   "why": "missing",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): own_synth > voxengo_ir > aachen_air; a mix return, not a pool instrument: the bank has no impulse-response definitions, the engine reverb stands in"
+  }
+ ]
+}

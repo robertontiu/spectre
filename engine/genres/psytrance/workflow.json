@@ -1,0 +1,25 @@
+{
+ "genre": "psytrance",
+ "about": "Kick-and-bass-first psytrance: the interlocking kick and bass (with the one-line root and mode) are the Loop; leads and their sounds are written together afterwards as a conversation; the form is one piece with a big breakdown.",
+ "source": "docs/genres/psytrance/workflow.md (proposed row B -> Loop[P+G+(H)] -> [P+M] -> (A) -> F -> [D+X]; loop-backs G <-> P inside Loop, M -> Loop, F -> M, [D+X] -> F, Mix -> Loop, Master -> Mix). Sources: bonedo.de Crashkurs Psytrance 1 and 4; Waldorf Music interview (Protonica).",
+ "_note": "The [P+M] unit is 'melody_palette' and [D+X] is 'dx' (a merge id may not be a library step id); the docs call them the Melody step and Detail + Performance. Palette sits in two merged units: Loop locks the kick and bass sounds, melody_palette only adds the lead voices.",
+ "steps": ["brief", "loop", "melody_palette", "parts", "form", "dx", "mix", "holistic", "master"],
+ "merge": [
+  {"id": "loop", "steps": ["palette", "groove", "harmony"]},
+  {"id": "melody_palette", "steps": ["melody", "palette"]},
+  {"id": "dx", "steps": ["detail", "performance"]}
+ ],
+ "light": ["parts"],
+ "either_order": [],
+ "skip": [],
+ "loops_back": [
+  {"from": "melody_palette", "to": "loop", "why": "the planned last trim of kick and bass (phase, lengths) once the track's idea exists; or the breakdown's theme wants a chord the one-line chart does not have"},
+  {"from": "form", "to": "melody_palette", "why": "a pre-echo of the theme is needed earlier, or act 2 needs material grown from act 1"},
+  {"from": "dx", "to": "form", "why": "a cliff or a build needs a bar or a cut point"},
+  {"from": "mix", "to": "loop", "why": "the kick-and-bass sub misses the target: set their levels and tuning, do not carve"},
+  {"from": "master", "to": "mix", "why": "the master's low EQ sits at a limit, or the loud section misses its band"}
+ ],
+ "priority": [["loop"], ["melody_palette", "form"], ["dx"], ["mix"], ["parts"]],
+ "bass": "groove",
+ "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
+}

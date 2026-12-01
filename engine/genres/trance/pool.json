@@ -1,0 +1,92 @@
+{
+ "genre": "trance",
+ "_about": "The trance pool (docs/genres/trance/palette.md; librarian: docs/v2/instrument-research.md, trance). Every role is an own-synth definition (engine/bank.json `synth.*`): the librarian found no drum-machine or synth sample set with a clean licence, and rates synthesis the right source for every electronic role. A role filled by an own-synth definition renders as that engine instrument (engine/bank.py), so a track may name the role or the engine type directly; the pool names the sound the genre doc describes and its preset defaults. Layered kicks (a `kit` definition with one piece per layer) and per-strand variants (distorted kicks, 6-bit hats) are set on the track, not here. Breakdown piano and strings are own synths until the librarian's sampled first choices are bank definitions and the A/B of V2 8.4 has run.",
+ "instruments": [
+  {
+   "role": "kick",
+   "def": "synth.clubkick"
+  },
+  {
+   "role": "sub",
+   "def": "synth.sub"
+  },
+  {
+   "role": "bass",
+   "def": "synth.trancebass"
+  },
+  {
+   "role": "upper-bass",
+   "def": "synth.acid"
+  },
+  {
+   "role": "lead",
+   "def": "synth.supersaw"
+  },
+  {
+   "role": "support",
+   "def": "synth.supersaw"
+  },
+  {
+   "role": "pluck",
+   "def": "synth.polysynth"
+  },
+  {
+   "role": "arp",
+   "def": "synth.polysynth"
+  },
+  {
+   "role": "pad",
+   "def": "synth.supersaw"
+  },
+  {
+   "role": "air",
+   "def": "synth.air"
+  },
+  {
+   "role": "clap",
+   "def": "synth.drummachine909"
+  },
+  {
+   "role": "hats",
+   "def": "synth.metalhat"
+  },
+  {
+   "role": "drum_machine",
+   "def": "synth.drummachine909"
+  },
+  {
+   "role": "piano",
+   "def": "synth.piano"
+  },
+  {
+   "role": "strings",
+   "def": "synth.strings"
+  },
+  {
+   "role": "fx",
+   "def": "synth.whoosh"
+  }
+ ],
+ "wanted": [
+  {
+   "role": "piano",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools` `breakdown_piano`): salamander_grand > headroom_piano > own synth; not yet bank definitions"
+  },
+  {
+   "role": "strings",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools` `breakdown_strings`): vsco2ce > own synth; not yet a bank definition"
+  },
+  {
+   "role": "choir",
+   "why": "weak",
+   "note": "the classic third pad colour (palette.md 'Pad'): the engine `choir` type has no bank definition; tracks use it directly"
+  },
+  {
+   "role": "reverb",
+   "why": "missing",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): own_synth > voxengo_ir > aachen_air; a mix return, not a pool instrument: the bank has no impulse-response definitions, the engine reverb stands in"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "genre": "dubstep",
+ "about": "Palette-first dubstep: the bass sounds are designed and filed first, then the drop is written as one loop (drums, sub and the mid-bass riff in Groove, any theme in Melody); resampling cycles between Loop and Palette.",
+ "source": "docs/genres/dubstep/workflow.md (proposed row B -> P -> Loop[G+M] -> (H) -> (A) -> F -> D; loop-backs Loop <-> P (resampling), F -> Loop (the second drop), D -> F, Mix -> P). Sources: Noisia via MusicRadar, SOS 'Dubstep basics', Cymatics, EDMProd.",
+ "_note": "Variant strand melodic|colour: harmony runs before loop and not light (the chords are in the drop). Performance is skipped: a grid-tight machine genre whose expression is the sound's movement (performance.md); a brief that adds a played lead or a voice adds the step for that track.",
+ "steps": ["brief", "palette", "loop", "harmony", "parts", "form", "detail", "mix", "holistic", "master"],
+ "merge": [
+  {"id": "loop", "steps": ["groove", "melody"]}
+ ],
+ "light": ["harmony", "parts"],
+ "either_order": [],
+ "skip": ["performance"],
+ "loops_back": [
+  {"from": "loop", "to": "palette", "mutual": true, "why": "resampling: a printed and chopped bass phrase makes a new palette entry; a sound that does not sit in the drop is redesigned, not EQ'd"},
+  {"from": "form", "to": "loop", "why": "drop 2 needs a variant of the riff, a new drum loop or a second bass voice"},
+  {"from": "detail", "to": "form", "why": "a false drop or a gap needs a cut point or an extra bar"},
+  {"from": "mix", "to": "palette", "why": "replace or re-tune the sound instead of carving it (the kick's sub layer against the sub)"}
+ ],
+ "priority": [["loop", "palette"], ["form", "detail"], ["mix"], ["harmony", "parts"]],
+ "bass": "groove",
+ "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
+}

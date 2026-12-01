@@ -24,7 +24,7 @@ Adds to [docs/steps/harmony.md](../../steps/harmony.md). A **light** step, after
 
 - harmony.general.R7: off. Reason: Loop is the first musical step and locks tempo and key; in the `melodic` and `colour` variant Harmony runs first and the rule is on.
 - harmony.general.R10 (cadences at phrase ends): applies to intro and breakdown progressions only. Reason: a drop on a drone has no cadence. Source: [I].
-- harmony.general.R5: phrase unit 8 bars. Source: reference.md "Configuration", Form.
+- harmony.general.R5: phrase unit 8 bars. Reason: drops, riffs and sections are built in 8-bar units (form.dubstep.R1). Source: reference.md "Configuration", Form.
 
 ## Checks needed
 

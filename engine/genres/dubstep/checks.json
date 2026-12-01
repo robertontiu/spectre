@@ -1,0 +1,455 @@
+{
+ "extends": "base",
+ "engine_genre": "dubstep",
+ "_about": "Check settings of docs/genres/dubstep/*.md ('Checks needed' tables, overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. Genre checks: engine/checks/genre_electronic.py.",
+ "_targets": {
+  "era": {
+   "2015-2021 (the modern period pooled; default)": "dubstep_2015",
+   "2019-2026, the newest sound (measured 2018-2021, 346 tracks; within 1 dB of dubstep_2015; 2022-2026 extrapolated)": "dubstep_2018",
+   "UK roots and deep / 140 (2005-2010, 1,277 tracks)": "dubstep_2005",
+   "brostep years (2011-2014, 866 tracks)": "dubstep_2011"
+  },
+  "by_strand": {
+   "modern": "dubstep_2015",
+   "newest": "dubstep_2018",
+   "riddim": "dubstep_riddim",
+   "melodic": "dubstep_melodic",
+   "deep": "dubstep_2005",
+   "quiet_section": "dubstep_2015"
+  },
+  "default": "dubstep_2015",
+  "note": "from engine/genres.json dubstep era_targets and master_by_strand (read by the master and spectrum.target_dev through engine_genre)"
+ },
+ "checks": {
+  "brief.in_genre_range": [
+   "error",
+   {
+    "tempo_classes": [
+     [
+      138,
+      150
+     ],
+     [
+      135,
+      150
+     ]
+    ],
+    "length": "3:30-4:30",
+    "length_by_strand": {
+     "riddim": "3:10-4:10",
+     "melodic": "3:47-5:09"
+    }
+   },
+   "brief.md R1: 138-150 (melodic from 135); 3:30-4:30, riddim and melodic by their catalogue middle halves"
+  ],
+  "brief.sub_root_range": [
+   "warn",
+   {
+    "range_hz": [
+     40,
+     60
+    ]
+   },
+   "brief.md R2"
+  ],
+  "harmony.rhythm": [
+   "warn",
+   {
+    "max_changes_per_bar": 0.5
+   },
+   "harmony.md R2: at most 1 change per 2 bars in drops (colour, melodic 1 per bar: not expressible per strand); hand-tuned"
+  ],
+  "harmony.phrase_grid": [
+   "warn",
+   {
+    "unit": 8
+   },
+   "harmony.md harmony.general.R5: phrase unit 8 bars"
+  ],
+  "form.bar_counts": [
+   "error",
+   {
+    "unit": 8
+   },
+   "form.md R1: sections in multiples of 8 bars"
+  ],
+  "loops.run_bars": [
+   "error",
+   {
+    "max_bars": 8
+   },
+   "groove.md R6: over 8 (tearout 4, and off for long loops: not expressible per strand)"
+  ],
+  "melody.range": [
+   "warn",
+   {
+    "span": 12
+   },
+   "melody.md R2: at most 12 semitones outside melodic and colour (19 there: not expressible per strand); hand-tuned"
+  ],
+  "mix.low_end_mono": [
+   "error",
+   {
+    "below_hz": 150,
+    "min_corr": 0.9
+   },
+   "mix.md R1: mono below 150 Hz; hand-tuned"
+  ],
+  "clarity.crest": [
+   "warn",
+   {
+    "min_db": 5
+   },
+   "mix.md R5: mid-region crest at least 5 dB in the drop; hand-tuned"
+  ],
+  "master.plr": [
+   "warn",
+   {
+    "min": 6.5
+   },
+   "master.md R3; hand-tuned"
+  ],
+  "master.limiter_gr": [
+   "warn",
+   {
+    "normal_db": 3
+   },
+   "master.md R4"
+  ],
+  "palette.lead_bite": [
+   "warn",
+   {
+    "lo_hz": 2000,
+    "hi_hz": 5000,
+    "max_under_db": 12
+   },
+   "palette.md R5 (replaces palette.general.R6): the mid-bass at 2-5 kHz; off for `deep` (not expressible per strand)"
+  ],
+  "bass.sub_fundamental": [
+   "warn",
+   {
+    "lo_hz": 40,
+    "hi_hz": 60,
+    "share": 1.0
+   },
+   "palette.md R1: every sub note at 40-60 Hz (the check of genre_popscore.py)"
+  ],
+  "clarity.sub_purity": [
+   "error",
+   null,
+   "palette.md R1; values hand-tuned"
+  ],
+  "palette.mod_synced": [
+   "error",
+   null,
+   "palette.md R3"
+  ],
+  "palette.timbre_motion": [
+   "warn",
+   {
+    "min_oct": 0.4
+   },
+   "palette.md R4; hand-tuned"
+  ],
+  "palette.snare_body": [
+   "warn",
+   {
+    "range_hz": [
+     180,
+     250
+    ]
+   },
+   "palette.md R6"
+  ],
+  "palette.kick_sub_tuning": [
+   "warn",
+   {
+    "min_semitones": 3
+   },
+   "palette.md R7: at least a minor third apart (the check of genre_popscore.py; a palette mark `duck` or `keyed_notch` declares them apart)"
+  ],
+  "groove.halftime_backbeat": [
+   "error",
+   {
+    "share": 0.85
+   },
+   "groove.md R1; hand-tuned"
+  ],
+  "bass.sub_follows_riff": [
+   "warn",
+   {
+    "share": 0.9
+   },
+   "groove.md R3; hand-tuned"
+  ],
+  "bass.rate_in_palette": [
+   "error",
+   null,
+   "groove.md R4"
+  ],
+  "bass.riff_gaps": [
+   "warn",
+   null,
+   "groove.md R5; hand-tuned"
+  ],
+  "melody.hook_ref": [
+   "error",
+   null,
+   "melody.md R1"
+  ],
+  "form.drops": [
+   "error",
+   {
+    "min": 2,
+    "bars": [
+     16,
+     32
+    ],
+    "first_bar": [
+     17,
+     49
+    ]
+   },
+   "form.md R2: the count and lengths error; the first drop's bar warns (soft)"
+  ],
+  "form.second_drop_differs": [
+   "error",
+   {
+    "max_same": 0.5
+   },
+   "form.md R3; hand-tuned"
+  ],
+  "detail.predrop_gap": [
+   "error",
+   {
+    "min_db": 12
+   },
+   "detail.md R1; hand-tuned"
+  ],
+  "detail.drop_impact": [
+   "warn",
+   null,
+   "detail.md R2; hand-tuned"
+  ],
+  "detail.long_loop_motion": [
+   "error",
+   null,
+   "detail.md R4"
+  ],
+  "parts.drop_clearance": [
+   "warn",
+   {
+    "min_db": 12
+   },
+   "parts.md R1; hand-tuned"
+  ],
+  "mix.sub_duck": [
+   "warn",
+   null,
+   "mix.md R2; depth hand-tuned"
+  ],
+  "mix.premaster_density": [
+   "warn",
+   {
+    "min_lufs": -10
+   },
+   "mix.md R3; hand-tuned"
+  ],
+  "mix.width_by_band": [
+   "warn",
+   {
+    "min_db": 20
+   },
+   "mix.md R4; hand-tuned"
+  ],
+  "mix.lead_level": [
+   "off",
+   null,
+   "mix.md: mix.general.R7 off; the lead is the mid-bass, half of the foundation"
+  ],
+  "master.drop_short_term": [
+   "error",
+   {
+    "band": [
+     -7.5,
+     -6.0
+    ],
+    "by_strand": {
+     "deep": {
+      "band": [
+       -9.5,
+       -7.5
+      ]
+     }
+    }
+   },
+   "master.md R1: error above the band, warn below (soft); the deep band hand-tuned. The doc's id master.loud_section_lufs belongs to genre_popscore.py (a relative measure), so this reading has its own id"
+  ]
+ },
+ "steps": {
+  "brief": {
+   "brief.sub_root_range": [
+    "warn",
+    null,
+    "brief.md R2"
+   ]
+  },
+  "palette": {
+   "bass.sub_fundamental": [
+    "warn",
+    null,
+    "palette.md"
+   ],
+   "clarity.sub_purity": [
+    "error",
+    null,
+    "palette.md"
+   ],
+   "palette.mod_synced": [
+    "error",
+    null,
+    "palette.md"
+   ],
+   "palette.timbre_motion": [
+    "warn",
+    null,
+    "palette.md"
+   ],
+   "palette.snare_body": [
+    "warn",
+    null,
+    "palette.md"
+   ],
+   "palette.kick_sub_tuning": [
+    "warn",
+    null,
+    "palette.md"
+   ],
+   "clarity.low_end_owner": [
+    "warn",
+    {
+     "sub_hz": 100
+    },
+    "palette.md"
+   ]
+  },
+  "groove": {
+   "groove.halftime_backbeat": [
+    "error",
+    null,
+    "groove.md R1"
+   ],
+   "bass.sub_follows_riff": [
+    "warn",
+    null,
+    "groove.md R3"
+   ],
+   "bass.rate_in_palette": [
+    "error",
+    null,
+    "groove.md R4"
+   ],
+   "bass.riff_gaps": [
+    "warn",
+    null,
+    "groove.md R5"
+   ],
+   "groove.humanize_structure": [
+    "off",
+    null,
+    "groove.md: groove.general.R3 off for tearout, riddim, melodic, modern (machine drums); on for deep and colour, which per-strand config cannot express, so it is off and the reviewer reads those strands"
+   ],
+   "groove.velocity_levels": [
+    "off",
+    null,
+    "groove.md: groove.general.R4 off for the heavy strands' kick and snare (machine drums at one velocity); hats are read in review"
+   ]
+  },
+  "melody": {
+   "melody.hook_ref": [
+    "error",
+    null,
+    "melody.md R1"
+   ]
+  },
+  "harmony": {
+   "ledger.tempo_key_lock": [
+    "off",
+    null,
+    "harmony.md: harmony.general.R7 off; Loop locks tempo and key first"
+   ]
+  },
+  "parts": {
+   "parts.drop_clearance": [
+    "warn",
+    null,
+    "parts.md R1"
+   ],
+   "clarity.low_end_owner": [
+    "warn",
+    {
+     "sub_hz": 200
+    },
+    "parts.md R2: parts stems below 200 Hz"
+   ],
+   "bass.follows_chart": [
+    "off",
+    null,
+    "parts.md: parts.general.R4 off; the bass is in Groove"
+   ]
+  },
+  "form": {
+   "form.drops": [
+    "error",
+    null,
+    "form.md R2"
+   ],
+   "form.second_drop_differs": [
+    "error",
+    null,
+    "form.md R3"
+   ]
+  },
+  "detail": {
+   "detail.predrop_gap": [
+    "error",
+    null,
+    "detail.md R1"
+   ],
+   "detail.drop_impact": [
+    "warn",
+    null,
+    "detail.md R2"
+   ],
+   "detail.long_loop_motion": [
+    "error",
+    null,
+    "detail.md R4"
+   ]
+  },
+  "mix": {
+   "mix.sub_duck": [
+    "warn",
+    null,
+    "mix.md R2"
+   ],
+   "mix.premaster_density": [
+    "warn",
+    null,
+    "mix.md R3"
+   ],
+   "mix.width_by_band": [
+    "warn",
+    null,
+    "mix.md R4"
+   ]
+  },
+  "master": {
+   "master.drop_short_term": [
+    "error",
+    null,
+    "master.md R1"
+   ]
+  }
+ }
+}

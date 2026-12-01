@@ -1,0 +1,80 @@
+{
+ "genre": "dubstep",
+ "_about": "The dubstep pool (docs/genres/dubstep/palette.md; librarian: docs/v2/instrument-research.md, dubstep). Every role is an own-synth definition (engine/bank.json `synth.*`): the librarian found no drum-machine or synth sample set with a clean licence, and rates synthesis the right source for every electronic role. A role filled by an own-synth definition renders as that engine instrument (engine/bank.py), so a track may name the role or the engine type directly; the pool names the sound the genre doc describes and its preset defaults. Layered kicks (a `kit` definition with one piece per layer) and per-strand variants (distorted kicks, 6-bit hats) are set on the track, not here. The mid-bass is a chain declared on the track (palette.dubstep.R8): the pool names its core (FM growl or wavetable), never the whole chain.",
+ "instruments": [
+  {
+   "role": "sub",
+   "def": "synth.sub"
+  },
+  {
+   "role": "upper-bass",
+   "def": "synth.fmgrowl"
+  },
+  {
+   "role": "midbass",
+   "def": "synth.wavetable"
+  },
+  {
+   "role": "kick",
+   "def": "synth.drummachine909"
+  },
+  {
+   "role": "drum_machine",
+   "def": "synth.drummachine909"
+  },
+  {
+   "role": "snare",
+   "def": "synth.kitsnare"
+  },
+  {
+   "role": "hats",
+   "def": "synth.metalhat"
+  },
+  {
+   "role": "lead",
+   "def": "synth.polysynth"
+  },
+  {
+   "role": "pad",
+   "def": "synth.pad"
+  },
+  {
+   "role": "piano",
+   "def": "synth.piano"
+  },
+  {
+   "role": "strings",
+   "def": "synth.strings"
+  },
+  {
+   "role": "fx",
+   "def": "synth.impact"
+  },
+  {
+   "role": "riser",
+   "def": "synth.whoosh"
+  }
+ ],
+ "wanted": [
+  {
+   "role": "snare",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools` `acoustic_snare_layer`): naked_drums > vcsl > own synth; not yet bank definitions (the acoustic layer under the machine snare, palette.dubstep.R6)"
+  },
+  {
+   "role": "piano",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools` `intro_piano`): salamander_grand > upright_kw > own synth; not yet bank definitions"
+  },
+  {
+   "role": "strings",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools` `intro_strings`): vsco2ce > own synth; not yet a bank definition"
+  },
+  {
+   "role": "808",
+   "why": "missing",
+   "note": "the `sub|808` alternative of palette.general.R3: the engine `808` type has no bank definition; tracks use it directly"
+  }
+ ]
+}

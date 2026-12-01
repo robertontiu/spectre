@@ -14,7 +14,7 @@ If the hook is unpitched (a noise hit, a percussion loop), the layer says so in 
 - melody.general.R3: off. Reason: as R2.
 - melody.general.R5: off. Reason: the hook is a continuous loop; its rests are inside the pattern.
 - melody.general.R9: off. Reason: a loop has no climax note; the peak is made by the sound opening (performance.md).
-- melody.general.R10: replaced by loop.general.R7 (the hook is named and present) and melody.techno.R2.
+- melody.general.R10: replaced by loop.general.R7 (the hook is named and present) and melody.techno.R2. Reason: a techno hook is a loop, so its presence is checked by the loop rules, not by a melodic hook test.
 - melody.general.R11: off. Reason: no phrases with ends; the pattern loops.
 
 ## Rules

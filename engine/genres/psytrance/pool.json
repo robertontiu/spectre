@@ -1,0 +1,81 @@
+{
+ "genre": "psytrance",
+ "_about": "The psytrance pool (docs/genres/psytrance/palette.md; librarian: docs/v2/instrument-research.md, psytrance). Every role is an own-synth definition (engine/bank.json `synth.*`): the librarian found no drum-machine or synth sample set with a clean licence, and rates synthesis the right source for every electronic role. A role filled by an own-synth definition renders as that engine instrument (engine/bank.py), so a track may name the role or the engine type directly; the pool names the sound the genre doc describes and its preset defaults. Layered kicks (a `kit` definition with one piece per layer) and per-strand variants (distorted kicks, 6-bit hats) are set on the track, not here. The kick is the `kicksub` + `kickpunch` + `kickclick` stack of palette.md, one kit piece per layer; the bass is `trancebass` with its own sub on (there is no `sub` role, palette.psytrance.R2).",
+ "instruments": [
+  {
+   "role": "kick",
+   "def": "synth.psykick"
+  },
+  {
+   "role": "bass",
+   "def": "synth.trancebass",
+   "override": {
+    "synth": {
+     "sub": 0.85
+    }
+   }
+  },
+  {
+   "role": "lead",
+   "def": "synth.acid"
+  },
+  {
+   "role": "acid",
+   "def": "synth.acid"
+  },
+  {
+   "role": "fm",
+   "def": "synth.fmgrowl"
+  },
+  {
+   "role": "stab",
+   "def": "synth.polysynth"
+  },
+  {
+   "role": "pad",
+   "def": "synth.supersaw",
+   "override": {
+    "synth": {
+     "model": 2
+    }
+   }
+  },
+  {
+   "role": "hats",
+   "def": "synth.metalhat"
+  },
+  {
+   "role": "drum_machine",
+   "def": "synth.drummachine909"
+  },
+  {
+   "role": "fx",
+   "def": "synth.zap"
+  },
+  {
+   "role": "riser",
+   "def": "synth.whoosh"
+  },
+  {
+   "role": "seasoning",
+   "def": "synth.bell"
+  }
+ ],
+ "wanted": [
+  {
+   "role": "perc",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools` `ethnic_percussion_accents`): vcsl > freepats_world_perc > gogodze1 > own synth; not yet bank definitions"
+  },
+  {
+   "role": "jaw_harp",
+   "why": "missing",
+   "note": "librarian (docs/v2/instrument-research.json `pools` `jaw_harp`): freepats_misc, the only candidate; not a bank definition, and there is no own synth"
+  },
+  {
+   "role": "vocal",
+   "why": "missing",
+   "note": "spoken samples and chants (palette.md role `vocal`): a wordless `singer` with `vox: instrument`; no definition here"
+  }
+ ]
+}

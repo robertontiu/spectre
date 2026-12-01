@@ -1,0 +1,23 @@
+{
+ "genre": "techno",
+ "about": "Loop-first DJ techno: the kick and its low end are the lead, the track grows from an 8-bar loop by subtraction, and the expression is the ride (filter and decay moves) recorded as a pass.",
+ "source": "docs/genres/techno/workflow.md (proposed row B -> Loop[P+G+(H)+hook] -> (A) -> F -> [D+X]; loop-backs F -> Loop, Mix -> Loop, [D+X] -> F, Master -> Mix). Deviation: the doc's Loop merges four steps (palette, groove, harmony, melody), but a merge has 2-3 steps (engine/v2/steps.json custom_merge, V2 2.1), so Loop keeps palette, groove and the hook (V2 2.1's own definition of Loop) and the one-line harmony layer (root and mode) runs as a light step right after it, tied to the kick's tuning (harmony.techno.R2). Loop still locks tempo and key (loop.md); the hook stays in the loop render (melody.techno.R1).",
+ "_note": "detail.md and performance.md run merged as the unit 'dx' (a merge id may not be a library step id); the docs call it [D+X] or 'detail + performance'.",
+ "steps": ["brief", "loop", "harmony", "parts", "form", "dx", "mix", "holistic", "master"],
+ "merge": [
+  {"id": "loop", "steps": ["palette", "groove", "melody"]},
+  {"id": "dx", "steps": ["detail", "performance"]}
+ ],
+ "light": ["harmony", "parts"],
+ "either_order": [],
+ "skip": [],
+ "loops_back": [
+  {"from": "form", "to": "loop", "why": "a sound cannot carry 64 bars, or the breakdown needs a variant of the hook or a second percussion loop"},
+  {"from": "mix", "to": "loop", "why": "replace or re-tune the sound instead of carving it: a kick whose fundamental misses the target, a rumble that masks"},
+  {"from": "dx", "to": "form", "why": "a stop or a ride needs a bar added or a cut point"},
+  {"from": "master", "to": "mix", "why": "the loud section misses its band, or the master's low EQ sits at its +2 dB cap"}
+ ],
+ "priority": [["loop"], ["harmony"], ["form"], ["dx"], ["mix"], ["parts"]],
+ "bass": "groove",
+ "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
+}
