@@ -1,0 +1,68 @@
+{
+ "extends": "base",
+ "engine_genre": "transylvania_strings",
+ "_about": "Check settings of docs/genres/transylvania_strings/*.md ('Shared rules, configured', 'Shared rules, overridden', 'Checks needed'). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. The genre's own checks are in engine/checks/genre_transylvania_strings.py (base entries: engine/checks/base.d/transylvania_strings.json).",
+ "checks": {
+  "tension.respiro_rise": ["off", null, "form.md: form.general.R7 off; a dance cycle has no breakdown"],
+  "groove.syncopation_index": ["off", null, "groove.md: groove.general.R5 off; the band has no drum pattern"],
+  "clarity.stack_overlap": ["off", null, "palette.md: palette.general.R4 off; the genre has no stacks"],
+  "melody.phrase_rests": ["off", null, "melody.md: melody.general.R5 off; a fiddle's dance tune runs through its four lines"],
+  "coherence.two_songs": ["warn", null, "form.md: form.general.R5 warn; a cycle is several dances by construction"],
+  "events.drought_bars": ["warn", null, "form.md: form.general.R6 warn; uncalibrated for a trio that plays throughout (hand-tuned)"],
+  "events.highlight_drought": ["warn", null, "form.md: form.general.R6 warn; uncalibrated for this genre (hand-tuned)"],
+  "melody.range": ["error", {"lo": 55, "hi": 88}, "melody.md melody.general.R1: the violin, G3 to E6 (top hand-tuned)"],
+  "form.bar_counts": ["error", {"unit": 2}, "form.md form.general.R1: lines of four bars, interludes of eight or six (Szalay 2021)"],
+  "form.energy_curve": ["warn", {"span_lu": 3}, "form.md form.general.R3: span at least 3 LU; hand-tuned"],
+  "harmony.rhythm": ["error", {"strong": [0, 4, 8, 12], "max_changes_per_bar": 4}, "harmony.md harmony.general.R4: a chord may stand on every quarter pulse (Szalay 2021)"],
+  "harmony.phrase_grid": ["warn", {"unit": 2}, "harmony.md harmony.general.R5: as Form"],
+  "groove.velocity_levels": ["warn", {"levels": 2}, "groove.md groove.general.R4: two pulses to a bow, one accented; hand-tuned"],
+  "performance.ornament_density": ["warn", {"band": [0.05, 0.5]}, "performance.md performance.general.R6: rich figuration (Szalay 2021); band hand-tuned"],
+  "clarity.lowmid_crowd": ["warn", {"max_sources": 3}, "parts.md parts.general.R6, mix.md mix.general.R3: three players; hand-tuned"],
+  "spectrum.target_dev": ["warn", {"min_hz": 40}, "mix.md mix.general.R1: regions under 40 Hz not counted (the curve's 31.5-40 Hz rest on the smoothness term)"],
+  "mix.low_end_mono": ["error", {"below_hz": 120}, "mix.md mix.general.R4: mono below 120 Hz (copied; unmeasured)"],
+  "mix.lead_level": ["warn", {"range_db": [0, 6]}, "mix.md mix.general.R7: the fiddle 0 to 6 dB over the band; hand-tuned"],
+  "mix.width": ["warn", {"range_lu": [-20, -8]}, "mix.md mix.general.R11; hand-tuned, unmeasured"],
+  "master.width": ["warn", {"range_lu": [-20, -8]}, "master.md master.general.R9; hand-tuned, unmeasured"],
+  "master.lra": ["warn", {"range": [4, 20]}, "master.md master.general.R5: at least 4 LU; hand-tuned"],
+  "master.plr": ["warn", {"min": 10}, "master.md master.general.R5: at least 10 dB; hand-tuned"],
+  "master.eq_at_limit": ["error", {"min_hz": 40}, "master.md master.general.R4: counted from 40 Hz up"]
+ },
+ "steps": {
+  "brief": {
+   "brief.in_genre_range": ["error", {"tempo_classes": [[40, 80], [80, 180], [69, 138], [82, 240]], "length": "2:00-7:00"}, "brief.md brief.general.R4: tempo by kontra rhythm (Pávai 1993 pp. 87-95); length bounds hand-tuned around the catalogue's middle halves"]
+  },
+  "palette": {
+   "palette.string_band": ["error", null, "palette.md R1"],
+   "palette.roles_declared": ["error", {"forbidden": ["kick", "snare", "clap", "hats", "cymbals", "perc", "808", "sub", "guitar", "acoustic"]}, "palette.md palette.general.R2: no percussion, no plucked chord instrument (Szalay 2021)"]
+  },
+  "melody": {
+   "melody.mode_fit": ["error", null, "melody.md R1; 90% hand-tuned"]
+  },
+  "form": {
+   "form.dance_cycle": ["error", null, "form.md R1, R2 (the order part is a warning inside the check)"]
+  },
+  "harmony": {
+   "harmony.major_mixture": ["error", null, "harmony.md R1"],
+   "harmony.pillar_roots": ["warn", null, "harmony.md R2; 60% hand-tuned"],
+   "melody.chord_fit": ["warn", {"share": 0.6}, "harmony.md harmony.general.R6: the chords follow the pillar notes, not in every case; hand-tuned"]
+  },
+  "groove": {
+   "groove.kontra_rhythm": ["error", null, "groove.md R1; 80% hand-tuned"],
+   "clarity.masked_share": ["off", null, "groove.md: groove.general.R8 off; the bass is in Parts, there is no kick"],
+   "bass.follows_chart": ["off", null, "groove.md: groove.general.R9 off; parts.general.R4 applies instead"],
+   "ledger.tempo_key_lock": ["off", null, "groove.md: groove.general.R11 off; Melody holds the lock"]
+  },
+  "parts": {
+   "parts.kontra_voicing": ["error", null, "parts.md R1"],
+   "bass.follows_chart": ["warn", {"share": 0.7}, "parts.md parts.general.R4: the bass attempts to follow the skeletal notes (Szalay 2021); 70% hand-tuned"]
+  },
+  "mix": {
+   "mix.space_count": ["error", {"max_returns": 1}, "mix.md R1: one room; hand-tuned"],
+   "mix.bus_comp": ["warn", null, "mix.md R2; ratio hand-tuned"],
+   "clarity.masked_share": ["error", {"lead_max": 0.35}, "mix.md mix.general.R2: lead at most 35% masked; hand-tuned"]
+  },
+  "master": {
+   "spectrum.target_dev": ["warn", {"min_hz": 40, "top_deficit_db": 6}, "master.md master.general.R4: no lossless file in the set; the village tracks are darker than the curve"]
+  }
+ }
+}

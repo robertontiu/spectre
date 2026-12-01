@@ -1,0 +1,21 @@
+{
+ "genre": "transylvania_strings",
+ "about": "The Transylvanian village string band: a lead violin (prímás, primaş), a three-string kontra (contră, braci) bowing chords and a bowed bass, playing a cycle of Romanian or Hungarian village dances from slow to fast. Oral-tradition family: the tunes are the given, the dance's kontra rhythm is fixed by the dance, the life is in how the prímás plays and chains the tunes.",
+ "source": "docs/genres/transylvania_strings/workflow.md (researched 2026-12-01). Order B -> (P) -> M -> F -> (H) -> [G+A] -> X, then Mix -> Holistic -> Master; D skipped. Tunes first (an oral repertoire attached to each dance), then the cycle and the chain of tunes (the prímás decides the sequence; Pávai 2020 via Szalay 2021), then the harmony, which follows the tune's pillar notes and thins as the dance gets faster (Árendás 2018 ch. 4), then the kontra rhythm and the bass as one accompaniment (the 'kontra rhythm' is the joint rhythm of kontra and bass: Martin 1965 via Árendás 2018 ch. 3.1). Form before Harmony and before the accompaniment is this genre's difference from joc_tiganesc; the position of Form is an inference. Priority: the dance's time first (dancers dance to the kontra rhythm without a melody but not to a melody without it: Pávai via Szalay), then the tune and its performance.",
+ "steps": ["brief", "palette", "melody", "form", "harmony", "ga", "performance", "mix", "holistic", "master"],
+ "merge": [{"id": "ga", "steps": ["groove", "parts"]}],
+ "light": ["palette", "harmony"],
+ "either_order": [],
+ "skip": ["detail"],
+ "loops_back": [
+  {"from": "performance", "to": "melody", "mutual": true, "why": "figuration reshapes the tune; a variant that changes the tune's pitches is Melody's"},
+  {"from": "performance", "to": "ga", "why": "the accompaniment waits for a drawn-out ornament and joins a new tune after the prímás has started it"},
+  {"from": "form", "to": "melody", "why": "the chain needs another tune of the dance's stock, or an interlude"},
+  {"from": "harmony", "to": "form", "why": "a tempo at which the chords cannot follow the pillar notes"}
+ ],
+ "priority": [["ga"], ["melody", "performance"], ["mix"]],
+ "bass": "parts",
+ "tempo_key": "melody",
+ "voice_keeps_lead": "the fiddle never hands the tune over: dancers sing over it while it plays on, more plainly ('it is mandatory to go on with the melody as long as the dancers still sing it', Pávai 2020 via Szalay 2021), and often sing only one half of the tune (Pávai 1993 p. 178)",
+ "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
+}
