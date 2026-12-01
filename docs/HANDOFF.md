@@ -12,7 +12,7 @@ Written 2026-11-25 for a fresh Claude Code session taking over from the chat orc
 - **Models (owner, 2026-11-30):** step agents on Opus unless the owner names another creative model when prompting (`init --creative-model`); the reviewer on Sonnet; the resolver on Opus or Fable; v2 research on Fable.
 - **Lead modes (owner, 2026-11-30 and 2026-12-01):** instrument lead by default; `vocal_ready` (no lead, a guide MIDI and stems) when the owner wants to add a voice elsewhere; `voice` only when the prompt asks Spectre to sing words. Wordless voices (choir pads, sung drones, calls, shouts) are instruments in every mode; sung words are voice mode and usually the lead.
 - **After delivery:** a retro (V2 7.5, `tools/v2.py retro-pack`, a Fable agent plus a Sonnet creativity check, `retro-apply`) turns preventable re-runs into step-doc rules; log in [docs/v2/retros.md](v2/retros.md). A finished v2 track is remixed by reopening its workflow (V2 7.4, `tools/v2.py reopen`). Agent usage per run: `tools/agent_usage.py`.
-- **Open:** the jazz pilot (028-last-tram) ran on 2026-12-01 (about 6 h 15 min, about $51 of agents; its retro applied one rule); its comparison with 022-027 by the owner's ear is pending, then the control re-run (`prompts/control/README.md` "Run 2"). Nothing is published without the owner's approval by ear, as before.
+- **Open:** the jazz pilot (028-last-tram) ran on 2026-12-01 (about 6 h 15 min, about $51 of agents; its retro applied one rule); the owner heard it ("decent") and keeps it private. Next: the first v2 track outside jazz (029, pop_rock, on Fable), then the control re-run (`prompts/control/README.md` "Run 2"). Nothing is published without the owner's approval by ear, as before.
 
 ## 0. State on 2026-11-25 evening
 
