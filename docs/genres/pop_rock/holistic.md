@@ -4,7 +4,7 @@ Nothing replaces or switches off the shared doc: [docs/steps/holistic.md](../../
 
 ## Rules
 
-- **holistic.pop_rock.R1** [tool] After the pass the chorus still lifts and the backbeat holds: `form.energy_curve` (chorus over verse), `song.section_contrast` and `groove.backbeat` pass as before. *Checks:* those three, inside `holistic.no_regression`. *Source:* [R: reference.md C "The shared core"]; V2 7.1.
+- **holistic.pop_rock.R1** [tool] After the pass the chorus still lifts and the backbeat holds: `form.energy_curve` (chorus over verse), `song.section_contrast` and `groove.backbeat_share` pass as before. *Checks:* those three, inside `holistic.no_regression`. *Source:* [R: reference.md C "The shared core"]; V2 7.1.
 - **holistic.pop_rock.R2** [guide] The usual connected fix is the low end across three layers: the kick's tune (palette), the bass's register in the verses (parts), the kick's head level (mix). Tune first. *Source:* [R: LESSONS.md "Fix low end by tuning, not EQ (008)"].
 - **holistic.pop_rock.R3** [guide] Gated loudness misreads a one-hit-plus-tail section (a coda, a ring-out): check those second by second before acting on a contour figure. *Source:* [R: LESSONS.md remix pass (009's coda)].
 

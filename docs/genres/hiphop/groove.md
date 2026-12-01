@@ -29,7 +29,7 @@ Adds to [docs/steps/groove.md](../../steps/groove.md). A separate step, before o
 
 ## Rules
 
-- **groove.hiphop.R1** [tool] The backbeat is where the pocket puts it: `boombap` pocket: snare, rim or clap on beats 2 and 4; `halftime` pocket: on beat 3 of the written bar; in at least 85% of bars not marked as fills, breaks or switches. *Check:* `groove.backbeat`. *Source:* [R: reference.md B, Meter and backbeat (Berklee Today; Cambridge chapter)]; 85% hand-tuned. Displaced extra snares (drill, jerk) are allowed beside it.
+- **groove.hiphop.R1** [tool] The backbeat is where the pocket puts it: `boombap` pocket: snare, rim or clap on beats 2 and 4; `halftime` pocket: on beat 3 of the written bar; in at least 85% of bars not marked as fills, breaks or switches. *Check:* `groove.backbeat_share`. *Source:* [R: reference.md B, Meter and backbeat (Berklee Today; Cambridge chapter)]; 85% hand-tuned. Displaced extra snares (drill, jerk) are allowed beside it.
 - **groove.hiphop.R2** [tool] Swing and placement lie in the strand's range: 16th swing 55-66% for `golden`, `boombap`, `lofi`, `gfunk`; 50-52% for `trap`, `rage`, `drill_*` (rolls exempt); snare placement 0 to +15 ms; kick -30 to +5 ms. *Check:* `groove.feel_declared`. *Source:* table above [R: reference.md CRAFT 1]; craft values, hand-tuned as thresholds.
 - **groove.hiphop.R3** [tool] Velocities are shaped: main kick and snare hits 0.85-1.0, ghost snares 0.3-0.45, and hats use at least three levels. *Check:* `groove.velocity_levels`, with these bands. *Source:* [R: reference.md CRAFT 1].
 - **groove.hiphop.R4** [tool] Hat rolls use the genre's rates (16th- and 32nd-note triplets, 1/32, 1/64 bursts) and each roll ends on a beat or an accented 8th. *Check:* `groove.roll_target`. *Source:* "Rolls point at something. A hat roll accents the beat it lands on" [R: reference.md CRAFT 2; C (Lex Luger)]. Clap and snare stay under the shared roll limit (groove.general.R6).
@@ -64,7 +64,7 @@ Adds to [docs/steps/groove.md](../../steps/groove.md). A separate step, before o
 
 | Check id | What it measures | Default here | Threshold source | Rules |
 |---|---|---|---|---|
-| `groove.backbeat` (new; the same measure as dubstep's `groove.halftime_backbeat`, with the positions as a parameter) | share of unmarked bars with snare, rim or clap on the pocket's backbeat positions | at least 85%; error | reference.md B; value hand-tuned | R1 |
+| `groove.backbeat_share` (new; the same measure as dubstep's `groove.halftime_backbeat`, with the positions as a parameter) | share of unmarked bars with snare, rim or clap on the pocket's backbeat positions | at least 85%; error | reference.md B; value hand-tuned | R1 |
 | `groove.feel_declared` | swing and placement per voice against the strand's ranges | R2's ranges; error | CRAFT 1 (craft) | R2 |
 | `groove.velocity_levels` | velocity bands of main hits and ghosts; hat levels | 0.85-1.0; 0.3-0.45; at least 3; warn | CRAFT 1 | R3 |
 | `groove.roll_target` (new) | each hat roll's rate and whether its last hit lands on a beat or accented 8th | rates from the list; lands on target; warn | CRAFT 2 | R4 |

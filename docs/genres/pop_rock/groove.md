@@ -21,7 +21,7 @@ Adds to [docs/steps/groove.md](../../steps/groove.md). The kit, played by one pe
 
 ## Rules
 
-- **groove.pop_rock.R1** [tool] The backbeat holds: snare on beats 2 and 4 in at least 85% of bars not marked half-time, fill or break; in bars marked half-time, on beat 3. *Check:* `groove.backbeat`. *Source:* [R: reference.md C "A backbeat in 4/4"]; 85% hand-tuned. The `punk` skate beat is declared as double time and checked at its own pulse.
+- **groove.pop_rock.R1** [tool] The backbeat holds: snare on beats 2 and 4 in at least 85% of bars not marked half-time, fill or break; in bars marked half-time, on beat 3. *Check:* `groove.backbeat_share`. *Source:* [R: reference.md C "A backbeat in 4/4"]; 85% hand-tuned. The `punk` skate beat is declared as double time and checked at its own pulse.
 - **groove.pop_rock.R2** [tool] The kit is played, not gridded: swing 50%; every kit voice humanized with a structured model at 3-8 ms SD; the snare's placement 0 to +15 ms, or up to +30 ms in a section declared `behind`. *Checks:* `groove.feel_declared`, `groove.microtiming_range`, `groove.humanize_structure`. *Source:* "`humanize_ms` 4-8 on drums, a little `push_ms` on the snare" (craft) and 20-30 ms behind as weight [R: reference.md "Tempo and the kit"; LESSONS.md session 008]; steady tempo [R: Carter & von Appen 2025 via reference.md]; structure [R: steps/groove.md R3]. Off for `altpop` machine kits, which declare `mechanical`.
 - **groove.pop_rock.R3** [tool] The kit differs between section forms: the verse pattern and the chorus pattern differ in at least one of hat or ride voice, kick pattern or density. *Check:* `groove.section_patterns`. *Source:* hats in verses, ride in choruses (craft) [R: reference.md "Tempo and the kit"]; dynamics between sections [R: reference.md "Song form"].
 - **groove.pop_rock.R4** [tool] One drummer: at no instant do more than four kit voices start together, and hat and ride do not play 8ths at the same time. *Check:* `groove.playable_kit`. *Source:* "The drums are a kit played by one person" [R: reference.md opening]; the limb count is arithmetic. Layered samples and percussion overdubs (tambourine, claps) are separate tracks and exempt.
@@ -54,7 +54,7 @@ Adds to [docs/steps/groove.md](../../steps/groove.md). The kit, played by one pe
 
 | Check id | What it measures | Default here | Threshold source | Rules |
 |---|---|---|---|---|
-| `groove.backbeat` | snare on 2 and 4 (3 in half-time bars) | at least 85% of unmarked bars; error | reference.md C; value hand-tuned | R1 |
+| `groove.backbeat_share` | snare on 2 and 4 (3 in half-time bars) | at least 85% of unmarked bars; error | reference.md C; value hand-tuned | R1 |
 | `groove.feel_declared`, `groove.microtiming_range`, `groove.humanize_structure` | swing; SD per voice; placement; structure | 50%; SD 3-8 ms; snare 0 to +15 ms (+30 where `behind`); autocorrelation at least 0.2; error, error, warn | craft values; shared | R2 |
 | `groove.section_patterns` (new) | whether verse and chorus kit patterns differ in hat or ride voice, kick pattern or density | differ; warn | reference.md | R3 |
 | `groove.playable_kit` (new) | simultaneous kit-voice onsets; hat and ride both on 8ths | at most 4; never both; error | arithmetic | R4 |

@@ -38,7 +38,7 @@ Adds to [docs/steps/performance.md](../../steps/performance.md). Full in `instru
 
 ## Shared rules, overridden
 
-- performance.general.R4: applies only when the lead is a wind instrument or a voice (as shared); most leads here are keys, bells and synths.
+- performance.general.R4: applies only when the lead is a wind instrument or a voice (as shared). Reason: most leads here are keys, bells and synths, which do not breathe.
 
 ## Checks needed
 

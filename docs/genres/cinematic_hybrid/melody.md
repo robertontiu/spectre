@@ -23,9 +23,9 @@ Adds to [docs/steps/melody.md](../../steps/melody.md). Runs inside Song. "The th
 
 ## Shared rules, overridden
 
-- melody.general.R2: off in `sounddesign`. Reason: the line is a pulse or one repeated note. Source: [R: reference.md "Strands"]. `melody.interval_profile` is `"off"` for that strand.
-- melody.general.R6: off in `sounddesign`. Reason: as above; `melody.motif_recurrence` is `"off"` for that strand.
-- melody.general.R9: off for a given tune. Reason: its climax is where the source puts it. `melody.climax` is `"off"` when the brief records `given`.
+- melody.general.R2: applies except in `sounddesign`. Reason: the line there is a pulse or one repeated note. Source: [R: reference.md "Strands"]. A setting cannot be keyed by strand, so `melody.interval_profile` runs and its result is waived in review for that strand.
+- melody.general.R6: applies except in `sounddesign`. Reason: as above; `melody.motif_recurrence` runs and its result is waived in review for that strand.
+- melody.general.R9: applies to an original tune; a given tune is exempt. Reason: its climax is where the source puts it. `melody.climax` skips a tune the brief records as `given` (its `given_exempt` parameter).
 
 ## Checks needed
 

@@ -4,7 +4,7 @@ Nothing replaces or switches off the shared doc: [docs/steps/holistic.md](../../
 
 ## Rules
 
-- **holistic.hiphop.R1** [tool] After the pass the backbeat check, the kick-against-808 masking check and the low-end mono check pass as before. *Checks:* `groove.backbeat`, `clarity.masked_share` (808 against kick), `mix.low_end_mono` (inside `holistic.no_regression`). *Source:* [R: reference.md B "The shared core"]; V2 7.1.
+- **holistic.hiphop.R1** [tool] After the pass the backbeat check, the kick-against-808 masking check and the low-end mono check pass as before. *Checks:* `groove.backbeat_share`, `clarity.masked_share` (808 against kick), `mix.low_end_mono` (inside `holistic.no_regression`). *Source:* [R: reference.md B "The shared core"]; V2 7.1.
 - **holistic.hiphop.R2** [guide] The usual connected fix is the low end across three layers: the kick's tune (palette), the 808's notes (groove), the notch or duck (mix). Change the tuning first. *Source:* [R: reference.md "Aggressive hip hop"; LESSONS.md session 008].
 
 ## Rule room
