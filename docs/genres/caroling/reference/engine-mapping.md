@@ -1,5 +1,7 @@
 # Caroling reference: the v1 engine mapping
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 **Superseded in part.** This is the v1 table (2026-11-24/25). Since then the engine gained `brass` (horns, trumpets, trombones, bass trombone, tuba: engine/orchestra.py) and `accordion`, and v2 adds the instrument bank ([docs/v2/instrument-research.md](../../../v2/instrument-research.md)): sampled brass, pipe organ, handbells/hand chimes, tubular bells, harp, glockenspiel and sleigh bells now have third-party candidates. The current casting is in [../palette.md](../palette.md) and the [README](../README.md). The table is kept for the v1 synth names and their known weaknesses.
 
 Carried **verbatim** from `docs/CAROLING.md` (v1, lines 457-470) on 2026-11-30, so that nothing is lost when the v1 doc is retired. Paths such as `docs/...` and `examples/...` are repository paths. Step agents do not read this file whole: the step configs cite the section they need.

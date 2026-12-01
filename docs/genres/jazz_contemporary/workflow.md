@@ -71,7 +71,6 @@ Rank 1 rests on LESSONS.md 021 [R], rank 7 on V2. The rest is [I] from the sourc
 |---|---|
 | `instrument` (default) | piano, saxophone, trumpet, guitar or vibraphone carries the theme |
 | `vocal_ready` | no lead; the cycle, the parts and the form stay; `exports/guide_melody.mid` carries the theme; the vocal window is kept open; odd groupings are kept singable ([melody.md](melody.md)) |
-| `voice` (experimental, only when the prompt asks) | the voice replaces the instrument lead on the theme (words or wordless); instruments answer between phrases. [reference.md](reference.md) "Voice mode" and [docs/voice/](../../voice/) apply |
 
 ## Model notes
 

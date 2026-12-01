@@ -76,7 +76,7 @@ Positions 1, 2 and 8 follow V2 7.3 and JAZZ.md [R]. The order of 3-7 is this fil
 | bebop / hard bop (a config, not a genre: V2 2.3) | tempo class `up`, contrafact heads, unison horn heads, longer eighth-note runs | [brief.md](brief.md), [harmony.md](harmony.md), [melody.md](melody.md), [performance.md](performance.md) |
 | modal | the Harmony config: few chords, vamps, scale-based lines | [harmony.md](harmony.md) "Modal variant" |
 | jazz Christmas (v1 strand C), classic 1960s (v1 strand D) | the master only | [master.md](master.md) |
-| lead mode `vocal_ready` or `voice` | Performance and Parts; the order stays | [README.md](README.md) "Lead modes" |
+| lead mode `vocal_ready` | Performance and Parts; the order stays | [README.md](README.md) "Lead modes" |
 
 ## Model notes
 

@@ -15,10 +15,9 @@ The tradition's free forms: doina (every region has one under a local name: hore
 | Mode | What changes here |
 |---|---|
 | `instrument` (default) | The violin, nai, pipe or reed plays the tune with the ornaments above. A doina is an instrumental form in its own right (flutes, violin); the "Bride's sorrow" is played on violin or trumpet. Shouted couplets become a rhythmic layer in Parts. |
-| `vocal_ready` | No lead. The guide melody leaves the vocal range clear and follows eight-syllable lines where shouts or couplets are meant; stress and vowel rules for the later singer are in docs/voice/languages/ro.md. |
-| `voice` (experimental, only if the prompt asks) | Romanian words may be sung with `hanami-ro` (Hanami steered into Romanian by a phoneme mapping: approved by the owner by ear on 2026-11-26 as "good enough", with a foreign accent and approximate ă and î). **Never in a track with a political subject** (Lotte V's terms; no sung voice exists for political Romanian content: use the wordless `vox`/`vox2` or none). A male Romanian voice was tried and abandoned in session 021. The language profile docs/voice/languages/ro.md and docs/voice/ plug in here. The mahala and manele vocal styles (developed melisma; a free-rhythm melismatic introduction) are documented and have no fitting voice. |
+| `vocal_ready` | No lead. The guide melody leaves the vocal range clear and follows eight-syllable lines where shouts or couplets are meant; each word's stressed syllable on a strong beat or a longer note for the later singer. |
 
-Source: [R: reference.md "Regions", "Current practice"; docs/voice/languages/ro.md; docs/voice/VOICES.md; LESSONS.md session 021].
+Source: [R: reference.md "Regions", "Current practice"; LESSONS.md session 021]. The voice mode (Romanian words through `hanami-ro`) was removed 2026-12-01 with voice work: Spectre makes instrumentals only; the mahala and manele vocal styles stay documented in reference.md for an instrument to borrow.
 
 ## Rules
 
@@ -26,7 +25,7 @@ Source: [R: reference.md "Regions", "Current practice"; docs/voice/languages/ro.
 - **performance.romanian.R2** [tool] The folk lead is played, not gridded: its onset deviations have an SD of 4-25 ms or a declared constant placement of 5-30 ms behind the beat, no single unmarked onset beyond 60 ms, and where they vary they are structured (lag-1 autocorrelation at least 0.2). Notes inside a `rubato` section are exempt from the 60 ms limit. Voices the palette puts in a declared machine world are exempt. *Check:* `performance.timing_feel`. *Source:* shared defaults [R: docs/steps/performance.md]; human parts 20-30 ms behind the beat read as alive against a grid [R: LESSONS.md sessions 005, 008]; the rubato exemption follows the room rule "a given that sets off a check carries its exemption" [R: docs/steps/README.md].
 - **performance.romanian.R3** [tool] Wind leads breathe (at most 10 s of continuous sound, gaps of at least 250 ms), except bag and wheel instruments: the cimpoi (and its stand-in `dudas`) sounds continuously. *Check:* `performance.breath`, with the exemption per instrument. *Source:* shared defaults, hand-tuned; the exemption is from how the instruments work [I].
 - **performance.romanian.R4** [judge] A free-rhythm section is marked and bounded: it is marked `rubato`, it sits over a drone or held chord, and the bar where the grid returns is marked; outside marked sections the lead keeps to the locked tempo. *Source:* [R: reference.md, the free forms named above]; performance.general.R2 [R].
-- **performance.romanian.R5** [judge] In `voice` mode the licence and language limits hold: Romanian words: only `hanami-ro` (or `lang: ro` on a Hanami voice); no words at all on a Lotte V voice if the brief's subject is political or the anthem is quoted; the ledger names the voice and its credit line. In `instrument` and `vocal_ready` mode no sung voice sounds. *Source:* [R: reference.md "Regions", "Current practice"; docs/voice/languages/ro.md; docs/voice/VOICES.md; LESSONS.md session 021]; V2 section 9 [R].
+- **performance.romanian.R5** [judge] (retired 2026-12-01: voice work dropped, Spectre makes instrumentals only) Was: In `voice` mode the licence and language limits hold: Romanian words: only `hanami-ro` (or `lang: ro` on a Hanami voice); no words at all on a Lotte V voice if the brief's subject is political or the anthem is quoted; the ledger names the voice and its credit line.
 - **performance.romanian.R6** [guide] Decide the story with the bow: dancing and bright reads as a wedding; dug in, sawing, long notes read as work. *Source:* [R: LESSONS.md "The same instrument can tell opposite stories (004)"].
 - **performance.romanian.R7** [guide] Let a second instrument play the tune a little differently instead of doubling it exactly. *Source:* [R: reference.md "The shared core", Heterophony].
 - **performance.romanian.R8** [guide] Lăutar timing leans and recovers: micro-rhythmic deviation with a shape, never jitter. *Source:* [R: reference.md "Regions", Muntenia]; performance.general.R18 [R].
@@ -57,4 +56,4 @@ Source: [R: reference.md "Regions", "Current practice"; docs/voice/languages/ro.
 
 ## Sources
 
-- [R] docs/ROMANIAN.md in [reference.md](reference.md); docs/voice/VOICES.md, docs/voice/languages/ro.md; docs/LESSONS.md sessions 004-006, 008, 021; engine/instruments.py (vibrato values of the v1 wind and fiddle models).
+- [R] docs/ROMANIAN.md in [reference.md](reference.md); docs/LESSONS.md sessions 004-006, 008, 021; engine/instruments.py (vibrato values of the v1 wind and fiddle models).

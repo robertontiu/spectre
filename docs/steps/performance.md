@@ -1,6 +1,6 @@
 # Step 8: Performance
 
-*How* it is played: phrasing, articulation, timing feel, ornaments, breath, dynamics, and the tone moving over time. **The lead comes first**, then exposed ensemble lines. Improvised solos are created here. The lead is an instrument by default, a voice only when the prompt asks (V2 section 9).
+*How* it is played: phrasing, articulation, timing feel, ornaments, breath, dynamics, and the tone moving over time. **The lead comes first**, then exposed ensemble lines. Improvised solos are created here. The lead is an instrument (V2 section 9: Spectre makes instrumentals only).
 
 Conventions: [README.md](README.md).
 
@@ -111,7 +111,6 @@ Where the genre is grid-tight by nature (techno, most trance and psytrance), do 
 |---|---|
 | `instrument` | everything above, on the lead instrument |
 | `vocal_ready` | no lead sounds in the mix. Export the guide melody (`exports/guide_melody.mid`) and a reference stem on a simple instrument; perform the exposed ensemble lines; keep fills between the vocal phrases (V2 section 12) |
-| `voice` | "lead: voice": the voice replaces the instrument lead and the vocal docs plug in ([docs/voice/](../voice/)); instruments may answer between phrases |
 
 ## Which checks apply to which instrument
 
@@ -120,7 +119,7 @@ What an instrument can do decides what can be asked of it. The mechanical checks
 | Family | Examples | Breath (R4) | Long notes move (R5) | Shaped velocities (R1) | Articulation kinds (R3) |
 |---|---|---|---|---|---|
 | wind | sax, clarinet, flute, nai, brass | yes | yes | yes | yes: slur and tongue |
-| voice | a sung lead, a wordless voice | yes | yes | yes | yes |
+| voice | a wordless synthesized voice (`vox`, `vox2`, `vox2choir`) | yes | yes | yes | yes |
 | bowed | violin, viola, cello, string section | no: a bow does not run out of air | yes | yes | yes: bow strokes, slurs, pizzicato |
 | plucked | guitar, kokle, cobza, harp, plucked bass | no | no: nothing can change after the attack | yes | yes: note lengths, damping |
 | struck | piano, cimbalom, bells, mallets | no | no | yes | yes: note lengths |

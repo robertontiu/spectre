@@ -10,4 +10,4 @@ Derived from [../brief.md](../brief.md). Read with [docs/steps/review/brief.md](
 
 - `brief.pop_rock.R3` **What carries the sung melody is named.**
   - Evidence: `lead_mode`, `ensemble`.
-  - Fail when: `instrument` mode names no lead instrument; `vocal_ready` names no voice range; `voice` names no voice.
+  - Fail when: `instrument` mode names no lead instrument; `vocal_ready` names no voice range.

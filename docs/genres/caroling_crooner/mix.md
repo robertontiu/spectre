@@ -42,7 +42,7 @@ No sidechain, no pumping. A bus compressor at most 2:1 with a few dB on the loud
 ## Space
 
 - **One shared room** that every instrument sends a little to; the return high-passed at 200 Hz [R: docs/JAZZ.md].
-- **A chamber or plate for the lead**: longer and brighter than the room, with a pre-delay (the swing combo's voice plate: 2.8 s, 50 ms pre-delay [R: White via docs/JAZZ.md]). In `voice` mode keep the voice out of early reflections and send it only to the reverb [R: docs/MANUAL.md, via docs/genres/jazz_swing_combo/mix.md].
+- **A chamber or plate for the lead**: longer and brighter than the room, with a pre-delay (the swing combo's voice plate: 2.8 s, 50 ms pre-delay [R: White via docs/JAZZ.md]).
 - The strings and the wordless chorus may sit deeper in the room than the rhythm section: they are the back of the picture [I].
 - A room return is masked by its own source at any sane level; that reading is not a fault [R: sessions 026, 027 of the swing combo].
 
@@ -52,7 +52,7 @@ Lead centre. Bass and drums centre (the brushes slightly off). Comper to one sid
 
 ## Levels
 
-- A voice sits about +1 to +3 dB over the accompaniment (records: Gerdes & Siedenburg 2023, via docs/voice/GENERAL.md) [R]. An instrument lead is given the same place, up to +4 [hand-tuned].
+- A sung lead sits about +1 to +3 dB over the accompaniment on records (Gerdes & Siedenburg 2023, via the former docs/voice/GENERAL.md, in git history) [R]. The instrument lead in the singer's place is given the same place, up to +4 [hand-tuned].
 - The comper 6-10 dB under the lead [R: docs/JAZZ.md, hand-tuned there]. Pads under the comper while the lead sounds; fills at the comper's level or just over it [I].
 - The handover's carrier comes up to within about 2 dB of where the lead was [I; hand-tuned].
 - The seasonal colours are heard, not loud: a celesta note should be as present as a brush tap, not as the lead [I].
@@ -112,4 +112,4 @@ Lead centre. Bass and drums centre (the brushes slightly off). Comper to one sid
 ## Sources
 
 - [V] Sound On Sound, "Inside Track: Michael Bublé 'You're Nobody Till Somebody Loves You'" (URL and date in [reference.md](reference.md) "Sources").
-- [R] docs/JAZZ.md "Layer roles and the EQ map", "Glue", "Mixing"; docs/CAROLING.md "Layering and EQ carving"; docs/genres/jazz_swing_combo/mix.md; docs/genres/caroling/reference/strands-and-masters.md; docs/voice/GENERAL.md; reference.md "Tonal balance"; docs/v2/control-run1-analysis.md 6.
+- [R] docs/JAZZ.md "Layer roles and the EQ map", "Glue", "Mixing"; docs/CAROLING.md "Layering and EQ carving"; docs/genres/jazz_swing_combo/mix.md; docs/genres/caroling/reference/strands-and-masters.md; the former docs/voice/GENERAL.md (in git history); reference.md "Tonal balance"; docs/v2/control-run1-analysis.md 6.

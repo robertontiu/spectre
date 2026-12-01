@@ -22,17 +22,9 @@ Genre config for [docs/steps/performance.md](../../steps/performance.md). Read t
 
 **The exposed lines** (performance.general.R15): the handover's carrier, the introduction's figure, a counter-line in the strings. Each is phrased like a lead for as long as it is exposed: a dynamic shape, a breath or a bow change at the phrase end.
 
-## Voice mode (experimental; only when the prompt asks Spectre to sing words)
+## No voice mode
 
-The sung vocal replaces the instrument lead (V2 section 9); this genre keeps no instrument lead beside it. What applies:
-- **Voices.** `hanami-male` (dark, soft, covered; "tender, calm, sincere, intimate; ballad"; write B2-E4) is the nearest thing to a crooner the catalogue has; `hanami` (female, warm, clear; A3-D5) for a female lead [R: docs/voice/VOICES.md]. There is no trained male singer in `hanami-male`: "expect a soft" voice, not a baritone's ring [R: same].
-- **Timing.** The singer track goes through the same `push_ms` and `swing8` as any track; keep `humanize_ms` at 2-4. One to three syllables a second; no syllable on a note shorter than a swung eighth [R: docs/genres/jazz_swing_combo/performance.md "Voice mode"].
-- **No scoop and no delayed vibrato** exist as controls; `svs_vibrato` at 0.6-0.8 gives a straighter tone [R: same; untested on this material].
-- **Mixing the voice, intelligibility and the choir research:** [docs/voice/MIXING.md](../../voice/MIXING.md) and, for carol words, [docs/genres/caroling/reference/voice-mode.md](../caroling/reference/voice-mode.md). The checks marked for voice mode switch on (`performance.breath` for the voice family, the voice's range in `melody.range`).
-- **Terms:** the voicebank's terms allow religious works unless they proselytise [R: docs/genres/jazz_swing_combo/performance.md]. A carol's own words are within that; ask the owner when unsure.
-- **Honest status:** no track of this genre has been sung by the engine. Session 012 (a caroling track with a choir texture) and session 021 (a swing carol, released instrumental after the sung version did not convince the owner) are the nearest evidence [R: docs/LESSONS.md].
-
-A wordless chorus is not voice mode: it is an instrument and is performed like a pad ([parts.md](parts.md)).
+The voice mode was removed on 2026-12-01 with all voice work (Spectre makes instrumentals only). The crooner's line is played: the lead instrument croons it (above). A wordless chorus is an instrument and is performed like a pad ([parts.md](parts.md)).
 
 ## Rules
 
@@ -87,5 +79,5 @@ A wordless chorus is not voice mode: it is an instrument and is performed like a
 ## Sources
 
 - [V] Wikipedia, "Crooner", "Christmas (Michael Bublé album)" (URLs and dates in [reference.md](reference.md) "Sources").
-- [R] docs/JAZZ.md "The swing feel in numbers", "Paraphrase", "Late vibrato"; docs/genres/jazz_swing_combo/performance.md; docs/voice/VOICES.md, MIXING.md; docs/genres/caroling/reference/voice-mode.md; docs/LESSONS.md sessions 012, 021; docs/v2/control-run1-analysis.md 4.
+- [R] docs/JAZZ.md "The swing feel in numbers", "Paraphrase", "Late vibrato"; docs/genres/jazz_swing_combo/performance.md; docs/LESSONS.md sessions 012, 021; docs/v2/control-run1-analysis.md 4.
 - [B] W. Friedwald (1995), *Sinatra! The Song Is You*. Not opened.

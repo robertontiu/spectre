@@ -1,5 +1,7 @@
 # Psytrance: genre brief
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 Researched 2026-11-26 for the first psytrance session. Read with docs/TRANCE.md (the parent genre: its "Modern trance production" sections A-J hold the layering, glue and mastering practice psy shares) and docs/PRODUCTION.md section 5 (the checklist this brief follows). Labels: **[M]** measured (by Spectre or a cited measurement), **[S]** sourced (producer, engineer or reference text), **[H]** hand-tuned or derived here, to be checked by ear.
 
 **The short version for a producer.** Psytrance is a kick and a bass. Every other sound is a voice in a conversation above them. The kick is short (no longer than an 8th) and tuned; the bass plays the three 16ths after it (K-B-B-B), each note a 16th with a fast filter envelope, the first one softer so the line rolls. The two never overlap, so the kick needs no sidechain to make room for the bass. The track is 7-9 minutes of 16-bar blocks with two or three drops and one big breakdown about two-thirds of the way in. Each drop comes after a build and a four-beat silence: that silence is the "cliff". There is no singer: a sampled line, or a wordless voice gated in rhythm, is enough.
@@ -84,6 +86,8 @@ A festival or full-on extended mix at 143-145 bpm (16 bars ≈ 26.5 s):
 Total about 7:30-8:30. Two or three drops [S]. The cliff is a cut of everything (`"exit": {"cut": {"tracks": "all", "beats": 4}}`, or `"silence"`), followed by an `impact` and a crash on the drop's first beat.
 
 ## 5. Voice
+
+*Voice work was dropped on 2026-12-01: this section is research history, not an instruction (instrumentals only).*
 
 Psy uses samples, not singers [S: bonedo.de 4; docs/TRANCE.md "Vocals"]. Spectre does not sample films or other recordings, and sung words come only from the owner-approved svs voices (MANUAL `singer`). So a psy track here uses the voice as an instrument: a short spoken-style phrase (few syllables, low in the register, monotone) by an svs voice, pitched down or through `vocoder`, `comb` or a gate; or `vox2` and wordless svs vowels behind a rhythmic gate (`"gate"` fx) in the breakdown. Write original words; one line, repeated, works ("all hands", "go"). Do not imitate a film quote.
 

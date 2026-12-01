@@ -13,9 +13,8 @@ Adds to [docs/steps/master.md](../../steps/master.md). All measurements, curves,
 | `brass` | `caroling_choir` | -18 | -1 | 0.3 | none | keep | measured brass carols -18.1 (8 albums, 44 tracks, one ensemble dominant): as dark as the choirs, no own curve; measured again -19.3 (9 albums of 7 ensembles, 120 tracks, 2026-12-01) |
 | `crooner` | `caroling_ref` | -14 | -1 | 0.3 | none | normal | reissues' median -14.1; curve within 4.5 dB of the crooner curve. The record with a rhythm section is mastered by [`caroling_crooner`](../caroling_crooner/master.md) to its own targets (`caroling_crooner`, and `caroling_crooner_classic` for the mid-century sound, measured 2026-12-01) |
 | `midcentury_era` | `caroling_ref` | -16 | -1 | 0.3 | none | normal | hand-tuned between -10.5 and -23.3 |
-| `acappella` (voice mode only) | `caroling_acappella` (8 albums, 87 tracks) | -12 | -1 | 0.5 | allowed | normal | measured median -12.5 |
 
-`translate` 0.2 everywhere (0.3 for `acappella`); `mono_below` 120. History: 012 was released with `--target rock --eq 0.5` at -14 (`master --published` reproduces it); `caroling_ref` replaced `rock` on 2026-11-25.
+`translate` 0.2 everywhere; `mono_below` 120. The `acappella` strand (no instruments; `caroling_acappella`, 8 albums, 87 tracks, measured median -12.5) was retired with voice work on 2026-12-01; its master stays in genres.json as data. History: 012 was released with `--target rock --eq 0.5` at -14 (`master --published` reproduces it); `caroling_ref` replaced `rock` on 2026-11-25.
 
 **What an instrumental carol changes (2026-11-30).** Every target above except `brass` and `handbells` was measured on **sung** records. For the default mode this config maps the ensemble to the nearest strand ([brief.md](brief.md)) and keeps the settings, because the curves describe the room and the low and top ends more than the voice: no low end below 100 Hz and a dark top in the church strands, a fuller picture in the studio strands. That mapping is [I]. The first measured instrumental evidence was the brass set: -18.1 LUFS (middle half -20.8 to -16.2), dynamic complexity 5.6, very lean below 100 Hz, as dark on top as the choirs [R].
 
@@ -37,22 +36,22 @@ Adds to [docs/steps/master.md](../../steps/master.md). All measurements, curves,
 
 ## Rules
 
-- **master.caroling.R1** [tool] Strand `acappella` is used only when the brief's `lead_mode` is `voice`. *Check:* `master.settings_from_genre`, configured with the strand list per lead mode. *Source:* [R: strands-and-masters.md, strand D]; V2 9.
-- **master.caroling.R2** [tool] The master applies no tonal boost below 200 Hz (strand `acappella` excepted). *Check:* `master.settings_from_genre` (`max_low_boost_db` is 0 and not overridden). *Source:* "no low-end boosts at all (clean-up and a ceiling only)" [R: "Era assessment"].
+- **master.caroling.R1** [tool] (retired 2026-12-01: voice work dropped, Spectre makes instrumentals only) Was: Strand `acappella` is used only when the brief's `lead_mode` is `voice`.
+- **master.caroling.R2** [tool] The master applies no tonal boost below 200 Hz. *Check:* `master.settings_from_genre` (`max_low_boost_db` is 0 and not overridden). *Source:* "no low-end boosts at all (clean-up and a ceiling only)" [R: "Era assessment"].
 - **master.caroling.R3** [judge] Where the brief names no strand, the ledger says which ensemble the track has and why the default (or a strand) was chosen for it, using the mapping in brief.md; a brass, organ or handbell track mastered on the default settings (the mixed curve, the normal dynamics path) without that reason fails. *Source:* "two masters, not one"; "for a choir carol that is the wrong end" [R: "Mastering by strand", items 1 and 6]; master.general.R13.
 - **master.caroling.R4** [guide] The default's loudness is a measured median (-18.3 on 622 instrumental tracks, set to -18); the strands `street`, `handbells`, `choir` and `midcentury_era` are choices inside sourced ranges. The measured choirs sit at -22, organ at -21, brass at -19; the solo guitar, cello and harp carol records of 2009-2019 at -11.6, which a brief that wants that record may ask for as a `deviation`. *Source:* [R: "The mastering decision"; "Which master each brief uses"].
 - **master.caroling.R5** [guide] A quiet master stays quiet on streaming: a service raises a quiet track only as far as its true peak allows, so a master of PLR *p* plays at most at about -1 - *p* LUFS. A louder target only adds limiting. *Source:* Spotify, via [R: "Low end, width and top", Playback; MASTERING.md].
-- **master.caroling.R6** [guide] If the report shows the EQ at its limit at the low end with a borrowed or mixed curve, that is the curve and not a fault; do not chase it. In voice mode read voice/MIXING.md section 4 before brightening anything. *Source:* [R: "The mastering decision"]; master.general.R17, R20.
+- **master.caroling.R6** [guide] If the report shows the EQ at its limit at the low end with a borrowed or mixed curve, that is the curve and not a fault; do not chase it. *Source:* [R: "The mastering decision"]; master.general.R17.
 
 ## Rule room
 
-**Fixed 100% / free 0%**, as shared (tested). Fixed: the strand's settings, strand `acappella` only in `voice` mode, no tonal boost below 200 Hz, a stated reason for the strand chosen. Free: nothing by design; an override needs a measured reason (master.general.R14). First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+**Fixed 100% / free 0%**, as shared (tested). Fixed: the strand's settings, no tonal boost below 200 Hz, a stated reason for the strand chosen. Free: nothing by design; an override needs a measured reason (master.general.R14). First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |
 |---|---|---|---|---|
-| `master.settings_from_genre` | settings against genres.json `caroling` and the strand; `acappella` only with `lead_mode: voice`; `max_low_boost_db` 0 not overridden | error | genres.json | R1, R2 |
+| `master.settings_from_genre` | settings against genres.json `caroling` and the strand; `max_low_boost_db` 0 not overridden | error | genres.json | R1, R2 |
 | `master.lufs` | per strand: -18 (default), -16, -18, -14, -12 | ±0.5 LU; error | table above | master.general.R2 |
 | `master.true_peak` | -1 dBTP | error | reference | master.general.R3 |
 | `spectrum.target_dev` | top-end deviation against the strand's curve | at most 4 dB; warn | hand-tuned | master.general.R4 |

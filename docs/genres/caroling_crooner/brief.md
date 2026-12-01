@@ -45,13 +45,13 @@ Christmas songs share "a major key, an accessible pitch range and a moderate tem
 Three more choices go into `constraints`, one line each, in these words:
 - `feel: ballad | swing | bounce | waltz` ([groove.md](groove.md))
 - `tune: original | given | quote` ([melody.md](melody.md))
-- optionally `voice: baritone | female` in `vocal_ready` and `voice` mode (the guide's or the singer's range)
+- optionally `voice: baritone | female` in `vocal_ready` mode (the guide's range)
 
 ## Lead mode in this genre
 
 - `instrument` (default): one instrument croons the tune. The palette chooses it ([palette.md](palette.md)); a prompt that names an instrument ("a muted trumpet", "vibes") is a constraint.
 - `vocal_ready`: the record without its singer: the introduction, the pads, the fills between the guide's phrases, the handover, the ending; the guide exported in the named voice's range. The natural fit of this genre, since its reference records are sung.
-- `voice`: only when the prompt asks Spectre to sing words (V2 section 9). The sung vocal replaces the instrument lead. [performance.md](performance.md) "Voice mode".
+- No `voice` mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only): a prompt that asks for a crooner gets a lead instrument in the singer's place.
 - A wordless chorus ("oohs", "aahs") is an instrument and needs no mode.
 
 ## Rules

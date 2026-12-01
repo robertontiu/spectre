@@ -70,7 +70,7 @@ For the master only: `village` (default) and `revival`, which share one set of s
 
 ## Lead mode (V2 section 9)
 
-Default: the violin. Wordless whoops and calls are instruments in every mode. `vocal_ready`: the band without the violin and a guide melody. `voice` (opt-in): **the fiddle keeps the lead beside the voice** (`voice_keeps_lead` in workflow.json): dancers sing over the playing band, and the fiddle must go on. Details and sources: [workflow.md](workflow.md) "Lead modes".
+Default: the violin. Wordless whoops and calls are instruments. `vocal_ready`: the band without the violin and a guide melody. There is no `voice` mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only); a sung dance is played by the fiddle, more cantabile. Details and sources: [workflow.md](workflow.md) "Lead modes".
 
 ## Instrument roles and the pool
 
@@ -82,7 +82,7 @@ Default: the violin. Wordless whoops and calls are instruments in every mode. `v
 | `comp` (kontra) | own `strings`, a stand-in | "viola contra": `own_synth` > `iowa_mis` (single notes only) | **missing**: nothing plays three bowed strings as a chord with a stroke |
 | `bass` | `contrabass.vsco` (VSCO 2 CE bowed solo contrabass, rated positive; fallback own `cello`); `bass_plucked`: own `upright` | `meatbass` > `vsco2ce` > `iowa_mis` | an orchestral bass on steel strings, not a village bass (pool `wanted`); Meatbass bowed rated weak (its bow speaks in 0.58 s) |
 | `cimbalom` | own `cimbalom` | `own_synth` > `musescore_general` | only where the brief's village has one |
-| `calls` | the wordless voice of engine/singer.py | none | **missing**: a sung voice, not a shout |
+| `calls` | the wordless voice of engine/vox2.py | none | **missing**: a sung voice, not a shout |
 
 ## Open issues
 

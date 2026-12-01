@@ -19,7 +19,7 @@ The drive is made in the mix: a saturated, clipped kick and drum bus, a distorte
 | perc (toms, congas) | 80-150 Hz | 300-500 Hz | 150-400 Hz body, 2-6 kHz slap | [H] from the instruments; hip-hop map |
 | lead, stab, pluck | 200-300 Hz | 300-600 Hz | 1-4 kHz | trance map; Futureproof (mid-side: cut 200-400 Hz in the sides) |
 | pad, texture | 200-300 Hz | 200-500 Hz | 1-3 kHz, 8-16 kHz | trance map |
-| vocal | 100-150 Hz | 200-400 Hz | 2-5 kHz | docs/voice/MIXING.md |
+| vocal (a wordless `vox2` fragment) | 100-150 Hz | 200-400 Hz | 2-5 kHz | the former docs/voice/MIXING.md (in git history) |
 | return | 200-500 Hz (the rumble return excepted: 20-30 Hz) | 300-600 Hz | (low-pass 6-12 kHz) | trance map; the rumble sources |
 Disagreements kept: the rumble's low-pass runs from 96.6 Hz (MusicRadar) through 150-250 Hz (Futureproof, Bonedo, MusicRadar 2023) to 800 Hz (Computer Music): the lower, the more it is sub only; the higher, the more "rattle" and grit is heard. The mono point is 120 Hz (MusicRadar) or 150 Hz (Futureproof); 120 is the master's, 150 the mix's for a hard track.
 

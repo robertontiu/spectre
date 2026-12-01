@@ -20,7 +20,7 @@ The choir is the texture of the genre. Without voices, four instruments (or one 
 
 | Rule | Value here | Source |
 |---|---|---|
-| palette.general.R2, roles | `lead`, `soprano`, `alto`, `tenor`, `bass`, `bells`, `colour`, `organ` (polyphonic), `room`; in voice mode also `choir` | the parts of the texture [R: tradition.md]; names are a proposal |
+| palette.general.R2, roles | `lead`, `soprano`, `alto`, `tenor`, `bass`, `bells`, `colour`, `organ` (polyphonic), `room`; a wordless `choir` pad only as colour | the parts of the texture [R: tradition.md]; names are a proposal |
 | palette.general.R3, core roles | `lead` (not in `vocal_ready`), `alto`, `tenor`, `bass` (or one polyphonic instrument declared as covering them) | four-part harmony is the genre's core [R] |
 | palette.general.R5, sub line | 120 Hz; only the bass instrument below it | "mono below 120 Hz (an organ pedal, a tuba or bass only)" [R: strands-and-masters.md, Configuration] |
 | palette.general.R10, nearest wrong sounds | a bright fanfare brass tone; a synthetic choir pad standing in for the parts; sleigh bells and glockenspiel sparkle on everything; a bright pad with a beat; a drum kit; a sub bass | [R: tradition.md "Nearest wrong feelings"; "Brass ... soft and round in the street, never a fanfare"] |
@@ -39,7 +39,7 @@ The choir is the texture of the genre. Without voices, four instruments (or one 
 
 ## Rule room
 
-**Fixed 75% / free 25%**, as shared (inferred). Fixed: no worded voice outside `voice` mode, no drum kit, sub or 808, the voicebank for sung words, the four parts cast as one ensemble. Free: which family, which instruments double or colour it, every tone setting. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+**Fixed 75% / free 25%**, as shared (inferred). Fixed: no drum kit, sub or 808, the four parts cast as one ensemble. Free: which family, which instruments double or colour it, every tone setting. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Shared rules, overridden
 
@@ -49,9 +49,7 @@ The choir is the texture of the genre. Without voices, four instruments (or one 
 
 | Check id | What it measures | Default here | Threshold source | Rules |
 |---|---|---|---|---|
-| `palette.no_voice` (new) | no worded voice (`vox: "vocal"`) unless `lead_mode` is `voice`; wordless voices (`vox: "instrument"`) pass | error | V2 9 | R1 |
 | `palette.roles_declared` | adds forbidden roles: drum-kit roles, `sub`, `808` | error | reference/strands-and-masters.md | R2 |
-| `palette.voice_for_words` (new, voice mode) | the voice id of every track that carries lyrics | `hanami` or `hanami-soft`; error | measured, session 012 | R3 |
 | `clarity.role_empty` | core roles as configured | error | this config | palette.general.R3 |
 | `clarity.low_end_owner` | sub line 120 Hz | warn | reference/strands-and-masters.md | palette.general.R5 |
 | `palette.in_pool`, `clarity.stack_overlap`, `palette.lead_bite`, `ring.tone`, `phone.top_end` | as shared | shared | shared | palette.general |

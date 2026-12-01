@@ -40,7 +40,7 @@ This is the V2 2.2 row, unchanged.
 |---|---|---|---|
 | melody | groove + harmony (mutual) | either may start; the line wants another chord, or the cell wants the phrase moved | V2 2.2 [R]; sources above [V] |
 | palette + parts | groove | the cast changes how bass and percussion sit (a real bongó against a stand-in; an 808 against a bass guitar). Groove ran on a provisional cast | [I]; **proposed addition to the V2 row** |
-| mix | palette + parts | a masked lead is fixed by the requinto's register or the güira's level, not by EQ | [R: voice.md "Mastering"; producer-workflow.md 4] |
+| mix | palette + parts | a masked lead is fixed by the requinto's register or the güira's level, not by EQ | [R: the former voice.md "Mastering" (in git history); producer-workflow.md 4] |
 | performance | melody | a phrase leaves no gap for the answer | [R: shared docs] |
 
 ## Priority between steps (the tie-breaker, V2 7.3)

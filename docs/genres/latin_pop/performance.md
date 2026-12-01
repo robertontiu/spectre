@@ -1,6 +1,6 @@
 # Latin pop: Performance (genre config)
 
-Adds to [docs/steps/performance.md](../../steps/performance.md). The lead first: a requinto, nylon guitar or piano playing a sung line. In `voice` mode read [voice.md](voice.md).
+Adds to [docs/steps/performance.md](../../steps/performance.md). The lead first: a requinto, nylon guitar or piano playing a sung line (Spectre does not sing: removed 2026-12-01 with voice work: Spectre makes instrumentals only).
 
 ## Targets
 

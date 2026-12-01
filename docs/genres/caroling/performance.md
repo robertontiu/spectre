@@ -1,6 +1,6 @@
 # Caroling: Performance (genre config)
 
-Adds to [docs/steps/performance.md](../../steps/performance.md). **Rewritten 2026-11-30 for instruments playing the choir parts**; the voiced knowledge is at the end and in [reference/voice-mode.md](reference/voice-mode.md).
+Adds to [docs/steps/performance.md](../../steps/performance.md). **Rewritten 2026-11-30 for instruments playing the choir parts**. The voice mode was removed on 2026-12-01 with all voice work; citations of the voice research below point into git history.
 
 ## The principle: played as if sung
 
@@ -9,7 +9,7 @@ Adds to [docs/steps/performance.md](../../steps/performance.md). **Rewritten 202
 - **Breath.** Every phrase of the tune ends with a lift: the last note is shortened so that there is air before the next upbeat. The parts under it lift with it. This holds for bowed strings, organ and bells too, which do not need to breathe.
 - **Phrase dynamics.** Each phrase grows to its goal note and falls away; the carol books mark dynamics per stanza (*p* ... *cr* ... *f*) [R: strands-and-masters.md, Configuration].
 - **Time.** No swing, no placement ahead of or behind the beat. Rubato at phrase ends and a ritardando into the last chord (the ritardando is in Form's tempo map; the small phrase-end give is here).
-- **A group, not a machine.** Entries are close but not identical. For singers, onsets about 50 ms apart are heard as asynchrony and listeners notice 10-38 ms [R: voice/MIXING.md section 3, D'Amario et al. 2019]; for the instrumental ensemble keep the spread of the four parts' onsets inside about 10-25 ms [I, carried from the wordless-choir value of voice-mode.md; hand-tuned].
+- **A group, not a machine.** Entries are close but not identical. For singers, onsets about 50 ms apart are heard as asynchrony and listeners notice 10-38 ms [R: the former voice/MIXING.md section 3, D'Amario et al. 2019]; for the instrumental ensemble keep the spread of the four parts' onsets inside about 10-25 ms [I, carried from the wordless-choir value of the former voice-mode.md; hand-tuned].
 - **Plain delivery.** No ornaments beyond what Parts wrote as passing notes; no scoops, falls, growls or slides.
 
 **Per instrument** (default mode):
@@ -45,16 +45,7 @@ Adds to [docs/steps/performance.md](../../steps/performance.md). **Rewritten 202
 
 ## Rule room
 
-**Fixed 25% / free 75%**, as shared (tested). Fixed: a lift at every phrase end, the onset spread band of the four parts, worded voices on the grid in `voice` mode, the parts performed under the tune, a dynamic level per verse with a real difference between verses. Free: every phrase shape, the dynamics inside the verse plan, every timing choice inside the band. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
-
-## Voice mode (opt-in)
-
-The lead is the sung tune ("lead: voice", V2 9). From [reference/voice-mode.md](reference/voice-mode.md):
-- `svs_vibrato` 0.3-0.5 on choir voices (choral mode has narrower vibrato); one voice at 0.7-1 only if it is meant as a soloist.
-- Timing scatter belongs on wordless textures (`push_ms` spread over ±10-25 ms); worded lines are aligned (R3). Give a worded line its own breath (`inhale`, a rest before the first word).
-- Different `seed`s per singer give the pitch scatter; do not add detune.
-- Words: only public-domain words or original ones; the terms of the voices' licence apply (credits; no political subject) [R: voice-mode.md "Words"].
-- performance.general.R4 (breath) applies as shared to a voice.
+**Fixed 25% / free 75%**, as shared (tested). Fixed: a lift at every phrase end, the onset spread band of the four parts, the parts performed under the tune, a dynamic level per verse with a real difference between verses. Free: every phrase shape, the dynamics inside the verse plan, every timing choice inside the band. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Shared rules, overridden
 
@@ -67,7 +58,6 @@ The lead is the sung tune ("lead: voice", V2 9). From [reference/voice-mode.md](
 |---|---|---|---|---|
 | `performance.phrase_lift` (new) | gap after each phrase-final note of the lead; gap or level dip of each sustained part within a window around it | at least 150 ms; 6 dB within 100 ms; error for the lead, warn for the parts | hand-tuned | R1 |
 | `performance.ensemble_spread` (new) | spread of onsets across the four parts at shared note starts | median 5-25 ms; maximum 40 ms; warn | voice research; hand-tuned | R2 |
-| `performance.voice_word_alignment` (new, voice mode) | `push_ms`, `humanize_ms` of voices with lyrics; rest before each worded line | 0 and 0; at least an eighth; error | measured, session 012 | R3 |
 | `performance.timing_feel` | lead onsets against the grid | SD 4-15 ms; maximum 40 ms | hand-tuned | performance.general.R2 |
 | `performance.ornament_density` | ornamented lead notes | 0-5% (descant 10%); warn | hand-tuned | performance.general.R6 |
 | `performance.breath` | every lead, not only wind and voice | at most 10 s; gap at least 150 ms | shared; this config | performance.general.R4 |
@@ -76,4 +66,4 @@ The lead is the sung tune ("lead: voice", V2 9). From [reference/voice-mode.md](
 
 ## Sources
 
-[R] the reference files; docs/voice/MIXING.md section 3; docs/LESSONS.md (012, 021). [V, via search result text only] a brass manual on stagger breathing (scribd.com, "Mandarins Brass Manual"). Statements about how brass, strings and organ phrase a chorale are [I] where no source is named.
+[R] the reference files; the former docs/voice/MIXING.md section 3 (in git history); docs/LESSONS.md (012, 021). [V, via search result text only] a brass manual on stagger breathing (scribd.com, "Mandarins Brass Manual"). Statements about how brass, strings and organ phrase a chorale are [I] where no source is named.

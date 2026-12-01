@@ -73,7 +73,7 @@ It turns the plain strains into a primaș playing them: ornaments, slides, bowin
 
 ## Calls and shouts
 
-Wordless shouts are instruments in every mode (owner decision 2026-12-01); worded shouts are voice mode (opt-in). Shouts (*strigături*) follow "the cadence of the steps", usually eight syllables a line, by one person, a group in unison, or two groups in dialogue; a *comandă* is one short word from the dance leader. Short notes, `svs_vibrato` about 0.3, short fades, `push_ms` 0 when several shout words together. A wordless slow line for the opening takes natural vibrato. Outside voice mode open vowels ("ah", "hey") only; Romanian words in voice mode only through `hanami-ro`. [R: reference/voice-mode.md]
+Wordless shouts are instruments (owner decision 2026-12-01); worded shouts went with the voice mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only). Shouts (*strigături*) follow "the cadence of the steps", usually eight syllables a line, by one person, a group in unison, or two groups in dialogue; a *comandă* is one short word from the dance leader, here an open-vowel cry. Short notes, short fades, `push_ms` 0 when several shout together. A wordless slow line for the opening takes natural vibrato. Open vowels ("ah", "hey") only. [R: the former reference/voice-mode.md, in git history]
 
 ## Shared rules, overridden
 

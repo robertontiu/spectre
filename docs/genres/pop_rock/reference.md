@@ -1,5 +1,7 @@
 # Pop rock: reference (the v1 research, carried whole)
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 This file is the body of the v1 genre brief `docs/POP_ROCK.md` (researched 2026-11, with the 2026-11-24 and 2026-11-25 additions), **copied unchanged** on 2026-11-30 so that nothing sourced or measured is lost in the move to v2. The step configs in this folder distil it into rules and cite its sections by title ("reference.md, 'Guitars'", "reference.md, F"). A step agent reads its step config and opens the sections it names.
 
 Superseded by v2, marked in the step configs and not edited here:
@@ -70,7 +72,9 @@ Changed from the previous setup: Spectre's shape now fills 3:00-4:00 (it summed 
 A pop rock song without a singer still needs **the sung melody**. Carry it with `vox`, a wordless vocal-like lead (formant "oo" in verses opening to "ah" in choruses, scoops, glides with `~`, vibrato that blooms late), and/or a singing lead guitar that doubles or answers it in the last chorus. Write it like a singer would: phrases with breaths (rests), a verse in a narrow low range, a chorus that climbs a third to a fifth higher with long notes at phrase ends, and one held peak note in the last chorus.
 
 ## Mixing the voice (researched 2026-11-24)
-For a sung hook or line in a pop rock track (the wordless `vox` lead follows the same rules without the word checks). The principles for every genre, the choir research and the check procedure are in [docs/voice/MIXING.md](voice/MIXING.md). Values marked *(hand-tuned)* are Spectre's starting points.
+
+*Voice work was dropped on 2026-12-01: this section is research history, not an instruction (instrumentals only).*
+For a sung hook or line in a pop rock track (the wordless `vox` lead follows the same rules without the word checks). The principles for every genre, the choir research and the check procedure are in docs/voice/MIXING.md (removed 2026-12-01, in git history). Values marked *(hand-tuned)* are Spectre's starting points.
 
 **What the research says**
 - **Level with the band, not on top of it:** rock leads sit 0.2 dB over the accompaniment on average (pop 2.7 dB; metal -3.1 dB; solo rock artists 2.5 dB higher than bands) ([Gerdes & Siedenburg 2023](https://www.geidai.ac.jp/~marui/course_enshu_2024/gerdes_siedenburg_202304.pdf)). A rock voice is heard through the guitars because it is denser and because the band makes room, not because it is louder.
@@ -127,7 +131,7 @@ For a sung hook or line in a pop rock track (the wordless `vox` lead follows the
 | Master | `--genre rock` |
 
 ## Mastering (industry practice)
-Researched 2026-11-24 under standing rule 8. The proposed configuration, the engine tests and every source are in [docs/proposals/mastering-trance-poprock.md](proposals/mastering-trance-poprock.md). **Measured** means a published measurement; **opinion** means engineer or platform guidance.
+Researched 2026-11-24 under standing rule 8. The proposed configuration, the engine tests and every source are in docs/proposals/mastering-trance-poprock.md (removed 2026-12-01, in git history). **Measured** means a published measurement; **opinion** means engineer or platform guidance.
 
 **Measured**
 - **Loudness:** nine Hot Rock & Alternative songs (July 2025) averaged -8.1 LUFS integrated (range -11.9 "Wildflower" to -5.1 "Back To Friends"). Short-term max averaged -5.3 (max -3.3), true peaks ran -0.45 to +1.11 dBTP, and LRA 4.1-17 LU (most 4-6) ([iZotope 2025](https://www.izotope.com/en/learn/rock-alternative-analysis)). Global top-10 hits (H1 2024) averaged -8.3 ±1 LUFS, with LRA mostly 3.7-6.8 LU ([iZotope 2024](https://www.izotope.com/en/learn/mastering-trends)). The top 15 Spotify songs of 2025 had a short-term max of about -7 to -3.3 and LRA 3.7-10.4 LU ([Mastering The Mix](https://www.masteringthemix.com/blogs/learn/mastering-trends-for-2026)). PLR: 12.6 dB in 1990, 9.3 in 2010 and 2020 ([Țînț & Drăgulin 2025](https://webbut.unitbv.ro/index.php/Series_VIII/article/view/11335)).
@@ -151,7 +155,7 @@ Researched 2026-11-24 under standing rule 8. The proposed configuration, the eng
 - Playing a section 20-30 ms behind the beat reads as weight; playing on top reads as momentum.
 
 ## Layering and EQ carving (researched 2026-11-25)
-The cross-genre method is in [PRODUCTION.md](PRODUCTION.md). Labels: **[M]** measured, **[S]** a named source, **[P]** carried over from a professional trance producer's EQ map (2026) where the instrument is shared, **[H]** hand-tuned.
+The cross-genre method is in PRODUCTION.md (removed 2026-12-01, in git history). Labels: **[M]** measured, **[S]** a named source, **[P]** carried over from a professional trance producer's EQ map (2026) where the instrument is shared, **[H]** hand-tuned.
 
 **Layer roles.** A rock band is layered by the way it is recorded and doubled, not by stacking synths:
 | Part | Layers and their jobs | Label |

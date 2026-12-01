@@ -54,10 +54,6 @@ Where: "whenever there is space in the melodic line, mainly on quavers or notes 
 | performance.general.R8, melody intact | compared with the strain after removing marked ornaments and the notes listed in `performance.marks.ornaments` | this file |
 | performance.general.R9, R16 | the improvisation section is the solo (`performance.marks.solo`) | [form.md](form.md) |
 
-## Voice mode
-
-The vocal docs plug in (docs/voice/). The sung verse replaces the lead; horns answer between phrases without the `lead` role (parts.fanfare.R8). The ornament and tonguing rules of this file apply to the horns' strains, not to the voice.
-
 ## Ledger block, additions
 
 - **Decisions:** the lead's articulation per strain; the ornament kinds used; what changes at each repeat; the shape of the improvisation and who plays it.

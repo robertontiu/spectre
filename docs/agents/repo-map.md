@@ -14,14 +14,9 @@ engine/
                   per line), `bell` `"clean"` (docs/MANUAL.md "Chamber score instruments", examples/chamberscore/)
   violin.py       the bowed violin (`violin`): a waveguide string bowed through a friction curve (numba), a modal violin
                   body, articulations written after the note length (grace, mordent, trill, slides, double stops...)
-  singer.py       voices: `singer` (sings words; parses the lyrics and hands the line to svs.py, its only source) and
-                  `vox2` (improved wordless voice: LF glottal source, consonant onsets for chops); see docs/MANUAL.md "Voices"
-  svs.py          `singer`'s singing voice synthesizer (`"source": "svs"`, the default): DiffSinger voicebanks, ONNX, CPU;
-                  OpenUtau's code path, seeded and phrase-cached, deterministic; banks in ~/.cache/spectre/svs (never in git);
-                  the male voices (`sing_up`): Hanami sung an octave up and moved down inside the synthesizer
-  lang_es.py      Spanish letters to DiffSinger phonemes for svs voices with `"lang": "es"` (Hanami; docs/voice/languages/es.md)
-  voices.json     the svs voice catalogue: ids, banks, licences and credit lines, tags (docs/voice/VOICES.md)
-  third_party.json  every third-party resource (voicebanks, vocoder, Whisper models, reference recordings, the
+  vox2.py         `vox2`, the improved wordless voice (an instrument, pure synthesis: LF glottal source, formant
+                  vowels, consonant onsets for chops); no words: Spectre makes instrumentals only (2026-12-01)
+  third_party.json  every third-party resource (reference recordings, the
                   instrument bank's sampled libraries and its players sfizz and FluidSynth): licence, official link or
                   manual steps, size, sha256, install location, search hint (tools/engine_assets.py)
   bank_files/     one file per bank library: its pinned sample files (path, size, sha256, link), named by the
@@ -96,7 +91,7 @@ engine/
                   invalidation, review rounds, `next`), resolver.py (genre tie-breaker, rulings, the rulings log
                   docs/v2/rulings.jsonl), checkrun.py (a unit's mechanical checks through engine/checks, for
                   invalidation), packs.py (the step, reviewer, resolver and holistic input packs), leadmode.py
-                  (instrument | vocal_ready | voice; guide MIDI, reference stem, vocal window, fills between
+                  (instrument | vocal_ready; guide MIDI, reference stem, vocal window, fills between
                   phrases), remix.py (reopen a finished track as a new pass: remaster, remix, new version); CLI
                   tools/v2.py
   checks/         the check registry (docs/MANUAL.md "Checks"; engine/checks/README.md): base.json (ids, steps,
@@ -131,8 +126,6 @@ docs/
   CRAFT.md        beat craft brief: groove, drums, 808, harmony, timbre, arrangement, transitions, mix
   MASTERING.md    mastering research brief and how master.py implements it
   LESSONS.md      what each session taught us; read before changing the agent prompt or engine
-  voice/          voice research: VOICES.md (the svs voice catalogue, licences, what is missing), MIXING.md (mixing a
-                  voice), GENERAL.md (speech and singing science, timing, intelligibility), languages/<code>.md
 prompts/
   producer.md     the v1 producer agent prompt template (persona, brief, studio, stages, loop, finish)
   remix.md        the remix brief template (a published track brought to the production principles; v1)
@@ -181,15 +174,11 @@ tools/
                   drift against docs/review-goals.lock.json, [tool] checks, overrides, workflows, pools); CI
                   .github/workflows/checks.yml
   backup_sessions.py  copies running session folders (without WAVs) to the private mirror bucket and back
-  remix/          remix and job tools: waitfree.sh (waits for a memory slot before a render, master or Whisper), stage
+  remix/          remix and job tools: waitfree.sh (waits for a memory slot before a render or a master), stage
                   scripts, event check, Bark comparison, A/B delivery (tools/remix/README.md)
   v2_smoke.py     the v2 smoke test: v1 renders unchanged, layered = single-file renders, ownership diff, locks, ledger cap
   docsec.py       reads docs by section (toc, read, tail of a journal), so a stage agent loads only what its
                   stage needs (prompts/producer.md "READING MAP")
-  humanref.py     measures how human singers time English syllables in the GTSinger corpus (the evidence in
-                  docs/voice/GENERAL.md "Timing"; data cached in ~/.cache/spectre/refs, never committed)
-  vocal_ref.py    a Romanian reference take (sung or spoken) -> phoneme timing per note for a voice part's `phon_ref`, and a
-                  consonant/vowel report against our voice (Romanian wav2vec2 CTC, `w2v2-ro`; map / report / text / selftest)
 data/
   catalogue_references.json  the reference lists behind the catalogue numbers and the era targets (MusicBrainz
                   release ids per genre and strand, tags and years; identifiers only, no audio; data/README.md)
@@ -214,9 +203,6 @@ examples/
                   (`jazzpiano`); sax_fit.py / sax_check.py (`sax`: fit to refs-sax, distances against the clarinet
                   and trumpet stand-ins)
   joc/            lăutar band A/B (old fiddle vs violin, the violin's articulations, acguitar, toba, a tempo ramp; build.py)
-  vocals/         svs/: the singer's voices (auditions in voices/, voices.py; male.py for the male ones), the DiffSinger trial (dsinger.py, build.py),
-                  the mix study (blend.py), choir and vibrato tests (vibrato.py), Spanish and Romanian checks; the
-                  wordless vox and vox2 on a trance hook and session 009's hook (mp3 only)
   engine-test.json  a small project that exercises most engine features (render it to smoke-test changes)
   trance-test.json, poprock-test.json  small projects that exercise the trance and pop rock sounds
   dubstep-test.json  a small project that exercises the bass-music tools (fmgrowl, wavetable, sampler, synced mods,

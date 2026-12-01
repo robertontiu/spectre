@@ -21,7 +21,7 @@ Under the improvisation "the accompanying instruments continue performing the pi
 - **parts.fanfare.R5** [guide] Change who carries the tune from strain to strain (reeds, trumpets, everyone): with a fixed beat and light harmony, this is where a strain's repeat gets its colour. *Source:* [I]; rate of change [R: engine/genres.json `fanfare`].
 - **parts.fanfare.R6** [guide] Keep the afterbeat chords short and close, in the octave below the lead, three notes at most: a tenor horn and a baritone horn are two players. *Source:* the line-up [V: BC]; [I].
 - **parts.fanfare.R7** [guide] The tuba's line is root and fifth on the beats; walk it by step only into a new strain or a new key. Keep it above D1 and mostly in the octave from B♭1. *Source:* the synth's range [R: docs/MANUAL.md]; [I].
-- **parts.fanfare.R8** [guide] In `voice` mode the horns answer between the sung phrases and take the strains between verses; none of them carries the `lead` role. *Source:* [workflow.md](workflow.md) "Lead modes".
+- **parts.fanfare.R8** [guide] (retired 2026-12-01: voice work dropped, Spectre makes instrumentals only) Was: In `voice` mode the horns answer between the sung phrases and take the strains between verses; none of them carries the `lead` role.
 
 ## Rule room
 

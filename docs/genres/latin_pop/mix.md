@@ -1,6 +1,6 @@
 # Latin pop: Mix (genre config)
 
-Adds to [docs/steps/mix.md](../../steps/mix.md). The EQ map, glue and build notes below are carried whole from v1. In `voice` mode read [voice.md](voice.md) first: the voice comes first and everything is balanced around it.
+Adds to [docs/steps/mix.md](../../steps/mix.md). The EQ map, glue and build notes below are carried whole from v1; the lead is an instrument (the voice rows are history: removed 2026-12-01 with voice work: Spectre makes instrumentals only).
 
 ## Targets
 
@@ -8,7 +8,7 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). The EQ map, glue and build note
 |---|---|---|
 | Target curve | by strand: `latinpop_dark` (`bolero`, `acoustic`), `latinpop_ref` (`ballad`, default), `latinpop_bright` (`bachata`), `latinpop_urbano` (`urbano`) | measured [R: master.md] |
 | The middle | every strand measured sits within about 3 dB of `latinpop_ref` from 125 Hz to 5 kHz (relative to 1 kHz); the strands differ at the ends | measured [R: reference.md "The shared core" 2] |
-| Lead level, instrument or voice | 1 to 3 LU over the band under it | hand-tuned from the measured pop vocal level (2.7 dB over the accompaniment; solo artists higher): Gerdes & Siedenburg 2023 [R: voice.md] |
+| Lead level | 1 to 3 LU over the band under it | hand-tuned from the measured pop vocal level (2.7 dB over the accompaniment; solo artists higher): Gerdes & Siedenburg 2023 [R: the former voice.md, in git history] |
 | Mono | below 120 Hz | Sage Audio; the engine default [R] |
 | Image | centred: "the majority of sonic energy remains in the first 90 degrees"; guitars, bongó and güira panned moderately | Sage Audio [R]; no width measurement exists |
 | Width (side minus mid) | -14 to -7 LU | hand-tuned from the centred-image advice and the 2024 top-10 range (MASTERING.md "Stereo width") |
@@ -68,7 +68,6 @@ Timbales and congas are kept nearer the centre or spread to avoid clashing with 
 - *Guitars*: requinto and segunda on a `guitars` bus with one short `room` return (`mix.returns`, size 0.3, `predelay_ms` 10); the requinto's built-in double is its `chorus` fx, not a layer.
 - *Percussion*: bongó and güira or maracas on a `perc` bus (light `comp`), the güira with `"humanize": {"ms": 3, "beta": 1.0}` (a player's drift, not jitter).
 - *Soft reggaetón-pop*: the dembow kit and an 808 stack as in docs/HIPHOP.md "How to build it in Spectre".
-- *Voice*: `singer` with `double`; its own `hall` return ducked by the voice.
 
 Sources for these two sections: iZotope, EQ cheat sheet: https://izotope.com/en/learn/eq-cheat-sheet ; M. Houghton, How to achieve better separation in your mixes, Sound On Sound (2022): https://www.soundonsound.com/techniques/how-achieve-better-separation-your-mixes ; M. Senior, Q. What should I EQ to improve my muddy mixes?, Sound On Sound (2008): https://www.soundonsound.com/sound-advice/q-what-should-eq-improve-my-muddy-mixes ; a professional trance producer's EQ map (2026; docs/TRANCE.md); MusicBrainz search API and AcousticBrainz low-level data (CC0; https://acousticbrainz.org/), measured 2026-11-25; everything else in docs/PRODUCTION.md "Sources". Also: D. Daley, Recording Latin percussion, Sound On Sound (2006): https://www.soundonsound.com/techniques/recording-latin-percussion
 

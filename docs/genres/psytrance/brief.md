@@ -40,7 +40,7 @@ Time: the modern era, 2015-2026, is one target (`psytrance_2015`; 2022-2026 extr
 
 - `instrument` (default): the leads, acid lines and FX are voices in a conversation above the kick and bass; the theme lives in the breakdown. There is no single lead instrument: `ensemble` names the two or three conversing voices or leaves them to the Melody step.
 - `vocal_ready`: unusual. If asked, the conversation leaves 300 Hz-3 kHz open in the big breakdown, where a voice would sit.
-- `voice` (experimental, only when the prompt asks): **changed from v1**, which let every track use a voice as an instrument. Psy uses samples, not singers; Spectre does not sample films or other recordings, so the voice is an svs voice used as an instrument: a short spoken-style phrase (few syllables, low, monotone), pitched down or through a vocoder, comb or gate, or wordless vowels behind a rhythmic gate in the breakdown. Original words; one line, repeated; never an imitation of a film quote [R: reference.md 5].
+- No `voice` mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only). v1 let every track use an svs voice as an instrument; now only the wordless `vox2` remains (gated vowels in the breakdown, pitched down or through a vocoder, comb or gate) [R: reference.md 5].
 
 ## A worked example
 

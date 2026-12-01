@@ -26,10 +26,6 @@ Created here. What the measurements say about cool solos, against bebop and hard
 
 So a cool solo is **sparser and lower**, not slower in tempo (the database's cool solos have the same tempo spread as its bebop solos: median 174, middle half 139-226). The shared rule for an improvised solo holds (performance.general.R16: opens sparsely, one peak, an idea developed, anchored on the tune) and LESSONS.md session 021 adds the proof: a solo that drifted from the tune was heard as another piece until its beats sounded the tune's pitches [R].
 
-## Voice mode
-
-Only when the prompt asks (V2 section 9). Everything v1 learned about the engine's voice in swing is kept in [reference.md](reference.md) "Voice mode": the timing recipe applies to the singer track unchanged; no scoop parameter; `svs_vibrato` 0.6-0.8 for a straighter tone; never sixteenth-note syllables; range A3-D5.
-
 ## Shared rules, configured
 
 | Rule | Value here | Source |

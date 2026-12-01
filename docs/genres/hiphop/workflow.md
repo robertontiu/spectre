@@ -50,7 +50,7 @@ In both schools **the 808 or bass line is written after the key exists**: it is 
 
 1. **groove**: the pocket is the first emotion; drums and the low end carry the track, and in a verse they carry it alone [R: reference.md CRAFT 1; "Aggressive hip hop"].
 2. **loop** (the motif and its sound).
-3. **performance** (the lead), in `instrument` mode. In `vocal_ready` and `voice` modes the room for the voice ranks here instead and beats every music part.
+3. **performance** (the lead), in `instrument` mode. In `vocal_ready` mode the room for the voice ranks here instead and beats every music part.
 4. **form**, **detail**.
 5. **mix**.
 6. **parts**: gives way everywhere.

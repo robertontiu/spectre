@@ -18,7 +18,7 @@ Adds to [docs/steps/palette.md](../../steps/palette.md). A **light** step: casti
 
 | Rule | Value here | Source |
 |---|---|---|
-| palette.general.R2, roles | `lead`, `afterbeat`, `bass`, `drum`, `dancers`, `colour`, `shadow` (a doubling of the lead), `room`; in voice mode `call` | [R: mix-and-master.md "Layer roles"]; names are a proposal |
+| palette.general.R2, roles | `lead`, `afterbeat`, `bass`, `drum`, `dancers`, `colour`, `shadow` (a doubling of the lead), `room`, `call` (wordless) | [R: mix-and-master.md "Layer roles"]; names are a proposal |
 | palette.general.R3, core roles | `lead` (not in `vocal_ready`), `afterbeat`, `bass`, `drum` | "the violin leads throughout; guitar and bass hold the dance; percussion carries the dancers' feet" [R: Configuration, Role] |
 | palette.general.R5, sub line | 120 Hz; below it only `bass` and the tobă's boom | [R: Configuration, "Low end and width"] |
 | palette.general.R10, nearest wrong sounds (`taraf`) | a synthesizer sheen or pad; a drum machine; an electric violin; chorus or long reverb on everything; fanfare brass (trumpets, tuba); a sobbing, vibrato-on-everything violin tone | [R: reference/tradition.md "Nearest wrong feelings"] |
@@ -56,4 +56,4 @@ Adds to [docs/steps/palette.md](../../steps/palette.md). A **light** step: casti
 
 ## Sources
 
-[R] reference/band-and-patterns.md, reference/mix-and-master.md, reference/tradition.md, reference/voice-mode.md; docs/v2/instrument-research.md 3-5; docs/LESSONS.md (010).
+[R] reference/band-and-patterns.md, reference/mix-and-master.md, reference/tradition.md, the former reference/voice-mode.md (in git history); docs/v2/instrument-research.md 3-5; docs/LESSONS.md (010).

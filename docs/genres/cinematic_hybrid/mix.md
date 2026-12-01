@@ -55,7 +55,7 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). Orchestration and balance first
 | low-strings | 30-40 Hz | 200-400 Hz | 60-200 Hz | chamberscore map (hp 40-100, cut 200-500); epicomposer (keep low-mid warmth) [H between them] |
 | strings | 80-150 Hz (lower when the violins are alone) | 1-4 kHz harshness, lightly | 8-16 kHz air | chamberscore map (hp 200 for a chamber blend; lower here because the strings carry the theme in octaves) [H]; Output / Townley (saturation, not EQ, to push shorts) |
 | brass | 60-80 Hz (tuba lower, 30) | 250-500 Hz against drums and celli | 500 Hz-2 kHz (horn body to the trumpet's bite) | epicomposer (separate brass from percussion; slight saturation) [S]; ranges [S]; points [H] |
-| choir | 100-200 Hz | 200-400 Hz, 2.5-3 kHz under a lead | 1-3 kHz, 8-16 kHz | docs/voice/MIXING.md "Choir" (hpf 85-110 for a choir alone, 200-250 under a band) |
+| choir | 100-200 Hz | 200-400 Hz, 2.5-3 kHz under a lead | 1-3 kHz, 8-16 kHz | the former docs/voice/MIXING.md "Choir" (hpf 85-110 for a choir alone, 200-250 under a band; in git history) |
 | kick / big drums (taiko) | 25-35 Hz | 250-500 Hz box | 50-150 Hz, 2-5 kHz stick | hip-hop and dubstep maps (kick); taiko values [H] |
 | perc (toms, snares) | 60-100 Hz | 300-600 Hz | 1-5 kHz | dubstep/hip-hop snare rows; [H] |
 | hits / impacts | 25 Hz | 200-400 Hz | sub and 2-8 kHz transient | [H] |

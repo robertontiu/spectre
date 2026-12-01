@@ -76,9 +76,8 @@ The order of 3-5 is [I].
 |---|---|
 | `instrument` (default) | the violin leads, as the genre has always been written |
 | `vocal_ready` | the violin's tune is not played; the band plays the dance; `exports/guide_melody.mid` carries the strains. **Caveat:** the strains are violin writing (16th-note runs to B♭5) and are not singable as they stand; the Melody step writes a plainer guide line inside a voice's range and says so. A dance tune with a sung lead is a song genre of the same world, not a joc [R: reference/voice-mode.md] |
-| `voice` (experimental, only when the prompt asks) | sung **words** (worded *strigături*, eight syllables a line on the dance's rhythm; a *comandă*). The research says the voice over a dance is "never the lead: the violin leads" [R: reference/voice-mode.md], so this genre sets `voice_keeps_lead` in engine/genres/joc_tiganesc/workflow.json: **the violin keeps the dance; worded calls and shouts sit in its gaps, and a voice may carry the slow opening** ("the one place a voice may carry a phrase"). Romanian words only through `hanami-ro` ([../romanian/performance.md](../romanian/performance.md) "Lead modes") |
 
-**Wordless calls and shouts are instruments** (owner decision 2026-12-01, V2 section 9): an open-vowel shout ("ah", "hey"), a clap-along cry or a wordless slow opening line is a `singer`/`vox2` track with `vox: "instrument"`, allowed in every mode and never the lead. They belong to the dancers' layer (Groove + Parts) and follow the rules of parts.md and performance.md "Calls and shouts".
+**Wordless calls and shouts are instruments** (owner decision 2026-12-01, V2 section 9): an open-vowel shout ("ah", "hey"), a clap-along cry or a wordless slow opening line is a `vox2` track with `vox: "instrument"`, never the lead. They belong to the dancers' layer (Groove + Parts) and follow the rules of parts.md and performance.md "Calls and shouts". Worded shouts and the `voice` mode were removed 2026-12-01 with voice work: Spectre makes instrumentals only.
 
 ## Model notes
 

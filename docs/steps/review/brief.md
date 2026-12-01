@@ -8,7 +8,7 @@ Derived from [../brief.md](../brief.md). Only its `[judge]` rules, as goals. How
 
 - `brief.general.R3` **The lead mode follows the prompt.**
   - Evidence: the prompt; `lead_mode`.
-  - Fail when: `lead_mode` is `voice` and the prompt does not ask for singing; or `vocal_ready` and the prompt does not ask for a track a voice will be added to; or `instrument` although the prompt asks for one of those.
+  - Fail when: `lead_mode` is `vocal_ready` and the prompt does not ask for a track a voice will be added to; or `instrument` although the prompt asks for one.
 
 - `brief.general.R6` **No explicit constraint of the prompt is lost or invented.**
   - Evidence: list the prompt's explicit asks (genre, length, tempo, instruments, era, region, "no X", "with Y"). Find each in `constraints` or its own field.

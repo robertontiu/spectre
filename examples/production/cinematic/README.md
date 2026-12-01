@@ -47,7 +47,7 @@ come out closer to one of them.
 
 **Hall** (Schroeder T20 per octave, 125 Hz-4 kHz; first reflection): `hall` 2.82 / 2.72 / 2.82 / 2.79 / 2.56 / 1.91 s,
 20 ms; `reverb` size 0.9: 4.73 / 4.53 / 4.51 / 4.17 / 3.51 / 2.49 s, 25 ms, no early reflections. Targets: the brief's
-2.5-3.5 s with pre-delay and early reflections at 15-35 ms for choirs (gap 5; docs/voice/MIXING.md); concert halls
+2.5-3.5 s with pre-delay and early reflections at 15-35 ms for choirs (gap 5; the former docs/voice/MIXING.md, in git history); concert halls
 1.8-2.2 s with a first reflection near 20 ms (Beranek 2004).
 
 **Decay** (ms from the peak to -20 dB): timpani recordings 441-719, `timpani` 879-997, `tom` 1370; bass drum

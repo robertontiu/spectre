@@ -1,6 +1,6 @@
 # Caroling: Parts (genre config)
 
-Adds to [docs/steps/parts.md](../../steps/parts.md). One of the two main steps. **Rewritten 2026-11-30 for the owner's decision: instruments play the choir parts** (V2 2.2). The voiced knowledge is kept for the opt-in voice mode at the end and in [reference/voice-mode.md](reference/voice-mode.md). Background: [reference/tradition.md](reference/tradition.md), [reference/mixing-and-layering.md](reference/mixing-and-layering.md) "Layer roles".
+Adds to [docs/steps/parts.md](../../steps/parts.md). One of the two main steps. **Rewritten 2026-11-30 for the owner's decision: instruments play the choir parts** (V2 2.2). The voice mode was removed on 2026-12-01 with all voice work. Background: [reference/tradition.md](reference/tradition.md), [reference/mixing-and-layering.md](reference/mixing-and-layering.md) "Layer roles".
 
 ## What the step writes
 
@@ -48,7 +48,7 @@ The four-part texture is the genre's sound: "four-part hymn harmony (soprano tun
 - **parts.caroling.R3** [tool] Every part lies in a comfortable range of its instrument **and** in its voice's register: alto G3-D5, tenor C3-G4 (the bass is checked in Harmony). *Check:* `parts.range`, with these limits besides the pool's. *Source:* choral ranges [B: Aldwell & Schachter; V: organistsonline.org gives altos "G below middle C up to a 9th higher"]; the limits are hand-tuned. Reason for keeping voice registers on instruments: the spacing of the texture depends on them [I].
 - **parts.caroling.R4** [judge] A descant, if there is one, sounds only in the verse the form names, lies above the tune, moves when the tune holds or moves in contrary or similar motion a third or more away, and is played by one instrument. A "descant" that doubles the tune at the octave is a doubling and must be declared as one. *Source:* the descant over the last verse [R: strands-and-masters.md, strand B; "a descant on a trumpet or cornet", strand F]; [V: organistsonline.org].
 - **parts.caroling.R5** [judge] Bells and other colour instruments double the tune, ring notes of the chord, or play a peal or interlude the form names; they carry no independent new melody. Sleigh bells sound only in sections the form names for them and not on every beat of the track. *Source:* [R: mixing-and-layering.md "Layer roles"; tradition.md, "sleigh bells ... used sparingly", "greeting-card kitsch: sleigh bells on every beat"].
-- **parts.caroling.R6** [judge] In `voice` mode a line with words has the words on every voice that sings it, or the other voices are silent: no voice sings "ah" under a single worded voice at a comparable level. *Source:* measured on session 012: the words on one soprano with three voices on "ah" gave 1 word of 8 [R: voice-mode.md "Diagnosis"; voice/MIXING.md section 3].
+- **parts.caroling.R6** [judge] (retired 2026-12-01: voice work dropped, Spectre makes instrumentals only) Was: In `voice` mode a line with words has the words on every voice that sings it, or the other voices are silent: no voice sings "ah" under a single worded voice at a comparable level.
 - **parts.caroling.R7** [guide] Let alto and tenor move in thirds and sixths with the tune or with each other, by step where they can, and hold common tones. *Source:* [R: tradition.md]; parts.general.R7.
 - **parts.caroling.R8** [guide] One sustaining family at a time carries the inner parts; change the family between verses for variety (strings for verse 2, brass for the last) instead of piling them. *Source:* [R: mixing-and-layering.md; hand-tuned there].
 - **parts.caroling.R9** [guide] Give the bass weight by doubling, not by level: a pedal or contrabass an octave below in the full verses only. Nothing goes below about 40 Hz. *Source:* [R: strands-and-masters.md "The shared core", "no sub"].
@@ -58,11 +58,7 @@ The four-part texture is the genre's sound: "four-part hymn harmony (soprano tun
 
 ## Rule room
 
-**Fixed 50% / free 50%**, as shared (tested as bounds). Fixed as bounds: four monophonic lines with their spacing and no crossing, the tune on top except under a declared descant, the ranges of alto and tenor, where a descant and the colour instruments may sound, words on every voice of a worded line in `voice` mode. Free: every note of the inner parts, the voicing, whether there is a descant or bells at all. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
-
-## Voice mode (opt-in)
-
-Everything in [reference/voice-mode.md](reference/voice-mode.md) "Voices" applies: female upper voices (soprano and alto, divisi, separate takes with other seeds and modes); tenor and bass on `hanami-male` (B2-E4, soft and covered, not yet tried as a choir) or on instruments; two to three voices per part are enough; write the svs voices A3-D5. The choir research (scatter, blend, a few singers per part) is in [docs/voice/MIXING.md](../../voice/MIXING.md) section 3. The sung tune replaces the instrument lead (V2 9); the instruments keep the lower parts or answer between phrases. v1's limit "never a carol sung through verse after verse by one voice" is kept as advice, not as a rule: a refrain fragment, a wordless choir, a hummed verse, a call at the door are what the voices do well.
+**Fixed 50% / free 50%**, as shared (tested as bounds). Fixed as bounds: four monophonic lines with their spacing and no crossing, the tune on top except under a declared descant, the ranges of alto and tenor, where a descant and the colour instruments may sound. Free: every note of the inner parts, the voicing, whether there is a descant or bells at all. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Shared rules, overridden
 
@@ -82,4 +78,4 @@ Everything in [reference/voice-mode.md](reference/voice-mode.md) "Voices" applie
 
 ## Sources
 
-[R] the reference files; docs/voice/MIXING.md section 3; docs/steps/parts.md. [V] organistsonline.org "Arranging"; University of Oxford chorale guide; search-result text for *New Christmas Praise* (4barsrest.com) and the BYU Organ Tutor. [B] E. Aldwell, C. Schachter, *Harmony and Voice Leading*.
+[R] the reference files; the former docs/voice/MIXING.md section 3 (in git history); docs/steps/parts.md. [V] organistsonline.org "Arranging"; University of Oxford chorale guide; search-result text for *New Christmas Praise* (4barsrest.com) and the BYU Organ Tutor. [B] E. Aldwell, C. Schachter, *Harmony and Voice Leading*.

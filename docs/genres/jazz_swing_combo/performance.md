@@ -58,25 +58,6 @@ The bass's walking line (accents, dead notes) and the comper's stabs (velocity s
 
 No lead sounds. The guide melody is exported as written (`exports/guide_melody.mid`); a reference stem plays it on a simple instrument. Do not apply the lead's delay to the guide: the singer brings their own.
 
-## Voice mode (experimental; only when the prompt asks Spectre to sing)
-
-Everything v1 established for a sung jazz lead, carried from JAZZ.md "The voice" and "Engine mapping" [R]. The vocal docs (docs/voice/) plug in here.
-
-**What the engine's voice can do** (`hanami-ro`; docs/voice/languages/ro.md, VOICES.md, MANUAL.md "singer"):
-- The singer track's notes go through the same timing as every track: per-track `push_ms`, `swing` and `swing8` apply. The recipe above works for the voice. The model places each vowel on its note with onset consonants just before (docs/voice/GENERAL.md "Timing"), which is right for a singer against a band. Keep `humanize_ms` at 2-4.
-- **Scoops:** there is no scoop parameter for `svs`. A written grace note (a 16th or 32nd below, slurred) is too fast for the model. Approximate a scoop only on long notes, as a short slur from below on a note of an eighth or longer, and listen. Untested.
-- **Late vibrato:** `svs_vibrato` scales the model's vibrato over the whole track and cannot delay it inside a note. A lower value (0.6-0.8) on the head gives a straighter tone, nearer the jazz habit than the model's pop vibrato. Untested on jazz.
-- **Swung eighths and syllables:** 1-3 syllables a second, never sixteenths. At 150 bpm the short swung eighth is about 150 ms (at 1.6:1), the shortest note to give a syllable.
-- **Range:** A3-D5 (F#4-B4 the sweet spot). Female only: no male Romanian voice exists in the catalogue.
-- **Accent:** `hanami-ro` has a foreign accent and approximates ă and î (0.90 character accuracy, 48% word accuracy by Whisper on five lines). Long notes on a, o, e, ă; î/â short and low; no note for the final non-syllabic i; stress on strong beats or long notes.
-- **No breathiness or tension control.** Colour changes between soft and full come from the voice choice per section (`hanami` or `hanami-soft` with `"lang": "ro"`) and the mix.
-- **Scat:** could be written as syllables through the same mapping; untested, probably stiff. Leave scat to an instrument's solo.
-- **Ballads:** the engine cannot float a voice against the band (a gap); delays of 40-80 ms on chosen phrases, a section with its own `bpm`, or per-phrase offsets are the nearest approximations.
-- **Terms:** the voicebank's terms allow religious works unless they proselytise; a jazz cover of a carol does not. No political subject.
-- **Honest history:** session 021 was briefed as a sung cover. A male Romanian voice with the owner's underlay, trilled r and sung reference timing still did not convince the owner, and the track was released instrumental [R: LESSONS.md session 021]. Voice mode in this genre has not yet produced an approved track.
-
-In voice mode the voice replaces the instrument lead in the heads (V2 section 9); instruments answer between phrases and take the solos.
-
 ## Rules
 
 - **performance.jazz_swing_combo.R1** [tool] The lead sits behind the beat by a steady amount: `push_ms` is in the band for the tempo (+20 to +40 at 100-170; +10 to +20 at 200 and over), and its swung offbeats land within 12 ms of the ride's. In a `ballad` only the offbeat part is checked, on phrases not marked `float`. *Check:* `performance.offbeat_lock`. *Source:* Nelias et al. 2022; Friberg & Sundström 2002, via JAZZ.md [R]; the band edges and the 12 ms are hand-tuned.
@@ -137,5 +118,5 @@ Piano roll of the lead over the chords with the ride's offbeats marked; timing d
 
 ## Sources
 
-- [R] docs/JAZZ.md "The swing feel in numbers", "The voice", "Engine mapping"; docs/LESSONS.md session 021; prompts/control/fixed-point.md; docs/v2/control-run1-analysis.md 2, 4, 7; sessions 024, 027; docs/voice/. Studies as cited in JAZZ.md "Sources": Friberg & Sundström 2002; Nelias et al. 2022; Corcoran & Frieler 2021 (findings not opened); Butterfield 2010; Collier & Collier 2002; Ashley 2002.
+- [R] docs/JAZZ.md "The swing feel in numbers", "The voice", "Engine mapping"; docs/LESSONS.md session 021; prompts/control/fixed-point.md; docs/v2/control-run1-analysis.md 2, 4, 7; sessions 024, 027. Studies as cited in JAZZ.md "Sources": Friberg & Sundström 2002; Nelias et al. 2022; Corcoran & Frieler 2021 (findings not opened); Butterfield 2010; Collier & Collier 2002; Ashley 2002.
 - [B] P. Berliner (1994), *Thinking in Jazz*; M. Levine (1995), *The Jazz Theory Book*. Not re-opened.

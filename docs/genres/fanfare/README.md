@@ -55,7 +55,7 @@ Two measured sets were looked at and **not** made strands ([reference.md](refere
 
 - **`instrument` (default):** a horn leads (alto saxophone by default; clarinet or trumpet).
 - **`vocal_ready`:** the band without a lead horn, and a guide melody in a voice's range.
-- **`voice` (experimental, opt-in):** the sung voice takes the verses; horns answer and play the strains between verses without the `lead` role. `voice_keeps_lead` is **not** set ([workflow.md](workflow.md) "Lead modes"; open issue 5).
+- There is no `voice` mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only). A sung verse of the records is played by a lead horn.
 - Wordless voices (shouts, calls) are instruments in every mode.
 
 ## Instrument roles and the pool
@@ -68,7 +68,7 @@ Two measured sets were looked at and **not** made strands ([reference.md](refere
 2. **Tempo is hand-tuned.** The estimates are unreliable and no source gives a tempo per dance. The range 100-200 and the "lower half / upper half" hint per dance are starting values.
 3. **The accompaniment is under-sourced.** The fixed duple pulse and the held groove under an improvisation are verified; the afterbeat figure of the tenor and baritone horns and the tuba's root-and-fifth line are carried over from the lăutar dance band by inference. The booklets of the Ethnophonie records (S. Rădulescu) are the likely source; they were not available.
 4. **No mixing source; a hand-tuned EQ map.** engine/eqmaps.json `fanfare` (2026-12-01) borrows the `joc` map for the lead, the tuba and the big drum and the `caroling` brass row for the afterbeat horns, every row hand-tuned [H]: no source on mixing a village brass band was read. [mix.md](mix.md) fixes only what the measurements support.
-5. **Voice mode is thinly sourced.** Singers exist in the tradition's records; whether a horn keeps the tune under a sung verse is not described in anything read. `voice_keeps_lead` is unset; the owner's ear or a source should confirm.
+5. **Closed 2026-12-01: voice mode** was removed with all voice work; a sung verse of the records goes to a lead horn.
 6. **The engine cannot mark trills and mordents on winds**, and has no grace or tonguing marks on `brass` and `woodwind`. Ornaments there are written out as notes and listed in `performance.marks.ornaments`; **no check reads that list yet**, so `performance.melody_intact` may count written-out ornaments as changes to the melody, and `performance.ornament_on_long` sees only marked ornaments. Either the wind synths get the marks, or the checks learn the list.
 7. **The brass section is built from single-player synths**; tenor horn, baritone horn, euphonium, flugelhorn and a village tuba do not exist as samples or models (pool `wanted`). The measurement and blind A/B of V2 8.4 ran on 2026-12-01 (librarian): the numbers are in the pool's `wanted` and each library's `bank.ratings`.
 8. **New thresholds have not been run on a track**: the 15% leap share, the 90% and 60% pulse shares, the ornament and tonguing shares, the chord counts. `melody.wide_leaps` and `performance.detached_runs` are `warn` until a track calibrates them.

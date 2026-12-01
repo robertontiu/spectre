@@ -37,7 +37,7 @@ The v1 source is [docs/JAZZ.md](../../JAZZ.md), a brief for a sung swing cover. 
 | "The swing feel in numbers" (all of it) | reference.md, whole; used in swing passages (groove.md R7, performance.md R1) | no |
 | "Harmony: keeping the chords and re-voicing them" | reference.md "Harmony", whole; harmony.md R4 (given tunes) | no |
 | "Form and arrangement" (the head arrangement) | reference.md "Form": one available plan, not the default | status changed |
-| "The voice" | reference.md "Voice mode", whole; used only in `voice` mode | no |
+| "The voice" | reference.md "Voice mode", kept as history; the voice mode was removed 2026-12-01 with voice work: Spectre makes instrumentals only | no |
 | "Layer roles and the EQ map", glue, low and top end, imperfection, nearest wrong sounds, census | reference.md; mix.md | rhythm-section rows carried; the "feathered kick, bass is the only low source" facts are marked as the swing group's and are **not** this genre's (its measured low end is 6-9 dB larger); rows for `lead`, `ep`, `pad`, `perc`, electric bass added, hand-tuned |
 | "Mixing" | reference.md "Mixing"; mix.md | carried; the `acoustic` strand adds a sourced close-and-reverb picture, the `groove` strand a sourced produced one |
 | "Catalogue measurements" (strands A-D), "Mastering per strand" | not carried (other genres); `jazz_combo` appears only as the comparison | |
@@ -58,7 +58,7 @@ Roles, the librarian's ranked candidates and the gaps are in [palette.md](palett
 
 - **Instrument lead (default).** Piano, a horn, guitar or vibraphone plays the theme.
 - **Vocal-ready.** No lead; `exports/guide_melody.mid`; the vocal window kept open (parts.general.R8). Odd groupings make this harder for a singer: the guide melody rides the grouping and rests before each phrase (melody.md).
-- **Voice (opt-in, experimental).** The voice replaces the instrument lead on the theme; reference.md "Voice mode". Untested in this genre.
+- **No voice mode** (removed 2026-12-01 with voice work: Spectre makes instrumentals only).
 
 ## New check ids this genre asks for
 

@@ -1,5 +1,7 @@
 # Romanian folk for trap: a working brief
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 For sessions that build on Romanian traditional music. Distilled from ethnomusicology sources and from how Subcarpați built their "underground folklore". A vocabulary, not a rulebook.
 
 ## The reference: Subcarpați

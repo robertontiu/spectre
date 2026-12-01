@@ -67,7 +67,7 @@ From [docs/v2/instrument-research.md](../../v2/instrument-research.md) "dubstep"
 
 - **`instrument` (default):** the lead is the mid-bass. Role `lead` in checks means the `upper-bass` voice or voices. No voice is used: v1's chopped vocal phrases, pre-drop calls and choirs are replaced by instrumental stand-ins (a bass stab, an FX one-shot, the wordless `vox` tract counts as a voice and is not used either).
 - **`vocal_ready`:** meaningful in the `melodic` strand (and for a hook over intro and breakdown elsewhere). No topline instrument is cast; the guide melody is exported as MIDI; the 300 Hz-3 kHz window is kept open in the sections that carry it (parts.general.R8). **The drop's bass stays**: it is the drop's subject and a voice does not replace it. This is this config's reading of "no lead instruments at all" and is listed under open issues.
-- **`voice` (opt-in, experimental):** chopped, pitched phrases of a few words, a pre-drop call, a hook in the `melodic` strand; formant-shifted voices are idiomatic and the engine cannot shift formants independently of pitch (reference.md "Vocals", "Engine mapping" gap 9). The voice docs plug in and the orchestrator adds the Performance step for the voice. In the drops the voice answers the bass; it replaces a topline lead, not the bass.
+- There is no `voice` mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only). A wordless `vox2` chop (formant shift on `vox2`) may answer the bass as an instrument; the `melodic` strand's hook goes to a lead synth.
 
 ## Rule counts
 

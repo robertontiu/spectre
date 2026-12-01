@@ -1,5 +1,7 @@
 # Latin pop (intimate strands): a working brief
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 For sessions that make an instrumental in the world of Latin pop when the subject is close and personal: bachata, the bolero and romantic ballad, the Latin pop ballad, Latin acoustic pop and the soft, romantic side of reggaetón-pop. A vocabulary, not a rulebook. Researched 2026-11-24 for session 014 ("Love letter"). Spectre makes instrumentals: a voice is an instrument here (a refrain fragment, a call, a line the requinto answers; see "Voices"), never a sung song carried by a lead vocal.
 
 ## Configuration (engine: `--genre latinpop` in engine/genres.json)
@@ -73,12 +75,16 @@ Every pattern below is written from the sources above; velocities and the exact 
 - **Reggaetón-pop:** two- to four-chord loops, often minor in reggaetón at large (73% minor, Mixgraph) but major in the romantic pop strand (catalogue).
 
 ## Voices (standing rule 14: voices are instruments)
+
+*Voice work was dropped on 2026-12-01: this section is research history, not an instruction (instrumentals only).*
 - **The engine sings Spanish** with `hanami-es` (warm, clear) and `hanami-es-soft` (soft, airy: the intimate one), measured at 96% Whisper word accuracy (docs/voice/VOICES.md "Spanish"; docs/voice/languages/es.md for writing Spanish lyrics: syllables, stress on strong beats, sinalefa). Female only. Credit line: the `hanami` credit from engine/voices.json. LEONA can't sing Spanish.
 - **What a voice may do here:** a refrain fragment (three to six words), a call that the requinto answers, a word held under the guitar, a wordless "ah" doubling the requinto in the mambo; never verses. Bachata and bolero are sung genres, so the voice can matter, but it stays an instrument.
 - **Mix:** close, with a small, late reverb: see "Mixing the voice" below.
 
 ## Mixing the voice (researched 2026-11-24)
-The principles for every genre, the choir research and the check procedure are in [docs/voice/MIXING.md](voice/MIXING.md); this section is what changes for an intimate Latin voice. Values marked *(hand-tuned)* are Spectre's starting points. No engineer's account of a bachata or bolero vocal mix with settings was found (searched in English and Spanish); the sources below are a Latin pop hit, a ballad mix and a crooner session, plus measured vocal levels for pop.
+
+*Voice work was dropped on 2026-12-01: this section is research history, not an instruction (instrumentals only).*
+The principles for every genre, the choir research and the check procedure are in docs/voice/MIXING.md (removed 2026-12-01, in git history); this section is what changes for an intimate Latin voice. Values marked *(hand-tuned)* are Spectre's starting points. No engineer's account of a bachata or bolero vocal mix with settings was found (searched in English and Spanish); the sources below are a Latin pop hit, a ballad mix and a crooner session, plus measured vocal levels for pop.
 
 **What the research says**
 - **The voice comes first and everything is balanced around it.** Humberto Gatica (mixing a crooner with a big band, the nearest documented session to a bolero singer) starts by getting the vocal right and then sets rhythm, horns and strings around it, compresses it only "a little bit" and rides the dynamics by hand; the space is real chambers and a digital room, not a wash ([Sound On Sound](https://www.soundonsound.com/techniques/inside-track-michael-buble-youre-nobody-till-somebody-loves-you)). Natalia Lafourcade's bolero set moves from "soft, almost whispered bolero songs" to full arrangements, with a band she wants "organic" ([Mix, 2018](https://www.mixonline.com/?p=3738)).

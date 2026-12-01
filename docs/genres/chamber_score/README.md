@@ -15,7 +15,6 @@ Evidence labels as in [docs/steps/README.md](../../steps/README.md): **[V]** ver
 | [groove.md](groove.md), [detail.md](detail.md) | short files: the step is skipped; they say where its knowledge lives |
 | [review/](review/) | reviewer goals per step, from the `[judge]` rules |
 | [reference.md](reference.md) | carried whole from v1: configuration, the choice of style, granularity (idioms, timeline, schools, the shared core, the element table, what changed over time), current practice 2024-2026 with the engine gaps, catalogue measurements, sources |
-| [voice.md](voice.md) | carried from v1: what a voice may do here. Read only in `voice` mode |
 
 ## Granularity basis (V2 2.3)
 
@@ -38,7 +37,7 @@ Strands inside it that the rule could separate (not split here; reported):
 | Harmony | [harmony.md](harmony.md) (whole) |
 | Form, in engine terms | [form.md](form.md) (whole) |
 | Mixing and recording practice | [mix.md](mix.md) (whole) |
-| Voices | [voice.md](voice.md) (whole). **Changed:** every voice is opt-in by the prompt (V2 section 9) |
+| Voices | voice.md, removed 2026-12-01 with voice work (in git history); a wordless `vox2` or `choir` colour stays an instrument |
 | Nearest wrong feelings | [brief.md](brief.md) (whole); the sounds derived from them in [palette.md](palette.md) |
 | Engine mapping | [palette.md](palette.md) (whole) |
 | Layering: "orchestration is the mix", layer roles | [parts.md](parts.md) (whole) |
@@ -48,7 +47,7 @@ Strands inside it that the rule could separate (not split here; reported):
 | Granularity E (mastering by subdivision), F (master targets) | [master.md](master.md) (whole) |
 | Granularity G (current practice, engine gaps, what could not be sourced) | [reference.md](reference.md) (whole) |
 | Catalogue measurements; Sources | [reference.md](reference.md) (whole) |
-| LESSONS.md, session 015 and the remix pass | [melody.md](melody.md), [palette.md](palette.md), [performance.md](performance.md), [mix.md](mix.md), [master.md](master.md), [voice.md](voice.md) |
+| LESSONS.md, session 015 and the remix pass | [melody.md](melody.md), [palette.md](palette.md), [performance.md](performance.md), [mix.md](mix.md), [master.md](master.md) |
 
 ## Instrument roles and the librarian's ranked candidates
 
@@ -82,7 +81,7 @@ The v1 engine mapping in [palette.md](palette.md) predates the orchestra build o
 
 - **`instrument` (default).** A piano or a whimsical lead (glockenspiel, celesta, vibraphone, violin, clarinet or flute, a whistle stand-in) carries the theme, and the theme is passed around. No voice at all.
 - **`vocal_ready`.** Unusual here (the idiom is instrumental). If asked: no theme instrument in the sections the voice will take; the guide melody in a child-singable range; the struck colours kept out of 300 Hz-3 kHz there.
-- **`voice` (experimental, only if the prompt asks).** [voice.md](voice.md). Session 015 tried a soft hum over slow piano in 3 and dropped it: it read as a lullaby.
+- There is no `voice` mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only). Session 015 tried a soft hum over slow piano in 3 and dropped it: it read as a lullaby.
 
 ## Open issues
 

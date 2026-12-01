@@ -1,5 +1,7 @@
 # American Christmas caroling: a working brief
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 For sessions that make an instrumental in the world of American Christmas caroling: carolers at the door and in the street, close four-part harmony, handbells, a brass quartet on the corner, an organ behind the door. A vocabulary, not a rulebook. Researched 2026-11-24 for session 012. Spectre makes instrumentals: the carolers' voices are an instrument here (a choir texture, a refrain fragment, a call at the door; see "Voices"), never a sung carol carried by a lead vocal.
 
 ## Configuration (engine: `--genre caroling` in engine/genres.json)
@@ -48,6 +50,8 @@ For sessions that make an instrumental in the world of American Christmas caroli
 - **Form:** the verse is the unit (8 or 16 bars), repeated with new words; a refrain or chorus at the end of each verse; variation by texture, not by new material. An introduction plays the last phrase; the end slows and holds.
 
 ## Voices (standing rule: voices are instruments)
+
+*Voice work was dropped on 2026-12-01: this section is research history, not an instruction (instrumentals only).*
 - **What the engine has:** `singer` `"source": "svs"` (DiffSinger) with seven **female** voices (docs/voice/VOICES.md, engine/voices.json): `hanami` (warm, clear; tagged "carol choir"), `hanami-soft` (soft, dark: choir pads), `hanami-dark` (solemn, covered: an alto colour, less intelligible), `hanami-power`, and the LEONA voices (bright, youthful: wrong for a carol choir except as a child-like colour). Build the carolers as **female upper voices** (soprano and alto, divisi, doubled takes with other `seed`s, modes and banks a third or sixth apart; `examples/vocals/svs/choir-line-dry.mp3`). **Male voice (since 2026-11-25):** `hanami-male` (Hanami made male inside her synthesizer, B2-E4; docs/voice/VOICES.md "Male voices") can take tenor and bass lines for an SATB choir; it is soft and covered, not a trained choral tenor, and was not yet tried as a choir, so judge it by ear, or give tenor and bass to instruments (brass, organ, low strings) or to `choir`/`vox2` pads.
 - **Range:** write the svs voices A3-D5 (sweet spot F#4-B4; Hanami's training data sits G3-D5). Both verified carols below sit D4-D5 in their hymnal keys: sing them there, or transpose down.
 - **What a voice may do here:** a refrain fragment ("Nowell, Nowell", "to hear the angels sing"), a wordless choir ("oo", "ah") under the bells, a call at the door, a hummed verse. Never a carol sung through verse after verse by one voice.
@@ -60,7 +64,9 @@ For sessions that make an instrumental in the world of American Christmas caroli
 - **Tonal shape of holiday records:** sparkly top ends on modern productions, roll-off below about 80 Hz on Mariah Carey's single, mono mixes on the early-1960s classics ([iZotope 2025](https://www.izotope.com/community/blog/holiday-songs-lufs-2025)).
 
 ## Mixing the voice (researched 2026-11-24)
-The principles that hold in every genre, the choir and ensemble research, and how to run the checks are in [docs/voice/MIXING.md](voice/MIXING.md). This section is what changes for a carol. Values marked *(hand-tuned)* are Spectre's starting points, not sourced numbers.
+
+*Voice work was dropped on 2026-12-01: this section is research history, not an instruction (instrumentals only).*
+The principles that hold in every genre, the choir and ensemble research, and how to run the checks are in docs/voice/MIXING.md (removed 2026-12-01, in git history). This section is what changes for a carol. Values marked *(hand-tuned)* are Spectre's starting points, not sourced numbers.
 
 **What the research says**
 - **Two traditions, two amounts of reverb.** A church or cathedral choir is recorded from a distance in a long room (see "Mixing and recording practice"); when a choir is close-miked in a small room, the engineer adds the room afterwards: early reflections with no pre-delay plus a hall tail of 2.66 s in one documented mix of a 20-voice choir ([Sound On Sound, Session Notes](https://www.soundonsound.com/techniques/session-notes-recording-choir)). The a cappella pop tradition (Pentatonix) does the opposite: dry, close voices, each tuned and de-essed twice, the backing voices alone sent to a church-preset reverb, the lead on a quarter-note and a slap delay ([Sound On Sound, Inside Track: Pentatonix](https://www.soundonsound.com/techniques/inside-track-pentatonix)). Door-to-door caroling is the driest of all: fresh snow absorbs like acoustic panels (Acentech, above). So "how much reverb" is a choice of place, and a carol sung at a door or in a parlour is a short room, not a church.

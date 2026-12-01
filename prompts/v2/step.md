@@ -40,7 +40,7 @@ You may **request** that an earlier unit re-run, rarely, when your rules cannot 
 
 ## Lead mode
 
-The pack states the track's lead mode (V2 9). **instrument** (default): an instrument plays the lead. **vocal_ready**: no lead sounds in the mix; the melody layer is the guide melody for a voice added elsewhere, exported as MIDI with a reference stem; keep 300 Hz-3 kHz clear where the guide sings; place fills between its phrases. **voice** (experimental, only when the prompt asks for Spectre to sing): the voice replaces the instrument lead and the vocal docs are in your pack.
+The pack states the track's lead mode (V2 9). **instrument** (default): an instrument plays the lead. **vocal_ready**: no lead sounds in the mix; the melody layer is the guide melody for a voice added elsewhere, exported as MIDI with a reference stem; keep 300 Hz-3 kHz clear where the guide sings; place fills between its phrases. Spectre does not sing (instrumentals only, 2026-12-01); a wordless synthesized voice (`vox2`, `vox2choir`, `choir`) is an instrument like any other.
 
 ## Report
 

@@ -42,5 +42,5 @@ Adds to [docs/steps/brief.md](../../steps/brief.md). Evidence labels as in [docs
 
 ## Sources
 
-- [R] docs/UKRAINIAN.md, carried whole in [reference.md](reference.md); docs/LESSONS.md "Across genres" and sessions 004-006; engine/genres.json `trap`, `hiphop`; docs/CRAFT.md 2, 6; docs/voice/VOICES.md (licence table).
+- [R] docs/UKRAINIAN.md, carried whole in [reference.md](reference.md); docs/LESSONS.md "Across genres" and sessions 004-006; engine/genres.json `trap`, `hiphop`; docs/CRAFT.md 2, 6.
 - [V] Native Instruments, "How to make a trap beat": https://www.native-instruments.com/blogs/blog/how-to-make-a-trap-beat (tempo range; the step order).

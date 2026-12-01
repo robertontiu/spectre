@@ -1,5 +1,7 @@
 # Pop rock for Spectre: a working brief
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 For sessions that make pop rock. A vocabulary, not a rulebook. Spectre has so far made only 808 beats on a programmed grid: pop rock is a **band playing in a room**. The drums are a kit played by one person, guitars and bass are strings, and the song's shape comes from dynamics between sections rather than from loops and drop-outs.
 
 ## Configuration (researched 2026-11; engine: `--genre rock` in engine/genres.json)
@@ -57,7 +59,9 @@ Changed from the previous setup: Spectre's shape now fills 3:00-4:00 (it summed 
 A pop rock song without a singer still needs **the sung melody**. Carry it with `vox`, a wordless vocal-like lead (formant "oo" in verses opening to "ah" in choruses, scoops, glides with `~`, vibrato that blooms late), and/or a singing lead guitar that doubles or answers it in the last chorus. Write it like a singer would: phrases with breaths (rests), a verse in a narrow low range, a chorus that climbs a third to a fifth higher with long notes at phrase ends, and one held peak note in the last chorus.
 
 ## Mixing the voice (researched 2026-11-24)
-For a sung hook or line in a pop rock track (the wordless `vox` lead follows the same rules without the word checks). The principles for every genre, the choir research and the check procedure are in [docs/voice/MIXING.md](voice/MIXING.md). Values marked *(hand-tuned)* are Spectre's starting points.
+
+*Voice work was dropped on 2026-12-01: this section is research history, not an instruction (instrumentals only).*
+For a sung hook or line in a pop rock track (the wordless `vox` lead follows the same rules without the word checks). The principles for every genre, the choir research and the check procedure are in docs/voice/MIXING.md (removed 2026-12-01, in git history). Values marked *(hand-tuned)* are Spectre's starting points.
 
 **What the research says**
 - **Level with the band, not on top of it:** rock leads sit 0.2 dB over the accompaniment on average (pop 2.7 dB; metal -3.1 dB; solo rock artists 2.5 dB higher than bands) ([Gerdes & Siedenburg 2023](https://www.geidai.ac.jp/~marui/course_enshu_2024/gerdes_siedenburg_202304.pdf)). A rock voice is heard through the guitars because it is denser and because the band makes room, not because it is louder.

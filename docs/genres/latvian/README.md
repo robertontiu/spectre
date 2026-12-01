@@ -87,11 +87,11 @@ The ranking is the librarian's ([docs/v2/instrument-research.md](../../v2/instru
 
 ## Lead mode (V2 section 9)
 
-Default: an instrument lead (kokle, stabule, dūdas), with the call, repeat and drone given to instruments. `vocal_ready`: no lead; the caller's line as the guide. `voice`: opt-in, but **no voicebank sings Latvian and no language profile exists**: wordless drone and group sounds only. Details and sources: [performance.md](performance.md) "Lead modes".
+Default: an instrument lead (kokle, stabule, dūdas), with the call, repeat and drone given to instruments. `vocal_ready`: no lead; the caller's line as the guide. There is no `voice` mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only). Details and sources: [performance.md](performance.md) "Lead modes".
 
 ## Open issues
 
-1. **No voicebank sings Latvian, and docs/voice/languages/ has no `lv` profile.** `voice` mode can only be wordless.
+1. **Closed 2026-12-01: no `voice` mode.** Voice work was dropped (Spectre makes instrumentals only); the call, repeat and drone stay on instruments (and a wordless `vox2` or `choir` drone).
 2. **Granularity:** the genre's separate standing is thin by V2 2.3 ("Granularity basis"). The `folkpop_band` strand has a stop-gap target and an unverified workflow. Decision for the owner.
 3. **Wordless `choir` and `vox2` for the drone and the group:** v1 used them as the heart of session 006. **Resolved** by the owner's decision of 2026-12-01 (V2 section 9): a wordless synthesized voice is an instrument (`vox: "instrument"`), allowed in every mode and never the lead. The drone and the group may use them by default ([performance.md](performance.md) "Lead modes"; engine/genres/latvian/pool.json).
 4. **The workflow after the texture is inferred** ([workflow.md](workflow.md)).

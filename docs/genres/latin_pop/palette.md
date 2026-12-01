@@ -90,7 +90,6 @@ Read against the librarian's candidates in [README.md](README.md): several of th
 | piano | `piano` (felt), `ep` | usable | soft additive piano: a grand's attack and body are thin |
 | strings | `strings` | weak (session 012: low strings read as a synth pad) | no real string section |
 | dembow kit | `kick`, `snare`, `rim`, `handclap`, `hat`, `shaker`, `808` | good (beat sessions) | timbal rolls missing |
-| voice | `singer` svs `hanami-es`, `hanami-es-soft` | Spanish 96% by Whisper; the accent unjudged by ear | no trained male singer: the male voice `hanami-male-es` is dark and soft (docs/voice/VOICES.md "Male voices") |
 | also missing | | | accordion (vallenato, merengue típico), tambora (merengue, merengue-bachata), cuatro and charango (acoustic pop colours), brass (bolero orchestras) |
 
 None of these were built for session 014 (the owner's instruction: list the gaps, don't build them). The producer works with the approximations and should judge the güira and bongó soloed: they are the weakest links.
@@ -103,10 +102,9 @@ Beyond the gaps already listed in "Engine mapping" above (requinto, bongó, güi
 | Música mexicana | `acguitar` (steel) for requinto and armonía; `ebass` | **tuba, tololoche** (upright), **charcheta**, trumpet, trombone, saxophone; a **12-string** course doubling (approximate with a second `acguitar` a few cents off and an octave layer, [H]) |
 | Tropical | `piano`, `ebass`, `cowbell`, `shaker` | **congas, timbales (paila, cáscara), bongó, güiro, tambora, horn section, accordion** |
 | Compound and fast meters | 6/8 and 3/4 on the 12- or 24-step triplet grid; 2/4 as double bars; tempo per section (MANUAL "Drum steps", "Other meters", "SECTION") | none essential |
-| Auto-Tune as a sound | `singer` `svs` with `svs_vibrato` 0 (no vibrato) | **no pitch correction or hard-tune effect** (stepped pitch, robotic held notes); proposal: a `tune` fx that snaps the svs pitch curve to the scale with a retune speed |
-| Rap, chant, ad-libs | none: `singer` sings notes | **no rhythmic speech voice** for chanteo, rap verses or dembow call-and-response; the svs voice can chant on one pitch with short notes, unmeasured [H] |
-| Spanish varieties | Latin American Spanish (seseo, yeísmo) in `engine/lang_es.py`, which fits Mexican, Colombian and most Caribbean pop singing | **Caribbean features** (s-aspiration and final-s loss, Puerto Rican l for r, velar n) and **Castilian distinción** (`th`, in the bank, unused) not modelled (docs/voice/languages/es.md "Still open"); for a Spain brief, write it in Latin American Spanish or flag the gap |
-| Voices | `hanami-es`, `hanami-es-soft` (female), `hanami-male-es` (male, dark, soft); Spanish 96% by Whisper (docs/voice/VOICES.md) | no bright male tenor for bachata or reggaetón leads; no baritone with grit for tumbados [H: by the strands' descriptions] |
+| Auto-Tune as a sound | none (the `singer` was removed 2026-12-01) | **no pitch correction or hard-tune effect**; a hard-tuned synth lead can stand in |
+| Rap, chant, ad-libs | none | no voice at all since 2026-12-01 (instrumentals only); the chanteo's rhythm goes to percussion or a short synth stab [H] |
+| Voices | none: voice work was dropped on 2026-12-01 | the sung line goes to the requinto, nylon guitar or piano |
 | Master targets | `latinpop_ref`, `latinpop_dark`, `latinpop_bright` | `latinpop_urbano`, `latinpop_mexicano` (D; in engine/targets.json since 2026-11-26); nothing measured after 2021 for any strand |
 
 ## Checks needed

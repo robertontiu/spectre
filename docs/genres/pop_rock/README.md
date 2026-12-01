@@ -33,7 +33,7 @@ No `loop.md`: the genre does not use the Loop merge.
 | Song form, and dynamics as the main tool | song.md (forms, lift tricks), form.md (order, lengths, the worked shape, lifts) | the worked 102-bar shape is kept as one example, with a warning not to copy it (form.general.R18) |
 | Mixing and loudness | mix.md (R1, R2, R9), master.md | unchanged |
 | The "vocal" role (instrumental) | melody.md (writing the sung line), performance.md (singing it on an instrument), palette.pop_rock.R5 | **changed:** v1's carrier was the wordless `vox`; v2's default is an instrument lead, and `vox` is a voice (opt-in). v1 itself found the `vox` buried and suggested a lead guitar or piano |
-| Mixing the voice | mix.md (R1, R3, R4, R12), performance.md "Lead modes", melody.pop_rock.R4; chain and measurements whole in reference.md | applies in `voice` mode; the measured levels and wet-to-dry figures are also used for an instrument lead, marked [I] |
+| Mixing the voice | mix.md (R1, R3, R4, R12), performance.md "Lead modes"; chain and measurements whole in reference.md | the measured levels and wet-to-dry figures are used for the instrument lead, marked [I]; the voice mode was removed 2026-12-01 with voice work: Spectre makes instrumentals only (melody.pop_rock.R4 retired) |
 | Getting through depression; nearest wrong feelings | brief.pop_rock.R6; groove.pop_rock.R6, form.pop_rock.R5, R9, song.pop_rock.R8 use its tools; whole in reference.md | no longer a default: one brief's worked example |
 | Engine mapping | the pool table below; reference.md | the v2 pool (`engine/genres/pop_rock/pool.json`) holds the instruments |
 | Mastering (industry practice) | master.md; reference.md | unchanged; the `rock_modern` proposal stays superseded, as v1 says |
@@ -69,7 +69,7 @@ From [docs/v2/instrument-research.md](../../v2/instrument-research.md) "pop_rock
 
 - **`instrument` (default):** an instrument sings the melody: a lead guitar, a piano, a synth lead, with a second instrument doubling or answering late in the song. The wordless `vox` is a voice and is not used. The lead's level and wet-to-dry targets are the measured rock vocal figures, applied to an instrument (marked [I] in mix.md).
 - **`vocal_ready`:** a song for a singer to add elsewhere: no lead instrument; the sung melody exported as `exports/guide_melody.mid` with a reference stem; the guitars keep their 1-2.6 kHz slot open and the 300 Hz-3 kHz window is watched in sections with the guide; fills and lead lines sit between the phrases.
-- **`voice` (opt-in, experimental):** the voice replaces the instrument lead (instruments answer between phrases). reference.md "Mixing the voice" holds the researched chain, the measured level (-1 to +0.5 LU in a chorus), the wet-to-dry figures and the word-check procedure; expect 50-60% of words on a dense guitar chorus at best.
+- There is no `voice` mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only).
 
 ## Rule counts
 

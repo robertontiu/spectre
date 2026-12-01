@@ -70,7 +70,6 @@ Only rank 1 and rank 6 rest on repo sources. The middle of the order is [I]; no 
 |---|---|
 | `instrument` (default) | a horn (trumpet, flugelhorn, alto, tenor or baritone saxophone), vibraphone, piano or guitar carries the head; a second voice carries the counter-line |
 | `vocal_ready` | no lead track; the counter-line, backgrounds and rhythm section stay, written so that 300 Hz-3 kHz is open under the guide melody; `exports/guide_melody.mid` carries the head; fills fall between its phrases |
-| `voice` (experimental, only when the prompt asks) | the voice replaces the instrument lead and sings the head; the horns keep the counter-line and answer between phrases. [reference.md](reference.md) "Voice mode" and [docs/voice/](../../voice/) apply |
 
 ## Model notes
 

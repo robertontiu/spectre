@@ -1,5 +1,7 @@
 # Romanian folk for trap: reference (the v1 research, carried whole)
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 This file is the body of the v1 genre brief `docs/ROMANIAN.md` (without its anthem section, which is [anthem.md](anthem.md)), **copied unchanged** on 2026-11-30 (only relative links were re-pointed) so that nothing sourced or measured is lost in the move to v2. The step configs in this folder distil it into rules and cite its sections by title. A step agent reads its step config and opens the sections of this file the config names. Nobody has to read it whole.
 
 Superseded by v2, marked in the step configs and in [README.md](README.md) "What changed against v1", not edited here:

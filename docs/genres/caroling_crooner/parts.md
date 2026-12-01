@@ -35,7 +35,6 @@ Every track's function is named per section (parts.general.R10). The functions o
 ## Modes
 
 - `vocal_ready`: the guide stands in for the lead; every rule here reads the guide's notes. The vocal window (300 Hz-3 kHz) stays open under it (parts.general.R8).
-- `voice`: as written; the instrument that would have led may be the answering voice.
 
 ## Rules
 

@@ -20,7 +20,6 @@ Adds to [docs/steps/brief.md](../../steps/brief.md). Background: [reference/trad
 | `handbells` | E | a handbell choir (chords and melody, ringing on) | already instrumental |
 | `brass` | F | brass quartet, quintet, trombone choir or band | already instrumental; the only strand with measured instrumental records |
 | `midcentury_era` | the mid-century era | as `crooner`, in mono or narrow stereo | |
-| `acappella` | D | **voice mode only** | the strand's identity is "no instruments" [R] |
 
 ## Shared rules, configured
 
@@ -33,7 +32,7 @@ Adds to [docs/steps/brief.md](../../steps/brief.md). Background: [reference/trad
 
 ## Rules
 
-- **brief.caroling.R1** [tool] `strand` is `acappella` only when `lead_mode` is `voice`. *Check:* `brief.fields` (the genre's strand list depends on `lead_mode`). *Source:* the a cappella strand has no instruments by identity [R: strands-and-masters.md, strand D]; V2 section 9.
+- **brief.caroling.R1** [tool] (retired 2026-12-01: voice work dropped, Spectre makes instrumentals only) Was: `strand` is `acappella` only when `lead_mode` is `voice`.
 - **brief.caroling.R2** [tool] The brief has a `metre` field (`3/4`, `6/8` or `4/4`) and `tempo_proposed` is stated in that metre's beat (dotted quarter for 6/8). *Check:* `brief.fields`. *Source:* the tempo ranges differ by metre [R: strands-and-masters.md, Configuration]; the engine counts a 6/8 carol's quarters [R: carols.md "The grid"].
 - **brief.caroling.R3** [judge] In `instrument` and `vocal_ready` mode the `ensemble` names instruments for the four parts (soprano, alto, tenor, bass, or one polyphonic instrument that covers them) and, in `instrument` mode, the lead; it names no worded voice (a wordless voice named as an instrument, never the lead, is allowed). *Source:* owner decisions 2026-11-30 and 2026-12-01 (V2 2.2, section 9).
 - **brief.caroling.R4** [judge] The brief states where the tune comes from: the id of a verified carol, "original", or "original with a quoted phrase of" a verified carol. A carol that is not on the verified list is named only as a candidate to verify first, and nothing first published in 1929 or later is named as material. *Source:* [R: carols.md, the rule above the table].
@@ -50,7 +49,7 @@ Adds to [docs/steps/brief.md](../../steps/brief.md). Background: [reference/trad
 
 | Check id | What it measures | Default here | Threshold source | Rules |
 |---|---|---|---|---|
-| `brief.fields` | adds: `metre` present and one of three; `strand` from the genre's list, with `acappella` allowed only for `lead_mode: voice` | error | genres.json; V2 9 | R1, R2 |
+| `brief.fields` | adds: `metre` present and one of three; `strand` from the genre's list (`acappella` retired 2026-12-01 with voice work) | error | genres.json; V2 9 | R1, R2 |
 | `brief.in_genre_range` | tempo per metre and length per strand, as configured above | error | reference/strands-and-masters.md | brief.general.R4 |
 
 ## Sources

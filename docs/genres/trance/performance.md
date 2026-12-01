@@ -12,7 +12,7 @@ What the step writes here:
 - the trance gate's pattern where the lead or the pad is gated, and its release (longer is smoother) [R: reference.md "Leads, chords, plucks, gates, pads"];
 - accents on an ostinato (the accent pattern can be the melody: 3+3+2 against a five-note cycle) [R: LESSONS.md session 016].
 
-In `voice` mode the vocal docs plug in here: reference.md "Vocals" (where and how much, processing) and [docs/voice/](../../voice/).
+There is no `voice` mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only); reference.md "Vocals" stays as research, and a wordless `vox2` chop is an instrument.
 
 ## Shared rules, configured
 

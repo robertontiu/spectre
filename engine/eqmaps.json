@@ -187,7 +187,7 @@
     }
   },
   "cinematic": {
-    "source": "docs/CINEMATIC_HYBRID.md 'Layering and EQ carving': epicomposer 2026 (bass band 20-80 Hz, brass vs percussion, high-pass only where needed), docs/voice/MIXING.md (choir), the chamberscore, dubstep and hip-hop maps for the orchestral, sub and drum rows; points marked [H] in the doc; light moves, orchestration first",
+    "source": "docs/CINEMATIC_HYBRID.md 'Layering and EQ carving': epicomposer 2026 (bass band 20-80 Hz, brass vs percussion, high-pass only where needed), the former docs/voice/MIXING.md (choir; removed 2026-12-01, in git history), the chamberscore, dubstep and hip-hop maps for the orchestral, sub and drum rows; points marked [H] in the doc; light moves, orchestration first",
     "tolerance_db": 8,
     "core": ["sub", "low-strings", "strings", "brass|lead", "choir"],
     "roles": {

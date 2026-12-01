@@ -38,7 +38,7 @@ A possible later split: the hypnotic and raw strands may be loop-first (workflow
 | Harmony | harmony.md (verbatim in substance) |
 | Arrangement and the radio edit; Radio edit | form.md (both shapes; the radio table verbatim), brief.md (`cut`), master.md (same master); measurements in reference.md |
 | Mixing and loudness; Claps in trance | mix.md (rules and moves), palette.md (the clap as a sound); the clap measurements in reference.md |
-| Vocals; Vocals in a radio edit; Mixing the voice | reference.md whole; brief.md and performance.md point to them for `voice` and `vocal_ready` modes |
+| Vocals; Vocals in a radio edit; Mixing the voice | reference.md whole, as research; used for `vocal_ready` (the voice mode was removed 2026-12-01 with voice work: Spectre makes instrumentals only) |
 | Ecstasy and euphoria; Nearest wrong feelings | brief.md (wrong feelings verbatim), harmony.md (the lift), form.md (the second wave) |
 | Modern trance production A (sound design by era) | palette.md (what a current patch adds; the supersaw); whole in reference.md |
 | B (layering, blueprint, EQ map, glue, how to build it) | palette.md (blueprint verbatim), mix.md (EQ map: the map's four columns verbatim; glue verbatim), parts.md |
@@ -55,7 +55,7 @@ A possible later split: the hypnotic and raw strands may be loop-first (workflow
 Could not place: nothing.
 
 **Changed from v1, and why:**
-1. A voice was the producer's choice per track; now only in `voice` mode (V2 section 9).
+1. A voice was the producer's choice per track; the worded voice is gone (voice work removed 2026-12-01); a wordless `vox2` chop or pad stays an instrument.
 2. `trance_radio` was a second genre configuration; now a `cut` (same workflow and master; V2 2.3's granularity rule).
 3. The v1 text "low-pass the bass (about 500 Hz)" and "boost pads at 200 Hz-1 kHz" was already marked there as 2007-era advice superseded by section B; the step configs carry only the current practice. The old advice stays readable in reference.md.
 4. A snare roll to 32nds in builds conflicts with the shared rule against noise rolls faster than 16ths; resolved per voice in detail.md and flagged for the owner's ear.
@@ -82,7 +82,7 @@ All electronic roles stay on Spectre's own synths. Engine instruments by role: p
 
 - **`instrument` (default):** the lead synth carries the melody a vocalist would sing. This is the genre's own instrumental tradition (underground uplifting about 96% instrumental).
 - **`vocal_ready`:** fits the mainstream, mostly vocal end of the genre. No lead synth; a guide melody exported as MIDI; the range kept clear is the brief's (the sources describe mezzo-soprano to soprano, male voices too); the breakdown is the voice's home, so its 300 Hz-3 kHz window stays open there.
-- **`voice` (opt-in, experimental):** the voice replaces the lead synth; the synth may answer between phrases. reference.md "Vocals", "Vocals in a radio edit" and "Mixing the voice" then apply, with [docs/voice/](../../voice/).
+- There is no `voice` mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only). The `vocal` strand keeps its tempo and master as a style; its hook is carried by the lead synth.
 
 ## Open issues
 

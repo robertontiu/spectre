@@ -1,5 +1,7 @@
 # The crooner Christmas record: reference
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 The knowledge behind the step configs of `caroling_crooner`: what was researched and measured for this genre on 2026-12-01, the crooner material carried from the parent genre ([docs/genres/caroling/](../caroling/), v1 [docs/CAROLING.md](../../CAROLING.md), researched 2026-11-24/25), and the swing and mixing knowledge carried from the jazz research ([docs/JAZZ.md](../../JAZZ.md), 2026-11-28). The step configs cite sections of this file by name. Flat genre: what is carried is a copy made at writing time (V2 2.3), not a link.
 
 Labels: the v2 labels of [docs/steps/README.md](../../steps/README.md) ([V], [B], [R], [I], hand-tuned), and inside carried text the v1 labels: **[M]** measured, **[S]** a named source, **[H]** hand-tuned.

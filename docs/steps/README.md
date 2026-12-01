@@ -2,7 +2,7 @@
 
 General craft for each step of the v2 workflow ([docs/V2.md](../V2.md) 2.1), independent of genre. A step agent reads its step doc here **whole**, then its genre's config for the same step (`docs/genres/<genre>/<step>.md`). The reviewer reads only the matching file in [review/](review/).
 
-Status: written 2026-11-30 for the v2 build. Research basis: [docs/v2/producer-workflow.md](../v2/producer-workflow.md), the v1 craft docs ([PRODUCTION.md](../PRODUCTION.md), [CRAFT.md](../CRAFT.md), [LESSONS.md](../LESSONS.md), [MASTERING.md](../MASTERING.md), [voice/MIXING.md](../voice/MIXING.md)) and the sources each step doc lists.
+Status: written 2026-11-30 for the v2 build. Research basis: [docs/v2/producer-workflow.md](../v2/producer-workflow.md), the v1 craft docs ([PRODUCTION.md](../PRODUCTION.md), [CRAFT.md](../CRAFT.md), [LESSONS.md](../LESSONS.md), [MASTERING.md](../MASTERING.md), and voice/MIXING.md, removed 2026-12-01 with voice work and kept in git history) and the sources each step doc lists.
 
 ## Index
 

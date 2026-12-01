@@ -1,5 +1,7 @@
 # Latvian folk for trap: a working brief
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 For sessions that build on Latvian traditional music. A vocabulary, not a rulebook. The producer may research further on the web.
 
 ## The tradition
@@ -125,7 +127,7 @@ The folk side of this brief, split along the dimensions in which Latvian traditi
 | the trīdeksnis and shaken jingles in the ritual role | [Muk98] | yes: `tridksnis` |
 | shifting or free metre in the solo sections | [Boiko25], [MFS495] | **partly**: free timing via fractional steps and tempo ramps; a pattern bar is always four beats, so 5/8 or 7/8 bars are not native (docs/MANUAL.md "Other meters") |
 
-**Missing for this tradition:** vargans (jew's harp; also wanted for Ukraine), ģīga (bowed zither), stabule and other shepherd's pipes as their own models (`nai`/`ney` approximate), goat-horn and birch-bark taure as a short horn (`trembita` approximates), bungas and tree-trunk drums, a second kokle type, accordion. **Voices:** no DiffSinger bank sings Latvian; no hard, penetrating high folk voice ([docs/voice/VOICES.md](voice/VOICES.md) "What is missing"); the Lotte V voices forbid political use, which a "revolution" brief may touch (VOICES.md licence table).
+**Missing for this tradition:** vargans (jew's harp; also wanted for Ukraine), ģīga (bowed zither), stabule and other shepherd's pipes as their own models (`nai`/`ney` approximate), goat-horn and birch-bark taure as a short horn (`trembita` approximates), bungas and tree-trunk drums, a second kokle type, accordion. **Voices:** no DiffSinger bank sings Latvian; no hard, penetrating high folk voice (docs/voice/VOICES.md (removed 2026-12-01, in git history) "What is missing"); the Lotte V voices forbid political use, which a "revolution" brief may touch (VOICES.md licence table).
 
 ### Mastering per subdivision
 Measured 2026-11-25 with `tools/refcurve.py catalogue` (MusicBrainz artists joined to AcousticBrainz; Bark bands re 510 Hz-2 kHz; loudness estimated from ReplayGain, ±1-2 dB). `lv_folk_nometal` is in `engine/targets.json` since 2026-11-26 (a stop-gap); the other sets named below are not targets. **The data is thin:** AcousticBrainz stops in 2022 (Tautumeitas' 2022-2026 albums are not in it), 4-6% lossless files, two acts make the set.

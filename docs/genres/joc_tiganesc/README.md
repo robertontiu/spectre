@@ -29,7 +29,6 @@ Reference files (the v1 knowledge, carried verbatim):
 | [reference/tradition.md](reference/tradition.md) | what "joc țigănesc" is; who plays it; the wedding; nearest wrong feelings; where the joc sits among regions and scenes |
 | [reference/violin-idiom.md](reference/violin-idiom.md) | the lăutar violin (technique, ornaments, what separates the real thing from a cliché); the analysis of the reference score |
 | [reference/band-and-patterns.md](reference/band-and-patterns.md) | instruments and roles; "chitară rece"; harmony and scales; rhythm patterns per instrument; engine mapping; what session 010 learned |
-| [reference/voice-mode.md](reference/voice-mode.md) | vocals; mixing the voice |
 | [reference/mix-and-master.md](reference/mix-and-master.md) | configuration; the mastering decision; layering and EQ map; era assessment; master settings per scene; all sources |
 
 ## Granularity: why this is its own genre
@@ -56,7 +55,7 @@ Both tests of V2 2.3 hold against its nearest neighbour, `romanian` (folk materi
 | "The reference score: what it teaches" | melody.md (grammar), performance.md (graces, bowing), harmony.md (implied harmony) | reference/violin-idiom.md |
 | "The wedding" | brief.md | reference/tradition.md |
 | "Nearest wrong feelings" | brief.joc_tiganesc.R4, palette.md (nearest wrong sounds), groove.joc_tiganesc.R2, performance.joc_tiganesc.R13 | reference/tradition.md |
-| "Vocals", "Mixing the voice" | workflow.md "Lead modes"; parts.md and performance.md "Voice mode"; mix.joc_tiganesc.R3, R8 | reference/voice-mode.md |
+| "Vocals", "Mixing the voice" | workflow.md "Lead modes"; parts.md and performance.md "Calls and shouts"; mix.joc_tiganesc.R3, R8 | reference/voice-mode.md, removed 2026-12-01 with voice work (in git history) |
 | "Engine mapping" | palette.md, performance.md (articulation marks), form.md (tempo ramps) | reference/band-and-patterns.md |
 | "What session 010 learned" | brief.joc_tiganesc.R3, groove.joc_tiganesc.R6, palette.joc_tiganesc.R5, performance.joc_tiganesc.R1, R3, R4, mix.md | reference/band-and-patterns.md |
 | "Layering and EQ carving" | palette.md (roles), parts.md (doublings), mix.md (EQ map, glue) | reference/mix-and-master.md |
@@ -78,7 +77,7 @@ Every line of JOC_TIGANESC.md is in one of the reference files (checked mechanic
 | Harmony's chord-fit threshold lowered to 50% and "one harmonisation per strain" made a rule | new source: Rădulescu 1993 (the harmony aims at the stable points only; one formula per piece) |
 | "One țiitură" made a mechanical rule | the same source, and session 010's own finding |
 | The premaster may no longer peak above 0 dBFS (010's did, and "the master coped") | the shared mix rule (mix.general.R6) |
-| A voice does not replace the violin in voice mode | the research contradicts V2 section 9 for this genre; flagged in workflow.md, the owner decides |
+| A voice never replaces the violin | the research says the violin leads a dance; since 2026-12-01 there is no voice mode at all (instrumentals only) |
 | Master default -13 (v1's Configuration table showed -11) | decided by the owner on 2026-11-26 from the measured -13.1; the Configuration rows of the v1 doc and reference/mix-and-master.md now show -13 (2026-12-01) |
 
 ## Instrument roles and the librarian's candidates
@@ -104,7 +103,7 @@ From [docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3
 
 - **`instrument` (default):** the violin. This is the genre as researched.
 - **`vocal_ready`:** the band without the violin, and a guide melody. The strains are violin writing and are not singable as they stand, so the guide is a plainer line in a voice's range; said in the brief.
-- **`voice` (experimental, opt-in):** sung words. The research says the voice over a dance is a shout or a call and the violin leads, so the genre sets `voice_keeps_lead` (workflow.json): the violin keeps the dance and worded calls, shouts and, at most, the slow opening go to the voice ([workflow.md](workflow.md) "Lead modes").
+- There is no `voice` mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only). Wordless calls and shouts stay instruments in the dancers' layer.
 - **Wordless calls and shouts** are instruments (owner decision 2026-12-01): `vox: "instrument"`, allowed in every mode, never the lead.
 
 ## Open issues

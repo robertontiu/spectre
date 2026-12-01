@@ -11,7 +11,7 @@ Read first: AGENTS.md (the always-on rules and the remix route), docs/agents/pro
 **Rules**
 - Freeze `bpm`, `swing`, `seed`, `patterns` and `arrangement`. Edit `tracks` and `mix`; new tracks/layers only double existing parts (same notes, octaves allowed). Check the `events` in `renders/vNNN.meta.json`: every original track's events must match the published version.
 - Forward only: new version numbers in the same session folder; the published version stays reproducible (`master --published`).
-- Measure before and after: `listen --clarity` on the peak sections, the section loudness contour (within about 1 LU of the original unless you argue otherwise in the journal), the master report against the genre's era target, Whisper word accuracy on voice tracks.
+- Measure before and after: `listen --clarity` on the peak sections, the section loudness contour (within about 1 LU of the original unless you argue otherwise in the journal), the master report against the genre's era target. A track published with sung parts can no longer render them (voice work was dropped on 2026-12-01): an instrument takes the voice's line, and the journal says so.
 - Master with the genre's era target (the default in genres.json now).
 - Journal every move as "remix, no compositional change: ..." with numbers.
 - Before every render or master, check `pgrep -af python` for other studio/master processes using CPU and wait; set `echo 1000 > /proc/self/oom_score_adj`. Always clean up: delete render WAVs (keep json/mp3/png) and scratch before your final reply. Don't run git.

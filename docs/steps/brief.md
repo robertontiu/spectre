@@ -14,7 +14,7 @@ The brief travels to every later step together with the original prompt (V2 2.4)
 
 ## How to work
 
-1. **Read the prompt for three kinds of content.** (a) The feeling or subject. (b) Explicit constraints: genre, length, instruments, tempo, "with a voice", "for a singer to add later", an era, a region. (c) Context that is not content: anything personal the owner mentions informs the brief and never appears in it (AGENTS.md rule 4).
+1. **Read the prompt for three kinds of content.** (a) The feeling or subject. (b) Explicit constraints: genre, length, instruments, tempo, "for a singer to add later", an era, a region. Spectre does not sing (V2 section 9): a prompt that asks for a voice gets an instrument in the singer's place, and the brief says so in `deviation`. (c) Context that is not content: anything personal the owner mentions informs the brief and never appears in it (AGENTS.md rule 4).
 2. **State the feeling in one sentence, as a feeling.** Not a genre ("dark techno"), not a scene only ("rain on a window"), not a list of adjectives. A sentence a listener could agree or disagree with after hearing the track: "holding on through a cold night, without triumph".
 3. **Name the nearest wrong feelings.** Each feeling has neighbours it drifts into: rage toward hype, rebellion toward triumph, the hustle toward celebration, anti-war toward a battle anthem [R: LESSONS.md]. Two or three, specific to this track. They are the most useful line in the brief: later steps test their choices against them.
 4. **Translate the feeling into cue directions, as proposals.** Mode and tempo are the two strongest cues to perceived emotion, followed by register, dynamics, articulation and timbre [R: CRAFT.md 4, citing Eerola et al. 2013]. Write the directions ("slow, low, soft attacks, minor but not despairing"), not the values.
@@ -27,8 +27,8 @@ The brief travels to every later step together with the original prompt (V2 2.4)
 ## Rules
 
 - **brief.general.R1** [tool] The brief layer has every field: `feeling` (one sentence), `wrong_feelings` (at least two), `genre` (a registered genre), `strand` (or `null` where the genre has none), `lead_mode`, `ensemble`, `length` (a range), `tempo_proposed`, `key_proposed`, `references` (descriptions, may be empty), `constraints` (the prompt's explicit asks, may be empty). *Check:* `brief.fields`. *Source:* V2 2.1 [R]; the field names are a proposal.
-- **brief.general.R2** [tool] `lead_mode` is one of `instrument`, `vocal_ready`, `voice`. *Check:* `brief.fields`. *Source:* V2 section 9 [R].
-- **brief.general.R3** [judge] `lead_mode` is `instrument` unless the user's prompt asks for a voice (`voice`) or for a track a voice will be added to elsewhere (`vocal_ready`). *Source:* V2 section 9 [R].
+- **brief.general.R2** [tool] `lead_mode` is one of `instrument`, `vocal_ready` (the `voice` mode was removed on 2026-12-01: instrumentals only). *Check:* `brief.fields`. *Source:* V2 section 9 [R].
+- **brief.general.R3** [judge] `lead_mode` is `instrument` unless the user's prompt asks for a track a voice will be added to elsewhere (`vocal_ready`). *Source:* V2 section 9 [R].
 - **brief.general.R4** [tool] `tempo_proposed` and `length` lie inside the genre's (or strand's) configured ranges, or the brief carries a `deviation` entry naming the field and the reason. *Check:* `brief.in_genre_range`. *Source:* AGENTS.md rule 9; LESSONS.md session 010 [R].
 - **brief.general.R5** [tool] Tempo and key are marked as proposals; the brief's ledger block locks neither. *Check:* `ledger.tempo_key_lock` (it requires the lock to appear in the first musical step's block and in no earlier one). *Source:* V2 2.1 [R].
 - **brief.general.R6** [judge] Every explicit constraint in the user's prompt appears in `constraints` or in the field it belongs to, unchanged in meaning; none is dropped and none is invented. *Source:* V2 2.4 (intent is lost at handoffs) [R].
@@ -49,7 +49,6 @@ The brief travels to every later step together with the original prompt (V2 2.4)
 |---|---|
 | `instrument` (default) | the lead instrument in words, or "the Palette step casts it" |
 | `vocal_ready` | the intended voice range to keep clear (for example "alto, A3-D5"), and that the deliverables include a guide melody (`exports/guide_melody.mid`) and stems |
-| `voice` (experimental) | the language, the voice character, and whether words are given; the vocal docs ([docs/voice/](../voice/)) then plug into Performance and Mix |
 
 ## Rule room
 
@@ -84,7 +83,7 @@ None. V2 6.1 lists no view for the brief, and there is nothing to draw.
 
 | Check id | What it measures | Default | Threshold source | Rules |
 |---|---|---|---|---|
-| `brief.fields` | every required field is present and well-formed; `genre` is registered; `strand` is one of the genre's; `lead_mode` is one of three values; `wrong_feelings` has at least 2 entries; `feeling` is one sentence; a stated `metre` parses (and is one of the genre's `metres`, where it lists them) and a stated `tempo_plan` has a tempo per part | error | V2 2.1 and section 9; "at least 2" is hand-tuned | R1, R2, R16 |
+| `brief.fields` | every required field is present and well-formed; `genre` is registered; `strand` is one of the genre's; `lead_mode` is one of two values; `wrong_feelings` has at least 2 entries; `feeling` is one sentence; a stated `metre` parses (and is one of the genre's `metres`, where it lists them) and a stated `tempo_plan` has a tempo per part | error | V2 2.1 and section 9; "at least 2" is hand-tuned | R1, R2, R16 |
 | `brief.in_genre_range` | `tempo_proposed` and `length` against the genre's (strand's) ranges in its config; passes with a matching `deviation` entry | error | each genre's measured ranges (genres.json, genre configs) | R4 |
 | `ledger.tempo_key_lock` | tempo and key appear under "Locked" first in the block of the workflow's first musical step (Harmony, Melody, Groove, or the Song or Loop merge), and not before; a proposed metre other than 4/4 is locked there too | error (the metre: warn) | V2 2.1 | R5 |
 

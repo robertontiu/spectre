@@ -79,7 +79,6 @@ The order of 3-5 is [I].
 |---|---|
 | `instrument` (default) | a horn leads: alto saxophone, clarinet or trumpet, alone or in turn. This is the genre as researched: "EMR music is primarily instrumental" [V: TOL p. 70] |
 | `vocal_ready` | no lead horn plays the tune; the band plays the dance; `exports/guide_melody.mid` carries the strains. The strains are horn writing (semiquaver runs, a wide range): the Melody step writes a plainer guide line in a voice's range and says so |
-| `voice` (experimental, only when the prompt asks) | the sung voice takes the verses and replaces the lead there, as V2 9 has it; the horns answer between its phrases and play the strains between the verses, without the `lead` role. **`voice_keeps_lead` is not set**: the sources read name singers (the trumpet players themselves, and guests) and lyrics "usually in either Romani or Romanian" [V: FCW; BC], and none describes a horn playing the lead under a sung verse. If a later source or the owner's ear says the horns keep the tune beside the voice, set it then (README "Open issues" 5) |
 
 **Wordless voices are instruments** in every mode (owner, 2026-12-01): a shout or a call from the players is a `vox: "instrument"` track and never the lead. The engine has no shouted voice yet (pool `wanted`).
 

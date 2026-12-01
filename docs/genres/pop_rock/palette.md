@@ -10,7 +10,7 @@ Adds to [docs/steps/palette.md](../../steps/palette.md). A **light** step: casti
 | **Rhythm guitars** | two takes hard left and right with **different** tones or voicings; optionally a third in the centre in the last chorus; a clean or acoustic layer under the driven pair for note definition | reference.md "Layer roles" |
 | **Bass guitar** | low end (40-120 Hz) and definition (800 Hz-1 kHz), often a clean and a driven signal blended | iZotope |
 | **Keys** | organ or pad as glue under the guitars; piano for attack on top | hand-tuned in v1 |
-| **Lead** | the instrument that sings the melody (a lead guitar, piano, a synth lead); in `voice` mode the voice with a quiet wide double | README "Lead mode" |
+| **Lead** | the instrument that sings the melody (a lead guitar, piano, a synth lead) | README "Lead mode" |
 
 **Core roles:** `kick`, `snare`, `bass`, `guitar|acoustic`, `hats|cymbals`, `vocal|lead` [R: engine/eqmaps.json `rock`].
 

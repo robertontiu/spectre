@@ -10,10 +10,6 @@ Adds to [docs/steps/performance.md](../../steps/performance.md). Three jobs: the
 - **Swing passages** use the measured swing delivery unchanged: downbeats late by 25-30 ms at 150, the lead's ratio about 1.3-1.6:1, the recipe `swing8` = the ride's minus the delay over the beat [R: reference.md "The swing feel in numbers"].
 - **Piano leads.** No breath, so phrasing must be made: rests, and the phrase arch of the shared doc. Pedal and note length are the articulation.
 
-## Voice mode
-
-Only when the prompt asks (V2 section 9). [reference.md](reference.md) "Voice mode" holds what v1 learned about the engine's voice; in odd groupings keep syllables on group starts and never give one a note shorter than about 150 ms.
-
 ## Shared rules, configured
 
 | Rule | Value here | Source |

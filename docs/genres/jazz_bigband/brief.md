@@ -32,7 +32,7 @@ Minor keys are rare in the measured set (17% of tracks, against 36% in the combo
 
 - `instrument` (default): a featured horn carries the tune with the band behind it, or the sections carry it in turn (`feature: sections`).
 - `vocal_ready`: the crooner chart as it is written for a singer: the band plays introductions, fills between the vocal phrases, backgrounds and the shout; no lead sounds.
-- `voice`: only when the prompt asks Spectre to sing (V2 section 9); the notes on the sung jazz lead are in [performance.md](performance.md).
+- No `voice` mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only): a prompt that asks for a sung jazz lead gets the featured horn in the singer's place.
 
 ## Rules
 

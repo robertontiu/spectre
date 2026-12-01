@@ -1,5 +1,7 @@
 # Joc țigănesc reference: configuration, layering and EQ map, master targets by scene, sources
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 Used by [../mix.md](../mix.md) and [../master.md](../master.md). The Configuration table's Master row was corrected on 2026-12-01 from the first release settings (`rock`, -11); the current default is `joc_taraf` at -13 ("Era assessment" and "Master settings per scene" below; engine/genres.json).
 
 Carried **verbatim** from `docs/JOC_TIGANESC.md` (v1, lines 5-25, 146-205, 222-246) on 2026-11-30, so that nothing is lost when the v1 doc is retired. Paths such as `docs/...` and `examples/...` are repository paths. Step agents do not read this file whole: the step configs cite the section they need.

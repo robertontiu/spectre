@@ -8,7 +8,7 @@ The **sung melody**, whoever plays it. "Write it like a singer would: phrases wi
 
 ## Rules
 
-- **melody.pop_rock.R1** [tool] The verse theme's range is at most 9 semitones and the whole sung melody's at most 16 (a tenth), inside the lead instrument's range and, in `vocal_ready` and `voice` modes, the brief's voice range. *Check:* `melody.range`. *Source:* "a verse in a narrow low range" [R: reference.md]; the numbers are hand-tuned from a singer's comfortable range [I].
+- **melody.pop_rock.R1** [tool] The verse theme's range is at most 9 semitones and the whole sung melody's at most 16 (a tenth), inside the lead instrument's range and, in `vocal_ready` mode, the brief's voice range. *Check:* `melody.range`. *Source:* "a verse in a narrow low range" [R: reference.md]; the numbers are hand-tuned from a singer's comfortable range [I].
 - **melody.pop_rock.R2** [tool] Phrases breathe: no stretch of notes longer than 4 bars without a rest of at least a quarter note. *Check:* `melody.phrase_rests`, 4 bars. *Source:* "phrases with breaths (rests)" [R: reference.md]; 4 bars hand-tuned.
 - **melody.pop_rock.R3** [tool] The highest note of the whole melody occurs in a chorus, and its longest statement (at least 2 beats) is in the last chorus's variant. *Check:* `melody.climax`, configured: section kind `chorus`; held at least 2 beats in the final variant. *Source:* "one held peak note in the last chorus" [R: reference.md]; warn.
 - **melody.pop_rock.R4** [tool] (retired 2026-12-01: voice work dropped, Spectre makes instrumentals only) Was: In `voice` mode syllables are not too fast for words: no run of more than 4 syllables on 8th notes or shorter at tempos above 120.
@@ -37,5 +37,4 @@ The **sung melody**, whoever plays it. "Write it like a singer would: phrases wi
 | `melody.range` | verse theme span; total span | at most 9; at most 16; warn | hand-tuned | R1 |
 | `melody.phrase_rests` | longest run without a quarter rest | 4 bars; error | hand-tuned | R2 |
 | `melody.climax` | where the highest note sits and how long it is held in the last chorus variant | in a chorus; at least 2 beats; warn | reference.md | R3 |
-| `melody.syllable_rate` (new; `voice` mode) | longest run of syllables on 8ths or shorter above 120 bpm | at most 4; warn | session 009 via reference.md; hand-tuned | R4 |
 | other `melody.*` checks | as shared | shared | shared | melody.general |

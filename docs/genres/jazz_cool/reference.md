@@ -1,5 +1,7 @@
 # Cool jazz: reference
 
+> **Voice work was dropped on 2026-12-01** (owner: "drop voice and voice support entirely, it is not good enough; we focus purely on instrumentals"). Spectre makes instrumentals only: the `singer` instrument, the DiffSinger voicebanks, the Whisper word checks and docs/voice/ no longer exist. Where this document describes singing, a sung lead or mixing a voice, it is kept as research history: the lead is an instrument, and a part the records sing is played by an instrument or, wordless, by `vox2`, `vox2choir` or `choir`.
+
 The knowledge behind the step configs of `jazz_cool`: what was measured for this genre on 2026-11-30, and everything carried from the v1 jazz research ([docs/JAZZ.md](../../JAZZ.md), 2026-11-28) that applies to it. The step configs cite sections of this file by name. Flat genre: this is a copy made at writing time (V2 2.3), not a link to another genre's files.
 
 Labels: the v2 labels of [docs/steps/README.md](../../steps/README.md) ([V], [B], [R], [I], hand-tuned), and inside carried text the v1 labels: **[M]** measured (a published study, or open data with the method stated), **[S]** a named source, **[H]** hand-tuned or a judgement.
@@ -284,6 +286,8 @@ Carried from docs/JAZZ.md "Mixing (acoustic space, stereo, levels)".
 - **Census of a reference arrangement** (PRODUCTION.md item 8; from the sound and the credits of a guitar-trio vocal track, not a transcription [H]): 4 sources (lead, archtop guitar, upright bass, drums: 18-20" kick, snare with brushes, hi-hat, a 20-22" ride); no overdubs, no doubles; one reverb (a room or a plate).
 
 ## Voice mode
+
+*Voice work was dropped on 2026-12-01: this section is research history, not an instruction (instrumentals only).*
 
 Only when the user's prompt asks Spectre to sing (V2 section 9: experimental; the voice then replaces the instrument lead). Carried from docs/JAZZ.md "The voice", which was written for a sung swing cover; nothing here applies in the default instrument mode except the phrasing facts, which hold for any lead.
 

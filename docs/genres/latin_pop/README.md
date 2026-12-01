@@ -14,7 +14,6 @@ Evidence labels as in [docs/steps/README.md](../../steps/README.md): **[V]** ver
 | [brief.md](brief.md), [groove.md](groove.md), [harmony.md](harmony.md), [melody.md](melody.md), [form.md](form.md), [palette.md](palette.md), [parts.md](parts.md), [performance.md](performance.md), [detail.md](detail.md), [mix.md](mix.md), [holistic.md](holistic.md), [master.md](master.md) | the genre config per step |
 | [review/](review/) | reviewer goals per step, from the `[judge]` rules |
 | [reference.md](reference.md) | carried whole from v1: the configuration table, the strands and which feeling each suits, granularity (strands, regions, timeline, the shared core, the element table, the 2024-2026 checklist), the catalogue measurements, sources |
-| [voice.md](voice.md) | carried whole from v1: what a voice may do here and how to mix it. Read only in `voice` mode (V2 section 9) |
 
 ## Granularity basis (V2 2.3)
 
@@ -35,7 +34,7 @@ The v1 doc holds several strands. **No split was made here** (the brief for this
 | Instruments and roles | [palette.md](palette.md); the patterns each plays in [groove.md](groove.md) and [parts.md](parts.md) |
 | Rhythm patterns per instrument | [groove.md](groove.md) (whole) |
 | Harmony | [harmony.md](harmony.md) (whole) |
-| Voices; Mixing the voice | [voice.md](voice.md) (whole). **Changed:** v1 allowed a sung fragment as an instrument in any track; V2 section 9 makes every voice opt-in by the prompt, and in `voice` mode the voice replaces the lead |
+| Voices; Mixing the voice | voice.md, removed 2026-12-01 with voice work (in git history). The requinto, nylon guitar or piano plays the sung line |
 | Nearest wrong feelings | [brief.md](brief.md) (whole); the sounds derived from them in [palette.md](palette.md) |
 | Engine mapping; F. Engine mapping for the wider strands | [palette.md](palette.md) (whole). **Changed:** one sentence named the owner; it now says "the owner's instruction" (AGENTS.md rule 4) |
 | Catalogue measurements | [reference.md](reference.md) (whole) |
@@ -44,7 +43,7 @@ The v1 doc holds several strands. **No split was made here** (the brief for this
 | Granularity A, B, C, E | [reference.md](reference.md) (whole) |
 | Granularity D (mastering per subdivision) | [master.md](master.md) (whole) |
 | Sources | [reference.md](reference.md) (whole) |
-| LESSONS.md, session 014 and the remix pass | [form.md](form.md), [detail.md](detail.md), [palette.md](palette.md), [mix.md](mix.md), [master.md](master.md), [voice.md](voice.md) |
+| LESSONS.md, session 014 and the remix pass | [form.md](form.md), [detail.md](detail.md), [palette.md](palette.md), [mix.md](mix.md), [master.md](master.md) |
 
 ## Instrument roles and the librarian's ranked candidates
 
@@ -74,8 +73,8 @@ Not covered by any candidate: requinto, güira, cuatro, charango, tambora, tolol
 ## Lead modes (V2 section 9)
 
 - **`instrument` (default).** The lead plays "the melody a singer would sing": requinto or nylon guitar, piano, or the strand's own lead ([palette.md](palette.md) R3). No voice at all.
-- **`vocal_ready`.** No lead instrument. The guide melody is written as a sung line (Spanish stress and syllables if the prompt names the language: [docs/voice/languages/es.md](../../voice/languages/es.md)); the requinto's answers sit between the phrases, which is the genre's own call and response and V2 section 12's "fills placed between vocal phrases".
-- **`voice` (experimental, only if the prompt asks Spectre to sing).** The voice replaces the lead; the requinto answers in the gaps. Everything in [voice.md](voice.md) applies. `hanami-es` and `hanami-es-soft` sing Spanish (96% Whisper word accuracy); female only.
+- **`vocal_ready`.** No lead instrument. The guide melody is written as a sung line (Spanish stress and syllables if the prompt names the language: [melody.md](melody.md) R5); the requinto's answers sit between the phrases, which is the genre's own call and response and V2 section 12's "fills placed between vocal phrases".
+- There is no `voice` mode (removed 2026-12-01 with voice work: Spectre makes instrumentals only).
 
 ## Open issues
 

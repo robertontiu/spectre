@@ -19,7 +19,7 @@ A tempo is not a mark of this genre: neither measurement shows cool jazz slower 
 |---|---|---|
 | `strand` | `null` (modern), `classic` | no era named means modern (ORCHESTRATION.md standing rule 20) |
 | `ensemble` | 3-9 players: the list of instruments, which are line instruments, and `chordal`: `piano`, `guitar`, `vibraphone` or `none` | a proposal; Palette settles it |
-| `lead_mode` | `instrument` (default), `vocal_ready`, `voice` | V2 section 9 |
+| `lead_mode` | `instrument` (default), `vocal_ready` (no `voice` mode: removed 2026-12-01 with voice work: Spectre makes instrumentals only) | V2 section 9 |
 | `given` | a tune the user supplies (parsed, never retyped), or `null` | melody.general.R7; [R: LESSONS.md 021] |
 
 ## Nearest wrong feelings for this genre

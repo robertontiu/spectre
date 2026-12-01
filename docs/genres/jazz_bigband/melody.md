@@ -12,7 +12,7 @@ Genre config for [docs/steps/melody.md](../../steps/melody.md), run inside the S
 - **Breath:** "horn players can get very tired playing non-stop and they do need time to breath" [V: scoredchanges.com].
 - A given tune is parsed from the owner's file, never retyped (LESSONS.md session 021) [R].
 
-Lead modes: in `vocal_ready` and `voice` the tune is the vocal line: inside the brief's voice range, 1-3 syllables a second, never sixteenths (a swung eighth at 150 bpm is about 150 ms, the shortest note for a syllable) [R: JAZZ.md "What the engine's voice can do"].
+Lead modes: in `vocal_ready` the tune is the vocal line: inside the brief's voice range, 1-3 syllables a second, never sixteenths (a swung eighth at 150 bpm is about 150 ms, the shortest note for a syllable) [R: JAZZ.md "What the engine's voice can do"].
 
 ## Rules
 

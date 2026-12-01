@@ -22,7 +22,7 @@ Any other carol of the public-domain list needs the same verification first (two
 | Rule | Value here | Source |
 |---|---|---|
 | melody.general.R1, span | at most 14 semitones (an octave and a tone) | the verified tunes span 12; hymnal range D4-E5 is 14 [R]; hand-tuned as a limit |
-| melody.general.R1, `vocal_ready` and `voice` | the line lies in D4-E5 (untrained singers), or A3-D5 for an svs voice (sweet spot F♯4-B4) | [R: strands-and-masters.md Keys; voice-mode.md "Range"] |
+| melody.general.R1, `vocal_ready` | the line lies in D4-E5 (untrained singers) | [R: strands-and-masters.md Keys] |
 | melody.general.R7 | the source is `examples/caroling/check/melodies.py`; the allowed re-timing is the 12-step grid; transposition by the track's `transpose` | [R: carols.md] |
 | melody.general.R12 | phrase boundaries are the rows of the phrase tables in carols.md | [R] |
 
@@ -57,10 +57,10 @@ Any other carol of the public-domain list needs the same verification first (two
 | `melody.given_source_verified` (new) | the declared source id of a given tune or quoted phrase is on the genre's verified list (CAROL, THE FIRST NOWELL) | error | reference/carols.md | R2 |
 | `melody.given_intact` | quoted notes against `melodies.py` after `transpose` and the 12-step grid | 100%; error | LESSONS.md 021 | R2 |
 | `melody.syncopation` (new) | notes starting off the beat and sounding across the next beat, in an original tune | none; warn | hand-tuned | R3 |
-| `melody.range` | span; the vocal ranges in `vocal_ready` and `voice` | span at most 14; error and warn | hand-tuned; voice docs | melody.general.R1 |
+| `melody.range` | span; the vocal range in `vocal_ready` | span at most 14; error and warn | hand-tuned; voice docs | melody.general.R1 |
 | `melody.phrase_rests`, `melody.climax` | off for a given tune | off | this config | overrides |
 | `melody.chord_fit`, `melody.notes_only`, `melody.interval_profile`, `melody.leap_recovery`, `melody.motif_recurrence` | as shared (warn only for a given tune) | shared | shared | melody.general |
 
 ## Sources
 
-[R] reference/carols.md; reference/tradition.md; reference/strands-and-masters.md; reference/voice-mode.md; docs/LESSONS.md (012, 021).
+[R] reference/carols.md; reference/tradition.md; reference/strands-and-masters.md; docs/LESSONS.md (012, 021).

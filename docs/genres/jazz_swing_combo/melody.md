@@ -18,7 +18,6 @@ Genre config for [docs/steps/melody.md](../../steps/melody.md). Read that doc wh
 ## Lead modes
 
 - `vocal_ready`: the head is the guide melody. Keep it inside the brief's voice range and to rhythms a singer can carry: 1-3 syllables a second, **never sixteenths**; a swung eighth at 150 bpm lasts about 150 ms and is the shortest note that can take a syllable [R: JAZZ.md "What the engine's voice can do"].
-- `voice`: as `vocal_ready`, plus the voicebank's range. For `hanami-ro` write A3-D5 (F#4-B4 the sweet spot); female only, since no male Romanian voice exists; put long notes on a, o, e and ă, keep î/â short and low, give the final non-syllabic i no note, and put stress on strong beats or long notes [R: JAZZ.md "What the engine's voice can do"; docs/voice/languages/ro.md].
 
 ## Rules
 
@@ -74,5 +73,5 @@ Genre config for [docs/steps/melody.md](../../steps/melody.md). Read that doc wh
 
 ## Sources
 
-- [R] prompts/control/fixed-point.md (writing rules); docs/JAZZ.md "The voice", "Form and arrangement"; docs/LESSONS.md session 021; sessions 022, 027 (journals, state.md); docs/voice/languages/ro.md.
+- [R] prompts/control/fixed-point.md (writing rules); docs/JAZZ.md "The voice", "Form and arrangement"; docs/LESSONS.md session 021; sessions 022, 027 (journals, state.md).
 - [B] M. Levine (1995), *The Jazz Theory Book*. Not re-opened.

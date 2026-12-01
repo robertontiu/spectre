@@ -10,7 +10,7 @@ What it writes:
 - **Pads and atmospheres**: the breakdown's air, width; gated pads (a pad behind a rhythmic gate) [R: reference.md 3, pad row; 2, FX vocabulary].
 - **The breakdown's bed** under the theme.
 - **A doubling** of a hook by a bell instrument for one 16-bar block at -10 to -14 dB: felt as sparkle, not heard as a tune [R: reference.md 7].
-- **Voice lines**, in `voice` mode only [R: reference.md 5].
+- **Wordless voice textures** (`vox2` vowels behind a gate), as an instrument; the worded voice lines of v1 were removed with voice work on 2026-12-01 [R: reference.md 5].
 
 It does not write the bass (Groove), the leads (Melody) or FX hits (Detail).
 

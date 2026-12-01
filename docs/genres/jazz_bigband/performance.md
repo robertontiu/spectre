@@ -37,7 +37,6 @@ No measurement of section timing is in the repository, so this part is practice 
 ## Lead modes
 
 - `vocal_ready`: no lead sounds; the guide melody is exported; the band's fills are performed in the gaps.
-- `voice` (experimental): the engine's voice takes `push_ms` and `swing8` like any track; write 1-3 syllables a second, never sixteenths; `hanami-ro` sings A3-D5; there is no scoop, no delayed vibrato (`svs_vibrato` 0.6-0.8 gives a straighter tone) and no breath control; the engine cannot float a ballad phrase [R: JAZZ.md "What the engine's voice can do"]. No sung jazz track has been approved yet (session 021) [R].
 
 ## Rules
 
