@@ -6,7 +6,7 @@ Conventions: [README.md](README.md). Background this doc condenses: [PRODUCTION.
 
 ## What the step owns
 
-- **Writes:** the `mix` layer: track and bus gains, pans and widths, EQ, compression and saturation per track and bus, sends and returns (reverbs, delays and their filters and ducking), sidechain and dynamic EQ routing, section automation of *levels and sends* for balance.
+- **Writes:** the `mix` layer: track and bus gains, pans and widths, EQ, compression and saturation per track and bus, sends and returns (reverbs, delays and their filters and ducking), sidechain and dynamic EQ routing. Static values only: section automation (level, filter and send rides, throws) is Detail's (`auto` belongs to the detail layer); Mix builds the returns those rides feed, such as a tempo-synced throw delay.
 - **Reads:** everything; the genre's EQ map and target curve; the performance ledger (dynamics to keep) and the detail ledger (silences to keep).
 - **Does not:** change notes, voicings, octaves, sounds or the form. Those fix most mix problems, so the mix **queues** them: Mix to Parts and Mix to Palette are the commonest real loop-backs ([producer-workflow.md](../v2/producer-workflow.md) 4). It does not master: no loudness target, no limiter on the mix bus.
 

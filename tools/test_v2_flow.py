@@ -946,3 +946,31 @@ def test_rerun_may_change_its_own_locks_when_it_retakes_them():
     assert still == [] and len(retaken) == 1
     still, retaken = SS._own_locks_retaken(L, n_old, "mix", bad)  # someone else's lock binds
     assert still == bad and retaken == []
+
+
+def test_owner_request_runs_units_in_order_then_holistic():
+    s = _Sess()
+    try:
+        s.through("holistic")
+        try:
+            QU.owner_request(s.sdir, ["master"], "x", "y")
+            assert False, "a unit that has not run is refused"
+        except QU.QueueError as e:
+            assert "not run yet" in str(e)
+        r = QU.owner_request(s.sdir, ["mix", "groove"], "add a throw delay; ride the lead into it",
+                             "the reviewer was right: the throws were planned and never made")
+        assert r["units"] == ["mix", "groove", "holistic"]           # the holistic pass sees the change
+        Q = s.Q()
+        its = [i for i in Q["items"] if i["kind"] == "owner"]
+        assert [i["unit"] for i in its] == ["mix", "groove", "holistic"]
+        assert its[1]["after"] == [its[0]["id"]] and its[2]["after"] == [its[1]["id"]]
+        assert not QU.edges(Q) and Q["requests"] == []               # no reopen-graph edge
+        nx = QU.next_action(s.sdir)
+        assert nx["action"] == "run_step" and nx["unit"] == "mix" and "--requested-by owner" in nx["begin"]
+        s.passes("mix", by="owner")
+        s.reviewed()
+        assert QU.next_action(s.sdir)["unit"] == "groove"           # the chain, not the workflow order
+        sc = json.load(open(os.path.join(s.sdir, "scorecard.json")))
+        assert sum(1 for e in sc["entries"] if e["kind"] == "reopen" and e.get("from") == "owner") == 3
+    finally:
+        s.close()

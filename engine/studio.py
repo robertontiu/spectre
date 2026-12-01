@@ -1201,14 +1201,65 @@ def _section_moves(P, name, st, sec_by_name, whole, total_n, beat):
     return st
 
 
-def _named_sends(st, tr, returns_in, total_n):
-    """`"sends": {"hall": 0.2, ...}`: into the project's named returns (mix.returns); `reverb_predelay_ms` applies."""
-    for rn, amt in (tr.get("sends") or {}).items():
-        if not amt:
+def _send_rides(P, name, sec_by_name, total_n, beat):
+    """Section automation of a track's (or bus's) named sends: `"auto": {"<track>": {"sends": {"<return>": v}}}` in
+    a section, v a number (the send for the whole section) or a list of [from beat, to beat, amount] windows counted
+    from the section's first beat (a throw: the send opens on the phrase's last word). Outside a ride the static
+    send holds. Returns {return: gain envelope (total_n,)} for the returns that have a ride; each window's edges
+    ramp over 10 ms so a throw does not click."""
+    out = {}
+    static = (P["tracks"].get(name) or (P.get("buses") or {}).get(name) or {}).get("sends") or {}
+    ramp = max(1, int(0.010 * SR))
+    for sec in P["arrangement"]:
+        rides = (((sec.get("auto") or {}).get(name) or {}).get("sends") or {})
+        if not rides:
             continue
+        S = sec_by_name[sec["name"]]
+        bs, be = S.get("beat_start", beat), S.get("beat_end", beat)
+        U = S["bars"] * 4.0 if "bars" in S else None
+
+        def t_of(u):
+            if bs == be or not U:
+                return S["start"] + u * bs
+            return S["start"] + _ramp_time(u, 60.0 / bs, 60.0 / be, U)
+        for rn, v in rides.items():
+            env = out.get(rn)
+            if env is None:
+                env = out[rn] = np.full(total_n, float(static.get(rn, 0) or 0), dtype=np.float32)
+            wins = [(0, None, v)] if isinstance(v, (int, float)) else v
+            for w in wins:
+                if not (isinstance(w, (list, tuple)) and len(w) == 3):
+                    raise ValueError(f'section "{sec["name"]}" auto "{name}" sends "{rn}": a number or '
+                                     f'[[from beat, to beat, amount], ...], not {w!r}')
+                b0, b1, amt = w
+                a = int(round((S["start"] if b1 is None else t_of(b0)) * SR))
+                b = int(round((S["end"] if b1 is None else t_of(b1)) * SR))
+                a1, b2 = max(a, 0), min(b, total_n)
+                if b2 <= a1:
+                    continue
+                base = env[a1:b2].copy()
+                seg = np.full(b2 - a1, float(amt), dtype=np.float32)
+                k = min(ramp, (b2 - a1) // 2)
+                if k > 0:
+                    x = np.linspace(0, 1, k, dtype=np.float32)
+                    seg[:k] = base[:k] + (seg[:k] - base[:k]) * x
+                    seg[-k:] = seg[-k:] + (base[-k:] - seg[-k:]) * x
+                env[a1:b2] = seg
+    return out
+
+
+def _named_sends(st, tr, returns_in, total_n, rides=None):
+    """`"sends": {"hall": 0.2, ...}`: into the project's named returns (mix.returns); `reverb_predelay_ms` applies.
+    `rides`: {return: envelope} from the sections' send automation (_send_rides), in place of the static amount."""
+    rides = rides or {}
+    for rn in list(tr.get("sends") or {}) + [r for r in rides if r not in (tr.get("sends") or {})]:
+        amt = (tr.get("sends") or {}).get(rn, 0)
         if rn not in returns_in:
             raise ValueError(f'send to unknown return "{rn}" (define it in mix.returns)')
-        returns_in[rn] += st * amt
+        if rn in rides:
+            returns_in[rn] += st * rides[rn][None, :st.shape[1]]
+        elif amt:
+            returns_in[rn] += st * amt
 
 
 def _bus_order(buses):
@@ -1404,8 +1455,9 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
         else:
             rev_bus += st * tr.get("send_reverb", 0)
         del_bus += st * tr.get("send_delay", 0)
-        if tr.get("sends"):
-            _named_sends(MB.predelay(st, tr.get("reverb_predelay_ms", 0)), tr, returns_in, total_n)
+        rides = _send_rides(P, name, sec_by_name, total_n, beat)
+        if tr.get("sends") or rides:
+            _named_sends(MB.predelay(st, tr.get("reverb_predelay_ms", 0)), tr, returns_in, total_n, rides)
         if tr.get("bus"):  # a group bus: summed there, processed after every track
             if tr["bus"] not in bus_in:
                 raise ValueError(f'track "{name}" routes to unknown bus "{tr["bus"]}" (define it in "buses")')
@@ -1435,8 +1487,9 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
         st = _section_moves(P, bname, st, sec_by_name, whole, total_n, beat)
         rev_bus += st * B.get("send_reverb", 0)
         del_bus += st * B.get("send_delay", 0)
-        if B.get("sends"):
-            _named_sends(st, B, returns_in, total_n)
+        rides = _send_rides(P, bname, sec_by_name, total_n, beat)
+        if B.get("sends") or rides:
+            _named_sends(st, B, returns_in, total_n, rides)
         if B.get("bus"):
             bus_in[B["bus"]] += st
         else:

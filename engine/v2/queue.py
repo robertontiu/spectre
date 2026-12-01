@@ -19,7 +19,7 @@ A REQUEST (V2 7.1) holds the target, a short spec, the reason and the lock it br
    "rules": ["harmony.jazz_swing_combo.R4"], "requeue_self": true, "status": "queued" | "held" | "done" |
    "declined" | "ruled" | "refused" | "withdrawn", "at": "...", "trigger": null | "R1"}
 An ITEM is one step run the queue owes: {"id": "I7", "unit", "kind": "request" | "self" | "invalidation" |
-"review_fix" | "ruling", "ref": "Q3" | "R1" | ..., "spec", "reason", "allow": [lock ids the run may break],
+"review_fix" | "ruling" | "owner", "ref": "Q3" | "R1" | "O1" | ..., "spec", "reason", "allow": [lock ids the run may break],
 "after": [item ids that must run first], "status": "pending" | "held" | "running" | "done" | "dropped",
 "run": index in steps_run once served}.
 
@@ -85,7 +85,7 @@ def path(sdir):
 
 def empty():
     return {"version": 1, "synced": 0, "items": [], "requests": [], "review": {}, "resolver": None, "barred": [],
-            "open_items": [], "rulings": [], "invalidation": []}
+            "open_items": [], "rulings": [], "invalidation": [], "owner_requests": []}
 
 
 def load(sdir):
@@ -245,6 +245,43 @@ def _item(Q, unit, kind, ref=None, spec=None, reason=None, allow=(), after=(), s
           "allow": list(allow), "after": list(after), "status": status, "at": _now()}
     Q["items"].append(it)
     return it
+
+
+def owner_request(sdir, units, spec, reason):
+    """The owner asks for units to run again (e.g. a reviewer's item no step could make): the units in the order
+    given, each after the one before, then the holistic pass again if it has already passed and is not named (it
+    must see the change). Not an edge of the reopen graph (no caps, no resolver): the owner's call. The hard cap still
+    holds. Returns the request with its items."""
+    st, wf = _ctx(sdir)
+    Q = load(sdir)
+    if (st.get("current") or {}).get("unit"):
+        raise QueueError(f"step '{st['current']['unit']}' is open: finish it first")
+    if not spec or not reason:
+        raise QueueError("an owner request needs the spec (what to do) and the owner's reason")
+    units = [_unit(wf, u) for u in units]
+    if not units:
+        raise QueueError("name the unit(s) to run again")
+    for u in units:
+        if u not in passed(st):
+            raise QueueError(f"'{u}' has not run yet: it will run in its turn; put the point in its brief instead")
+    hol = [u for u in W.unit_ids(wf) if u == "holistic"]
+    if hol and hol[0] in passed(st) and hol[0] not in units:
+        units.append(hol[0])
+    if room(Q, st, wf) < len(units):
+        raise QueueError(f"the hard cap leaves room for {room(Q, st, wf)} run(s), the request needs {len(units)}")
+    r = {"id": _next_id(Q["owner_requests"], "O"), "units": units, "spec": spec, "reason": reason, "at": _now(),
+         "items": []}
+    prev = None
+    for u in units:
+        it = _item(Q, u, "owner", r["id"], spec, reason, after=[prev] if prev else [])
+        r["items"].append(it["id"])
+        prev = it["id"]
+    Q["owner_requests"].append(r)
+    save(sdir, Q)
+    for u in units:
+        _sc(sdir, kind="reopen", unit=u, step=u, role="tool", result="queued", reason=reason, note=spec,
+            **{"from": "owner"})
+    return r
 
 
 def withdraw(sdir, frm, rid, why):
@@ -437,7 +474,7 @@ def sync(sdir):
             # it re-enqueued itself: its work is still pending, so the review waits for that run (reviewed then)
             rv["pending"], rv["deferred"] = False, True
             Q["review"][u] = rv
-        if r.get("reopen") and kind in ("request", "ruling", "invalidation", "self", "manual"):
+        if r.get("reopen") and kind in ("request", "ruling", "invalidation", "self", "manual", "owner"):
             invalidate(sdir, Q, st, wf, u, idx)
     Q["synced"] = len(runs)
     if changed:
@@ -490,7 +527,7 @@ def _begin_cmd(sess, unit, it=None, model=None):
     c = f"python3 tools/v2.py step-begin {sess} {unit}"
     if it:
         frm = {"request": None, "self": "queue", "invalidation": "invalidation", "review_fix": "review",
-               "ruling": "resolver"}.get(it["kind"])
+               "ruling": "resolver", "owner": "owner"}.get(it["kind"])
         if it["kind"] == "request":
             frm = it.get("from") or "queue"
         c += f" --requested-by {frm} --reason {json.dumps(it.get('reason') or it['kind'])}"

@@ -74,6 +74,8 @@ The queue, the caps and the resolver (V2 7; engine/v2/queue.py, resolver.py, pac
         a step agent asks for an earlier unit to re-run (V2 7.1). Queued, or held for the resolver when it closes a
         cycle, repeats an edge (per-edge cap 2) or passes the reopen budget (4); refused (an open item) for a unit
         without enqueue rights (holistic; units a ruling involved) or past the hard cap
+  owner-request S --units U1,U2 --spec TEXT --reason TEXT   the owner asks units to run again, in that order;
+                                   the holistic pass runs again after them if it has passed (no reopen-graph edge)
   queue S [--json]                 requests, items, reviews, open items, rulings, invalidation, barred units
   unit-checks S UNIT [--json]      the unit's mechanical checks against the current layers (smart invalidation's test)
   step-pack S UNIT [--inline] [--json]    the step agent's input pack (prompts/v2/step.md)
@@ -451,6 +453,12 @@ def cmd_next(a):
             print(f"  {k}: {r[k]}")
     for o in r.get("open_items") or []:
         print(f"  open item ({o['unit']}, {o['source']}): {o['text']}")
+    return 0
+
+
+def cmd_owner_request(a):
+    r = QU.owner_request(_sess(a), [u.strip() for u in a.units.split(",") if u.strip()], a.spec, a.reason)
+    print(f"owner request {r['id']}: {' -> '.join(r['units'])} queued ({', '.join(r['items'])})")
     return 0
 
 
@@ -841,6 +849,11 @@ def main(argv=None):
     p = sess(sub.add_parser("next", help="what the orchestrator runs now"))
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_next)
+    p = sess(sub.add_parser("owner-request", help="the owner asks units to run again (the holistic pass follows)"))
+    p.add_argument("--units", required=True, help="units in the order they run, e.g. mix,detail")
+    p.add_argument("--spec", required=True, help="what to do")
+    p.add_argument("--reason", required=True, help="the owner's reason")
+    p.set_defaults(fn=cmd_owner_request)
     p = sess(sub.add_parser("request", help="ask an earlier unit to re-run (V2 7.1)"))
     p.add_argument("--from", dest="from_", required=True)
     p.add_argument("--to", required=True)
