@@ -65,14 +65,10 @@
   {
    "role": "pad",
    "def": "synth.strings"
-  }
+  },
+  {"role": "808", "def": "synth.808"}
  ],
  "wanted": [
-  {
-   "role": "808",
-   "why": "missing",
-   "note": "the own `808` synth type (engine/instruments.py) is the librarian's only choice for the 808 and the trap drums (docs/v2/instrument-research.json `pools` `trap_808_and_drums`: own_synth); it is not a bank definition, so tracks use the type directly, as in the hiphop pool"
-  },
   {"role": "nai", "why": "missing", "note": "no acceptable sample and no own model: the only candidates are the General MIDI pan-flute preset (musescore_general, MIT: a GM filler, not measured: no nai reference recording under a usable licence) and an amateur SF2 behind a login (docs/v2/instrument-research.json `pools` `nai_pan_flute`); the vcsl and vsco2ce trees and the FreePats catalogue have no pan flute. `synth.nai` is a setting of the generic wind model shared with `ney`, kept as a declared stand-in (session 004); a nai model or a clean sample set is to be built or found and A/B'd (docs/genres/romanian/README.md open issue 1)"},
   {"role": "cimbalom", "why": "weak", "note": "no clean-licence cimbalom (tambal, tsymbaly) samples exist: searched 2026-12-01 (the librarian research, a web search, VCSL, VSCO 2 CE, FreePats, the sfzinstruments folk index): only paid libraries (Detunized, Spitfire) and Pianobook packs under their EULA. The GM dulcimer (musescore_general) is a weak stand-in the research ranks under the own synth. The own `cimbalom` stays; it has never been ear-tested against a recording"},
   {"role": "violin_lead", "why": "weak", "note": "vsco2ce (definition violin.solo.vsco) rated negative: closer than the own violin on single notes against the Iowa MIS violin references (4.17 dB, own 5.41), but it fails the attack measure and the blind phrase went to the own synth (5.22 against 6.30 dB); a classical solo violin with no legato, slides, graces or trills. The own violin stays first, as the librarian research ranked it (ratings: engine/third_party.json bank.ratings, 2026-12-01)"},

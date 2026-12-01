@@ -47,7 +47,9 @@
    "def": "perc.shaker.vcsl",
    "fallback": "synth.shakerkit"
   },
-  {"role": "nylon_guitar", "def": "guitar.nylon.freepats", "fallback": "synth.acguitar"}
+  {"role": "nylon_guitar", "def": "guitar.nylon.freepats", "fallback": "synth.acguitar"},
+  {"role": "congas", "def": "synth.conga"},
+  {"role": "bongos", "def": "synth.bongo"}
  ],
  "wanted": [
   {

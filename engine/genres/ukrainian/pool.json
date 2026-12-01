@@ -53,14 +53,10 @@
   {
    "role": "pad",
    "def": "synth.strings"
-  }
+  },
+  {"role": "808", "def": "synth.808"}
  ],
  "wanted": [
-  {
-   "role": "808",
-   "why": "missing",
-   "note": "the own `808` synth type (engine/instruments.py) is the librarian's only choice for the 808 and the trap drums (docs/v2/instrument-research.json `pools` `trap_808_and_drums`: own_synth); it is not a bank definition, so tracks use the type directly, as in the hiphop pool"
-  },
   {"role": "tsymbaly", "why": "weak", "note": "no clean-licence cimbalom (tambal, tsymbaly) samples exist: searched 2026-12-01 (the librarian research, a web search, VCSL, VSCO 2 CE, FreePats, the sfzinstruments folk index): only paid libraries (Detunized, Spitfire) and Pianobook packs under their EULA. The GM dulcimer (musescore_general) is a weak stand-in the research ranks under the own synth. The own `cimbalom` stays; it has never been ear-tested against a recording"},
   {"role": "bandura", "why": "missing", "note": "no clean-licence bandura samples exist: searched 2026-12-01 (the librarian research, a web search, VCSL, FreePats, the sfzinstruments folk index): a paid Kontakt library and performance recordings only. There is no bandura model either: the own `cimbalom` damped 0.5-0.8 or `pluck` stands in. harp.vcsl (a concert harp, now a bank definition) and VCSL's psaltery are the nearest sampled stand-ins, not rated for this role"},
   {"role": "sopilka", "why": "weak", "note": "vcsl soprano recorder (CC0, definition recorder.soprano.vcsl) rated weak: 9.05 dB against the FreePats wooden recorder references (the own generic wind model 8.43), the blind phrase could not tell them apart, and it rises in 0.29 s against 0.02 s; a Baroque recorder, not a sopilka (no recording of one under a usable licence was found). The generic wind model stands in: no overblown register, no telenka"},

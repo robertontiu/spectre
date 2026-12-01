@@ -4,7 +4,7 @@
  "instruments": [
   {"role": "piano", "def": "piano.grand.headroom", "fallback": "synth.jazzpiano"},
   {"role": "upright_bass", "def": "bass.upright.meatbass.pizz", "fallback": "synth.upright"},
-  {"role": "kit", "def": "synth.jazzkit"},
+  {"role": "kit", "def": "kit.jazz.virtuosity", "fallback": "synth.jazzkit"},
   {"role": "archtop_guitar", "def": "guitar.archtop.shinyguitar", "fallback": "synth.archtop"},
   {"role": "lead_alto_sax", "def": "synth.sax", "override": {"synth": {"voice": "alto"}}},
   {"role": "lead_tenor_sax", "def": "synth.sax", "override": {"synth": {"voice": "tenor"}}},
@@ -14,15 +14,16 @@
   {"role": "tuba", "def": "tuba.wartuba", "fallback": "synth.brass", "override": {"synth": {"section": "tuba", "players": 1}}},
   {"role": "flute", "def": "flute.vsco", "fallback": "synth.woodwind", "override": {"synth": {"instrument": "flute"}}},
   {"role": "vibraphone", "def": "synth.vibraphone"},
-  {"role": "baritone_sax", "def": "sax.baritone.bear", "fallback": "synth.sax", "override": {"synth": {"voice": "tenor"}}}
+  {"role": "baritone_sax", "def": "sax.baritone.bear", "fallback": "synth.sax", "override": {"synth": {"voice": "tenor"}}},
+  {"role": "kit_brushes", "def": "synth.jazzkit"}
  ],
  "wanted": [
-  {"role": "kit", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): sticks virtuosity_drums > drskit > naked_drums; brushes swirly_drums > drskit. No sampled kit is a bank definition yet; the own brush sweep is synthesized noise (LESSONS.md, the top end), so brushes are the weakest piece"},
   {"role": "room_reverb", "why": "weak", "note": "The engine now has convolution (a return or fx of `\"type\": \"ir\"`, docs/MANUAL.md \"Bank instruments\") and the Aachen AIR database (MIT) is in the bank: meeting room (ir.room.air.meeting, T20 0.24 s), office (ir.room.air.office, 0.53 s), lecture room (ir.room.air.lecture, 0.84 s), usable as `{\"type\": \"ir\", \"ir\": \"<definition>\"}`. Rated weak for this role: none is the 'empty club' of about 3 s that mix.md documents, and no club or studio response with a clean licence was found. voxengo_ir cannot be a bank library: its terms are a custom licence (royalty-free, redistribution only complete and unaltered), not an SPDX licence on engine/bank.json's allowed list (the owner's decision). openair was not reachable from this session (www.openair.hosted.york.ac.uk and openairlib.net: no connection), so its per-response licences were not verified. The engine reverb stays the room (librarian, 2026-12-01)"},
   {"role": "trumpet_harmon_mute", "why": "missing", "note": "the genre's most recognisable sound (palette.md R8). vsco2ce has real straight- and harmon-mute samples (definitions trumpet.vsco.straight, trumpet.vsco.harmon: playable by `def`), rated weak without a measurement: no legally usable reference recording of a muted trumpet was found (Iowa MIS and Philharmonia have none) and the own `brass` has no mute to compare with; the same library's open trumpet is soft and slow-speaking (rise 0.33 s), two dynamics, no legato. The role is not filled until a reference or the owner's ear rates it"},
   {"role": "trumpet", "why": "weak", "note": "the role plays vsco2ce with a brightening preset (trumpet.vsco.open: 5.30 dB against the Iowa MIS and Philharmonia trumpet references, own brass 6.19; blind phrase the same). An orchestral trumpet: no falls, scoops or half-valve, rise 0.33 s"},
   {"role": "trombone", "why": "weak", "note": "vsco2ce (definition trombone.vsco.sus; trombone.vsco.stac for short notes) rated weak as a solo trombone: far closer in spectrum than the own brass on single notes against the Iowa MIS and Philharmonia references (5.57 dB, own 12.52) and the blind phrase picked it, but its sustains speak slowly (rise 0.32 s against the references' 0.06 s), which fails the envelope measure; no legato, slides, falls or plunger. iowa_mis cannot be a bank library: its terms are not an SPDX licence on engine/bank.json's allowed list (the owner's decision)"},
   {"role": "vibraphone", "why": "weak", "note": "vcsl (definition vibraphone.vcsl) rated weak by the jazz_swing_combo librarian: far closer than the own synth in spectrum and decay against the Iowa vibraphone references (5.66 dB against 14.42), but its soft-mallet attack fails the measure (27.5 ms against 17.5 ms) and the blind phrase could not tell them apart; F3-G#3 are dead notes. iowa_mis is reference recordings, not a playable library. The own vibraphone stays"},
-  {"role": "flugelhorn", "why": "missing", "note": "no flugelhorn library under an allowed licence (searched: the vsco2ce and vcsl trees and the FreePats catalogue; the librarian research lists none elsewhere): a soft trumpet stands in (instrument-research.md section 4)"}
+  {"role": "flugelhorn", "why": "missing", "note": "no flugelhorn library under an allowed licence (searched: the vsco2ce and vcsl trees and the FreePats catalogue; the librarian research lists none elsewhere): a soft trumpet stands in (instrument-research.md section 4)"},
+  {"role": "kit_brushes", "why": "weak", "note": "as in the jazz_swing_combo pool (the same kits, the same measurement): swirly_drums (definition kit.brushes.swirly) rated weak against DRSKit's brush recordings: taps positive (3.98 dB, own brushes 15.04), stirs closer in spectrum (2.60-5.65 dB, own 7.34; blind phrase picked them) but failing the rise-time measure (0.24-0.46 s against two reference stirs' 0.065 s). The own brush sweep stays, synthesized noise and the weakest piece (LESSONS.md, the top end). Not tried: drskit whiskers (CC BY 4.0)"}
  ]
 }

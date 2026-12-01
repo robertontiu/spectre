@@ -41,7 +41,9 @@
   {
    "role": "impact",
    "def": "synth.impact"
-  }
+  },
+  {"role": "congas", "def": "synth.conga"},
+  {"role": "bongos", "def": "synth.bongo"}
  ],
  "wanted": [
   {

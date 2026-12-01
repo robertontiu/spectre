@@ -1519,6 +1519,83 @@
    "roles": ["jaw_harp", "drymba", "vargans"],
    "about": "A jaw harp has one pitch: the 48 keys C2-B5 are 48 different recorded strokes (mouth shapes, single and repeated twangs, 0.1-2 s long), not 48 pitches, so the written note picks the stroke and the line's key is the instrument's own (tune with `cents` or `transpose` to taste: the samples are not retuned). One dynamic, a field recording made with school equipment (the author's note). Preset values hand-tuned (librarian, 2026-12-01)."
   },
+  "kit.rock.naked": {
+   "title": "Acoustic rock and pop kit (Wilkinson Audio Naked Drums: a Yamaha Recording Custom kit, direct, overhead and room microphones; 10 round robins, up to 5 velocity layers)",
+   "library": "naked-drums",
+   "file": "Wilkinson Audio/Naked Drums/Stereo/Naked Drums.sfz",
+   "kind": "kit",
+   "pieces": {
+    "kick": {
+     "note": "C2"
+    },
+    "snare": {
+     "note": "D2",
+     "articulations": {
+      "second": "E2"
+     }
+    },
+    "rim": {
+     "note": "C#2"
+    },
+    "hat": {
+     "note": "F#2",
+     "articulations": {
+      "tight": "D#2",
+      "half": "A#2",
+      "pedal": "G#2"
+     }
+    },
+    "openhat": {
+     "note": "C#3"
+    },
+    "ride": {
+     "note": "D#3",
+     "articulations": {
+      "bell": "F3"
+     }
+    },
+    "crash": {
+     "note": "G3",
+     "articulations": {
+      "bell": "A#3",
+      "second": "A3",
+      "splash": "F#3",
+      "splash2": "G#3",
+      "china": "D3",
+      "china2": "E3"
+     }
+    },
+    "tom": {
+     "note": "A2",
+     "articulations": {
+      "high": "C3",
+      "midhigh": "B2",
+      "low": "G2",
+      "floor": "F2"
+     }
+    }
+   },
+   "preset": {
+    "gain_db": 8,
+    "hold_s": 2.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 0.97
+    }
+   },
+   "roles": [
+    "kit",
+    "snare"
+   ],
+   "about": "The library's stereo program with every microphone layer at its default level (direct, overheads, close room, far rooms, mid-side, wide overheads): a kit already in its room. Piece names follow the own kit (synth.kit) so a track plays either: kick, snare (`second`: the other snare drum), rim (the side stick), hat (closed; `tight`, `half`, `pedal`), openhat, ride (`bell`), crash (`bell`, `second`, `splash`, `splash2`, `china`, `china2`), tom (the middle of five: `high`, `midhigh`, `low`, `floor`); the own kit's `clap` has no piece here. The velocity range stops at 0.97: at full MIDI velocity the closed hat plays almost nothing (measured -56 dBFS against -32). The hats and cymbals sit 10-15 dB under the kick and snare, as the microphones heard them: balance them with the track's `gain_db`. Cost: sfizz loads the whole 1.3 GB library for every kit track, about 2.4 GB of memory and 20-30 s each, one after the other. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "synth.tridksnis": {"title": "Own synth: trideksnis, the Latvian jingle rattle (engine/instruments.py `tridksnis`)", "synth": {"type": "tridksnis"}, "roles": ["tridekšnis"]},
+  "synth.bongo": {"title": "Own synth: bongo (engine/techno.py `bongo`, fitted to recorded bongos)", "synth": {"type": "bongo"}, "roles": ["bongos", "perc"]},
+  "synth.conga": {"title": "Own synth: conga (engine/techno.py `conga`, fitted to recorded congas)", "synth": {"type": "conga"}, "roles": ["congas", "perc"]},
+  "synth.timpani": {"title": "Own synth: timpani (engine/orchestra.py `timpani`)", "synth": {"type": "timpani"}, "roles": ["timpani"]},
+  "synth.taiko": {"title": "Own synth: taiko (engine/orchestra.py `taiko`)", "synth": {"type": "taiko"}, "roles": ["taiko"]},
+  "synth.808": {"title": "Own synth: 808 bass (engine/instruments.py `808`: the long tuned sub-kick of trap and hip hop)", "synth": {"type": "808"}, "roles": ["808"]},
   "synth.sleighbellskit": {"title": "Own synth: sleigh bells as a kit (the fallback of perc.sleighbells.vcsl: the same piece names)", "kind": "kit", "synth": {"pieces": {"hit": {"type": "sleighbells"}, "shake": {"type": "sleighbells"}}}, "roles": ["sleigh_bells"]},
   "synth.darbukakit": {"title": "Own synth: darbuka as a kit, one piece per stroke (the fallback of perc.darbuka.vcsl: the same piece names)", "kind": "kit", "synth": {"pieces": {"doum": {"type": "darbuka", "stroke": "doum"}, "tek": {"type": "darbuka", "stroke": "tek"}, "slap": {"type": "darbuka", "stroke": "slap"}, "tap": {"type": "darbuka", "stroke": "ka"}}}, "roles": ["darbuka"]},
   "synth.shakerkit": {"title": "Own synth: shaker as a kit (the fallback of perc.shaker.vcsl: the same piece names)", "kind": "kit", "synth": {"pieces": {"down": {"type": "shaker"}, "up": {"type": "shaker"}, "slap": {"type": "shaker"}, "roll": {"type": "shaker"}}}, "roles": ["shaker"]},

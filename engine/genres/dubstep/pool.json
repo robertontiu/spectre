@@ -47,18 +47,11 @@
   {
    "role": "riser",
    "def": "synth.whoosh"
-  }
+  },
+  {"role": "808", "def": "synth.808"},
+  {"role": "acoustic_snare", "def": "kit.rock.naked", "fallback": "synth.kit"}
  ],
  "wanted": [
-  {
-   "role": "snare",
-   "why": "weak",
-   "note": "librarian (docs/v2/instrument-research.json `pools` `acoustic_snare_layer`): naked_drums > vcsl > own synth; not yet bank definitions (the acoustic layer under the machine snare, palette.dubstep.R6)"
-  },
-  {
-   "role": "808",
-   "why": "missing",
-   "note": "the `sub|808` alternative of palette.general.R3: the engine `808` type has no bank definition; tracks use it directly"
-  }
+  {"role": "snare", "why": "weak", "note": "the acoustic layer under the machine snare (palette.dubstep.R6) is now the pool role `acoustic_snare`: naked_drums' snare (`{\"type\": \"bankkit\", \"role\": \"acoustic_snare\", \"piece\": \"snare\"}`), rated positive (4.89 dB from a second recorded kit's snare samples against the own kitsnare's 9.66; the blind phrase picked it). vcsl's concert snare (perc.snare.vcsl) rated weak. The machine snare itself stays the own synth (librarian, 2026-12-01)"}
  ]
 }

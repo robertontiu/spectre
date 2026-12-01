@@ -35,16 +35,13 @@
    "def": "cymbal.suspended.vcsl"
   },
   {"role": "strings_spiccato", "def": "strings.ensemble.vsco", "fallback": "synth.strings", "override": {"articulation": "spic"}},
-  {"role": "harp", "def": "harp.vcsl", "fallback": "synth.pluck"}
+  {"role": "harp", "def": "harp.vcsl", "fallback": "synth.pluck"},
+  {"role": "taiko", "def": "synth.taiko"},
+  {"role": "timpani", "def": "synth.timpani"}
  ],
  "wanted": [
   {"role": "horns", "why": "weak", "note": "the role plays ONE sampled solo horn (vsco2ce, horn.vsco.sus: 6.16 dB against the Iowa MIS and Philharmonia references, own section 3.95, inside the band; blind phrase the same). No section recordings exist under an allowed licence: a four-horn section is several tracks of it (detune, timing spread) or the own section synth (the fallback, players 4)"},
   {"role": "trombones", "why": "weak", "note": "the role plays ONE sampled solo tenor trombone (vsco2ce, trombone.vsco.sus: 5.57 dB against the Iowa MIS and Philharmonia references, own section 12.31; blind phrase picked it; rise 0.32 s, slower than the references' 0.06 s). No section recordings exist: a section is several tracks of it, or the own section synth (the fallback, players 3)"},
-  {
-   "role": "taiko",
-   "why": "missing",
-   "note": "librarian: own synth > vcsl > gogodze1. vcsl has no taiko (its concert bass drum, perc.bassdrum.vcsl, is rated positive as a bass drum, not a taiko); the own `taiko` type is the first choice and is played directly, not a definition"
-  },
   {
    "role": "timpani",
    "why": "weak",
