@@ -98,7 +98,8 @@
         "target": "ro_fusion",
         "eq": 0.6,
         "lufs": -11.0,
-        "note": "unless the 808 dominates (then `default`); `joc` master_by_strand, fusion; docs/ROMANIAN.md"
+        "translate": 0.3,
+        "note": "unless the 808 dominates (then `default`); `joc` master_by_strand, fusion; docs/ROMANIAN.md; translate 0.3 (hand-tuned, 2026-12-01): the measured curve is 1.5-8.5 dB lower at 31.5-80 Hz than hiphop_2015 and has no dominant 808, so the same as joc's fusion strand (docs/genres/romanian/master.md)"
       }
     },
     "length": "2:30-3:30",
@@ -435,7 +436,8 @@
         "eq": 0.5,
         "lufs": -12.0,
         "tp": -1.0,
-        "basis": "measured: 105 Fanfare Ciocarlia recordings 1997-2016 (one band)"
+        "basis": "measured: 105 Fanfare Ciocarlia recordings 1997-2016 (one band)",
+        "note": "kept for v1 (`--genre joc --strand fanfare`). Since 2026-12-01 the brass band is the genre `fanfare` (target fanfare_band, the band's own albums; within 1.5 dB of ro_fanfare)"
       },
       "transylvania_strings": {
         "target": "ro_transylvania_revival",
@@ -1213,6 +1215,50 @@
         "label": "classic 1960s jazz (on request)",
         "lufs": -15.0,
         "note": "the genre's curve; measured only on A Charlie Brown Christmas (2014 reissue, 11 tracks, -15.2 est. LUFS); no target of its own"
+      },
+      "cool": {
+        "label": "v2 jazz_cool, modern (1990-2018)",
+        "target": "jazz_cool_modern",
+        "lufs": -16.0,
+        "tp": -1.0,
+        "eq": 0.4,
+        "translate": 0.2,
+        "mono_below": 80.0,
+        "dynamics": "keep",
+        "note": "docs/genres/jazz_cool/master.md: measured median -15.7 est. LUFS (middle half -17.4 to -13.3), 13 albums, 134 tracks; eq, translate and mono point carried from the jazz master (hand-tuned there)"
+      },
+      "cool_classic": {
+        "label": "v2 jazz_cool, strand classic (recorded 1949-1963, measured in reissues)",
+        "target": "jazz_cool_classic",
+        "lufs": -17.0,
+        "tp": -1.0,
+        "eq": 0.4,
+        "translate": 0.2,
+        "mono_below": 80.0,
+        "dynamics": "keep",
+        "note": "docs/genres/jazz_cool/master.md: measured median -16.7 est. LUFS (-20.3 to -14.8), 13 albums, 113 tracks"
+      },
+      "contemporary": {
+        "label": "v2 jazz_contemporary, strand acoustic (1999-2018)",
+        "target": "jazz_contemporary_acoustic",
+        "lufs": -15.5,
+        "tp": -1.0,
+        "eq": 0.4,
+        "translate": 0.2,
+        "mono_below": 80.0,
+        "dynamics": "keep",
+        "note": "docs/genres/jazz_contemporary/master.md: pooled median of both strands -15.5 est. LUFS (acoustic -15.4, middle half -18.1 to -14.3; 12 albums, 122 tracks)"
+      },
+      "contemporary_groove": {
+        "label": "v2 jazz_contemporary, strand groove (2007-2020)",
+        "target": "jazz_contemporary_groove",
+        "lufs": -15.5,
+        "tp": -1.0,
+        "eq": 0.4,
+        "translate": 0.2,
+        "mono_below": 100.0,
+        "dynamics": "keep",
+        "note": "docs/genres/jazz_contemporary/master.md: measured median -15.7 est. LUFS (-16.7 to -13.9), 9 albums, 99 tracks; mono point hand-tuned; R3 allows the normal dynamic path with a measured reason"
       }
     },
     "length": "3:15-4:30, aim about 3:30-4:15 (measured: vocal combo albums 2013-2021 median 4:03, middle half 3:20-5:15; Samara Joy 3:47, Cyrille Aimee 3:16-3:18; big band / crooner 3:31; jazz Christmas 3:48; classic 1960s 2:58)",
@@ -1280,55 +1326,6 @@
       "catalogue: MusicBrainz + AcousticBrainz, tools/catalogue_stats.py albums fanfare and tools/refcurve.py (data/catalogue_references.json albums.fanfare, target fanfare_band), 2026-12-01; docs/genres/fanfare/reference.md 'Catalogue measurements'"
     ]
   },
-  "transylvania_strings": {
-    "name": "Transylvanian string band: village dance music for violin (prímás, primaş), three-string kontra (contră) bowing chords and bowed bass; Romanian and Hungarian dance cycles",
-    "doc": "docs/genres/transylvania_strings/README.md",
-    "status": "researched 2026-12-01 as a v2 genre (split from the `transylvania_strings` strand of `joc`/romanian by the owner's decision); workflow, kontra rhythms and tempos from Pávai 1993/2020 and Árendás 2018; the tonal target measured on four albums of two dance-house revival bands (38 tracks with data; MusicBrainz + AcousticBrainz): still a proxy in kind, since no village-band recording has open data; not yet run in the engine",
-    "master": {
-      "target": "transylvania_strings",
-      "lufs": -15.0,
-      "tp": -1.0,
-      "eq": 0.3,
-      "translate": 0.3,
-      "mono_below": 120.0
-    },
-    "target_source": "4 MusicBrainz releases (data/catalogue_references.json albums.transylvania_strings, strand revival: Muzsikás, Ökrös Band); AcousticBrainz low-level Bark bands (CC0)",
-    "target_era": "1986-1997",
-    "target_tracks": 38,
-    "target_method": "catalogue (tools/refcurve.py; docs/MASTERING.md 'Era targets')",
-    "target_date": "2026-12-01",
-    "target_change": "2026-12-01: ro_transylvania_revival -> transylvania_strings for this genre: an album list of string-band records instead of two artists' whole catalogues (the old set of 69 was 46 Muzsikás and 23 Kálmán Balogh tracks; the latter is a cimbalom band and reads 2.4-4.4 dB heavier at 32-97 Hz than the former). The new medians lie within 2.2 dB of the old set in every Bark band from 32 Hz to 15.5 kHz. `joc --strand transylvania_strings` keeps ro_transylvania_revival (v1, unchanged)",
-    "master_by_strand": {
-      "note": "docs/genres/transylvania_strings/master.md. One target for both strands: the catalogue holds no village-band data to build a second curve from",
-      "village": {
-        "label": "village band (default): dry, close, three or four players",
-        "note": "the genre's master"
-      },
-      "revival": {
-        "label": "dance-house revival band record",
-        "note": "the genre's master; the measured set is this strand"
-      }
-    },
-    "length": "2:00-7:00 (measured: median 4:53, middle half 4:07-6:27 on 38 revival album tracks; four village-band tracks on a compilation run 2:42-3:15; the outer bounds are hand-tuned)",
-    "form": "one dance or a short cycle of dances from slow to fast; inside a dance a chain of two to four tunes, each played several times, with interludes of eight or six bars; the tempo climbs inside each dance; a stop and a new start by the fiddle alone, or a push into the next dance",
-    "tempo": "quarter = 40-240 by the dance's kontra rhythm (Pávai 1993 pp. 87-95): limping slow dűvő 40-80 pulses, steady slow dűvő 80-180, fast dűvő 69-138, esztam 82-240; AcousticBrainz estimates of the 38 tracks: median 133, middle half 111-154",
-    "meter": "four quarter pulses to the pattern bar; dances counted in 2/4 (fast dűvő, esztam) take two bars to one pattern bar; the slowest couple dances limp (short-long pulses, about 2:3)",
-    "change_rate": "a new tune or a repeat with new figuration every 8-16 bars; a tempo step at least once per dance",
-    "role": "the violin leads throughout and begins every tune; the kontra and the bass give the dance its pulse (no drum); dancers may sing the slow dances with the fiddle and shout over the fast ones",
-    "hand_tuned": [
-      "lufs -15: kept from the v1 strand; the new album list measures -16.5 (middle half -17.7 to -15.2, releases of 1986-1997) and the four village tracks -13.3; neither moves it with confidence",
-      "eq 0.3: a light pull toward a proxy curve",
-      "translate 0.3 and mono_below 120: copied from the acoustic Romanian settings (joc); not measured (AcousticBrainz is mono)",
-      "length bounds 2:00 and 7:00",
-      "change_rate"
-    ],
-    "sources": [
-      "kontra rhythms, tempos, dances: I. Pávai, Az erdélyi és a moldvai magyarság népi tánczenéje (1993), pp. 87-95; Z. Szalay's review of Pávai, Hungarian Folk Dance Music of Transylvania (2020), Bulletin of the Transilvania University of Brașov VIII 14(63) 2021, doi 10.31926/but.pa.2021.14.63.3.19",
-      "kontra, harmonisation, dance cycles by village: P. Árendás, A kontra mint kísérőhangszer a 20. századi erdélyi vonós népzenében (DLA, 2018), doi 10.18132/LFZE.2018.17",
-      "the Mezőség cycle: Y. Kotansky, Mezőségi táncok, https://socalfolkdance.org/articles/mezosegi_tancok_kotansky.htm",
-      "catalogue: MusicBrainz + AcousticBrainz, tools/catalogue_stats.py albums transylvania_strings and tools/refcurve.py (data/catalogue_references.json albums.transylvania_strings, target transylvania_strings), 2026-12-01; docs/genres/transylvania_strings/reference.md 'Catalogue measurements'"
-    ]
-  },
   "caroling_crooner": {
     "name": "The crooner Christmas record with a rhythm section: a lead (an instrument by default, a singer in voice mode) in front of piano or guitar, upright bass and drums on brushes, with strings, brass or woodwinds, celesta, sleigh bells and a wordless chorus; Christmas standards in the Tin Pan Alley idiom and carols arranged that way",
     "doc": "docs/genres/caroling_crooner/README.md",
@@ -1383,6 +1380,55 @@
       "the cast and the order of work: https://en.wikipedia.org/wiki/The_Christmas_Song (the trio, then strings, then a full orchestra on the same arrangement); https://www.soundonsound.com/techniques/inside-track-michael-buble-youre-nobody-till-somebody-loves-you (the session and the mix order)",
       "the orchestra against the lead: https://www.soundonsound.com/techniques/top-brass-part-4 ; https://cerra.substack.com/p/marty-paich-arranging-for-vocalists ; https://evanrogersmusic.com/blog-contents/big-band-arranging/solos-and-backgrounds",
       "swing ratios and placement: docs/JAZZ.md 'The swing feel in numbers' (Friberg & Sundstrom 2002; Honing & de Haas 2008; Nelias et al. 2022; Hofmann et al. 2017)"
+    ]
+  },
+  "transylvania_strings": {
+    "name": "Transylvanian string band: village dance music for violin (prímás, primaş), three-string kontra (contră) bowing chords and bowed bass; Romanian and Hungarian dance cycles",
+    "doc": "docs/genres/transylvania_strings/README.md",
+    "status": "researched 2026-12-01 as a v2 genre (split from the `transylvania_strings` strand of `joc`/romanian by the owner's decision); workflow, kontra rhythms and tempos from Pávai 1993/2020 and Árendás 2018; the tonal target measured on four albums of two dance-house revival bands (38 tracks with data; MusicBrainz + AcousticBrainz): still a proxy in kind, since no village-band recording has open data; not yet run in the engine",
+    "master": {
+      "target": "transylvania_strings",
+      "lufs": -15.0,
+      "tp": -1.0,
+      "eq": 0.3,
+      "translate": 0.3,
+      "mono_below": 120.0
+    },
+    "target_source": "4 MusicBrainz releases (data/catalogue_references.json albums.transylvania_strings, strand revival: Muzsikás, Ökrös Band); AcousticBrainz low-level Bark bands (CC0)",
+    "target_era": "1986-1997",
+    "target_tracks": 38,
+    "target_method": "catalogue (tools/refcurve.py; docs/MASTERING.md 'Era targets')",
+    "target_date": "2026-12-01",
+    "target_change": "2026-12-01: ro_transylvania_revival -> transylvania_strings for this genre: an album list of string-band records instead of two artists' whole catalogues (the old set of 69 was 46 Muzsikás and 23 Kálmán Balogh tracks; the latter is a cimbalom band and reads 2.4-4.4 dB heavier at 32-97 Hz than the former). The new medians lie within 2.2 dB of the old set in every Bark band from 32 Hz to 15.5 kHz. `joc --strand transylvania_strings` keeps ro_transylvania_revival (v1, unchanged)",
+    "master_by_strand": {
+      "note": "docs/genres/transylvania_strings/master.md. One target for both strands: the catalogue holds no village-band data to build a second curve from",
+      "village": {
+        "label": "village band (default): dry, close, three or four players",
+        "note": "the genre's master"
+      },
+      "revival": {
+        "label": "dance-house revival band record",
+        "note": "the genre's master; the measured set is this strand"
+      }
+    },
+    "length": "2:00-7:00 (measured, MusicBrainz track lengths: village-band records median 3:18, middle half 2:07-5:33 on 142 tracks of 10 releases; revival albums median 4:57, middle half 4:09-6:49 on 39 tracks; the outer bounds are hand-tuned)",
+    "form": "one dance or a short cycle of dances from slow to fast; inside a dance a chain of two to four tunes, each played several times, with interludes of eight or six bars; the tempo climbs inside each dance; a stop and a new start by the fiddle alone, or a push into the next dance",
+    "tempo": "quarter = 40-240 by the dance's kontra rhythm (Pávai 1993 pp. 87-95): limping slow dűvő 40-80 pulses, steady slow dűvő 80-180, fast dűvő 69-138, esztam 82-240; AcousticBrainz estimates of the 38 tracks: median 133, middle half 111-154",
+    "meter": "four quarter pulses to the pattern bar; dances counted in 2/4 (fast dűvő, esztam) take two bars to one pattern bar; the slowest couple dances limp (short-long pulses, about 2:3)",
+    "change_rate": "a new tune or a repeat with new figuration every 8-16 bars; a tempo step at least once per dance",
+    "role": "the violin leads throughout and begins every tune; the kontra and the bass give the dance its pulse (no drum); dancers may sing the slow dances with the fiddle and shout over the fast ones",
+    "hand_tuned": [
+      "lufs -15: kept from the v1 strand; the new album list measures -16.5 (middle half -17.7 to -15.2, releases of 1986-1997) and the four village tracks -13.3; neither moves it with confidence",
+      "eq 0.3: a light pull toward a proxy curve",
+      "translate 0.3 and mono_below 120: copied from the acoustic Romanian settings (joc); not measured (AcousticBrainz is mono)",
+      "length bounds 2:00 and 7:00",
+      "change_rate"
+    ],
+    "sources": [
+      "kontra rhythms, tempos, dances: I. Pávai, Az erdélyi és a moldvai magyarság népi tánczenéje (1993), pp. 87-95; Z. Szalay's review of Pávai, Hungarian Folk Dance Music of Transylvania (2020), Bulletin of the Transilvania University of Brașov VIII 14(63) 2021, doi 10.31926/but.pa.2021.14.63.3.19",
+      "kontra, harmonisation, dance cycles by village: P. Árendás, A kontra mint kísérőhangszer a 20. századi erdélyi vonós népzenében (DLA, 2018), doi 10.18132/LFZE.2018.17",
+      "the Mezőség cycle: Y. Kotansky, Mezőségi táncok, https://socalfolkdance.org/articles/mezosegi_tancok_kotansky.htm",
+      "catalogue: MusicBrainz + AcousticBrainz, tools/catalogue_stats.py albums transylvania_strings and tools/refcurve.py (data/catalogue_references.json albums.transylvania_strings, target transylvania_strings), 2026-12-01; docs/genres/transylvania_strings/reference.md 'Catalogue measurements'"
     ]
   }
 }
