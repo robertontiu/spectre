@@ -583,3 +583,18 @@ def test_bus_gr(tmp_path):
     P3["buses"]["band"]["fx"] = [{"type": "eq", "hz": 1000, "gain_db": 1}]
     assert go(P3).get("na")
 
+
+
+def test_folk_strand_blocks():
+    eff = CF.effective
+    assert eff("master.plr", "master", "caroling")["params"]["min"] == 12
+    assert eff("master.plr", "master", "caroling", strand="choir")["params"]["min"] == 14
+    assert eff("mix.low_boost", "mix", "caroling")["severity"] == "error"
+    assert eff("mix.low_boost", "mix", "caroling", strand="acappella")["severity"] == "off"
+    for g, s in (("romanian", "taraf"), ("romanian", "acoustic_unmeasured"), ("ukrainian", "ethno_acoustic")):
+        assert "kick" in eff("clarity.role_empty", "palette", g)["params"]["core"]
+        assert "kick" not in eff("clarity.role_empty", "palette", g, strand=s)["params"]["core"]
+    for g in ("caroling", "romanian", "ukrainian"):
+        known = set(CF.genre_config(g).get("strands") or {})
+        listed = set(CF.effective("brief.fields", "brief", g)["params"].get("strands") or [])
+        assert known <= listed, (g, known - listed)

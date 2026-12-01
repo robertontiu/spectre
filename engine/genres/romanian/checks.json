@@ -41,7 +41,7 @@
      "pluck|keys|pad"
     ]
    },
-   "palette.md palette.romanian.R1 (palette.general.R3): eqmaps hiphop; folk roles [I]. vocal_ready mode (no folk lead) and acoustic strands (no kit) are not keyable: read in review"
+   "palette.md palette.romanian.R1 (palette.general.R3): eqmaps hiphop; folk roles [I]. An acoustic strand drops the kit (the strands block); vocal_ready mode (no folk lead) is not keyable by lead mode: read in review"
   ],
   "clarity.low_end_owner": [
    "warn",
@@ -426,6 +426,36 @@
     },
     "parts.md parts.romanian.R1: sustained energy below 100 Hz in parts other than a declared bass, at least 12 dB down; hand-tuned (shared)"
    ]
+  }
+ },
+ "strands": {
+  "taraf": {
+   "checks": {
+    "clarity.role_empty": [
+     "error",
+     {
+      "core": [
+       "lead",
+       "pluck|keys|pad"
+      ]
+     },
+     "palette.md palette.romanian.R1: in an acoustic strand the kick, 808, snare or clap and hats are not required"
+    ]
+   }
+  },
+  "acoustic_unmeasured": {
+   "checks": {
+    "clarity.role_empty": [
+     "error",
+     {
+      "core": [
+       "lead",
+       "pluck|keys|pad"
+      ]
+     },
+     "palette.md palette.romanian.R1: in an acoustic strand the kick, 808, snare or clap and hats are not required"
+    ]
+   }
   }
  }
 }
