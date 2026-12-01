@@ -449,6 +449,12 @@ def cmd_request(a):
     return 1 if r["status"] == "open_item" else 0
 
 
+def cmd_withdraw(a):
+    r = QU.withdraw(_sess(a), a.from_, a.request, a.why)
+    print(f"request {r['id']} {r['from']} -> {r['to']}: withdrawn")
+    return 0
+
+
 def cmd_queue(a):
     sdir = _sess(a)
     QU.sync(sdir)
@@ -767,6 +773,11 @@ def main(argv=None):
     p.add_argument("--no-requeue-self", action="store_true")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_request)
+    p = sess(sub.add_parser("withdraw", help="the open step takes back its own queued request (V2 7.1)"))
+    p.add_argument("request", help="the request id (Q1)")
+    p.add_argument("--from", dest="from_", required=True)
+    p.add_argument("--why", required=True)
+    p.set_defaults(fn=cmd_withdraw)
     p = sess(sub.add_parser("queue", help="the queue state"))
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_queue)

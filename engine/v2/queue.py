@@ -17,7 +17,7 @@ State: sessions/NNN/queue.json (next to v2.json; v2.json stays the session modul
 A REQUEST (V2 7.1) holds the target, a short spec, the reason and the lock it breaks:
   {"id": "Q3", "from": "melody", "to": "harmony", "spec": "...", "reason": "...", "lock": "L4" | null,
    "rules": ["harmony.jazz_swing_combo.R4"], "requeue_self": true, "status": "queued" | "held" | "done" |
-   "declined" | "ruled" | "refused", "at": "...", "trigger": null | "R1"}
+   "declined" | "ruled" | "refused" | "withdrawn", "at": "...", "trigger": null | "R1"}
 An ITEM is one step run the queue owes: {"id": "I7", "unit", "kind": "request" | "self" | "invalidation" |
 "review_fix" | "ruling", "ref": "Q3" | "R1" | ..., "spec", "reason", "allow": [lock ids the run may break],
 "after": [item ids that must run first], "status": "pending" | "held" | "running" | "done" | "dropped",
@@ -245,6 +245,34 @@ def _item(Q, unit, kind, ref=None, spec=None, reason=None, allow=(), after=(), s
           "allow": list(allow), "after": list(after), "status": status, "at": _now()}
     Q["items"].append(it)
     return it
+
+
+def withdraw(sdir, frm, rid, why):
+    """The open step takes back a request it filed in this run (the need went away: an engine fix, a ruling read
+    again) before the target runs: the request is `withdrawn`, its items are dropped; the edge stays in the graph (cycles, per-edge cap), the reopen budget gets it back."""
+    st = _SS().load_state(sdir)
+    cur = (st.get("current") or {}).get("unit")
+    if cur != frm:
+        raise QueueError(f"only the open step withdraws its own request ('{cur}' is open, not '{frm}')")
+    Q = load(sdir)
+    r = next((q for q in Q["requests"] if q["id"] == rid), None)
+    if r is None or r["from"] != frm:
+        raise QueueError(f"{rid} is not a request '{frm}' filed")
+    if r["status"] != "queued":
+        raise QueueError(f"{rid} is {r['status']}: only a queued request is withdrawn")
+    if any(i["ref"] == rid and i["status"] not in ("pending", "held") for i in Q["items"]):
+        raise QueueError(f"{rid}'s re-run has started: it cannot be withdrawn")
+    if not why:
+        raise QueueError("say why the request is withdrawn")
+    r["status"] = "withdrawn"
+    r["withdrawn"] = why
+    gone = {i["id"] for i in Q["items"] if i["ref"] == rid}
+    for i in Q["items"]:   # the target's re-run and the requester's own continuation after it
+        if i["id"] in gone or (i["unit"] == frm and set(i["after"]) & gone):
+            i["status"] = "dropped"
+    save(sdir, Q)
+    _sc(sdir, kind="reopen", unit=r["to"], step=r["to"], role="tool", result="withdrawn", note=why, **{"from": frm})
+    return r
 
 
 def request(sdir, frm, to, spec, reason, lock=None, rules=(), requeue_self=True):

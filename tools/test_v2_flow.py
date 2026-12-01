@@ -11,6 +11,8 @@ import os
 import sys
 import tempfile
 
+import pytest
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "engine"))
 
@@ -677,3 +679,28 @@ def test_groove_declares_feel_performance_overrides():
     assert not LY.validate_layer("performance", {"tracks": {"ride": {"push_ms": 20}}})
     assert not LY.validate_layer("performance", {"tracks": {"guitar": {"swing8": 0.63}}})   # the lead's swing
     assert LY.validate_layer("performance", {"tracks": {"guitar": {"dyn": 0.5}}})           # groove's own key
+
+
+def test_open_step_withdraws_its_own_request():
+    """V2 7.1: a request the open step filed can be taken back before the target runs (pilot 028: an engine fix let
+    Performance set the lead's swing8 itself)."""
+    s = _Sess()
+    try:
+        s.through("parts")
+        st = SS.load_state(s.sdir)
+        st["current"] = {"unit": "performance"}
+        SS.save_state(s.sdir, st)
+        r = QU.request(s.sdir, "performance", "groove", "add swing8", "the lead's swing")
+        assert r["status"] == "queued"
+        with pytest.raises(QU.QueueError):
+            QU.withdraw(s.sdir, "parts", r["request"]["id"], "x")        # not the open step
+        with pytest.raises(QU.QueueError):
+            QU.withdraw(s.sdir, "performance", r["request"]["id"], "")   # no reason
+        QU.withdraw(s.sdir, "performance", r["request"]["id"], "engine fix: performance owns the lead's swing8")
+        Q = s.Q()
+        assert Q["requests"][0]["status"] == "withdrawn"
+        assert all(i["status"] == "dropped" for i in Q["items"])
+        with pytest.raises(QU.QueueError):
+            QU.withdraw(s.sdir, "performance", r["request"]["id"], "again")
+    finally:
+        s.close()
