@@ -10,7 +10,8 @@ Every pack is a dict (JSON for the orchestrator) and a markdown rendering (the a
                               In voice mode Performance and Mix also get the vocal docs (docs/voice/).
   review_pack(sdir, unit)     the reviewer (prompts/v2/reviewer.md, Sonnet): the reviewer docs ([judge] goals) of the
                               unit, the OUTPUT (its layers, its ledger block, the mechanical check results with warns
-                              as context, the latest views) and the brief. NEVER the producer's reasoning: no journal,
+                              as context, the latest views), the brief and the original prompt (the brief's and
+                              other goals cite it as evidence; the reviewer judges compliance, never the mood). NEVER the producer's reasoning: no journal,
                               no knowledge docs, no request text, no earlier verdict's discussion.
   resolver_pack(sdir)         the resolver (prompts/v2/resolver.md): the full step docs and genre configs of ONLY the
                               involved units, the rule ids as pointers, each request and its reason, the ledger, the
@@ -230,7 +231,7 @@ def review_pack(sdir, unit, inline=False):
             "model": W.model_for(wf, unit, role="reviewer"), "round": rv.get("round", 1),
             "rounds": LIB.lib()["review_rounds"],
             "docs": unit_docs(wf, unit, ("review", "genre_review")),
-            "brief": layers.get("brief", {}), "lead_mode": lead_mode(sdir, st),
+            "brief": layers.get("brief", {}), "prompt": original_prompt(sdir), "lead_mode": lead_mode(sdir, st),
             "output": {ly: layers.get(ly) for ly in own}, "ledger_block": block,
             "checks": chk["results"], "registry": chk["registry"],
             "views": [os.path.join(_rel(sdir), "views", v) for v in views if unit in v or any(s in v for s in u["steps"])],
@@ -243,6 +244,7 @@ def review_md(p, inline=False):
          "against the output. You do not see the producer's reasoning, on purpose.", "",
          "## Your goals (the reviewer docs)", ""]
     L += _doc_block(p["docs"], inline) or ["- (no reviewer doc found: report that, verdict pass with a note)"]
+    L += ["", "## The original prompt (evidence for goals that cite it)", "", p.get("prompt") or "(none recorded)"]
     L += ["", "## The brief", "", "```json", json.dumps(p["brief"], indent=1, ensure_ascii=False), "```",
           "", "## The output: the unit's layers", ""]
     for ly, data in p["output"].items():

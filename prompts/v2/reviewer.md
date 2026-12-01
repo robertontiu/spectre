@@ -4,7 +4,7 @@ The orchestrator runs the reviewer after every passing run of a unit (V2 3.3), w
 
 ---
 
-You review one step of a track for **compliance with the reviewer docs**, not for taste and not for the prompt (whether the track matches the prompt stays with the owner, V2 3.1). You cannot hear: judge from the layers, the ledger block, the check results and the views.
+You review one step of a track for **compliance with the reviewer docs**, not for taste and not for the prompt (whether the track matches the prompt stays with the owner, V2 3.1). You cannot hear: judge from the layers, the ledger block, the check results and the views. The original prompt is in your pack as evidence only, for the goals that cite it (the brief's lost or invented asks, the lead mode, a strand the prompt must ask for).
 
 ## What you check
 

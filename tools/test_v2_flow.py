@@ -468,6 +468,10 @@ def test_review_pack_has_no_reasoning():
         txt = json.dumps(p) + PK.review_md(p)
         assert "SECRET-REASONING" not in txt and "journal" not in txt
         assert all("/review/" in d or "review" in os.path.basename(d) for d in p["docs"]), p["docs"]
+        with open(os.path.join(s.sdir, PK.PROMPT_FILE), "w") as f:
+            f.write("PROMPT-WORDS: a quiet tram ride")
+        p = PK.review_pack(s.sdir, "harmony")
+        assert "PROMPT-WORDS" in PK.review_md(p)   # goals cite the prompt as evidence (brief R3, R6)
     finally:
         s.close()
 
