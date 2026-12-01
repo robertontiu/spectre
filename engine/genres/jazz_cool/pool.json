@@ -2,10 +2,10 @@
  "genre": "jazz_cool",
  "_about": "The cool jazz pool (docs/genres/jazz_cool/palette.md; librarian: docs/v2/instrument-research.md section 3, `jazz_cool`). Every role is an own synth today; the librarian's sampled first choices are under `wanted`. Lead saxes stay the own `sax` by the librarian's ranking. No sampled horn has legato or scoops, and no section recordings exist: pairs are built from solo instruments.",
  "instruments": [
-  {"role": "piano", "def": "synth.jazzpiano"},
+  {"role": "piano", "def": "piano.grand.headroom", "fallback": "synth.jazzpiano"},
   {"role": "upright_bass", "def": "bass.upright.meatbass.pizz", "fallback": "synth.upright"},
   {"role": "kit", "def": "synth.jazzkit"},
-  {"role": "archtop_guitar", "def": "synth.archtop"},
+  {"role": "archtop_guitar", "def": "guitar.archtop.shinyguitar", "fallback": "synth.archtop"},
   {"role": "lead_alto_sax", "def": "synth.sax", "override": {"synth": {"voice": "alto"}}},
   {"role": "lead_tenor_sax", "def": "synth.sax", "override": {"synth": {"voice": "tenor"}}},
   {"role": "trumpet", "def": "synth.brass", "override": {"synth": {"section": "trumpet", "players": 1}}},
@@ -16,9 +16,7 @@
   {"role": "vibraphone", "def": "synth.vibraphone"}
  ],
  "wanted": [
-  {"role": "piano", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): salamander_grand > headroom_piano > vcsl > iowa_mis > own synth; none is a bank definition yet. The own jazzpiano stays until the A/B (V2 8.4)"},
   {"role": "kit", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): sticks virtuosity_drums > drskit > naked_drums; brushes swirly_drums > drskit. No sampled kit is a bank definition yet; the own brush sweep is synthesized noise (LESSONS.md, the top end), so brushes are the weakest piece"},
-  {"role": "archtop_guitar", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): shinyguitar > black_green_guitars > own synth; not yet bank definitions"},
   {"role": "room_reverb", "why": "missing", "note": "librarian (docs/v2/instrument-research.json `pools`): aachen_air > voxengo_ir (small-room impulse responses); a mix return, not a pool instrument: the bank has no impulse-response definitions, the engine reverb stands in"},
   {"role": "trumpet_harmon_mute", "why": "missing", "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > own synth; the own `brass` has no mute: the harmon-muted trumpet, the genre's most recognisable sound (palette.md R8), has no model"},
   {"role": "trumpet", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`) (swing combo's lead trumpet row): vsco2ce > iowa_mis > own synth; the own trumpet is an orchestral model"},
@@ -27,7 +25,7 @@
   {"role": "tuba", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): war_tuba > vsco2ce > iowa_mis; the own tuba is the worst-fitted brass model (MANUAL.md)"},
   {"role": "trombone", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > iowa_mis; not yet bank definitions"},
   {"role": "flute", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > iowa_mis; the own `woodwind` flute is fitted at one dynamic"},
-  {"role": "vibraphone", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): vcsl > iowa_mis > own synth; not yet bank definitions"},
+  {"role": "vibraphone", "why": "weak", "note": "vcsl (definition vibraphone.vcsl) rated weak by the jazz_swing_combo librarian: far closer than the own synth in spectrum and decay against the Iowa vibraphone references (5.66 dB against 14.42), but its soft-mallet attack fails the measure (27.5 ms against 17.5 ms) and the blind phrase could not tell them apart; F3-G#3 are dead notes. iowa_mis is reference recordings, not a playable library. The own vibraphone stays"},
   {"role": "flugelhorn", "why": "missing", "note": "librarian (docs/v2/instrument-research.json `pools`): own synth only; no flugelhorn model or library: a soft trumpet stands in (instrument-research.md section 4)"}
  ]
 }

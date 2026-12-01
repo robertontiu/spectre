@@ -61,16 +61,8 @@
    "why": "missing",
    "note": "the own `808` synth type (engine/instruments.py) is the librarian's only choice for the 808 and the trap drums (docs/v2/instrument-research.json `pools` `trap_808_and_drums`: own_synth); it is not a bank definition, so tracks use the type directly, as in the hiphop pool"
   },
-  {
-   "role": "tsymbaly",
-   "why": "weak",
-   "note": "the own `cimbalom` synth has never been ear-tested against a recording (flagged, not judged); librarian: own_synth > musescore_general"
-  },
-  {
-   "role": "bandura",
-   "why": "missing",
-   "note": "no bandura model (v1: `cimbalom` damped 0.5-0.8 or `pluck`); librarian: own_synth > vcsl > etherealwinds_harp, not yet bank definitions"
-  },
+  {"role": "tsymbaly", "why": "weak", "note": "no clean-licence cimbalom (tambal, tsymbaly) samples exist: searched 2026-12-01 (the librarian research, a web search, VCSL, VSCO 2 CE, FreePats, the sfzinstruments folk index): only paid libraries (Detunized, Spitfire) and Pianobook packs under their EULA. The GM dulcimer (musescore_general) is a weak stand-in the research ranks under the own synth. The own `cimbalom` stays; it has never been ear-tested against a recording"},
+  {"role": "bandura", "why": "missing", "note": "no clean-licence bandura samples exist: searched 2026-12-01 (the librarian research, a web search, VCSL, FreePats, the sfzinstruments folk index): a paid Kontakt library and performance recordings only. There is no bandura model either: the own `cimbalom` damped 0.5-0.8 or `pluck` stands in. harp.vcsl (a concert harp, now a bank definition) and VCSL's psaltery are the nearest sampled stand-ins, not rated for this role"},
   {
    "role": "sopilka",
    "why": "weak",
@@ -88,11 +80,7 @@
    "note": "librarian: freepats_misc; no own model, not a bank definition"
   },
   {"role": "violin", "why": "weak", "note": "vsco2ce (definition violin.solo.vsco) rated negative: closer than the own violin on single notes against the Iowa MIS violin references (4.17 dB, own 5.41), but it fails the attack measure and the blind phrase went to the own synth (5.22 against 6.30 dB); a classical solo violin with no legato, slides, graces or trills. No Hutsul-style fiddle anywhere; the own violin stays (ratings: engine/third_party.json bank.ratings, 2026-12-01)"},
-  {
-   "role": "accordion",
-   "why": "weak",
-   "note": "librarian: freepats_accordion > musescore_general (bayan); not yet bank definitions"
-  },
+  {"role": "accordion", "why": "weak", "note": "freepats_accordion (definition accordion.hn, Button Accordion HN, CC0) rated weak: closer than the own accordion to a General MIDI accordion preset's notes (3.46 dB against 4.25) and the blind phrase picked it (8.19 against 9.95), but the measure fails on the attack (62 ms against the preset's 162 ms, own 160 ms); one dynamic, looped, 18-24 cents flat on three notes. No legal recording of an accordion could be fetched as the reference, which is the weak point of this rating. musescore_general is a GM preset, ranked under it. The own accordion stays (bayan)"},
   {
    "role": "duda",
    "why": "weak",

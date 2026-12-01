@@ -6,14 +6,8 @@
    "role": "kit",
    "def": "synth.kit"
   },
-  {
-   "role": "piano",
-   "def": "synth.piano"
-  },
-  {
-   "role": "electric_piano",
-   "def": "synth.ep"
-  },
+  {"role": "piano", "def": "piano.upright.kw", "fallback": "synth.piano"},
+  {"role": "electric_piano", "def": "ep.rhodes.jrhodes3d", "fallback": "synth.ep"},
   {"role": "bass", "def": "bass.electric.growlybass", "fallback": "synth.ebass"},
   {"role": "upright_bass", "def": "bass.upright.meatbass.pizz", "fallback": "synth.upright"},
   {"role": "strings", "def": "strings.ensemble.vsco", "fallback": "synth.strings"},
@@ -50,16 +44,6 @@
    "role": "kit",
    "why": "weak",
    "note": "librarian (docs/v2/instrument-research.json `pools`): boombap breaks gogodze2 > naked_drums > big_rusty > own synth; the own kit is a rock/pop kit, not a drum machine; none is a bank definition yet"
-  },
-  {
-   "role": "piano",
-   "why": "weak",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): upright_kw > salamander_grand > headroom_piano > own synth; none is a bank definition yet"
-  },
-  {
-   "role": "electric_piano",
-   "why": "weak",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): jrhodes3d > greg_sullivan_ep > own synth; none is a bank definition yet"
   },
   {"role": "bass", "why": "weak", "note": "growlybass (bass.electric.growlybass, a Jazz Bass recorded direct) fills the role, rated positive by measurement: 14.55 dB from the reference against the own ebass's 20.76, blind phrase 13.56 against 18.90. The only legal reference found is the other candidate's raw samples (FreePats Finger Bass YR, a second DI'd electric bass, E1-E2), so both numbers are large and the rating says only that the sampled bass is the nearer of the two to a recorded electric bass. freepats_ebass rated negative: twelve samples, nothing above A2. black_blue_basses not tried (librarian, 2026-12-01)"},
   {

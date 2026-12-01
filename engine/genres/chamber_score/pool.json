@@ -2,10 +2,7 @@
  "genre": "chamber_score",
  "_about": "The chamber score pool (docs/genres/chamber_score/palette.md; librarian: docs/v2/instrument-research.md, chamber_score row). Own synths fill the roles the bank defines, the solo strings, celesta and glockenspiel included. Sampled first choices are under `wanted`. No kit: parts.kit_absent.",
  "instruments": [
-  {
-   "role": "piano",
-   "def": "synth.piano"
-  },
+  {"role": "piano", "def": "piano.grand.headroom", "fallback": "synth.piano"},
   {"role": "strings_section", "def": "strings.ensemble.vsco", "fallback": "synth.strings"},
   {
    "role": "flute",
@@ -71,27 +68,10 @@
    "role": "celesta",
    "def": "synth.celesta"
   },
-  {
-   "role": "glockenspiel",
-   "def": "synth.glockenspiel"
-  }
+  {"role": "glockenspiel", "def": "glockenspiel.vcsl", "fallback": "synth.glockenspiel"},
+  {"role": "harp", "def": "harp.vcsl", "fallback": "synth.pluck"}
  ],
  "wanted": [
-  {
-   "role": "piano",
-   "why": "weak",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): felt piano: headroom_piano > salamander_grand > vcsl > own synth; none is a bank definition yet"
-  },
-  {
-   "role": "harp",
-   "why": "missing",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): vcsl > vsco2ce > etherealwinds_harp; no definition"
-  },
-  {
-   "role": "glockenspiel",
-   "why": "weak",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): vcsl > vsco2ce > own synth; the own glockenspiel stands in"
-  },
   {
    "role": "woodwinds",
    "why": "weak",

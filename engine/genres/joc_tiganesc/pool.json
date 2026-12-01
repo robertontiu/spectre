@@ -63,22 +63,14 @@
   }
  ],
  "wanted": [
-  {
-   "role": "cimbalom",
-   "why": "weak",
-   "note": "the own `cimbalom` synth has never been ear-tested against a recording (flagged, not judged); librarian: own_synth > musescore_general; no acceptable third-party țambal (only paid libraries or unclear licences; the GM dulcimer is a weak stand-in)"
-  },
+  {"role": "cimbalom", "why": "weak", "note": "no clean-licence cimbalom (tambal, tsymbaly) samples exist: searched 2026-12-01 (the librarian research, a web search, VCSL, VSCO 2 CE, FreePats, the sfzinstruments folk index): only paid libraries (Detunized, Spitfire) and Pianobook packs under their EULA. The GM dulcimer (musescore_general) is a weak stand-in the research ranks under the own synth. The own `cimbalom` stays; it has never been ear-tested against a recording"},
   {"role": "lead", "why": "weak", "note": "vsco2ce (definition violin.solo.vsco) rated negative: closer than the own violin on single notes against the Iowa MIS violin references (4.17 dB, own 5.41), but it fails the attack measure and the blind phrase went to the own synth (5.22 against 6.30 dB); a classical solo violin with no legato, slides, graces or trills. The own violin, which plays the lăutar articulations, stays (ratings: engine/third_party.json bank.ratings, 2026-12-01)"},
   {
    "role": "afterbeat",
    "why": "weak",
    "note": "librarian: own_synth > freepats_nylon > shinyguitar (guitar chops)"
   },
-  {
-   "role": "accordion",
-   "why": "weak",
-   "note": "librarian: freepats_accordion > musescore_general; not yet bank definitions"
-  },
+  {"role": "accordion", "why": "weak", "note": "freepats_accordion (definition accordion.hn, Button Accordion HN, CC0) rated weak: closer than the own accordion to a General MIDI accordion preset's notes (3.46 dB against 4.25) and the blind phrase picked it (8.19 against 9.95), but the measure fails on the attack (62 ms against the preset's 162 ms, own 160 ms); one dynamic, looped, 18-24 cents flat on three notes. No legal recording of an accordion could be fetched as the reference, which is the weak point of this rating. musescore_general is a GM preset, ranked under it. The own accordion stays"},
   {
    "role": "clarinet",
    "why": "weak",

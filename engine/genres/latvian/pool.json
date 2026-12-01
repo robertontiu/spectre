@@ -61,11 +61,7 @@
    "why": "missing",
    "note": "the own `808` synth type (engine/instruments.py) is the librarian's only choice for the 808 and the trap drums (docs/v2/instrument-research.json `pools` `trap_808_and_drums`: own_synth); it is not a bank definition, so tracks use the type directly, as in the hiphop pool"
   },
-  {
-   "role": "kokle",
-   "why": "weak",
-   "note": "librarian: own_synth > vcsl > etherealwinds_harp; one kokle type only (no second type)"
-  },
+  {"role": "kokle", "why": "weak", "note": "no clean-licence kokle (or kantele) samples exist: searched 2026-12-01 (the librarian research, a web search, VCSL, FreePats, the sfzinstruments folk index): a Pianobook kantele under its EULA only. VCSL's plucked psaltery and a folk harp are the nearest stand-ins; the research ranks them under the own `kokle`, so they were not recorded. One kokle type only (no second type)"},
   {
    "role": "dudas",
    "why": "weak",
@@ -76,11 +72,7 @@
    "why": "weak",
    "note": "the generic wind model stands in; librarian: vcsl > freepats_misc (a recorder), not yet bank definitions"
   },
-  {
-   "role": "accordion",
-   "why": "weak",
-   "note": "librarian: freepats_accordion > musescore_general (garmoška); not yet bank definitions"
-  },
+  {"role": "accordion", "why": "weak", "note": "freepats_accordion (definition accordion.hn, Button Accordion HN, CC0) rated weak: closer than the own accordion to a General MIDI accordion preset's notes (3.46 dB against 4.25) and the blind phrase picked it (8.19 against 9.95), but the measure fails on the attack (62 ms against the preset's 162 ms, own 160 ms); one dynamic, looped, 18-24 cents flat on three notes. No legal recording of an accordion could be fetched as the reference, which is the weak point of this rating. musescore_general is a GM preset, ranked under it. The own accordion stays (garmoška)"},
   {
    "role": "tridekšnis",
    "why": "weak",

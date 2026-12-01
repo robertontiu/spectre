@@ -236,7 +236,7 @@
    "library": "vcsl-glockenspiel",
    "file": "Idiophones/Struck Idiophones/Glockenspiel.sfz",
    "kind": "tonal",
-   "range": ["G5", "C#8"],
+   "range": ["G4", "C#7"],
    "preset": {"gain_db": 12, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "transpose": -12},
    "roles": ["glockenspiel", "bells"],
    "about": "Three dynamics crossfaded by velocity. The SFZ sounds an octave above its keys (key C5 plays 1054 Hz), so the preset transposes down an octave and a note sounds at its written name, like the own `glockenspiel`: playable G5-C#8. `range` is in the SFZ's own keys (G4-C#7), which the engine checks after the transposition. The bars are 12-24 cents sharp of A 440 (measured). Preset values hand-tuned to the own synth's level (librarian, 2026-12-01)."

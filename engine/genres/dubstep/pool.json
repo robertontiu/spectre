@@ -38,10 +38,7 @@
    "role": "pad",
    "def": "synth.pad"
   },
-  {
-   "role": "piano",
-   "def": "synth.piano"
-  },
+  {"role": "piano", "def": "piano.grand.headroom", "fallback": "synth.piano"},
   {"role": "strings", "def": "strings.ensemble.vsco", "fallback": "synth.strings"},
   {
    "role": "fx",
@@ -57,11 +54,6 @@
    "role": "snare",
    "why": "weak",
    "note": "librarian (docs/v2/instrument-research.json `pools` `acoustic_snare_layer`): naked_drums > vcsl > own synth; not yet bank definitions (the acoustic layer under the machine snare, palette.dubstep.R6)"
-  },
-  {
-   "role": "piano",
-   "why": "weak",
-   "note": "librarian (docs/v2/instrument-research.json `pools` `intro_piano`): salamander_grand > upright_kw > own synth; not yet bank definitions"
   },
   {
    "role": "808",

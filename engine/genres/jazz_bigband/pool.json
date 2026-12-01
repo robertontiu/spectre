@@ -2,10 +2,10 @@
  "genre": "jazz_bigband",
  "_about": "The big band pool (docs/genres/jazz_bigband/palette.md; librarian: docs/v2/instrument-research.md section 3, `jazz_bigband`). Every role is an own synth today. Sections are built one player per chair from the single-player synths (`players` 1), with detune and timing spread between chairs (palette.md R2); no free library holds true section recordings. The featured horn stays the own `sax`.",
  "instruments": [
-  {"role": "piano", "def": "synth.jazzpiano"},
+  {"role": "piano", "def": "piano.grand.headroom", "fallback": "synth.jazzpiano"},
   {"role": "upright_bass", "def": "bass.upright.meatbass.pizz", "fallback": "synth.upright"},
   {"role": "kit", "def": "synth.jazzkit"},
-  {"role": "archtop_guitar", "def": "synth.archtop"},
+  {"role": "archtop_guitar", "def": "guitar.archtop.shinyguitar", "fallback": "synth.archtop"},
   {"role": "alto_sax", "def": "synth.sax", "override": {"synth": {"voice": "alto"}}},
   {"role": "tenor_sax", "def": "synth.sax", "override": {"synth": {"voice": "tenor"}}},
   {"role": "trumpet", "def": "synth.brass", "override": {"synth": {"section": "trumpet", "players": 1}}},
@@ -15,9 +15,7 @@
   {"role": "strings", "def": "strings.ensemble.vsco", "fallback": "synth.strings"}
  ],
  "wanted": [
-  {"role": "piano", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): salamander_grand > headroom_piano > vcsl > iowa_mis > own synth; none is a bank definition yet. The own jazzpiano stays until the A/B (V2 8.4)"},
   {"role": "kit", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): sticks virtuosity_drums > drskit > naked_drums; brushes swirly_drums > drskit. No sampled kit is a bank definition yet; the own brush sweep is synthesized noise (LESSONS.md, the top end), so brushes are the weakest piece"},
-  {"role": "archtop_guitar", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): shinyguitar > black_green_guitars > own synth; not yet bank definitions"},
   {"role": "room_reverb", "why": "missing", "note": "librarian (docs/v2/instrument-research.json `pools`): aachen_air > voxengo_ir (small-room impulse responses); a mix return, not a pool instrument: the bank has no impulse-response definitions, the engine reverb stands in"},
   {"role": "alto_sax", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): mtg_solo_sax > weresax > iowa_mis > philharmonia > musescore_general for section chairs; the own `sax` has no section model"},
   {"role": "tenor_sax", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): mtg_solo_sax > vcsl > freepats_tenor_sax > musescore_general for section chairs"},

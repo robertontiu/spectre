@@ -87,27 +87,15 @@
    "why": "missing",
    "note": "no acceptable sample and no own model: the librarian found only the General MIDI pan-flute preset (musescore_general, MIT) and an amateur SF2 behind a login (docs/v2/instrument-research.json `pools` `nai_pan_flute`). `synth.nai` is a setting of the generic wind model shared with `ney`, kept as a declared stand-in (session 004); a nai model or a clean sample set is to be built or found and A/B'd (docs/genres/romanian/README.md open issue 1)"
   },
-  {
-   "role": "cimbalom",
-   "why": "weak",
-   "note": "the own `cimbalom` synth has never been ear-tested against a recording (flagged, not judged); librarian: own_synth > musescore_general (the GM dulcimer, a weak stand-in); no acceptable third-party țambal exists"
-  },
+  {"role": "cimbalom", "why": "weak", "note": "no clean-licence cimbalom (tambal, tsymbaly) samples exist: searched 2026-12-01 (the librarian research, a web search, VCSL, VSCO 2 CE, FreePats, the sfzinstruments folk index): only paid libraries (Detunized, Spitfire) and Pianobook packs under their EULA. The GM dulcimer (musescore_general) is a weak stand-in the research ranks under the own synth. The own `cimbalom` stays; it has never been ear-tested against a recording"},
   {"role": "violin_lead", "why": "weak", "note": "vsco2ce (definition violin.solo.vsco) rated negative: closer than the own violin on single notes against the Iowa MIS violin references (4.17 dB, own 5.41), but it fails the attack measure and the blind phrase went to the own synth (5.22 against 6.30 dB); a classical solo violin with no legato, slides, graces or trills. The own violin stays first, as the librarian research ranked it (ratings: engine/third_party.json bank.ratings, 2026-12-01)"},
-  {
-   "role": "accordion",
-   "why": "weak",
-   "note": "librarian: freepats_accordion > musescore_general; not yet bank definitions, the own `accordion` stands in"
-  },
+  {"role": "accordion", "why": "weak", "note": "freepats_accordion (definition accordion.hn, Button Accordion HN, CC0) rated weak: closer than the own accordion to a General MIDI accordion preset's notes (3.46 dB against 4.25) and the blind phrase picked it (8.19 against 9.95), but the measure fails on the attack (62 ms against the preset's 162 ms, own 160 ms); one dynamic, looped, 18-24 cents flat on three notes. No legal recording of an accordion could be fetched as the reference, which is the weak point of this rating. musescore_general is a GM preset, ranked under it. The own accordion stays"},
   {
    "role": "fluier",
    "why": "weak",
    "note": "librarian: vcsl > freepats_misc; not yet bank definitions; the generic wind model stands in"
   },
-  {
-   "role": "cobza",
-   "why": "weak",
-   "note": "librarian: own_synth > freepats_nylon; v1 used a damped `oud` or `acguitar` strums; there is no own cobza model"
-  },
+  {"role": "cobza", "why": "weak", "note": "no cobza samples under any licence were found (searched 2026-12-01: the librarian research, a web search, VCSL, FreePats, the sfzinstruments folk index). freepats_nylon (definition guitar.nylon.freepats, rated positive as a nylon guitar) is a classical guitar, not a short-necked lute with paired courses: not rated for this role. The own `acguitar` stands in; there is no own cobza model"},
   {
    "role": "clarinet",
    "why": "weak",

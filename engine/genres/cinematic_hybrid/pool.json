@@ -43,10 +43,7 @@
     }
    }
   },
-  {
-   "role": "piano",
-   "def": "synth.piano"
-  },
+  {"role": "piano", "def": "piano.grand.headroom", "fallback": "synth.piano"},
   {
    "role": "pad",
    "def": "synth.pad"
@@ -63,7 +60,8 @@
    "role": "suspended_cymbal",
    "def": "cymbal.suspended.vcsl"
   },
-  {"role": "strings_spiccato", "def": "strings.ensemble.vsco", "fallback": "synth.strings", "override": {"articulation": "spic"}}
+  {"role": "strings_spiccato", "def": "strings.ensemble.vsco", "fallback": "synth.strings", "override": {"articulation": "spic"}},
+  {"role": "harp", "def": "harp.vcsl", "fallback": "synth.pluck"}
  ],
  "wanted": [
   {
@@ -90,16 +88,6 @@
    "role": "cymbals_gong",
    "why": "weak",
    "note": "the suspended cymbal is now a pool role (vcsl, rated positive: 5.39 dB from the Iowa MIS and Philharmonia references, attack and decay inside the band; its recorded swells and rolls are pieces). Clash cymbals (cymbal.clash.vcsl) weak: 1.7 dB in spectrum but the attack measure fails (15 ms against the references' 65 ms). Tam-tam (gong.vcsl) weak: 14.3 dB from the Iowa and Philharmonia tam-tams (a smaller, brighter instrument). No own instrument to A/B with; vsco2ce not tried (librarian, 2026-12-01)"
-  },
-  {
-   "role": "piano",
-   "why": "weak",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): salamander_grand > headroom_piano; none is a bank definition yet"
-  },
-  {
-   "role": "harp",
-   "why": "missing",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): vcsl > vsco2ce > etherealwinds_harp; no definition and no own harp"
   },
   {
    "role": "hall_reverb",

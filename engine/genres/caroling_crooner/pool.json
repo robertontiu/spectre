@@ -6,8 +6,8 @@
   {"role": "lead_trumpet", "def": "synth.brass", "override": {"synth": {"section": "trumpets", "players": 1}}},
   {"role": "lead_vibraphone", "def": "synth.vibraphone"},
   {"role": "lead_violin", "def": "synth.violin"},
-  {"role": "piano", "def": "synth.jazzpiano"},
-  {"role": "archtop_guitar", "def": "synth.archtop"},
+  {"role": "piano", "def": "piano.grand.headroom", "fallback": "synth.jazzpiano"},
+  {"role": "archtop_guitar", "def": "guitar.archtop.shinyguitar", "fallback": "synth.archtop"},
   {"role": "upright_bass", "def": "bass.upright.meatbass.pizz", "fallback": "synth.upright"},
   {"role": "kit", "def": "synth.jazzkit"},
   {"role": "strings_section", "def": "strings.ensemble.vsco", "fallback": "synth.strings"},
@@ -16,21 +16,17 @@
   {"role": "flute", "def": "synth.woodwind", "override": {"synth": {"instrument": "flute"}}},
   {"role": "clarinet", "def": "synth.woodwind", "override": {"synth": {"instrument": "clarinet"}}},
   {"role": "celesta", "def": "synth.celesta"},
-  {"role": "glockenspiel", "def": "synth.glockenspiel"},
-  {"role": "chimes", "def": "synth.bell"},
-  {"role": "sleigh_bells", "def": "perc.sleighbells.vcsl", "fallback": "synth.sleighbellskit"}
+  {"role": "glockenspiel", "def": "glockenspiel.vcsl", "fallback": "synth.glockenspiel"},
+  {"role": "chimes", "def": "chimes.vcsl", "fallback": "synth.bell"},
+  {"role": "sleigh_bells", "def": "perc.sleighbells.vcsl", "fallback": "synth.sleighbellskit"},
+  {"role": "harp", "def": "harp.vcsl", "fallback": "synth.pluck"}
  ],
  "wanted": [
   {"role": "trumpet_muted", "why": "missing", "note": "the idiom's first-choice lead (a muted or soft trumpet or cornet over strings: docs/genres/caroling_crooner/reference.md 'The instrumental record'). Librarian (jazz_bigband row): vsco2ce (straight and harmon mute samples) > own synth; the own `brass` has no mute. Not a bank definition yet"},
   {"role": "lead_trumpet", "why": "weak", "note": "librarian (jazz_swing_combo row): vsco2ce > iowa_mis > own synth; the own `brass` trumpet is fitted as an orchestral section, with no falls, scoops or half-valve, so the tenor `sax` is the working default lead"},
-  {"role": "harp", "why": "missing", "note": "librarian (caroling row): vcsl > vsco2ce > etherealwinds_harp (CC BY 4.0, credit). No own harp exists; glissandi into a new section are written for the celesta or left out until then"},
   {"role": "wordless_chorus", "why": "missing", "note": "the 'ooh' pad of the records (an instrument, V2 section 9). Librarian 2026-12-01: musescore_general (MIT; definitions choir.aahs.msgeneral, choir.oohs.msgeneral) rated weak, a General MIDI pad of one looped layer, not measured (no legal choir recording at hand). A better candidate is not installable yet: epic-choir (github.com/thepok/epic-choir, CC BY 4.0 verified on its page and on VocalSet's Zenodo record; SATB vowels of real singers) ships its samples as four release zips with no top folder, which the bank's archive install cannot express (one url, one top folder); not evaluated. The engine's `choir` and `vox2choir` synths and singer tracks with vox instrument are named directly"},
   {"role": "kit", "why": "weak", "note": "librarian (jazz_swing_combo row): brushes swirly_drums > drskit; sticks virtuosity_drums > drskit > naked_drums. The own brush sweep is synthesized noise and needs the static guard (palette.md)"},
-  {"role": "piano", "why": "weak", "note": "librarian (jazz_swing_combo row): salamander_grand > headroom_piano > vcsl > iowa_mis > own synth; not yet bank definitions"},
-  {"role": "archtop_guitar", "why": "weak", "note": "librarian (jazz_swing_combo row): shinyguitar > black_green_guitars > own synth; not yet bank definitions"},
-  {"role": "lead_vibraphone", "why": "weak", "note": "librarian (jazz_swing_combo row): vcsl > iowa_mis > own synth; not yet bank definitions"},
-  {"role": "glockenspiel", "why": "weak", "note": "librarian (caroling row): vcsl > vsco2ce > own synth; not yet bank definitions"},
-  {"role": "chimes", "why": "weak", "note": "librarian (caroling row, tubular bells): vcsl > freepats_misc > vsco2ce; the own `bell` is an FM approximation"},
+  {"role": "lead_vibraphone", "why": "weak", "note": "vcsl (definition vibraphone.vcsl) rated weak by the jazz_swing_combo librarian: far closer than the own synth in spectrum and decay against the Iowa vibraphone references (5.66 dB against 14.42), but its soft-mallet attack fails the measure (27.5 ms against 17.5 ms) and the blind phrase could not tell them apart; F3-G#3 are dead notes. iowa_mis is reference recordings, not a playable library. The own vibraphone stays"},
   {"role": "room_reverb", "why": "missing", "note": "librarian (jazz_swing_combo row): aachen_air > voxengo_ir; a mix return, not a pool instrument: the bank has no impulse-response definitions, the engine reverb stands in for the room and the chamber"}
  ]
 }

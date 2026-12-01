@@ -54,10 +54,7 @@
    "def": "synth.cello"
   },
   {"role": "strings", "def": "strings.ensemble.vsco", "fallback": "synth.strings"},
-  {
-   "role": "organ",
-   "def": "synth.organ"
-  },
+  {"role": "organ", "def": "organ.pipe.vcsl", "fallback": "synth.organ"},
   {
    "role": "handbells",
    "def": "synth.bell"
@@ -70,19 +67,13 @@
    "role": "celesta",
    "def": "synth.celesta"
   },
-  {
-   "role": "glockenspiel",
-   "def": "synth.glockenspiel"
-  },
+  {"role": "glockenspiel", "def": "glockenspiel.vcsl", "fallback": "synth.glockenspiel"},
   {
    "role": "sleigh_bells",
    "def": "perc.sleighbells.vcsl",
    "fallback": "synth.sleighbellskit"
   },
-  {
-   "role": "piano",
-   "def": "synth.piano"
-  },
+  {"role": "piano", "def": "piano.grand.headroom", "fallback": "synth.piano"},
   {
    "role": "guitar",
    "def": "synth.acguitar"
@@ -104,7 +95,8 @@
      "instrument": "oboe"
     }
    }
-  }
+  },
+  {"role": "harp", "def": "harp.vcsl", "fallback": "synth.pluck"}
  ],
  "wanted": [
   {
@@ -133,31 +125,7 @@
    "note": "librarian: vsco2ce > iowa_mis > musescore_general; no cornet, euphonium or flugelhorn model: trumpet and trombone stand in (palette.caroling.R5)"
   },
   {"role": "violin", "why": "weak", "note": "the SATB string lines. vsco2ce (definition violin.solo.vsco) rated negative: closer than the own violin on single notes against the Iowa MIS violin references (4.17 dB, own 5.41), but it fails the attack measure and the blind phrase went to the own synth (5.22 against 6.30 dB); a classical solo violin with no legato, slides, graces or trills. The sampled sections are rated positive and can be named by definition for a section line (strings.violins.vsco, strings.cellos.vsco; strings.violas.vsco failed the attack measure); the role `strings` plays the sampled ensemble (ratings: engine/third_party.json bank.ratings, 2026-12-01)"},
-  {
-   "role": "organ",
-   "why": "weak",
-   "note": "librarian: vcsl > vsco2ce > own synth > freepats_organs (pipe organ); not yet bank definitions"
-  },
-  {
-   "role": "handbells",
-   "why": "weak",
-   "note": "librarian: vcsl > own synth (handbells, handchimes); the own `bell` is a generic bell, no hand-chime model"
-  },
-  {
-   "role": "harp",
-   "why": "missing",
-   "note": "librarian: vcsl > vsco2ce > etherealwinds_harp; no own harp model"
-  },
-  {
-   "role": "glockenspiel",
-   "why": "weak",
-   "note": "librarian: vcsl > vsco2ce > own synth"
-  },
-  {
-   "role": "piano",
-   "why": "weak",
-   "note": "librarian: salamander_grand > headroom_piano"
-  },
+  {"role": "handbells", "why": "weak", "note": "vcsl (definition handchimes.vcsl, CC0) rated weak: hand chimes (tuned tubes), not cast handbells, one dynamic, and no legal reference recording of either was found to measure against (Iowa MIS and VSCO 2 CE have none). The own `bell` stays: a generic bell, no hand-chime model"},
   {
    "role": "church_reverb",
    "why": "missing",
