@@ -112,12 +112,23 @@ def _apply(eff, s):
             eff[k] = s[k]
 
 
-def effective(cid, step, genre=None):
+def strand_config(genre, strand):
+    """The genre's `strands[strand]` block ({} when there is none): {"checks": {...}, "steps": {step: {...}}}, the
+    settings a brief.strand overrides on top of the genre's own (V2 2.3: one genre, several strands)."""
+    if not strand:
+        return {}
+    S = (genre_config(genre).get("strands") or {})
+    return S.get(strand) or {}
+
+
+def effective(cid, step, genre=None, strand=None):
     """The resolved setting of one check at one step: {id, step, severity, params, source, reason, rules, what,
-    origin} (origin: which layers of config set it)."""
+    origin} (origin: which layers of config set it). Order: base, base per-step, genre, genre per-step, then the
+    brief strand's block (`strands.<strand>.checks`, then `strands.<strand>.steps`)."""
     B = base()
     c = B["checks"].get(cid)
     G = genre_config(genre)
+    S = strand_config(genre, strand)
     prim = (c or {}).get("primary")
     eff = {"id": cid, "step": step, "severity": "error", "params": {}, "source": None, "reason": None,
            "rules": [], "what": "", "origin": []}
@@ -127,24 +138,27 @@ def effective(cid, step, genre=None):
         eff["origin"].append("base")
     for label, s in (("base.steps", (B.get("steps", {}).get(step) or {}).get(cid)),
                      ("genre", (G.get("checks") or {}).get(cid)),
-                     ("genre.steps", ((G.get("steps") or {}).get(step) or {}).get(cid))):
+                     ("genre.steps", ((G.get("steps") or {}).get(step) or {}).get(cid)),
+                     ("strand", (S.get("checks") or {}).get(cid)),
+                     ("strand.steps", ((S.get("steps") or {}).get(step) or {}).get(cid))):
         if s is not None:
             _apply(eff, norm_setting(s, prim))
             eff["origin"].append(label)
     return eff
 
 
-def ids_for(steps, genre=None):
+def ids_for(steps, genre=None, strand=None):
     """The check ids that run for a unit of these steps (library steps and merge ids such as song, loop): the base
     checks listing any of them, the base per-step additions, and the genre's per-step additions; base order first."""
     B, G = base(), genre_config(genre)
+    S = strand_config(genre, strand)
     out = []
     for cid, c in B["checks"].items():
         if c.get("builtin"):
             continue
         if set(c.get("steps", [])) & set(steps):
             out.append(cid)
-    for src in (B.get("steps", {}), G.get("steps") or {}):
+    for src in (B.get("steps", {}), G.get("steps") or {}, S.get("steps") or {}):
         for st in steps:
             for cid in (src.get(st) or {}):
                 if cid not in out and not cid.startswith("_"):
@@ -152,13 +166,14 @@ def ids_for(steps, genre=None):
     return out
 
 
-def step_of(cid, steps, genre=None):
+def step_of(cid, steps, genre=None, strand=None):
     """Which of the unit's steps a check runs for (the first one listing it)."""
     B, G = base(), genre_config(genre)
+    S = strand_config(genre, strand)
     c = B["checks"].get(cid) or {}
     for st in steps:
         if st in c.get("steps", []) or cid in (B.get("steps", {}).get(st) or {}) or \
-                cid in ((G.get("steps") or {}).get(st) or {}):
+                cid in ((G.get("steps") or {}).get(st) or {}) or cid in ((S.get("steps") or {}).get(st) or {}):
             return st
     return steps[0] if steps else None
 

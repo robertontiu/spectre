@@ -35,6 +35,9 @@ Schema (every key but `about`, `source`, `light`, `either_order`, `tempo_key` an
     "voice_keeps_lead": "reason",          optional (V2 9): in voice mode a sung vocal usually REPLACES the instrument
                                            lead; a genre whose research keeps the instrument lead beside the vocal
                                            (joc: the violin leads, the voice sings the slow opening) says so here
+    "brief_keys": {"pocket": "reason"},     optional: brief.json keys the genre's docs add beyond the shared ones
+                                           (hiphop `pocket`, electronic `cut`): key -> the doc rule that asks for it;
+                                           layers.validate accepts them in this genre's brief and nowhere else
     "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {"master": "opus"}}
                                            the model per step (V2 section 10). A session's creative-model override
                                            (prompt time, `tools/v2.py init --creative-model`) replaces the creative
@@ -50,6 +53,7 @@ both are merges (psytrance: Loop[P+G] then [P+M]); its layer is then owned by ea
   unit_of(wf, step)      the first unit id that runs a step (None if skipped)
   units_of(wf, step)     every unit id that runs a step, in run order
   tempo_layer(wf)        the layer that holds bpm and key
+  brief_keys(wf)         the genre's extra brief.json keys ({key: reason})
   voice_keeps_lead(wf)   the genre's reason to keep the instrument lead beside a sung vocal (None = the vocal replaces it)
   model_for(wf, unit, role="creative", override=None)
   steps_run_cap(wf)      the hard cap on steps run per track: 2 x the number of units (V2 section 12)
@@ -188,7 +192,7 @@ def validate(wf, folder=None):
     lib = L.lib()
     ids = L.step_ids()
     known = {"genre", "about", "source", "steps", "merge", "light", "either_order", "skip", "loops_back",
-             "priority", "bass", "tempo_key", "models", "voice_keeps_lead", "_note"}
+             "priority", "bass", "tempo_key", "models", "voice_keeps_lead", "brief_keys", "_note"}
     for k in wf:
         if k not in known and not k.startswith("_"):
             errs.append(f"unknown key '{k}'")
@@ -197,6 +201,18 @@ def validate(wf, folder=None):
             errs.append(f"missing required key '{k}'")
     if errs:
         return errs
+    bk = wf.get("brief_keys")
+    if bk is not None:
+        if not isinstance(bk, dict):
+            errs.append("brief_keys must be an object {key: reason}")
+        else:
+            from v2 import layers as LY
+            for k, why in bk.items():
+                if not (isinstance(why, str) and why.strip()):
+                    errs.append(f"brief_keys.{k}: needs a reason (the doc rule that asks for it)")
+                own = LY.TOP.get(k)
+                if any(k in v for ly, v in LY.LAYER_KEYS.items() if ly != "brief") or (own and own != "brief"):
+                    errs.append(f"brief_keys.{k}: another layer owns this key")
     if folder and wf["genre"] != folder:
         errs.append(f"genre '{wf['genre']}' does not match its folder '{folder}'")
     mg = {}
@@ -351,3 +367,9 @@ def voice_keeps_lead(wf):
     """The genre's reason to keep an instrument lead beside a sung vocal in voice mode (V2 9), or None."""
     v = (wf or {}).get("voice_keeps_lead")
     return v if isinstance(v, str) and v.strip() else None
+
+
+def brief_keys(wf):
+    """The genre's extra brief.json keys ({key: reason}; {} when it adds none)."""
+    v = (wf or {}).get("brief_keys")
+    return dict(v) if isinstance(v, dict) else {}

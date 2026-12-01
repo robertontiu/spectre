@@ -209,12 +209,27 @@ def _tempo_holder(layers, tempo_layer):
     return have[0] if have else None
 
 
+def genre_brief_keys(data):
+    """The extra brief keys of the genre a brief names (workflow.json `brief_keys`), or an empty set."""
+    g = (data or {}).get("genre")
+    if not g:
+        return set()
+    try:
+        from v2 import workflow as W
+        return set(W.brief_keys(W.load(g)))
+    except Exception:
+        return set()
+
+
 def validate_layer(ly, data, tempo_layer=None):
-    """Errors in one layer file on its own: keys it may not hold, container types, keys of tracks and sections."""
+    """Errors in one layer file on its own: keys it may not hold, container types, keys of tracks and sections.
+    A brief may also hold its genre's `brief_keys` (workflow.json)."""
     errs = []
     if ly not in LAYERS:
         return [f"unknown layer '{ly}'"]
     allowed = set(LAYER_KEYS[ly])
+    if ly == "brief":
+        allowed |= genre_brief_keys(data)
     if ly in MUSICAL and (tempo_layer is None or tempo_layer == ly):
         allowed |= set(TEMPO_KEYS)
     for k, v in data.items():

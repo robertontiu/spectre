@@ -35,7 +35,20 @@ Tests: `tools/test_checks.py` (synthetic fixtures). Lint of the docs against thi
 
 A setting is `"off"`, `"warn"`, `"error"`, `[severity, value-or-params, reason]` or
 `{severity, params, reason, source}`; a bare value sets the check's `primary` parameter. Resolution: base check, then
-base per-step, then genre check, then genre per-step. Every genre setting carries its reason (the doc rule it follows).
+base per-step, then genre check, then genre per-step, then the brief strand's block. Every genre setting carries its
+reason (the doc rule it follows).
+
+**Strands.** A genre with several strands (jazz_contemporary acoustic/groove, hiphop boom_bap/trap/drill, cinematic,
+chamber) puts the settings that differ in a `strands` block, picked by `brief.strand` (or `brief.proposed.strand`):
+
+```json
+"strands": {"groove": {"checks": {"groove.swing_ratio": ["off", null, "groove strand plays straight (groove.jazz_contemporary.R2)"]},
+                       "steps":  {"mix": {"mix.low_end": ["error", {"max_db": 3}, "electric bass forward (mix.jazz_contemporary.R4)"]}}}}
+```
+
+A strand block may switch a check on at a step (like the genre's `steps`) and overrides the genre's own settings; a
+strand without a block runs the genre's settings. `tools/v2.py check --list --genre G --strand S` prints the result.
+Checks that still read `by_strand` params (electronic, hiphop) keep working; new strand differences go in the block.
 
 ## Marks: the declarations checks read
 

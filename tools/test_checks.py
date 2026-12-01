@@ -97,6 +97,22 @@ def test_resolution_order():
         assert CF.ids_for(["s3"]) == []
 
 
+def test_strand_block():
+    base = _base(**{"t.a": {"params": {"max": 1}, "primary": "max", "source": "hand-tuned"}})
+    g = {"extends": "base", "checks": {"t.a": ["warn", 4, "genre reason"]},
+         "strands": {"groove": {"checks": {"t.a": ["error", 7, "groove strand reason"]},
+                                "steps": {"s3": {"t.a": ["off", None, "strand adds and silences"]}}}}}
+    with Synthetic(base, g):
+        assert CF.effective("t.a", "s", "g")["params"]["max"] == 4
+        e = CF.effective("t.a", "s", "g", "groove")
+        assert (e["severity"], e["params"]["max"], e["reason"]) == ("error", 7, "groove strand reason")
+        assert e["origin"][-1] == "strand"
+        assert CF.effective("t.a", "s", "g", "acoustic")["params"]["max"] == 4  # a strand without a block
+        assert CF.ids_for(["s3"], "g") == [] and CF.ids_for(["s3"], "g", "groove") == ["t.a"]
+        assert CF.effective("t.a", "s3", "g", "groove")["severity"] == "off"
+        assert CF.step_of("t.a", ["s2", "s3"], "g", "groove") == "s3"
+
+
 def test_genre_never_extends_a_genre():
     with Synthetic(_base(), {"extends": "jazz"}):
         try:
@@ -154,11 +170,18 @@ def test_genre_configs_resolve():
         G = CF.genre_config(g)
         if not G:
             continue
-        ids = set(G.get("checks") or {}) | {c for s in (G.get("steps") or {}).values() for c in s}
-        assert ids <= reg, (g, sorted(ids - reg))
-        for st, d in (G.get("steps") or {}).items():
-            for cid in d:
-                CF.effective(cid, st, g)  # raises on a bad setting
+        blocks = [(None, G)] + [(n, b) for n, b in (G.get("strands") or {}).items() if not n.startswith("_")]
+        for strand, B in blocks:
+            ids = set(B.get("checks") or {}) | {c for s in (B.get("steps") or {}).values() for c in s}
+            ids = {c for c in ids if not c.startswith("_")}
+            assert ids <= reg, (g, strand, sorted(ids - reg))
+            for st, d in (B.get("steps") or {}).items():
+                for cid in d:
+                    if not cid.startswith("_"):
+                        CF.effective(cid, st, g, strand)  # raises on a bad setting
+            for cid in (B.get("checks") or {}):
+                if not cid.startswith("_"):
+                    CF.effective(cid, None, g, strand)
 
 
 # ---------------------------------------------------------------- real checks on a synthetic layer set
@@ -438,6 +461,23 @@ def test_brief_metre_and_tempo_plan():
     r = bf(_ctx({"brief": dict(base, metre="5/4")}), "brief", dict(_params("brief.fields"), metres=["3/4", "6/8"]))
     assert any("5/4" in i for i in r["items"])
     assert LY.validate_layer("brief", dict(base, metre="3/4", tempo_plan={"a": 90})) == []
+
+
+def test_genre_brief_keys():
+    import v2.workflow as W
+    wf = W.load("jazz_swing_combo")
+    assert W.brief_keys(wf) == W.brief_keys(None) == {} or isinstance(W.brief_keys(wf), dict)
+    orig = W.load
+    W.load = lambda g: dict(orig("jazz_swing_combo"), brief_keys={"pocket": "brief.hiphop.R1"})
+    try:
+        b = {"genre": "x", "lead_mode": "instrument", "pocket": "laid back"}
+        assert LY.validate_layer("brief", b) == []
+        assert LY.validate_layer("brief", dict(b, genre=None)) != []  # without the genre it is not allowed
+        bad = dict(orig("jazz_swing_combo"), brief_keys={"tracks": "x", "pocket": ""})
+        errs = W.validate(bad)
+        assert any("tracks" in e for e in errs) and any("pocket" in e for e in errs), errs
+    finally:
+        W.load = orig
 
 
 def test_calibrated_checks():

@@ -63,7 +63,7 @@ def _message(cid, status, r):
 
 
 def run_one(ctx, cid, step, audio=True):
-    eff = config.effective(cid, step, ctx.genre)
+    eff = config.effective(cid, step, ctx.genre, ctx.strand)
     chk = get(cid)
     base = {"id": cid, "step": step, "severity": eff["severity"], "source": eff["source"], "rules": eff["rules"],
             "reason": eff.get("reason"), "value": None, "threshold": None}
@@ -114,8 +114,8 @@ def run_unit(sdir, unit, steps=None, layers=None, genre=None, ids=None, audio=Tr
     if unit and unit not in steps:
         steps.append(unit)
     ctx.steps = steps
-    want = list(ids) if ids else config.ids_for(steps, ctx.genre)
-    return [run_one(ctx, cid, config.step_of(cid, steps, ctx.genre), audio=audio) for cid in want]
+    want = list(ids) if ids else config.ids_for(steps, ctx.genre, ctx.strand)
+    return [run_one(ctx, cid, config.step_of(cid, steps, ctx.genre, ctx.strand), audio=audio) for cid in want]
 
 
 def run_step(sdir, step, **kw):

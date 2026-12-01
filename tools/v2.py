@@ -225,9 +225,10 @@ def cmd_check(a):
             c = CF.base()["checks"].get(cid, {})
             sts = steps or (c.get("steps") or ["(genre)"])
             for st in sts:
-                if steps and cid not in CF.ids_for(steps, a.genre):
+                strand = getattr(a, "strand", None)
+                if steps and cid not in CF.ids_for(steps, a.genre, strand):
                     continue
-                eff = CF.effective(cid, st if st != "(genre)" else None, a.genre)
+                eff = CF.effective(cid, st if st != "(genre)" else None, a.genre, strand)
                 rows.append({"id": cid, "step": st, "severity": eff["severity"], "params": eff["params"],
                              "source": eff["source"], "needs": list(CK.get(cid).needs)})
         if a.json:
@@ -659,6 +660,7 @@ def main(argv=None):
     p.add_argument("--id", action="append", help="run only this check id (repeat)")
     p.add_argument("--no-audio", action="store_true", help="skip the checks that read a render")
     p.add_argument("--list", action="store_true", help="list the registry instead")
+    p.add_argument("--strand", help="with --list: the brief strand whose checks.json `strands` block applies")
     p.add_argument("--genre", help="with --list: the genre whose checks.json applies")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_check)

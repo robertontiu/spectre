@@ -110,6 +110,12 @@ class Ctx:
         return self._genre or self.state.get("genre") or self.layer("brief").get("genre")
 
     @property
+    def strand(self):
+        """brief.strand (or brief.proposed.strand): selects the genre checks.json `strands` block."""
+        b = self.layer("brief")
+        return b.get("strand") or (b.get("proposed") or {}).get("strand")
+
+    @property
     def wf(self):
         def f():
             if self._wf is not None:
