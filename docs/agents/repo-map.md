@@ -45,6 +45,9 @@ engine/
   oversample.py   every waveshaper's oversampling (8x, 16x for the hottest stages; a cascade of 2x Kaiser FIRs) and
                   antiderivative antialiasing (ADAA1); `shape`, `tanh_norm`, `tanh_gain`, `knee_clip`, `oversampling(k)`
                   (docs/MANUAL.md "Oversampled distortion"; tools/test_oversample.py)
+  stemcache.py    the render's stem cache and the master's output cache: keys on every input (code, settings, notes,
+                  bank files, the random-stream state), LRU to a size cap, identical output (docs/MANUAL.md "Render
+                  cache"; tools/test_stem_cache.py)
   mixbus.py       production (opt-in): stacks (`layers`), role EQ presets from eqmaps.json, group buses, named returns
                   (several reverbs/delays, filtered, ducked), fx ott / dyneq / clip / mseq, correlated humanizing
   synth.py        production sounds: `supersaw` model 2 (Szabo), `polysynth` (LFOs, envelopes, drift), `sub`, kick
