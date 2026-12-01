@@ -290,11 +290,17 @@ def step_begin(sdir, unit, model=None, requested_by=None, reason=None, lock=None
                                "(--out-of-order to run it anyway; it is recorded)")
         if missing:
             notes.append(f"out of order: before {missing}")
-    rnd = sum(1 for r in st["steps_run"][pass_base(st):] if r["unit"] == unit and r.get("result") in ("pass", "fail")) + 1
+    from . import queue as QU
+    # round: the review round this run leads to (numbered as the review pack numbers it); attempt: the unit's
+    # finished runs in this pass + 1
+    rnd = QU.next_review_round(QU.load(sdir), unit)
+    attempt = sum(1 for r in st["steps_run"][pass_base(st):]
+                  if r["unit"] == unit and r.get("result") in ("pass", "fail")) + 1
     u = W.unit(wf, unit)
     mdl = model or W.model_for(wf, unit, override=st.get("creative_model"))
     snapshot(sdir)
-    cur = {"unit": unit, "steps": u["steps"], "layers": u["layers"], "model": mdl, "round": rnd, "began": _now(),
+    cur = {"unit": unit, "steps": u["steps"], "layers": u["layers"], "model": mdl, "round": rnd, "attempt": attempt,
+           "began": _now(),
            "reopen": reopen, "requested_by": requested_by, "reason": reason, "lock": lock,
            "out_of_order": bool(notes)}
     if pss:
@@ -313,7 +319,8 @@ def step_begin(sdir, unit, model=None, requested_by=None, reason=None, lock=None
                 {(W.unit_of(wf, a) or a, W.unit_of(wf, b) or b) for a, b in allowed}:
             notes.append(f"{requested_by} -> {unit} is not one of the genre's loop-backs")
     SC.save(paths(sdir)["scorecard"], S)
-    return {"unit": unit, "layers": u["layers"], "model": mdl, "round": rnd, "reopen": reopen, "notes": notes,
+    return {"unit": unit, "layers": u["layers"], "model": mdl, "round": rnd, "attempt": attempt, "reopen": reopen,
+            "notes": notes,
             "cap": cap, "run": runs_used(st) + 1, "pass": pss["n"] if pss else 1}
 
 

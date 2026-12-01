@@ -429,6 +429,32 @@ def test_review_rounds():
         s.close()
 
 
+def test_step_and_review_rounds_agree():
+    """A step's round (step-begin, its pack) is the review round its run leads to, as the review pack numbers it
+    (028: a Mix re-run requested by Master was "round 2" in its pack and "round 1 of 2" in its review). The unit's
+    run count is kept apart, as `attempt`."""
+    s = _Sess()
+    try:
+        s.passes("brief")
+        s.reviewed()                                            # round 1 passed
+        st = SS.load_state(s.sdir)
+        st["steps_run"].append({"unit": "brief", "result": "fail", "reopen": True})   # a re-run whose checks failed
+        SS.save_state(s.sdir, st)
+        assert PK.step_pack(s.sdir, "brief")["round"] == 1
+        r = SS.step_begin(s.sdir, "brief", requested_by="palette", reason="test")
+        assert r["round"] == 1 and r["attempt"] == 3, r
+        assert "Review round 1 of 2" in PK.step_md(PK.step_pack(s.sdir, "brief"))
+        SS.step_end(s.sdir, abort=True)
+        s.passes("brief", by="palette")
+        assert QU.next_action(s.sdir)["round"] == 1 == PK.review_pack(s.sdir, "brief")["round"]
+        QU.record_review(s.sdir, "brief", "fail", ["brief.general.R1: no feeling"])
+        assert PK.step_pack(s.sdir, "brief")["round"] == 2
+        r = SS.step_begin(s.sdir, "brief", requested_by="review", reason="fix")
+        assert r["round"] == 2 and r["attempt"] == 4, r
+    finally:
+        s.close()
+
+
 def test_smart_invalidation_queues_only_failing_units():
     s = _Sess()
     try:

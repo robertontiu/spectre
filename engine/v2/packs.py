@@ -159,6 +159,7 @@ def step_pack(sdir, unit, inline=False):
             "ledger": ledger_text(sdir), "locks": locks_in_force(sdir),
             "open_items": [o for o in Q["open_items"]],
             "why": _why(Q, unit, st), "may_enqueue": ok, "enqueue_note": why_not,
+            "round": QU.next_review_round(Q, unit), "rounds": LIB.lib()["review_rounds"],
             "journal": os.path.join(_rel(sdir), "journal.md"),
             "layer_files": [os.path.join(_rel(sdir), "project", f"{ly}.json") for ly in
                             (LIB.layers() if u["layers"] == "all" else u["layers"])]}
@@ -171,6 +172,7 @@ def step_md(pack, inline=False):
          "", f"Session `{p['session']}`, genre `{p['genre']}`, model {p['model']}. "
          f"You own: {', '.join(p['layers']) if p['layers'] != 'all' else 'every layer'}"
          + (f" (light pass: {', '.join(p['light'])})" if p["light"] else "") + ".",
+         f"Review round {p['round']} of {p['rounds']}: the reviewer's pack for this run says the same round.",
          "", "## Why this run", ""]
     w = p["why"]
     if w["kind"] == "first":
