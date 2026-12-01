@@ -20,7 +20,7 @@ Read every doc listed in the pack **whole**, before you change anything: the sha
 - **Exactly one ledger block** at the end: decisions (one line each), locks (what later steps must not undo; `TEXT@layer:/json/pointer` for a machine-checked one), open items, the latest render and its readout. About 300 tokens at most.
   `python3 tools/v2.py ledger add <session> --decision ... --lock ... --open ... --render vNNN --readout ...`
   If your block changes before step-end (a value you locked moved, an open line was settled), rewrite it with `ledger replace` and the same flags; never edit `ledger.json` by hand.
-- Journal your decisions in `sessions/<session>/journal.md` as in v1 (nobody has to read it; the reviewer never does).
+- Journal your decisions in `sessions/<session>/journal.md` (nobody has to read it; the reviewer never does).
 
 ## The loop
 
@@ -40,7 +40,7 @@ You may **request** that an earlier unit re-run, rarely, when your rules cannot 
 
 ## Lead mode
 
-The pack states the track's lead mode (V2 9). **instrument** (default): an instrument plays the lead. **vocal_ready**: no lead sounds in the mix; the melody layer is the guide melody for a voice added elsewhere, exported as MIDI with a reference stem; keep 300 Hz-3 kHz clear where the guide sings; place fills between its phrases. Spectre does not sing (instrumentals only, 2026-12-01); a wordless synthesized voice (`vox2`, `vox2choir`, `choir`) is an instrument like any other.
+The pack states the track's lead mode (V2 9). **instrument** (default): an instrument plays the lead. **vocal_ready**: no lead sounds in the mix; the melody layer is the guide melody for a voice added elsewhere, exported as MIDI with a reference stem; keep 300 Hz-3 kHz clear where the guide sings; place fills between its phrases. Spectre does not sing (instrumentals only); a wordless synthesized voice (`vox2`, `vox2choir`, `choir`) is an instrument like any other.
 
 ## Report
 

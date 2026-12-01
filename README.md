@@ -82,7 +82,7 @@ It's an experiment, and the misses are part of the result:
 - **The ears are the bottleneck.** Quality is capped by what the agent can judge from pictures. Synthesized noise (hats, rain, breath) read as static on a phone before a phone view was added to the ears.
 - **The measuring stick can be wrong.** For a while every track was mastered toward pop and rock number-ones from 1950-2010, and producers carved sounds to fit it. Measured against genre catalogues, it was 3-6 dB short in the kick-and-bass band and, for choirs and scores, 7-12 dB too bright. All 15 tracks published at the time were remixed and remastered after this was found.
 - **Synthesis has limits.** Some instruments took several rounds to stop sounding synthetic (*First Light*'s clap), and the engine's dubstep sounds measured darker, peakier and narrower than recorded ones until they were fitted.
-- **Not every move works.** The journals record moves that measured as nothing, plans that didn't exist in the audio, and the producer's own counting mistakes. [`docs/LESSONS.md`](docs/LESSONS.md) keeps what each track taught.
+- **Not every move works.** The journals record moves that measured as nothing, plans that didn't exist in the audio, and the producer's own counting mistakes. [`docs/v2/retros.md`](docs/v2/retros.md) keeps what each track taught.
 
 ## The research behind it
 
@@ -91,7 +91,7 @@ It's an experiment, and the misses are part of the result:
 - A. Gabrielsson & E. Lindström, "The role of structure in the musical expression of emotions", in P. N. Juslin & J. A. Sloboda (eds.), *Handbook of Music and Emotion*, Oxford University Press, 2010. Which musical features carry which emotions.
 - A. Danielsen (ed.), *Musical Rhythm in the Age of Digital Reproduction*, Ashgate, 2010. Microrhythm and groove in programmed music.
 - Spotify for Artists, ["Loudness normalization"](https://support.spotify.com/artists/article/loudness-normalization/). Loudness and true-peak targets for the mastering stage.
-- Genre research, one brief per genre, with sources, strands and measured targets: [hip hop](docs/HIPHOP.md), [Romanian](docs/genres/romanian/README.md), [Ukrainian](docs/genres/ukrainian/README.md) and [Latvian](docs/genres/latvian/README.md) folk fusion, [trance](docs/genres/trance/), [pop rock](docs/POP_ROCK.md), [joc țigănesc](docs/genres/joc_tiganesc/README.md), [caroling](docs/genres/caroling/README.md), [Latin pop](docs/LATIN_POP.md), [chamber score](docs/CHAMBER_SCORE.md), [dubstep](docs/genres/dubstep/), [cinematic hybrid](docs/CINEMATIC_HYBRID.md). Production craft: [`docs/CRAFT.md`](docs/CRAFT.md), [`docs/PRODUCTION.md`](docs/PRODUCTION.md). Mastering and the era targets: [`docs/MASTERING.md`](docs/MASTERING.md). The v2 step docs: [`docs/steps/`](docs/steps) and [`docs/genres/`](docs/genres).
+- Genre research, one brief per genre, with sources, strands and measured targets: [hip hop](docs/HIPHOP.md), [Romanian](docs/genres/romanian/README.md), [Ukrainian](docs/genres/ukrainian/README.md) and [Latvian](docs/genres/latvian/README.md) folk fusion, [trance](docs/genres/trance/), [pop rock](docs/POP_ROCK.md), [joc țigănesc](docs/genres/joc_tiganesc/README.md), [caroling](docs/genres/caroling/README.md), [Latin pop](docs/LATIN_POP.md), [chamber score](docs/CHAMBER_SCORE.md), [dubstep](docs/genres/dubstep/), [cinematic hybrid](docs/CINEMATIC_HYBRID.md). Production research, beat craft and every source: [`docs/steps/SOURCES.md`](docs/steps/SOURCES.md). Mastering: [`docs/agents/mastering.md`](docs/agents/mastering.md); the era targets: [`docs/agents/genre-research.md`](docs/agents/genre-research.md). The v2 step docs: [`docs/steps/`](docs/steps) and [`docs/genres/`](docs/genres).
 
 ## Try it yourself
 
@@ -112,7 +112,7 @@ First the agent sets up the studio: a Python virtual environment with the packag
 ## Want to know more?
 
 - [`examples/showcase/`](examples/showcase): two complete sessions, from brief to master
-- [`docs/LESSONS.md`](docs/LESSONS.md): what each track taught, and what carries across genres
+- [`docs/v2/retros.md`](docs/v2/retros.md): what each track taught, and the rules it changed
 - [`AGENTS.md`](AGENTS.md): where agents start (the rules every agent follows and what to read per role); the technical handbook (the sound engine, the hand, the ears, the mastering stage, how a session is run) is in [`docs/agents/`](docs/agents)
 
 ## Third-party resources

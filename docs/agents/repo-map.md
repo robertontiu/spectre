@@ -37,11 +37,11 @@ engine/
                   share per stem, occupancy, low-mid build-up, crest, flags against the genre's EQ map, stack view
   seams.py        ears for form (`listen --seams`, `listen --coherence`; analysis only): the step and the preparation
                   at every section boundary, flags for forced seams; section x section motif, pitch, palette and timbre
-                  similarity, flags for a track split into two songs (docs/PRODUCTION.md 4b)
+                  similarity, flags for a track split into two songs (docs/steps/SOURCES.md 4b)
   tension.py      ears for the ride (`listen --tension --events --loops --ring`; analysis only): a per-bar tension
                   curve and the rise of every respiro into its drop; events the loop did not predict (freezes, kick
                   stops, fills, hits) and their approach; runs of near-identical bars; persistent ringing tones named
-                  by stem (docs/PRODUCTION.md 4c)
+                  by stem (docs/steps/SOURCES.md 4c)
   oversample.py   every waveshaper's oversampling (8x, 16x for the hottest stages; a cascade of 2x Kaiser FIRs) and
                   antiderivative antialiasing (ADAA1); `shape`, `tanh_norm`, `tanh_gain`, `knee_clip`, `oversampling(k)`
                   (docs/MANUAL.md "Oversampled distortion"; tools/test_oversample.py)
@@ -82,10 +82,10 @@ engine/
                   `suscymbal` (fitted by fit_drums.py), `braam`, `impact`, `whoosh`, `shepard`, `vox2choir`, `accordion`;
                   the double-bass section is in chamber.py, the `hall` return in spacefx.py
   eqmaps.json     the genre EQ maps as data (per role: high-pass, cut and owned regions; core roles), from the genre docs
-  master.py       the release mastering stage (see docs/MASTERING.md)
+  master.py       the release mastering stage (see docs/agents/mastering.md)
   genres.json     genre configurations (target curve, loudness and mastering settings, length, form, tempo, sources);
                   `studio.py master --genre <name>`, no default genre
-  targets.json    the era target curves with provenance (written by tools/refcurve.py; docs/MASTERING.md "Era targets")
+  targets.json    the era target curves with provenance (written by tools/refcurve.py; docs/agents/genre-research.md "Era targets")
   v2/             the v2 workflow (docs/V2.md): steps.json (the step library: 12 steps, their layers, the Song and
                   Loop merges, bass homes, models, the ledger cap), library.py, workflow.py (genre workflow schema,
                   loader, validation), layers.py (the layered project: ownership map, merge, split, validate; studio.py
@@ -115,7 +115,8 @@ docs/
                   lead modes, models
   steps/          the v2 shared step library: one knowledge doc per step (rule ids tagged [tool] / [judge] / [guide]),
                   README.md (rule ids, rule room, how genre configs override, how reviewer docs derive); review/<step>.md
-                  the reviewer docs ([judge] goals only)
+                  the reviewer docs ([judge] goals only); SOURCES.md (source ids, citations, rule provenance, the
+                  production research, beat craft and the lessons log, for readers; never in a pack)
   genres/<genre>/ a v2 genre: README.md (research, sources, pool and lead modes), <step>.md genre configs,
                   review/<step>.md genre reviewer goals, workflow.md; machine side in engine/genres/<genre>/
   review-goals.lock.json  hashes of every [judge] rule's text, for tools/docs_lint.py's drift check
@@ -123,11 +124,8 @@ docs/
                   librarian's per-instrument findings), control-run1-analysis.md (rule room from 024-027); rulings.jsonl
                   (the resolver's rulings log, written by tools/v2.py resolve apply)
   agents/         the agent handbook AGENTS.md routes to (project, repo map, engine rules and setup, track storage,
-                  git, known limits)
+                  git, known limits, genre research checklist and era targets, mastering research)
   MANUAL.md       the studio manual the step agents read (project format, layers, commands, how to read the ears)
-  CRAFT.md        beat craft brief: groove, drums, 808, harmony, timbre, arrangement, transitions, mix
-  MASTERING.md    mastering research brief and how master.py implements it
-  LESSONS.md      what each session taught us; read before changing the agent prompt or engine
 prompts/
   control/        control-test briefs given word for word to several runs (fixed-point.md) and their results (README.md)
   v2/             v2 session templates: step.md (a step agent), reviewer.md (Sonnet, [judge] goals and the output
@@ -151,9 +149,9 @@ tools/
   upload_track.py publishes a track: its uuid in tracks.json, its session files to the S3 bucket under that uuid,
                   verified; --check compares the bucket with tracks.json, --fetch restores a session folder
                   (docs/agents/track-storage.md)
-  pestana_ltas.py derives the measured mastering curves from Pestana et al. (2013), Fig. 5 (see docs/MASTERING.md)
+  pestana_ltas.py derives the measured mastering curves from Pestana et al. (2013), Fig. 5 (see docs/agents/mastering.md)
   refcurve.py     era target curves: from the open catalogue (MusicBrainz + AcousticBrainz, no audio) or from local
-                  reference masters (analysis only); n, spread, provenance (docs/MASTERING.md "Era targets")
+                  reference masters (analysis only); n, spread, provenance (docs/agents/genre-research.md "Era targets")
   catalogue_stats.py  the genre docs' catalogue numbers (album lengths, tempos, keys, est. loudness; trance radio
                   edits; era rows; the ReplayGain-to-LUFS calibration) and the commands that rebuild engine/targets.json
   export_midi.py  a project -> Standard MIDI File (format 1, one MIDI track per track, GM programs, drums on

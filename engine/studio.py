@@ -1791,7 +1791,7 @@ def main():
             raise SystemExit(rc)
         out = pre.replace(".premaster.wav", ".master.wav")
         mp3 = out.replace(".wav", ".mp3")
-        # the MP3 encoder adds inter-sample overshoot (0.2-0.7 dB, MASTERING.md "MP3 true peak"): measure the file
+        # the MP3 encoder adds inter-sample overshoot (0.2-0.7 dB, docs/agents/mastering.md "MP3 true peak"): measure the file
         # that ships; while it is not 0.05 dB under the master's ceiling (unrounded), trim the encoder's input by the
         # excess and encode again (master.encode_mp3). The trim is in the report (mp3_trim_db); the WAV is untouched.
         import master as _m

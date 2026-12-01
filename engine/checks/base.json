@@ -116,7 +116,7 @@
     "forbidden": null,
     "counts": null
    },
-   "source": "PRODUCTION.md; the shared vocabulary is engine/eqmaps.json _roles and _role_aliases. Calibrated 2026-12-01 on sessions 016-027: accepting only the genre map's rows failed 5 of 12 (perc, bells, texture in maps without those rows); those are now a warn",
+   "source": "docs/steps/SOURCES.md; the shared vocabulary is engine/eqmaps.json _roles and _role_aliases. Calibrated 2026-12-01 on sessions 016-027: accepting only the genre map's rows failed 5 of 12 (perc, bells, texture in maps without those rows); those are now a warn",
    "rules": [
     "palette.general.R2"
    ],
@@ -149,7 +149,7 @@
    "params": {
     "core": null
    },
-   "source": "PRODUCTION.md 2; core roles per genre (engine/eqmaps.json)",
+   "source": "docs/steps/SOURCES.md 2; core roles per genre (engine/eqmaps.json)",
    "rules": [
     "palette.general.R3",
     "parts.general.R6",
@@ -205,7 +205,7 @@
    ],
    "severity": "error",
    "params": {},
-   "source": "PRODUCTION.md 4c, calibrated (listen --ring)",
+   "source": "docs/steps/SOURCES.md 4c, calibrated (listen --ring)",
    "rules": [
     "palette.general.R7",
     "groove.general.R7",
@@ -222,7 +222,7 @@
    ],
    "severity": "error",
    "params": {},
-   "source": "MANUAL.md; LESSONS.md (listen --phone)",
+   "source": "MANUAL.md; docs/steps/SOURCES.md (S3) (listen --phone)",
    "rules": [
     "palette.general.R8",
     "detail.general.R7",
@@ -418,7 +418,7 @@
    "params": {
     "share": 1.0
    },
-   "source": "LESSONS.md session 021",
+   "source": "docs/steps/SOURCES.md S3, session 021",
    "rules": [
     "melody.general.R7"
    ],
@@ -518,7 +518,7 @@
     ],
     "min_hits_per_bar": 8
    },
-   "source": "CRAFT.md; hand-tuned",
+   "source": "docs/steps/SOURCES.md 'Beat craft'; hand-tuned",
    "rules": [
     "groove.general.R4"
    ],
@@ -556,7 +556,7 @@
      "snare"
     ]
    },
-   "source": "LESSONS.md session 019 (a clap at 32nds). Calibrated 2026-12-01 on sessions 016-027: every clap is at a sixteenth or slower; three published tracks roll or flam a snare faster (019 sixteenth triplets, 020 64ths in the builds, 022 a ruff): the snare is a warn",
+   "source": "docs/steps/SOURCES.md S3, session 019 (a clap at 32nds). Calibrated 2026-12-01 on sessions 016-027: every clap is at a sixteenth or slower; three published tracks roll or flam a snare faster (019 sixteenth triplets, 020 64ths in the builds, 022 a ruff): the snare is a warn",
    "rules": [
     "groove.general.R6",
     "detail.general.R6"
@@ -578,7 +578,7 @@
     "exempt": [],
     "own_only": false
    },
-   "source": "Aichinger et al. via PRODUCTION.md 2; per-step values hand-tuned",
+   "source": "Aichinger et al. via docs/steps/SOURCES.md 2; per-step values hand-tuned",
    "rules": [
     "groove.general.R8",
     "parts.general.R6",
@@ -614,7 +614,7 @@
    "params": {
     "max_bars": null
    },
-   "source": "PRODUCTION.md 4c, calibrated (listen --loops: over 12 bars DJ genres, 8 song genres)",
+   "source": "docs/steps/SOURCES.md 4c, calibrated (listen --loops: over 12 bars DJ genres, 8 song genres)",
    "rules": [
     "form.general.R6",
     "groove.general.R10"
@@ -677,7 +677,7 @@
    ],
    "severity": "error",
    "params": {},
-   "source": "PRODUCTION.md 4b, calibrated on 6 tracks (listen --seams)",
+   "source": "docs/steps/SOURCES.md 4b, calibrated on 6 tracks (listen --seams)",
    "rules": [
     "form.general.R4",
     "detail.general.R1",
@@ -691,7 +691,7 @@
    ],
    "severity": "error",
    "params": {},
-   "source": "PRODUCTION.md 4c, calibrated (listen --coherence)",
+   "source": "docs/steps/SOURCES.md 4c, calibrated (listen --coherence)",
    "rules": [
     "form.general.R5"
    ],
@@ -706,7 +706,7 @@
    "params": {
     "max_bars": 16
    },
-   "source": "PRODUCTION.md 4c, calibrated",
+   "source": "docs/steps/SOURCES.md 4c, calibrated",
    "rules": [
     "form.general.R6",
     "detail.general.R4"
@@ -723,7 +723,7 @@
    "params": {
     "max_bars": 32
    },
-   "source": "PRODUCTION.md 4c, calibrated",
+   "source": "docs/steps/SOURCES.md 4c, calibrated",
    "rules": [
     "form.general.R6",
     "detail.general.R4"
@@ -746,7 +746,7 @@
      "dubstep"
     ]
    },
-   "source": "PRODUCTION.md 4c; off by default outside DJ genres",
+   "source": "docs/steps/SOURCES.md 4c; off by default outside DJ genres",
    "rules": [
     "form.general.R7",
     "detail.general.R5"
@@ -839,7 +839,7 @@
    "params": {
     "max_sources": 4
    },
-   "source": "PRODUCTION.md 6 (hand-tuned there)",
+   "source": "docs/steps/SOURCES.md 6 (hand-tuned there)",
    "rules": [
     "parts.general.R6",
     "mix.general.R3"
@@ -1032,7 +1032,7 @@
     "given_share": 1.0,
     "paraphrase_shift16": 4
    },
-   "source": "V2 5; LESSONS.md session 021",
+   "source": "V2 5; docs/steps/SOURCES.md S3, session 021",
    "rules": [
     "performance.general.R8"
    ],
@@ -1072,7 +1072,7 @@
    ],
    "severity": "error",
    "params": {},
-   "source": "PRODUCTION.md 4c, calibrated",
+   "source": "docs/steps/SOURCES.md 4c, calibrated",
    "rules": [
     "detail.general.R3"
    ],
@@ -1139,7 +1139,7 @@
     "min_corr": 0.9,
     "below_hz": 120
    },
-   "source": "MASTERING.md; value hand-tuned",
+   "source": "docs/agents/mastering.md; value hand-tuned",
    "rules": [
     "mix.general.R4"
    ],
@@ -1171,7 +1171,7 @@
     "peak_dbfs": 0,
     "tp_dbtp": -1
    },
-   "source": "LESSONS.md session 007; value hand-tuned",
+   "source": "docs/steps/SOURCES.md S3, session 007; value hand-tuned",
    "rules": [
     "mix.general.R6"
    ],
@@ -1202,7 +1202,7 @@
    "params": {
     "max_lu": 1.5
    },
-   "source": "PRODUCTION.md remix rule 4; hand-tuned",
+   "source": "docs/steps/SOURCES.md S4 (remix pass); hand-tuned",
    "rules": [
     "mix.general.R9"
    ],
@@ -1233,7 +1233,7 @@
    "params": {
     "range_lu": null
    },
-   "source": "MASTERING.md; per genre",
+   "source": "docs/agents/mastering.md; per genre",
    "rules": [
     "mix.general.R11"
    ],
@@ -1248,7 +1248,7 @@
    "params": {
     "min_db": null
    },
-   "source": "PRODUCTION.md 2; per genre",
+   "source": "docs/steps/SOURCES.md 2; per genre",
    "rules": [
     "mix.general.R12"
    ],
@@ -1276,7 +1276,7 @@
    ],
    "severity": "error",
    "params": {},
-   "source": "the master step's own limits: master.eq_at_limit and master.limiter_gr as the genre sets them (MASTERING.md); the trial runs the master chain with its closed EQ loop capped at one run (MASTERING.md 'Trial master', measured on 028)",
+   "source": "the master step's own limits: master.eq_at_limit and master.limiter_gr as the genre sets them (docs/agents/mastering.md); the trial runs the master chain with its closed EQ loop capped at one run (docs/agents/mastering.md 'Trial master', measured on 028)",
    "rules": [
     "mix.general.R1"
    ],
@@ -1342,7 +1342,7 @@
    "params": {
     "max_lu": 1.0
    },
-   "source": "PRODUCTION.md remix rule 4",
+   "source": "docs/steps/SOURCES.md S4 (remix pass)",
    "rules": [
     "holistic.general.R5"
    ],
@@ -1355,7 +1355,7 @@
    ],
    "severity": "error",
    "params": {},
-   "source": "MASTERING.md",
+   "source": "docs/agents/mastering.md",
    "rules": [
     "master.general.R1"
    ],
@@ -1384,7 +1384,7 @@
    "params": {
     "ceiling": null
    },
-   "source": "Spotify, via MASTERING.md",
+   "source": "Spotify, via docs/agents/mastering.md",
    "rules": [
     "master.general.R3"
    ],
@@ -1399,7 +1399,7 @@
    "params": {
     "min_hz": 0
    },
-   "source": "MASTERING.md",
+   "source": "docs/agents/mastering.md",
    "rules": [
     "master.general.R4"
    ],
@@ -1414,7 +1414,7 @@
    "params": {
     "min": null
    },
-   "source": "genre configs; MASTERING.md",
+   "source": "genre configs; docs/agents/mastering.md",
    "rules": [
     "master.general.R5"
    ],
@@ -1444,7 +1444,7 @@
    "params": {
     "max_lu": 1.5
    },
-   "source": "PRODUCTION.md remix rule 4; hand-tuned",
+   "source": "docs/steps/SOURCES.md S4 (remix pass); hand-tuned",
    "rules": [
     "master.general.R6"
    ],
@@ -1459,7 +1459,7 @@
    "params": {
     "min_corr": 0.9
    },
-   "source": "MASTERING.md; value hand-tuned",
+   "source": "docs/agents/mastering.md; value hand-tuned",
    "rules": [
     "master.general.R7"
    ],
@@ -1489,7 +1489,7 @@
    "params": {
     "range_lu": null
    },
-   "source": "MASTERING.md; per genre",
+   "source": "docs/agents/mastering.md; per genre",
    "rules": [
     "master.general.R9"
    ],
@@ -1520,7 +1520,7 @@
     "normal_db": 3,
     "keep_db": 7
    },
-   "source": "MASTERING.md 'Measured on 015'; hand-tuned",
+   "source": "docs/agents/mastering.md 'Measured on 015'; hand-tuned",
    "rules": [
     "master.general.R11"
    ],
@@ -1837,7 +1837,7 @@
    "params": {
     "share": 0.8
    },
-   "source": "CRAFT.md 2; share hand-tuned",
+   "source": "docs/steps/SOURCES.md 'Beat craft' 2; share hand-tuned",
    "rules": [],
    "what": "share of kit bars with a snare or clap onset on beat 3",
    "genre_check": true,
@@ -1862,7 +1862,7 @@
    "params": {
     "min": 2
    },
-   "source": "LESSONS.md session 005; hand-tuned",
+   "source": "docs/steps/SOURCES.md S3, session 005; hand-tuned",
    "rules": [],
    "what": "distinct 808 pitch classes per 8 bars",
    "genre_check": true,
@@ -1874,7 +1874,7 @@
    "params": {
     "max_bars": 4
    },
-   "source": "LESSONS.md 005, 006; hand-tuned",
+   "source": "docs/steps/SOURCES.md S3, session 005, 006; hand-tuned",
    "rules": [],
    "what": "longest run of bars in which one low voice hits all four quarters at one velocity",
    "genre_check": true,
@@ -2057,7 +2057,7 @@
    "params": {
     "min": null
    },
-   "source": "LESSONS.md session 021; uncalibrated",
+   "source": "docs/steps/SOURCES.md S3, session 021; uncalibrated",
    "rules": [],
    "what": "share of each solo chorus's lead cells that occur in the head",
    "genre_check": true,
@@ -2127,7 +2127,7 @@
    "steps": [],
    "severity": "off",
    "params": {},
-   "source": "LESSONS.md remix pass",
+   "source": "docs/steps/SOURCES.md S4 ('Remix pass')",
    "rules": [],
    "what": "every kick track keys the 808's duck or dynamic EQ",
    "genre_check": true

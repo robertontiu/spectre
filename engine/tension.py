@@ -3,7 +3,7 @@
 Analysis only: reads a render (or any audio file with `--wav`) plus its section map (the render's meta.json, or `--map`
 a meta.json or project.json); never changes the render. `--ring` may re-render a short window of the project in memory
 to name the stem behind a tone (as `--clarity` does), and writes nothing but its report. The research is in
-docs/PRODUCTION.md "4c. Tension, events and repetition"; how to read the output in docs/MANUAL.md "Tension, events,
+docs/steps/SOURCES.md "4c. Tension, events and repetition"; how to read the output in docs/MANUAL.md "Tension, events,
 loops and ringing".
 
 --tension: a per-bar tension curve after Farbood (2012): loudness, pitch height (the top of the notes, and the audio's
@@ -53,7 +53,7 @@ FSR = 22050
 HOP = 512
 OUT = os.environ.get("BEAT_DIR", os.getcwd())
 
-# norms per genre family [H, hand-tuned 2026-11-26 on the calibration set; docs/PRODUCTION.md 4c]
+# norms per genre family [H, hand-tuned 2026-11-26 on the calibration set; docs/steps/SOURCES.md 4c]
 #   highlight: longest stretch (bars) without a highlight event inside the body of the track
 #   any:       longest stretch (bars) without any event (highlight or change)
 #   loop:      longest run of near-identical bars
