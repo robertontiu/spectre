@@ -386,6 +386,57 @@
    "roles": ["church_reverb", "hall_reverb"],
    "about": "The same nave from the middle (reflections 4-8 dB over the direct sound): a choir heard down the church. Measured from the file (librarian, 2026-12-01)."
   },
+  "harp.vcsl": {
+   "title": "Concert harp (VCSL: plucked, 2 dynamics crossfaded, sampled in thirds)",
+   "library": "vcsl-harp",
+   "file": "Chordophones/Composite Chordophones/Concert Harp.sfz",
+   "kind": "tonal",
+   "range": ["E1", "F#7"],
+   "preset": {"gain_db": 10, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["harp"],
+   "about": "A concert (pedal) harp, plucked: two dynamics crossfaded by velocity, sampled every third or fourth semitone, no glissando samples (a glissando is written as fast single notes). Range: the SFZ's keys 28-102. Preset values hand-tuned to the level of the own `pluck`, the stand-in (there is no own harp) (librarian, 2026-12-01)."
+  },
+  "glockenspiel.vcsl": {
+   "title": "Glockenspiel (VCSL: 3 dynamics crossfaded)",
+   "library": "vcsl-glockenspiel",
+   "file": "Idiophones/Struck Idiophones/Glockenspiel.sfz",
+   "kind": "tonal",
+   "range": ["G5", "C#8"],
+   "preset": {"gain_db": 12, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "transpose": -12},
+   "roles": ["glockenspiel", "bells"],
+   "about": "Three dynamics crossfaded by velocity. The SFZ sounds an octave above its keys (key C5 plays 1054 Hz), so the preset transposes down an octave and a note sounds at its written name, like the own `glockenspiel`: playable G5-C#8. `range` is in the SFZ's own keys (G4-C#7), which the engine checks after the transposition. The bars are 12-24 cents sharp of A 440 (measured). Preset values hand-tuned to the own synth's level (librarian, 2026-12-01)."
+  },
+  "handchimes.vcsl": {
+   "title": "Hand chimes (VCSL: one dynamic)",
+   "library": "vcsl-hand-chimes",
+   "file": "Idiophones/Struck Idiophones/Hand Chimes.sfz",
+   "kind": "tonal",
+   "range": ["C4", "C#7"],
+   "preset": {"gain_db": 3, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["handbells", "bells"],
+   "about": "Hand chimes (tuned tubes with a clapper), one dynamic: a nearly pure tone with a soft 35-50 ms rise, not the partials of a cast handbell. Louder below G5 than above (about 6 dB, measured). Rated weak for the handbells role (no reference recording to measure against). Preset values hand-tuned to the own synth's level (librarian, 2026-12-01)."
+  },
+  "chimes.vcsl": {
+   "title": "Tubular bells (VCSL Tubular Bells 1: 2 dynamics)",
+   "library": "vcsl-tubular-bells",
+   "file": "Idiophones/Struck Idiophones/Tubular Bells 1.sfz",
+   "kind": "tonal",
+   "range": ["C4", "F5"],
+   "preset": {"gain_db": 9, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["chimes", "tubular_bells", "bells"],
+   "about": "Orchestral chimes (tubular bells), two dynamics switched at velocity 84, a whole-tone apart in the samples. Range: the SFZ's keys 60-77, the instrument's own C4-F5. Preset values hand-tuned to the own synth's level (librarian, 2026-12-01)."
+  },
+  "organ.pipe.vcsl": {
+   "title": "Pipe organ (VCSL: loud and quiet manual stops, loud and quiet pedal stops, by keyswitch)",
+   "library": "vcsl-pipe-organ",
+   "file": "Aerophones/Edge-blown Aerophones/Pipe Organ - Keyswitch.sfz",
+   "kind": "tonal",
+   "range": ["C2", "C7"],
+   "articulations": {"loud": {"keyswitch": "E7"}, "quiet": {"keyswitch": "F7"}, "loud_pedal": {"keyswitch": "F#7"}, "quiet_pedal": {"keyswitch": "G7"}},
+   "preset": {"articulation": "loud", "gain_db": 2, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["organ"],
+   "about": "A small pipe organ: `loud` and `quiet` are two manual registrations (the loud one speaks with 8' and 4' ranks), `loud_pedal` and `quiet_pedal` the pedal stops (keys C2-G3 only). No velocity: an organ's level is its registration. A pipe organ for the caroling pool; a drawbar (Hammond) organ stays the own `organ`. Preset values hand-tuned to the own synth's level (librarian, 2026-12-01)."
+  },
   "synth.piano": {
    "title": "Own synth: piano (engine/instruments.py)",
    "synth": {

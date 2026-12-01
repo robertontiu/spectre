@@ -53871,6 +53871,1387 @@
     "title": "Aachen Impulse Response (AIR) Database",
     "ratings": {}
    }
+  },
+  {
+   "id": "vcsl-harp",
+   "kind": "files",
+   "required": false,
+   "for": "instrument bank: the concert harp of the caroling, crooner, chamber and cinematic pools (definition harp.vcsl; 2 dynamics, sampled in thirds)",
+   "licence": {
+    "name": "Creative Commons 0 (CC0 1.0)",
+    "spdx": "CC0-1.0",
+    "checked_on": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/README.md",
+    "checked": "2026-12-01",
+    "terms": "'This collection is under a Creative Commons 0 license. Essentially it's Public Domain- you can do whatever you want with these sounds (even make commercial software), no royalties, no credit, no special terms.' (README at the pinned commit)"
+   },
+   "author": "Versilian Studios LLC (Versilian Community Sample Library, VCSL)",
+   "page": "https://github.com/sgossner/VCSL",
+   "root": "bank",
+   "path": "vcsl-harp",
+   "size": "76.7 MB",
+   "search_hint": "Versilian Community Sample Library VCSL sgossner github, branch sfz",
+   "files": [
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp.sfz",
+     "size": 6822,
+     "sha256": "7d202064c7d264edfc14a0d2d0a56e47c7689c0c5eb485bec677bd7281d643e7",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp.sfz"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_A2_f1.wav",
+     "size": 1956866,
+     "sha256": "c58aae0c0eec982c4cb45034d63b00567266fdbb9351354f916703ac4bc51b4e",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_A2_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_A2_mf1.wav",
+     "size": 2007670,
+     "sha256": "1df9f4d138ca3931fcb458bcdf01304cadf2e5f4eef67bbc17b0e42c0e60fce6",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_A2_mf1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_A4_f1.wav",
+     "size": 2057694,
+     "sha256": "dd5cc854f4e7a01b9903cc49645e54905b06ed844a5164c0693224b60a862833",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_A4_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_A4_mf1.wav",
+     "size": 2143618,
+     "sha256": "3665f3975cad4a33f46784aa4f896f4b4319ba2b7831e892d975bc38c9f09f23",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_A4_mf1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_A6_f1.wav",
+     "size": 544050,
+     "sha256": "60fd5298274faabdbcda48f3ccf05de5a5abaaa037e337d88f1b583ea421e929",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_A6_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_A6_mf1.wav",
+     "size": 636870,
+     "sha256": "4605355d22fae6f58190bf0d033d2ebdd745d63e2e43204d6f41ad27e4f09af0",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_A6_mf1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_B1_f1.wav",
+     "size": 4472742,
+     "sha256": "3ffa4eefa4113c132c376afbc38d1d6765cd516f15ee61b3e4980005f0436124",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_B1_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_B1_mf1.wav",
+     "size": 2284022,
+     "sha256": "284034807efbb429cb63f6fb744834b18e6281a4914e6460de0a5818b5d0d0e6",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_B1_mf1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_B3_f1.wav",
+     "size": 2095102,
+     "sha256": "f4e218e04bd27b3e56edb8bb34d41cb5b9960b21acaafb2a8553bea2b402ef66",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_B3_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_B3_mf1.wav",
+     "size": 1981130,
+     "sha256": "f6f71be8c640822ef48a448b245585659acdfcc7ed5774e10f37be2fc02fcab4",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_B3_mf1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_B5_f1.wav",
+     "size": 739674,
+     "sha256": "f9433c5820187b1b9ad2ad347cbc4a5db4fa0fa8f36be010b650ee9e3edc6dd1",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_B5_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_B5_mf1.wav",
+     "size": 779058,
+     "sha256": "f2757b674c6b7301bed52e17a1ae3e3d34d628b3f7edc5773ebb25798d2541f7",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_B5_mf1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_B6_f1.wav",
+     "size": 551854,
+     "sha256": "0130701b9f7344b18938def457ccc1f91e2e11b00a65ffe141ed199642ac4331",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_B6_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_B6_mf1.wav",
+     "size": 483966,
+     "sha256": "720e56b99f84d4ef1b9bc8cd3c217170320f523edb68488af3da76d2217e16f7",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_B6_mf1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_C3_f2.wav",
+     "size": 2788402,
+     "sha256": "706e586007e07771a97ef97888c23c99aed163503b38878ac5b8ffa437bed5a0",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_C3_f2.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_C3_mf3.wav",
+     "size": 1886028,
+     "sha256": "18e6222e8fc11a8106e8d7a875d208835eb5b45598f010b21c786b1482e09869",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_C3_mf3.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_C5_f1.wav",
+     "size": 2238054,
+     "sha256": "52a002ae0359257f02b972a62f05e86a4bdbeed272820f934c356408e100cda8",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_C5_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_C5_mf1.wav",
+     "size": 1237142,
+     "sha256": "7c8b862f6fd3f1442ed87537af976d84bda8c05a5b4900e8907d570b5202a517",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_C5_mf1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_D2_f1.wav",
+     "size": 2452326,
+     "sha256": "2c9a8cf6b68ddd24ae012624bd5b02436ccfa76443204f2b3d580f8e05bdeb62",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_D2_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_D2_mf1.wav",
+     "size": 1741118,
+     "sha256": "b9cbdc08e43fc0b28ac70246df991cb390f5cbd7f31519b3cc7f70d283b70566",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_D2_mf1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_D4_f1.wav",
+     "size": 1992818,
+     "sha256": "e81cba502669ecb390b02b803302f8492c29a1714893a16a342551b00bab6456",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_D4_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_D4_mf1.wav",
+     "size": 1921690,
+     "sha256": "ebfde8aab4411019e37e3426f4dd88d6a52a38c2d0261d7f10ec63d8ff584dc7",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_D4_mf1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_D6_f1.wav",
+     "size": 1314286,
+     "sha256": "40828e75a36574f0ac1ddb57da3fc18355a5ee5f88c2b1fa397412034985055d",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_D6_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_D6_mf1.wav",
+     "size": 687750,
+     "sha256": "b040b61fb279efa1a9b9c60dcbd8626a37f57ffb30f3b50747a2123ee4db5bd2",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_D6_mf1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_D7_f1.wav",
+     "size": 498098,
+     "sha256": "682b95338233c09889f50e6b71429780dabe0314fb11638cbdd04a735323dfd1",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_D7_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_D7_p1.wav",
+     "size": 200462,
+     "sha256": "18daf8340c9279fbd2ec12799b868408641ad1e6b4f96fed959f78dc572c71e3",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_D7_p1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_E1_f1.wav",
+     "size": 3729054,
+     "sha256": "af372f9d4b218455884cb37201a6a14664f9cc7cf3016bfc28f36146915a370a",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_E1_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_E3_f1.wav",
+     "size": 2811614,
+     "sha256": "8a803bd6b96a121e83b4ad7e2e0ed40d9b93540f530e89d1a454957121b95f72",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_E3_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_E3_mf1.wav",
+     "size": 2461138,
+     "sha256": "aafa9d41ec0f77da8f2891055af8b3f9557e0ba1f1df93d53ae6e1fda07afae5",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_E3_mf1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_E5_f1.wav",
+     "size": 1728554,
+     "sha256": "354bd7ee7d468171593adb6c48a735c4666ec8b2b8c88f611247ac3aa5ce9060",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_E5_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_E5_mf1.wav",
+     "size": 1171586,
+     "sha256": "95dd9ddb0bd15bee7687906e00f25aafcaa43020cc9501f0e8b6cabf0e9a53ec",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_E5_mf1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_F2_f1.wav",
+     "size": 4239354,
+     "sha256": "e41629bbb8d3fce5068234e9fa488348fc639dbf952e458321262dddba2d855c",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_F2_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_F2_mf1.wav",
+     "size": 3086590,
+     "sha256": "d5c0fb42c176af334fd6f6d1b97858556619c51e177efb5b0c6c23bc19ce6dad",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_F2_mf1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_F4_f1.wav",
+     "size": 1873242,
+     "sha256": "990a38119a68a4b84166080be13027cfbbb4eb17333f8914c9e1a89884521155",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_F4_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_F4_mf1.wav",
+     "size": 1913498,
+     "sha256": "db27ebbb37334c10e06f2ae63f4d9ff555e4d11704fcc6f0bcf503863867e577",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_F4_mf1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_F6_f1.wav",
+     "size": 775754,
+     "sha256": "66d37fe819ca6088966a88c018b50febf76f68edd76f137d40ec89ef5057251b",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_F6_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_F6_mf1.wav",
+     "size": 413126,
+     "sha256": "7cf4c012542df737be39900af262fdd980681956e734f43af106718184f34213",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_F6_mf1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_F7_f1.wav",
+     "size": 332482,
+     "sha256": "638b40d6c6c674257daa89b0b1e5108973ccbf13d7cc282e21266d3fb71500c5",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_F7_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_F7_p1.wav",
+     "size": 230814,
+     "sha256": "99b247290c6b9ee1234de0e5b8a40b6dfbc89b5bcfde84f20903e0dbb515fbed",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_F7_p1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_G1_f1.wav",
+     "size": 2786426,
+     "sha256": "47a5ea6c3ec629e9f7f40410b36e6dad15213aa660f5f53b436d484cd2e9319d",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_G1_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_G1_mp1.wav",
+     "size": 1189890,
+     "sha256": "f9fa1a6ea784320125fef31495ff223ceea675641d0728c2a33b431c06a78bfb",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_G1_mp1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_G3_f1.wav",
+     "size": 2463842,
+     "sha256": "90f1db1b266b37d2fa991cddb4c077b45f3fddf1be628a16be2fd833e5d32ebd",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_G3_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_G3_mf1.wav",
+     "size": 1806874,
+     "sha256": "62600eb1b37bc2829ca65351f7ca7e506c9ae472abd5bea0765a8b8fa7df2772",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_G3_mf1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_G5_f1.wav",
+     "size": 938866,
+     "sha256": "32ad10059918ed0f60d40c1c35c28031d19e4356edceacf1dcf539279ac822c1",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_G5_f1.wav"
+    },
+    {
+     "path": "vcsl-harp/Chordophones/Composite Chordophones/Concert Harp/KSHarp_G5_mf1.wav",
+     "size": 1049778,
+     "sha256": "f2004dfc617997fbabc6f849add2af06f4f859361c44a8fca0f993dc7f999540",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Chordophones/Composite%20Chordophones/Concert%20Harp/KSHarp_G5_mf1.wav"
+    },
+    {
+     "path": "vcsl-harp/README.md",
+     "size": 4096,
+     "sha256": "51fbe4f45edddb0585c656064eb93f9d984f932b12ace38a971ffad0d784fa7d",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/README.md"
+    }
+   ],
+   "bank": {
+    "format": "sfz",
+    "title": "VCSL Concert Harp",
+    "ratings": {
+     "harp": {
+      "measure": {
+       "refs": "harp-gm",
+       "notes": [
+        "E2",
+        "C3",
+        "G3",
+        "C4",
+        "G4",
+        "C5",
+        "G5",
+        "C6"
+       ],
+       "when": "2026-12-01",
+       "candidate": {
+        "spectrum_db": 3.32,
+        "attack_s": 0.015,
+        "decay_db_s": -16.9
+       },
+       "current": {
+        "spectrum_db": 22.93,
+        "attack_s": 0.005,
+        "decay_db_s": -17.1
+       },
+       "ref": {
+        "attack_s": 0.01,
+        "decay_db_s": -22.0
+       },
+       "pass": true
+      },
+      "ab": {
+       "picked": "candidate",
+       "by": "measurement, no ear: blind LTAS distance of the mastered phrase to the harp-gm references, A 6.48 dB, B 9.79 dB (closer wins, same inside 1 dB)",
+       "when": "2026-12-01",
+       "against": {
+        "type": "pluck"
+       },
+       "phrase": "0:C3:4 4:G3:4 8:C4:4 12:E4:4 16:G4:4 20:C5:4 24:E5:4 28:G5:4 32:C6:4 36:G5:4 40:E5:4 44:C5:4 48:G4:4 52:E4:4 56:C4:4 60:G3:4"
+      },
+      "verdict": "positive",
+      "note": "measure pass (1/3-octave distance to the MuseScore General harp preset's notes (MIT, FluidR3 samples rendered dry, analysis only: no legal recording of a solo harp could be fetched, and VSCO 2 CE's harp is the same recording as this library) 3.32 dB, own pluck, the stand-in (there is no own harp) 22.93; attack 15 ms against the references' 10, own 5; decay -16.9 dB/s against -22.0, own -17.1); blind A/B by measurement picked the candidate (6.48 and 9.79 dB, the closer wins). A General MIDI preset is a weak reference; the role was missing, so the comparison is against a stand-in.",
+      "rated": "2026-12-01"
+     }
+    }
+   }
+  },
+  {
+   "id": "vcsl-glockenspiel",
+   "kind": "files",
+   "required": false,
+   "for": "instrument bank: the glockenspiel of the caroling, crooner and chamber pools (definition glockenspiel.vcsl; 3 dynamics)",
+   "licence": {
+    "name": "Creative Commons 0 (CC0 1.0)",
+    "spdx": "CC0-1.0",
+    "checked_on": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/README.md",
+    "checked": "2026-12-01",
+    "terms": "'This collection is under a Creative Commons 0 license. Essentially it's Public Domain- you can do whatever you want with these sounds (even make commercial software), no royalties, no credit, no special terms.' (README at the pinned commit)"
+   },
+   "author": "Versilian Studios LLC (Versilian Community Sample Library, VCSL)",
+   "page": "https://github.com/sgossner/VCSL",
+   "root": "bank",
+   "path": "vcsl-glockenspiel",
+   "size": "17.2 MB",
+   "search_hint": "Versilian Community Sample Library VCSL sgossner github, branch sfz",
+   "files": [
+    {
+     "path": "vcsl-glockenspiel/Idiophones/Struck Idiophones/Glockenspiel.sfz",
+     "size": 2749,
+     "sha256": "3976ea1a3d5f145b8ee1ba051f224671bc0b1bd980c07248b017a219db48673c",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Glockenspiel.sfz"
+    },
+    {
+     "path": "vcsl-glockenspiel/Idiophones/Struck Idiophones/Glockenspiel/glock_loud_C5_01.wav",
+     "size": 1323482,
+     "sha256": "b28baea01b6028e061e5cc978fca70f9062af6a59d155b0fe55e54ec89f42c07",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Glockenspiel/glock_loud_C5_01.wav"
+    },
+    {
+     "path": "vcsl-glockenspiel/Idiophones/Struck Idiophones/Glockenspiel/glock_loud_C6_01.wav",
+     "size": 1323482,
+     "sha256": "7ca228de549d54770f90bb125e23edcd1dc06cec2b9e1f452661720262f0ecd0",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Glockenspiel/glock_loud_C6_01.wav"
+    },
+    {
+     "path": "vcsl-glockenspiel/Idiophones/Struck Idiophones/Glockenspiel/glock_loud_C7_01.wav",
+     "size": 464710,
+     "sha256": "d9410b4cd52c1b5eb458098d9f8e7685d6dc12d512ee32db378f19d04f2b1f4b",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Glockenspiel/glock_loud_C7_01.wav"
+    },
+    {
+     "path": "vcsl-glockenspiel/Idiophones/Struck Idiophones/Glockenspiel/glock_loud_G#6_01.wav",
+     "size": 931630,
+     "sha256": "7649dda2c67decfcf7a8b98b5225c1b2693a191713d4bb83d4e0afa8b88e51c6",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Glockenspiel/glock_loud_G%236_01.wav"
+    },
+    {
+     "path": "vcsl-glockenspiel/Idiophones/Struck Idiophones/Glockenspiel/glock_loud_G4_01.wav",
+     "size": 1323482,
+     "sha256": "be0bf94731720c0094276fea5646e75ff3a8a646b3c828258e9aaab6a8ef6c49",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Glockenspiel/glock_loud_G4_01.wav"
+    },
+    {
+     "path": "vcsl-glockenspiel/Idiophones/Struck Idiophones/Glockenspiel/glock_loud_G5_01.wav",
+     "size": 1323482,
+     "sha256": "8aaf97481ef2582c14ef0382ec54c17c1b0a2f901a42976c332bac20fadd74a2",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Glockenspiel/glock_loud_G5_01.wav"
+    },
+    {
+     "path": "vcsl-glockenspiel/Idiophones/Struck Idiophones/Glockenspiel/glock_medium_C5_01.wav",
+     "size": 1271310,
+     "sha256": "635f898e0bcb6975b96b18efd9c896f6f1b97ff12174a339ada4814e49675660",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Glockenspiel/glock_medium_C5_01.wav"
+    },
+    {
+     "path": "vcsl-glockenspiel/Idiophones/Struck Idiophones/Glockenspiel/glock_medium_C6_01.wav",
+     "size": 1271310,
+     "sha256": "e942cbf502cf6731df2925945fe3234c876cb63f047d91007b6929887f9e4904",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Glockenspiel/glock_medium_C6_01.wav"
+    },
+    {
+     "path": "vcsl-glockenspiel/Idiophones/Struck Idiophones/Glockenspiel/glock_medium_C7_01.wav",
+     "size": 492418,
+     "sha256": "b2ecbe0e60c983bbfaa49a1f45f8a11559f7dba27b8c8a032eb2cb7366a36910",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Glockenspiel/glock_medium_C7_01.wav"
+    },
+    {
+     "path": "vcsl-glockenspiel/Idiophones/Struck Idiophones/Glockenspiel/glock_medium_G4_01.wav",
+     "size": 1271310,
+     "sha256": "6c4649b13e24fa01e4634edad8fe8edf18aef33facc5d49fe53097b376bac4da",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Glockenspiel/glock_medium_G4_01.wav"
+    },
+    {
+     "path": "vcsl-glockenspiel/Idiophones/Struck Idiophones/Glockenspiel/glock_medium_G5_01.wav",
+     "size": 1226714,
+     "sha256": "7045c0ef7260e2f1ad11a64406cf7575ed898d1207a91104d33d78caefac63e4",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Glockenspiel/glock_medium_G5_01.wav"
+    },
+    {
+     "path": "vcsl-glockenspiel/Idiophones/Struck Idiophones/Glockenspiel/glock_medium_G6_01.wav",
+     "size": 843122,
+     "sha256": "a2ba94e59119cd5272c1161fc8b8fbfb94c7b44de45a9a6cc5973b1c332103af",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Glockenspiel/glock_medium_G6_01.wav"
+    },
+    {
+     "path": "vcsl-glockenspiel/Idiophones/Struck Idiophones/Glockenspiel/glock_soft_C5_02.wav",
+     "size": 709206,
+     "sha256": "4fa149e6f224557df5fab98ad660a8f192bc6fbf2556077dd1089509bf4424e2",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Glockenspiel/glock_soft_C5_02.wav"
+    },
+    {
+     "path": "vcsl-glockenspiel/Idiophones/Struck Idiophones/Glockenspiel/glock_soft_C6_01.wav",
+     "size": 706962,
+     "sha256": "e0fdb3a134ee828530c654db7f94b04f94272984938875b0d5535ec40c658324",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Glockenspiel/glock_soft_C6_01.wav"
+    },
+    {
+     "path": "vcsl-glockenspiel/Idiophones/Struck Idiophones/Glockenspiel/glock_soft_C7_03.wav",
+     "size": 706962,
+     "sha256": "68d823a0deffef138d4ed583bd027b9932643a630064274e73d67a644385be4c",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Glockenspiel/glock_soft_C7_03.wav"
+    },
+    {
+     "path": "vcsl-glockenspiel/Idiophones/Struck Idiophones/Glockenspiel/glock_soft_G4_01.wav",
+     "size": 706962,
+     "sha256": "cd92f9402c28d3e951dc8d575ce61f0a550b7e316cb6427b1b455ac3aab09000",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Glockenspiel/glock_soft_G4_01.wav"
+    },
+    {
+     "path": "vcsl-glockenspiel/Idiophones/Struck Idiophones/Glockenspiel/glock_soft_G5_01.wav",
+     "size": 706962,
+     "sha256": "73f6a6de89291d0292b303d641444de5e6e1561881f09f6cf20d77f245f7bec3",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Glockenspiel/glock_soft_G5_01.wav"
+    },
+    {
+     "path": "vcsl-glockenspiel/Idiophones/Struck Idiophones/Glockenspiel/glock_soft_G6_01.wav",
+     "size": 585962,
+     "sha256": "b4407b60c2dff43a3a80fe5231beed95caad4d9b8f3f9cdbd80a27642207f35d",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Glockenspiel/glock_soft_G6_01.wav"
+    },
+    {
+     "path": "vcsl-glockenspiel/README.md",
+     "size": 4096,
+     "sha256": "51fbe4f45edddb0585c656064eb93f9d984f932b12ace38a971ffad0d784fa7d",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/README.md"
+    }
+   ],
+   "bank": {
+    "format": "sfz",
+    "title": "VCSL Glockenspiel",
+    "ratings": {
+     "glockenspiel": {
+      "measure": {
+       "refs": "iowa",
+       "notes": [
+        "G5",
+        "C6",
+        "G6",
+        "C7",
+        "D7"
+       ],
+       "when": "2026-12-01",
+       "candidate": {
+        "spectrum_db": 5.31,
+        "attack_s": 0.005,
+        "decay_db_s": -17.0
+       },
+       "current": {
+        "spectrum_db": 15.78,
+        "attack_s": 0.005,
+        "decay_db_s": -6.7
+       },
+       "ref": {
+        "attack_s": 0.0,
+        "decay_db_s": -8.5
+       },
+       "pass": true
+      },
+      "ab": {
+       "picked": "candidate",
+       "by": "measurement, no ear: blind LTAS distance of the mastered phrase to the iowa references, A 11.74 dB, B 7.41 dB (closer wins, same inside 1 dB)",
+       "when": "2026-12-01",
+       "against": {
+        "type": "glockenspiel"
+       },
+       "phrase": "0:G5:4 4:C6:4 8:E6:4 12:G6:4 16:C7:4 20:D7:4 24:C7:4 28:G6:4 32:E6:4 36:D6:4 40:C6:4 44:A5:4 48:G5:4 52:C6:4 56:G6:4 60:C7:4"
+      },
+      "verdict": "positive",
+      "note": "measure pass (1/3-octave distance to the Iowa MIS glockenspiel references 5.31 dB, own glockenspiel 15.78; attack 5 ms against the references' 0, own 5; decay -17.0 dB/s against -8.5, own -6.7); blind A/B by measurement picked the candidate (11.74 and 7.41 dB, the closer wins). The library decays faster than the references and the own synth; the own glockenspiel was itself fitted to recordings that include this library (refs-chamber).",
+      "rated": "2026-12-01"
+     }
+    }
+   }
+  },
+  {
+   "id": "vcsl-hand-chimes",
+   "kind": "files",
+   "required": false,
+   "for": "instrument bank: the caroling pool's handbells (definition handchimes.vcsl; one dynamic)",
+   "licence": {
+    "name": "Creative Commons 0 (CC0 1.0)",
+    "spdx": "CC0-1.0",
+    "checked_on": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/README.md",
+    "checked": "2026-12-01",
+    "terms": "'This collection is under a Creative Commons 0 license. Essentially it's Public Domain- you can do whatever you want with these sounds (even make commercial software), no royalties, no credit, no special terms.' (README at the pinned commit)"
+   },
+   "author": "Versilian Studios LLC (Versilian Community Sample Library, VCSL)",
+   "page": "https://github.com/sgossner/VCSL",
+   "root": "bank",
+   "path": "vcsl-hand-chimes",
+   "size": "42.9 MB",
+   "search_hint": "Versilian Community Sample Library VCSL sgossner github, branch sfz",
+   "files": [
+    {
+     "path": "vcsl-hand-chimes/Idiophones/Struck Idiophones/Hand Chimes.sfz",
+     "size": 2227,
+     "sha256": "dd2d6363ae0a617b72054f29ef4d10743e0b40f02601604668fef92a44c6aa35",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Hand%20Chimes.sfz"
+    },
+    {
+     "path": "vcsl-hand-chimes/Idiophones/Struck Idiophones/Hand Chimes/sus_A#3_r01_main.wav",
+     "size": 2214486,
+     "sha256": "2eb505e93627247114582d8e103d77ff427ab2e882bb73e30925d265c09210a4",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_A%233_r01_main.wav"
+    },
+    {
+     "path": "vcsl-hand-chimes/Idiophones/Struck Idiophones/Hand Chimes/sus_A#5_r01_main.wav",
+     "size": 1083072,
+     "sha256": "3713c13b8c17f63d482ec9f997aba7f61175cb9e884afe5a6c14beb93a42fb25",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_A%235_r01_main.wav"
+    },
+    {
+     "path": "vcsl-hand-chimes/Idiophones/Struck Idiophones/Hand Chimes/sus_A4_r01_main.wav",
+     "size": 2349762,
+     "sha256": "43604b3b049f3d7c60c6e5c8601d7027045ded1f124debcd65c2ccef723daaa1",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_A4_r01_main.wav"
+    },
+    {
+     "path": "vcsl-hand-chimes/Idiophones/Struck Idiophones/Hand Chimes/sus_C3_r01_main.wav",
+     "size": 3438132,
+     "sha256": "47bec5759eb7b435c255dd7df38fbbd41306b75a4000a890b951b3640f0af50a",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_C3_r01_main.wav"
+    },
+    {
+     "path": "vcsl-hand-chimes/Idiophones/Struck Idiophones/Hand Chimes/sus_C4_r01_main.wav",
+     "size": 2177592,
+     "sha256": "89980f18db9e08a137d1fc18f0505281bd6c192021b9dd33dafb7d3117ef608c",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_C4_r01_main.wav"
+    },
+    {
+     "path": "vcsl-hand-chimes/Idiophones/Struck Idiophones/Hand Chimes/sus_C5_r01_main.wav",
+     "size": 1894740,
+     "sha256": "836f13d448c9d6d685da634368615c2f7c03b6fb5b99ac93627e1fbb40368e58",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_C5_r01_main.wav"
+    },
+    {
+     "path": "vcsl-hand-chimes/Idiophones/Struck Idiophones/Hand Chimes/sus_C6_r01_main.wav",
+     "size": 960096,
+     "sha256": "202a0c95519668c7afb72835c5fd3a9a80805ba3cc9ea8bfc2f40a48d05b0283",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_C6_r01_main.wav"
+    },
+    {
+     "path": "vcsl-hand-chimes/Idiophones/Struck Idiophones/Hand Chimes/sus_D3_r01_main.wav",
+     "size": 2989254,
+     "sha256": "fc9e1ee181909bf8b1d82b31e26af6379c3a84def609befd98db1752e260a561",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_D3_r01_main.wav"
+    },
+    {
+     "path": "vcsl-hand-chimes/Idiophones/Struck Idiophones/Hand Chimes/sus_D4_r01_main.wav",
+     "size": 2595720,
+     "sha256": "ab6598ca5d49f8d19f14b9e5fdfbdb35353ca7cc83e7d4f78946b6faa9371c67",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_D4_r01_main.wav"
+    },
+    {
+     "path": "vcsl-hand-chimes/Idiophones/Struck Idiophones/Hand Chimes/sus_D5_r01_main.wav",
+     "size": 2411250,
+     "sha256": "d3c2f3b6bd954993f6a45db8860c4a37d0c3468770d775c743bd10842191e486",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_D5_r01_main.wav"
+    },
+    {
+     "path": "vcsl-hand-chimes/Idiophones/Struck Idiophones/Hand Chimes/sus_E3_r01_main.wav",
+     "size": 4311288,
+     "sha256": "7bfca4820f7eb14582354809ef297622c60c5f2cda1071859b5f6b9a093b239d",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_E3_r01_main.wav"
+    },
+    {
+     "path": "vcsl-hand-chimes/Idiophones/Struck Idiophones/Hand Chimes/sus_E4_r01_main.wav",
+     "size": 1827102,
+     "sha256": "7196b23009e1acc8e03591c35e54144487991c75cfe22413e84e0bbfeb478caf",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_E4_r01_main.wav"
+    },
+    {
+     "path": "vcsl-hand-chimes/Idiophones/Struck Idiophones/Hand Chimes/sus_E5_r01_main.wav",
+     "size": 1359780,
+     "sha256": "2da4e4cbad54362ab0363f5cd54f447cbf86ae7f7130ad0a38fc9e98a8e9fe37",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_E5_r01_main.wav"
+    },
+    {
+     "path": "vcsl-hand-chimes/Idiophones/Struck Idiophones/Hand Chimes/sus_F#3_r01_main.wav",
+     "size": 3708690,
+     "sha256": "729347d799fd5e4d09d83033719caa4c24e5ebdfa8a74fd6983e20aa62941de0",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_F%233_r01_main.wav"
+    },
+    {
+     "path": "vcsl-hand-chimes/Idiophones/Struck Idiophones/Hand Chimes/sus_F#4_r01_main.wav",
+     "size": 1218348,
+     "sha256": "858c506fc9c6c35bcb9e0c08850892cab77c1496a83ccff493377df6e6fb1bd4",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_F%234_r01_main.wav"
+    },
+    {
+     "path": "vcsl-hand-chimes/Idiophones/Struck Idiophones/Hand Chimes/sus_F#5_r01_main.wav",
+     "size": 1531950,
+     "sha256": "7bf55316322d46c635be1b1180e0bc8a4988b26e4ebc5cff2d326ecd46b82302",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_F%235_r01_main.wav"
+    },
+    {
+     "path": "vcsl-hand-chimes/Idiophones/Struck Idiophones/Hand Chimes/sus_G#3_r01_main.wav",
+     "size": 3142980,
+     "sha256": "b91c5c191d15a0e455e927c8cafe4ea3761efadab82b085e0fd22361317d177e",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_G%233_r01_main.wav"
+    },
+    {
+     "path": "vcsl-hand-chimes/Idiophones/Struck Idiophones/Hand Chimes/sus_G#4_r01_main.wav",
+     "size": 2442000,
+     "sha256": "e52f03ab7ccd2227581e913f6822f225b8973eec4cc48feb917bae91b3de9c59",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_G%234_r01_main.wav"
+    },
+    {
+     "path": "vcsl-hand-chimes/Idiophones/Struck Idiophones/Hand Chimes/sus_G#5_r01_main.wav",
+     "size": 1285992,
+     "sha256": "73d64199cd073ebce1e45b7405ec1aa834e3b2264a3f4db2492c41759c5784ee",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Hand%20Chimes/sus_G%235_r01_main.wav"
+    },
+    {
+     "path": "vcsl-hand-chimes/README.md",
+     "size": 4096,
+     "sha256": "51fbe4f45edddb0585c656064eb93f9d984f932b12ace38a971ffad0d784fa7d",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/README.md"
+    }
+   ],
+   "bank": {
+    "format": "sfz",
+    "title": "VCSL Hand Chimes",
+    "ratings": {
+     "handbells": {
+      "measure": {
+       "refs": "own-bell",
+       "notes": [
+        "C4",
+        "G4",
+        "C5",
+        "G5",
+        "C6"
+       ],
+       "when": "2026-12-01",
+       "candidate": {
+        "spectrum_db": 14.1,
+        "attack_s": 0.035,
+        "decay_db_s": -5.8
+       },
+       "ref": {
+        "attack_s": 0.005,
+        "decay_db_s": -4.2
+       },
+       "pass": false
+      },
+      "verdict": "weak",
+      "note": "not rated by measurement: no legal reference recording of handbells or hand chimes was found (Iowa MIS and VSCO 2 CE have none), so the stored measure is against the own `bell` synth as the reference (1/3-octave distance 14.1 dB: they are different instruments) and no blind A/B could be judged. Facts measured: pitch within 12 cents over C4-C7, one dynamic, a 35-50 ms rise, a nearly pure tone that rings. A hand chime is a tuned tube, not a cast handbell: it fits a handchime choir, not handbell partials. Kept as a definition for a brief that asks for hand chimes",
+      "rated": "2026-12-01"
+     }
+    }
+   }
+  },
+  {
+   "id": "vcsl-tubular-bells",
+   "kind": "files",
+   "required": false,
+   "for": "instrument bank: the chimes (tubular bells) of the crooner and caroling pools (definition chimes.vcsl; 2 dynamics)",
+   "licence": {
+    "name": "Creative Commons 0 (CC0 1.0)",
+    "spdx": "CC0-1.0",
+    "checked_on": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/README.md",
+    "checked": "2026-12-01",
+    "terms": "'This collection is under a Creative Commons 0 license. Essentially it's Public Domain- you can do whatever you want with these sounds (even make commercial software), no royalties, no credit, no special terms.' (README at the pinned commit)"
+   },
+   "author": "Versilian Studios LLC (Versilian Community Sample Library, VCSL)",
+   "page": "https://github.com/sgossner/VCSL",
+   "root": "bank",
+   "path": "vcsl-tubular-bells",
+   "size": "65.5 MB",
+   "search_hint": "Versilian Community Sample Library VCSL sgossner github, branch sfz",
+   "files": [
+    {
+     "path": "vcsl-tubular-bells/Idiophones/Struck Idiophones/Tubular Bells 1.sfz",
+     "size": 2380,
+     "sha256": "63d9d4949f5499f0085332ee5c277d7c34cb024e64f5681237e6c2d75d7a4d38",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tubular%20Bells%201.sfz"
+    },
+    {
+     "path": "vcsl-tubular-bells/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_A#3_ff_rr1.wav",
+     "size": 3331184,
+     "sha256": "55fcfdb825026629670e3486f47762e6a3c4a89e138990fbd0e65c3f0a1d6a79",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_A%233_ff_rr1.wav"
+    },
+    {
+     "path": "vcsl-tubular-bells/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_A#3_pp_rr1.wav",
+     "size": 3153092,
+     "sha256": "72b7336f9746949ea586c6f37bd815ceffed0bddee82eb74c3e7c8b358153e99",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_A%233_pp_rr1.wav"
+    },
+    {
+     "path": "vcsl-tubular-bells/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_C3_f_rr1.wav",
+     "size": 3010736,
+     "sha256": "76d51955e61e70e7a6b46a05865cd0f06f4948aaab97b1925f0f06f193f717f5",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_C3_f_rr1.wav"
+    },
+    {
+     "path": "vcsl-tubular-bells/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_C3_pp_rr2.wav",
+     "size": 2873558,
+     "sha256": "40893f4dcccf3fa5f69b59c2b2eccfddfad4cea19bdf4909a7b2c4db0785e747",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_C3_pp_rr2.wav"
+    },
+    {
+     "path": "vcsl-tubular-bells/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_C4_ff_rr2.wav",
+     "size": 4882730,
+     "sha256": "50d2c2bff54396a684ce9b29346bb8d43bb55d5d9adb9d736bdd5a713adc424a",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_C4_ff_rr2.wav"
+    },
+    {
+     "path": "vcsl-tubular-bells/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_C4_p_rr1.wav",
+     "size": 5253332,
+     "sha256": "c0f357155823646012c5d86628eedf122f162f813bfeed7337e72bf1a8d37c63",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_C4_p_rr1.wav"
+    },
+    {
+     "path": "vcsl-tubular-bells/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_D3_ff_rr1.wav",
+     "size": 5195162,
+     "sha256": "ca1c64961ce8e96f6ea3ed3bf67bde09c0beb723b0fe346881b317695b1ce84f",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_D3_ff_rr1.wav"
+    },
+    {
+     "path": "vcsl-tubular-bells/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_D3_pp_rr3.wav",
+     "size": 3059300,
+     "sha256": "639feac89ddab9ffed378a5daabdc823703107b5810e406bed733c8df7885921",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_D3_pp_rr3.wav"
+    },
+    {
+     "path": "vcsl-tubular-bells/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_D4_ff_rr2.wav",
+     "size": 3639584,
+     "sha256": "2657add471fc1804a29c1261df45af13c700803cfa29bd11c134400a3fbc8700",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_D4_ff_rr2.wav"
+    },
+    {
+     "path": "vcsl-tubular-bells/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_D4_p_rr1.wav",
+     "size": 3476516,
+     "sha256": "7cae9c07be76951f643ae92370c6af0735dfdd776508b2b0ae76ae7ea3ebcd9d",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_D4_p_rr1.wav"
+    },
+    {
+     "path": "vcsl-tubular-bells/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_E3_ff_rr2.wav",
+     "size": 4721192,
+     "sha256": "086a46cb560dae926014c0494965034aeecdffade7a1d6f54feda13274775a11",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_E3_ff_rr2.wav"
+    },
+    {
+     "path": "vcsl-tubular-bells/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_E3_pp_rr1.wav",
+     "size": 3119642,
+     "sha256": "52cba7a19b646eeeae995cf3d2c1cefb5f32f0c0d4e74bbb570793a292a9db9e",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_E3_pp_rr1.wav"
+    },
+    {
+     "path": "vcsl-tubular-bells/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_E4_ff_rr2.wav",
+     "size": 3407718,
+     "sha256": "1bec82ee61186bf12863842251b1ec726322a649bc90f50f7bca423d30b345ac",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_E4_ff_rr2.wav"
+    },
+    {
+     "path": "vcsl-tubular-bells/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_E4_pp_rr3.wav",
+     "size": 2833514,
+     "sha256": "76290e1510e969588f66547aaaff57ba8e629310362f2aa1890abad9c6b39516",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_E4_pp_rr3.wav"
+    },
+    {
+     "path": "vcsl-tubular-bells/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_F#3_fff_rr1.wav",
+     "size": 3494870,
+     "sha256": "4664366c705496c3dc5ba9de75ffcd6739610dc669391cadda34a63cbcfa1251",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_F%233_fff_rr1.wav"
+    },
+    {
+     "path": "vcsl-tubular-bells/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_F#3_p_rr1.wav",
+     "size": 2825180,
+     "sha256": "15904e3394a9429d45ec6a145ec3b91399b70c4048ae7650130dcf1248dd0a1e",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_F%233_p_rr1.wav"
+    },
+    {
+     "path": "vcsl-tubular-bells/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_G#3_ff_rr1.wav",
+     "size": 3895904,
+     "sha256": "ec7743ccc27b4546f51852965e7d96e97cc14270f6051040c2890fd4d34c24c2",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_G%233_ff_rr1.wav"
+    },
+    {
+     "path": "vcsl-tubular-bells/Idiophones/Struck Idiophones/Tubular Bells 1/chimes_G#3_p_rr2.wav",
+     "size": 3321236,
+     "sha256": "c4c27701346363b3f02db12560cdcb3471869e835e641619aac42da4449f37ea",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Idiophones/Struck%20Idiophones/Tubular%20Bells%201/chimes_G%233_p_rr2.wav"
+    },
+    {
+     "path": "vcsl-tubular-bells/README.md",
+     "size": 4096,
+     "sha256": "51fbe4f45edddb0585c656064eb93f9d984f932b12ace38a971ffad0d784fa7d",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/README.md"
+    }
+   ],
+   "bank": {
+    "format": "sfz",
+    "title": "VCSL Tubular Bells 1",
+    "ratings": {
+     "chimes": {
+      "ab": {
+       "picked": "candidate",
+       "by": "measurement, no ear: blind LTAS distance of the mastered phrase to the chimes-vsco references, A 5.00 dB, B 11.39 dB (closer wins, same inside 1 dB)",
+       "when": "2026-12-01",
+       "against": {
+        "type": "bell"
+       },
+       "phrase": "0:C4:8 8:E4:8 16:G4:8 24:C5:8 32:F5:8 40:C5:8 48:G4:8 56:C4:8"
+      },
+      "measure": {
+       "refs": "chimes-vsco",
+       "notes": [
+        "C4",
+        "G4",
+        "C5",
+        "F5"
+       ],
+       "when": "2026-12-01",
+       "candidate": {
+        "spectrum_db": 3.34,
+        "attack_s": 0.01,
+        "decay_db_s": -12.1
+       },
+       "current": {
+        "spectrum_db": 13.5,
+        "attack_s": 0.005,
+        "decay_db_s": -4.2
+       },
+       "ref": {
+        "attack_s": 0.01,
+        "decay_db_s": -12.7
+       },
+       "pass": true
+      },
+      "verdict": "positive",
+      "note": "measure pass (1/3-octave distance to four VSCO 2 CE tubular-bell hits (CC0, another set of tubes, analysis only) 3.34 dB, own bell 13.5; attack 10 ms against the references' 10, own 5; decay -12.1 dB/s against -12.7, own -4.2); blind A/B by measurement picked the candidate (5.00 and 11.39 dB, the closer wins). The own `bell` is an FM bell, not a tube.",
+      "rated": "2026-12-01"
+     }
+    }
+   }
+  },
+  {
+   "id": "vcsl-pipe-organ",
+   "kind": "files",
+   "required": false,
+   "for": "instrument bank: the caroling pool's pipe organ (definition organ.pipe.vcsl; loud and quiet manual and pedal stops by keyswitch)",
+   "licence": {
+    "name": "Creative Commons 0 (CC0 1.0)",
+    "spdx": "CC0-1.0",
+    "checked_on": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/README.md",
+    "checked": "2026-12-01",
+    "terms": "'This collection is under a Creative Commons 0 license. Essentially it's Public Domain- you can do whatever you want with these sounds (even make commercial software), no royalties, no credit, no special terms.' (README at the pinned commit)"
+   },
+   "author": "Versilian Studios LLC (Versilian Community Sample Library, VCSL)",
+   "page": "https://github.com/sgossner/VCSL",
+   "root": "bank",
+   "path": "vcsl-pipe-organ",
+   "size": "145.1 MB",
+   "search_hint": "Versilian Community Sample Library VCSL sgossner github, branch sfz",
+   "files": [
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ - Keyswitch.sfz",
+     "size": 9043,
+     "sha256": "2255714c01f3c90d67aca2e11d2376358c00c6b45eb40a1e138c797ae795961d",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ%20-%20Keyswitch.sfz"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Info.txt",
+     "size": 212,
+     "sha256": "068a68b925ceea3834e674ac0179538cb6a0d63ad3a36655b3a2e1ac6c4ef754",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Info.txt"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud Pedal/Rode_Pedal_A1.wav",
+     "size": 2258742,
+     "sha256": "f0c23d3643e3b36d025bfd2116e514f74d23cb3f017f7a4e1d47e51f818f1ef3",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud%20Pedal/Rode_Pedal_A1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud Pedal/Rode_Pedal_A2.wav",
+     "size": 2236590,
+     "sha256": "2d479cf20aed5863fa3510e9ef25ed8b893d9474a9cb75e1160ae27b95266551",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud%20Pedal/Rode_Pedal_A2.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud Pedal/Rode_Pedal_C1.wav",
+     "size": 2429630,
+     "sha256": "891de474b814c11d4bed999aa352f6752687d745a9e26fcd42deda03e5841828",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud%20Pedal/Rode_Pedal_C1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud Pedal/Rode_Pedal_C2.wav",
+     "size": 2241098,
+     "sha256": "073139f5763ce6fd497e88db296e130292d2299bab2e678daa1c299c4bd4fb93",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud%20Pedal/Rode_Pedal_C2.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud Pedal/Rode_Pedal_C3.wav",
+     "size": 2242134,
+     "sha256": "5970b02f053398b7634236a6c1cfadde57362410e9256a5abc78e442bfd54057",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud%20Pedal/Rode_Pedal_C3.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud Pedal/Rode_Pedal_D#1.wav",
+     "size": 2274842,
+     "sha256": "ac8ed166f7b56056a5d87811ed7a178f6f796ee7e2405fcadaaef990b68f7025",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud%20Pedal/Rode_Pedal_D%231.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud Pedal/Rode_Pedal_D#2.wav",
+     "size": 2239598,
+     "sha256": "415d11b52d0c16d05617c91ab05c55122196e1f9df163f9ea5ce8eefc440e9d0",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud%20Pedal/Rode_Pedal_D%232.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud Pedal/Rode_Pedal_D#3.wav",
+     "size": 2194378,
+     "sha256": "74a05f1079553196458bc303965434a74575deb60a03a05fd76c307d3ceb6530",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud%20Pedal/Rode_Pedal_D%233.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud Pedal/Rode_Pedal_F#1.wav",
+     "size": 2251954,
+     "sha256": "0047443c237e96115ba43fc43e068e2f2abf27eddfa0e0b3a41045441f7df88b",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud%20Pedal/Rode_Pedal_F%231.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud Pedal/Rode_Pedal_F#2.wav",
+     "size": 2263186,
+     "sha256": "2ca4b2d67bf03117f6dde5a3f22b28157313e8842ad4621d09a13aad2071e2bc",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud%20Pedal/Rode_Pedal_F%232.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud Pedal/Rode_Pedal_F#3.wav",
+     "size": 2237926,
+     "sha256": "6fdfaf07c41cc799506112ed956849537e37f1ad5b3497664d3306b446af625c",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud%20Pedal/Rode_Pedal_F%233.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_A1.wav",
+     "size": 2207738,
+     "sha256": "d0c1af924435e9b9c31801888e3f3f62b14f05c0d29dc2b5c69b1d700105fad3",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_A1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_A2.wav",
+     "size": 2164554,
+     "sha256": "4b58d8b01067b740b6170e6a3900bd27adb7cf2ace7d48033759826a6e4b2316",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_A2.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_A3.wav",
+     "size": 2188610,
+     "sha256": "dc5ad93f22d343ea345d3964e7c7cf1d62a3229f8a2660c12a035473743470b2",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_A3.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_A4.wav",
+     "size": 2129178,
+     "sha256": "5ac10b40fb5cb026e3e487e05e24a1b0aeda35fa8df956d48f8c9d9fd18bff38",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_A4.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_A5.wav",
+     "size": 2143830,
+     "sha256": "6377903ce83e54cd8032308bc8fc1a3d7351af807b720b0c74fa97076b2eeb91",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_A5.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_C1.wav",
+     "size": 2230702,
+     "sha256": "655578ef565eb845785935baca41600ca620f19dae8ba0c102ef53d4128febd4",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_C1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_C2.wav",
+     "size": 2169390,
+     "sha256": "6a45ea670fd525c8d9c6e26c2d0c0cf5248972b3aa9cc98521b826208aba03c7",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_C2.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_C3.wav",
+     "size": 2180642,
+     "sha256": "1524a5631561e898617154a2f1b6bdc6fbdacb383549255d78d14eb53b588f8b",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_C3.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_C4.wav",
+     "size": 2187714,
+     "sha256": "9f3b80ef47d908b8acae4d6e7898a28e8179c3e090d6ee1ff4c326d35ea1d945",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_C4.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_C5.wav",
+     "size": 2135622,
+     "sha256": "abcfa8821cd0ff1279f427b71cfad6467d39b0a56481fda4f164880df8f6ddcc",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_C5.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_C6.wav",
+     "size": 2099290,
+     "sha256": "fcb7ed9e78012eab036f89dfd9529852ba11193afa2f224fd4536fe427f8292b",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_C6.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_D#1.wav",
+     "size": 2206402,
+     "sha256": "7ce6ac35c8f951d36a1ebe66043f5a3e1ae3ca6bb3c45c1e74d1a3f64834fa5c",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_D%231.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_D#2.wav",
+     "size": 2190914,
+     "sha256": "aeb0fb90c0b8f8c34bb71c998b63ef485e43522071aa39085045b7f50179bb33",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_D%232.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_D#3.wav",
+     "size": 2159210,
+     "sha256": "c8eb1bff00e0261bb403d6a245f54087808c3cb77c03914e97d0f606205895c7",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_D%233.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_D#4.wav",
+     "size": 2138830,
+     "sha256": "cd5305ad957832c8f87d3676ba3fe47751de3817a793d676362438509a415268",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_D%234.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_D#5.wav",
+     "size": 2117706,
+     "sha256": "92185a77cd3f976715bc0dcd88719b7369235d2bab082441ad3d66176a0ba01d",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_D%235.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_F#1.wav",
+     "size": 2234062,
+     "sha256": "03e8a7f44599f0df9975566fff56ece53990d61851f9051f264fa6506f1e075e",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_F%231.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_F#2.wav",
+     "size": 2197326,
+     "sha256": "0fccf2e5ad86e2ef4ea2475a69fdb4d6c2687e69f83a15d06cbae03e34ac5eee",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_F%232.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_F#3.wav",
+     "size": 2167714,
+     "sha256": "5b0043d88777245103c73f04a5569b9e4e2cd143e21eeebdffd8b3684eec9df6",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_F%233.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_F#4.wav",
+     "size": 2119798,
+     "sha256": "bc9f4e8f0f20484a7b8eb1e35c2800c3658b59a1d8d28a8fc2f88b0ab788e28d",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_F%234.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_F#5.wav",
+     "size": 2121458,
+     "sha256": "02ad4cf4038e4934a6de35ce9e9a6928bb2191e2e23a7ceddce0a2e0f83be532",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Loud/Rode_Man3Open_F%235.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet Pedal/NT5_PedalQuiet_A1_rr1.wav",
+     "size": 2061006,
+     "sha256": "6303958222ebe6cc1213932973893e8b7ea10c9d5dcbe1e72e1534caa7a0589b",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet%20Pedal/NT5_PedalQuiet_A1_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet Pedal/NT5_PedalQuiet_A2_rr1.wav",
+     "size": 2124458,
+     "sha256": "ec6e0b5e13b972878afa4adbecd5419431c6377e6f82dfb257597cc489a423e5",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet%20Pedal/NT5_PedalQuiet_A2_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet Pedal/NT5_PedalQuiet_C1_rr1.wav",
+     "size": 2162458,
+     "sha256": "7aa89e427c2c244c8ff1f51f72941e602b7eeb704ba4d2c99a61438ae029397e",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet%20Pedal/NT5_PedalQuiet_C1_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet Pedal/NT5_PedalQuiet_C2_rr1.wav",
+     "size": 2140418,
+     "sha256": "7451685a5038c3d326acf2b9ba0854aafec74a779d40055b24c125ee06154bdb",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet%20Pedal/NT5_PedalQuiet_C2_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet Pedal/NT5_PedalQuiet_C3_rr1.wav",
+     "size": 2159830,
+     "sha256": "09f7092387cf1b3b5c1e4a7f42be183c695be6aa7c3945cdadb8236d1d799646",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet%20Pedal/NT5_PedalQuiet_C3_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet Pedal/NT5_PedalQuiet_D#1_rr1.wav",
+     "size": 2114314,
+     "sha256": "2a9ea128eb632baa1b221206b2f38f9d7b1f440566dea52fdb0ace1919a04305",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet%20Pedal/NT5_PedalQuiet_D%231_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet Pedal/NT5_PedalQuiet_D#2_rr1.wav",
+     "size": 2132342,
+     "sha256": "04dfefa91b7d4f13c608efae47b5e043292ad76422d66fffb5e36f0b99596a06",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet%20Pedal/NT5_PedalQuiet_D%232_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet Pedal/NT5_PedalQuiet_D#3_rr1.wav",
+     "size": 2099410,
+     "sha256": "aacb57ca1d9b871b2afc99809e5b2c9b1f1daad9cc04b2be226153338eacd067",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet%20Pedal/NT5_PedalQuiet_D%233_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet Pedal/NT5_PedalQuiet_F#1_rr1.wav",
+     "size": 2088882,
+     "sha256": "35000e5f4f69a0069cd210c773021605ac6f2d359bc95d55ea89baf04268d04c",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet%20Pedal/NT5_PedalQuiet_F%231_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet Pedal/NT5_PedalQuiet_F#2_rr1.wav",
+     "size": 2096974,
+     "sha256": "ec3f6042d0c0eeb5fd4ed75ee1b07f8c2921adbb4fc92c13ad8cecd9978f449f",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet%20Pedal/NT5_PedalQuiet_F%232_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet Pedal/NT5_PedalQuiet_F#3_rr1.wav",
+     "size": 2110954,
+     "sha256": "8ed39f30865f8f93775d420227919293fb449743d733b057a86bcfcd7003ec19",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet%20Pedal/NT5_PedalQuiet_F%233_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_A1_rr1.wav",
+     "size": 2041310,
+     "sha256": "f19bf401923e49178fd88a0bc3076de35a5ef5af3ca1afb75f721ae9fd6214cc",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_A1_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_A2_rr1.wav",
+     "size": 2181262,
+     "sha256": "c39ec6c7e26dee6a3661e54a96c4a2a04bce08130864244458a7db1b627b3c93",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_A2_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_A3_rr1.wav",
+     "size": 2141122,
+     "sha256": "97df359ea6827d9b751cf85de91fb460d8c95871cb98dff0441494bc35ca1cb1",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_A3_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_A4_rr1.wav",
+     "size": 2168318,
+     "sha256": "9b23b50db700b4b881ddac02ca8d99922d745c3cd9fcc31022b0fa48a2eec31c",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_A4_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_A5_rr1.wav",
+     "size": 2016978,
+     "sha256": "105b97482af93c91e29cef8e1816091b0542ffa52997327f47c8097a05fa5a2b",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_A5_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_C1_rr1.wav",
+     "size": 2037594,
+     "sha256": "daad4df8c2cd9444a6ff04269149ea92dace2326c481cc6a07da67d7a2e5e76d",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_C1_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_C2_rr1.wav",
+     "size": 2202602,
+     "sha256": "5906348057006cfa5451a2cb3f02b8cd639d89f9ddf3cc98df3102f5c942cd5a",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_C2_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_C3_rr1.wav",
+     "size": 2140890,
+     "sha256": "55b246625c8a2fe71c271d2335ba6cc5f12d3cd48cc691aa047197b7f825084f",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_C3_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_C4_rr1.wav",
+     "size": 2143034,
+     "sha256": "14f3a97253046b883e9689d9fb5420b9eb69e7b65564e2396b5098f245b0cd10",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_C4_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_C5_rr1.wav",
+     "size": 2165234,
+     "sha256": "16c3916dbf17c878d4430fd4c5fe7b15aeb4fd0c568f651d05149b22e72c8bc8",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_C5_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_C6_rr1.wav",
+     "size": 2115962,
+     "sha256": "178b87af471722aec4fbb7c22408e9509727d2dccd7ec927ebdec9b0d5d537ec",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_C6_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_D#1_rr1.wav",
+     "size": 2052106,
+     "sha256": "f92037a1ad643c330b22257484e591a3712532e577ce10d0eb9dda2b45a63d41",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_D%231_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_D#2_rr1.wav",
+     "size": 2289266,
+     "sha256": "eb92c50999e9a117939de73e74b263730b66eadbdb868f67b9bd89681ed8f113",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_D%232_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_D#3_rr1.wav",
+     "size": 2257726,
+     "sha256": "fa2784dca7e6ef639be46a2d9f129f480755b678c9cce145d257bb59839a77a9",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_D%233_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_D#4_rr1.wav",
+     "size": 2149910,
+     "sha256": "f7547dc90d06e1329420f3e9db4b11d0cb616878357949884dd411ce693fc508",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_D%234_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_D#5_rr1.wav",
+     "size": 2120150,
+     "sha256": "ce6f6f9e7bfde82ce2feaa5fc3f76137b917934f54835fb43e2ca4fd62bde9c9",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_D%235_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_F#1_rr1.wav",
+     "size": 2144350,
+     "sha256": "0a85d53636f262c91730a808ef2c38ae0a8d2bd9fe1b39795526a77e062de29e",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_F%231_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_F#2_rr1.wav",
+     "size": 2139942,
+     "sha256": "3afa6caad64d5ef3c527b8bc4c22b7a0c55bc5dfaa6701c8b2b98c53de5876ae",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_F%232_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_F#3_rr1.wav",
+     "size": 2163146,
+     "sha256": "7ad4206bebfaffe36d3c506e55670abf4a5bed9c72d52a8eea44fe5a20c62b9a",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_F%233_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_F#4_rr1.wav",
+     "size": 2127098,
+     "sha256": "e7e1996aaf564294f3c0476592b3055fc00e6e6d19348172ea604170a1b07076",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_F%234_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_F#5_rr1.wav",
+     "size": 2069298,
+     "sha256": "7dc91dd5dfec81db6e17bea27ef6da160fe46b250353e96754157fcb7bc805b0",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Quiet/NT5_Man3Quiet_F%235_rr1.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/Aerophones/Edge-blown Aerophones/Pipe Organ/Rode_Blower.wav",
+     "size": 6557114,
+     "sha256": "f02ac90e80c862d3710320fc21392532f91496a07de6f5ee37c44344f9546c34",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/Aerophones/Edge-blown%20Aerophones/Pipe%20Organ/Rode_Blower.wav"
+    },
+    {
+     "path": "vcsl-pipe-organ/README.md",
+     "size": 4096,
+     "sha256": "51fbe4f45edddb0585c656064eb93f9d984f932b12ace38a971ffad0d784fa7d",
+     "url": "https://raw.githubusercontent.com/sgossner/VCSL/dfcf4a4918771eee884b96ad4493de82ef84daf6/README.md"
+    }
+   ],
+   "bank": {
+    "format": "sfz",
+    "title": "VCSL Pipe Organ",
+    "ratings": {
+     "organ": {
+      "measure": {
+       "refs": "organ-gm",
+       "notes": [
+        "C2",
+        "C3",
+        "G3",
+        "C4",
+        "G4",
+        "C5",
+        "C6"
+       ],
+       "when": "2026-12-01",
+       "candidate": {
+        "spectrum_db": 7.48,
+        "attack_s": 0.225,
+        "decay_db_s": -161.6
+       },
+       "current": {
+        "spectrum_db": 18.97,
+        "attack_s": 0.015,
+        "decay_db_s": -228.7
+       },
+       "ref": {
+        "attack_s": 0.29,
+        "decay_db_s": -77.1
+       },
+       "pass": true
+      },
+      "ab": {
+       "picked": "candidate",
+       "by": "measurement, no ear: blind LTAS distance of the mastered phrase to the organ-gm references, A 29.48 dB, B 11.94 dB (closer wins, same inside 1 dB)",
+       "when": "2026-12-01",
+       "against": {
+        "type": "organ"
+       },
+       "phrase": "0:C3:8 0:G3:8 0:C4:8 0:E4:8 8:F2:8 8:A3:8 8:C4:8 8:F4:8 16:G2:8 16:G3:8 16:B3:8 16:D4:8 24:C3:8 24:G3:8 24:C4:8 24:E4:8 32:A2:8 32:E4:8 32:A4:8 32:C5:8 40:F2:8 40:F4:8 40:A4:8 40:C5:8 48:G2:8 48:D4:8 48:G4:8 48:B4:8 56:C3:8 56:E4:8 56:G4:8 56:C5:8"
+      },
+      "verdict": "positive",
+      "note": "measure pass (1/3-octave distance to the MuseScore General church-organ preset's notes (MIT, FluidR3 samples rendered dry, analysis only: no legal pipe-organ recording could be fetched, and VSCO 2 CE's organ is the same recording as this library) 7.48 dB, own organ 18.97; attack 225 ms against the references' 290, own 15; decay -161.6 dB/s against -77.1, own -228.7); blind A/B by measurement picked the candidate (29.48 and 11.94 dB, the closer wins). The own `organ` is additive drawbars, a Hammond more than a pipe organ; a General MIDI preset is a weak reference. Rated for a pipe organ only: a drawbar organ role keeps the own synth.",
+      "rated": "2026-12-01"
+     }
+    }
+   }
   }
  ]
 }
