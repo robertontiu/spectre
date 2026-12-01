@@ -2,11 +2,11 @@
 
 Genre config for step 11 (Holistic pass). Read the shared doc [docs/steps/holistic.md](../../steps/holistic.md) first and whole; this file holds only what psytrance adds or changes. Where the two disagree, this file wins.
 
-Evidence: [reference.md](reference.md) is the v1 brief carried whole; sections are cited by title. Labels: [V] [B] [R] [I] and hand-tuned as in [docs/steps/README.md](../../steps/README.md); [M] measured, [S] a named source, [H] hand-tuned are the v1 brief's own labels, kept where a value is carried over.
+Evidence tags as in [docs/steps/README.md](../../steps/README.md): [R] sourced, [M] measured, [S] a practitioner source, [V] verified, [B] a book, [I] inference, hand-tuned (a starting value that moves with the owner's verdicts). An id after the tag (S6) names the source group; the full citations are in this genre's README.
 
-Nothing in the pass itself is specific to psytrance. The shared doc applies whole. The checks it reads use the DJ-genre values (`events.drought_bars` 16, `events.highlight_drought` 32, `loops.run_bars` 12, `tension.respiro_rise` on, `coherence.two_songs` as an error) [R: PRODUCTION.md 4c].
+Nothing in the pass itself is specific to psytrance. The shared doc applies whole. The checks it reads use the DJ-genre values (`events.drought_bars` 16, `events.highlight_drought` 32, `loops.run_bars` 12, `tension.respiro_rise` on, `coherence.two_songs` as an error) [R S9].
 
-One reminder from session 020: a coherence flag that survives to this pass cannot be closed here. What separated the two acts was material, and adding or rewriting material is outside the pass (holistic.general.R7). Leave the item open and say so.
+One reminder from an owner verdict [R S9]: a coherence flag that survives to this pass cannot be closed here. What separated the two acts was material, and adding or rewriting material is outside the pass (holistic.general.R7). Leave the item open and say so.
 
 ## Rules
 
@@ -19,7 +19,3 @@ None. The shared rules apply unchanged.
 ## Checks needed
 
 No check beyond the shared set at its base values.
-
-## Sources
-
-- [R] docs/PRODUCTION.md 4b, 4c.
