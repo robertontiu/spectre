@@ -845,3 +845,18 @@ def test_invalidation_skips_a_steps_own_diff_checks():
     from v2 import checkrun as CR
     hol = next(s for s in L.lib()["steps"] if s["id"] == "holistic")["checks"]
     assert set(CR.OWN_DIFF) <= set(hol) and "holistic.locks_intact" not in CR.OWN_DIFF
+
+
+def test_melody_before_palette_plays_a_stand_in():
+    """Genres whose Song or Melody runs before Palette (pop_rock, latvian, ...): the melody's track is a stand-in
+    with a warning until palette casts it; once palette exists, an uncast track is an error again."""
+    lay = {"brief": {"proposed": {"bpm": 112, "key": "D minor"}},
+           "harmony": {"bpm": 112, "key": "D minor", "charts": {"v": "Dm:16"}},
+           "melody": {"patterns": {"m": {"bars": 1, "lead": {"notes": "D4:4 F4:4 E4:4 D4:4"}}}}}
+    errs, warns = LY.validate(lay)
+    assert not errs and any("stand-in" in w for w in warns)
+    P, _ = LY.merge(lay)
+    assert P["tracks"]["lead"]["inst"] == LY.STANDIN and P["tracks"]["lead"]["role"] == "lead"
+    lay["palette"] = {"tracks": {"keys": {"inst": {"type": "piano"}}}}
+    errs, _ = LY.validate(lay)
+    assert any("palette does not define" in e for e in errs)

@@ -51,7 +51,9 @@ v2-only keys (not rendered, read by the workflow):
 Rules of the merge: tracks exist only if palette defines them (palette sets their order); every other layer may
 only set its own keys on palette's tracks. A chord part's @name must be a chart. Section overlays (groove, detail)
 must name a form section; form section names are unique. Patterns a section plays that no layer defines yet are
-PENDING (in jazz, form runs before groove and parts): the merge drops them with a notice; `validate(...,
+PENDING (in jazz, form runs before groove and parts): the merge drops them with a notice; a track a pattern plays
+before palette has run at all (genres whose Song or Melody comes first) is a STAND-IN, played on a plain piano with
+a notice until palette casts it; `validate(...,
 complete=True)` makes them errors. The bass (tracks with role bass/sub/upper-bass/808, or without a role an
 instrument of type bass/808/upright/ebass/trancebass/sub) is played only from patterns of the genre's bass home (one layer, or per bass kind:
 `bass_home`, e.g. the 808 in groove and the double bass in parts),
@@ -415,7 +417,11 @@ def validate(layers, tempo_layer=None, bass=None, complete=False, keeps_lead=Non
             if t in PATTERN_META or _is_comment(t):
                 continue
             if t not in pal:
-                errs.append(f"{ly}: pattern '{p}' uses track '{t}', which palette does not define")
+                if not pal:  # palette has not run yet (Song or Melody first): a stand-in until it casts the track
+                    warns.append(f"{ly}: pattern '{p}' plays track '{t}' on a stand-in ({STANDIN['type']}): "
+                                 f"palette has not cast it yet")
+                else:
+                    errs.append(f"{ly}: pattern '{p}' uses track '{t}', which palette does not define")
             if isinstance(part, dict) and isinstance(part.get("chords"), str):
                 refs = [x[1:] for x in part["chords"].split() if x.startswith("@")]
                 for r in refs:
@@ -584,6 +590,9 @@ def _expand_chords(part, charts):
     return dict(part, chords=" ".join(toks))
 
 
+STANDIN = {"type": "piano"}  # the instrument a track plays before palette casts it (genres with Song or Melody first)
+
+
 def merge(layers, tempo_layer=None, bass=None, strict=False, guide=False):
     """(project, notices): the single project dict studio.py renders, built from the layers in the fixed order
     brief, palette, harmony, melody, groove, form, parts, performance, detail, mix, master. Raises LayerError when
@@ -623,6 +632,14 @@ def merge(layers, tempo_layer=None, bass=None, strict=False, guide=False):
     for ly in ("groove", "performance", "mix"):
         for t, tr in (g(ly).get("tracks") or {}).items():
             tracks[t].update(copy.deepcopy(tr))
+    if not tracks:  # palette has not run yet: every track a pattern plays gets a stand-in (validate warns)
+        for ly in PATTERN_LAYERS:
+            for pat in (g(ly).get("patterns") or {}).values():
+                for t in pat:
+                    if t not in PATTERN_META and not _is_comment(t) and t not in tracks:
+                        tracks[t] = {"inst": dict(STANDIN)}
+                        if ly == "melody":
+                            tracks[t]["role"] = "lead"
     P["tracks"] = tracks
     # patterns: each defined by one layer; chord charts expanded; performance's articulation applied
     charts = g("harmony").get("charts") or {}
