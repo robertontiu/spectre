@@ -881,3 +881,37 @@ def test_chord_timeline_from_chorus_letters():
     assert by["intro"] == ["Dm", "G"] and by["solo"] == ["C", "F", "G", "Am"]
     assert by["valley"] == ["C", "F"] and by["out_B"] == ["G"] and by["out_A3"] == ["Am"]
     assert "end" not in by
+
+
+def test_mix_trial_master_reads_the_master_limits(monkeypatch, tmp_path):
+    """mix.trial_master runs the genre's master chain on the premaster (engine/master.py --trial) and judges it with
+    the master step's thresholds: a premaster with no low end and sparse loud spikes puts the master EQ at its limit
+    below 100 Hz (master.eq_at_limit is an error: fail) and makes the limiter work far past jazz's 6 dB."""
+    import numpy as np
+    import soundfile as sf
+    from scipy import signal
+    monkeypatch.setenv("SPECTRE_CHECKS_NO_WAIT", "1")   # a 12 s trial: a light job
+    sr, n = 44100, 12 * 44100
+    rng = np.random.default_rng(3)
+    x = signal.sosfilt(signal.butter(4, 400, "high", fs=sr, output="sos"), rng.standard_normal(n)) * 0.01
+    x[::sr // 2] += 0.9                                  # a spike every half second
+    pm = tmp_path / "v001.premaster.wav"
+    sf.write(str(pm), np.stack([x, x]).T.astype(np.float32), sr)
+    L = jazz_layers()
+    c = Ctx(str(tmp_path), layers=L, genre="jazz_swing_combo")
+    c.c["render"] = {"ver": "v001", "wav": str(pm), "premaster": str(pm), "meta": "", "project": ""}
+    assert "mix.trial_master" in CF.ids_for(["mix"], "jazz_swing_combo")
+    p = CF.effective("mix.trial_master", "mix", "jazz_swing_combo")["params"]
+    r = RG.get("mix.trial_master").fn(c, "mix", p)
+    assert r["fail"], r
+    assert any(float(b) < 100 for b in r["value"]["eq_at_limit"]), r
+    assert r["value"]["limiter_gr_db"] > 6 and r["threshold"]["limiter_max_db"] == 6, r
+    assert "jazz" in r["note"] and os.path.isdir(tmp_path / ".v2" / "checks" / "v001" / "trial_master")
+    # the release's overrides reach the trial: the master layer's -20 LUFS is quieter, so the limiter works less
+    L2 = copy.deepcopy(L)
+    L2["master"] = {"release": {"genre": "jazz", "lufs": -20.0}}
+    c2 = Ctx(str(tmp_path), layers=L2, genre="jazz_swing_combo")
+    c2.c["render"] = c.c["render"]
+    r2 = RG.get("mix.trial_master").fn(c2, "mix", p)
+    assert "lufs" in r2["note"] and abs(r2["value"]["lufs"] + 20) < 0.5, r2
+    assert r2["value"]["limiter_gr_db"] < r["value"]["limiter_gr_db"] - 3, (r, r2)

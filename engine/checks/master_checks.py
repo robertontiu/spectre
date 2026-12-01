@@ -175,4 +175,94 @@ def head_tail(ctx, step, p):
              fail=bool(bad), items=bad, note="silence = under -60 dBFS")
 
 
-_ = os
+# ====================================================================== mix: a trial master
+TRIAL_FLAGS = {"target": "--target", "lufs": "--lufs", "tp": "--tp", "eq": "--eq", "translate": "--translate",
+               "mono_below": "--mono-below", "dynamics": "--dynamics"}
+
+
+def trial_args(ctx):
+    """(genre, strand, overrides) of the master this track will take: master.release (genre, strand and its
+    overrides: lufs, tp, ...) where the master layer has one, else the engine genre and brief.strand where that
+    names one of its strands (as music.release_settings)."""
+    import master as MA
+    rel = ctx.layer("master").get("release") or {}
+    g = rel.get("genre") or ctx.engine_genre
+    if not g:
+        return None, None, {}
+    st = rel.get("strand") or (ctx.strand if ctx.strand in MA.strands(g) else None)
+    if st is not None and st not in MA.strands(g):
+        st = None
+    return g, st, {k: rel[k] for k in TRIAL_FLAGS if rel.get(k) is not None}
+
+
+def trial_master(ctx, g, st, ov):
+    """Run engine/master.py --trial on the render's premaster (after waitfree.sh master), cached per render and
+    settings in .v2/checks/<ver>/trial_master/. Returns (result dict or None, error text or None)."""
+    import hashlib
+    import json
+    import subprocess
+    import sys
+    from .ctx import ENGINE, REPO
+    r = ctx.render
+    key = hashlib.sha1(json.dumps([g, st, ov], sort_keys=True).encode()).hexdigest()[:10]
+    if ("trial_master", key) in ctx.c:
+        return ctx.c[("trial_master", key)]
+    d = os.path.join(ctx.sdir or "", ".v2", "checks", r["ver"], "trial_master")
+    out = os.path.join(d, key + ".json")
+    res = None
+    if not os.path.exists(out):
+        os.makedirs(d, exist_ok=True)
+        args = [sys.executable, os.path.join(ENGINE, "master.py"), r["premaster"], "--genre", g, "--trial", out]
+        if st:
+            args += ["--strand", st]
+        for k, v in ov.items():
+            args += [TRIAL_FLAGS[k], str(v)]
+        if os.environ.get("SPECTRE_CHECKS_NO_WAIT") != "1":
+            subprocess.run(["bash", os.path.join(REPO, "tools", "remix", "waitfree.sh"), "master"], check=False,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        p = subprocess.run(args, capture_output=True, text=True)
+        if p.returncode != 0 or not os.path.exists(out):
+            res = (None, f"the trial master failed: {(p.stderr or p.stdout).strip()[-300:]}")
+    if res is None:
+        res = (json.load(open(out)), None)
+    ctx.c[("trial_master", key)] = res
+    return res
+
+
+@check("mix.trial_master", needs=("render",))
+def trial_master_check(ctx, step, p):
+    """The genre's master chain run on the premaster (engine/master.py `trial`): the limiter's gain reduction and the
+    EQ bands at their limit, judged with the master step's own thresholds and severities (`master.limiter_gr`,
+    `master.eq_at_limit`, as the genre and strand set them), so the mix hears what the master will do before it
+    hands over."""
+    from . import config
+    if ctx.render is None:
+        return {"fail": True, "note": A.NO_RENDER}
+    if not os.path.exists(ctx.render["premaster"]):
+        return skip("the render has no premaster")
+    g, st, ov = trial_args(ctx)
+    if not g:
+        return skip("no engine genre (the genre's checks.json engine_genre)")
+    t, err = trial_master(ctx, g, st, ov)
+    if err:
+        return {"fail": True, "note": err}
+    eg = config.effective("master.eq_at_limit", "master", ctx.genre, ctx.strand)
+    el = config.effective("master.limiter_gr", "master", ctx.genre, ctx.strand)
+    hard, soft = [], []
+    lim = [b for b in t.get("eq_at_limit") or [] if float(b) >= (eg["params"].get("min_hz") or 0)]
+    if lim and eg["severity"] != "off":
+        (hard if eg["severity"] == "error" else soft).append(
+            "master EQ at its limit at " + ", ".join(f"{b} Hz ({t['eq_db'][b]:+} dB)" for b in lim)
+            + " (master.eq_at_limit): the mix and the genre target disagree there")
+    gr = t.get("limiter_gr_db")
+    path = t.get("dynamics") or "normal"
+    gl = el["params"]["keep_db"] if path == "keep" else el["params"]["normal_db"]
+    if gr is not None and gr > gl and el["severity"] != "off":
+        (hard if el["severity"] == "error" else soft).append(
+            f"limiter {gr} dB over the {gl} dB of the {path} path (master.limiter_gr): tame the peaks in the mix")
+    s = t.get("settings") or {}
+    return R({"limiter_gr_db": gr, "eq_at_limit": lim, "lufs": (t.get("out") or {}).get("lufs")},
+             {"limiter_max_db": gl, "eq_min_hz": eg["params"].get("min_hz") or 0}, fail=bool(hard),
+             soft=bool(soft), items=hard + soft,
+             note=f"trial master: {g}" + (f", strand {st}" if st else "") + f", {s.get('lufs')} LUFS, "
+                  f"{s.get('tp')} dBTP, dynamics {path}" + (f"; release overrides {ov}" if ov else ""))

@@ -397,7 +397,7 @@ def _v2_limits(total, max_low_boost=None):
     return np.where(THIRD >= 5000, np.minimum(total, 2.0), total)
 
 
-def _master_v2(x, rep, meter, tgt, lufs, tp, translate, eq_strength, max_low_boost=None):
+def _master_v2(x, rep, meter, tgt, lufs, tp, translate, eq_strength, max_low_boost=None, closed_runs=4):
     hf = THIRD >= 2000
     total = np.zeros(len(THIRD))
     xe = x
@@ -417,14 +417,14 @@ def _master_v2(x, rep, meter, tgt, lufs, tp, translate, eq_strength, max_low_boo
         total = new
         xe = eq_filter(x, total)
     loops = []
-    for run in range(4):  # closed loop on the finished master
+    for run in range(closed_runs):  # closed loop on the finished master
         rep.pop("tp_guard_db", None)
         y, pre = _dynamics(xe, rep, meter, lufs, tp, translate)
         dev = third_octave(y.mean(0)) - tgt
         dev -= ref_offset(dev, 2)
         res = np.where(CHECK_BANDS, dev, 0.0)
         loops.append(round(float(np.abs(res).max()), 2))
-        if np.abs(res).max() <= 1.25 or run == 3:
+        if np.abs(res).max() <= 1.25 or run == closed_runs - 1:
             break
         step = -np.sign(res) * np.maximum(np.abs(res) - 1.0, 0.0)
         new = _v2_limits(total + np.clip(step, -4.0, 4.0), max_low_boost)
@@ -643,7 +643,7 @@ def _dynamics(x, rep, meter, lufs, tp, translate):
 
 
 def master(x, lufs=-11.0, tp=-1.0, mono_below=120.0, eq_strength=0.7, translate=0.5, report=None, target="beat",
-           genre=None, version=MASTER_VERSION, phone=True, max_low_boost=None, dynamics="normal"):
+           genre=None, version=MASTER_VERSION, phone=True, max_low_boost=None, dynamics="normal", closed_runs=4):
     """version 1 reproduces the masters released before 2026-11-24 sample for sample; version 2 is the default.
     dynamics "keep" (opt-in per genre or strand, or --dynamics keep): no multiband peak riding, a light 1.5:1 glue
     and no soft clipper, only the true-peak limiter: for the acoustic genres, whose records move more (docs/MASTERING.md
@@ -695,7 +695,7 @@ def master(x, lufs=-11.0, tp=-1.0, mono_below=120.0, eq_strength=0.7, translate=
         rep["eq_db"] = {f"{int(f) if f >= 100 else f}": round(float(g), 1) for f, g in zip(THIRD, total) if abs(g) >= 0.5}
         y, pre = _dynamics(x, rep, meter, lufs, tp, translate)
     else:
-        y, pre = _master_v2(x, rep, meter, tgt, lufs, tp, translate, eq_strength, max_low_boost)
+        y, pre = _master_v2(x, rep, meter, tgt, lufs, tp, translate, eq_strength, max_low_boost, closed_runs)
 
     # 8. QC
     st = short_term_lufs(y, meter)
@@ -734,6 +734,40 @@ def master(x, lufs=-11.0, tp=-1.0, mono_below=120.0, eq_strength=0.7, translate=
         if rep.get("_src") is not None:
             rep["phone"]["in"] = phone_check(np.asarray(rep["_src"]), target)
     return y.astype(np.float32), rep
+
+
+# The trial master's closed EQ loop runs once instead of up to four times: the loop only trims the 1-16 kHz bands by
+# the residual over 1 dB, while the readings the mix needs come from the open-loop EQ (the low bands that sit at their
+# limit) and the limiter. Measured on track 028's premasters (2026-12-01, jazz settings): see docs/MASTERING.md
+# "Trial master".
+TRIAL_CLOSED_RUNS = 1
+
+
+def eq_at_limit(eq_db, version=MASTER_VERSION):
+    """The bands (report keys) whose total tonal EQ move sits at its limit: the -8 dB cut (-12 at 12.5-16 kHz in
+    version 2) or the +4 dB boost. The mix and the target disagree there."""
+    cut_lim = {f"{int(f) if f >= 100 else f}": (V2_MAX_CUT[i] if version >= 2 else -8.0) for i, f in enumerate(THIRD)}
+    return [k for k, v in eq_db.items() if v <= cut_lim[k] + 0.05 or v >= 3.95]
+
+
+def trial(x, genre, strand=None, closed_runs=TRIAL_CLOSED_RUNS, **overrides):
+    """A trial master of a premaster `x` ((2, n) float) with the genre's (strand's) settings, as a measurement for the
+    mix (checks `mix.trial_master`): the same chain as `master`, without the phone check, the picture or a WAV.
+    Returns the numbers the master checks read: limiter gain reduction (largest of the trace), the EQ moves and the
+    bands at their limit, loudness and true peak. `overrides` are the release's settings (lufs, tp, target, dynamics,
+    ...; the master layer's `release`). `closed_runs` caps the closed EQ loop (TRIAL_CLOSED_RUNS)."""
+    genre, s = resolve_settings(genre, strand=strand, **overrides)
+    rep = {}
+    _, rep = master(x, s["lufs"], s["tp"], s["mono_below"], s["eq"], s["translate"], rep, s["target"], genre,
+                    MASTER_VERSION, phone=False, max_low_boost=s.get("max_low_boost_db"),
+                    dynamics=s.get("dynamics", "normal"), closed_runs=closed_runs)
+    tr = (rep.get("limiter_gr_trace") or {}).get("gr_db") or []
+    return dict(genre=genre, strand=strand, settings=rep["settings"], dynamics=rep.get("dynamics"),
+                limiter_max_gr_db=rep.get("limiter_max_gr_db"), limiter_gr_trace=rep.get("limiter_gr_trace"),
+                limiter_gr_db=round(float(max(tr)), 2) if tr else rep.get("limiter_max_gr_db"),
+                eq_db=rep["eq_db"], eq_at_limit=eq_at_limit(rep["eq_db"]), multiband=rep.get("multiband"),
+                glue=rep.get("glue"), drive_db=rep.get("drive_db"), out={k: rep["out"].get(k) for k in (
+                    "lufs", "true_peak", "plr", "loudness_range")})
 
 
 def picture(rep, path):
@@ -785,7 +819,18 @@ def main():
                     help="mastering chain version (default %(default)s); 1 reproduces the masters released before 2026-11-24")
     ap.add_argument("--legacy-master", action="store_true", help="same as --master-version 1")
     ap.add_argument("--out")
+    ap.add_argument("--trial", metavar="JSON", help="a trial master as a measurement (the mix's `mix.trial_master`): "
+                    "the genre's (--strand's) chain without the phone check, writing only this JSON (no WAV, no MP3)")
     a = ap.parse_args()
+    if a.trial:
+        x, sr = sf.read(a.premaster, always_2d=True)
+        assert sr == SR
+        res = trial(x.T.astype(np.float64), a.genre, a.strand, target=a.target, lufs=a.lufs, tp=a.tp, eq=a.eq,
+                    translate=a.translate, mono_below=a.mono_below, dynamics=a.dynamics)
+        json.dump(res, open(a.trial, "w"), indent=1)
+        print(f"trial master ({res['genre']}{', ' + a.strand if a.strand else ''}): limiter {res['limiter_gr_db']} dB, "
+              f"EQ at limit {res['eq_at_limit'] or 'none'}, {res['out']['lufs']} LUFS, TP {res['out']['true_peak']}")
+        return
     version = 1 if a.legacy_master else a.master_version
     if a.strand and a.published:
         raise SystemExit("master: --strand and --published don't combine (published settings have no strands)")
@@ -824,8 +869,7 @@ def main():
           f"short-term max {o['short_term_max']}  low-end L/R corr {o['low_end_corr']}  laptop loss {o['laptop_loss_db']} dB  "
           f"width (side-mid) {o['width_side_minus_mid_lu']} LU")
     print("tonal EQ moves (dB):", rep["eq_db"])
-    cut_lim = {f"{int(f) if f >= 100 else f}": (V2_MAX_CUT[i] if version >= 2 else -8.0) for i, f in enumerate(THIRD)}
-    at_limit = [k for k, v in rep["eq_db"].items() if v <= cut_lim[k] + 0.05 or v >= 3.95]
+    at_limit = eq_at_limit(rep["eq_db"], version)
     rep["eq_at_limit"] = at_limit
     if at_limit:
         print("NOTE: tonal EQ at its limit (-8/+4 dB; -12 at 12.5-16 kHz in version 2) at", ", ".join(at_limit), "Hz: the mix and the target disagree there")

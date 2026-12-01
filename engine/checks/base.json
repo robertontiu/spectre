@@ -1266,6 +1266,18 @@
    "what": "largest static EQ gain or cut per band per track",
    "primary": "max_db"
   },
+  "mix.trial_master": {
+   "steps": [
+    "mix"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "the master step's own limits: master.eq_at_limit and master.limiter_gr as the genre sets them (MASTERING.md); the trial runs the master chain with its closed EQ loop capped at one run (MASTERING.md 'Trial master', measured on 028)",
+   "rules": [
+    "mix.general.R1"
+   ],
+   "what": "a trial master of the premaster with the genre's (release's) settings: EQ bands at their limit and limiter gain reduction, judged by the master checks' thresholds and severities"
+  },
   "holistic.change_budget": {
    "steps": [
     "holistic"
