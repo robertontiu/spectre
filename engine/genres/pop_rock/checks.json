@@ -117,6 +117,20 @@
    },
    "master.md R3: 4-8 LU (ballad 6-17: strands block); upper bounds hand-tuned"
   ],
+  "master.eq_at_limit": [
+   "error",
+   {
+    "min_hz": 50
+   },
+   "master.md 'Shared rules, configured' master.general.R4: measured (refit of rock_2015 from its catalogue, tools/refcurve.py): the curve's 31.5 and 40 Hz move by 7.3 and 4.2 dB (lossless files; 8.6 and 5.0 on all 442) with the weight of the unreliable under-32 Hz Bark band (targets.json fit note), more than the master EQ's +4 dB boost limit; 50 Hz moves 1.4 dB. Counted from 50 Hz; also read by mix.trial_master"
+  ],
+  "spectrum.target_dev": [
+   "warn",
+   {
+    "min_hz": 50
+   },
+   "mix.md and master.md 'Shared rules, configured' (mix.general.R1, master.general.R4): measured (refit of rock_2015 from its catalogue, tools/refcurve.py): the curve's 31.5 and 40 Hz move by 7.3 and 4.2 dB (lossless files; 8.6 and 5.0 on all 442) with the weight of the unreliable under-32 Hz Bark band (targets.json fit note), more than the master EQ's +4 dB boost limit; 50 Hz moves 1.4 dB. Counted from 50 Hz"
+  ],
   "melody.range": [
    "warn",
    {
@@ -292,6 +306,11 @@
      "min_dur16": 4
     },
     "palette.md R2: at least a minor third from the bass's sustained notes"
+   ],
+   "palette.low_reach": [
+    "warn",
+    null,
+    "palette.md R10: the kick's hit and the bass's lowest octave against rock_2015 from 50 Hz (the master's floor); 4 dB is the master EQ's boost limit"
    ]
   },
   "groove": {

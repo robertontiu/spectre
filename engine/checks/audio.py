@@ -822,7 +822,10 @@ def target_dev(ctx, step, p):
                 thr["window"]["abs_db"] = [alo, ahi]
                 if not alo <= a <= ahi:
                     bad.append(f"{wlo:g}-{whi:g} Hz: {a:+.1f} dB against 1 kHz (allowed {alo:+g} to {ahi:+g})")
-    return R(val, thr, fail=bool(bad), items=bad, note=f"premaster against {target}, laid at its 1 kHz level")
+    mh = p.get("min_hz", 20)
+    return R(val, thr, fail=bool(bad), items=bad, note=f"premaster against {target}, laid at its 1 kHz level"
+             + (f"; third octaves under {mh:g} Hz not counted (the genre's min_hz: the target is not reliable there)"
+                if mh > 20 else ""))
 
 
 @check("phone.top_end", needs=("render",))

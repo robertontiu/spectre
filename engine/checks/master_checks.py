@@ -52,8 +52,22 @@ def eq_at_limit(ctx, step, p):
     rep, e = report(ctx)
     if e:
         return e
-    lim = [b for b in rep.get("eq_at_limit") or [] if float(b) >= (p.get("min_hz") or 0)]
-    return R(len(lim), 0, fail=bool(lim), items=[f"{b} Hz" for b in lim])
+    lim, low = split_counted(rep.get("eq_at_limit") or [], p)
+    return R(len(lim), 0, fail=bool(lim), items=[f"{b} Hz" for b in lim], note=not_counted_note(low, p))
+
+
+def split_counted(bands, p):
+    """(counted, not counted): EQ bands at their limit at or above the genre's `min_hz`, and those under it (where
+    the genre's target curve is not reliable: pop_rock's master.md, mix.md)."""
+    lo = p.get("min_hz") or 0
+    return [b for b in bands if float(b) >= lo], [b for b in bands if float(b) < lo]
+
+
+def not_counted_note(low, p):
+    if not low:
+        return None
+    return (", ".join(f"{b} Hz" for b in low) + f" at the limit, not counted (under the genre's min_hz "
+            f"{p.get('min_hz'):g} Hz: the target is not reliable there)")
 
 
 def by_brief(ctx, p):
@@ -249,7 +263,7 @@ def trial_master_check(ctx, step, p):
     eg = config.effective("master.eq_at_limit", "master", ctx.genre, ctx.strand)
     el = config.effective("master.limiter_gr", "master", ctx.genre, ctx.strand)
     hard, soft = [], []
-    lim = [b for b in t.get("eq_at_limit") or [] if float(b) >= (eg["params"].get("min_hz") or 0)]
+    lim, low = split_counted(t.get("eq_at_limit") or [], eg["params"])
     if lim and eg["severity"] != "off":
         (hard if eg["severity"] == "error" else soft).append(
             "master EQ at its limit at " + ", ".join(f"{b} Hz ({t['eq_db'][b]:+} dB)" for b in lim)
@@ -261,8 +275,10 @@ def trial_master_check(ctx, step, p):
         (hard if el["severity"] == "error" else soft).append(
             f"limiter {gr} dB over the {gl} dB of the {path} path (master.limiter_gr): tame the peaks in the mix")
     s = t.get("settings") or {}
-    return R({"limiter_gr_db": gr, "eq_at_limit": lim, "lufs": (t.get("out") or {}).get("lufs")},
+    return R({"limiter_gr_db": gr, "eq_at_limit": lim, "eq_not_counted": low,
+              "lufs": (t.get("out") or {}).get("lufs")},
              {"limiter_max_db": gl, "eq_min_hz": eg["params"].get("min_hz") or 0}, fail=bool(hard),
              soft=bool(soft), items=hard + soft,
              note=f"trial master: {g}" + (f", strand {st}" if st else "") + f", {s.get('lufs')} LUFS, "
-                  f"{s.get('tp')} dBTP, dynamics {path}" + (f"; release overrides {ov}" if ov else ""))
+                  f"{s.get('tp')} dBTP, dynamics {path}" + (f"; release overrides {ov}" if ov else "")
+                  + (f"; {not_counted_note(low, eg['params'])}" if low else ""))

@@ -91,6 +91,70 @@ def test_repo_docs_have_no_unconfigured_rows():
     assert not [e for e in L.errors if e["kind"] == "configured"], [e for e in L.errors if e["kind"] == "configured"]
 
 
+# ---------------------------------------------------------------- G13: the low-end floor
+V029_EQ = {"31.5": 4.0, "40.0": 4.0, "50.0": -8.0, "63.0": -0.6, "80.0": 1.1, "100": 4.0, "125": 3.9, "160": 2.1}
+
+
+def test_pop_rock_counts_the_master_eq_from_50_hz(monkeypatch):
+    """029 v029's trial master had 31.5, 40, 50 (cut) and 100 Hz at their limits: under pop_rock the 31.5 and 40 Hz
+    bands are reported as not counted (the rock_2015 target is not reliable there), 50 and 100 Hz still fail."""
+    for cid, st in (("master.eq_at_limit", "master"), ("spectrum.target_dev", "mix"), ("spectrum.target_dev", "master")):
+        assert CF.effective(cid, st, "pop_rock")["params"]["min_hz"] == 50, (cid, st)
+    trial = {"eq_at_limit": ["31.5", "40.0", "50.0", "100"], "eq_db": V029_EQ, "limiter_max_gr_db": 0.9,
+             "dynamics": "normal", "settings": {"lufs": -8.5, "tp": -1.0}, "out": {"lufs": -8.5}}
+    tmp = tempfile.mkdtemp(prefix="trial-floor-")
+    try:
+        pm = os.path.join(tmp, "v029.premaster.wav")
+        open(pm, "wb").close()
+        monkeypatch.setattr(MC, "trial_args", lambda ctx: ("rock", "current", {}))
+        monkeypatch.setattr(MC, "trial_master", lambda ctx, g, st, ov: (trial, None))
+        c = _ctx()
+        c.c["render"] = {"premaster": pm}
+        r = RG.get("mix.trial_master").fn(c, "mix", CF.effective("mix.trial_master", "mix", "pop_rock")["params"])
+        assert r["fail"] and r["value"]["eq_at_limit"] == ["50.0", "100"], r
+        assert r["value"]["eq_not_counted"] == ["31.5", "40.0"] and "31.5 Hz, 40.0 Hz" in r["note"], r
+        assert "not counted" in r["note"], r
+        monkeypatch.setattr(MC, "report", lambda ctx: (trial, None))
+        ep = CF.effective("master.eq_at_limit", "master", "pop_rock")["params"]
+        r = RG.get("master.eq_at_limit").fn(_ctx(), "master", ep)
+        assert r["fail"] and r["items"] == ["50.0 Hz", "100 Hz"] and "31.5 Hz" in r["note"], r
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _noise(hp_hz=None, s=2.0, seed=1):
+    import numpy as np
+    from scipy import signal
+    x = np.random.default_rng(seed).standard_normal(int(44100 * s)) * 0.1
+    if hp_hz:
+        x = signal.sosfilt(signal.butter(8, hp_hz, "high", fs=44100, output="sos"), x)
+    return x
+
+
+def test_palette_low_reach_warns_on_a_cast_without_low_end(monkeypatch):
+    """A kick and bass with nothing under 90 Hz miss rock_2015 at 50 and 63 Hz by more than the master's +4 dB boost:
+    the Palette check warns there and reports 31.5 and 40 Hz as not counted; a cast with full-range low end passes."""
+    import numpy as np
+    from checks import genre_electronic as GE
+    from checks import genre_popscore as GP
+    from checks import music as MU
+    p = CF.effective("palette.low_reach", "palette", "pop_rock")
+    assert p["severity"] == "warn", p
+    monkeypatch.setattr(GP, "kicks", lambda ctx: ["kick"])
+    monkeypatch.setattr(GP, "lows", lambda ctx: ["bass"])
+    monkeypatch.setattr(GP, "_low_notes", lambda ctx, t, lo: ([28, 31, 33], "the key's scale"))
+    monkeypatch.setattr(MU, "release_settings", lambda ctx, strict=False: ("rock", {"target": "rock_2015"}, None))
+    fn = RG.get("palette.low_reach").fn
+    for hp, fails in ((90, True), (None, False)):
+        monkeypatch.setattr(GE, "drum_hit", lambda ctx, t, hp=hp: _noise(hp, seed=2))
+        monkeypatch.setattr(GE, "solo", lambda ctx, t, part, hp=hp: np.stack([_noise(hp, seed=3)] * 2))
+        r = fn(_ctx(), "palette", p["params"])
+        assert r["fail"] == fails, (hp, r)
+        assert "not counted: 31.5 Hz" in r["note"] and "40 Hz" in r["note"], r
+        if fails:
+            assert [i.split(":")[0] for i in r["items"]] == ["50 Hz", "63 Hz"], r
+
+
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))

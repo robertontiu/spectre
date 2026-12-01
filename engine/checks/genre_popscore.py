@@ -1039,6 +1039,85 @@ def kick_sub_tuning(ctx, step, p):
              note=f"distance in semitones, octave-folded; at least {p['min_semitones']}")
 
 
+def _low_notes(ctx, b, lo):
+    """The bass notes the low-reach reading plays: the written ones in the lowest octave from `lo` (MIDI), else the
+    key's scale notes there, else all twelve."""
+    ns = sorted({n["midi"] for n in ctx.notes("written", b) if n["midi"] is not None and lo <= n["midi"] < lo + 12})
+    if ns:
+        return ns, "the written notes"
+    from .ctx import parse_key
+    k = parse_key(ctx.section_key() or "")
+    if k and k[2]:
+        return [m for m in range(lo, lo + 12) if m % 12 in set(k[2])], "the key's scale"
+    return list(range(lo, lo + 12)), "all twelve notes"
+
+
+def _pow_bands(x):
+    import master as MA
+    x = np.asarray(x, float)
+    return 10 ** (np.asarray(MA.third_octave(x.mean(0) if x.ndim == 2 else x), float) / 10)
+
+
+@check("palette.low_reach")
+def low_reach(ctx, step, p):
+    """How far the cast can reach the master target's low end before there is a mix: the kick's hit and the bass's
+    lowest octave (power averaged over its notes) rendered alone, each third octave from the master's counted floor
+    (master.eq_at_limit min_hz) to `max_hz` against the member's own `ref_hz` band, beside the target's same ratio.
+    Whatever the balance, a mix's ratio is at most its loudest member's (a power-weighted mean of the members'), so a
+    band the best member misses by more than the master EQ's boost limit (`max_deficit_db`) is one the master cannot
+    reach; bands under min_hz are reported, not counted."""
+    from . import config
+    from . import genre_electronic as GE
+    from .music import release_settings
+    import master as MA
+    k, b = kicks(ctx), lows(ctx)
+    if not k and not b:
+        return na("no kick and no bass")
+    g, s, _e = release_settings(ctx)
+    tgt = s.get("target")
+    if not tgt or tgt not in MA.TARGETS:
+        return skip("no master target")
+    TH = np.asarray(MA.THIRD, float)
+    floor = config.effective("master.eq_at_limit", "master", ctx.genre, ctx.strand)["params"].get("min_hz") or 0
+    rlo, rhi = p["ref_hz"]
+    ref = (TH >= rlo) & (TH <= rhi)
+    T = 10 ** (MA.target_curve(TH, tgt) / 10)
+    t_rel = 10 * np.log10(T / T[ref].mean())
+    members = {}
+    for t in k:
+        x = GE.drum_hit(ctx, t)
+        if x is not None and np.any(x):
+            members[t] = (_pow_bands(x), "one hit")
+    lo = p.get("low_midi", 28)
+    for t in b:
+        notes, how = _low_notes(ctx, t, lo)
+        acc = []
+        for m in notes:
+            x = GE.solo(ctx, t, f"0:{GE.note_name(m)}:16")
+            if x is not None and np.any(x):
+                acc.append(_pow_bands(x))
+        if acc:
+            members[t] = (np.mean(acc, 0), f"{len(acc)} notes from {GE.note_name(lo)} ({how})")
+    if not members:
+        return skip("no kick or bass rendered alone")
+    rel = {t: 10 * np.log10(pw / pw[ref].mean() + 1e-20) for t, (pw, _) in members.items()}
+    val, bad, uncounted = {}, [], []
+    for i, f in enumerate(TH):
+        if f > p["max_hz"]:
+            break
+        best = max(rel, key=lambda t: rel[t][i])
+        need = float(t_rel[i] - rel[best][i])
+        val[f"{f:g}"] = rnd(need, 1)
+        if f < floor:
+            uncounted.append(f"{f:g} Hz {need:+.1f} dB")
+        elif need > p["max_deficit_db"]:
+            bad.append(f"{f:g} Hz: the target is {need:.1f} dB over the best member ({best}) against {rlo:g}-{rhi:g} Hz")
+    note = (f"target {tgt}; members: " + ", ".join(f"{t} ({h})" for t, (_, h) in members.items())
+            + f"; counted from {floor:g} Hz (master.eq_at_limit min_hz)"
+            + (f"; not counted: {', '.join(uncounted)}" if uncounted else ""))
+    return R(val, p["max_deficit_db"], fail=bool(bad), items=bad, note=note)
+
+
 @check("palette.texture_lpf")
 def texture_lpf(ctx, step, p):
     tx = [t for t in ctx.tracks if ctx.role(t) == "texture" or is_type(ctx, t, TEXTURE_TYPES)]

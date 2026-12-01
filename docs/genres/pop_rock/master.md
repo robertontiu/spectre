@@ -36,6 +36,7 @@ Adds to [docs/steps/master.md](../../steps/master.md). Settings come from `engin
 
 | Rule | Value here | Source |
 |---|---|---|
+| master.general.R4 | EQ limits and the top-end deviation counted from 50 Hz: refitting rock_2015 from its catalogue with the unreliable under-32 Hz Bark band left out moves its 31.5 and 40 Hz by 7.3 and 4.2 dB on the lossless files (8.6 and 5.0 on all 442), more than the EQ's +4 dB boost; 50 Hz moves 1.4 dB. Bands under it at the limit are reported, not counted (`min_hz` 50 on `master.eq_at_limit`, `spectrum.target_dev`; `mix.trial_master` reads the first) | measured with tools/refcurve.py (targets.json rock_2015 fit note: 31.5-40 Hz rest on one Bark band and the unreliable band under 32 Hz) |
 | master.general.R3 | -1 dBTP (chart masters at or over 0 dBTP are not copied; lossy codecs add about 0.5 dB) | reference.md F |
 | master.general.R5 | R2, R3 | |
 | master.general.R7 | mono point 120 Hz | engine default |
