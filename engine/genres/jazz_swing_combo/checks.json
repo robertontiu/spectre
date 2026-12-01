@@ -4,6 +4,7 @@
  "_about": "Check settings of docs/genres/jazz_swing_combo/*.md ('Values' tables, overrides, 'Checks needed'). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here.",
  "checks": {
   "brief.fields": ["error", {"strands": ["xmas", "classic"]}, "brief.md R2: strand null, xmas or classic (the constraints lines and the ensemble: brief.ensemble)"],
+  "brief.in_genre_range": ["error", {"tempo_by_class": {"ballad": [[60, 90]], "medium": [[100, 170]], "up": [[200, 300]]}, "default_class": "medium", "length": "3:15-4:30", "length_by_strand": {"xmas": "3:15-4:40", "classic": "2:25-3:15"}}, "brief.md R1: tempo by the brief's tempo class (ballad 60-90, medium 100-170, up 200-300), length by strand; measured, class edges hand-tuned"],
   "tension.respiro_rise": ["off", null, "form.md: form.general.R7 off; a jazz valley is a quiet chorus, not a breakdown that must rise"],
   "groove.syncopation_index": ["off", null, "groove.md: groove.general.R5 off; the time-keeping pattern is unsyncopated by design"],
   "clarity.stack_overlap": ["off", null, "palette.md: palette.general.R4 off; the genre has no stacks"],

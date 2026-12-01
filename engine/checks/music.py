@@ -278,6 +278,14 @@ def brief_in_genre_range(ctx, step, p):
         m = parse_metre(b.get("metre")) if b.get("metre") is not None else None
         if m and m["sig"] in p["tempo_by_metre"]:
             bands, src = p["tempo_by_metre"][m["sig"]], f"checks.json, metre {m['sig']}"
+    if p.get("tempo_by_class"):   # {"ballad": [[60, 90]], "medium": [[100, 170]]}: the band of the brief's tempo class
+        cls = b.get("tempo_class")
+        for line in b.get("constraints") or []:
+            if isinstance(line, str) and line.split(":")[0].strip() == "tempo_class":
+                cls = line.split(":", 1)[1].strip().split()[0] if line.split(":", 1)[1].strip() else cls
+        cls = cls or p.get("default_class")
+        if cls in p["tempo_by_class"]:
+            bands, src = p["tempo_by_class"][cls], f"checks.json, tempo class {cls}"
     if not bands and gc.get("tempo"):
         r = _range(gc["tempo"])
         bands = [r] if r else None

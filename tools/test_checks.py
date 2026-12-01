@@ -648,3 +648,25 @@ if __name__ == "__main__":
                 fails += 1
                 print(f"FAIL {name}: {type(e).__name__}: {e}")
     sys.exit(1 if fails else 0)
+
+
+def test_tempo_by_class():
+    """brief.in_genre_range picks the band of the brief's tempo class (constraints line), not any class's band."""
+    from checks import music as MU
+
+    class C:
+        genre_cfg = {}
+
+        def __init__(self, b):
+            self.b = b
+
+        def layer(self, name):
+            return self.b
+
+    p = CF.effective("brief.in_genre_range", "brief", "jazz_swing_combo")["params"]
+    fails = lambda b: MU.brief_in_genre_range(C(b), "brief", p)["fail"]  # noqa: E731
+    assert not fails({"proposed": {"bpm": 116}, "constraints": ["tempo_class: medium"]})
+    assert fails({"proposed": {"bpm": 75}, "constraints": ["tempo_class: medium"]})
+    assert not fails({"proposed": {"bpm": 75}, "constraints": ["tempo_class: ballad"]})
+    assert fails({"proposed": {"bpm": 116}, "constraints": ["tempo_class: up"]})
+    assert not fails({"proposed": {"bpm": 116}})  # no class: the default (medium)

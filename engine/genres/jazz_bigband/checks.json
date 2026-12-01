@@ -4,7 +4,7 @@
  "_about": "Check settings of docs/genres/jazz_bigband/*.md ('Checks' tables, overrides, 'Checks needed'). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here.",
  "checks": {
   "brief.fields": ["error", {"strands": ["xmas"], "constraints_lines": 3}, "brief.md R2 (Wikipedia [V]; JAZZ.md): strand, the three constraints lines (the sections and the size: brief.ensemble)"],
-  "brief.in_genre_range": ["error", {"tempo_classes": [[60, 90], [100, 170], [200, 300]], "length": "3:00-3:45", "length_by_strand": {"xmas": "3:15-4:40"}}, "brief.md R1: ballad 60-90, medium 100-170, up 200-300; measured, edges hand-tuned"],
+  "brief.in_genre_range": ["error", {"tempo_by_class": {"ballad": [[60, 90]], "medium": [[100, 170]], "up": [[200, 300]]}, "default_class": "medium", "length": "3:00-3:45", "length_by_strand": {"xmas": "3:15-4:40"}}, "brief.md R1: tempo by the brief's tempo class (ballad 60-90, medium 100-170, up 200-300); measured, edges hand-tuned"],
   "tension.respiro_rise": ["off", null, "form.md: form.general.R7 off; a jazz valley is a quiet chorus, not a breakdown that must rise"],
   "groove.syncopation_index": ["off", null, "groove.md: groove.general.R5 off; the time-keeping pattern is unsyncopated by design"],
   "coherence.two_songs": ["warn", null, "form.md: combo control runs; untested here"],
