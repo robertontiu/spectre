@@ -6,6 +6,8 @@
 
 **Can an AI make music the way a human producer does: starting from a feeling, researching the genre, and listening and deciding one move at a time?**
 
+**Spectre makes instrumentals only.** Sung voices were tried and dropped on 2026-12-01: they were not good enough. Every lead is an instrument.
+
 ### → Listen at [spectre.robertontiu.com](https://spectre.robertontiu.com)
 
 <p align="center">
@@ -33,20 +35,19 @@ Text-to-music products such as Suno or Udio generate audio from a model trained 
 - **So it can reach obscure styles and invented fusions.** Latvian folk trap (*Līdz rītam*) has almost no recorded catalogue to learn from; Spectre built it from research on Latvian folk song and the kokle on one side and trap on the other. A fusion nobody has recorded yet is a brief like any other.
 - **Every decision is open.** The track is a project file of notes, sounds and mix moves, plus a journal of why each was chosen: it can be read, changed and rendered again exactly.
 
-The trade-offs are real: a track takes hours of agent time instead of seconds, the instruments (so far almost all synthesized) have limits a recording doesn't (see [What it gets wrong](#what-it-gets-wrong)), and the language model behind the agents learned what it knows about music from text. Sung words are the one place a neural model trained on singing is used.
+The trade-offs are real: a track takes hours of agent time instead of seconds, the instruments have limits a recording doesn't (see [What it gets wrong](#what-it-gets-wrong)), and the language model behind the agents learned what it knows about music from text. No neural model makes any sound: there is no singing.
 
 ## What makes the sound
 
-- **Instruments: third-party libraries first, own synthesis as a fallback.** The engine plays freely licensed sampled instrument libraries (through sfizz and FluidSynth) where one is measured as good for the role, its licence checked on the source page (no non-commercial licences) and credited on the site; where none is, it plays its own synthesizers (Python, in [`engine/`](engine)): drums, 808s, basses, synths, guitars, strings, brass, choirs and folk instruments from kokle to cimbalom. The tracks published so far are played by the engine's own synthesizers. No neural network generates any instrument.
-- **The one neural exception is sung words.** In 5 of the 18 tracks, the sung voice comes from licensed DiffSinger voicebanks, used as an instrument inside the arrangement (a phrase, a call, a held note, a choir texture), never as a lead singer carrying a song. Each such track carries the voicebank's credit line. Details in [Voices and third-party models](#voices-and-third-party-models).
-- **Whisper is used only to measure**: how many sung words a listener would understand in the finished mix. It produces no sound.
+- **Instruments: third-party libraries first, own synthesis as a fallback.** The engine plays freely licensed sampled instrument libraries (through sfizz and FluidSynth) where one is measured as good for the role, its licence checked on the source page (no non-commercial licences) and credited on the site; where none is, it plays its own synthesizers (Python, in [`engine/`](engine)): drums, 808s, basses, synths, guitars, strings, brass, choirs and folk instruments from kokle to cimbalom. Most tracks published so far are played by the engine's own synthesizers. No neural network generates any instrument.
+- **No singing.** Every lead is an instrument; where a genre's records sing, an instrument plays the line (a horn, a fiddle, a kokle, a synth lead), or a wordless choir pad holds it. Five published tracks from before 2026-12-01 carry sung parts from licensed voicebanks; they stay as they were published (see [Earlier voiced tracks](#earlier-voiced-tracks)).
 - **Recordings and catalogue data are used only to measure.** Mastering targets come from catalogue measurements (AcousticBrainz, CC0) where data exists; several instruments were fitted against openly licensed recorded samples. None of these recordings is in a track or in this repository.
 
 ## Who does what
 
 **The owner** (one person) writes a short brief: a theme (*rage*, *the hustle*, *the soul held captive*), sometimes a genre.
 
-**The AI** (Claude agents: Claude Opus 5.5 produced 13 of the tracks, Claude Fable 5.2 five) does everything else: the genre research, the composition, the sound design, the mixing and mastering, and the engineering of the studio itself (the synthesizers, the "ears", the mastering stage, the tools). An orchestrating agent writes each producer's brief from the owner's theme and the research.
+**The AI** (Claude agents) does everything else: the genre research, the composition, the sound design, the mixing and mastering, and the engineering of the studio itself (the synthesizers, the "ears", the mastering stage, the tools). An orchestrating agent writes each producer's brief from the owner's theme and the research.
 
 ## How a track is made
 
@@ -64,7 +65,14 @@ The trade-offs are real: a track takes hours of agent time instead of seconds, t
 
 **Mixed, then mastered to measured targets.** A mastering stage, modelled on how mastering engineers work, matches the track to its genre's and era's tonal balance and loudness (measured from catalogues where data exists, marked hand-tuned where it doesn't), keeps the low end mono and limits true peaks. When the master has to correct too much, the producer goes back and fixes the mix.
 
-**One agent per craft step (v2).** The newer workflow splits a track into the steps a producer takes (brief, palette, harmony, melody, groove, form, parts, performance, detail, mix, a holistic pass, master), in the order the genre works in: loop first for techno, song first for pop, the changes and the head first for jazz. Each step has its own agent, its own research doc and its own layer of the project; mechanical checks and a separate reviewer check it against the docs after every step; and a step that needs an earlier one changed asks for it through a queue instead of quietly rewriting it ([docs/V2.md](docs/V2.md)).
+## The step workflow (v2)
+
+Newer tracks are made by a team instead of one producer, the way a record passes through hands ([docs/V2.md](docs/V2.md)):
+
+- **One agent per craft step.** A track is split into the steps a producer takes (brief, palette, harmony, melody, groove, form, parts, performance, detail, mix), in the order the genre works in: loop first for techno, the changes and the head first for jazz. Each step has its own agent, its own research docs (general and per genre) and its own layer file of the project.
+- **A reviewer after every step.** Mechanical checks run first; then a separate reviewer judges the step against its docs' goals. A step that needs an earlier one changed asks for it through a queue instead of quietly rewriting it, and a resolver settles conflicts.
+- **A holistic pass, then the master.** One agent listens to the whole track as a listener would, then the mastering stage matches it to its genre's measured targets.
+- **A retro after every delivery.** A retro agent reads what went wrong in the pass (failed reviews, requests, rulings) and writes the lessons as rules into the step docs; a separate check removes any rule that would forbid a choice a good producer might make. Engine gaps it finds are fixed in the engine, with tests, before the next track, not noted as known limits.
 
 ## Two tracks, start to finish
 
@@ -90,7 +98,7 @@ It's an experiment, and the misses are part of the result:
 - A. Gabrielsson & E. Lindström, "The role of structure in the musical expression of emotions", in P. N. Juslin & J. A. Sloboda (eds.), *Handbook of Music and Emotion*, Oxford University Press, 2010. Which musical features carry which emotions.
 - A. Danielsen (ed.), *Musical Rhythm in the Age of Digital Reproduction*, Ashgate, 2010. Microrhythm and groove in programmed music.
 - Spotify for Artists, ["Loudness normalization"](https://support.spotify.com/artists/article/loudness-normalization/). Loudness and true-peak targets for the mastering stage.
-- Genre research, one brief per genre, with sources, strands and measured targets: [hip hop](docs/HIPHOP.md), [Romanian](docs/ROMANIAN.md), [Ukrainian](docs/UKRAINIAN.md) and [Latvian](docs/LATVIAN.md) folk fusion, [trance](docs/TRANCE.md), [pop rock](docs/POP_ROCK.md), [joc țigănesc](docs/JOC_TIGANESC.md), [caroling](docs/CAROLING.md), [Latin pop](docs/LATIN_POP.md), [chamber score](docs/CHAMBER_SCORE.md), [dubstep](docs/DUBSTEP.md), [cinematic hybrid](docs/CINEMATIC_HYBRID.md). Production craft: [`docs/CRAFT.md`](docs/CRAFT.md), [`docs/PRODUCTION.md`](docs/PRODUCTION.md). Mastering and the era targets: [`docs/MASTERING.md`](docs/MASTERING.md). Voice: [`docs/voice/`](docs/voice).
+- Genre research, one brief per genre, with sources, strands and measured targets: [hip hop](docs/HIPHOP.md), [Romanian](docs/ROMANIAN.md), [Ukrainian](docs/UKRAINIAN.md) and [Latvian](docs/LATVIAN.md) folk fusion, [trance](docs/TRANCE.md), [pop rock](docs/POP_ROCK.md), [joc țigănesc](docs/JOC_TIGANESC.md), [caroling](docs/CAROLING.md), [Latin pop](docs/LATIN_POP.md), [chamber score](docs/CHAMBER_SCORE.md), [dubstep](docs/DUBSTEP.md), [cinematic hybrid](docs/CINEMATIC_HYBRID.md). Production craft: [`docs/CRAFT.md`](docs/CRAFT.md), [`docs/PRODUCTION.md`](docs/PRODUCTION.md). Mastering and the era targets: [`docs/MASTERING.md`](docs/MASTERING.md). The v2 step docs: [`docs/steps/`](docs/steps) and [`docs/genres/`](docs/genres).
 
 ## Try it yourself
 
@@ -102,7 +110,7 @@ You need an AI coding agent that can run shell commands and look at images (the 
    - *"Make a track about the hustle, Romanian folk trap, underground."* Spectre decides the tempo and sound.
    - *"Make a high-tempo, aggressive track that carries rage."* Spectre produces exactly that feeling.
 
-First the agent sets up the studio: a Python virtual environment with the packages in `requirements.txt` (numpy, scipy, pedalboard, librosa and others; about 1 GB) and `tools/setup.sh --required`, which downloads the voice models and Whisper from their authors (about 2 GB; under 3 minutes on a fast connection). Then a track takes 30 to 90 minutes of agent time and a long agent context. A genre that has no research brief yet needs one first. You get back, in `sessions/<number>-<name>/`:
+First the agent sets up the studio: a Python virtual environment with the packages in `requirements.txt` (numpy, scipy, pedalboard, librosa and others; about 1 GB) and `tools/setup.sh --required`, which downloads the default instrument libraries from their authors (about 1.2 GB, more for each genre's own instruments). Then a track takes 30 to 90 minutes of agent time and a long agent context. A genre that has no research brief yet needs one first. You get back, in `sessions/<number>-<name>/`:
 
 - the mastered track (`final.mp3`) and its title
 - Spectre's journal of the whole session
@@ -114,27 +122,20 @@ First the agent sets up the studio: a Python virtual environment with the packag
 - [`docs/LESSONS.md`](docs/LESSONS.md): what each track taught, and what carries across genres
 - [`AGENTS.md`](AGENTS.md): where agents start (the rules every agent follows and what to read per role); the technical handbook (the sound engine, the hand, the ears, the mastering stage, how a session is run) is in [`docs/agents/`](docs/agents)
 
-## Voices and third-party models
+## Third-party resources
 
-Instruments are the engine's own synthesizers or freely licensed sampled libraries (each library's licence and credit are on the site's credits page). Sung words are the one neural exception: they come from local neural models. In the published tracks they are used as instruments inside the arrangement, never as a lead singer; since v2, sung words are used only when the prompt asks for them, and then usually carry the lead. Their licences and credit lines:
+Instruments are the engine's own synthesizers or freely licensed sampled libraries; each library's licence and credit are on the site's credits page. None of them is in the repository: `tools/setup.sh` downloads each one from its official source, checks its size and sha256, and installs it outside the repo (`~/.cache/spectre/`). [`engine/third_party.json`](engine/third_party.json) lists every resource with its official link, licence, size and checksum. By running setup you download them from their authors and accept each licence yourself.
 
-| Model | What it does here | Licence | Where it lives |
-|---|---|---|---|
-| [DiffSinger](https://github.com/openvpi/DiffSinger) (OpenVPI), run with [ONNX Runtime](https://onnxruntime.ai) through a port of [OpenUtau](https://github.com/stakira/OpenUtau)'s DiffSinger code (`engine/svs.py`) | The singing voice (`singer`): notes and lyrics in, sung audio out, with timing learned from real singers | DiffSinger Apache 2.0; OpenUtau MIT; ONNX Runtime MIT | code in the repo |
-| **Hoshino Hanami ~AI❤dol~ v1.0** by [Lotte V](https://lottev.moe) | Voicebank: warm female pop soprano (English, Spanish and other languages); modes `hanami`, `hanami-soft`, `hanami-power`, `hanami-dark`, `hanami-es`, `hanami-es-soft`, and the male voices `hanami-male`, `hanami-male-es` (Hanami sung an octave up and moved down inside the synthesizer, as her terms allow for derivative voices) | Team L❤VE Voicebank License and Terms of Use: any creative use, commercial included, with credit; the files may not be redistributed or sold; no political, hateful or illegal use; religious works allowed if not proselytizing. Dictionaries MIT | downloaded from the author by `tools/setup.sh` into `~/.cache/spectre/svs/`, never committed |
-| **LEONA -Ubasti- v0.0.1b** by [Lotte V](https://lottev.moe) | Voicebank: brighter female voice (English); `leona`, `leona-soft`, `leona-power` | CC BY 4.0 plus the same Terms of Use | same cache, never committed |
-| **Potluck Vocoder (lite) v100** by [tigermeat](https://github.com/mrtigermeat/potluck-vocoder) | Turns every DiffSinger voice's spectrum into audio (both banks' own vocoders are non-commercial, so they are not used) | Commercial use allowed with DiffSinger models; credit with a link to its licence; its output may not be used to train generative models | same cache, never committed |
-| [Whisper](https://github.com/openai/whisper) via [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | Only a measuring tool: how many sung words a listener would understand in the finished mix. It never produces sound | MIT | faster-whisper installed with pip; the models downloaded from Hugging Face by `tools/setup.sh`, never committed |
+Reference recordings and datasets used only for analysis (instrument samples from the University of Iowa MIS, VSCO-2-CE, VCSL and others; dubstep reference sounds from Freesound under CC0 and CC BY) were measured locally and are not part of this repository or of any track.
 
-**Not versioned; downloaded at setup.** None of these models is in the repository; several licences forbid redistributing them. `tools/setup.sh` downloads each one automatically from its official source, checks its size and sha256, and installs it outside the repo (`~/.cache/spectre/`). [`engine/third_party.json`](engine/third_party.json) lists every resource with its official link, licence, size and checksum. By running setup you download them from their authors and accept each licence yourself.
+## Earlier voiced tracks
 
-**Credit lines.** A track that uses a voicebank carries its credit line (from `engine/voices.json`):
+Until 2026-12-01 the engine could sing with DiffSinger voicebanks; five published tracks use sung parts as instruments inside the arrangement. The engine no longer sings, and those parts cannot be rendered again: a remix replaces them with an instrument. The published tracks keep their credit lines, and the voicebanks' terms travel with those recordings (never used for political, hateful or illegal content):
+
 - *Vocals: Hoshino Hanami (DiffSinger voicebank by Lotte V, lottev.moe), Potluck Vocoder by tigermeat*
 - *Vocals: LEONA (DiffSinger voicebank by Lotte V, lottev.moe, CC BY 4.0), Potluck Vocoder by tigermeat*
 
-**The voicebanks' terms travel with the voice:** a track with these vocals keeps the credit line, and those vocals are never used for political, hateful or illegal content. The full voice catalogue with tags, ranges and licences is in [`docs/voice/VOICES.md`](docs/voice/VOICES.md); the research behind how the voices are timed and mixed is in [`docs/voice/`](docs/voice).
-
-Reference recordings and datasets used only for analysis (the singing dataset GTSinger, CC BY-NC-SA 4.0; instrument samples from the University of Iowa MIS, VSCO-2-CE, VCSL and others; dubstep reference sounds from Freesound under CC0 and CC BY) were measured locally and are not part of this repository or of any track.
+The voice research and code are in the git history.
 
 ## Contributing
 
@@ -150,6 +151,6 @@ An experiment by [Robert Ontiu](https://github.com/robertontiu), built with Clau
 
 The code is [MIT](LICENSE) © 2026 Robert Ontiu.
 
-**The models above keep their own licences** (see "Voices and third-party models"); the MIT licence covers Spectre's own code, not the voicebanks or model files.
+**Third-party libraries keep their own licences** (see "Third-party resources"); the MIT licence covers Spectre's own code, not the instrument libraries.
 
-**If you run the experiment yourself,** whatever it outputs is yours, and so is the responsibility for it and how it's used. The voicebanks' own terms still apply to any sung parts.
+**If you run the experiment yourself,** whatever it outputs is yours, and so is the responsibility for it and how it's used. The instrument libraries' own terms still apply.
