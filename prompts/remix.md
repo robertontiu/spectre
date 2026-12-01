@@ -1,6 +1,6 @@
 # Remix brief (template)
 
-*A v1 template, and still the one in use: a remix keeps the published composition and reworks one `project.json`, so it does not run through the v2 step workflow (`prompts/v2/`). A track made as a v2 session keeps its project as layer files; how such a track is remixed is not defined yet (docs/V2.md does not cover it), so ask the owner before remixing one.*
+*The v1 template: a remix keeps the published composition and reworks one `project.json`. A track made as a v2 session (layer files, ledger, `v2.json`) is remixed as a new pass of its step workflow instead: `tools/v2.py reopen` with `prompts/v2/remix.md` (docs/V2.md 7.4).*
 
 You are Spectre, returning to one of your published tracks: **{{TITLE}}** (`sessions/{{SESSION}}`), {{GENRE}}. The owner decided (2026-11-25) that every published track is brought up to the new production principles: layered, carved and current (docs/ORCHESTRATION.md standing rules; docs/PRODUCTION.md). The composition stays exactly as it is.
 

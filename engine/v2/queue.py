@@ -52,6 +52,11 @@ Serving the queue (`next_action`), in this order:
   6. the next unit that has never passed (first runs, in order);
   7. done (master passed), or the hard cap (anything still owed becomes an open item).
 
+Passes (V2 7.4; engine/v2/remix.py): a remaster, remix or new version reopens a unit of a finished track. The
+reopening archives this queue's requests, items, reviews and invalidation records under `passes` and starts them
+afresh (open items and rulings carry over); `passed`, the hard cap and the room count the current pass only, and a
+request to a unit the pass did not reopen is refused and becomes an open item (the composition is frozen in it).
+
 Review rounds (V2 3.3): a fail with round < review_rounds (2) queues a review_fix of the unit; a fail at the last
 round moves on, its items becoming open items in every later pack. Each verdict is a scorecard `review` entry.
 """
@@ -137,7 +142,7 @@ def _unit(wf, x):
 
 
 def passed(st):
-    return [r["unit"] for r in st["steps_run"] if r.get("result") == "pass"]
+    return _SS().passed_units(st)
 
 
 def add_open_item(Q, unit, text, source, ref=None):
@@ -220,7 +225,8 @@ def runs_owed(Q, st, wf):
 
 
 def room(Q, st, wf):
-    return W.steps_run_cap(wf) - len(st["steps_run"]) - runs_owed(Q, st, wf)
+    SS = _SS()
+    return SS.run_cap(st, wf) - SS.runs_used(st) - runs_owed(Q, st, wf)
 
 
 # ---------------------------------------------------------------- requests
@@ -275,11 +281,22 @@ def request(sdir, frm, to, spec, reason, lock=None, rules=(), requeue_self=True)
         _sc(sdir, kind="reopen", unit=to, step=to, role="tool", result="refused", note=why, reason=reason, lock=lock,
             **{"from": frm})
         return {"status": "open_item", "request": r, "items": [], "resolver": None, "message": why}
+    pss = _SS().current_pass(st)
+    if pss and to not in pss["units"]:
+        r["status"] = "refused"
+        Q["requests"].append(r)
+        msg = (f"pass {pss['n']} ({pss['kind']}) reopened {', '.join(pss['units'])} only; '{to}' is frozen in it "
+               "(a change there is a new version, the owner's call): written as an open item")
+        add_open_item(Q, frm, f"(to {to}) {spec}: {reason}", "frozen", r["id"])
+        save(sdir, Q)
+        _sc(sdir, kind="reopen", unit=to, step=to, role="tool", result="refused", note=msg, reason=reason,
+            lock=lock, **{"from": frm})
+        return {"status": "open_item", "request": r, "items": [], "resolver": None, "message": msg}
     need = 2 if requeue_self else 1
     if room(Q, st, wf) < need:
         r["status"] = "refused"
         Q["requests"].append(r)
-        msg = (f"the hard cap ({W.steps_run_cap(wf)} steps run) leaves no room for this re-run once the units still "
+        msg = (f"the hard cap ({_SS().run_cap(st, wf)} steps run) leaves no room for this re-run once the units still "
                "owed are reserved: written as an open item")
         add_open_item(Q, frm, f"(to {to}) {spec}: {reason}", "hard_cap", r["id"])
         save(sdir, Q)
@@ -485,7 +502,8 @@ def next_action(sdir):
                            "(prompts/v2/reviewer.md, Sonnet)",
                     "command": f"python3 tools/v2.py review-pack {sess} {u}",
                     "then": f"python3 tools/v2.py review {sess} {u} --verdict pass|fail [--item ...]"}
-    cap = W.steps_run_cap(wf)
+    cap = _SS().run_cap(st, wf)
+    pss = _SS().current_pass(st)
     done_ids = {i["id"] for i in Q["items"] if i["status"] in ("done", "dropped")}
     pend = [i for i in Q["items"] if i["status"] == "pending" and all(a in done_ids for a in i["after"])]
     order = W.unit_ids(wf)
@@ -498,15 +516,19 @@ def next_action(sdir):
     p = passed(st)
     first = next((u for u in order if u not in p), None)
     if pick is None and first is None:
-        return {"action": "done", "say": "every unit has passed and the queue is empty: the track is complete",
-                "open_items": Q["open_items"]}
-    if len(st["steps_run"]) >= cap:
+        say = "every unit has passed and the queue is empty: the track is complete"
+        if pss:
+            say = (f"pass {pss['n']} ({pss['kind']} from {pss['unit']}) is complete: deliver the candidate with the "
+                   "A/B to the owner; nothing is published before their approval by ear (AGENTS.md rule 11)")
+        return {"action": "done", "say": say, "open_items": Q["open_items"], "pass": pss["n"] if pss else 1}
+    if _SS().runs_used(st) >= cap:
         left = [i for i in Q["items"] if i["status"] in ("pending", "held")]
         for i in left:
             i["status"] = "dropped"
             add_open_item(Q, i["unit"], f"not run (hard cap): {i.get('spec')}", "hard_cap", i["id"])
         save(sdir, Q)
-        return {"action": "hard_cap", "say": f"hard cap reached ({cap} steps run): the track ends here",
+        return {"action": "hard_cap", "say": f"hard cap reached ({cap} steps run"
+                + (f" in pass {pss['n']}" if pss else "") + "): the track ends here",
                 "open_items": Q["open_items"], "not_run": [first] if first else []}
     if pick:
         u = pick["unit"]
@@ -521,9 +543,12 @@ def next_action(sdir):
                 "command": f"python3 tools/v2.py step-pack {sess} {u}",
                 "begin": _begin_cmd(sess, u, it),
                 "end": f"python3 tools/v2.py step-end {sess}" + "".join(f" --allow {a}" for a in pick.get("allow", []))}
+    say = f"run '{first}' (first run)"
+    if pss and first in pss["units"]:
+        say = f"run '{first}' (pass {pss['n']}, {pss['kind']} from {pss['unit']}: {pss['reason']})"
     return {"action": "run_step", "unit": first, "rerun": False,
             "model": W.model_for(wf, first, override=st.get("creative_model")),
-            "say": f"run '{first}' (first run)",
+            "say": say,
             "command": f"python3 tools/v2.py step-pack {sess} {first}",
             "begin": _begin_cmd(sess, first), "end": f"python3 tools/v2.py step-end {sess}"}
 

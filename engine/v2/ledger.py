@@ -19,6 +19,9 @@ Each step appends ONE block of a fixed shape:
   priority is at least as high; ruling locks carry the ruling's priority (V2 7.3: `priority` >= 1, `ruling` the
   ruling's id), so an ordinary step's lock (priority 0) never overrides a ruling.
 - The ledger is append-only: step-end fails when an earlier block changed (and restores it).
+- A reopening for a remix, remaster or new version (V2 7.4, engine/v2/remix.py) appends a block of the same shape
+  with `released`: the lock ids of the reopened units, which stop being in force; the re-run units take their locks
+  again in their own blocks. Ruling locks are never released this way.
 
   load(path) / save(path, L)
   new_block(...)          a block dict (locks get ids, values captured from the layers)
@@ -116,6 +119,8 @@ def check_block(b, cap=CAP):
                     errs.append(f"lock {lk['id']}: priority is an integer >= 0")
                 if lk.get("ruling") and lk.get("priority", 0) < 1:
                     errs.append(f"lock {lk['id']}: a ruling lock carries the ruling's priority (>= 1)")
+    if "released" in b and not (isinstance(b["released"], list) and all(isinstance(x, str) for x in b["released"])):
+        errs.append("'released' is a list of lock ids")
     if "render" in b:
         r = b["render"]
         if not (isinstance(r, dict) and "version" in r and isinstance(r.get("readout"), str)):
@@ -175,7 +180,7 @@ def parse_lock(spec):
 
 
 def new_block(L, step, unit, model, round_, decisions, locked, open_items, render, layers=None, priority=0,
-              ruling=None):
+              ruling=None, released=None):
     """A block appended after the existing ones. `locked` is a list of lock dicts (text, optional layer/path/value);
     machine locks without a value capture it from `layers` (raises LedgerError when the path does not exist)."""
     nid = next_lock_id(L)
@@ -194,9 +199,12 @@ def new_block(L, step, unit, model, round_, decisions, locked, open_items, rende
             except KeyError:
                 raise LedgerError(f"lock '{lk['text']}': {lk['layer']}{lk['path']} does not exist (yet)")
         locks.append(lk)
-    return {"n": len(L["blocks"]) + 1, "step": step, "unit": unit, "model": model, "round": round_,
-            "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "decisions": list(decisions), "locked": locks, "open": list(open_items), "render": render}
+    b = {"n": len(L["blocks"]) + 1, "step": step, "unit": unit, "model": model, "round": round_,
+         "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+         "decisions": list(decisions), "locked": locks, "open": list(open_items), "render": render}
+    if released:
+        b["released"] = list(released)
+    return b
 
 
 def append(L, block):
@@ -209,8 +217,15 @@ def append(L, block):
 
 # ---------------------------------------------------------------- locks
 
-def all_locks(L):
-    return [dict(lk, block=b.get("n"), step=b.get("step")) for b in L["blocks"] for lk in b.get("locked") or []]
+def released(L):
+    """Lock ids a reopening released (blocks' `released`)."""
+    return {x for b in L["blocks"] for x in b.get("released") or []}
+
+
+def all_locks(L, include_released=False):
+    rel = set() if include_released else released(L)
+    return [dict(lk, block=b.get("n"), step=b.get("step")) for b in L["blocks"] for lk in b.get("locked") or []
+            if lk.get("id") not in rel]
 
 
 def effective_locks(L):
@@ -260,6 +275,8 @@ def show(L, last=None):
             out.append(f"  locked {lk['id']}: {lk['text']}{where}{pr}{ru}")
         for o in b.get("open", []):
             out.append(f"  open: {o}")
+        if b.get("released"):
+            out.append(f"  released: {', '.join(b['released'])}")
         r = b.get("render") or {}
         out.append(f"  render: {r.get('version')}: {r.get('readout')}")
     machine, text = effective_locks(L)

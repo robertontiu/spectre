@@ -1,0 +1,127 @@
+"""Remixing, remastering and new versions of a v2 track: reopening a finished layered project (docs/V2.md 7.4).
+
+A v2 track is remixed by reopening ONE unit of its workflow in the same session folder (restored from the bucket with
+`tools/upload_track.py --fetch <id>` when it is not in the workspace). The reopening starts a new PASS of the track
+(the first make is pass 1); the unit and every unit after it in the workflow run again, in order, each checked,
+reviewed and logged in the ledger as in the first make. The v1 remix path (prompts/remix.md) stays for v1 tracks.
+
+  kind         reopened unit                            what may change
+  remaster     master                                   the master layer only
+  remix        mix or holistic (then holistic, master)  the mix (and, in the holistic pass, small cross-layer fixes
+                                                        under the locks); the composition is frozen
+  new_version  any earlier unit (--new-version)         that unit and everything after it; the owner asked for a
+                                                        compositional change
+
+  reopen(sdir, unit, reason, new_version=False, render=None, brief=None, by="owner")
+      refuses unless the track is finished (`tools/v2.py next` says done or hard_cap: no open step, no pending review,
+      resolver or queue item). Then:
+      1. releases the locks the pass's units took (their ledger blocks; ruling locks are never released) with one
+         ledger block (step "reopen", unit "pass:<n>", `released`: the lock ids), so the re-run units can change
+         their own layers and take their locks again in their own blocks; every earlier unit's lock holds;
+      2. archives the queue's requests, items, reviews and invalidation under queue.json `passes` and starts them
+         afresh (open items and rulings carry over; enqueue rights come back);
+      3. appends the pass to v2.json `passes`: {n, kind, unit, units, reason, base, cap, render, released, brief,
+         frozen, by, at}; its hard cap is 2 x its units (the section 12 factor applied to the pass);
+      4. records a scorecard `reopen` entry (from: who asked, the reason, the pass in the note).
+      `tools/v2.py next` then runs the pass's units as first runs of the pass; each is reviewed again, and a request to
+      a unit outside the pass becomes an open item (the composition stays frozen).
+  kind_of(wf, unit)     remaster | remix | new_version
+  units_from(wf, unit)  the unit and every unit after it
+  passes(sdir)          the passes recorded in v2.json
+"""
+import datetime
+
+from . import ledger as LG
+from . import library as LIB
+from . import queue as QU
+from . import scorecard as SC
+from . import workflow as W
+
+TAIL = ("mix", "holistic", "master")
+FROZEN = {
+    "remaster": "Only the master layer changes; every other layer is frozen and its locks hold.",
+    "remix": "The composition is frozen: only the reopened units' layers change (the holistic pass's small fixes stay "
+             "under the locks); every earlier step's lock holds.",
+    "new_version": "Units before the reopened one are frozen and their locks hold; the reopened unit and every unit "
+                   "after it run again.",
+}
+
+
+class RemixError(ValueError):
+    pass
+
+
+def _now():
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def kind_of(wf, unit):
+    steps = set(W.unit(wf, unit)["steps"])
+    if steps <= {"master"}:
+        return "remaster"
+    if steps <= set(TAIL):
+        return "remix"
+    return "new_version"
+
+
+def units_from(wf, unit):
+    order = W.unit_ids(wf)
+    return order[order.index(unit):]
+
+
+def passes(sdir):
+    from . import session as SS
+    return list(SS.load_state(sdir).get("passes") or [])
+
+
+def reopen(sdir, unit, reason, new_version=False, render=None, brief=None, by="owner"):
+    from . import session as SS
+    st = SS.load_state(sdir)
+    wf = SS.workflow_of(st)
+    if not reason or not reason.strip():
+        raise RemixError("a reopening needs the reason (what the owner asked for, or what the measurements show)")
+    if st.get("current"):
+        raise RemixError(f"step '{st['current']['unit']}' is open: finish it first")
+    try:
+        unit = QU._unit(wf, unit)
+    except QU.QueueError as e:
+        raise RemixError(str(e))
+    nx = QU.next_action(sdir)
+    if nx["action"] not in ("done", "hard_cap"):
+        raise RemixError(f"the track is not finished ({nx['action']}: {nx['say']}): finish it with tools/v2.py next "
+                         "before reopening it")
+    kind = kind_of(wf, unit)
+    if kind == "new_version" and not new_version:
+        raise RemixError(f"'{unit}' is part of the composition: reopening it makes a new version of the track, not a "
+                         "remix. Only when the owner asked for that: --new-version. A remix reopens mix or holistic, "
+                         "a remaster master")
+    units = units_from(wf, unit)
+    L = LG.load(SS.paths(sdir)["ledger"])
+    gone = LG.released(L)
+    rel = [lk["id"] for b in L["blocks"] if b.get("unit") in units and b.get("step") not in ("resolver", "reopen")
+           for lk in b.get("locked") or [] if not lk.get("ruling") and lk["id"] not in gone]
+    n = len(st.get("passes") or []) + 2
+    reason = " ".join(reason.split())
+    dec = [f"pass {n}: {kind} from {unit}, by {by}: {reason[:400]}", f"runs again, in order: {', '.join(units)}"]
+    b = LG.new_block(L, "reopen", f"pass:{n}", by, None, dec, [], [],
+                     {"version": render, "readout": f"the version this {kind} starts from"}, released=rel)
+    LG.append(L, b)
+    LG.save(SS.paths(sdir)["ledger"], L)
+    Q = QU.load(sdir)
+    Q.setdefault("passes", []).append({"pass": n - 1, "requests": Q["requests"], "items": Q["items"],
+                                       "review": Q["review"], "invalidation": Q["invalidation"],
+                                       "barred": Q["barred"], "at": _now()})
+    Q.update(requests=[], items=[], review={}, invalidation=[], barred=[], resolver=None,
+             synced=len(st["steps_run"]))
+    QU.save(sdir, Q)
+    rec = {"n": n, "kind": kind, "unit": unit, "units": units, "reason": reason, "base": len(st["steps_run"]),
+           "cap": LIB.lib()["steps_run_cap_factor"] * len(units), "render": render, "released": rel,
+           "brief": brief, "frozen": FROZEN[kind], "by": by, "at": _now(), "ledger_block": b["n"]}
+    st.setdefault("passes", []).append(rec)
+    SS.save_state(sdir, st)
+    P = SS.paths(sdir)["scorecard"]
+    S = SC.load(P)
+    SC.add(S, kind="reopen", unit=unit, step=unit, role="tool", result=kind, reason=reason, **{"from": by},
+           note=f"pass {n}: {kind}; runs {', '.join(units)}; released {', '.join(rel) or 'no locks'}")
+    SC.save(P, S)
+    return rec

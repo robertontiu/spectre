@@ -38,6 +38,9 @@ route uses RENDITION too: site/src/lib/s3.ts, TRACK_OBJECTS):
     <uuid>/master-tonal-balance.png master-tonal-balance.png
     <uuid>/ear-overview.png         ear-overview.png
     <uuid>/tools/<path>             build and helper scripts, path in the folder kept
+    <uuid>/v2/<path>                a v2 session's state (v2.json, project/<layer>.json, ledger.json,
+                                    scorecard.json, queue.json, original_prompt.md), so --fetch
+                                    restores a layered project that can be reopened (docs/V2.md 7.4)
 
 What is publishable (only what belongs in the showcase, as the repo used to hold it):
 the files git tracks in the session folder (the sessions from before the move), plus
@@ -87,6 +90,8 @@ NAMED = {  # session file -> object name under <uuid>/
     "ear-overview.png": "ear-overview.png",
 }
 TOOLS = "tools/"
+V2 = "v2/"
+V2_STATE = ("v2.json", "ledger.json", "scorecard.json", "queue.json", "original_prompt.md")
 REQUIRED = (RENDITION, "journal.md", "readme.md", "project.json")
 HELPERS = (".py", ".sh")
 NEVER = re.compile(r"(^|/)(renders|__pycache__)/|\.wav$", re.I)
@@ -283,6 +288,8 @@ def object_name(rel):
     """The object name under <uuid>/ for a file in the session folder."""
     if "/" not in rel and rel.endswith("-mastered.mp3"):
         return RENDITION
+    if rel in V2_STATE or (rel.startswith("project/") and rel.count("/") == 1 and rel.endswith(".json")):
+        return V2 + rel
     return NAMED.get(rel, TOOLS + rel)
 
 
@@ -290,11 +297,14 @@ def publishable(t):
     """(folder, {object name: (absolute path, path in the session folder)})."""
     folder = session_dir(t)
     rels = set(git_tracked(folder))
+    v2 = os.path.isfile(os.path.join(folder, "v2.json"))  # a v2 session: its layered project and state too
     for base, dirs, files in os.walk(folder):
         dirs[:] = [d for d in dirs if d not in ("renders", "__pycache__") and not d.startswith(".")]
         for f in files:
             rel = os.path.relpath(os.path.join(base, f), folder).replace(os.sep, "/")
             if rel in NAMED or ("/" not in rel and rel.endswith("-mastered.mp3")) or rel.endswith(HELPERS):
+                rels.add(rel)
+            elif v2 and object_name(rel).startswith(V2):
                 rels.add(rel)
     files = {}
     for rel in sorted(rels):
@@ -460,7 +470,7 @@ def fetch(s3, cfg, t, force=False, dry_run=False):
         if name == RENDITION:
             fallback = f"{short}-mastered.mp3"
         else:
-            fallback = reverse.get(name) or (name[len(TOOLS) :] if name.startswith(TOOLS) else name)
+            fallback = reverse.get(name) or next((name[len(p) :] for p in (TOOLS, V2) if name.startswith(p)), name)
         rel = unquote(meta.get("path", "")) or fallback
         base = os.path.realpath(os.path.join(SESSIONS, folder))
         dest = os.path.realpath(os.path.join(base, rel))

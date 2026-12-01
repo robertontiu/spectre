@@ -6,6 +6,13 @@
     ledger.json      the track ledger (engine/v2/ledger.py)
     scorecard.json   the scorecard (engine/v2/scorecard.py)
     .v2/snap/        the snapshot taken at step-begin; removed when the step closes
+    queue.json       the queue (engine/v2/queue.py)
+
+Passes (V2 7.4; engine/v2/remix.py): the first make of the track is pass 1. A remaster, remix or new version reopens a
+unit with `reopen` and appends a pass to v2.json `passes`: {"n", "kind", "unit", "units" (the unit and every unit
+after it), "reason", "base" (the index in steps_run where the pass starts), "cap" (its own hard cap), ...}. Within a
+pass, its units count as passed only for runs since `base`; the hard cap and the reopen edges count only the pass's
+own runs. `passed_units`, `run_cap` and `runs_used` are the helpers the queue uses.
     renders/         as in v1 (studio.py render with BEAT_DIR = the session)
 
 The lifecycle of one step (one unit of the genre's workflow: a library step or a sanctioned merge):
@@ -192,8 +199,41 @@ def _sc(sdir):
     return SC.load(paths(sdir)["scorecard"])
 
 
+def current_pass(st):
+    """The latest reopening pass (v2.json `passes`), or None while the track is in its first make (pass 1)."""
+    ps = st.get("passes") or []
+    return ps[-1] if ps else None
+
+
+def pass_base(st):
+    p = current_pass(st)
+    return p["base"] if p else 0
+
+
+def passed_units(st):
+    """Units that have passed. In a reopening pass, the pass's units count only for runs since the pass began."""
+    p = current_pass(st)
+    units, base = (set(p["units"]), p["base"]) if p else (set(), 0)
+    out = []
+    for i, r in enumerate(st["steps_run"]):
+        if r.get("result") == "pass" and (r["unit"] not in units or i >= base) and r["unit"] not in out:
+            out.append(r["unit"])
+    return out
+
+
+def run_cap(st, wf):
+    """The hard cap on steps run in the current pass: 2 x the workflow's units for the first make (V2 12), the pass's
+    own cap for a reopening (V2 7.4)."""
+    p = current_pass(st)
+    return p["cap"] if p else W.steps_run_cap(wf)
+
+
+def runs_used(st):
+    return len(st["steps_run"]) - pass_base(st)
+
+
 def _passed(st):
-    return [r["unit"] for r in st["steps_run"] if r.get("result") == "pass"]
+    return passed_units(st)
 
 
 SYSTEM_REQUESTERS = ("queue", "review", "invalidation", "resolver", "holistic")
@@ -203,7 +243,7 @@ def reopen_stats(st):
     """Edges (from -> to) and their counts, and the total reopenings an agent asked for, from the steps run. Runs
     the system asked for (SYSTEM_REQUESTERS, or a requester like 'resolver:R1') are not edges."""
     edges, total = {}, 0
-    for r in st["steps_run"] + ([st["current"]] if st.get("current") else []):
+    for r in st["steps_run"][pass_base(st):] + ([st["current"]] if st.get("current") else []):
         rb = (r.get("requested_by") or "").split(":")[0]
         if r.get("reopen") and rb not in SYSTEM_REQUESTERS:
             total += 1
@@ -224,10 +264,16 @@ def step_begin(sdir, unit, model=None, requested_by=None, reason=None, lock=None
         if inside:
             raise SessionError(f"'{unit}' runs inside the merged unit '{inside}': begin '{inside}'")
         raise SessionError(f"'{unit}' is not a unit of the {wf['genre']} workflow ({', '.join(W.unit_ids(wf))})")
-    cap = W.steps_run_cap(wf)
-    if len(st["steps_run"]) + 1 > cap:
-        raise SessionError(f"hard cap reached: {len(st['steps_run'])} steps run, the cap is {cap} "
-                           "(2 x the workflow's units, V2 section 12): the track ends here")
+    cap = run_cap(st, wf)
+    pss = current_pass(st)
+    if runs_used(st) + 1 > cap:
+        raise SessionError(f"hard cap reached: {runs_used(st)} steps run, the cap is {cap} "
+                           + (f"(pass {pss['n']}, {pss['kind']}: 2 x its units, V2 7.4)" if pss else
+                              "(2 x the workflow's units, V2 section 12)") + ": the track ends here")
+    if pss and unit not in pss["units"]:
+        raise SessionError(f"pass {pss['n']} ({pss['kind']}) reopened {', '.join(pss['units'])} only: '{unit}' is "
+                           "frozen in it (a change there is a new version: tools/v2.py reopen --new-version, the "
+                           "owner's call)")
     passed = _passed(st)
     reopen = unit in passed
     notes = []
@@ -240,13 +286,15 @@ def step_begin(sdir, unit, model=None, requested_by=None, reason=None, lock=None
                                "(--out-of-order to run it anyway; it is recorded)")
         if missing:
             notes.append(f"out of order: before {missing}")
-    rnd = sum(1 for r in st["steps_run"] if r["unit"] == unit and r.get("result") in ("pass", "fail")) + 1
+    rnd = sum(1 for r in st["steps_run"][pass_base(st):] if r["unit"] == unit and r.get("result") in ("pass", "fail")) + 1
     u = W.unit(wf, unit)
     mdl = model or W.model_for(wf, unit, override=st.get("creative_model"))
     snapshot(sdir)
     cur = {"unit": unit, "steps": u["steps"], "layers": u["layers"], "model": mdl, "round": rnd, "began": _now(),
            "reopen": reopen, "requested_by": requested_by, "reason": reason, "lock": lock,
            "out_of_order": bool(notes)}
+    if pss:
+        cur["pass"] = pss["n"]
     st["current"] = cur
     save_state(sdir, st)
     S = _sc(sdir)
@@ -262,7 +310,7 @@ def step_begin(sdir, unit, model=None, requested_by=None, reason=None, lock=None
             notes.append(f"{requested_by} -> {unit} is not one of the genre's loop-backs")
     SC.save(paths(sdir)["scorecard"], S)
     return {"unit": unit, "layers": u["layers"], "model": mdl, "round": rnd, "reopen": reopen, "notes": notes,
-            "cap": cap, "run": len(st["steps_run"]) + 1}
+            "cap": cap, "run": runs_used(st) + 1, "pass": pss["n"] if pss else 1}
 
 
 def own_check(sdir, revert_violations=False):
@@ -408,11 +456,13 @@ def status(sdir):
     st = load_state(sdir)
     wf = workflow_of(st)
     passed = _passed(st)
+    pss = current_pass(st)
     lines = [f"{st['name']}: {st['genre']}, lead {st['lead_mode']}, creative model "
              f"{st.get('creative_model') or W.model_for(wf, 'brief')} "
-             f"({len(st['steps_run'])}/{W.steps_run_cap(wf)} steps run)"]
+             f"({runs_used(st)}/{run_cap(st, wf)} steps run"
+             + (f" in pass {pss['n']}, {pss['kind']} from {pss['unit']}: {pss['reason']}" if pss else "") + ")"]
     for u in W.units(wf):
-        runs = [r for r in st["steps_run"] if r["unit"] == u["id"]]
+        runs = [r for r in st["steps_run"][pass_base(st):] if r["unit"] == u["id"]]
         mark = "open" if (st.get("current") or {}).get("unit") == u["id"] else (
             "passed" if u["id"] in passed else ("ran" if runs else "-"))
         lines.append(f"  {u['id']:12s} {mark:7s} runs {len(runs)}  owns "

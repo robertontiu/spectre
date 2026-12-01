@@ -15,6 +15,7 @@ Modules:
   checkrun   a unit's mechanical checks against the current layers (engine/checks registry, plus built-ins)
   packs      the input packs of the step agent, the reviewer, the resolver and the holistic pass (prompts/v2/)
   leadmode   instrument | vocal_ready | voice: checks, the guide melody MIDI and reference stem, vocal window, fills
+  remix      remaster, remix and new versions of a finished track: reopen one unit as a new pass (V2 7.4)
 
 The command line is tools/v2.py. studio.py renders a v2 session through `layers.load_project`.
 """

@@ -15,8 +15,9 @@ Every published track's files live in an S3-compatible bucket configured through
 | `<uuid>/master-tonal-balance.png` | `master-tonal-balance.png` |
 | `<uuid>/ear-overview.png` | `ear-overview.png` |
 | `<uuid>/tools/<path>` | every other published file (build and helper scripts), its path in the folder kept |
+| `<uuid>/v2/<path>` | a v2 session's state: `v2.json`, `project/<layer>.json`, `ledger.json`, `scorecard.json`, `queue.json`, `original_prompt.md` (so `--fetch` restores a layered project that can be reopened, docs/V2.md 7.4) |
 
-**What is published, and nothing else:** the named files above and helper scripts (`*.py`, `*.sh`) anywhere in the folder. (Before 2026-11-25 every file git tracked in a session folder was published too; those objects stay in the bucket, and `--check` lists them as objects no longer in the local session, not as problems.) Never `renders/`, WAVs, `__pycache__`, listen dumps, trial masters, A/B excerpts or other scratch: they stay local and are cleaned up (ORCHESTRATION.md, standing rule 12). A session must have exactly one `*-mastered.mp3`, `journal.md`, `README.md` and `project.json`. The tool takes tracks by id, slug or uuid from `tracks.json`, never by file path, and refuses anything else.
+**What is published, and nothing else:** the named files above, helper scripts (`*.py`, `*.sh`) anywhere in the folder, and a v2 session's state files. (Before 2026-11-25 every file git tracked in a session folder was published too; those objects stay in the bucket, and `--check` lists them as objects no longer in the local session, not as problems.) Never `renders/`, WAVs, `__pycache__`, listen dumps, trial masters, A/B excerpts or other scratch: they stay local and are cleaned up (ORCHESTRATION.md, standing rule 12). A session must have exactly one `*-mastered.mp3`, `journal.md`, `README.md` and `project.json`. The tool takes tracks by id, slug or uuid from `tracks.json`, never by file path, and refuses anything else.
 
 ## Workflow
 

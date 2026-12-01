@@ -41,7 +41,7 @@ This file holds only what every request needs. Read the rules, then the route fo
 - **Resolver:** [prompts/v2/resolver.md](prompts/v2/resolver.md); the full docs of the involved steps only.
 - **Holistic pass:** [prompts/v2/holistic.md](prompts/v2/holistic.md); `docs/steps/holistic.md` and the genre's `holistic.md`.
 
-**Remix agent:** the filled `prompts/remix.md`; [docs/PRODUCTION.md](docs/PRODUCTION.md) "Remixing and remastering"; `tools/remix/README.md`; `upload_track.py --fetch` if the session folder is missing ([track-storage.md](docs/agents/track-storage.md)).
+**Remix agent:** a v2 track (a session with `v2.json`) is remixed as a new pass of its step workflow ([docs/V2.md](docs/V2.md) 7.4: `tools/v2.py reopen`, `prompts/v2/remix.md` on top of the step template); a v1 track: the filled `prompts/remix.md`; [docs/PRODUCTION.md](docs/PRODUCTION.md) "Remixing and remastering"; `tools/remix/README.md`; `upload_track.py --fetch` if the session folder is missing ([track-storage.md](docs/agents/track-storage.md)).
 
 **Genre / voice research agent:**
 - [docs/ORCHESTRATION.md](docs/ORCHESTRATION.md) "Starting a new session" (steps 0-1), "Genre conventions" and standing rules 7, 8, 10, 13, 14, 16.

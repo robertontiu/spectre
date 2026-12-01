@@ -116,7 +116,13 @@ def _why(Q, unit, st):
         next((i for i in Q["items"] if i["unit"] == unit and i["status"] == "pending"
               and all(a in done for a in i["after"])), None)
     if not it:
-        ran = any(r["unit"] == unit and r.get("result") == "pass" for r in st["steps_run"])
+        from . import session as SS
+        pss = SS.current_pass(st)
+        if pss and unit in pss["units"] and unit not in SS.passed_units(st):
+            return {"kind": pss["kind"], "pass": pss["n"], "spec": pss.get("spec") or pss["reason"],
+                    "reason": pss["reason"], "frozen": pss.get("frozen"), "reopened": pss["unit"],
+                    "brief": pss.get("brief")}
+        ran = unit in SS.passed_units(st)
         return {"kind": "manual" if ran else "first"}
     why = {"kind": it["kind"], "item": it["id"], "spec": it.get("spec"), "reason": it.get("reason"),
            "allow": it.get("allow", [])}
@@ -181,6 +187,12 @@ def step_md(pack, inline=False):
             L += [f"- {x}" for x in w["review_items"]]
         if w.get("allow"):
             L.append(f"You may change locked values: {', '.join(w['allow'])} (sanctioned by the queue).")
+        if w.get("pass"):
+            L.append(f"This is pass {w['pass']} of the track, a {w['kind']} reopened at {w['reopened']} (docs/V2.md "
+                     "7.4). Your earlier locks were released; take them again in your ledger block. "
+                     + (w.get("frozen") or ""))
+            if w.get("brief"):
+                L.append(f"The pass's brief: `{w['brief']}` (prompts/v2/remix.md, filled): read it whole.")
     L += ["", "## The original prompt", "", p["prompt"] or "(none recorded)", "", "## Lead mode", "", p["lead_note"],
           "", "## Your docs (read each whole: the rules with [tool], [judge], [guide] tags)", ""]
     L += _doc_block(p["docs"], inline)

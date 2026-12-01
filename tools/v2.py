@@ -87,6 +87,15 @@ The queue, the caps and the resolver (V2 7; engine/v2/queue.py, resolver.py, pac
   holistic-pack S [--inline] [--json]     the holistic pass's pack (prompts/v2/holistic.md)
   rulings [--json]                 the rulings log across tracks; rule pairs that conflict in several tracks
 
+Remix, remaster, new version (V2 7.4; engine/v2/remix.py; prompts/v2/remix.md)
+  reopen S UNIT --reason TEXT [--new-version] [--render vNNN] [--brief FILE] [--by WHO]
+        reopen a FINISHED track (next says done) as a new pass: master = a remaster, mix or holistic = a remix (the
+        composition frozen), an earlier unit only with --new-version (the owner asked for a compositional change).
+        Releases the locks the pass's units took (one ledger block), archives the queue, and `next` then runs the
+        unit and every unit after it, each checked and reviewed again. --render: the version it starts from
+        (the published one); --brief: the filled prompts/v2/remix.md, named in every pack of the pass
+  passes S [--json]                the track's passes (the first make is pass 1)
+
 Lead modes (V2 9; engine/v2/leadmode.py)
   lead-check S [--render] [--no-wait]   the lead mode against the layers; in vocal_ready also
                                    performance.vocal_ready, fills between phrases and (--render) parts.vocal_window
@@ -115,13 +124,14 @@ from v2 import leadmode as LM  # noqa: E402
 from v2 import ledger as LG  # noqa: E402
 from v2 import packs as PK  # noqa: E402
 from v2 import queue as QU  # noqa: E402
+from v2 import remix as RM  # noqa: E402
 from v2 import resolver as RS  # noqa: E402
 from v2 import scorecard as SC  # noqa: E402
 from v2 import session as SS  # noqa: E402
 from v2 import workflow as W  # noqa: E402
 
 ERRORS = (SS.SessionError, LY.LayerError, LY.SplitError, LG.LedgerError, SC.ScorecardError, W.WorkflowError,
-          KeyError, QU.QueueError, RS.ResolverError, ValueError)
+          KeyError, QU.QueueError, RS.ResolverError, RM.RemixError, ValueError)
 
 
 def _sess(a):
@@ -521,6 +531,33 @@ def cmd_rulings(a):
     return 0
 
 
+def cmd_reopen(a):
+    sdir = _sess(a)
+    brief = a.brief
+    if brief:
+        if not os.path.isfile(brief):
+            raise RM.RemixError(f"no brief file '{brief}'")
+        brief = os.path.relpath(os.path.abspath(brief), REPO)
+    r = RM.reopen(sdir, a.unit, a.reason, new_version=a.new_version, render=a.render, brief=brief, by=a.by)
+    print(f"pass {r['n']} ({r['kind']}) opened at {r['unit']}: runs {', '.join(r['units'])} (cap {r['cap']} steps); "
+          f"released {', '.join(r['released']) or 'no locks'} (ledger block #{r['ledger_block']})")
+    print(r["frozen"])
+    print(f"next: python3 tools/v2.py next {os.path.basename(sdir)}")
+    return 0
+
+
+def cmd_passes(a):
+    ps = RM.passes(_sess(a))
+    if a.json:
+        print(json.dumps(ps, indent=1, ensure_ascii=False))
+        return 0
+    print("pass 1: the first make")
+    for p in ps:
+        print(f"pass {p['n']}: {p['kind']} from {p['unit']} ({p['at']}, by {p['by']}; from {p.get('render') or '-'}): "
+              f"{p['reason']}")
+    return 0
+
+
 def cmd_lead_check(a):
     sdir = _sess(a)
     wf = SS.workflow_of(SS.load_state(sdir))
@@ -770,6 +807,17 @@ def main(argv=None):
     p = sub.add_parser("rulings", help="the rulings log across tracks")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_rulings)
+    p = sess(sub.add_parser("reopen", help="reopen a finished track: remaster, remix or new version (V2 7.4)"))
+    p.add_argument("unit", help="master (remaster), mix or holistic (remix), an earlier unit with --new-version")
+    p.add_argument("--reason", required=True)
+    p.add_argument("--new-version", action="store_true", help="the owner asked for a compositional change")
+    p.add_argument("--render", help="the version the pass starts from (the published one, vNNN)")
+    p.add_argument("--brief", help="the filled prompts/v2/remix.md")
+    p.add_argument("--by", default="owner", help="who asked (default: owner)")
+    p.set_defaults(fn=cmd_reopen)
+    p = sess(sub.add_parser("passes", help="the track's passes"))
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_passes)
     p = sess(sub.add_parser("lead-check", help="the lead mode against the layers"))
     p.add_argument("--render", action="store_true", help="also measure parts.vocal_window (a render)")
     p.add_argument("--no-wait", action="store_true")

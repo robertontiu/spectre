@@ -1,4 +1,5 @@
-"""Tests for the v2 flow: merges, the queue, caps, the resolver, input packs and lead modes (docs/V2.md 2.1, 7, 9, 12).
+"""Tests for the v2 flow: merges, the queue, caps, the resolver, input packs, lead modes and remix passes (docs/V2.md
+2.1, 7, 7.4, 9, 12).
 
     python3 -m pytest tools/test_v2_flow.py -q        (or: python3 tools/test_v2_flow.py)
 
@@ -181,7 +182,7 @@ class _Sess:
         """Record passing runs (as step-end would) without running the agents."""
         st = SS.load_state(self.sdir)
         for u in units:
-            ok = [r["unit"] for r in st["steps_run"] if r.get("result") == "pass"]
+            ok = SS.passed_units(st)
             st["steps_run"].append({"unit": u, "result": "pass", "reopen": u in ok, "requested_by": by})
         SS.save_state(self.sdir, st)
 
@@ -535,6 +536,119 @@ def test_wordless_voice_is_an_instrument():
     L["palette"]["tracks"]["hey"] = {"inst": {"type": "singer"}, "role": "pad"}   # no vox: a sung vocal
     assert any("sung vocal" in w for w in LM.check(L)[1])
 
+
+# ---------------------------------------------------------------- remix, remaster, new version (V2 7.4)
+
+from v2 import remix as RM  # noqa: E402
+
+
+def _lock(s, unit, text, layer, path, layers):
+    P = os.path.join(s.sdir, "ledger.json")
+    L = LG.load(P)
+    L["blocks"].append(LG.new_block(L, unit, unit, "opus", 1, [text], [{"text": text, "layer": layer, "path": path}],
+                                    [], {"version": "v001", "readout": "-"}, layers=layers))
+    LG.save(P, L)
+    return L["blocks"][-1]["locked"][0]["id"]
+
+
+def test_reopen_refused_until_the_track_is_finished():
+    s = _Sess()
+    try:
+        s.through("mix")
+        try:
+            RM.reopen(s.sdir, "mix", "brighter top")
+            assert False, "an unfinished track is not reopened"
+        except RM.RemixError as e:
+            assert "not finished" in str(e)
+    finally:
+        s.close()
+
+
+def test_remix_pass_reopens_mix_and_runs_the_tail_again():
+    s = _Sess()
+    try:
+        mix = {"master_gain": 0.8}
+        json.dump(mix, open(os.path.join(s.sdir, "project", "mix.json"), "w"))
+        hl = _lock(s, "harmony", "tempo 120", "harmony", "/bpm", {"harmony": {"bpm": 120}})
+        ml = _lock(s, "mix", "bus gain", "mix", "/master_gain", {"mix": mix})
+        s.through("master")
+        assert QU.next_action(s.sdir)["action"] == "done"
+        try:
+            RM.reopen(s.sdir, "harmony", "new chords")
+            assert False, "a composition unit needs --new-version"
+        except RM.RemixError as e:
+            assert "new version" in str(e)
+        r = RM.reopen(s.sdir, "mix", "the top end is dull against the catalogue target", render="v009")
+        assert (r["n"], r["kind"], r["units"], r["cap"]) == (2, "remix", ["mix", "holistic", "master"], 6)
+        assert r["released"] == [ml]
+        L = LG.load(os.path.join(s.sdir, "ledger.json"))
+        assert L["blocks"][-1]["unit"] == "pass:2" and L["blocks"][-1]["released"] == [ml]
+        assert LG.check_block(L["blocks"][-1]) == []
+        m, _ = LG.effective_locks(L)
+        assert m[("harmony", "/bpm")]["id"] == hl and ("mix", "/master_gain") not in m
+        bad, _ = LG.check_locks(L, {"harmony": {"bpm": 120}, "mix": {"master_gain": 0.5}})
+        assert bad == []                                   # the mix may change; the tempo lock holds
+        bad, _ = LG.check_locks(L, {"harmony": {"bpm": 110}, "mix": {"master_gain": 0.5}})
+        assert [v["lock"]["id"] for v in bad] == [hl]
+        Q = s.Q()
+        assert Q["passes"][0]["pass"] == 1 and Q["items"] == [] and Q["review"] == {}
+        nx = QU.next_action(s.sdir)
+        assert nx["action"] == "run_step" and nx["unit"] == "mix" and "pass 2" in nx["say"]
+        p = PK.step_pack(s.sdir, "mix")
+        assert p["why"]["kind"] == "remix" and p["why"]["pass"] == 2
+        assert "pass 2" in PK.step_md(p)
+        try:
+            SS.step_begin(s.sdir, "harmony")
+            assert False, "a unit outside the pass is frozen"
+        except SS.SessionError as e:
+            assert "frozen" in str(e)
+        s.passes("mix")
+        r2 = QU.request(s.sdir, "mix", "melody", "louder head", "buried")
+        assert r2["status"] == "open_item" and s.Q()["open_items"][-1]["source"] == "frozen"
+        nx = QU.next_action(s.sdir)
+        assert nx["action"] == "review" and nx["unit"] == "mix" and nx["round"] == 1   # reviewed again
+        s.reviewed()
+        assert QU.next_action(s.sdir)["unit"] == "holistic"    # the holistic pass runs again
+        s.passes("holistic", "master")
+        s.reviewed()
+        nx = QU.next_action(s.sdir)
+        assert nx["action"] == "done" and nx["pass"] == 2 and "approval by ear" in nx["say"]
+        st = SS.load_state(s.sdir)
+        assert SS.runs_used(st) == 3 and SS.run_cap(st, s.wf) == 6
+        sc = json.load(open(os.path.join(s.sdir, "scorecard.json")))
+        assert any(e["kind"] == "reopen" and e.get("result") == "remix" and e.get("from") == "owner"
+                   for e in sc["entries"])
+        assert "pass 2" in SS.status(s.sdir)
+    finally:
+        s.close()
+
+
+def test_remaster_and_new_version():
+    s = _Sess()
+    try:
+        s.through("master")
+        r = RM.reopen(s.sdir, "master", "the owner hears it too loud", render="v009")
+        assert (r["kind"], r["units"], r["cap"]) == ("remaster", ["master"], 2)
+        assert QU.next_action(s.sdir)["unit"] == "master"
+        s.passes("master")
+        s.reviewed()
+        assert QU.next_action(s.sdir)["action"] == "done"
+        r = RM.reopen(s.sdir, "harmony", "the owner asked for a darker bridge", new_version=True)
+        assert r["n"] == 3 and r["kind"] == "new_version" and r["units"][0] == "harmony"
+        assert r["units"][-1] == "master" and r["cap"] == 2 * len(r["units"])
+        assert QU.next_action(s.sdir)["unit"] == "harmony"
+        assert [p["n"] for p in RM.passes(s.sdir)] == [2, 3]
+    finally:
+        s.close()
+
+
+
+def test_v2_state_goes_to_the_bucket_for_fetch():
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import upload_track as U
+    for rel in ("v2.json", "ledger.json", "scorecard.json", "queue.json", "original_prompt.md", "project/mix.json"):
+        assert U.object_name(rel) == "v2/" + rel, rel
+    assert U.object_name("project.json") == "project.json" and U.object_name("build.py") == "tools/build.py"
 
 if __name__ == "__main__":
     fails = 0

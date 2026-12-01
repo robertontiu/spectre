@@ -287,6 +287,8 @@ Ranked by expected effect on what a listener hears, per unit of work [H]. Built 
 8. Orchestrator: for every new genre, the research checklist in section 5; log every listening verdict next to the measurements of that version (docs/LESSONS.md).
 
 ### Remixing and remastering the 15 published tracks
+*This section is the v1 path (one `project.json`). A track made as a v2 session is remixed or remastered as a new pass of its step workflow: docs/V2.md 7.4.*
+
 The owner's decision (2026-11-25): all existing tracks are to be brought up to these principles. Three depths of work:
 - **Remaster (R):** same premaster, new target. Minutes per track. Possible as soon as a better curve exists.
 - **Remix (M):** same notes, same arrangement; EQ, levels, sends, sidechain and octave doublings of existing parts may change; new tracks only double existing patterns. Hours per track; needs the clarity analysis, benefits from buses.

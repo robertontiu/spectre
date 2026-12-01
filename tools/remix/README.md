@@ -1,7 +1,9 @@
 # tools/remix: helpers for remixing and remastering published tracks
 
 Cross-track helpers for the remix pass (prompts/remix.md, docs/PRODUCTION.md "Remixing and remastering the 15
-published tracks"). They were written for the trap-family tracks (001-006, mastered with `--genre hiphop` against
+published tracks"). They are for v1 tracks; a v2 track (a session with `v2.json`) is remixed as a new pass of its
+step workflow (`tools/v2.py reopen`, prompts/v2/remix.md, docs/V2.md 7.4), where `waitfree.sh` and `deliver.py` still
+serve. They were written for the trap-family tracks (001-006, mastered with `--genre hiphop` against
 the `hiphop_2015` catalogue target) and work for any session folder. Run them from anywhere; they find the repo from
 their own path. Scratch (master logs, the trap comparison master, clarity text) goes to `$REMIX_SCRATCH`, default
 `/tmp/remix-scratch/<session>`, never into the session folder.
