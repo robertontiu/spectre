@@ -246,11 +246,11 @@
    "warn",
    {
     "range_db": [
-     -8,
-     -2
+     -6.4,
+     -0.4
     ]
    },
-   "mix.md mix.ukrainian.R3: -8 to -2 LU; hand-tuned"
+   "mix.md mix.ukrainian.R3: -6.4 to -0.4 LU against the rest; converted from hand-tuned (-8 to -2 under the unweighted stem reading; the K-weighted gated reading is 1.6 LU higher on the same renders, median of the published folk trap sessions 004, 005 and 006, IQR 0.8-2.2); the published hooks read -6.3 to -4.6 (004's fiddle) and -5.7 to -3.9 (006's choir lead)"
   ],
   "mix.width": [
    "warn",

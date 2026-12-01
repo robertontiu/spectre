@@ -38,7 +38,7 @@ In v1 the church setting was reserved for wordless lines or a closing chord beca
 |---|---|---|
 | mix.general.R1, `spectrum.target_dev` | against the strand's target ([master.md](master.md)); `warn` only, and no deficit below 200 Hz or above 5 kHz is an error | the targets are loose guards: the reference albums differ by 15-18 dB at both ends [R: strands-and-masters.md "Era assessment"] |
 | mix.general.R4, mono point | 120 Hz | [R: Configuration] |
-| mix.general.R7, lead level | the tune 0-3 LU over the accompaniment under it; the tune 2-3 dB over each lower part | v1's value for the worded line, kept for the instrument lead; "no published choir figure" [R: voice-mode.md "Level"; voice/MIXING.md "No soloist by accident"]; hand-tuned |
+| mix.general.R7, lead level | the tune +1.2 to +4.2 LU against the rest (K-weighted, gated); the tune 2-3 dB over each lower part | v1's value for the worded line (0-3 LU), kept for the instrument lead; "no published choir figure" [R: voice-mode.md "Level"; voice/MIXING.md "No soloist by accident"]; converted from hand-tuned: the old figure, read by the earlier unweighted stem RMS, plus the difference between the two readings measured on the same renders (+1.2 LU, median over the sections of the published session 012 where its tune sounds through, 0.6-3.7) [M, 2026-12-01] |
 | mix.general.R10, returns | high-pass at least 200 Hz; low-pass 6-12 kHz | [R: EQ map, reverb return] |
 | mix.general.R11, width | no measured value (the catalogue data are mono): "a wide but natural stereo picture"; default range of the shared doc, `warn` | [R: Configuration]; unmeasured |
 | mix.general.R12, crest | no minimum set (no transient-led sources but bells) | unmeasured |
@@ -71,7 +71,7 @@ In v1 the church setting was reserved for wordless lines or a closing chord beca
 | `mix.one_space` (new) | per section: returns in use; spread of the four parts' sends | one return; spread at most 0.1; warn | hand-tuned | R3 |
 | `voice.words_heard` (new, voice mode) | share of a worded line's words transcribed in order (mix, and voices alone as context) | at least 75%; warn | session 012 | R4 |
 | `spectrum.target_dev` | against the strand's curve | warn only | reference | mix.general.R1 |
-| `mix.lead_level` | the tune against the rest; the tune against each lower part | 0-3 LU; 2-3 dB; warn | hand-tuned | mix.general.R7 |
+| `mix.lead_level` | the tune against the rest; the tune against each lower part | +1.2 to +4.2 LU; 2-3 dB; warn | converted from hand-tuned (session 012) | mix.general.R7 |
 | `mix.low_end_mono` | below 120 Hz | at least 0.9; error | reference | mix.general.R4 |
 | `mix.returns_filtered` | high-pass at least 200 Hz; a low-pass | warn | reference | mix.general.R10 |
 | `clarity.crest` | | off | unmeasured | mix.general.R12 |

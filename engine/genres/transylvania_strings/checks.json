@@ -20,7 +20,7 @@
   "clarity.lowmid_crowd": ["warn", {"max_sources": 3}, "parts.md parts.general.R6, mix.md mix.general.R3: three players; hand-tuned"],
   "spectrum.target_dev": ["warn", {"min_hz": 40}, "mix.md mix.general.R1: regions under 40 Hz not counted (the curve's 31.5-40 Hz rest on the smoothness term)"],
   "mix.low_end_mono": ["error", {"below_hz": 120}, "mix.md mix.general.R4: mono below 120 Hz (copied; unmeasured)"],
-  "mix.lead_level": ["warn", {"range_db": [0, 6]}, "mix.md mix.general.R7: the fiddle 0 to 6 dB over the band; hand-tuned"],
+  "mix.lead_level": ["warn", {"range_db": [2.2, 8.2]}, "mix.md mix.general.R7: the fiddle +2.2 to +8.2 LU against the rest; converted from hand-tuned (0 to 6 dB under the unweighted stem reading; the K-weighted gated reading is 2.2 LU higher on the nearest measured band, the joc session 010: violin over accompaniment and bass; no Transylvanian track exists to measure). The published joc violin reads -7.3 to +1.1, far under this: the range is unconfirmed"],
   "mix.width": ["warn", {"range_lu": [-20, -8]}, "mix.md mix.general.R11; hand-tuned, unmeasured"],
   "master.width": ["warn", {"range_lu": [-20, -8]}, "master.md master.general.R9; hand-tuned, unmeasured"],
   "master.lra": ["warn", {"range": [4, 20]}, "master.md master.general.R5: at least 4 LU; hand-tuned"],

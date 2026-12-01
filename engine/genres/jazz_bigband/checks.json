@@ -83,7 +83,7 @@
    "mix.bus_comp": ["error", {"max_ratio": 3, "max_gr_db": 4}, "mix.md R1 (JAZZ.md); hand-tuned"],
    "mix.space_count": ["warn", {"max_returns": 2}, "mix.md R2 (JAZZ.md)"],
    "mix.section_balance": ["warn", null, "mix.md R3; hand-tuned"],
-   "mix.lead_level": ["warn", {"range_db": [1, 3]}, "mix.md R4: lead +1 to +3 dB (Gerdes & Siedenburg); the 6 dB soloist-over-backgrounds part: mix.solo_backgrounds; hand-tuned"],
+   "mix.lead_level": ["warn", {"range_db": [2.7, 4.7]}, "mix.md R4: a featured lead +2.7 to +4.7 LU against the rest; converted from hand-tuned (+1 to +3 under the unweighted stem reading, a voice figure applied to an instrument; the K-weighted gated reading is 1.7 LU higher on the combo's renders, sessions 022-028); the 6 dB soloist-over-backgrounds part: mix.solo_backgrounds"],
    "mix.level_budget": ["error", {"max_db": 3}, "mix.md R5 (control-run1-analysis.md)"],
    "clarity.noise_bed": ["warn", null, "mix.md R6: combo sessions; untested here"],
    "mix.peak_outlier": ["warn", {"max_db": 4}, "mix.md R7: combo sessions; hand-tuned"],

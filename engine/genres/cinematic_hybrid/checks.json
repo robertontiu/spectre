@@ -111,11 +111,11 @@
    "warn",
    {
     "range_db": [
-     -6,
-     3
+     -4.3,
+     4.7
     ]
    },
-   "mix.md R4; hand-tuned"
+   "mix.md R4: the theme-carrying stems -4.3 to +4.7 LU against the rest; converted from hand-tuned (-6 to +3 under the unweighted stem reading; the K-weighted gated reading is 1.7 LU higher on the published session 018, median over its sections, IQR 0.3-3.0); 018 itself reads -16.8 to +3.2, mostly under the range, as its lesson says (the theme 'felt more than heard')"
   ],
   "mix.width": [
    "warn",

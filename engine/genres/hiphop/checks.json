@@ -156,11 +156,11 @@
    "warn",
    {
     "range_db": [
-     0,
-     3
+     -5,
+     -2
     ]
    },
-   "mix.md R3: an instrument lead 0 to +3 LU; hand-tuned"
+   "mix.md R3: an instrument lead -5 to -2 LU against the full rest, kick and 808 included; converted from hand-tuned (0 to +3 against the music without kick and 808, unweighted: that figure read the way the check reads it is 3.7-4.3 LU lower on session 001's hooks and 5.6-6.5 lower on 011's, mean of the two medians -4.9); 011's piano lead reads -6.0 to -3.8 in its hooks"
   ],
   "mix.low_end_mono": [
    "error",

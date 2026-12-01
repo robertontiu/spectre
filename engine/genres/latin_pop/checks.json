@@ -80,11 +80,11 @@
    "warn",
    {
     "range_db": [
-     1,
-     3
+     -2,
+     2
     ]
    },
-   "mix.md R2; hand-tuned"
+   "mix.md R2: the lead instrument -2 to +2 LU against the rest; the measured pop vocal figures applied to the instrument (Ward et al. 2017, BS.1770 on 62 pop/rock multitracks: -1.1 LU against the rest, -3.2 to +1.6 within one SD; Gerdes & Siedenburg 2023's pop +2.7 dB A-weighted, about 2.4-5.6 dB lower read K-weighted on session 014); the published session 014's requinto -1.3 and -0.8 in the mambos it leads alone"
   ],
   "mix.returns_filtered": [
    "warn",

@@ -29,7 +29,7 @@
   "performance.ornament_density": ["warn", {"band": [0.08, 0.35], "max_run": 2}, "performance.md performance.general.R6: 8-35% (35 graces on 445 notes in the reference score); at most 2 of a kind; upper bound hand-tuned"],
   "performance.loudness_span": ["warn", {"min_lu": 6}, "performance.md performance.general.R7: at least 6 LU (LRA at least 6 LU); hand-tuned"],
   "spectrum.target_dev": ["warn", {"top_deficit_db": 6, "top_from_hz": 6400}, "mix.md mix.general.R1, master.md master.general.R4: warn only; up to 6 dB deficit above 6.4 kHz (taraf: the set spreads 8-11 dB there)"],
-  "mix.lead_level": ["warn", {"range_db": [1, 4]}, "mix.md mix.general.R7: the violin 1-4 LU over the band; hand-tuned. R3's calls 3-6 LU under the violin (voice mode) is read in review"],
+  "mix.lead_level": ["warn", {"range_db": [-7.5, 1.5]}, "mix.md mix.general.R7: the violin -7.5 to +1.5 LU against the rest (K-weighted, gated); measured on the published session 010, the only joc track (its rounds -7.3 to -4.0, the rara -2.9, the prelude +1.1); the hand-tuned 1-4 LU converted to this reading (+2.2 on 010) would be 3.2-6.2, which no section of 010 reaches; one track, so warn. R3's calls 3-6 LU under the violin (voice mode) is read in review"],
   "mix.width": ["warn", {"range_lu": [-30, -8.5]}, "mix.md mix.general.R11: at most -8.5 LU (the 2024 chart average as a ceiling; hand-tuned); -30 stands for no lower bound"],
   "mix.eq_extreme": ["warn", {"max_db": 3}, "mix.md mix.general.R13: 3 dB per band ('cuts of 1-3 dB, wide')"],
   "mix.low_end_mono": ["error", {"below_hz": 120, "min_corr": 0.9}, "mix.md mix.general.R4: mono below 120 Hz"],

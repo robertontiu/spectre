@@ -27,7 +27,7 @@
   "mix.returns_filtered": ["warn", {"hpf_min": 200}, "mix.md R2 (Senior; White): high-pass at least 200 Hz (the count and the sends: mix.space_count)"],
   "clarity.masked_share": ["error", {"lead_max": 0.35}, "mix.md mix.general.R2: lead 35%; hand-tuned"],
   "mix.low_end_mono": ["error", {"below_hz": 80}, "mix.md mix.general.R4: mono below 80 Hz; v1, hand-tuned"],
-  "mix.lead_level": ["warn", {"range_db": [0, 3]}, "mix.md mix.general.R7: lead 0 to +3 dB in head sections; hand-tuned"],
+  "mix.lead_level": ["warn", {"range_db": [1.7, 4.7]}, "mix.md mix.general.R7: lead +1.7 to +4.7 LU against the rest; converted from hand-tuned (0 to +3 under the unweighted stem reading; the K-weighted gated reading is 1.7 LU higher on the same renders, median of sessions 022-028, IQR 1.35-2.02)"],
   "mix.width": ["warn", {"range_lu": [-16, -8]}, "mix.md mix.general.R11; hand-tuned, unmeasured"],
   "clarity.crest": ["warn", {"min_db": 10}, "mix.md mix.general.R12; hand-tuned"],
   "mix.eq_extreme": ["warn", {"max_db": 4}, "mix.md mix.general.R13; hand-tuned"],

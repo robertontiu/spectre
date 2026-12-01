@@ -15,7 +15,7 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). Two pictures, one per strand. T
 
 **Both strands.**
 - **Stereo placement** as a small group on a stage: drums centre with narrowed overheads, bass centre, piano spread narrow or to one side, the lead centre [R: reference.md "Mixing", from Senior 2008; hand-tuned positions there].
-- **Levels.** The lead 0 to +3 dB over the sum of the rest in theme sections (hand-tuned; v1's measured figure is for a lead voice: +1 to +3 dB, Gerdes & Siedenburg 2023). The ostinato carriers (bass, left hand) are heard as one voice.
+- **Levels.** The lead 0 to +3 dB over the sum of the rest in theme sections by the earlier unweighted stem reading, +1.7 to +4.7 LU as `mix.lead_level` reads it (K-weighted, gated; converted from hand-tuned: the old figure, read by the earlier unweighted stem RMS, plus the difference between the two readings measured on the same renders, +1.7 LU on the combo's sessions 022-028 [M, 2026-12-01]; v1's measured figure is for a lead voice: +1 to +3 dB, Gerdes & Siedenburg 2023). The ostinato carriers (bass, left hand) are heard as one voice.
 - **Timing is the composition's**: nothing is aligned or shifted in the mix (R3).
 
 ## EQ map
@@ -75,7 +75,7 @@ Rhythm-section rows: the v1 `jazz` map (engine/eqmaps.json, tolerance 9 dB) [R: 
 | `mix.timing_untouched` (new; shared with `jazz_cool`) | per track: mix-layer delay or alignment offset | at most 1 ms; error | reference.md | R3 |
 | `spectrum.strand_target_dev` (`spectrum.target_dev` off) | premaster against the strand's curve (`jazz_contemporary_acoustic` or `_groove`) | ±4 dB per region; warn | shared | mix.general.R1 |
 | `mix.low_end_mono` | below 80 Hz (acoustic), 100 Hz (groove) | at least 0.9; error | hand-tuned | mix.general.R4 |
-| `mix.lead_level` | lead against the rest in theme sections | 0 to +3 dB; warn | hand-tuned | mix.general.R7 |
+| `mix.lead_level` | lead against the rest in theme sections | +1.7 to +4.7 LU; warn | converted from hand-tuned (sessions 022-028) | mix.general.R7 |
 | `mix.returns_filtered` | high-pass per return | at least 150 Hz; warn | hand-tuned | mix.general.R10 |
 | `mix.return_count` | number of returns | at most 3; warn | hand-tuned | mix.general.R10 |
 | `mix.width` | side minus mid | -16 to -8 LU (acoustic); -14 to -6 LU (groove); warn | hand-tuned, unmeasured | mix.general.R11 |

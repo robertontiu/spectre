@@ -20,7 +20,7 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). Orchestration and balance first
 - **mix.cinematic_hybrid.R1** [tool] The premaster lies within ±4 dB of the strand's target per region. *Check:* `spectrum.target_dev`. *Source:* the curves have narrow middle-half widths (1.4-3.6 dB from 63 Hz to 5 kHz) [R: reference.md "Catalogue measurements"]; the limit is the shared hand-tuned one.
 - **mix.cinematic_hybrid.R2** [tool] The low end is mono below 120 Hz (80 Hz in `score`). *Check:* `mix.low_end_mono`. *Source:* the sub must not "be wide" [R: palette.md "Layer roles"]; mono points hand-tuned [R: master.md].
 - **mix.cinematic_hybrid.R3** [tool] Every hall and room return has a high-pass at or above 150 Hz and a low-pass. *Check:* `mix.returns_filtered`. *Source:* EQ map, return row (200-300 Hz) [R: below]; the check keeps the shared 150 Hz floor.
-- **mix.cinematic_hybrid.R4** [tool] The theme is in the audio: the stems that carry the theme sum to between 6 LU under and 3 LU over the sum of the rest in the sections where it plays, and no stem designed as motor or theme is more than 90% masked. *Checks:* `mix.lead_level` (-6 to +3 LU), `clarity.masked_share`. *Source:* session 018: the motor was not in the audio and the descant sat 5-8 dB under the orchestra, "felt more than heard" [R: LESSONS.md]; the range is hand-tuned; warn.
+- **mix.cinematic_hybrid.R4** [tool] The theme is in the audio: the stems that carry the theme sum to between 4.3 LU under and 4.7 LU over the sum of the rest in the sections where it plays (K-weighted, gated), and no stem designed as motor or theme is more than 90% masked. *Checks:* `mix.lead_level` (-4.3 to +4.7 LU), `clarity.masked_share`. *Source:* session 018: the motor was not in the audio and the descant sat 5-8 dB under the orchestra, "felt more than heard" [R: LESSONS.md]; the range is converted from hand-tuned: -6 to +3 LU by the earlier unweighted stem reading, plus the 1.7 LU between the two readings on the published session 018 (median over its sections, IQR 0.3-3.0) [M, 2026-12-01]; 018 itself reads -16.8 to +3.2, mostly under the range; warn.
 - **mix.cinematic_hybrid.R5** [tool] Width lies between -12 and -5 LU. *Check:* `mix.width`. *Source:* as in "Targets"; hand-tuned; warn.
 - **mix.cinematic_hybrid.R6** [judge] The ledger holds a per-act stem level table for the roles the earlier steps designed (the motor, each theme carrier, each soloist, the choir), and every one of them lies within 12 dB of the loudest stem of its act, or is named there as deliberately in the background. *Source:* "Measure per-stem levels after the first full render ... balance with gains and section automation, not velocity" [R: LESSONS.md session 018]; 12 dB is hand-tuned.
 - **mix.cinematic_hybrid.R7** [guide] One hall return for orchestra, choir and soloists; a shorter room for the drums; the hall must not wash the ostinato's attacks. *Source:* [R: below, "Glue"; palette.md "Layer roles"].
@@ -38,7 +38,7 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). Orchestration and balance first
 | mix.general.R1 (`spectrum.target_dev`) | the strand's target, ±4 dB | [R] |
 | mix.general.R3 (`clarity.lowmid_crowd`) | 6 in the climax ([parts.md](parts.md) R4) | hand-tuned |
 | mix.general.R4 (`mix.low_end_mono`) | 120 Hz; 80 Hz in `score` | hand-tuned |
-| mix.general.R7 (`mix.lead_level`) | -6 to +3 LU, on the theme-carrying stems | hand-tuned |
+| mix.general.R7 (`mix.lead_level`) | -4.3 to +4.7 LU, on the theme-carrying stems | converted from hand-tuned (session 018) |
 | mix.general.R11 (`mix.width`) | -12 to -5 LU | hand-tuned |
 | mix.general.R13 (`mix.eq_extreme`) | 6 dB (default); the map's tolerance is 8 dB | [R] |
 
@@ -77,6 +77,6 @@ Disagreement kept: chamber-score practice high-passes strings at 200 Hz in a ble
 | `spectrum.target_dev` | shared | ±4 dB against the strand's target; warn | hand-tuned | R1 |
 | `mix.low_end_mono` | shared | 0.9 below 120 Hz (80 in `score`); error | hand-tuned | R2 |
 | `mix.returns_filtered` | shared | high-pass at least 150 Hz; a low-pass; warn | [R] | R3 |
-| `mix.lead_level` | shared; theme-carrying stems | -6 to +3 LU; warn | hand-tuned | R4 |
+| `mix.lead_level` | shared; theme-carrying stems | -4.3 to +4.7 LU; warn | converted from hand-tuned (session 018) | R4 |
 | `clarity.masked_share` | shared | 90% on any stem; error | PRODUCTION.md | R4 |
 | `mix.width` | shared | -12 to -5 LU; warn | hand-tuned | R5 |

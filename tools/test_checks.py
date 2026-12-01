@@ -1060,7 +1060,7 @@ def test_lead_level_is_k_weighted_per_section_kind(monkeypatch):
     monkeypatch.setattr(c, "meta", lambda: m)
     r = _fn("mix.lead_level")(c, "mix", p)
     assert r["value"] == {"verse1": 1.5, "chorus1": 1.5}, r      # the snare and clap count once, in the kit bus
-    assert r.get("fail") and r["items"] == ["chorus1 (chorus): +1.5 LU over the rest (range -1 to +0.5)"], r
+    assert r.get("fail") and r["items"] == ["chorus1 (chorus): +1.5 LU over the rest (range -3 to +1)"], r
     m = meta(0.0)
     r = _fn("mix.lead_level")(c, "mix", p)
     assert not r.get("fail") and r["value"] == {"verse1": 1.5, "chorus1": 0.0}, r

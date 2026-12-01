@@ -52,7 +52,7 @@ Lead centre. Bass and drums centre (the brushes slightly off). Comper to one sid
 
 ## Levels
 
-- A voice sits about +1 to +3 dB over the accompaniment (records: Gerdes & Siedenburg 2023, via docs/voice/GENERAL.md) [R]. An instrument lead is given the same place, up to +4 [hand-tuned].
+- A voice sits about +1 to +3 dB over the accompaniment (records: Gerdes & Siedenburg 2023, via docs/voice/GENERAL.md) [R]. An instrument lead is given the same place, up to +4 [hand-tuned]; as `mix.lead_level` reads it (K-weighted, gated), +2.7 to +5.7 LU (converted from hand-tuned: +1.7 LU between the two readings on instrument leads over the swing combo, sessions 022-028 [M, 2026-12-01]).
 - The comper 6-10 dB under the lead [R: docs/JAZZ.md, hand-tuned there]. Pads under the comper while the lead sounds; fills at the comper's level or just over it [I].
 - The handover's carrier comes up to within about 2 dB of where the lead was [I; hand-tuned].
 - The seasonal colours are heard, not loud: a celesta note should be as present as a brush tap, not as the lead [I].
@@ -63,7 +63,7 @@ Lead centre. Bass and drums centre (the brushes slightly off). Comper to one sid
 - **mix.caroling_crooner.R1** [tool] There is no sidechain ducking between instruments, and the mix bus compressor's ratio is at most 2:1 with at most 4 dB of gain reduction. *Check:* `mix.bus_comp`. *Source:* Gatica [V]; Senior, White via docs/JAZZ.md [R].
 - **mix.caroling_crooner.R2** [tool] The mix has one shared room and at most one more space; every return is high-passed at 200 Hz or above. *Checks:* `mix.space_count`, `mix.returns_filtered`. *Source:* Gatica [V]; Senior, White [R].
 - **mix.caroling_crooner.R3** [tool] The noise bed is under the lead in every section: the sweep at least 12 dB under the lead by stem level, and the brush tap never the loudest stem of a section. *Check:* `clarity.noise_bed`. *Source:* sessions 022, 023 of the swing combo [R].
-- **mix.caroling_crooner.R4** [tool] The lead is 1 to 4 dB over the sum of the rest in the sections it carries. *Check:* `mix.lead_level`. *Source:* Gerdes & Siedenburg 2023 for a voice [R]; the upper edge is hand-tuned, so the check warns.
+- **mix.caroling_crooner.R4** [tool] The lead instrument is +2.7 to +5.7 LU over the sum of the rest in the sections it carries (K-weighted, gated). *Check:* `mix.lead_level`. *Source:* Gerdes & Siedenburg 2023 for a voice (+1 to +3) [R], applied to an instrument with a hand-tuned upper edge (+4); converted from hand-tuned to the K-weighted reading (+1.7 LU on sessions 022-028) [M]; the check warns.
 - **mix.caroling_crooner.R5** [tool] The kick is not a low-end source: below 100 Hz the kick stem is at least 6 dB under the bass stem. *Check:* `clarity.low_end_owner`. *Source:* docs/JAZZ.md [R]; hand-tuned.
 - **mix.caroling_crooner.R6** [tool] No single peak carries the premaster: the highest bar peak is at most 3 dB over the 95th percentile of bar peaks. *Check:* `mix.peak_outlier`. *Source:* sessions 023, 027 of the swing combo [R]; hand-tuned.
 - **mix.caroling_crooner.R7** [tool] Dynamics on single sources stay light: no track compressor exceeds 4:1 or 4 dB of gain reduction. *Check:* `mix.track_comp`. *Source:* Gatica [V]; Senior, White [R].
@@ -103,7 +103,7 @@ Lead centre. Bass and drums centre (the brushes slightly off). Comper to one sid
 | `mix.space_count` | reverb returns | at most 2; warn | Gatica | R2 |
 | `mix.returns_filtered` | return high-pass | at least 200 Hz; warn | Senior; White | R2 |
 | `clarity.noise_bed` | sweep under the lead; the tap never the loudest stem | 12 dB; error | sessions 022, 023 | R3 |
-| `mix.lead_level` | lead stem loudness minus the rest | +1 to +4 dB; warn | Gerdes & Siedenburg; hand-tuned | R4 |
+| `mix.lead_level` | lead against the rest (K-weighted, gated) | +2.7 to +5.7 LU; warn | converted from hand-tuned (Gerdes & Siedenburg's voice figure applied; sessions 022-028) | R4 |
 | `clarity.low_end_owner` | kick against bass below 100 Hz | 6 dB; warn | docs/JAZZ.md; hand-tuned | R5 |
 | `mix.peak_outlier` | highest bar peak over the 95th percentile | at most 3 dB; warn | sessions 023, 027 | R6 |
 | `mix.track_comp` | track compressors | at most 4:1, 4 dB; warn | Senior; White | R7 |
