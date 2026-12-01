@@ -30,3 +30,9 @@ jobs:
       - name: v2 smoke (no render)
         if: always()
         run: python3 tools/v2_smoke.py --no-render
+      - name: Instrument bank (catalogue, licences, pools; offline tests)
+        if: always()
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libfluidsynth3
+          python3 tools/engine_assets.py bank check
+          python3 tools/test_bank.py --offline --skip-missing-players

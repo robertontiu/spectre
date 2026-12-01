@@ -61,6 +61,8 @@ fi
 BANK_OK=1
 python3 tools/engine_assets.py bank players --needed || BANK_OK=0
 python3 tools/engine_assets.py bank install || BANK_OK=0
+# keep only what the genres in work use (V2 8.6): libraries of genres no longer active go
+python3 tools/engine_assets.py bank trim || true
 
 if ! python3 tools/engine_assets.py status; then
   echo

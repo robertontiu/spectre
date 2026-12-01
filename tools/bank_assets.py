@@ -5,7 +5,8 @@ libraries of engine/bank.py. Reached as `python3 tools/engine_assets.py bank <co
     bank status [--verify]            the active genres, each pooled library (installed, partial, missing), the
                                       bank's size against its budget, the players, librarian flags
     bank check                        validate libraries, definitions and pools (licences, files, roles); exit 1 on errors
-    bank activate <genre>... [--add]  set (or extend) the active genre list; the orchestrator does this before a session
+    bank activate <genre>... [--add]  set (or extend) the active genre list; the orchestrator does this before a session.
+                                      Without --add it is new work: the libraries no active pool uses are trimmed
                                       (never set on a machine: engine/bank.json "default_active")
     bank active                       print it
     bank install [lib...] [--genre G] [--def D] [--all]
@@ -479,7 +480,10 @@ def status(verify=False):
             st = "ok" if os.path.exists(os.path.join(B.library_dir(lib), ".complete")) else "missing"
         tag = "pooled" if lid in want else "unused (bank trim)"
         flag_ = {"ok": "ok     "}.get(st, "MISSING" if lid in want else "missing")
-        print(f"{flag_} {lid:28} {tag:18} {lib['size']}")
+        size = lib["size"]
+        if isinstance(size, (int, float)) or str(size).isdigit():   # some catalogue entries give bytes
+            size = f"{int(size) / 1e6:.1f} MB"
+        print(f"{flag_} {lid:28} {tag:18} {size}")
         if st != "ok" and lid in want:
             missing.append(lid)
     total = sum(_du(B.library_dir(lib)) for lib in libs.values() if os.path.isdir(B.library_dir(lib)))
@@ -647,6 +651,10 @@ def main(argv=None):
         if not a.args:
             ap.error("activate needs genres")
         set_active(a.args, a.add)
+        # new work replaces the genres in work: the old ones' libraries go (owner's rule, V2 8.6). --add extends the
+        # list for work running side by side and trims nothing; --dry-run only lists what would go
+        if not a.add:
+            trim(a.dry_run)
         return 0
     if a.cmd == "active":
         print(" ".join(active()))

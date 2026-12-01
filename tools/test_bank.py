@@ -3,6 +3,7 @@
 
     python3 tools/test_bank.py            # everything (downloads the 44 MB CC0 test instrument once, from GitHub)
     python3 tools/test_bank.py --offline  # skip the end-to-end test that downloads
+    python3 tools/test_bank.py --offline --skip-missing-players   # CI: a test whose player is not built is skipped
 
 Run `tools/remix/waitfree.sh render` first (it renders). Everything happens in a temporary bank, staging and cache
 ($SPECTRE_BANK, $SPECTRE_BANK_STAGING), never in ~/.cache/spectre/bank; the trim, budget, checksum and dead-link tests
@@ -43,6 +44,17 @@ import engine_assets as EA  # noqa: E402
 
 SR = B.SR
 RESULTS = []
+SKIP_MISSING = "--skip-missing-players" in sys.argv
+
+
+class Skip(Exception):
+    pass
+
+
+def needs(player):
+    """Skip (only with --skip-missing-players, as in CI) when this player is not installed; otherwise a test fails."""
+    if SKIP_MISSING and not {"sfizz": B.find_sfizz, "fluidsynth": B.find_fluidsynth}[player]():
+        raise Skip(f"{player} is not installed")
 
 
 def test(fn):
@@ -51,6 +63,8 @@ def test(fn):
         fn()
         RESULTS.append((fn.__name__, True, ""))
         print(f"PASS  {fn.__name__} ({time.time() - t:.1f} s)")
+    except Skip as e:
+        print(f"SKIP  {fn.__name__}: {e}")
     except Exception as e:
         RESULTS.append((fn.__name__, False, str(e)))
         print(f"FAIL  {fn.__name__}: {e}")
@@ -307,6 +321,7 @@ def parts_split_by_key():
 
 @test
 def fluidsynth_player():
+    needs("fluidsynth")
     sf2 = os.path.join(TMP, "sine.sf2")
     write_sf2(sf2)
     msgs = [[0, "on", 69, 0.8], [SR, "off", 69, 0], [int(1.5 * SR), "on", 81, 0.8], [int(2.5 * SR), "off", 81, 0]]
@@ -327,6 +342,7 @@ def fluidsynth_player():
 
 @test
 def sfizz_player_and_tuning():
+    needs("sfizz")
     lib = os.path.join(TMP, "sfz")
     os.makedirs(lib, exist_ok=True)
     sine_wav(os.path.join(lib, "sine.wav"), 440.0)
@@ -393,6 +409,7 @@ BASE = start_server()
 
 @test
 def trim_and_redownload():
+    needs("sfizz")
     la = fake_library(BASE, "fake-a")
     lb = fake_library(BASE, "fake-b", hz=330.0)
     defs = {"t.a": {"library": "fake-a", "file": "inst.sfz", "range": [0, 127]},
