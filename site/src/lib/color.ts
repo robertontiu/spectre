@@ -13,6 +13,8 @@ export function hexToRgb(hex: string): RGB {
 /** Builds a full three-colour palette from a track's 2-3 colours. */
 export function paletteFrom(colors: readonly string[]): Palette {
   const c = colors.map(hexToRgb);
+  // No track (an empty playlist): the cold ice-blue of the backdrop.
+  if (c.length < 1) c.push([92, 150, 180]);
   if (c.length < 2) c.push([200, 210, 220]);
   if (c.length < 3) c.push(c[0].map((v) => Math.round(v * 0.3)) as RGB);
   return [c[0], c[1], c[2]];

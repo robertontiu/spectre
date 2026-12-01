@@ -1,4 +1,4 @@
-import type { Track } from "./tracks";
+import type { Era, Track } from "./tracks";
 
 export const SITE_URL = "https://spectre.robertontiu.com";
 export const SITE_NAME = "Spectre";
@@ -19,7 +19,15 @@ export const STATIC_AUDIO = process.env.NEXT_PUBLIC_SPECTRE_STATIC_AUDIO === "1"
 /** The track's URL slug, taken from its file name, e.g. "005-fuck-every-war". */
 export const trackSlug = (t: Track) => t.file.replace(/\.mp3$/, "");
 
-export const trackPath = (t: Track) => `/track/${trackSlug(t)}`;
+/** Each playlist's page: the v2 playlist at the root, the v1 archive at /v1. */
+export const eraPath = (era: Era) => (era === "v1" ? "/v1" : "/");
+
+/**
+ * The track's page: /v1/<slug> for a v1 track, /track/<slug> for a v2 track. The old v1 links
+ * (/track/<v1 slug>, the share links handed out before 2026-12-01) redirect permanently to
+ * /v1/<slug> (`v1ShareRedirects` in next.config.ts).
+ */
+export const trackPath = (t: Track) => (t.era === "v1" ? `/v1/${trackSlug(t)}` : `/track/${trackSlug(t)}`);
 
 /** Where a local copy of the master is served from (`public/tracks/`). */
 export const localAudioPath = (t: Track) => `/tracks/${t.file}`;

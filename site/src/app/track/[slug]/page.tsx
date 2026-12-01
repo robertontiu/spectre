@@ -1,50 +1,30 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SpectrePage } from "@/components/spectre-page";
-import { trackDescription } from "@/lib/format";
-import { SITE_NAME, trackAudioUrl, trackPath, trackSlug } from "@/lib/site";
-import { tracks } from "@/lib/tracks";
+import { trackSlug } from "@/lib/site";
+import { findTrack, trackMetadata } from "@/lib/track-meta";
+import { eraTracks } from "@/lib/tracks";
 
-/** Every track has a page, built at compile time; other slugs are 404s. */
+/**
+ * Every v2 track has a page here, built at compile time; other slugs are 404s. The v1 tracks
+ * moved to /v1/<slug>: their old links here redirect there (next.config.ts), before this route.
+ */
 export const dynamicParams = false;
 
+const v2 = eraTracks("v2");
+
 export function generateStaticParams() {
-  return tracks.map((t) => ({ slug: trackSlug(t) }));
+  return v2.map((t) => ({ slug: trackSlug(t) }));
 }
 
-const findTrack = async (params: PageProps<"/track/[slug]">["params"]) => {
-  const { slug } = await params;
-  const index = tracks.findIndex((t) => trackSlug(t) === slug);
-  return index < 0 ? null : { index, track: tracks[index] };
-};
-
 export async function generateMetadata({ params }: PageProps<"/track/[slug]">): Promise<Metadata> {
-  const found = await findTrack(params);
-  if (!found) return {};
-  const { track } = found;
-  const title = `Spectre – ${track.title}`;
-  const description = trackDescription(track);
-  return {
-    title: { absolute: title },
-    description,
-    alternates: { canonical: trackPath(track) },
-    openGraph: {
-      type: "music.song",
-      url: trackPath(track),
-      siteName: SITE_NAME,
-      title,
-      description,
-      locale: "en",
-      duration: Math.round(track.duration),
-      audio: [{ url: trackAudioUrl(track), type: "audio/mpeg" }],
-    },
-    twitter: { card: "summary_large_image", title, description },
-  };
+  const found = findTrack(v2, (await params).slug);
+  return found ? trackMetadata(found.track) : {};
 }
 
 /** A track link opens the player on that track, ready to play (no autoplay). */
 export default async function TrackPage({ params }: PageProps<"/track/[slug]">) {
-  const found = await findTrack(params);
+  const found = findTrack(v2, (await params).slug);
   if (!found) notFound();
-  return <SpectrePage initial={found.index} />;
+  return <SpectrePage era="v2" initial={found.index} />;
 }

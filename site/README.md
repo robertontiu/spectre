@@ -4,6 +4,20 @@ The public home of [Spectre](../README.md), an AI beat producer that starts from
 
 Next.js 16 (App Router, Turbopack), React 19, TypeScript (strict), Tailwind CSS 4. No UI or animation libraries.
 
+## Two playlists: v2 at the root, v1 under /v1
+
+Since 2026-12-01 (the owner's decision) the site has two playlists, chosen by each track's `era` in [`data/tracks.json`](data/tracks.json):
+
+| Era                                                                | Playlist | Track pages     | Share card                      |
+| ------------------------------------------------------------------ | -------- | --------------- | ------------------------------- |
+| `v2`: a session of the v2 step workflow (its folder has `v2.json`) | `/`      | `/track/<slug>` | `/track/<slug>/opengraph-image` |
+| `v1`: every track made before v2 (one producer, `project.json`)    | `/v1`    | `/v1/<slug>`    | `/v1/<slug>/opengraph-image`    |
+
+- The same page and player serve both (`SpectrePage era=…`); a pill top left links the other playlist ("v1" on `/`, "v2" on `/v1`). While the v2 playlist has no track, `/` shows the player card with "No tracks yet" and a link to the v1 tracks (`player/empty-player.tsx`). The owner will redesign the v2 site later; this is the plain interim.
+- **Old share links redirect.** Until 2026-12-01 the v1 tracks lived at `/track/<slug>`, the URL the share button and the address bar handed out, and some were shared publicly. Each v1 slug's `/track/<slug>` answers a permanent redirect (308) to `/v1/<slug>`, the query string (`?genre=`) carried along (`v1ShareRedirects` in [`next.config.ts`](next.config.ts), generated from `tracks.json`). Only the v1 slugs redirect, so `/track/<slug>` stays free for v2 tracks. Other old forms (the old share-card image URL, the home page's `?genre=` view) were not redirected, by the owner's decision; `/track/<slug>/` (trailing slash) still lands, through Next's own slash redirect and then the share redirect. Static exports have no server and no redirects.
+- The audio route `/api/track/<slug>` is shared by both eras and did not move (old `og:audio` links keep working).
+- `data/tracks.json` stays the one list. `era` is required (`ERAS` in [`src/lib/tracks.ts`](src/lib/tracks.ts); the build fails without it); `tools/upload_track.py` writes it when it publishes a track, from the session (`v2.json` or not), and refuses an entry whose `era` does not match its session.
+
 ## Run it
 
 Node 20.9 or newer.
@@ -14,15 +28,15 @@ npm install
 npm run dev          # http://localhost:3000
 ```
 
-| Script                                                  | What it does                                                                                                                                                                              |
-| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                                           | Dev server. Audio comes from the S3 bucket if `.env.local` configures it, otherwise from `public/tracks/` (see "Audio").                                                                  |
-| `npm run dev:local`                                     | Offline development: copies the masters from `../sessions/` into `public/tracks/` and plays them from there, bucket or not (`SPECTRE_LOCAL_AUDIO=1`).                                     |
-| `npm run build` / `npm start`                           | Production build (what Vercel runs) and a local production server. The prebuild copies local masters only while no bucket is configured (the transition; see "Audio").                    |
-| `npm run export`                                        | Fully static site in `out/` (`output: "export"`): no audio route, so the masters are copied into it and played from `tracks/`.                                                            |
-| `npm run export:preview`                                | Static home page that works from any sub-path (relative URLs, assets in `out/assets/`); used for the claude.ai artifact preview. Like `export`, it carries its own copies of the masters. |
-| `npm run sync-tracks`                                   | Copy the masters into `public/tracks/` (needs the session folders locally: `python3 ../tools/upload_track.py --fetch <id>` restores one from the bucket).                                 |
-| `npm run lint` / `npm run typecheck` / `npm run format` | ESLint (create-next-app config), `tsc`, Prettier with Tailwind class sorting.                                                                                                             |
+| Script                                                  | What it does                                                                                                                                                                                                          |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                           | Dev server. Audio comes from the S3 bucket if `.env.local` configures it, otherwise from `public/tracks/` (see "Audio").                                                                                              |
+| `npm run dev:local`                                     | Offline development: copies the masters from `../sessions/` into `public/tracks/` and plays them from there, bucket or not (`SPECTRE_LOCAL_AUDIO=1`).                                                                 |
+| `npm run build` / `npm start`                           | Production build (what Vercel runs) and a local production server. The prebuild copies local masters only while no bucket is configured (the transition; see "Audio").                                                |
+| `npm run export`                                        | Fully static site in `out/` (`output: "export"`): no audio route, so the masters are copied into it and played from `tracks/`.                                                                                        |
+| `npm run export:preview`                                | Static home page (the v2 playlist; no `/v1`) that works from any sub-path (relative URLs, assets in `out/assets/`); used for the claude.ai artifact preview. Like `export`, it carries its own copies of the masters. |
+| `npm run sync-tracks`                                   | Copy the masters into `public/tracks/` (needs the session folders locally: `python3 ../tools/upload_track.py --fetch <id>` restores one from the bucket).                                                             |
+| `npm run lint` / `npm run typecheck` / `npm run format` | ESLint (create-next-app config), `tsc`, Prettier with Tailwind class sorting.                                                                                                                                         |
 
 ## Audio
 
@@ -33,7 +47,7 @@ The masters are not part of the site or its deployments. With a bucket configure
 - **Signing:** a hand-written SigV4 query presigner (about 40 lines of `node:crypto`) instead of `@aws-sdk/client-s3` + `@aws-sdk/s3-request-presigner`: the route signs one kind of request only, and the SDK would add several MB of dependencies and a heavier function bundle and cold start. Its output is byte-identical to botocore's presigner (tested with hosted S3-compatible and local endpoints, special characters in keys, a trailing slash in the endpoint).
 - **Cross-origin audio:** the visualizer wires the `<audio>` element into an AudioContext through a MediaElementSource; for audio from another origin that graph outputs silence unless the element has `crossOrigin="anonymous"` (set in `player-context.tsx`) **and** the bucket answers with CORS headers. The bucket's CORS rules are set with `python3 ../tools/upload_track.py --cors`: GET and HEAD from `https://spectre.robertontiu.com`, `https://spectre-*.vercel.app` (preview deployments) and `http://localhost:3000`, exposing `Accept-Ranges`, `Content-Range` and `Content-Length`.
 - **Hotlinking** is deterred where it is cheap and cannot break playback: the route refuses (403) a request whose `Origin` is another site, or that another site's page makes for media or a fetch (`Sec-Fetch-Site: cross-site` with any `Sec-Fetch-Dest` but `document`). Same-origin requests, address-bar navigations, link clicks and clients without these headers (crawlers reading `og:audio`, curl) pass: a missing `Referer` or `Origin` is normal for `<audio>`. This keeps other pages from embedding the player's audio; it cannot stop anyone from downloading a track, and a signed URL works for anyone who has it until it expires.
-- `og:audio` on each track page is `https://spectre.robertontiu.com/api/track/<slug>`.
+- `og:audio` on each track page (v1 and v2) is `https://spectre.robertontiu.com/api/track/<slug>`.
 - **Without a bucket** (any of the five `SPECTRE_S3_*` variables below missing), the route redirects to `/tracks/<file>` in `public/tracks/`, and `npm run build`'s prebuild copies the masters there from `../sessions/`. That is how the site runs for anyone without a bucket (a fork, a fresh clone, local work): the session folders are the local source of the audio. A track whose session folder is not in the checkout is skipped with a warning and has no audio in that build; the build itself never fails for it (`npm run build` without any `SPECTRE_S3_*` variable: checked 2026-11-25). **Switching to a bucket is setting the variables and redeploying**; the prebuild then copies nothing and deployments carry no audio.
 - Static exports (`export`, `export:preview`) have no server, so they leave the route out (`pageExtensions` in `next.config.ts` drops `*.server.ts`) and play their bundled copies under `tracks/`.
 
@@ -54,13 +68,13 @@ Set them in Vercel (Project → Settings → Environment Variables, Production a
 ## Add a track
 
 1. The master is in its session folder as `sessions/NNN-name/<title-slug>-mastered.mp3` (the session delivery procedure does this).
-2. Add a line at the top of [`data/tracks.json`](data/tracks.json) (newest first), without a `uuid`:
+2. Add a line at the top of [`data/tracks.json`](data/tracks.json) (newest first), without a `uuid` or an `era` (the publish step writes both; an `era` you write yourself must match the session):
 
    ```json
    {"id":"016","artist":"Spectre","title":"…","file":"016-title-slug.mp3","duration":180.0,"bpm":120,"model":"…","genre":"…","family":"…","style":"…","feeling":"…","colors":["#…","#…","#…"]},
    ```
 
-   `id` selects the session folder; `file` is the track's slug plus `.mp3` (the slug is its URL, `/track/016-title-slug`, and `file` its name in `public/tracks/` when played locally); `duration` comes from `ffprobe`, `model` is the producer agent's model (shown only in the track's (i) dialog), `genre` is the short label shown beside the tempo, `family` is the broad genre the playlist's filter pills use (one of `FAMILIES` in [`src/lib/tracks.ts`](src/lib/tracks.ts): Hip-Hop, Electronic, Rock, Latin, Folklore, Soundtrack, Holiday; a new top-level family, added there, only when no existing one fits; the build fails on a family not in that list; Folklore is traditional and folk music of any nation (joc țigănesc, carols of a folk tradition, folk dances); a fusion takes the family of its beat or form (folk trap is Hip-Hop)), and `colors` are 2-3 colours that fit the track (the page mutes them).
+   `id` selects the session folder; `file` is the track's slug plus `.mp3` (the slug is its URL: `/track/016-title-slug` for a v2 track, `/v1/016-title-slug` for a v1 track; and `file` its name in `public/tracks/` when played locally); `duration` comes from `ffprobe`, `model` is the producer agent's model (shown only in the track's (i) dialog), `genre` is the short label shown beside the tempo, `family` is the broad genre the playlist's filter pills use (one of `FAMILIES` in [`src/lib/tracks.ts`](src/lib/tracks.ts): Hip-Hop, Electronic, Rock, Latin, Folklore, Soundtrack, Holiday; a new top-level family, added there, only when no existing one fits; the build fails on a family not in that list; Folklore is traditional and folk music of any nation (joc țigănesc, carols of a folk tradition, folk dances); a fusion takes the family of its beat or form (folk trap is Hip-Hop)), and `colors` are 2-3 colours that fit the track (the page mutes them).
 
    `credits` (optional) lists third-party attributions for the track's (i) dialog, as `{"text":"…","url":"…"}` entries (`url` optional: the licence where it asks for a link, otherwise the author's page; links open in a new tab). **Credits are required for every voicebank or other third-party asset audible in the track**, taken from `engine/voices.json` (each bank's `credit` and `licence`; the vocoder's licence in `engine/third_party.json`): a DiffSinger voice credits the voicebank by Lotte V and the Potluck Vocoder by tigermeat with a link to its licence; LEONA also links its CC BY 4.0 licence and says how it was used. A quoted public-domain melody gets a short note. A sampled instrument from the instrument bank is third-party too: `python3 ../tools/engine_assets.py bank credits ../sessions/NNN-name/project.json` prints its lines in this shape (CC BY libraries with the attribution their licence asks for). A track with nothing third-party has no `credits` field. The build fails on malformed credits (`checkTrack` in [`src/lib/tracks.ts`](src/lib/tracks.ts)). For example:
 
@@ -68,7 +82,7 @@ Set them in Vercel (Project → Settings → Environment Variables, Production a
    "credits":[{"text":"Vocals: Hoshino Hanami, DiffSinger voicebank by Lotte V","url":"https://lottev.moe/"},{"text":"Vocoder: Potluck Vocoder by tigermeat, used unmodified under its licence","url":"https://github.com/mrtigermeat/potluck-vocoder/blob/main/LICENSE"}]
    ```
 
-3. **Publish,** only after the owner has listened to and approved the master (docs/ORCHESTRATION.md standing rule 21): `python3 ../tools/upload_track.py 016 --owner-approved` (with the workspace's write key in the environment) gives the track its `uuid` in `data/tracks.json` and uploads its session files to the bucket. Without a bucket it uploads nothing, runs the same local checks and lists the files to send to the user instead (exit 0); the session folder stays local and the site plays its master from it. Then check `npm run build` and commit `data/tracks.json`; the site picks the track up on its next deploy.
+3. **Publish,** only after the owner has listened to and approved the master (docs/ORCHESTRATION.md standing rule 21): `python3 ../tools/upload_track.py 016 --owner-approved` (with the workspace's write key in the environment) gives the track its `uuid` and its `era` (`v2` when the session folder has `v2.json`: the root playlist; `v1` otherwise) in `data/tracks.json` and uploads its session files to the bucket. Without a bucket it uploads nothing, runs the same local checks and lists the files to send to the user instead (exit 0); the session folder stays local and the site plays its master from it. Then check `npm run build` and commit `data/tracks.json`; the site picks the track up on its next deploy.
 
 ## Deploy on Vercel
 
@@ -90,18 +104,20 @@ data/tracks.json          the canonical track list (newest first), with each tra
 data/credits.json         the instrument bank's libraries the genre pools use, with licences and attributions
                           (generated: `python3 ../tools/engine_assets.py bank credits --site`; never edited by hand)
 scripts/                  sync-tracks.mjs (local copies of the masters), preview-export.mjs
-src/app/                  layout (metadata, fonts), home page, credits (every track's credits and the bank's
-                          libraries; linked from the footer), track/[slug] (page + OG card),
+src/app/                  layout (metadata, fonts), home page (v2 playlist), credits (every track's credits
+                          and the bank's libraries; linked from the footer), track/[slug] (v2 track page +
+                          OG card), v1/ and v1/[slug] (the v1 playlist, track pages, OG cards),
                           api/track/[slug] (audio redirect), robots, sitemap, icons
 src/components/
-  spectre-page.tsx        the whole page, shared by / and /track/[slug]
+  spectre-page.tsx        the whole page, shared by /, /track/[slug], /v1 and /v1/[slug]
+  track-card.tsx          a track's share card (the og:image), used by both track routes
   atmosphere/             the fixed background stack: SVG apparition (server-rendered) and
                           AtmosphereField, the canvas planes of mist, fog and track colours
-  brand/                  badge, logotype + GlitchFrame, GitHub pill
+  brand/                  badge, logotype + GlitchFrame, GitHub pill, era pill (v1 / v2 link)
   player/                 store, provider, card, visualizer, now playing + share,
                           seek bar, controls, playlist + genre filter, top bar
 src/lib/                  Web Audio engine, colours, palette animator,
-                          site URLs, tracks, s3 (bucket config and SigV4 presigner)
+                          site URLs, tracks (and eras), track-meta (track page metadata), s3 (bucket config and SigV4 presigner)
 ```
 
 - **Server first.** The page shell, the apparition, the badge and the logotype are server components; client components are the player, the background field and the logotype's glitch timer.

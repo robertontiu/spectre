@@ -171,6 +171,7 @@ Not part of delivery: export a track to MIDI only when the owner asks for it. `p
 
 ## The website
 - Source: `site/` (Next.js app; see site/README.md). Canonical track list: `site/data/tracks.json`.
+- Two playlists (owner, 2026-12-01): the root `/` plays only v2 tracks (sessions of the v2 step workflow, with `v2.json`; each at `/track/<slug>`); every track before v2 is in the v1 archive at `/v1` (each at `/v1/<slug>`). Each `tracks.json` entry carries `"era": "v1"` or `"v2"`; `tools/upload_track.py` writes it from the session at publish time, so a v2 track the owner approves goes to the root and a v1 one to `/v1`. The old v1 share links `/track/<slug>` redirect permanently to `/v1/<slug>`; no other old URL form is redirected (owner's decision). A pill top left links the two playlists. The root shows an empty player card until the first v2 track is published; the owner will redesign the v2 site later.
 - Hosting: spectre.robertontiu.com on Vercel (Root Directory `site`, "Include files outside the root directory" on, normal build). It rebuilds from the repo on every push. Audio comes from the S3 bucket through `/api/track/<slug>` (presigned URLs; site/README.md "Audio"), so a track must be published (delivery step 6) before the push that lists it; until the bucket is configured on Vercel the site plays local copies.
 - The earlier single-file showcase, the retro "Spectre Amp" player and their artifacts were retired once the Next.js site replaced them.
 
