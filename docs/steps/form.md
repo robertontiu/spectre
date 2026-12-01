@@ -45,6 +45,7 @@ Conventions: [README.md](README.md). Background this doc condenses: [PRODUCTION.
 - **form.general.R17** [guide] The smallest section must be the clearest. When the texture shrinks, what remains is exposed. *Source:* LESSONS.md session 014 [R].
 - **form.general.R18** [guide] Do not reuse a favourite track's structure. Copying one form made early tracks sound alike. *Source:* LESSONS.md preamble [R].
 - **form.general.R19** [guide] A decay, a count-down or a growing chain can *be* the form when it is the subject. *Source:* LESSONS.md sessions 006, 011, 014 [R].
+- **form.general.R20** [guide] When the form counts on notes a later step still owes (a solo, a doubling withheld for the peak, a line Performance will write), put that pattern's name in the section's play list now and name it and its owner under Open items: the merge treats a pattern no layer defines yet as pending and drops it with a notice until the later step defines it under that name, so that step needs no request to reopen the locked section list. *Source:* retro of session 029-clockwork, P2 [R: docs/v2/retros.md].
 
 ## Rule room
 
