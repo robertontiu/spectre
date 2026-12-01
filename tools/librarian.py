@@ -71,7 +71,8 @@ def _sha(path):
 
 
 def _manifest_write(m):
-    open(B.MANIFEST, "w", encoding="utf-8").write(json.dumps(m, indent=1, ensure_ascii=False) + "\n")
+    import manifest  # writes each bank library's file list to engine/bank_files/<id>.json
+    manifest.save(m, B.MANIFEST)
 
 
 # ------------------------------------------------------------------ stage, entry, promote

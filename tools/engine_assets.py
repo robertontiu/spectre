@@ -58,7 +58,9 @@ UA = "spectre-setup/1.0 (python urllib)"
 
 
 def load():
-    return json.load(open(MANIFEST, encoding="utf-8"))
+    sys.path.insert(0, os.path.join(REPO, "engine"))
+    import manifest  # bank libraries' file lists live in engine/bank_files/ (engine/manifest.py)
+    return manifest.load(MANIFEST)
 
 
 def pick(m, ids):

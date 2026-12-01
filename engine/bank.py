@@ -68,7 +68,8 @@ TRACK_TYPES = ("bank", "bankkit")
 
 
 def load_manifest():
-    return json.load(open(MANIFEST, encoding="utf-8"))
+    import manifest  # bank libraries' file lists live in engine/bank_files/ (engine/manifest.py)
+    return manifest.load(MANIFEST)
 
 
 def load_catalogue():
