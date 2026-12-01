@@ -11,7 +11,7 @@
   python3 studio.py listen --seams / --coherence   form: section seams, the through-line (engine/seams.py)
   python3 studio.py listen --tension --events --loops --ring   the ride: tension, events, loops, ringing (engine/tension.py)
 """
-import sys, os, json, time, glob, re, argparse
+import sys, os, json, time, glob, re, argparse, hashlib
 import numpy as np
 import soundfile as sf
 import pedalboard as pb
@@ -69,6 +69,7 @@ BASS_FX = ("multiband", "fold", "asym", "hardclip", "comb", "flanger", "resonato
 # Opt-in production features (stacks, buses, returns, role EQ, ott/dyneq/clip/mseq, correlated humanizing) live in
 # engine/mixbus.py; _CTX carries the render's events and genre to the fx that need them (dyneq, role EQ).
 import mixbus as MB  # noqa: E402
+import stemcache as SC  # noqa: E402
 _CTX = {"events": {}, "genre": None}
 
 
@@ -293,6 +294,7 @@ class StemMeter:
         self.k = {"tracks": {}, "buses": {}, "returns": {}}
         self.peaks = {"tracks": {}, "buses": {}, "returns": {}}
         self.gate = None
+        self.cache = None  # a stemcache.StemCache: the envelopes of a signal measured before are read back
 
     def add(self, kind, name, st, gate=False):
         from scipy import signal as _sg
@@ -300,9 +302,19 @@ class StemMeter:
         self.peaks[kind][name] = round(float(20 * np.log10(pk)), 2) if pk > 0 else None
         g = self.gate if gate else None
         x = st if g is None else st * g[None, :st.shape[1]]
+        key = None
+        if self.cache is not None:  # the envelopes depend on the samples alone: keyed on their hash
+            x = np.ascontiguousarray(x)
+            key = SC.digest("meter", hashlib.sha256(x.view(np.uint8)).hexdigest(), x.shape, str(x.dtype))
+            hit = self.cache.get(key)
+            if hit is not None:
+                self.rms[kind][name], self.k[kind][name] = hit[1]["rms"], hit[1]["k"]
+                return
         self.rms[kind][name] = _g4(np.sqrt(np.maximum(box_same_decim(x.mean(0) ** 2, 2205, 2205), 0.0)))
         z = sum(_sg.sosfilt(_k_sos(), x[c].astype(np.float64)) ** 2 for c in range(x.shape[0]))
         self.k[kind][name] = _g4(np.sqrt(np.maximum(box_same_decim(z, 2205, 2205), 0.0)))
+        if key is not None:
+            self.cache.put(key, {}, {"rms": self.rms[kind][name], "k": self.k[kind][name]})
 
     def meta(self):
         return dict(buses_rms=self.rms["buses"], returns_rms=self.rms["returns"], k_rms=self.k, peaks_db=self.peaks)
@@ -893,6 +905,106 @@ def stack_type(tr):
     return tr["layers"][0]["inst"]["type"]
 
 
+# ------------------------------------------------------------------ the stem cache (engine/stemcache.py, 2026-12-01)
+# Keys on the stage's own data, plus the process state the engine's instruments carry from track to track: the
+# shared random stream, the cymbal washes (instruments._wash keeps variants filled from that stream and rotates
+# through them) and the acoustic guitar's named streams. The state each stage leaves is stored with its audio and
+# put back on a hit, so every later track draws exactly what it draws in a fresh render.
+_POST_KEYS = {"gain_db", "pan", "width", "fx", "eq", "role", "send_reverb", "send_delay", "sends",
+              "reverb_predelay_ms", "sidechain", "choke_by", "bus", "mute"}   # never read by the instrument stage
+_TRACK_POST_KEYS = {"send_reverb", "send_delay", "sends", "reverb_predelay_ms", "sidechain", "choke_by", "bus",
+                    "mute"}                                                    # read only by render() after the track
+_ARR_SIG = {}
+
+
+def _arr_sig(a):
+    k = id(a)
+    if k not in _ARR_SIG or _ARR_SIG[k][0] is not a:
+        _ARR_SIG[k] = (a, hashlib.sha256(np.ascontiguousarray(a).view(np.uint8)).hexdigest())
+    return _ARR_SIG[k][1]
+
+
+def _state_key():
+    """The carried state, as key material (the random streams' states, the washes' contents and positions)."""
+    wash = {repr(k): (list(v) if k and k[0] == "_i" else [_arr_sig(a) for a in v]) for k, v in I._WASH.items()}
+    ag = {repr(k): g.bit_generator.state for k, g in getattr(I, "_AG_RNG", {}).items()}
+    return [type(I.RNG.bit_generator).__name__, I.RNG.bit_generator.state, wash, ag]
+
+
+def _state_snap():
+    return dict(wash={k: (len(v), v[0] if k and k[0] == "_i" else None) for k, v in I._WASH.items()},
+                ag={k: g.bit_generator.state for k, g in getattr(I, "_AG_RNG", {}).items()},
+                warned=set(_WARNED), hcw=set(getattr(I, "_HC_WARNED", ())))
+
+
+def _state_delta(snap):
+    """What a stage changed in the carried state (stored with its audio)."""
+    wash = {}
+    for k, v in I._WASH.items():
+        if snap["wash"].get(k) != (len(v), v[0] if k and k[0] == "_i" else None):
+            wash[k] = list(v)
+    ag = {k: g.bit_generator.state for k, g in getattr(I, "_AG_RNG", {}).items()
+          if snap["ag"].get(k) != g.bit_generator.state}
+    return dict(rng=I.RNG.bit_generator.state, wash=wash, ag=ag, warned=_WARNED - snap["warned"],
+                hcw=set(getattr(I, "_HC_WARNED", ())) - snap["hcw"])
+
+
+def _state_apply(d):
+    I.RNG.bit_generator.state = d["rng"]
+    for k, v in d["wash"].items():
+        I._WASH[k] = list(v)
+    for k, st in d["ag"].items():
+        g = I._AG_RNG.get(k)
+        if g is None:
+            g = I._AG_RNG[k] = np.random.default_rng(int(k[1]))
+        g.bit_generator.state = st
+    _WARNED.update(d["warned"])
+    if d["hcw"]:
+        I._HC_WARNED.update(d["hcw"])
+
+
+def _cached_stage(C, key, label, run):
+    """run() -> (arrays, meta): from the cache on a hit (the carried state and the stage's prints restored),
+    else run, stored (when it took at least C.min_sec: a cheap stage is not worth the disk) and returned."""
+    import pickle
+    hit = C.get(key, label)
+    if hit is not None:
+        arrays, meta = hit
+        _state_apply(pickle.loads(arrays.pop("_state").tobytes()))
+        SC.replay(meta.pop("_log", None))
+        return arrays, meta
+    snap = _state_snap()
+    t0 = time.time()
+    with SC.Capture() as cap:
+        arrays, meta = run()
+    if time.time() - t0 >= C.min_sec:
+        state = np.frombuffer(pickle.dumps(_state_delta(snap), protocol=4), np.uint8)
+        C.put(key, dict(arrays, _state=state), dict(meta, _log=cap.log))
+    return arrays, meta
+
+
+def _uses_sampler(tr):
+    return any((i or {}).get("type") == "sampler"
+               for i in [tr.get("inst")] + [L.get("inst") for L in tr.get("layers") or []])
+
+
+def _track_cached(name, tr, evs, holds, total_n, P):
+    """render_track through the stem cache (the whole track: instrument, layers, gain, pan, width, role EQ, fx)."""
+    C = _CTX.get("stem_cache")
+    if C is None or _uses_sampler(tr):
+        return render_track(name, tr, evs, holds, total_n, P["bpm"])
+    auto = {repr(k): v for k, v in (_CTX.get("auto") or {}).items()
+            if k[0] in ("inst", "fx") and (k[1] == name or str(k[1]).startswith(name + "."))}
+    trk = {k: v for k, v in tr.items() if k not in _TRACK_POST_KEYS}
+    dyn = _CTX.get("events") if '"dyneq"' in json.dumps(tr) else None  # a dynamic EQ keyed by other tracks' hits
+    key = SC.digest("track", name, trk, evs, holds, total_n, P["bpm"], SR, OS.factor(), auto, _CTX.get("sections"),
+                    _CTX.get("seed"), _CTX.get("genre"), per_track_seeds(P), dyn, _state_key(),
+                    SC.bank_signature(trk, _CTX.get("genre")))
+    arrays, _ = _cached_stage(C, key, ("track", name),
+                              lambda: ({"st": render_track(name, tr, evs, holds, total_n, P["bpm"])}, {}))
+    return arrays["st"]
+
+
 def render_stack(name, tr, evs, holds, total_n, bpm):
     """A track with `"layers"`: every layer plays the track's notes with its own instrument, octave, level, pan,
     width, role EQ and fx; the layers are summed into the stack's bus, which runs the track's own `fx`, `gain_db`
@@ -934,6 +1046,39 @@ def render_track(name, tr, evs, holds, total_n, bpm):
     if tr.get("eq") and tr["eq"] != "none":
         tr = dict(tr, fx=_role_fx(tr) + list(tr.get("fx") or []))
     typ = tr["inst"]["type"]
+    C = _CTX.get("stem_cache")
+    if C is None or typ == "sampler":
+        mono, st_buf, pfx = _inst_stage(name, tr, evs, holds, total_n, bpm)
+    else:  # the instrument stage from the stem cache when nothing it reads has changed (engine/stemcache.py)
+        owners = ([tr["_stack"]] if tr.get("_stack") else []) + [name]
+        auto = {o: (_CTX.get("auto") or {}).get(("inst", o)) for o in owners}
+        key = SC.digest("inst", name, {k: v for k, v in tr.items() if k not in _POST_KEYS}, evs, holds, total_n,
+                        bpm, SR, OS.factor(), auto, _state_key(), SC.bank_signature(tr["inst"], _CTX.get("genre")))
+
+        def run():
+            mono, st_buf, pfx = _inst_stage(name, tr, evs, holds, total_n, bpm)
+            return {"mono": mono if mono.any() else None, "st_buf": st_buf}, {"pfx": pfx}
+        arrays, meta = _cached_stage(C, key, ("inst", name), run)
+        mono = arrays["mono"] if arrays.get("mono") is not None else np.zeros(total_n, dtype=np.float32)
+        st_buf, pfx = arrays.get("st_buf"), meta["pfx"]
+    if pfx:  # the definition's processing preset runs before the role EQ and the track's own fx
+        tr = dict(tr, fx=pfx + list(tr.get("fx") or []))
+    gain = DEFAULT_GAIN.get(typ, -10) + tr.get("gain_db", 0)
+    st = pan_stereo(mono * db(gain), tr.get("pan", 0)).astype(np.float32)
+    if st_buf is not None:  # stereo sources: pan acts as balance
+        a = (float(np.clip(tr.get("pan", 0), -1, 1)) + 1) * np.pi / 4
+        st = st + (st_buf * db(gain) * np.array([[np.cos(a)], [np.sin(a)]]) * np.sqrt(2)).astype(np.float32)
+    if tr.get("width"):
+        st = widen(st, tr["width"])
+    st = apply_fx(st, tr.get("fx"), bpm, owner=name)
+    return st
+
+
+def _inst_stage(name, tr, evs, holds, total_n, bpm):
+    """A track's (or a stack layer's) instrument: its notes played and its whole-track processor (the guitar amp),
+    before gain, pan, width and fx. -> (mono, stereo buffer or None, the bank definition's fx preset)."""
+    typ = tr["inst"]["type"]
+    pfx = []
     p = tr["inst"]
     mono = np.zeros(total_n, dtype=np.float32)
     st_buf = None
@@ -945,8 +1090,7 @@ def render_track(name, tr, evs, holds, total_n, bpm):
             _warn_once(f"auto-bank-{name}", f"warning: track '{name}': section \"inst\" automation does not reach bank "
                        "instruments; ignored")
         st_buf, pfx = BK.render_track(name, p, evs, total_n, bpm)
-        if pfx:  # the definition's processing preset runs before the role EQ and the track's own fx
-            tr = dict(tr, fx=pfx + list(tr.get("fx") or []))
+        pfx = list(pfx or [])
     elif typ in DRUM_TYPES:
         fn = I.DRUMS[typ]
         if typ == "clap" and p.get("spread", 0.009) > 0.05:  # warning only: the sound stays as it was
@@ -1053,15 +1197,7 @@ def render_track(name, tr, evs, holds, total_n, bpm):
             mono = np.zeros(total_n, dtype=np.float32)
         else:
             mono = y
-    gain = DEFAULT_GAIN.get(typ, -10) + tr.get("gain_db", 0)
-    st = pan_stereo(mono * db(gain), tr.get("pan", 0)).astype(np.float32)
-    if st_buf is not None:  # stereo sources: pan acts as balance
-        a = (float(np.clip(tr.get("pan", 0), -1, 1)) + 1) * np.pi / 4
-        st = st + (st_buf * db(gain) * np.array([[np.cos(a)], [np.sin(a)]]) * np.sqrt(2)).astype(np.float32)
-    if tr.get("width"):
-        st = widen(st, tr["width"])
-    st = apply_fx(st, tr.get("fx"), bpm, owner=name)
-    return st
+    return mono, st_buf, pfx
 
 
 def _window(events, holds, sections, total, window, pre):
@@ -1377,12 +1513,15 @@ def performed(P):
     return P, hand, schedule(P, hand)
 
 
-def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=None, pre_roll=None, layer_hook=None):
+def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=None, pre_roll=None, layer_hook=None,
+           cache=None):
     """Render a project. `stem_hook(name, st)` (optional) is called with every track's final stereo signal as it goes
     into the mix, and with the returns "(reverb)", "(delay)" and "(fx)"; it must not change them. `window=(t0, t1)`
     (seconds) renders only that span plus a pre-roll (default two bars) for the ears' stem analysis: the result
     starts `meta["window_offset"]` seconds into the track, has no quick master, and its random draws differ from a
-    full render (the stems are the same sounds, not the same samples)."""
+    full render (the stems are the same sounds, not the same samples). `cache`: a stemcache.StemCache to read
+    unchanged tracks from and store new ones in (full renders without a layer_hook only; the output is identical
+    either way)."""
     t_start = time.time()
     P, hand, (events, holds, sections, total) = performed(P)
     whole, offset = None, 0.0
@@ -1398,6 +1537,7 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
                              sources={(i or {}).get("source") for tr in P["tracks"].values()
                                       for i in [tr.get("inst")] + [L.get("inst") for L in tr.get("layers") or []]
                                       if (i or {}).get("type") == "sampler"} - {None}))
+    _CTX.update(stem_cache=cache if window is None and layer_hook is None else None)
     _CTX.update(events=events, genre=P.get("genre"), bpm=P["bpm"], layer_hook=layer_hook,
                 layer_rng=(lambda nm: setattr(I, "RNG", track_rng(P, nm, 1))) if per_track else None)
     tail = 3.0
@@ -1414,6 +1554,7 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
     sec_by_name = {s["name"]: s for s in sections}
     meter_ = StemMeter(total_n)  # the meta's per-signal envelopes and peaks (never the audio)
     meter_.gate = None if solo else silence_gate(P, sec_by_name, total_n, beat, whole is not None)
+    meter_.cache = _CTX.get("stem_cache")
     buses = P.get("buses") or {}
     bus_in = {b: np.zeros((2, total_n), dtype=np.float32) for b in buses}
     returns_cfg = mix_cfg.get("returns") or {}
@@ -1429,7 +1570,7 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
             continue
         if per_track:
             I.RNG = track_rng(P, name, 1)
-        st = render_track(name, tr, events[name], holds[name], total_n, P["bpm"])
+        st = _track_cached(name, tr, events[name], holds[name], total_n, P)
         if whole is None and name in _CTX["src_ctx"]["sources"] and name not in _CTX["sample_cache"]:
             _CTX["sample_cache"][name] = st.copy()  # a sampler plays this track: reuse this render
         # choke: another track's hits cut this track's ring (closed hat chokes the open hat)
@@ -1608,6 +1749,7 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
                 mix *= fade_gate(total_n, [(b - int(ex["silence"] * bt_e * SR), b)])
     if per_track:
         I.RNG = shared_rng
+    _CTX["stem_cache"] = None
     if whole is not None:  # window render: the premaster only (no quick master)
         meta = dict(bpm=P["bpm"], sections=sections, duration=total, window_offset=offset, stems_rms=stems_rms,
                     rms_hop=2205 / SR, render_sec=round(time.time() - t_start, 1), solo=solo, _premaster=mix,
@@ -1673,7 +1815,13 @@ def load_project(path):
 
 def cmd_render(args):
     P = load_project(args.project)
-    mix, meta = render(P, solo=args.solo)
+    cache = None
+    if not args.no_cache and SC.enabled_by_env():
+        cache = SC.StemCache()
+    mix, meta = render(P, solo=args.solo, cache=cache)
+    if cache is not None:
+        cache.evict()
+        print(cache.summary())
     if args.solo:
         path = os.path.join(RENDERS, f"solo_{args.solo}.wav")
         os.makedirs(RENDERS, exist_ok=True)
@@ -1706,12 +1854,18 @@ def main():
                    help="a project.json (v1), or a v2 session folder or its project/ folder (default: "
                    "$BEAT_DIR/project.json, or $BEAT_DIR/project/ when there is no project.json)")
     r.add_argument("--solo")
+    r.add_argument("--no-cache", dest="no_cache", action="store_true",
+                   help="render every track from scratch, without reading or writing the stem cache "
+                   "(engine/stemcache.py; also SPECTRE_STEM_CACHE=0). The output is identical either way")
     l = sub.add_parser("listen")
     l.add_argument("--bars")
     l.add_argument("--section")
     l.add_argument("--mono", action="store_true")
     l.add_argument("--lowpass", action="store_true")
     l.add_argument("--wav")
+    l.add_argument("--terse", action="store_true",
+                   help="overview: the sections as one line of LUFS instead of the full table (the header, the "
+                   "warnings and ear.png as always)")
     l.add_argument("--phone", action="store_true",
                    help="phone-speaker check: top end vs the genre curve, noise-likeness, worst moments per section")
     l.add_argument("--genre", help="with --phone: the genre whose target curve to compare with (default hiphop); with "

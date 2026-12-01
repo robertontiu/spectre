@@ -195,17 +195,36 @@ def adaa1(u, fn, F1, ctrl=(), eps=1e-6):
     per-sample controls both ends of the difference use the current sample's controls, so a control that jumps (a
     drive switched on at a note) never puts two different antiderivatives into one difference. The output is half a
     sample late (pass `delay` to `shape` so it is taken back)."""
-    prev = np.concatenate([u[..., :1], u[..., :-1]], axis=-1)
-    du = u - prev
+    u = np.asarray(u)
+    du = np.empty(u.shape, np.result_type(u, np.float64))
+    du[..., :1] = 0.0                                    # the first sample is its own predecessor: u[0] - u[0]
+    np.subtract(u[..., 1:], u[..., :-1], out=du[..., 1:])
     Fu = F1(u, *ctrl)
     if any(np.ndim(c) for c in ctrl):
-        Fp = F1(prev, *ctrl)
+        prev = np.concatenate([u[..., :1], u[..., :-1]], axis=-1)
+        y = Fu - F1(prev, *ctrl)
     else:
-        Fp = np.concatenate([Fu[..., :1], Fu[..., :-1]], axis=-1)
+        # the differences in place (no shifted copies): the same subtractions, without the extra arrays
+        y = np.empty(Fu.shape, Fu.dtype)
+        y[..., :1] = Fu[..., :1] - Fu[..., :1]
+        np.subtract(Fu[..., 1:], Fu[..., :-1], out=y[..., 1:])
     small = np.abs(du) < eps
-    y = (Fu - Fp) / np.where(small, 1.0, du)
-    if small.any():
-        y = np.where(small, fn(0.5 * (u + prev), *ctrl), y)
+    has_small = small.any()
+    if has_small:
+        du[small] = 1.0
+    if y.shape == du.shape:
+        np.divide(y, du, out=y)
+    else:
+        y = y / du
+    if has_small:
+        # fn at the midpoint, evaluated only where it is used (silence makes these common): the same values as
+        # evaluating it everywhere and selecting, at a fraction of the cost
+        prev = np.concatenate([u[..., :1], u[..., :-1]], axis=-1)
+        cs = [np.broadcast_to(c, u.shape) if np.ndim(c) else c for c in ctrl]
+        if y.shape == u.shape and all(np.ndim(c) == 0 or c.shape == u.shape for c in cs):
+            y[small] = fn(0.5 * (u[small] + prev[small]), *[c[small] if np.ndim(c) else c for c in cs])
+        else:
+            y = np.where(small, fn(0.5 * (u + prev), *ctrl), y)
     return y
 
 
@@ -233,11 +252,23 @@ def knee_clip(x, thr, c):
     thr, c = float(thr), float(c)
     w = max(c - thr, 1e-9)
 
+    # each curve is evaluated only where it applies (most samples sit under the knee): the same values as computing
+    # both branches everywhere and selecting, in a fraction of the time
     def f(u):
         a = np.abs(u)
-        return np.where(a <= thr, u, np.sign(u) * (thr + w * np.tanh((a - thr) / w)))
+        y = np.array(u, np.float64)
+        m = a > thr
+        if m.any():
+            am = a[m]
+            y[m] = np.sign(u[m]) * (thr + w * np.tanh((am - thr) / w))
+        return y
 
     def F1(u):  # f's antiderivative (even, continuous at thr)
         a = np.abs(u)
-        return np.where(a <= thr, 0.5 * u * u, 0.5 * thr * thr + thr * (a - thr) + w * w * lncosh((a - thr) / w))
+        y = 0.5 * u * u
+        m = a > thr
+        if m.any():
+            am = a[m]
+            y[m] = 0.5 * thr * thr + thr * (am - thr) + w * w * lncosh((am - thr) / w)
+        return y
     return shape(x, f, F1=F1)

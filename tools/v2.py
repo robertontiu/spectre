@@ -63,7 +63,10 @@ Layers
         cut a v1 project.json into layer files (migration, tests); prints what it had to change
 
 Engine passthrough (each waits for a slot first: tools/remix/waitfree.sh, AGENTS.md rule 7; --no-wait skips it)
-  render S [--solo T]              studio.py render on the merged layers, BEAT_DIR = the session
+  render S [--solo T] [--no-cache] [--listen [--detail]]
+                                   studio.py render on the merged layers, BEAT_DIR = the session; unchanged tracks
+                                   come from the stem cache (identical output). --listen: then the overview listen
+                                   in the same slot, terse (sections as one LUFS line); --detail: the full table
   listen S [-- listen flags]       studio.py listen in the session
   master S [vNNN] [-- master flags]  studio.py master; flags default from project/master.json "release"
 
@@ -736,7 +739,11 @@ def _studio(sdir, args):
 def cmd_render(a):
     sdir = _sess(a)
     _wait("render", a)
-    return _studio(sdir, ["render", os.path.join(sdir, "project")] + (["--solo", a.solo] if a.solo else []))
+    rc = _studio(sdir, ["render", os.path.join(sdir, "project")] + (["--solo", a.solo] if a.solo else [])
+                 + (["--no-cache"] if a.no_cache else []))
+    if rc or not a.listen:
+        return rc
+    return _studio(sdir, ["listen"] + ([] if a.detail else ["--terse"]))  # the same slot: no second wait
 
 
 def cmd_listen(a):
@@ -1009,6 +1016,9 @@ def main(argv=None):
     p.set_defaults(fn=cmd_export_guide)
     p = sess(sub.add_parser("render", help="studio.py render on the merged layers"))
     p.add_argument("--solo")
+    p.add_argument("--no-cache", action="store_true", help="render every track afresh (identical output, slower)")
+    p.add_argument("--listen", action="store_true", help="then the overview listen, terse, in the same slot")
+    p.add_argument("--detail", action="store_true", help="with --listen: the full per-section table")
     p.add_argument("--no-wait", action="store_true")
     p.set_defaults(fn=cmd_render)
     p = sess(sub.add_parser("listen", help="studio.py listen in the session"))

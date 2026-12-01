@@ -294,18 +294,17 @@ def _up4(ch):
 
 def tp_limit(x, ceiling_db, look_ms=1.5, release_ms=80, trace=None, trace_hop_s=0.1):
     """True-peak limiter: detect and apply gain at 4x, then return to SR. Channels are oversampled one at a time
-    (identical numbers to a 2-D resample, about half the peak memory). `trace` (a list, optional) is filled with the
+    (identical numbers to a 2-D resample), once: the 4x signals of the detection are the ones the gain is applied to
+    (speed pass 2026-12-01: they were computed twice; 8 bytes x 4 x SR per second of audio and channel held, 70 MB
+    each for 3:20). `trace` (a list, optional) is filled with the
     gain reduction in dB (positive), the largest per `trace_hop_s` window: the limiter trace of the master report
     (`limiter_gr_trace`, the `master.limiter_gr` check). It only reads the gain curve; the audio is unchanged."""
     n = x.shape[1]
     sr4 = SR * 4
     c = db(ceiling_db)
-    u0 = _up4(x[0])
-    pk = np.abs(u0)
-    del u0
-    u1 = _up4(x[1])
-    np.maximum(pk, np.abs(u1), out=pk)
-    del u1
+    ups = [_up4(x[0]), _up4(x[1])]
+    pk = np.abs(ups[0])
+    np.maximum(pk, np.abs(ups[1]), out=pk)
     need = np.minimum(1.0, c / (pk + 1e-12))
     del pk
     w = max(1, int(look_ms / 1000 * sr4))
@@ -331,7 +330,8 @@ def tp_limit(x, ceiling_db, look_ms=1.5, release_ms=80, trace=None, trace_hop_s=
         trace[:] = [round(float(-20 * np.log10(v + 1e-12)), 2) for v in gmin]
     y = np.empty((2, n))
     for i in range(2):
-        u = _up4(x[i])
+        u = ups[i]
+        ups[i] = None
         u *= g2
         y[i] = signal.resample_poly(u, 1, 4)[:n]
         del u
@@ -891,7 +891,7 @@ def picture(rep, path):
     plt.close(fig)
 
 
-def main():
+def _parser():
     ap = argparse.ArgumentParser()
     ap.add_argument("premaster")
     ap.add_argument("--genre", help="genre configuration from engine/genres.json (sets every setting below): "
@@ -919,7 +919,65 @@ def main():
     ap.add_argument("--out")
     ap.add_argument("--trial", metavar="JSON", help="a trial master as a measurement (the mix's `mix.trial_master`): "
                     "the genre's (--strand's) chain without the phone check, writing only this JSON (no WAV, no MP3)")
-    a = ap.parse_args()
+    ap.add_argument("--no-cache", dest="no_cache", action="store_true",
+                    help="master even when this premaster (same samples) was mastered before with the same settings "
+                    "and engine (the outputs are otherwise restored from the cache, identical; engine/stemcache.py)")
+    return ap
+
+
+def _outputs(a):
+    """The files a run writes: the trial JSON, or the master WAV, its report and its picture."""
+    if a.trial:
+        return [a.trial]
+    out = a.out or a.premaster.replace(".premaster.wav", ".master.wav")
+    return [out, out.replace(".wav", ".report.json"), out.replace(".wav", ".png")]
+
+
+def _cache_key(a):
+    """The premaster's bytes (its samples), every setting of the run and the engine's source (stemcache.digest)."""
+    import hashlib
+    import stemcache as SC
+    h = hashlib.sha256()
+    with open(a.premaster, "rb") as f:
+        for b in iter(lambda: f.read(1 << 22), b""):
+            h.update(b)
+    opts = {k: v for k, v in vars(a).items() if k not in ("premaster", "out", "trial", "no_cache")}
+    return SC.digest("master", h.hexdigest(), opts, bool(a.trial))
+
+
+def main():
+    """A premaster mastered before with the same settings and engine is not mastered again: its outputs (byte for
+    byte) and printout come back from the cache (speed pass 2026-12-01; --no-cache or SPECTRE_STEM_CACHE=0 to run)."""
+    import stemcache as SC
+    a = _parser().parse_args()
+    C = key = None
+    if not a.no_cache and SC.enabled_by_env():
+        C, key = SC.StemCache(), _cache_key(a)
+        hit = C.get(key)
+        if hit is not None:
+            arrays, meta = hit
+            outs = _outputs(a)
+            for i, f in enumerate(outs):
+                with open(f, "wb") as fh:
+                    fh.write(arrays[f"f{i}"].tobytes())
+            SC.replay([(t, x.replace(meta["outs"][0], outs[0])) for t, x in meta["log"]])
+            print("master: this premaster was mastered before with the same settings and engine; outputs restored "
+                  "from the cache (--no-cache to master again)")
+            return
+    with SC.Capture() as cap:
+        _run(a)
+    if C is not None:
+        outs = _outputs(a)
+        if all(os.path.isfile(f) for f in outs):
+            arrays = {}
+            for i, f in enumerate(outs):
+                with open(f, "rb") as fh:
+                    arrays[f"f{i}"] = np.frombuffer(fh.read(), np.uint8)
+            C.put(key, arrays, {"outs": outs, "log": cap.log})
+            C.evict()
+
+
+def _run(a):
     if a.trial:
         x, sr = sf.read(a.premaster, always_2d=True)
         assert sr == SR

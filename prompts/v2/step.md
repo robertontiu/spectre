@@ -25,7 +25,7 @@ Read every doc listed in the pack **whole**, before you change anything: the sha
 ## The loop
 
 1. Read the pack and the docs. Restate, to yourself, what the original prompt asks of this step.
-2. Make one decision at a time. Render and listen as the step doc says (`tools/v2.py render`, `listen`; each waits for a slot; never run two at once yourself).
+2. Make one decision at a time. Render and listen as the step doc says (`tools/v2.py render <session> --listen` does both in one slot, terse, `--detail` for the full table; `listen` for the other ears; each waits for a slot; never run two at once yourself). Unchanged tracks come back from the stem cache, so a mix change renders in seconds.
 3. `python3 tools/v2.py own-check <session>` before you finish; `python3 tools/v2.py validate <session>`.
 4. Add your ledger block, then the orchestrator runs step-end. A fail leaves the step open for you to fix.
 
