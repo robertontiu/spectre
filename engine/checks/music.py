@@ -3,6 +3,7 @@ performed, parts, performance, detail and mix declarations (docs/steps/*.md "Che
 check here reads the layers and the schedules of the merged project (engine/checks/ctx.py).
 """
 import json
+import math
 import os
 import re
 
@@ -208,8 +209,19 @@ def brief_fields(ctx, step, p):
     g = b.get("genre")
     if g and g not in W.genres() and not os.path.isdir(os.path.join(ctx_repo(), "docs", "genres", g)):
         bad.append(f"genre {g!r} is not registered")
+    dev_ok = p.get("strands_with_deviation") or []   # strands accepted only with a deviation entry
+    if p.get("strand_not_null") and "strand" in b and b.get("strand") is None:
+        bad.append("strand: null (the genre's brief names its strand)")
     if p.get("strands") and b.get("strand") not in p["strands"] + [None]:
-        bad.append(f"strand {b.get('strand')!r} not one of {p['strands']}")
+        if b.get("strand") in dev_ok and _deviation(b, "strand"):
+            pass
+        elif b.get("strand") in dev_ok:
+            bad.append(f"strand {b.get('strand')!r} needs a deviation entry (field 'strand') with its reason")
+        else:
+            bad.append(f"strand {b.get('strand')!r} not one of {p['strands']}")
+    for k, allowed in (p.get("values") or {}).items():   # a genre brief key's values, e.g. {"pocket": [...]}
+        if k in b and b[k] not in allowed:
+            bad.append(f"{k} {b[k]!r} not one of {allowed}")
     if "length" in b and not (_len_range(b["length"]) or _range(b["length"])):
         bad.append("length: a range (m:ss-m:ss)")
     if p.get("constraints_lines") and isinstance(b.get("constraints"), list) and \
@@ -262,6 +274,10 @@ def brief_in_genre_range(ctx, step, p):
     out, items, val = False, [], {}
     bands = p.get("tempo_classes") or ([p["tempo"]] if p.get("tempo") else None)
     src = "checks.json"
+    if p.get("tempo_by_metre"):   # {"3/4": [[150, 180]], "4/4": [[72, 104]]}: the pocket of the brief's metre
+        m = parse_metre(b.get("metre")) if b.get("metre") is not None else None
+        if m and m["sig"] in p["tempo_by_metre"]:
+            bands, src = p["tempo_by_metre"][m["sig"]], f"checks.json, metre {m['sig']}"
     if not bands and gc.get("tempo"):
         r = _range(gc["tempo"])
         bands = [r] if r else None
@@ -512,7 +528,11 @@ def harmony_rhythm(ctx, step, p):
             if not on_strong(pos, strong, m["bar16"], 1e-3) and "anticipation" not in (cm.get(f"{name}:{i}") or []):
                 bad.append(f"{name} bar {b + 1} pos {pos:g}: {sym}")
         mx = p.get("max_changes_per_bar", 2)
-        over += [f"{name} bar {b + 1}: {n} changes" for b, n in per_bar.items() if n > mx]
+        # a bar marked as a cadence (harmony.marks.sections[chart].cadence_bars, bars from 1) may hold cadence_max
+        cad = set(((ctx.marks("harmony").get("sections") or {}).get(name) or {}).get("cadence_bars") or []) \
+            if p.get("cadence_max") else set()
+        over += [f"{name} bar {b + 1}: {n} changes" for b, n in per_bar.items()
+                 if n > (p["cadence_max"] if b + 1 in cad else mx)]
     return R({"off_strong": len(bad), "bars_over": len(over)},
              {"strong": used.get("4/4") if list(used) == ["4/4"] else used, "max_changes_per_bar":
               p.get("max_changes_per_bar", 2)}, fail=bool(bad), soft=bool(over), items=bad + over)
@@ -526,9 +546,14 @@ def phrase_grid(ctx, step, p):
     for name in ctx.charts():
         m = metre_of(ctx, chart=name)
         bars = ctx.chart_len16(name) / m["bar16"]
-        if abs(bars / u - round(bars / u)) > 1e-6 and not (hs.get(name) or {}).get("irregular"):
+        irr = (hs.get(name) or {}).get("irregular")
+        if abs(bars / u - round(bars / u)) > 1e-6 and not irr:
             bad.append(f"{name}: {bars:g} bars" + ("" if m["plain"] else f" of {m['sig']}"))
-    return R(len(bad), f"multiple of {u}", fail=bool(bad), items=bad)
+        elif p.get("lengths") and not irr and int(round(bars)) not in p["lengths"]:
+            # e.g. [8, 16]: the section form is a period; an `irregular` one need only be a multiple of the unit
+            bad.append(f"{name}: {bars:g} bars" + ("" if m["plain"] else f" of {m['sig']}") + f", not {p['lengths']}")
+    return R(len(bad), f"multiple of {u}" + (f", {p['lengths']}" if p.get("lengths") else ""), fail=bool(bad),
+             items=bad)
 
 
 def _tensions(p):
@@ -633,8 +658,15 @@ def melody_range(ctx, step, p):
     m = [n["midi"] for n in ns]
     span = max(m) - min(m)
     out = [f"{n['sec']} bar {n['bar'] + 1}: {n['midi']}" for n in ns if lo is not None and not lo <= n["midi"] <= hi]
-    return R({"low": min(m), "high": max(m), "span": span}, {"range": [lo, hi], "span": p.get("span", 19)},
-             fail=bool(out), soft=span > p.get("span", 19), items=out,
+    val, wide = {"low": min(m), "high": max(m), "span": span}, []
+    for kind, mx in (p.get("span_by_kind") or {}).items():   # e.g. {"verse": 9}: per section, by the name's kind
+        for sec in sorted({n["sec"] for n in ns if re.sub(r"[_\d]+$", "", str(n["sec"])) == kind}):
+            sm = [n["midi"] for n in ns if n["sec"] == sec]
+            val.setdefault("span_by_section", {})[sec] = max(sm) - min(sm)
+            if max(sm) - min(sm) > mx:
+                wide.append(f"{sec}: span {max(sm) - min(sm)} over {mx}")
+    return R(val, {"range": [lo, hi], "span": p.get("span", 19), "span_by_kind": p.get("span_by_kind")},
+             fail=bool(out), soft=span > p.get("span", 19) or bool(wide), items=out + wide,
              note=None if lo is not None else "no range in the pool or the genre config: span only")
 
 
@@ -712,6 +744,9 @@ GIVEN_NA = "the tune is given: it is kept as it is (melody.given_intact), not me
 
 @check("melody.phrase_rests")
 def phrase_rests(ctx, step, p):
+    lm = (p.get("by_lead_mode") or {}).get(ctx.layer("brief").get("lead_mode"))
+    if lm:   # e.g. {"vocal_ready": {"max_bars": 2, "rest16": 4}}: room for a vocal
+        p = dict(p, **lm)
     worst, where = 0.0, None
     rest16 = p.get("rest16", 4)
     lines, given = _composed_lines(ctx, ctx.lead_lines()) if p.get("given_exempt", True) else (ctx.lead_lines(), 0)
@@ -866,7 +901,11 @@ def feel_declared(ctx, step, p):
     G = ctx.layer("groove").get("tracks") or {}
     Pf = ctx.layer("performance").get("tracks") or {}
     bad = []
-    rng = p.get("ranges") or {}
+    rng = dict(p.get("ranges") or {})
+    fms = ctx.marks("form").get("sections") or {}
+    for mark, extra in (p.get("ranges_if_marked") or {}).items():   # e.g. {"behind": {"snare": {"push_ms": [0, 30]}}}
+        if any(isinstance(v, dict) and v.get(mark) for v in fms.values()):   # push is per track, not per section
+            rng.update(extra)
     for t in _rhythm_tracks(ctx):
         d = dict(G.get(t) or {}, **(Pf.get(t) or {}))
         tr = ctx.tracks.get(t) or {}
@@ -877,6 +916,13 @@ def feel_declared(ctx, step, p):
         for k, r in (rng.get(ctx.role(t)) or rng.get(t) or {}).items():
             if k in d and isinstance(d[k], (int, float)) and not (r[0] <= d[k] <= r[1]):
                 bad.append(f"{t}: {k} {d[k]} outside {r}")
+        sw = p.get("swing")   # the 16th swing band of the genre or strand, e.g. [0.55, 0.66]
+        if sw and isinstance(d.get("swing"), (int, float)) and ctx.role(t) not in (p.get("swing_skip_roles") or []) \
+                and not (sw[0] - 1e-9 <= d["swing"] <= sw[1] + 1e-9):
+            bad.append(f"{t}: swing {d['swing']} outside {sw}")
+    gsw = ctx.layer("groove").get("swing")
+    if p.get("swing") and isinstance(gsw, (int, float)) and not (p["swing"][0] - 1e-9 <= gsw <= p["swing"][1] + 1e-9):
+        bad.append(f"groove swing {gsw} outside {p['swing']}")
     return R(len(bad), 0, fail=bool(bad), items=bad,
              note="push_ms and humanizing are performance-owned keys (layers.py): read from both layers")
 
@@ -1055,7 +1101,10 @@ def bar_counts(ctx, step, p):
     u = p.get("unit", 4)
     fm = ctx.marks("form").get("sections") or {}
     secrules = p.get("sections") or {}
-    bad = []
+    felt = p.get("felt_bar") or {}           # {pocket: written bars per felt bar}, e.g. {"halftime": 2}
+    lengths = p.get("lengths")               # allowed lengths (felt bars) of every section, e.g. [4, 8, 16]
+    marked = p.get("marked")                 # {"keys": ["tag", "dropout"], "range": [1, 4]}: a marked short section
+    bad, kinds, felt_total = [], {}, 0.0
     # A section may be off the phrase unit when its neighbours bring the count back: a 6-bar head and its 2-bar
     # break, a 7-bar build and its 1-bar cliff, a 30-bar chorus and a 2-bar break. Measured on sessions 016-027:
     # every off-unit section is resolved inside a group of at most 3 consecutive sections, except the ending.
@@ -1077,11 +1126,33 @@ def bar_counts(ctx, step, p):
             continue
         n = int(round(n))
         kind = re.sub(r"[_\d]+$", "", a["name"])
+        kinds[kind] = kinds.get(kind, 0) + 1
+        fk = felt.get(pocket_of_section(ctx, a["name"])) if felt else None
+        if fk:
+            if n % fk and not irregular:
+                bad.append(f"{a['name']}: {n} written bars are not whole felt bars (x{fk})")
+                continue
+            n, of = n // fk, f"{of} felt"
+        felt_total += n
+        sm = fm.get(a["name"]) or {}
+        if marked and any(sm.get(k) for k in marked.get("keys") or []):
+            lo, hi = _range(marked.get("range") or [1, 4])
+            if not lo <= n <= hi:
+                bad.append(f"{a['name']}: marked {n} bars{of} (genre {marked.get('range')})")
+            continue
         r = secrules.get(a["name"]) or secrules.get(kind)
         if r:
-            lo, hi = _range(r)
-            if not lo <= n <= hi:
+            if isinstance(r, list) and len(r) != 2 or isinstance(r, dict):
+                ok = n in (r.get("in") if isinstance(r, dict) else r)
+            else:
+                lo, hi = _range(r)
+                ok = lo <= n <= hi
+            if not ok:
                 bad.append(f"{a['name']}: {n} bars{of} (genre {r})")
+            continue
+        if lengths and not irregular:
+            if n not in lengths:
+                bad.append(f"{a['name']}: {n} bars{of} (genre {lengths})")
             continue
         if irregular:
             continue
@@ -1095,11 +1166,41 @@ def bar_counts(ctx, step, p):
             close()
             grp, acc = [], 0
     close(final=True)
-    total = sum(a.get("bars", 0) for a in arr) * 4 * 60.0 / ctx.bpm
+    for k, need in (p.get("min_kinds") or {}).items():   # e.g. {"chorus": 2}
+        if kinds.get(k, 0) < need:
+            bad.append(f"{kinds.get(k, 0)} {k} section(s), at least {need}")
+    if p.get("total_bars"):
+        lo, hi = _range(p["total_bars"])
+        if not lo <= felt_total <= hi:
+            bad.append(f"total {felt_total:g} {'felt ' if felt else ''}bars outside {p['total_bars']}")
+    total = sum(section_seconds(a, ctx.bpm) for a in arr)
     lr = _len_range(ctx.layer("brief").get("length"))
     if lr and not (lr[0] - 5 <= total <= lr[1] + 5):
         bad.append(f"total {int(total // 60)}:{int(total % 60):02d} outside the brief's {ctx.layer('brief').get('length')}")
-    return R({"total_s": rnd(total, 1)}, {"unit": u, "length": lr}, fail=bool(bad), items=bad)
+    return R({"total_s": rnd(total, 1), "bars": felt_total}, {"unit": u, "length": lr, "total_bars": p.get("total_bars")},
+             fail=bool(bad), items=bad)
+
+
+def section_seconds(a, bpm):
+    """A section's duration from the tempo map: its own `bpm` (a number, or [start, end] for a linear ramp:
+    beats * 60 * ln(b2/b1) / (b2 - b1)), else the project tempo. Engine bars are 4 quarter beats."""
+    beats = a.get("bars", 0) * 4.0
+    v = a.get("bpm", bpm)
+    try:
+        vs = [float(x) for x in (v if isinstance(v, list) else [v])]
+    except (TypeError, ValueError):
+        vs = [float(bpm)]
+    if len(vs) >= 2 and abs(vs[-1] - vs[0]) > 1e-6 and vs[0] > 0 and vs[-1] > 0:
+        return beats * 60.0 * math.log(vs[-1] / vs[0]) / (vs[-1] - vs[0])
+    return beats * 60.0 / (vs[0] or bpm)
+
+
+def pocket_of_section(ctx, sec):
+    """The pocket a section is felt in: form.marks.sections[sec].pocket, groove.marks.pocket, then brief.pocket
+    (a genre brief key, workflow.json brief_keys), or None."""
+    fm = (ctx.marks("form").get("sections") or {}).get(sec) or {}
+    return (fm.get("pocket") if isinstance(fm, dict) else None) or ctx.marks("groove").get("pocket") \
+        or ctx.layer("brief").get("pocket")
 
 
 @check("form.references_resolve")
@@ -1461,9 +1562,36 @@ def timing_feel(ctx, step, p):
     if p.get("placement_ms"):
         a, b = p["placement_ms"]
         fail = fail or not (a <= np.mean(dd) <= b)
+    items = []
+    fms = ctx.marks("form").get("sections") or {}
+    for mark, (a_, b_) in (p.get("placement_by_mark") or {}).items():   # e.g. {"behind": [20, 30]}
+        for nm in [k for k, v in fms.items() if isinstance(v, dict) and v.get(mark)]:
+            sel = np.array([x == nm for x in sec_of]) if len(sec_of) == len(dd) else None
+            if sel is None or not sel.any():
+                continue
+            mpl = float(np.mean(dd[sel]))
+            val.setdefault("placement_by_section", {})[nm] = rnd(mpl, 1)
+            if not a_ <= mpl <= b_:
+                fail = True
+                items.append(f"{nm} ({mark}): mean placement {mpl:+.1f} ms outside [{a_}, {b_}]")
+    if p.get("swing_points") is not None:   # the lead's declared 16th swing against the hats' (points of 100)
+        gsw = ctx.layer("groove").get("swing")
+        gsw = gsw if isinstance(gsw, (int, float)) else 0.5
+
+        def swing_of(t):
+            v = (ctx.tracks.get(t) or {}).get("swing")
+            return v if isinstance(v, (int, float)) else gsw
+        hats = [t for t in ctx.tracks if "hat" in str(ctx.role(t) or t).lower()]
+        if hats:
+            hs = float(np.mean([swing_of(t) for t in hats]))
+            val["swing_gap"] = rnd(max(abs(swing_of(t) - hs) for t in lt) * 100, 1)
+            if val["swing_gap"] > p["swing_points"] + 1e-6:
+                fail = True
+                items.append(f"lead swing {val['swing_gap']} points from the hats' {hs:.2f}")
     _ = nom
-    return R(val, {k: p[k] for k in ("sd_ms", "max_ms", "autocorr", "placement_ms") if k in p}, fail=fail,
-             note=f"rubato sections exempt from the maximum: {sorted(rub)}" if rub else None)
+    return R(val, {k: p[k] for k in ("sd_ms", "max_ms", "autocorr", "placement_ms", "swing_points", "placement_by_mark")
+                   if k in p},
+             fail=fail, items=items or None, note=f"rubato sections exempt from the maximum: {sorted(rub)}" if rub else None)
 
 
 @check("performance.articulation_variety")

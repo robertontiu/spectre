@@ -5,6 +5,7 @@ A render matches the layers when its renders/vNNN.project.json equals the merged
 Without one an audio check fails at `error` and warns at `warn`, with the note "no render of the current layers":
 the step renders before it closes. Listen runs are cached per render in <session>/.v2/checks/<ver>/.
 """
+import math
 import os
 
 import numpy as np
@@ -124,8 +125,48 @@ def drought_bars(ctx, step, p):
     if not rd or "events" not in rd:
         return listen_failed(r, "events")
     lw = rd["events"].get("longest_without_event") or {}
-    return R(lw.get("n"), p["max_bars"], fail=(lw.get("n") or 0) > p["max_bars"], items=[f"bars {lw.get('bars')}"],
-             note=_engine_bars_note(ctx))
+    items, fail = [f"bars {lw.get('bars')}"], (lw.get("n") or 0) > p["max_bars"]
+    val = lw.get("n")
+    if p.get("by_act"):   # e.g. {"build": 8}: a tighter limit inside the sections of an act
+        acts = _act_droughts(ctx, rd["events"].get("events") or [], p["by_act"])
+        if acts:
+            val = {"longest": lw.get("n"), "by_act": {k: v[0] for k, v in acts.items()}}
+            for sec, (n, mx) in acts.items():
+                if n > mx:
+                    fail = True
+                    items.append(f"{sec}: {n} bars without an event (at most {mx} in its act)")
+    return R(val, {"max_bars": p["max_bars"], "by_act": p.get("by_act")} if p.get("by_act") else p["max_bars"],
+             fail=fail, items=items, note=_engine_bars_note(ctx))
+
+
+def _act_of(ctx, name, arr_entry=None):
+    """A section's act: form.marks.sections[sec].act, the arrangement entry's "act", or form.marks.acts
+    [{"type", "sections"}]."""
+    a = ((ctx.marks("form").get("sections") or {}).get(name) or {}).get("act") or (arr_entry or {}).get("act")
+    if not a and isinstance(ctx.marks("form").get("acts"), list):
+        a = next((x.get("type") for x in ctx.marks("form")["acts"] if name in (x.get("sections") or [])), None)
+    return str(a).lower() if a else None
+
+
+def _act_droughts(ctx, events, limits):
+    """{section: (longest run of engine bars without an event, the act's limit)} for sections whose act has a limit.
+    An event covers its start bar and the bars its length spans."""
+    covered = set()
+    for e in events:
+        b0 = int(e.get("bar", 1)) - 1
+        covered |= set(range(b0, b0 + max(1, int(math.ceil(e.get("beats", 1) / 4.0)))))
+    out, at = {}, 0
+    for a in ctx.layer("form").get("arrangement") or []:
+        n = int(a.get("bars", 0))
+        act = _act_of(ctx, a["name"], a)
+        if act in limits:
+            run = best = 0
+            for b in range(at, at + n):
+                run = 0 if b in covered else run + 1
+                best = max(best, run)
+            out[a["name"]] = (best, limits[act])
+        at += n
+    return out
 
 
 @check("events.highlight_drought", needs=("render", "listen"))
@@ -504,6 +545,10 @@ def lead_bite(ctx, step, p):
     lt = ctx.lead_tracks()
     if not lt:
         return skip("no lead track")
+    skipped = [t for t in lt if ctx.role(t) in (p.get("skip_roles") or [])]   # e.g. ["bells"]: high by register
+    lt = [t for t in lt if t not in skipped]
+    if not lt:
+        return na(f"every lead has a role exempt here ({p.get('skip_roles')}): {skipped}")
     sb = stem_bands(ctx)
     TH = third()
     worst, bad = None, []

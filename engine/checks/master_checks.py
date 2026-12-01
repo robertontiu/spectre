@@ -56,8 +56,18 @@ def eq_at_limit(ctx, step, p):
     return R(len(lim), 0, fail=bool(lim), items=[f"{b} Hz" for b in lim])
 
 
+def by_brief(ctx, p):
+    """The params with `by_brief` applied: {"<brief key>": {"<value>": {param: value}}}, for a genre brief key that
+    is not the strand (pop_rock's `period`: workflow.json brief_keys)."""
+    q = dict(p)
+    for k, m in (p.get("by_brief") or {}).items():
+        q.update((m or {}).get(str(ctx.layer("brief").get(k))) or {})
+    return q
+
+
 @check("master.plr", needs=("master",))
 def plr(ctx, step, p):
+    p = by_brief(ctx, p)
     if p.get("min") is None:
         return skip("needs a genre threshold (checks.json master.plr min)")
     rep, e = report(ctx)
@@ -69,6 +79,7 @@ def plr(ctx, step, p):
 
 @check("master.lra", needs=("master",))
 def lra(ctx, step, p):
+    p = by_brief(ctx, p)
     if p.get("range") is None:
         return skip("needs a genre threshold (checks.json master.lra range)")
     rep, e = report(ctx)
