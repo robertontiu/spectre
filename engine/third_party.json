@@ -48817,6 +48817,36 @@
     }
    },
    "pinned": "commit 6dd651d55dde97fd4028699be9d4481f26917891 (branch SFZ)"
+  },
+  {
+   "id": "aachen-air",
+   "kind": "zip",
+   "required": false,
+   "for": "instrument bank: measured room impulse responses for the mix's `ir` returns (definitions ir.*.air: meeting room, office, lecture room and the Aula Carolina, a former church); engine/bank.py load_ir reads the database's MAT files",
+   "licence": {
+    "name": "MIT License",
+    "spdx": "MIT",
+    "checked_on": "https://www.iks.rwth-aachen.de/en/research/tools-downloads/databases/aachen-impulse-response-database/",
+    "checked": "2026-12-01",
+    "terms": "'For license information see the included MIT license file.' (the institute's page); the archive's license.txt is the MIT License, 'Copyright (c) 2011 RWTH Aachen University, Institute of Communication Systems and Data Processing (IND) ... Marco Jeub', and its readme.txt: 'This database is under the MIT license.'",
+    "attribution": "Aachen Impulse Response (AIR) Database v1.4, Copyright (c) 2011 RWTH Aachen University, Institute of Communication Systems and Data Processing (IND), Marco Jeub; MIT License"
+   },
+   "author": "RWTH Aachen University, Institute of Communication Systems (Marco Jeub, Magnus Schäfer, Peter Vary and colleagues)",
+   "page": "https://www.iks.rwth-aachen.de/en/research/tools-downloads/databases/aachen-impulse-response-database/",
+   "url": "https://www.iks.rwth-aachen.de/fileadmin/user_upload/downloads/forschung/tools-downloads/air_database_release_1_4.zip",
+   "size": 202650373,
+   "sha256": "d2fd52767505c402e8aed9299dcd046493c8254cfab2f769fcf480dc7c616a5f",
+   "root": "bank",
+   "path": "aachen-air",
+   "unpack": {
+    "top": "AIR_1_4"
+   },
+   "search_hint": "Aachen Impulse Response AIR database v1.4 RWTH Aachen IKS air_database_release_1_4.zip",
+   "bank": {
+    "format": "mat",
+    "title": "Aachen Impulse Response (AIR) Database",
+    "ratings": {}
+   }
   }
  ]
 }

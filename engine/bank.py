@@ -63,6 +63,8 @@ def genres_root():
 PRESET_KEYS = {"gain_db", "transpose", "tune_hz", "cents", "velocity", "fx", "pedal", "hold_s", "legato_ms",
                "articulation"}
 FORMATS = {"sfz": "sfizz", "sf2": "fluidsynth", "sf3": "fluidsynth"}
+IR_FORMATS = ("wav", "mat")  # impulse-response libraries: no player, the mix convolves with them (load_ir)
+IR_PRESET_KEYS = {"gain_db", "length_s", "start_ms", "fade_ms"}
 PLAYERS = ("sfizz", "fluidsynth")
 TRACK_TYPES = ("bank", "bankkit")
 
@@ -173,8 +175,9 @@ def library_problems(lib, cat=None):
     if lib.get("root") not in (None, "bank"):
         out.append(f"library {lid}: root must be \"bank\"")
     b = lib.get("bank") or {}
-    if b.get("format") not in FORMATS:
-        out.append(f"library {lid}: bank.format must be one of {sorted(FORMATS)}")
+    if b.get("format") not in FORMATS and b.get("format") not in IR_FORMATS:
+        out.append(f"library {lid}: bank.format must be one of {sorted(FORMATS)} (instruments) or {sorted(IR_FORMATS)} "
+                   "(impulse responses)")
     if not b.get("title"):
         out.append(f"library {lid}: bank.title missing (the name the credits print)")
     k = lib.get("kind")
@@ -232,6 +235,22 @@ def definition_problems(did, d, libs, cat=None, synth_types=None):
     if not ok:
         out.append(f"definition {did}: {why}")
     fmt = (lib.get("bank") or {}).get("format")
+    if d.get("kind") == "ir":  # an impulse response: one file (mono, or stereo), or `file` (left) and `right`
+        if fmt not in IR_FORMATS:
+            out.append(f"definition {did}: an impulse response needs a library of format {' or '.join(IR_FORMATS)}")
+        names = {f["path"] for f in lib.get("files") or []} if lib.get("kind") == "files" else None
+        for k in ("file", "right"):
+            f = d.get(k)
+            if k == "file" and not f:
+                out.append(f"definition {did}: file (the impulse response inside the library) missing")
+            elif f and os.path.splitext(f)[1].lower() not in (".wav", ".flac", ".aif", ".aiff", ".mat"):
+                out.append(f"definition {did}: {k} must be a wav, flac, aif or mat file")
+            elif f and names is not None and lib["path"] + "/" + f not in names:
+                out.append(f"definition {did}: {k} {f!r} is not one of {lib['id']}'s files")
+        bad = set(d.get("preset") or {}) - IR_PRESET_KEYS
+        if bad:
+            out.append(f"definition {did}: unknown preset keys {sorted(bad)} (an impulse response knows: {sorted(IR_PRESET_KEYS)})")
+        return out
     player = d.get("player") or FORMATS.get(fmt)
     if player not in PLAYERS:
         out.append(f"definition {did}: player must be sfizz or fluidsynth")
@@ -246,7 +265,7 @@ def definition_problems(did, d, libs, cat=None, synth_types=None):
             out.append(f"definition {did}: its files patterns leave out its own file")
     kind = d.get("kind", "tonal")
     if kind not in ("tonal", "kit"):
-        out.append(f"definition {did}: kind must be tonal or kit")
+        out.append(f"definition {did}: kind must be tonal, kit or ir")
     if kind == "kit":
         if not d.get("pieces"):
             out.append(f"definition {did}: a kit needs pieces")
@@ -311,7 +330,7 @@ def pool_problems(genre, pool, defs, libs, cat=None):
                     r = ((lib.get("bank") or {}).get("ratings") or {}).get(role) or {}
                     if r.get("verdict") != "positive":
                         warn.append(f"{where}: '{x}' has no positive rating for role {role} yet (librarian, docs/V2.md 8.4)")
-        bad = set(e.get("override") or {}) - PRESET_KEYS - {"synth"}  # synth: keys merged into an own-synth def
+        bad = set(e.get("override") or {}) - PRESET_KEYS - IR_PRESET_KEYS - {"synth"}  # synth: merged into an own-synth def
         if bad:
             err.append(f"{where}: unknown override keys {sorted(bad)}")
     for w in pool.get("wanted") or []:
@@ -354,6 +373,8 @@ def files_needed(d, lib):
     if lib.get("kind") != "files":
         return []
     pats = d.get("files")
+    if not pats and d.get("kind") == "ir":
+        pats = [glob.escape(f) for f in (d.get("file"), d.get("right")) if f]
     if not pats:
         return list(lib["files"])
     base = lib["path"] + "/"
@@ -428,6 +449,8 @@ def prepare_project(P):
             s.update({k: v for k, v in extra.items() if k not in PRESET_KEYS})
             return s
         kind = d.get("kind", "tonal")
+        if kind == "ir":
+            raise ValueError(f"'{did}' is an impulse response: use it in a return or fx of type \"ir\", not as an instrument")
         if inst["type"] == "bank" and kind == "kit":
             raise ValueError(f"'{did}' is a kit: play it with type bankkit and a piece")
         if inst["type"] == "bankkit" and kind != "kit":
@@ -471,7 +494,131 @@ def used(P):
             if isinstance(i, dict) and i.get("type") in TRACK_TYPES:
                 d = definitions().get(i["def"]) or {}
                 out.append(dict(track=name, **{"def": i["def"]}, library=d.get("library")))
+    for where, did in ir_uses(P):
+        out.append(dict(track=where, **{"def": did}, library=(definitions().get(did) or {}).get("library")))
     return out
+
+
+# ------------------------------------------------------------------ impulse responses (convolution reverbs, cabinets)
+
+def ir_uses(P):
+    """The impulse-response definitions a project names: [(where, definition id)], from returns of type "ir"
+    (mix.returns) and "ir" fx on tracks, layers, buses and returns."""
+    out = []
+
+    def one(where, cfg):
+        if isinstance(cfg, dict) and cfg.get("type") == "ir":
+            try:
+                did, d, _ = resolve_ir(cfg, P.get("genre"))
+            except ValueError:
+                return
+            out.append((where, did))
+
+    def chain(where, fx):
+        for f in fx or []:
+            one(where, f)
+    mix = P.get("mix") or {}
+    for rn, cfg in (mix.get("returns") or {}).items():
+        one(f"return:{rn}", cfg)
+        chain(f"return:{rn}", (cfg or {}).get("fx"))
+    for name, tr in (P.get("tracks") or {}).items():
+        if not tr.get("mute"):
+            chain(name, tr.get("fx"))
+            for L in tr.get("layers") or []:
+                chain(name, L.get("fx"))
+    for bn, b in (P.get("buses") or {}).items():
+        chain(f"bus:{bn}", (b or {}).get("fx"))
+    return out
+
+
+def resolve_ir(cfg, project_genre=None):
+    """A return's or fx's `"ir"` -> (definition id, definition, pool entry or None). `ir` names an impulse-response
+    definition; `role` (with `genre`, else the project's "genre") looks one up in the genre's pool."""
+    defs = definitions()
+    entry = None
+    if cfg.get("role"):
+        genre = cfg.get("genre") or project_genre
+        if not genre:
+            raise ValueError("an ir with a role needs a genre (\"genre\" beside it, or the project's \"genre\")")
+        entry = pool_entry(genre, role=cfg["role"])
+        did = entry["def"]
+    else:
+        did = cfg.get("ir")
+        if not did:
+            raise ValueError("type ir needs \"ir\" (an impulse-response definition in engine/bank.json) or \"role\"")
+    d = defs.get(did)
+    if d is None:
+        raise ValueError(f"'{did}' is not a bank definition (engine/bank.json)")
+    if d.get("kind") != "ir":
+        raise ValueError(f"'{did}' is not an impulse response (kind ir)")
+    return did, d, entry
+
+
+def _read_ir_file(path):
+    """One impulse-response file -> (float64 array (channels, n), sample rate). A .mat file is the Aachen AIR
+    database's layout: the response in `h_air`, its rate in `air_info.fs`."""
+    if path.lower().endswith(".mat"):
+        import scipy.io as sio
+        m = sio.loadmat(path, squeeze_me=True, struct_as_record=False)
+        return np.atleast_2d(np.asarray(m["h_air"], dtype=np.float64)), int(m["air_info"].fs)
+    import soundfile as sf
+    y, sr = sf.read(path, dtype="float64", always_2d=True)
+    return y.T, int(sr)
+
+
+_IR_CACHE = {}
+
+
+def load_ir(did, d=None, preset=None):
+    """An impulse-response definition -> float32 (2, n) at the engine's rate, ready to convolve with: the leading
+    silence before the direct sound removed (`start_ms` keeps it: the room's own pre-delay), cut to `length_s` with a
+    `fade_ms` fade-out, and scaled so each channel has unit energy (white noise comes back at the level it went in),
+    then `gain_db`. Mono files feed both sides; `right` names a second file for the right channel."""
+    d = d or definitions()[did]
+    p = dict(d.get("preset") or {})
+    p.update(preset or {})
+    key = (did, json.dumps(p, sort_keys=True))
+    if key in _IR_CACHE:
+        return _IR_CACHE[key]
+    lib = libraries()[d["library"]]
+    ensure(did, d, lib)
+    chans = []
+    for f in (d["file"], d.get("right")):
+        if not f:
+            continue
+        y, sr = _read_ir_file(os.path.join(library_dir(lib), f))
+        if sr != SR:
+            from scipy.signal import resample_poly
+            y = resample_poly(y, SR, sr, axis=1)
+        chans += list(y)
+    if len(chans) == 1:
+        chans = chans * 2
+    n = max(len(c) for c in chans[:2])
+    h = np.zeros((2, n))
+    for i, c in enumerate(chans[:2]):
+        h[i, :len(c)] = c
+    if "start_ms" in p:
+        a = int(float(p["start_ms"]) / 1000 * SR)
+    else:  # the direct sound: the first sample within 20 dB of the peak, less 1 ms
+        a = max(0, int(np.argmax(np.abs(h).max(axis=0) >= 0.1 * np.abs(h).max())) - SR // 1000)
+    h = h[:, a:]
+    if p.get("length_s"):
+        h = h[:, :max(1, int(float(p["length_s"]) * SR))]
+    k = min(h.shape[1], max(1, int(float(p.get("fade_ms", 50)) / 1000 * SR)))
+    h[:, -k:] *= np.linspace(1.0, 0.0, k)
+    h /= np.sqrt((h ** 2).sum(axis=1, keepdims=True)) + 1e-20
+    h = (h * 10 ** (float(p.get("gain_db", 0)) / 20)).astype(np.float32)
+    _IR_CACHE[key] = h
+    return h
+
+
+def convolve_ir(x, did, d=None, preset=None):
+    """Stereo (2, n) convolved with the definition's impulse response, the same length as the input (the tail past
+    the end is cut, as for every other return). Deterministic."""
+    from scipy.signal import oaconvolve
+    h = load_ir(did, d, preset)
+    n = x.shape[1]
+    return np.stack([oaconvolve(x[i].astype(np.float64), h[i].astype(np.float64))[:n] for i in range(2)]).astype(np.float32)
 
 
 # ------------------------------------------------------------------ storage hooks used by a render
@@ -485,7 +632,7 @@ def installed(d, lib):
     if lib.get("kind") == "files":
         return all(os.path.isfile(os.path.join(bank_root(), f["path"]))
                    and os.path.getsize(os.path.join(bank_root(), f["path"])) == f["size"] for f in files_needed(d, lib))
-    return os.path.isfile(os.path.join(library_dir(lib), d["file"]))
+    return all(os.path.isfile(os.path.join(library_dir(lib), f)) for f in (d["file"], d.get("right")) if f)
 
 
 def touch(lib):

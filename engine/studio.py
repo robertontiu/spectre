@@ -221,6 +221,11 @@ def apply_fx(st, fx_list, bpm, owner=None):
             chain.append(pb.PitchShift(fx.get("semitones", 0)))
         elif k == "srr":
             chain.append(pb.Resample(fx.get("hz", 16000), pb.Resample.Quality.ZeroOrderHold))
+        elif k == "ir":  # a sampled space or cabinet: convolution with a bank impulse response (engine/bank.py)
+            st = flush(st)
+            wet = _ir_wet(st, fx)
+            m = float(fx.get("mix", 0.25))
+            st = (st * (1 - m) + wet * m).astype(np.float32)
         elif k in ("gate", "room"):
             st = flush(st)
             if k == "gate":
@@ -1227,9 +1232,21 @@ def _bus_order(buses):
     return order[::-1]
 
 
+def _ir_wet(x, cfg):
+    """`"type": "ir"` (a return or an fx): x convolved with a bank impulse response, named by `ir` (a definition of
+    kind ir in engine/bank.json) or by `role` in the genre's pool; the definition's preset, the pool's override and
+    the keys beside it (`length_s`, `start_ms`, `fade_ms`, `gain_db`) shape the response."""
+    import bank as BK
+    did, d, entry = BK.resolve_ir(cfg, _CTX.get("genre"))
+    preset = dict((entry or {}).get("override") or {})
+    preset.update({k: cfg[k] for k in BK.IR_PRESET_KEYS if k in cfg})
+    return BK.convolve_ir(x, did, d, preset)
+
+
 def _process_return(rn, cfg, x, beat, duck_env):
     """A named return (mix.returns): `type` reverb (size, damping, predelay_ms, width), delay (beats, feedback,
-    pingpong, offset_ms), shimmer, granular or hall (engine/spacefx.py; hall's defaults hpf 80 Hz / lpf 10 kHz), then hpf / lpf (12 dB/oct; defaults 250 Hz / 7 kHz for reverbs, 300 Hz / 3.5 kHz for
+    pingpong, offset_ms), shimmer, granular, hall (engine/spacefx.py; hall's defaults hpf 80 Hz / lpf 10 kHz) or ir (a bank
+    impulse response: `ir` or `role`; no filters by default), then hpf / lpf (12 dB/oct; defaults 250 Hz / 7 kHz for reverbs, 300 Hz / 3.5 kHz for
     delays), `fx` (any fx chain: an eq cut at 300-600 Hz, ott...), `duck` ({key, depth_db, attack_ms, release_ms}:
     the return dips while the key plays), return_db."""
     typ = cfg.get("type", "reverb")
@@ -1247,6 +1264,9 @@ def _process_return(rn, cfg, x, beat, duck_env):
         else:
             wet = SF.granular(x, cfg, cv, seed=_CTX.get("seed", 1), owner=f"return:{rn}", sections=_CTX.get("sections"))
             hp, lp = cfg.get("hpf", 0), cfg.get("lpf", 0)
+    elif typ == "ir":  # a sampled room: convolution with a bank impulse response (engine/bank.py load_ir)
+        wet = _ir_wet(x, cfg)
+        hp, lp = cfg.get("hpf", 0), cfg.get("lpf", 0)
     elif typ == "hall":  # engine/spacefx.py: early reflections + a diffuse tail (the cinematic strand's room)
         import spacefx as SF
         wet = SF.hall(x, cfg)
@@ -1267,7 +1287,7 @@ def _process_return(rn, cfg, x, beat, duck_env):
         wet = TK.rumble(x, cfg, beat, [e["t"] for e in evs])
         hp, lp = 0, 0
     else:
-        raise ValueError(f'return "{rn}": type must be reverb, delay, shimmer, granular, hall or rumble')
+        raise ValueError(f'return "{rn}": type must be reverb, delay, shimmer, granular, hall, ir or rumble')
     if hp:
         wet = MB.butter(wet, "hpf", hp, 12)
     if lp:
@@ -1561,7 +1581,8 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
     if getattr(hand, "grid16", None):  # tempo-mapped project: the real time of every 16th, for the ears
         meta["grid16"] = hand.grid16
     if any((tr.get("inst") or {}).get("type") in BANK_TYPES or any((L.get("inst") or {}).get("type") in BANK_TYPES
-           for L in tr.get("layers") or []) for tr in P["tracks"].values()):
+           for L in tr.get("layers") or []) for tr in P["tracks"].values()) or '"ir"' in json.dumps(
+            [P.get("mix"), P.get("buses"), [(tr.get("fx"), tr.get("layers")) for tr in P["tracks"].values()]]):
         import bank as BK
         meta["bank"] = BK.used(P)  # [{track, def, library}]: what the credits derive from
     meta["_premaster"] = premaster

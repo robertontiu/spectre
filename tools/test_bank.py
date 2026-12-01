@@ -186,6 +186,12 @@ def render(P):
     return S.render(P, quiet=True)
 
 
+def render_stems(P, stems):
+    """A render that keeps every stem the mix sums (tracks and returns) in `stems`."""
+    import studio as S
+    return S.render(P, quiet=True, stem_hook=lambda name, st: stems.__setitem__(name, np.array(st)))
+
+
 def child_render(project, out):
     """A render in its own process (the engine's renders are reproducible process to process)."""
     import subprocess
@@ -475,6 +481,83 @@ def roles_fallbacks_and_kits():
             raise AssertionError(f"accepted {bad}")
         except ValueError:
             pass
+
+
+@test
+def impulse_responses():
+    """A definition of kind ir: validated, loaded (trimmed to the direct sound, unit energy), convolved by a return
+    and by an fx of type "ir", listed in the render's bank uses; never playable as an instrument."""
+    base = start_server()
+    lid = "t-ir"
+    root = os.path.join(SERVE, lid)
+    os.makedirs(root, exist_ok=True)
+    rng = np.random.default_rng(3)
+    n = int(0.5 * SR)
+    tail = rng.standard_normal((n, 2)) * np.exp(-np.arange(n) / (0.25 * SR / 6.91))[:, None]   # RT60 0.25 s
+    lead = np.zeros((int(0.02 * SR), 2))                                                       # 20 ms of silence first
+    sf.write(os.path.join(root, "room.wav"), np.concatenate([lead, tail]) * 0.1, SR, subtype="FLOAT")
+    click = np.zeros((int(0.1 * 48000), 1))
+    click[480] = 0.5
+    sf.write(os.path.join(root, "click48.wav"), click, 48000, subtype="FLOAT")                # mono, another rate
+    files = [{"path": f"{lid}/{f}", "size": os.path.getsize(os.path.join(root, f)),
+              "sha256": EA.sha256(os.path.join(root, f)), "url": f"{base}/{lid}/{f}"} for f in sorted(os.listdir(root))]
+    lib = {"id": lid, "kind": "files", "required": False, "for": "test", "author": "Tester", "page": "https://example.org",
+           "licence": {"name": "MIT", "spdx": "MIT", "checked_on": "https://example.org/licence", "checked": "2026-12-01",
+                       "terms": "test", "attribution": "Test rooms by Tester, MIT"},
+           "root": "bank", "path": lid, "size": "1 MB", "search_hint": "test", "files": files,
+           "bank": {"format": "wav", "title": "Test rooms", "ratings": {}}}
+    defs = {"t.ir.room": {"library": lid, "kind": "ir", "file": "room.wav", "roles": ["room_reverb"]},
+            "t.ir.click": {"library": lid, "kind": "ir", "file": "click48.wav", "preset": {"fade_ms": 0}}}
+    use_catalogue([lib], defs, {"t_ir": [{"role": "room_reverb", "def": "t.ir.room", "override": {"length_s": 0.3}}]})
+    err, _ = B.validate()
+    assert not [e for e in err if "t.ir" in e or lid in e or "t_ir" in e], err
+    bad = dict(defs["t.ir.room"], file="room.sfz")
+    assert B.definition_problems("x", bad, B.libraries()), "an .sfz accepted as an impulse response"
+    assert B.definition_problems("x", dict(defs["t.ir.room"], preset={"pedal": 1}), B.libraries())
+    h = B.load_ir("t.ir.room")
+    assert h.shape[0] == 2 and abs(float((h[0] ** 2).sum()) - 1) < 1e-3, "not unit energy"
+    assert int(np.argmax(np.abs(h[0]) > 0.1 * np.abs(h[0]).max())) < 0.003 * SR, "leading silence kept"
+    c = B.load_ir("t.ir.click")
+    assert c.shape[0] == 2 and np.allclose(c[0], c[1]) and abs(np.abs(c[0]).max() - 1) < 0.02, "mono click not unit"
+    x = np.zeros((2, SR), np.float32)
+    x[:, 1000] = 1.0
+    y = B.convolve_ir(x, "t.ir.click")
+    assert y.shape == x.shape and abs(int(np.argmax(np.abs(y[0]))) - 1000) <= 45, "click moved"   # 1 ms kept before it
+    P = {"title": "t", "bpm": 120, "seed": 1, "genre": "t_ir",
+         "tracks": {"k": {"inst": {"type": "kitsnare"}, "humanize_ms": 0, "sends": {"room": 1.0}}},
+         "patterns": {"p": {"bars": 1, "k": "x..............."}}, "arrangement": [{"name": "s", "bars": 1, "play": ["p"]}],
+         "mix": {"reverb": {"amount": 0}, "returns": {"room": {"type": "ir", "role": "room_reverb", "return_db": 0}}},
+         "master": {"glue": False, "sat": 0}}
+    stems = {}
+    _, meta = render_stems(P, stems)
+    wet = stems.get("(room)")
+    assert wet is not None and np.abs(wet).max() > 1e-4, f"no wet signal ({sorted(stems)})"
+    want = B.convolve_ir(stems["k"], "t.ir.room", preset={"length_s": 0.3})   # the pool's override cuts it to 0.3 s
+    assert np.allclose(wet, want, atol=1e-4 * float(np.abs(want).max())), "the return is not the send convolved"
+    full = B.convolve_ir(stems["k"], "t.ir.room")
+    assert not np.allclose(want, full, atol=1e-4 * float(np.abs(want).max())), "the pool override did not reach the response"
+    assert any(u["def"] == "t.ir.room" and u["library"] == lid for u in meta["bank"]), meta.get("bank")
+    assert any("Test rooms" in c["text"] for c in B.project_credits(P)), "an ir return is not credited"
+    assert np.array_equal(want, B.convolve_ir(stems["k"], "t.ir.room", preset={"length_s": 0.3})), "not deterministic"
+    Q = json.loads(json.dumps(P))
+    Q["mix"]["returns"] = {}
+    Q["tracks"]["k"].pop("sends")
+    dry, _ = render(Q)
+    Q["tracks"]["k"]["fx"] = [{"type": "ir", "ir": "t.ir.room", "mix": 0.5}]
+    wetfx, _ = render(Q)
+    assert not np.allclose(dry, wetfx), "an ir fx changed nothing"
+    for badp in ({"type": "bank", "def": "t.ir.room"},):
+        try:
+            B.prepare_project({"tracks": {"x": {"inst": badp}}})
+            raise AssertionError("an impulse response accepted as an instrument")
+        except ValueError:
+            pass
+    try:
+        B.resolve_ir({"type": "ir", "ir": "test.ocarina.vcsl.small"})
+        raise AssertionError("an instrument accepted as an impulse response")
+    except ValueError:
+        pass
+    real_catalogue()
 
 
 @test
