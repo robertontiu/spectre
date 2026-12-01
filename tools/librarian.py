@@ -14,6 +14,8 @@ catalogue (the library's "bank.ratings" in engine/third_party.json).
     librarian.py measure <def> --role R --refs <folder> [--against '{"type": "pluck"}'] [--notes A4,C5] [--write]
                                                        # spectrum (1/3-octave LTAS) and envelope (attack, decay)
                                                        # of the candidate and the current instrument against the refs
+                                                       # a kit: --piece ride [--art bell] measures that piece's hits,
+                                                       # --role "kit/ride" keeps one result per piece (ab takes them too)
     librarian.py ab <def> --role R --against '{"type": "pluck"}' [--phrase "0:A4:4 ..."] [--bpm 100]
                                                        # a blind pair A.wav / B.wav (order random, key kept apart)
     librarian.py verdict <ab folder> --pick A|B|same [--by who]   # record the blind pick and reveal it
@@ -190,6 +192,21 @@ def render_notes(inst, notes, bpm=120, gap_beats=4, dur_beats=2):
     return [x[int(i * step * SR):int((i + 1) * step * SR)] for i in range(len(notes))]
 
 
+def render_hits(inst, steps="X...............x...............x...............o...............", bpm=120):
+    """A kit piece's hits rendered alone (one per bar by default: accent, two normal, a ghost) -> list of mono arrays."""
+    import studio as S
+    bars = max(1, len(steps) // 16)
+    P = {"title": "librarian", "bpm": bpm, "seed": 1, "tracks": {"x": {"inst": inst, "humanize_ms": 0}},
+         "patterns": {"p": {"bars": bars, "x": steps}, "q": {"bars": 1, "x": "." * 16}},
+         "arrangement": [{"name": "s", "bars": bars, "play": ["p"]}, {"name": "t", "bars": 1, "play": ["q"]}],
+         "master": {"glue": False, "sat": 0}}
+    _, meta = S.render(P, quiet=True)
+    x = meta["_premaster"].mean(axis=0)
+    step = 240.0 / bpm / 16
+    on = [i for i, c in enumerate(steps) if c != "."] + [len(steps) + 16]
+    return [x[int(a * step * SR):int(b * step * SR)] for a, b in zip(on, on[1:])]
+
+
 def ltas(x):
     """1/3-octave long-term average spectrum in dB, normalised to its mean over the bands."""
     x = np.asarray(x, dtype=np.float64)
@@ -249,9 +266,11 @@ def _summary(xs):
     return sp, (float(np.median(att)) if att else None), (float(np.median(dec)) if dec else None)
 
 
-def measure(did, role, refs, against=None, notes=None, write=False):
+def measure(did, role, refs, against=None, notes=None, write=False, piece=None, art=None):
     d = B.definitions()[did]
-    if notes:
+    if piece:
+        ns = [piece + (f"/{art}" if art else "")]
+    elif notes:
         ns = notes.split(",")
     else:
         lo, hi = (B.note_number(x) for x in d.get("range", ["C3", "C6"]))
@@ -259,9 +278,11 @@ def measure(did, role, refs, against=None, notes=None, write=False):
         ns = [f"{names[k % 12]}{k // 12 - 1}" for k in np.linspace(lo, hi, 5).round().astype(int)]
     ref = _summary(_load_refs(refs))
     out = {"refs": os.path.basename(os.path.normpath(refs)), "notes": ns, "when": time.strftime("%Y-%m-%d")}
-    cands = [("candidate", {"type": "bank", "def": did})] + ([("current", against)] if against else [])
+    cand = dict({"type": "bankkit", "def": did, "piece": piece}, **({"art": art} if art else {})) if piece \
+        else {"type": "bank", "def": did}
+    cands = [("candidate", cand)] + ([("current", against)] if against else [])
     for label, inst in cands:
-        sp, att, dec = _summary(render_notes(inst, ns))
+        sp, att, dec = _summary(render_hits(inst) if piece else render_notes(inst, ns))
         out[label] = {"spectrum_db": round(float(np.mean(np.abs(sp - ref[0]))), 2),
                       "attack_s": None if att is None else round(att, 4), "decay_db_s": None if dec is None else round(dec, 1)}
     out["ref"] = {"attack_s": None if ref[1] is None else round(ref[1], 4), "decay_db_s": None if ref[2] is None else round(ref[2], 1)}
@@ -282,11 +303,13 @@ def measure(did, role, refs, against=None, notes=None, write=False):
 
 # ------------------------------------------------------------------ blind A/B
 
-def ab(did, role, against, phrase=None, bpm=100):
+def ab(did, role, against, phrase=None, bpm=100, piece=None, art=None):
     import soundfile as sf
     import studio as S
     d = B.definitions()[did]
     lo, hi = (B.note_number(x) for x in d.get("range", ["C4", "C5"]))
+    if piece and not phrase:
+        phrase = "x..x.xx..x.x.xX." * 4  # a kit piece: step strings (four bars of 16ths)
     if not phrase:
         names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
         ks = np.linspace(lo, min(hi, lo + 12), 6).round().astype(int)
@@ -295,7 +318,8 @@ def ab(did, role, against, phrase=None, bpm=100):
     when = time.strftime("%Y%m%d-%H%M%S")
     out = os.path.join(staging_root(), "ab", f"{did}-{role}-{when}")
     os.makedirs(out, exist_ok=True)
-    pair = {"candidate": {"type": "bank", "def": did}, "current": against}
+    pair = {"candidate": dict({"type": "bankkit", "def": did, "piece": piece}, **({"art": art} if art else {}))
+            if piece else {"type": "bank", "def": did}, "current": against}
     rng = random.Random()
     order = ["candidate", "current"]
     rng.shuffle(order)
@@ -377,12 +401,16 @@ def main():
     m.add_argument("--against", type=json.loads)
     m.add_argument("--notes")
     m.add_argument("--write", action="store_true")
+    m.add_argument("--piece", help="a kit definition: the piece to measure (single hits: accent, normal, ghost)")
+    m.add_argument("--art", help="with --piece: one of the piece's articulations")
     a = sub.add_parser("ab")
     a.add_argument("def_")
     a.add_argument("--role", required=True)
     a.add_argument("--against", type=json.loads, required=True)
     a.add_argument("--phrase")
     a.add_argument("--bpm", type=float, default=100)
+    a.add_argument("--piece", help="a kit definition: the piece to compare (--phrase is then a step string)")
+    a.add_argument("--art")
     v = sub.add_parser("verdict")
     v.add_argument("folder")
     v.add_argument("--pick", choices=["A", "B", "same"], required=True)
@@ -400,9 +428,9 @@ def main():
     if x.cmd == "promote":
         return promote(x.id)
     if x.cmd == "measure":
-        return measure(x.def_, x.role, x.refs, x.against, x.notes, x.write)
+        return measure(x.def_, x.role, x.refs, x.against, x.notes, x.write, x.piece, x.art)
     if x.cmd == "ab":
-        return ab(x.def_, x.role, x.against, x.phrase, x.bpm)
+        return ab(x.def_, x.role, x.against, x.phrase, x.bpm, x.piece, x.art)
     if x.cmd == "verdict":
         return verdict(x.folder, x.pick, x.by)
     return rate(x.id, x.role, x.verdict, x.note)
