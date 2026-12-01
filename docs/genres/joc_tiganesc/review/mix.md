@@ -9,3 +9,4 @@ Derived from [../mix.md](../mix.md). Only its `[judge]` rules, as goals. Read to
 - `mix.joc_tiganesc.R4` **The space matches the sound world, and the ledger says which.**
   - Evidence: the brief's strand and sound world; the ledger's space statement; the reverb size and the sends in the mix layer.
   - Fail when: the ledger does not say whether the space is the dry acoustic one or the plate; or a brief described as dry has a reverb of about 1.4 s or more on the band; or a studio or wedding-band reading has no audible tail, with no reason given.
+

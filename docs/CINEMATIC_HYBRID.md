@@ -288,11 +288,11 @@ The brief (queue 13): triumph, encouragement and overcoming struggles together, 
 **Candidate voices, one per tradition** (choose 4-5; a geographic sweep is one possibility, e.g. west to east or north to south [H]):
 | Tradition | Instrument | Idiom to carry the theme | Engine today | Source |
 |---|---|---|---|---|
-| Romania / Moldova | **nai** (pan flute) or lăutar **violin** | breathy chiff, slides, doina-style ornaments; violin grace notes and slides | **yes**: `nai`, `violin` (articulations) | docs/ROMANIAN.md, docs/JOC_TIGANESC.md |
-| Hungary / Romania / Ukraine | **cimbalom / țambal / tsymbaly** | tremolo rolls on long notes, arpeggiated chords under the theme | **yes**: `cimbalom` | docs/ROMANIAN.md, docs/UKRAINIAN.md |
-| Baltic (Latvia, Lithuania, Estonia, Finland) | **kokle / kanklės / kannel / kantele** (box zither) | plucked, ringing, drones on low strings | **yes**: `kokle` | docs/LATVIAN.md |
-| Baltic / Central Europe | **dūdas / bagpipe** | constant pressure, drone under the chanter, grace-note articulation | **yes**: `dudas` (a Latvian bagpipe; a Highland or Galician pipe is a different chanter) | docs/LATVIAN.md |
-| Carpathians (Ukraine; also the Alps: alphorn) | **trembita** (long wooden horn) | natural harmonics: only roots and fifths, so it cannot play the theme: a call before the relay or the drone of the climax | **yes**: `trembita` | docs/UKRAINIAN.md |
+| Romania / Moldova | **nai** (pan flute) or lăutar **violin** | breathy chiff, slides, doina-style ornaments; violin grace notes and slides | **yes**: `nai`, `violin` (articulations) | docs/genres/romanian/README.md, docs/genres/joc_tiganesc/README.md |
+| Hungary / Romania / Ukraine | **cimbalom / țambal / tsymbaly** | tremolo rolls on long notes, arpeggiated chords under the theme | **yes**: `cimbalom` | docs/genres/romanian/README.md, docs/genres/ukrainian/README.md |
+| Baltic (Latvia, Lithuania, Estonia, Finland) | **kokle / kanklės / kannel / kantele** (box zither) | plucked, ringing, drones on low strings | **yes**: `kokle` | docs/genres/latvian/README.md |
+| Baltic / Central Europe | **dūdas / bagpipe** | constant pressure, drone under the chanter, grace-note articulation | **yes**: `dudas` (a Latvian bagpipe; a Highland or Galician pipe is a different chanter) | docs/genres/latvian/README.md |
+| Carpathians (Ukraine; also the Alps: alphorn) | **trembita** (long wooden horn) | natural harmonics: only roots and fifths, so it cannot play the theme: a call before the relay or the drone of the climax | **yes**: `trembita` | docs/genres/ukrainian/README.md |
 | France (also Hungary, Spain) | **hurdy-gurdy** (vielle à roue, tekerőlant, zanfona) | nasal melody string over drones, the trompette buzz on the beat | **yes**: `lira` (hurdy-gurdy, buzz) | MANUAL; [McCreary, God of War](https://bearmccreary.com/?p=14099) |
 | Spain / Portugal | **guitar** (nylon, flamenco rasgueado under the theme) | rasgueado strums, tremolo picking on the tune | **yes** partly: `acguitar` (nylon; rasgueado as fast strums [H]); Portuguese guitarra missing | MANUAL |
 | Balkans / Greece / Bulgaria | **kaval** (end-blown rim flute) or **bouzouki** | kaval: breathy, wide vibrato; bouzouki: tremolo-picked melody | **partly**: `ney` is an end-blown rim flute like the kaval [H]; bouzouki missing (`oud` tremolo as a stand-in) | MANUAL |
@@ -300,7 +300,7 @@ The brief (queue 13): triumph, encouragement and overcoming struggles together, 
 | Ireland / Scotland | **uilleann or Highland pipes**, **tin whistle**, **bodhrán** | pipes' cuts and rolls; whistle ornaments; frame-drum pulse | **missing** (dudas and `nai`/`ney` as stand-ins; no frame drum) | |
 | Italy | **mandolin** (tremolo) | tremolo-picked melody | **missing** (`oud` tremolo stand-in) | |
 | Pan-European (France, Italy, Germany, Balkans) | **accordion** | bellows swell, chords and melody, musette detune | **missing** | |
-| Ukraine | **bandura** | plucked, harp-like | **missing** (`kokle`/`cimbalom` near) | docs/UKRAINIAN.md |
+| Ukraine | **bandura** | plucked, harp-like | **missing** (`kokle`/`cimbalom` near) | docs/genres/ukrainian/README.md |
 | Poland / Central Europe | village **fiddle** band | violin with drones and grace notes | **yes**: `violin` | |
 
 A relay of five that the engine can play today [H]: **nai** (a), **kokle** (a'), **hurdy-gurdy / `lira`** (b), **lăutar violin** (a'', taking the anticipation), with **cimbalom** tremolo under the build and **trembita** calls opening Act I and sounding the tonic in the triumph; dūdas drones optional. Missing instruments that would widen the map (west and south): accordion, Irish/Scottish pipes or whistle, mandolin or bouzouki, a frame drum. Equal representation is not claimed: the choice is a musical one, said as such in the journal.

@@ -13,3 +13,4 @@ This step runs merged with Groove: the same output is also reviewed with [groove
 - `parts.joc_tiganesc.R5` **The band's changes are named per round, and are few.**
   - Evidence: the ledger's line per round; the bass and afterbeat parts per round.
   - Fail when: the ledger names no change for any round and every round's accompaniment is identical; or the layer changes in ways the ledger does not name; or the afterbeat pattern changes in most bars.
+

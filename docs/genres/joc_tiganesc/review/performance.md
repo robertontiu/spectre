@@ -17,3 +17,4 @@ Derived from [../performance.md](../performance.md). Only its `[judge]` rules, a
 - `performance.joc_tiganesc.R7` **Pickups and downbeats are bowed differently.**
   - Evidence: velocities and articulation marks of the three-sixteenth pickups and of the downbeats they lead to; the marks on fast runs.
   - Fail when: pickups are as loud as or louder than their downbeats in most phrases; or pickups and downbeats carry the same articulation throughout; or all fast runs have one uniform articulation with no slurred groups and no gaps.
+

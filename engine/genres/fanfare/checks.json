@@ -1,7 +1,7 @@
 {
  "extends": "base",
  "engine_genre": "fanfare",
- "_about": "Check settings of docs/genres/fanfare/*.md ('Shared rules, configured', 'Shared rules, overridden', 'Checks needed'). Reasons name the doc rule; values the docs mark hand-tuned stay hand-tuned here. The master settings and the target curve come from engine/genres.json `fanfare` (target fanfare_band, measured: docs/genres/fanfare/reference.md).",
+ "_about": "Check settings of docs/genres/fanfare/*.md ('Shared rules, configured', 'Shared rules, overridden', 'Checks needed'). Reasons name the doc rule; values the docs mark hand-tuned stay hand-tuned here. The master settings and the target curve come from engine/genres.json `fanfare` (target fanfare_band, measured: docs/genres/fanfare/README.md).",
  "checks": {
   "brief.in_genre_range": [
    "error",

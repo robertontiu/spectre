@@ -9,3 +9,4 @@ Derived from [../brief.md](../brief.md). Only its `[judge]` rules, as goals. Rea
 - `brief.fanfare.R2` **The brief names the dance and what the music is for.**
   - Evidence: the brief's `constraints` and `proposed` fields; the ledger's decisions.
   - Fail when: no dance type is named (hora, sârba, bătută, manea, march, or a borrowed tune); or the brief does not say what the music is for (a wedding dance, a guest's march, a farewell, a concert piece).
+

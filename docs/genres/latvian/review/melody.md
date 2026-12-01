@@ -15,3 +15,4 @@ Derived from [../melody.md](../melody.md). Only its `[judge]` rules, as goals. R
 - `melody.latvian.R5` **The theme is a short repeating cell.**
   - Evidence: the theme's phrase marks in the melody layer; the motif the ledger names.
   - Fail when: the theme's basic phrase is longer than 4 bars (2 in a brief that names the recited style), or it does not return as a repeat or small variant within its section form.
+

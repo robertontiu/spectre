@@ -13,3 +13,4 @@ Derived from [../palette.md](../palette.md). Only its `[judge]` rules, as goals.
 - `palette.fanfare.R4` **The lead horn is named, with its ornament plan where it has no marks.**
   - Evidence: the track with the role `lead`; the ledger's decisions and open items.
   - Fail when: no lead horn is named (in `instrument` mode); or the lead is a clarinet or a trumpet and the ledger does not say how graces, trills and tongued runs will be performed on it. Passes without a plan when the lead is the alto saxophone. Does not apply in `vocal_ready` mode.
+

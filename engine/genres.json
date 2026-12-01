@@ -84,14 +84,14 @@
         "target": "ua_dakhabrakha",
         "lufs": -12.0,
         "eq": 0.4,
-        "note": "stop-gap, thin: n 48, one act; docs/UKRAINIAN.md 'Granularity'"
+        "note": "stop-gap, thin: n 48, one act; docs/genres/ukrainian/README.md 'Granularity basis'"
       },
       "lv_folkpop": {
         "label": "Latvian band-led folk-pop",
         "target": "lv_folk_nometal",
         "lufs": -12.0,
         "eq": 0.4,
-        "note": "stop-gap, thin: n 26, two acts; docs/LATVIAN.md 'Granularity'"
+        "note": "stop-gap, thin: n 26, two acts; docs/genres/latvian/README.md 'Granularity basis'"
       },
       "ro_fusion": {
         "label": "Romanian folk fusion",
@@ -99,7 +99,7 @@
         "eq": 0.6,
         "lufs": -11.0,
         "translate": 0.3,
-        "note": "unless the 808 dominates (then `default`); `joc` master_by_strand, fusion; docs/ROMANIAN.md; translate 0.3 (hand-tuned, 2026-12-01): the measured curve is 1.5-8.5 dB lower at 31.5-80 Hz than hiphop_2015 and has no dominant 808, so the same as joc's fusion strand (docs/genres/romanian/master.md)"
+        "note": "unless the 808 dominates (then `default`); `joc` master_by_strand, fusion; docs/genres/romanian/README.md; translate 0.3 (hand-tuned, 2026-12-01): the measured curve is 1.5-8.5 dB lower at 31.5-80 Hz than hiphop_2015 and has no dominant 808, so the same as joc's fusion strand (docs/genres/romanian/master.md)"
       }
     },
     "length": "2:30-3:30",
@@ -119,7 +119,7 @@
       "target curve: hip-hop average spectrum, Pestana, Ma, Reiss, Barbosa & Black (2013), AES 135th Convention, Fig. 5, converted to 1/3-octave bands (see docs/MASTERING.md)",
       "everything else: as `trap`",
       "tempo, form, loudness, width, role (researched 2026-11-24): docs/HIPHOP.md, section Configuration (Mixgraph hip-hop and trap tempo data, Berklee Today, eMastered, iZotope 2024, Soundfly, Splice)",
-      "eras, scenes and strands (2026-11-25): docs/HIPHOP.md 'Granularity' (MusicBrainz + AcousticBrainz via tools/refcurve.py: boom bap 1988-1999 and 2010-2021, trap AND hip hop 2009-2021, East Coast, West Coast and Southern tags 1990-2009, cloud rap 2012-2021); Ukrainian and Latvian folk sets: docs/UKRAINIAN.md and docs/LATVIAN.md 'Granularity'"
+      "eras, scenes and strands (2026-11-25): docs/HIPHOP.md 'Granularity' (MusicBrainz + AcousticBrainz via tools/refcurve.py: boom bap 1988-1999 and 2010-2021, trap AND hip hop 2009-2021, East Coast, West Coast and Southern tags 1990-2009, cloud rap 2012-2021); Ukrainian and Latvian folk sets: docs/genres/ukrainian/README.md and docs/genres/latvian/README.md 'Granularity basis'"
     ]
   },
   "hiphop_golden": {
@@ -397,8 +397,8 @@
   },
   "joc": {
     "name": "Joc țigănesc: Romanian lăutar wedding dance music (solo violin, guitar, bass, percussion)",
-    "doc": "docs/JOC_TIGANESC.md",
-    "status": "researched 2026-11-24; the tonal target reuses the measured `rock` curve until the folk curve of Pestana et al. 2013 (Fig. 5) can be extracted; since 2026-11-25 the tonal target is `joc_taraf` (measured, provenance below; the published masters used `rock`: `--published`); 2026-11-25: regions and scenes researched (docs/ROMANIAN.md 'Regions, scenes and eras'), per-subdivision settings in `master_by_strand`; 2026-11-26: master lufs -11 -> -13 (the owner's decision, following the research: the measured taraf median; track 010 remastered at -13)",
+    "doc": "docs/genres/joc_tiganesc/README.md",
+    "status": "researched 2026-11-24; the tonal target reuses the measured `rock` curve until the folk curve of Pestana et al. 2013 (Fig. 5) can be extracted; since 2026-11-25 the tonal target is `joc_taraf` (measured, provenance below; the published masters used `rock`: `--published`); 2026-11-25: regions and scenes researched (docs/genres/romanian/ (brief.md, palette.md; README)), per-subdivision settings in `master_by_strand`; 2026-11-26: master lufs -11 -> -13 (the owner's decision, following the research: the measured taraf median; track 010 remastered at -13)",
     "master": {
       "target": "joc_taraf",
       "lufs": -13.0,
@@ -424,7 +424,7 @@
     "target_date": "2026-11-25",
     "target_change": "2026-11-25: rock -> joc_taraf: the measured string taraf instead of the borrowed `rock` curve (aligned at 500 Hz-2 kHz): +2 to +4 dB at 40-80 Hz, -4 to -5 dB at 125-250 Hz and -3 to -7 dB from 4 kHz up; eq lowered to 0.4 because one band's records stand for the genre",
     "master_by_strand": {
-      "note": "which master settings each kind of Romanian folk brief uses (docs/ROMANIAN.md 'Regions, scenes and eras', 'Mastering by subdivision'); read by `studio.py master --genre joc --strand <name>`. Region and scene are named in the brief; a Romanian folk brief that names none takes 'fusion' (a joc brief takes `master`, the taraf). All keep translate 0.3 and mono_below 120 (no scene-specific source; AcousticBrainz has no width data); eq values are hand-tuned to each set's size and spread. No scene takes the dynamic path (`dynamics` keep): the taraf measures dynamic complexity 3.7, fanfare 3.0, fusion 3.3 (docs/ROMANIAN.md), as dynamic as pop masters; only the band-limited period recordings (4.9) move more, and they are not a target",
+      "note": "which master settings each kind of Romanian folk brief uses (docs/genres/romanian/ (brief.md, palette.md; README), 'Mastering by subdivision'); read by `studio.py master --genre joc --strand <name>`. Region and scene are named in the brief; a Romanian folk brief that names none takes 'fusion' (a joc brief takes `master`, the taraf). All keep translate 0.3 and mono_below 120 (no scene-specific source; AcousticBrainz has no width data); eq values are hand-tuned to each set's size and spread. No scene takes the dynamic path (`dynamics` keep): the taraf measures dynamic complexity 3.7, fanfare 3.0, fusion 3.3 (docs/genres/romanian/README.md), as dynamic as pop masters; only the band-limited period recordings (4.9) move more, and they are not a target",
       "taraf": {
         "target": "joc_taraf",
         "eq": 0.4,
@@ -489,17 +489,17 @@
     "hand_tuned": [
       "translate 0.3",
       "change_rate (derived from the dance form; the exact rate is craft)",
-      "eq 0.4: the era assessment's recommendation for a loose reference curve (docs/JOC_TIGANESC.md)",
-      "master_by_strand: eq per subdivision, and the settings of the unmeasured regions and scenes (acoustic_unmeasured, urban_period, wedding_band; docs/ROMANIAN.md)"
+      "eq 0.4: the era assessment's recommendation for a loose reference curve (docs/genres/joc_tiganesc/README.md)",
+      "master_by_strand: eq per subdivision, and the settings of the unmeasured regions and scenes (acoustic_unmeasured, urban_period, wedding_band; docs/genres/romanian/README.md)"
     ],
     "sources": [
-      "length: seven Taraf de Haidouks recordings on AcousticBrainz, 2:51-7:14, median 5:21 (docs/JOC_TIGANESC.md, Sources)",
+      "length: seven Taraf de Haidouks recordings on AcousticBrainz, 2:51-7:14, median 5:21 (docs/genres/joc_tiganesc/README.md, Sources)",
       "form and tempo: the reference score's four passes at quarter = 50/70/90/110; Dans Tiganesc Rar (6/8) then Repede (2/4) (https://socalfolkdance.org/dances/D/Dans_Tiganesc_Rar-Dans_Tignanesc_Repede.pdf); slow-medium-fast-faster order and accelerations (https://en.wikipedia.org/wiki/Gypsy_style); AcousticBrainz tempo estimates 94-172 bpm",
       "role: the primas leads (https://en.wikipedia.org/wiki/Romanian_folk_violin); a wedding band with violin, guitar, string bass, accordions, cimbalom and a vocalist (Beissinger 2007, https://journals.ku.edu/folklorica/article/view/3757)",
       "loudness: folk masters -14 to -10 LUFS, LRA at least 6 LU (https://www.sageaudio.com/articles/mastering-for-folk-music); acoustic genres near -16 (RoEx, advice); chart average -8.3 (iZotope 2024)",
       "tonal balance: acoustic genres show a natural top-end decay; folk has the lowest spectral centroid, 603 Hz (Pestana et al. 2013); `rock` is the measured curve with the steepest top of the three available",
-      "lufs -13 (owner's decision 2026-11-26, following the research; until then -11, hand-tuned inside the sourced folk range of -14 to -10): the median estimated loudness of the 103 Taraf de Haidouks recordings behind joc_taraf (middle half -15.5 to -12.1; docs/ROMANIAN.md 'Mastering by subdivision'); -12 at most for a dance-floor version",
-      "regions and scenes (2026-11-25): docs/ROMANIAN.md 'Regions, scenes and eras' and docs/JOC_TIGANESC.md 'Where the joc sits': dialects after Bartók and Brăiloiu (Wikipedia, 'Romanian traditional music'); instrumentation, dances and meters by region (eliznik.org.uk); Maramureș (Rădulescu & Bouët, Smithsonian Folkways UNES 08310); the Transylvanian Plain (Kotansky; Fonó's Buza); manele (RomArchive); current listening (Europa Liberă / INSCOP 2023); loudness and spectra per scene measured on AcousticBrainz via tools/refcurve.py (n 56-138 per scene; manele and muzică populară too thin)"
+      "lufs -13 (owner's decision 2026-11-26, following the research; until then -11, hand-tuned inside the sourced folk range of -14 to -10): the median estimated loudness of the 103 Taraf de Haidouks recordings behind joc_taraf (middle half -15.5 to -12.1; docs/genres/romanian/master.md); -12 at most for a dance-floor version",
+      "regions and scenes (2026-11-25): docs/genres/romanian/ (brief.md, palette.md; README) and docs/genres/joc_tiganesc/README.md 'Where the joc sits': dialects after Bartók and Brăiloiu (Wikipedia, 'Romanian traditional music'); instrumentation, dances and meters by region (eliznik.org.uk); Maramureș (Rădulescu & Bouët, Smithsonian Folkways UNES 08310); the Transylvanian Plain (Kotansky; Fonó's Buza); manele (RomArchive); current listening (Europa Liberă / INSCOP 2023); loudness and spectra per scene measured on AcousticBrainz via tools/refcurve.py (n 56-138 per scene; manele and muzică populară too thin)"
     ]
   },
   "caroling": {
@@ -1322,7 +1322,7 @@
       "instrumentation, repertoire, learning by ear, ornaments, tonguing, modes, periods, the improvisation section: A. Toledo, 'World Music, Creative Reinterpretation, and the East Moldavian Roma Tradition', PhD thesis, Goldsmiths, University of London, 2013 (fieldwork in Zece Prajini, 2006): https://research.gold.ac.uk/id/eprint/9691/",
       "history, regions, roles: https://eliznik.org.uk/traditions-in-romania/traditional-music/brass-and-fanfare/",
       "the band: https://en.wikipedia.org/wiki/Fanfare_Cioc%C4%83rlia ; a second village band (13 players, hora, sarba, batuta): https://songlines.co.uk/review/collection-of-traditional-musics-31-peasant-brass-bands-from-moldavia",
-      "catalogue: MusicBrainz + AcousticBrainz, tools/catalogue_stats.py albums fanfare and tools/refcurve.py (data/catalogue_references.json albums.fanfare, target fanfare_band), 2026-12-01; docs/genres/fanfare/reference.md 'Catalogue measurements'"
+      "catalogue: MusicBrainz + AcousticBrainz, tools/catalogue_stats.py albums fanfare and tools/refcurve.py (data/catalogue_references.json albums.fanfare, target fanfare_band), 2026-12-01; docs/genres/fanfare/README.md 'Catalogue measurements'"
     ]
   },
   "caroling_crooner": {
@@ -1427,7 +1427,7 @@
       "kontra rhythms, tempos, dances: I. Pávai, Az erdélyi és a moldvai magyarság népi tánczenéje (1993), pp. 87-95; Z. Szalay's review of Pávai, Hungarian Folk Dance Music of Transylvania (2020), Bulletin of the Transilvania University of Brașov VIII 14(63) 2021, doi 10.31926/but.pa.2021.14.63.3.19",
       "kontra, harmonisation, dance cycles by village: P. Árendás, A kontra mint kísérőhangszer a 20. századi erdélyi vonós népzenében (DLA, 2018), doi 10.18132/LFZE.2018.17",
       "the Mezőség cycle: Y. Kotansky, Mezőségi táncok, https://socalfolkdance.org/articles/mezosegi_tancok_kotansky.htm",
-      "catalogue: MusicBrainz + AcousticBrainz, tools/catalogue_stats.py albums transylvania_strings and tools/refcurve.py (data/catalogue_references.json albums.transylvania_strings, target transylvania_strings), 2026-12-01; docs/genres/transylvania_strings/reference.md 'Catalogue measurements'"
+      "catalogue: MusicBrainz + AcousticBrainz, tools/catalogue_stats.py albums transylvania_strings and tools/refcurve.py (data/catalogue_references.json albums.transylvania_strings, target transylvania_strings), 2026-12-01; docs/genres/transylvania_strings/README.md 'Catalogue measurements'"
     ]
   },
   "romanian": {

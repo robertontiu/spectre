@@ -7,3 +7,4 @@ Derived from [../harmony.md](../harmony.md). Only its `[judge]` rules, as goals.
 - `harmony.romanian.R3` **The chart's home is the tune's.**
   - Evidence: the chart's drone or tonic per section; the mode and centre in the Melody ledger block; the theme's last notes.
   - Fail when: the drone or tonic is on a pitch other than the one the config names for this tradition and the ledger gives no reason.
+

@@ -92,7 +92,7 @@
     }
   },
   "joc": {
-    "source": "docs/JOC_TIGANESC.md 'Layering and EQ carving': general acoustic-instrument guidance (iZotope, Beat Kitchen, Thinkspace) applied to the band [H]; light moves",
+    "source": "docs/genres/joc_tiganesc/mix.md: general acoustic-instrument guidance (iZotope, Beat Kitchen, Thinkspace) applied to the band [H]; light moves",
     "tolerance_db": 9,
     "core": ["lead", "acoustic|guitar", "bass", "kick|perc"],
     "roles": {
@@ -302,7 +302,7 @@
     }
   },
   "fanfare": {
-    "source": "no source on mixing a village brass band was read (docs/genres/fanfare/mix.md): the joc map (general acoustic-instrument guidance, docs/JOC_TIGANESC.md) for the lead horn or reed, the tuba as bass and the big drum as kick; the brass row of the caroling map (iZotope EQ cheat sheet, via docs/CAROLING.md) for the afterbeat horns. All rows hand-tuned [H]; light moves",
+    "source": "no source on mixing a village brass band was read (docs/genres/fanfare/mix.md): the joc map (general acoustic-instrument guidance, docs/genres/joc_tiganesc/README.md) for the lead horn or reed, the tuba as bass and the big drum as kick; the brass row of the caroling map (iZotope EQ cheat sheet, via docs/CAROLING.md) for the afterbeat horns. All rows hand-tuned [H]; light moves",
     "tolerance_db": 9,
     "inherit": "joc",
     "core": ["lead", "brass", "bass", "kick|perc"],
@@ -312,7 +312,7 @@
     }
   },
   "transylvania_strings": {
-    "source": "no source on mixing a village string band was read: the joc map (general acoustic-instrument guidance, docs/JOC_TIGANESC.md) for the fiddle and the bass; the kontra (role keys or strings) takes the joc acoustic row, its high-pass under its lowest string G3 (196 Hz, Arendas 2018). All rows hand-tuned [H]; light moves",
+    "source": "no source on mixing a village string band was read: the joc map (general acoustic-instrument guidance, docs/genres/joc_tiganesc/README.md) for the fiddle and the bass; the kontra (role keys or strings) takes the joc acoustic row, its high-pass under its lowest string G3 (196 Hz, Arendas 2018). All rows hand-tuned [H]; light moves",
     "tolerance_db": 9,
     "inherit": "joc",
     "core": ["lead", "keys|strings|pad", "bass"],

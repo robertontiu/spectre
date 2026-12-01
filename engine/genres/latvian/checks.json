@@ -61,7 +61,7 @@
   "melody.climax": [
    "off",
    null,
-   "melody.md: melody.general.R9 off; a cell of three to five tones states its top tone in every bar (reference.md 'Modes and rhythm')"
+   "melody.md: melody.general.R9 off; a cell of three to five tones states its top tone in every bar (melody.md; README research)"
   ],
   "melody.motif_recurrence": [
    "warn",
@@ -143,7 +143,7 @@
      }
     }
    },
-   "groove.md groove.latvian.R1: kit and 808 straight (swing 50-52%, CRAFT.md 1); folk percussion and plucked afterbeats 0-30 ms late (LESSONS.md 005, 008; ceiling hand-tuned)"
+   "groove.md groove.latvian.R1: kit and 808 straight (swing 50-52%, the v1 beat-craft notes); folk percussion and plucked afterbeats 0-30 ms late (tested tracks; ceiling hand-tuned)"
   ],
   "clarity.masked_share": [
    "warn",
@@ -151,21 +151,21 @@
     "bass_max": 0.45,
     "lead_max": 0.35
    },
-   "groove.md groove.latvian.R4, mix.md mix.latvian.R2, mix.md mix.latvian.R3: 808 against kick at most 45%, the lead at most 35% (LESSONS.md remix pass); hand-tuned"
+   "groove.md groove.latvian.R4, mix.md mix.latvian.R2, mix.md mix.latvian.R3: 808 against kick at most 45%, the lead at most 35% (a tested remix); hand-tuned"
   ],
   "loops.run_bars": [
    "error",
    {
     "max_bars": 8
    },
-   "groove.general.R10, form.general.R6: over 8 bars (PRODUCTION.md 4c)"
+   "groove.general.R10, form.general.R6: over 8 bars (the v1 production notes)"
   ],
   "form.bar_counts": [
    "error",
    {
     "unit": 4
    },
-   "form.md form.general.R1: multiples of 4 (CRAFT.md 6)"
+   "form.md form.general.R1: multiples of 4 (the v1 beat-craft notes)"
   ],
   "tension.respiro_rise": [
    "off",
@@ -175,7 +175,7 @@
   "clarity.lowmid_crowd": [
    "warn",
    4,
-   "parts.md parts.latvian.R1: at most 4 sources within 10 dB at 150-400 Hz (PRODUCTION.md 6, hand-tuned)"
+   "parts.md parts.latvian.R1: at most 4 sources within 10 dB at 150-400 Hz (the v1 production notes, hand-tuned)"
   ],
   "parts.chart_fidelity": [
    "error",
@@ -207,7 +207,7 @@
      30
     ]
    },
-   "performance.md performance.latvian.R2: SD 4-25 ms or a declared placement 5-30 ms late; max 60 ms; autocorrelation 0.2 (LESSONS.md 005, 006; shared defaults)"
+   "performance.md performance.latvian.R2: SD 4-25 ms or a declared placement 5-30 ms late; max 60 ms; autocorrelation 0.2 (tested tracks; shared defaults)"
   ],
   "performance.breath": [
    "error",
@@ -246,7 +246,7 @@
     "window_hz": [280, 355],
     "window_db": [-4, 3]
    },
-   "mix.md mix.latvian.R1: within 4 dB of the strand's target; the 315 Hz third octave (window 280-355 Hz) at most +3 dB over it (the fixed case measured +2.9 dB, the boxy one +6.7 dB; LESSONS.md session 006)"
+   "mix.md mix.latvian.R1: within 4 dB of the strand's target; the 315 Hz third octave (window 280-355 Hz) at most +3 dB over it (the fixed case measured +2.9 dB, the boxy one +6.7 dB; a tested track)"
   ],
   "mix.lead_level": [
    "warn",

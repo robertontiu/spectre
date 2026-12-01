@@ -199,7 +199,7 @@ Step names are the recommended ones from section 7. "+" means merged into one ac
 - Entirely [I] as an order: tune-first from the tradition, then the hip hop order. The three genres may share this workflow shape and differ only in configs; under V2's flat rule that is three copies.
 
 ### Joc țigănesc
-**Family:** oral tradition, dance band. **Order:** Brief (the dance and its tempo: function first) → Melody (the strains) → Harmony (conventional accompaniment harmony) → Groove + Parts merged (the taraf's roles: accompaniment rhythm, bass) → Form (the chain of strains, accelerations) → Performance (**the main step**: the violin's ornaments, slides and bowing; JOC_TIGANESC.md "what an expert will listen for" [R]) → Mix → Holistic → Master.
+**Family:** oral tradition, dance band. **Order:** Brief (the dance and its tempo: function first) → Melody (the strains) → Harmony (conventional accompaniment harmony) → Groove + Parts merged (the taraf's roles: accompaniment rhythm, bass) → Form (the chain of strains, accelerations) → Performance (**the main step**: the violin's ornaments, slides and bowing; docs/genres/joc_tiganesc/brief.md [R]) → Mix → Holistic → Master.
 - Roles [V: encyclopedic]. Detail skipped; Palette is casting.
 
 ---
@@ -349,4 +349,4 @@ V2's rule: a style is its own genre when the research shows a different **workfl
 - Wikipedia: "Contrafact", "Bebop", "Hard bop", "Modal jazz".
 
 **In this repo [R]**
-- docs/JAZZ.md (strands, swing numbers, catalogue measurements, mastering per strand), docs/TRANCE.md, docs/PSYTRANCE.md, docs/TECHNO.md, docs/POP_ROCK.md, docs/LATIN_POP.md, docs/JOC_TIGANESC.md, docs/ROMANIAN.md, docs/LATVIAN.md, docs/UKRAINIAN.md, docs/V2.md sections 2-5 and 9.
+- docs/JAZZ.md (strands, swing numbers, catalogue measurements, mastering per strand), docs/TRANCE.md, docs/PSYTRANCE.md, docs/TECHNO.md, docs/POP_ROCK.md, docs/LATIN_POP.md, docs/genres/joc_tiganesc/README.md, docs/genres/romanian/README.md, docs/genres/latvian/README.md, docs/genres/ukrainian/README.md, docs/V2.md sections 2-5 and 9.

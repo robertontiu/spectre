@@ -9,3 +9,4 @@ This step runs merged with Parts: the same output is also reviewed with [parts.m
 - `groove.joc_tiganesc.R3` **The percussion grows with the room.**
   - Evidence: the percussion voices per round in the ledger and the groove layer; the form's rounds, if the form exists yet (on a re-run).
   - Fail when: the ledger does not give the percussion per round; or the first dance round has as many percussion voices as the fullest; or claps and snaps play from the first dance round and the ledger gives no reason.
+

@@ -13,3 +13,4 @@ The shared goal `harmony.general.R12` (a named surprise) passes when the ledger 
 - `harmony.joc_tiganesc.R4` **One harmonisation per strain.**
   - Evidence: the chart of each strain as used in each round; the differences the ledger lists.
   - Fail when: the same strain has a different progression in different rounds beyond the listed differences (a transitional chord, the final tonic major, a held dominant).
+

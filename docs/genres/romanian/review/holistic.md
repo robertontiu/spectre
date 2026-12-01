@@ -5,3 +5,4 @@ Derived from [../holistic.md](../holistic.md). Only its `[judge]` rules, as goal
 ## Goals
 
 No genre goals. This genre's config for the step has no `[judge]` rule; the shared reviewer doc applies alone.
+

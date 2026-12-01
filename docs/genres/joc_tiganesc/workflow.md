@@ -25,19 +25,19 @@ V2 2.2 row: `B → M → H → [G+A] → F → X`, skipped `D, (P)`, loop-back `
 
 | Part of the row | Verdict | Evidence |
 |---|---|---|
-| Melody before Harmony | **confirmed** | In Romanian village and lăutar music the accompanying harmony is "le produit d'une acculturation tardive" (the product of a late acculturation) laid on a monodic repertoire, and the accompaniment is "subordonné" to a melodic language that "n'est point tributaire de la tonalité ouest-européenne"; "tout accord doit soutenir autant de sons que possible de la mélodie accompagnée" [V: Rădulescu 1993, read 2026-11-30]. Lăutari play "by ear, without notation" [R: reference/tradition.md] |
+| Melody before Harmony | **confirmed** | In Romanian village and lăutar music the accompanying harmony is "le produit d'une acculturation tardive" (the product of a late acculturation) laid on a monodic repertoire, and the accompaniment is "subordonné" to a melodic language that "n'est point tributaire de la tonalité ouest-européenne"; "tout accord doit soutenir autant de sons que possible de la mélodie accompagnée" [V: Rădulescu 1993, read 2026-11-30]. Lăutari play "by ear, without notation" [R: the v1 joc research (tradition)] |
 | Harmony is conventional and light | **confirmed** | chords "ne visant que les points essentiels et stables de la mélodie"; progressions by fifth, mostly descending; the last half of the cadential phrase "obligatoirement" on the tonic chord [V: Rădulescu 1993] |
-| Groove and Parts merged | **confirmed** | "Les accords sont exposés à travers une formule mélodique et rythmique d'accompagnement nommée țiitură": the chord, its voicing and its rhythm are one formula; there are about ten basic formulas, and "l'accompagnement d'une certaine pièce recourt à une seule țiitură" [V: Rădulescu 1993]. The bass on the beats and the chords on the afterbeats are one "oom-pa" [R: reference/mix-and-master.md, Configuration, "Meter and feel"]. Splitting drum patterns from the afterbeat and bass would split one craft |
-| The bass belongs to Parts | **confirmed** (inside the merged step) | a played part: roots and fifths on the beats, approach notes, glides [R: reference/band-and-patterns.md] |
+| Groove and Parts merged | **confirmed** | "Les accords sont exposés à travers une formule mélodique et rythmique d'accompagnement nommée țiitură": the chord, its voicing and its rhythm are one formula; there are about ten basic formulas, and "l'accompagnement d'une certaine pièce recourt à une seule țiitură" [V: Rădulescu 1993]. The bass on the beats and the chords on the afterbeats are one "oom-pa" [R: the v1 joc research (mix-and-master), Configuration, "Meter and feel"]. Splitting drum patterns from the afterbeat and bass would split one craft |
+| The bass belongs to Parts | **confirmed** (inside the merged step) | a played part: roots and fifths on the beats, approach notes, glides [R: the v1 joc research (band-and-patterns)] |
 | Form after the band, before Performance | **confirmed, by inference** | the form is the chain of rounds, "faster each round" [R: Configuration, Form]; the primaș decides it while playing, and the band must "le suivre promptement" [V: Rădulescu 1993]. For step agents the chain must exist before the per-round variation is performed. The position is [I], as in producer-workflow.md |
-| Performance is the main step | **confirmed** | "what an expert will listen for" is entirely performance: left hand, bow, ornaments, intonation [R: reference/violin-idiom.md]; lăutari add "an improvisation or a trill" to the melody [R: Configuration, "Rate of change"] |
+| Performance is the main step | **confirmed** | "what an expert will listen for" is entirely performance: left hand, bow, ornaments, intonation [R: the v1 joc research (violin-idiom)]; lăutari add "an improvisation or a trill" to the melody [R: Configuration, "Rate of change"] |
 | Loop-back X ↔ M | **confirmed** | each round is a variation; where a variation changes the pitches of a strain and not only its ornaments, the changed line is Melody's (see "Who owns the variation") |
 | Detail skipped | **confirmed** | no effect transitions in the idiom; the rolls into a new round are the drummer's (Groove), the accelerando and the final stop are Form's [I]; producer-workflow.md 7, point 9 [R] |
 | (P) light | **confirmed, and given a position** | see change 1 |
 
 ## Changes to the V2 row (flagged)
 
-1. **Palette gets a fixed position: right after Brief.** The V2 row lists `(P)` as light without placing it. Casting comes first because the key is chosen for the violin's open strings (the reference tune sits on the D and A strings with a pedal-like return to the open D [R: reference/violin-idiom.md]) and because the strand (taraf, wedding band; the fanfare is now its own genre) decides which instruments hold the țiitură. [I].
+1. **Palette gets a fixed position: right after Brief.** The V2 row lists `(P)` as light without placing it. Casting comes first because the key is chosen for the violin's open strings (the reference tune sits on the D and A strings with a pedal-like return to the open D [R: the v1 joc research (violin-idiom)]) and because the strand (taraf, wedding band; the fanfare is now its own genre) decides which instruments hold the țiitură. [I].
 2. **A second loop-back, X → [G+A], is added.** Where the primaș takes a breathing space or lingers on the dominant, the band has to hold with it: "imposent à leurs subordonnés de les suivre promptement et de synchroniser leurs changements harmoniques" [V: Rădulescu 1993]. In v2 that is a request from Performance to the merged step (a held bar, a stop), never an edit.
 3. **No merge doc exists for Groove + Parts.** The shared library has merge docs only for Song and Loop. Until one exists, the merged agent reads both shared docs, both genre configs ([groove.md](groove.md), [parts.md](parts.md)) and the section below. Reported as a needed shared-doc change.
 
@@ -59,7 +59,7 @@ V2 2.2 row: `B → M → H → [G+A] → F → X`, skipped `D, (P)`, loop-back `
 ## Priority between steps (the tie-breaker, V2 7.3)
 
 1. **Melody and Performance** (the violin). The accompaniment is subordinate to the tune [V: Rădulescu 1993]; "the violin leads throughout" [R].
-2. **Groove and Parts.** With one exception that outranks the first line: **in the dance sections the band's time wins.** "The bass and the afterbeat never waver; the violin's freedom is heard against them" [R: reference/tradition.md "Chaos"]; the accompaniment is the metric anchor and soloists are expected to compensate their rubato [V: Rădulescu 1993]. A conflict about *time* is settled for Groove; a conflict about *notes* for the violin.
+2. **Groove and Parts.** With one exception that outranks the first line: **in the dance sections the band's time wins.** "The bass and the afterbeat never waver; the violin's freedom is heard against them" [R: the v1 joc research (tradition) "Chaos"]; the accompaniment is the metric anchor and soloists are expected to compensate their rubato [V: Rădulescu 1993]. A conflict about *time* is settled for Groove; a conflict about *notes* for the violin.
 3. **Harmony.**
 4. **Form.**
 5. **Mix**, then **Master**.
@@ -75,7 +75,7 @@ The order of 3-5 is [I].
 | Mode | What changes |
 |---|---|
 | `instrument` (default) | the violin leads, as the genre has always been written |
-| `vocal_ready` | the violin's tune is not played; the band plays the dance; `exports/guide_melody.mid` carries the strains. **Caveat:** the strains are violin writing (16th-note runs to B♭5) and are not singable as they stand; the Melody step writes a plainer guide line inside a voice's range and says so. A dance tune with a sung lead is a song genre of the same world, not a joc [R: reference/voice-mode.md] |
+| `vocal_ready` | the violin's tune is not played; the band plays the dance; `exports/guide_melody.mid` carries the strains. **Caveat:** the strains are violin writing (16th-note runs to B♭5) and are not singable as they stand; the Melody step writes a plainer guide line inside a voice's range and says so. A dance tune with a sung lead is a song genre of the same world, not a joc [R: the v1 joc research (voice-mode)] |
 
 **Wordless calls and shouts are instruments** (owner decision 2026-12-01, V2 section 9): an open-vowel shout ("ah", "hey"), a clap-along cry or a wordless slow opening line is a `vox2` track with `vox: "instrument"`, never the lead. They belong to the dancers' layer (Groove + Parts) and follow the rules of parts.md and performance.md "Calls and shouts". Worded shouts and the `voice` mode were removed 2026-12-01 with voice work: Spectre makes instrumentals only.
 
@@ -88,4 +88,4 @@ The order of 3-5 is [I].
 ## Sources
 
 - [V] S. Rădulescu (1993), "L'accompagnement harmonique dans la musique paysanne roumaine", *Cahiers d'ethnomusicologie* 6: http://journals.openedition.org/ethnomusicologie/1388 (read through a summarising fetch with quotations, 2026-11-30; the page numbers were not captured).
-- [R] docs/v2/producer-workflow.md 2.5, 7; docs/V2.md 2.1, 2.2, 9; the reference files of this folder; docs/LESSONS.md (010).
+- [R] docs/v2/producer-workflow.md 2.5, 7; docs/V2.md 2.1, 2.2, 9; the reference files of this folder; the v1 lessons (010).
