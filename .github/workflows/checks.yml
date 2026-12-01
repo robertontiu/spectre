@@ -1,8 +1,8 @@
-# Docs lint and the fast v2 checks, on every push and pull request (docs/MANUAL.md "Checks").
-# Python only, no secrets, nothing renders: tools/docs_lint.py (step docs, genre configs, reviewer goals and the
-# check registry agree), tools/test_checks.py (the registry on synthetic fixtures), tools/test_v2_flow.py and the
+# The fast v2 checks, on every push and pull request (docs/MANUAL.md "Checks"). Docs lint is not run here (the
+# owner's CI minutes): agents run tools/docs_lint.py locally before committing docs.
+# Python only, no secrets, nothing renders: tools/test_checks.py (the registry on synthetic fixtures), tools/test_v2_flow.py and the
 # non-render parts of tools/v2_smoke.py. Separate from deploy-site.yml, which only deploys the site.
-name: Docs lint and v2 checks
+name: v2 checks
 on:
   push:
     paths: ["docs/**", "engine/**", "tools/**", "examples/**", ".github/workflows/checks.yml"]
@@ -22,8 +22,6 @@ jobs:
           python-version: "3.12"
       - name: Install the engine's analysis libraries (no voice, Whisper or bucket packages)
         run: pip install "numpy>=2.0" "scipy>=1.13" "pedalboard>=0.9" "soundfile>=0.12" "pyloudnorm>=0.1.1" "matplotlib>=3.8" "pyyaml>=6.0" pytest
-      - name: Docs lint
-        run: python3 tools/docs_lint.py
       - name: Check registry tests
         if: always()
         run: python3 -m pytest -q tools/test_checks.py tools/test_v2_flow.py tools/test_checks_jazz.py tools/test_checks_fanfare.py tools/test_checks_transylvania_strings.py tools/test_checks_folk.py tools/test_checks_popscore.py tools/test_checks_electronic.py tools/test_checks_caroling_crooner.py tools/test_checks_pop_rock.py tools/test_send_rides.py tools/test_mix_meters.py
