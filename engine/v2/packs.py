@@ -7,7 +7,8 @@ Every pack is a dict (JSON for the orchestrator) and a markdown rendering (the a
                               merge's doc first), the original prompt, the whole ledger with the locks in force, the
                               open items handed forward, why it runs (first run, a request, a ruling, an invalidation,
                               a review fix with the reviewer's items), the lead mode, its layers and its enqueue rights.
-                              In voice mode Performance and Mix also get the vocal docs (docs/voice/).
+                              In voice mode Performance and Mix also get the vocal docs (docs/voice/). A ported track
+                              (engine/v2/port.py) adds "The port": the mode, the source, the reference and what to keep.
   review_pack(sdir, unit)     the reviewer (prompts/v2/reviewer.md, Sonnet): the reviewer docs ([judge] goals) of the
                               unit, the OUTPUT (its layers, its ledger block, the mechanical check results with warns
                               as context, the latest views; for performance and melody each section's statement,
@@ -77,6 +78,59 @@ def original_prompt(sdir):
 def lead_mode(sdir, st=None):
     br = LY.read_layers(os.path.join(sdir, "project")).get("brief", {})
     return LIB.lead_mode(br.get("lead_mode") or (st or {}).get("lead_mode") or "instrument")
+
+
+def port_info(sdir, st, unit, u):
+    """The port this session came from (engine/v2/port.py; V2 7.6), as the step pack shows it, or None."""
+    from . import port as PT
+    br = LY.read_layers(os.path.join(sdir, "project")).get("brief", {})
+    blk = br.get("port") or (st.get("port") and {"mode": st["port"]["mode"], "source": st["port"]["source"]})
+    if not blk:
+        return None
+    rerun = list((st.get("port") or {}).get("rerun") or blk.get("rerun") or [])
+    return {"mode": blk.get("mode"), "source": blk.get("source"), "reason": blk.get("reason"),
+            "reference": blk.get("reference"), "keeps": blk.get("keeps"), "locked": blk.get("locked"),
+            "rerun": rerun, "rerun_here": unit in rerun,
+            "ported_here": unit in PT.ported_units(st), "sound": bool(set(u["steps"]) & PT.SOUND_STEPS),
+            "steps": u["steps"]}
+
+
+PORT_NOTES = {
+    "essence": "This track is an **essence port** of a v1 song. Keep its essence: the theme and the feeling, and the "
+               "elements that make it recognisable as `port.keeps` in the brief names them (the hook motif, the "
+               "harmonic colour, the tempo feel, the form idea). Everything else is yours to change. The reference "
+               "is reference, not notes to copy: the new song should be recognisable as that one, and new "
+               "(brief.general.R17, R18, song.general.R9).",
+    "composition": "This track is a **composition port** of a v1 song. Its composition (harmony, melody, groove, form, "
+                   "the parts' notes) is kept as written and locked by the port's ledger block; everything about "
+                   "sound is redone. Cast every instrument fresh from the bank or the genre pool: no v1 instrument, "
+                   "level, send, FX or master setting is carried over or used as a target (palette.general.R20, "
+                   "mix.general.R31). A kept part that does not fit its new instrument goes back through a request "
+                   "naming the port lock (`--lock L<n>`): the changed layer is locked again at step-end.",
+}
+
+
+def port_md(pt):
+    src = pt.get("source") or {}
+    L = ["", "## The port", "", PORT_NOTES.get(pt["mode"], ""),
+         f"Source: v1 track {src.get('id') or src.get('session') or '?'} ({src.get('title') or 'untitled'}); "
+         f"reason: {pt.get('reason') or '-'}."]
+    if pt.get("reference"):
+        L.append(f"Reference: `{pt['reference']}` (read it whole before you decide anything that it touches).")
+    if pt["mode"] == "essence":
+        if "brief" in pt["steps"]:
+            L.append("You write `port.keeps` in the brief: the recognisability elements this version keeps, one "
+                     "short line each (at least one). `port.source` and `port.mode` are locked.")
+        elif pt.get("keeps"):
+            L.append("The brief keeps: " + "; ".join(str(k) for k in pt["keeps"]))
+    else:
+        if pt.get("locked"):
+            L.append(f"Ported (passed by the port, locked): {', '.join(pt['locked'])}.")
+        if pt.get("rerun_here"):
+            L.append("Your layers hold the v1 track's material as the port kept it: it is your starting point, not "
+                     "locked. Upgrade it (keep what makes it work, improve what does not, for the new instruments) "
+                     "rather than writing it anew, and say in the ledger what you kept and what you changed.")
+    return L
 
 
 def ledger_text(sdir):
@@ -158,7 +212,7 @@ def step_pack(sdir, unit, inline=False):
             "docs": docs, "prompt": original_prompt(sdir), "lead_mode": mode, "lead_note": LEAD_NOTES[mode],
             "ledger": ledger_text(sdir), "locks": locks_in_force(sdir),
             "open_items": [o for o in Q["open_items"]],
-            "why": _why(Q, unit, st), "may_enqueue": ok, "enqueue_note": why_not,
+            "why": _why(Q, unit, st), "may_enqueue": ok, "enqueue_note": why_not, "port": port_info(sdir, st, unit, u),
             "round": QU.next_review_round(Q, unit), "rounds": LIB.lib()["review_rounds"],
             "journal": os.path.join(_rel(sdir), "journal.md"),
             "layer_files": [os.path.join(_rel(sdir), "project", f"{ly}.json") for ly in
@@ -198,6 +252,8 @@ def step_md(pack, inline=False):
                      + (w.get("frozen") or ""))
             if w.get("brief"):
                 L.append(f"The pass's brief: `{w['brief']}` (prompts/v2/remix.md, filled): read it whole.")
+    if p.get("port"):
+        L += port_md(p["port"])
     L += ["", "## The original prompt", "", p["prompt"] or "(none recorded)", "", "## Lead mode", "", p["lead_note"],
           "", "## Your docs (read each whole: the rules with [tool], [judge], [guide] tags)", ""]
     L += _doc_block(p["docs"], inline)

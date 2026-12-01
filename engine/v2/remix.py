@@ -17,7 +17,8 @@ reviewed and logged in the ledger as in the first make. The v1 remix path (promp
       resolver or queue item). Then:
       1. releases the locks the pass's units took (their ledger blocks; ruling locks are never released) with one
          ledger block (step "reopen", unit "pass:<n>", `released`: the lock ids), so the re-run units can change
-         their own layers and take their locks again in their own blocks; every earlier unit's lock holds;
+         their own layers and take their locks again in their own blocks; every earlier unit's lock holds (a new
+         version of a ported track also releases the port's locks on the re-run units' layers, engine/v2/port.py);
       2. archives the queue's requests, items, reviews and invalidation under queue.json `passes` and starts them
          afresh (open items and rulings carry over; enqueue rights come back);
       3. appends the pass to v2.json `passes`: {n, kind, unit, units, reason, base, cap, render, released, brief,
@@ -100,6 +101,10 @@ def reopen(sdir, unit, reason, new_version=False, render=None, brief=None, by="o
     gone = LG.released(L)
     rel = [lk["id"] for b in L["blocks"] if b.get("unit") in units and b.get("step") not in ("resolver", "reopen")
            for lk in b.get("locked") or [] if not lk.get("ruling") and lk["id"] not in gone]
+    if kind == "new_version":  # a ported track (engine/v2/port.py): the port's locks on the re-run units' layers go too
+        own = {ly for u in units for ly in (W.unit(wf, u)["layers"] if W.unit(wf, u)["layers"] != "all" else [])}
+        rel += [lk["id"] for b in L["blocks"] if b.get("step") == "port" for lk in b.get("locked") or []
+                if lk.get("layer") in own and lk.get("layer") != "brief" and lk["id"] not in gone]
     n = len(st.get("passes") or []) + 2
     reason = " ".join(reason.split())
     dec = [f"pass {n}: {kind} from {unit}, by {by}: {reason[:400]}", f"runs again, in order: {', '.join(units)}"]

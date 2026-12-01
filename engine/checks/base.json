@@ -52,7 +52,8 @@
    "rules": [
     "brief.general.R1",
     "brief.general.R2",
-    "brief.general.R16"
+    "brief.general.R16",
+    "brief.general.R17"
    ],
    "what": "every brief field present and well-formed; a stated metre or tempo plan parses"
   },

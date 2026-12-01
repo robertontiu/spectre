@@ -39,7 +39,8 @@ route uses RENDITION too: site/src/lib/s3.ts, TRACK_OBJECTS):
     <uuid>/ear-overview.png         ear-overview.png
     <uuid>/tools/<path>             build and helper scripts, path in the folder kept
     <uuid>/v2/<path>                a v2 session's state (v2.json, project/<layer>.json, ledger.json,
-                                    scorecard.json, queue.json, retro.json, original_prompt.md), so --fetch
+                                    scorecard.json, queue.json, retro.json, original_prompt.md; a ported
+                                    track's port/ reference, engine/v2/port.py), so --fetch
                                     restores a layered project that can be reopened (docs/V2.md 7.4)
 
 What is publishable (only what belongs in the showcase, as the repo used to hold it):
@@ -288,7 +289,8 @@ def object_name(rel):
     """The object name under <uuid>/ for a file in the session folder."""
     if "/" not in rel and rel.endswith("-mastered.mp3"):
         return RENDITION
-    if rel in V2_STATE or (rel.startswith("project/") and rel.count("/") == 1 and rel.endswith(".json")):
+    if rel in V2_STATE or (rel.startswith("project/") and rel.count("/") == 1 and rel.endswith(".json")) \
+            or (rel.startswith("port/") and rel.count("/") == 1 and rel.endswith((".json", ".md"))):
         return V2 + rel
     return NAMED.get(rel, TOOLS + rel)
 
