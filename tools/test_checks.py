@@ -1030,3 +1030,29 @@ def test_lead_level_reads_the_comper(monkeypatch):
     assert r.get("fail") and r["items"] == ["head: +10.0 dB over the rest", "solo: +10.0 dB over the rest"], r
     monkeypatch.setattr(c, "role", lambda t: "lead")
     assert _fn("mix.lead_level")(c, "mix", {"range_db": [1, 3], "range_for": "voice"}).get("na")
+
+
+def test_articulate_per_section():
+    """A head pattern reused in the out-head can be played differently there (028: the out-head came out softer
+    than the brief asked, articulation being per pattern): performance's articulate key "<pattern>@<section>",
+    and the step key "*" for every note."""
+    from v2 import layers as LY
+    L = _layers(melody={"patterns": {"head": {"bars": 1, "lead": "0:C5:4:0.5 4:D5:4:0.5 8:E5:8:0.5"}}},
+                form={"arrangement": [{"name": "in", "bars": 1, "play": ["head"]},
+                                      {"name": "out", "bars": 1, "play": ["head"]}]},
+                performance={"articulate": {"head@out": {"lead": {"*": {"vel": 0.9}, "8": {"accent": True}}}}})
+    P, _ = LY.merge(L)
+    assert P["patterns"]["head"]["lead"] == "0:C5:4:0.5 4:D5:4:0.5 8:E5:8:0.5"
+    assert P["patterns"]["head@out"]["lead"] == "0:C5:4:0.9 4:D5:4:0.9 8:E5:8!:0.9"
+    assert [s["play"] for s in P["arrangement"]] == [["head"], ["head"]]          # play lists keep the name
+    assert "play_as" not in P["arrangement"][0] and P["arrangement"][1]["play_as"] == {"head": "head@out"}
+    vel = {}
+    for n in _ctx(L).notes("written", ["lead"]):
+        vel.setdefault(n["sec"], []).append(n["vel"])
+    assert max(vel["in"]) < min(vel["out"]), vel                                   # the renderer plays the copy
+    L["performance"]["articulate"] = {"head@valley": {"lead": {"0": {"vel": 1}}}}
+    errs, _ = LY.validate(L)
+    assert any("'valley' is not a form section" in e for e in errs), errs
+    L["form"]["arrangement"].append({"name": "valley", "bars": 1, "play": []})
+    errs, warns = LY.validate(L)
+    assert not errs and any("section 'valley' does not play pattern 'head'" in w for w in warns), (errs, warns)

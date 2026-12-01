@@ -445,9 +445,14 @@ def schedule(P, hand):
         fills = sec.get("fill") or {}
         fill_pat = patterns.get(fills["pattern"]) if isinstance(fills, dict) and fills.get("pattern") else None
         fill_bars = (fill_pat or {}).get("bars", 1)
+        play_as = sec.get("play_as") or {}   # pattern -> the copy this section plays (v2 section-scoped articulation)
         for pname in sec.get("play", []):
             if pname not in patterns:
                 raise ValueError(f"section '{sec['name']}' plays unknown pattern '{pname}'")
+            if play_as.get(pname) not in (None, pname):
+                if play_as[pname] not in patterns:
+                    raise ValueError(f"section '{sec['name']}': play_as {pname} -> unknown pattern '{play_as[pname]}'")
+                pname = play_as[pname]
             pat = patterns[pname]
             pb_ = pat.get("bars", 1)
             reps = int(np.ceil(bars / pb_))
