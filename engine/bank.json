@@ -221,6 +221,57 @@
    "roles": ["contrabass", "double_bass", "bass"],
    "about": "A bowed orchestral double bass, two dynamics; `nv` is the sustain without vibrato. Range: the SFZ's keys 24-60. Preset values hand-tuned (librarian, 2026-12-01)."
   },
+  "harp.vcsl": {
+   "title": "Concert harp (VCSL: plucked, 2 dynamics crossfaded, sampled in thirds)",
+   "library": "vcsl-harp",
+   "file": "Chordophones/Composite Chordophones/Concert Harp.sfz",
+   "kind": "tonal",
+   "range": ["E1", "F#7"],
+   "preset": {"gain_db": 10, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["harp"],
+   "about": "A concert (pedal) harp, plucked: two dynamics crossfaded by velocity, sampled every third or fourth semitone, no glissando samples (a glissando is written as fast single notes). Range: the SFZ's keys 28-102. Preset values hand-tuned to the level of the own `pluck`, the stand-in (there is no own harp) (librarian, 2026-12-01)."
+  },
+  "glockenspiel.vcsl": {
+   "title": "Glockenspiel (VCSL: 3 dynamics crossfaded)",
+   "library": "vcsl-glockenspiel",
+   "file": "Idiophones/Struck Idiophones/Glockenspiel.sfz",
+   "kind": "tonal",
+   "range": ["G5", "C#8"],
+   "preset": {"gain_db": 12, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "transpose": -12},
+   "roles": ["glockenspiel", "bells"],
+   "about": "Three dynamics crossfaded by velocity. The SFZ sounds an octave above its keys (key C5 plays 1054 Hz), so the preset transposes down an octave and a note sounds at its written name, like the own `glockenspiel`: playable G5-C#8. `range` is in the SFZ's own keys (G4-C#7), which the engine checks after the transposition. The bars are 12-24 cents sharp of A 440 (measured). Preset values hand-tuned to the own synth's level (librarian, 2026-12-01)."
+  },
+  "handchimes.vcsl": {
+   "title": "Hand chimes (VCSL: one dynamic)",
+   "library": "vcsl-hand-chimes",
+   "file": "Idiophones/Struck Idiophones/Hand Chimes.sfz",
+   "kind": "tonal",
+   "range": ["C4", "C#7"],
+   "preset": {"gain_db": 3, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["handbells", "bells"],
+   "about": "Hand chimes (tuned tubes with a clapper), one dynamic: a nearly pure tone with a soft 35-50 ms rise, not the partials of a cast handbell. Louder below G5 than above (about 6 dB, measured). Rated weak for the handbells role (no reference recording to measure against). Preset values hand-tuned to the own synth's level (librarian, 2026-12-01)."
+  },
+  "chimes.vcsl": {
+   "title": "Tubular bells (VCSL Tubular Bells 1: 2 dynamics)",
+   "library": "vcsl-tubular-bells",
+   "file": "Idiophones/Struck Idiophones/Tubular Bells 1.sfz",
+   "kind": "tonal",
+   "range": ["C4", "F5"],
+   "preset": {"gain_db": 9, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["chimes", "tubular_bells", "bells"],
+   "about": "Orchestral chimes (tubular bells), two dynamics switched at velocity 84, a whole-tone apart in the samples. Range: the SFZ's keys 60-77, the instrument's own C4-F5. Preset values hand-tuned to the own synth's level (librarian, 2026-12-01)."
+  },
+  "organ.pipe.vcsl": {
+   "title": "Pipe organ (VCSL: loud and quiet manual stops, loud and quiet pedal stops, by keyswitch)",
+   "library": "vcsl-pipe-organ",
+   "file": "Aerophones/Edge-blown Aerophones/Pipe Organ - Keyswitch.sfz",
+   "kind": "tonal",
+   "range": ["C2", "C7"],
+   "articulations": {"loud": {"keyswitch": "E7"}, "quiet": {"keyswitch": "F7"}, "loud_pedal": {"keyswitch": "F#7"}, "quiet_pedal": {"keyswitch": "G7"}},
+   "preset": {"articulation": "loud", "gain_db": 2, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["organ"],
+   "about": "A small pipe organ: `loud` and `quiet` are two manual registrations (the loud one speaks with 8' and 4' ranks), `loud_pedal` and `quiet_pedal` the pedal stops (keys C2-G3 only). No velocity: an organ's level is its registration. A pipe organ for the caroling pool; a drawbar (Hammond) organ stays the own `organ`. Preset values hand-tuned to the own synth's level (librarian, 2026-12-01)."
+  },
   "strings.ensemble.vsco": {
    "title": "String ensemble on one track (VSCO 2 CE): contrabass, cello, viola and violin sections split by key; sustain, tremolo, spiccato and pizzicato",
    "library": "vsco2ce-strings",
@@ -273,6 +324,67 @@
    "roles": ["bass", "double_bass", "contrabass", "upright_bass"],
    "about": "The library's five-dynamics bowed program; articulations set its Voices control (CC 107): `sustain` polyphonic, `legato` monophonic with portamento between overlapping notes. A folk and pop bass more than a classical one (the publisher's words): steel strings, close microphone, bow changes audible. Preset values hand-tuned (librarian, 2026-12-01)."
   },
+  "piano.upright.kw": {
+   "title": "Upright piano (FreePats Upright Piano KW: a Kawai upright in a living room, 2 velocity layers)",
+   "library": "upright-piano-kw",
+   "file": "UprightPianoKW-20220221.sfz",
+   "kind": "tonal",
+   "range": ["A0", "C8"],
+   "preset": {"gain_db": 10, "velocity": {"curve": 1.0, "min": 0.25, "max": 1.0}},
+   "roles": ["piano", "piano_upright"],
+   "about": "A Kawai upright recorded with a handheld recorder where the player's head would be, in a living room: two velocity layers (switched at velocity 80), looped bass notes, room and all. The lo-fi upright of a hip hop loop or a dubstep intro, not a studio grand (that is piano.grand.headroom or piano.grand.salamander). Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "accordion.hn": {
+   "title": "Button accordion (FreePats Button Accordion HN: a Hohner, one dynamic, looped)",
+   "library": "button-accordion-hn",
+   "file": "PRESET Button Accordion HN tuned.sfz",
+   "kind": "tonal",
+   "range": ["A2", "C6"],
+   "preset": {"gain_db": 2, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["accordion"],
+   "about": "A Hohner button accordion, one reed registration, one dynamic (velocity scales the level only), looped sustains with a release sample. Samples cover B2-G5; the keys outside are stretched. G3, C4 and G4 play 18-24 cents flat (measured). Rated weak: the own `accordion` stays first. Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "guitar.nylon.freepats": {
+   "title": "Nylon-string guitar (FreePats Spanish Classical Guitar: one layer)",
+   "library": "freepats-nylon-guitar",
+   "file": "SpanishClassicalGuitar-20190618.sfz",
+   "kind": "tonal",
+   "range": ["F1", "E6"],
+   "preset": {"gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["guitar", "nylon_guitar"],
+   "about": "A Spanish classical guitar, one layer, no round robins. The source page says the recording conditions were far from ideal and noise filters were applied; rated positive against the Iowa MIS guitar notes all the same. Range: the SFZ's keys 29-88. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "guitar.electric.fsbs.clean": {
+   "title": "Clean electric guitar (FreePats FSBS: a Fender, bridge pickups, through a clean amplifier; 2 velocity layers x 4 round robins)",
+   "library": "freepats-eguitar-clean",
+   "file": "EGuitarFSBS-clean bridge 20260807.sfz",
+   "kind": "tonal",
+   "range": ["B1", "D6"],
+   "preset": {"gain_db": -7, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["guitar", "guitar_clean", "electric_guitar_clean"],
+   "about": "Recorded through a clean amplifier and effects rack (baked in). Rated negative against the own `cleanguitar`: in no pool; kept as a definition for a brief that asks for this sound. Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "ep.rhodes.jrhodes3d": {
+   "title": "Electric piano (jRhodes3d: a 1977 Rhodes Mark I Stage 73, 5 velocity layers, stereo)",
+   "library": "jrhodes3d",
+   "file": "jRhodes3d-st.sfz",
+   "kind": "tonal",
+   "range": ["E1", "E7"],
+   "preset": {"gain_db": 1, "velocity": {"curve": 1.0, "min": 0.25, "max": 1.0}},
+   "roles": ["electric_piano", "keys"],
+   "about": "The stereo mapping: a mild chorus baked into the samples by mid-side, so it sums to mono cleanly; CC 1 is its stereo width. Five velocity layers crossfaded, 73 keys (E1-E7; the SFZ stretches below and above). The sustain pedal is the preset key `pedal`. No tremolo or amplifier: the engine's fx do that. Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "guitar.electric.emily": {
+   "title": "Electric guitar recorded direct (Karoryfer Emilyguitar: 4 velocity layers x 3 round robins)",
+   "library": "emilyguitar",
+   "file": "emily_clean.sfz",
+   "files": ["emily_clean.sfz", "notes/*", "noises/*", "release/*", "LICENSE", "readme.txt"],
+   "kind": "tonal",
+   "range": ["A1", "C7"],
+   "preset": {"gain_db": 2, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["guitar", "guitar_clean", "guitar_distorted"],
+   "about": "An Epiphone with flatwound strings, both pickups, recorded direct (no amplifier, no cabinet): the `clean` mapping, without the string-muting release samples. A clean guitar as it is; the bank has no amplifier stage for a bank track, so it is not a distorted guitar (the own `eguitar` keeps that role). Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
   "choir.aahs.msgeneral": {
    "title": "Choir aahs (MuseScore General, General MIDI program 53)",
    "library": "musescore-general",
@@ -294,6 +406,16 @@
    "preset": {"gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
    "roles": ["choir", "wordless_chorus"],
    "about": "A General MIDI 'ooh' pad: one looped layer. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "guitar.electric.fsbs.dist": {
+   "title": "Distorted electric guitar (FreePats FSBS dist1: a Fender, bridge pickups, through an overdriven amplifier)",
+   "library": "freepats-eguitar-dist1",
+   "file": "EGuitarFSBS-dist1 bridge 20220911.sfz",
+   "kind": "tonal",
+   "range": ["B1", "D6"],
+   "preset": {"gain_db": 9, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["guitar", "guitar_distorted"],
+   "about": "Every sample is already distorted, each note alone: chords do not intermodulate as through one amplifier. Rated negative against the own `eguitar`: in no pool; kept as a definition for a brief that asks for this sound. Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
   },
   "trumpet.vsco.sus": {
    "title": "Solo trumpet, sustained without vibrato (VSCO 2 CE; 2 dynamics, sampled in minor thirds)",
@@ -519,128 +641,6 @@
    "preset": {"gain_db": 0, "length_s": 8.0, "fade_ms": 500},
    "roles": ["church_reverb", "hall_reverb"],
    "about": "The same nave from the middle (reflections 4-8 dB over the direct sound): a choir heard down the church. Measured from the file (librarian, 2026-12-01)."
-  },
-  "harp.vcsl": {
-   "title": "Concert harp (VCSL: plucked, 2 dynamics crossfaded, sampled in thirds)",
-   "library": "vcsl-harp",
-   "file": "Chordophones/Composite Chordophones/Concert Harp.sfz",
-   "kind": "tonal",
-   "range": ["E1", "F#7"],
-   "preset": {"gain_db": 10, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
-   "roles": ["harp"],
-   "about": "A concert (pedal) harp, plucked: two dynamics crossfaded by velocity, sampled every third or fourth semitone, no glissando samples (a glissando is written as fast single notes). Range: the SFZ's keys 28-102. Preset values hand-tuned to the level of the own `pluck`, the stand-in (there is no own harp) (librarian, 2026-12-01)."
-  },
-  "glockenspiel.vcsl": {
-   "title": "Glockenspiel (VCSL: 3 dynamics crossfaded)",
-   "library": "vcsl-glockenspiel",
-   "file": "Idiophones/Struck Idiophones/Glockenspiel.sfz",
-   "kind": "tonal",
-   "range": ["G5", "C#8"],
-   "preset": {"gain_db": 12, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "transpose": -12},
-   "roles": ["glockenspiel", "bells"],
-   "about": "Three dynamics crossfaded by velocity. The SFZ sounds an octave above its keys (key C5 plays 1054 Hz), so the preset transposes down an octave and a note sounds at its written name, like the own `glockenspiel`: playable G5-C#8. `range` is in the SFZ's own keys (G4-C#7), which the engine checks after the transposition. The bars are 12-24 cents sharp of A 440 (measured). Preset values hand-tuned to the own synth's level (librarian, 2026-12-01)."
-  },
-  "handchimes.vcsl": {
-   "title": "Hand chimes (VCSL: one dynamic)",
-   "library": "vcsl-hand-chimes",
-   "file": "Idiophones/Struck Idiophones/Hand Chimes.sfz",
-   "kind": "tonal",
-   "range": ["C4", "C#7"],
-   "preset": {"gain_db": 3, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
-   "roles": ["handbells", "bells"],
-   "about": "Hand chimes (tuned tubes with a clapper), one dynamic: a nearly pure tone with a soft 35-50 ms rise, not the partials of a cast handbell. Louder below G5 than above (about 6 dB, measured). Rated weak for the handbells role (no reference recording to measure against). Preset values hand-tuned to the own synth's level (librarian, 2026-12-01)."
-  },
-  "chimes.vcsl": {
-   "title": "Tubular bells (VCSL Tubular Bells 1: 2 dynamics)",
-   "library": "vcsl-tubular-bells",
-   "file": "Idiophones/Struck Idiophones/Tubular Bells 1.sfz",
-   "kind": "tonal",
-   "range": ["C4", "F5"],
-   "preset": {"gain_db": 9, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
-   "roles": ["chimes", "tubular_bells", "bells"],
-   "about": "Orchestral chimes (tubular bells), two dynamics switched at velocity 84, a whole-tone apart in the samples. Range: the SFZ's keys 60-77, the instrument's own C4-F5. Preset values hand-tuned to the own synth's level (librarian, 2026-12-01)."
-  },
-  "organ.pipe.vcsl": {
-   "title": "Pipe organ (VCSL: loud and quiet manual stops, loud and quiet pedal stops, by keyswitch)",
-   "library": "vcsl-pipe-organ",
-   "file": "Aerophones/Edge-blown Aerophones/Pipe Organ - Keyswitch.sfz",
-   "kind": "tonal",
-   "range": ["C2", "C7"],
-   "articulations": {"loud": {"keyswitch": "E7"}, "quiet": {"keyswitch": "F7"}, "loud_pedal": {"keyswitch": "F#7"}, "quiet_pedal": {"keyswitch": "G7"}},
-   "preset": {"articulation": "loud", "gain_db": 2, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
-   "roles": ["organ"],
-   "about": "A small pipe organ: `loud` and `quiet` are two manual registrations (the loud one speaks with 8' and 4' ranks), `loud_pedal` and `quiet_pedal` the pedal stops (keys C2-G3 only). No velocity: an organ's level is its registration. A pipe organ for the caroling pool; a drawbar (Hammond) organ stays the own `organ`. Preset values hand-tuned to the own synth's level (librarian, 2026-12-01)."
-  },
-  "guitar.electric.fsbs.dist": {
-   "title": "Distorted electric guitar (FreePats FSBS dist1: a Fender, bridge pickups, through an overdriven amplifier)",
-   "library": "freepats-eguitar-dist1",
-   "file": "EGuitarFSBS-dist1 bridge 20220911.sfz",
-   "kind": "tonal",
-   "range": ["B1", "D6"],
-   "preset": {"gain_db": 9, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
-   "roles": ["guitar", "guitar_distorted"],
-   "about": "Every sample is already distorted, each note alone: chords do not intermodulate as through one amplifier. Rated negative against the own `eguitar`: in no pool; kept as a definition for a brief that asks for this sound. Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
-  },
-  "guitar.electric.emily": {
-   "title": "Electric guitar recorded direct (Karoryfer Emilyguitar: 4 velocity layers x 3 round robins)",
-   "library": "emilyguitar",
-   "file": "emily_clean.sfz",
-   "files": ["emily_clean.sfz", "notes/*", "noises/*", "release/*", "LICENSE", "readme.txt"],
-   "kind": "tonal",
-   "range": ["A1", "C7"],
-   "preset": {"gain_db": 2, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
-   "roles": ["guitar", "guitar_clean", "guitar_distorted"],
-   "about": "An Epiphone with flatwound strings, both pickups, recorded direct (no amplifier, no cabinet): the `clean` mapping, without the string-muting release samples. A clean guitar as it is; the bank has no amplifier stage for a bank track, so it is not a distorted guitar (the own `eguitar` keeps that role). Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
-  },
-  "ep.rhodes.jrhodes3d": {
-   "title": "Electric piano (jRhodes3d: a 1977 Rhodes Mark I Stage 73, 5 velocity layers, stereo)",
-   "library": "jrhodes3d",
-   "file": "jRhodes3d-st.sfz",
-   "kind": "tonal",
-   "range": ["E1", "E7"],
-   "preset": {"gain_db": 1, "velocity": {"curve": 1.0, "min": 0.25, "max": 1.0}},
-   "roles": ["electric_piano", "keys"],
-   "about": "The stereo mapping: a mild chorus baked into the samples by mid-side, so it sums to mono cleanly; CC 1 is its stereo width. Five velocity layers crossfaded, 73 keys (E1-E7; the SFZ stretches below and above). The sustain pedal is the preset key `pedal`. No tremolo or amplifier: the engine's fx do that. Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
-  },
-  "guitar.electric.fsbs.clean": {
-   "title": "Clean electric guitar (FreePats FSBS: a Fender, bridge pickups, through a clean amplifier; 2 velocity layers x 4 round robins)",
-   "library": "freepats-eguitar-clean",
-   "file": "EGuitarFSBS-clean bridge 20260807.sfz",
-   "kind": "tonal",
-   "range": ["B1", "D6"],
-   "preset": {"gain_db": -7, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
-   "roles": ["guitar", "guitar_clean", "electric_guitar_clean"],
-   "about": "Recorded through a clean amplifier and effects rack (baked in). Rated negative against the own `cleanguitar`: in no pool; kept as a definition for a brief that asks for this sound. Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
-  },
-  "guitar.nylon.freepats": {
-   "title": "Nylon-string guitar (FreePats Spanish Classical Guitar: one layer)",
-   "library": "freepats-nylon-guitar",
-   "file": "SpanishClassicalGuitar-20190618.sfz",
-   "kind": "tonal",
-   "range": ["F1", "E6"],
-   "preset": {"gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
-   "roles": ["guitar", "nylon_guitar"],
-   "about": "A Spanish classical guitar, one layer, no round robins. The source page says the recording conditions were far from ideal and noise filters were applied; rated positive against the Iowa MIS guitar notes all the same. Range: the SFZ's keys 29-88. Preset values hand-tuned (librarian, 2026-12-01)."
-  },
-  "accordion.hn": {
-   "title": "Button accordion (FreePats Button Accordion HN: a Hohner, one dynamic, looped)",
-   "library": "button-accordion-hn",
-   "file": "PRESET Button Accordion HN tuned.sfz",
-   "kind": "tonal",
-   "range": ["A2", "C6"],
-   "preset": {"gain_db": 2, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
-   "roles": ["accordion"],
-   "about": "A Hohner button accordion, one reed registration, one dynamic (velocity scales the level only), looped sustains with a release sample. Samples cover B2-G5; the keys outside are stretched. G3, C4 and G4 play 18-24 cents flat (measured). Rated weak: the own `accordion` stays first. Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
-  },
-  "piano.upright.kw": {
-   "title": "Upright piano (FreePats Upright Piano KW: a Kawai upright in a living room, 2 velocity layers)",
-   "library": "upright-piano-kw",
-   "file": "UprightPianoKW-20220221.sfz",
-   "kind": "tonal",
-   "range": ["A0", "C8"],
-   "preset": {"gain_db": 10, "velocity": {"curve": 1.0, "min": 0.25, "max": 1.0}},
-   "roles": ["piano", "piano_upright"],
-   "about": "A Kawai upright recorded with a handheld recorder where the player's head would be, in a living room: two velocity layers (switched at velocity 80), looped bass notes, room and all. The lo-fi upright of a hip hop loop or a dubstep intro, not a studio grand (that is piano.grand.headroom or piano.grand.salamander). Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
   },
   "perc.congas.vcsl": {
    "title": "Congas: conga, quinto and tumba, open and muted strokes (VCSL; 2-4 dynamics x 2 round robins)",
@@ -1305,6 +1305,104 @@
    ],
    "about": "Five drums stretched over F2-G3 (the SFZ's keys 41-55). Preset values hand-tuned (librarian, 2026-12-01)."
   },
+  "tuba.wartuba": {
+   "title": "Tuba (Karoryfer War Tuba: staccato, staccatissimo and sustain by keyswitch; velocity layers and round robins on the short notes)",
+   "library": "war-tuba",
+   "file": "Programs/2-solo-poly.sfz",
+   "kind": "tonal",
+   "range": ["D#1", "C4"],
+   "articulations": {"stac": {"keyswitch": "C#1"}, "staccatissimo": {"keyswitch": "C1"}, "sustain": {"keyswitch": "D1"}},
+   "preset": {"articulation": "sustain", "gain_db": 6, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["tuba"],
+   "about": "A folk-punk tuba, close and direct. The sustains take their dynamic from MIDI CC 1, which the player leaves at the program's default (63): one dynamic, scaled by velocity; the short notes have true velocity layers. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "sax.baritone.bear": {
+   "title": "Baritone saxophone (Karoryfer Bear Sax, a 1926 Conn: sustain, marcato, staccato, growl and subtone by keyswitch)",
+   "library": "bear-sax",
+   "file": "Programs/2-solo-poly.sfz",
+   "kind": "tonal",
+   "range": ["C2", "G#4"],
+   "articulations": {"sustain": {"keyswitch": "C1"}, "marcato": {"keyswitch": "C#1"}, "stac": {"keyswitch": "D1"}, "growl": {"keyswitch": "D#1"}, "sub": {"keyswitch": "E1"}},
+   "preset": {"articulation": "sustain", "gain_db": 20, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["baritone_sax"],
+   "about": "The sustains take their dynamic from MIDI CC 1, which the player leaves at the program's default (64). Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "sax.alto.mtg": {
+   "title": "Alto saxophone (MTG Solo Saxophones: 2 velocity layers, 3 round robins from neighbour keys)",
+   "library": "mtg-solo-sax",
+   "file": "MTG Solo Saxophones/MTG Alto Sax.sfz",
+   "kind": "tonal",
+   "range": ["C#3", "A5"],
+   "preset": {"gain_db": 20, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["alto_sax"],
+   "about": "Classical-style single notes without vibrato (the SFZ's vibrato sits on CC 1, left at 0): a section chair, not a lead. No legato, scoops, falls or subtone. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "sax.tenor.mtg": {
+   "title": "Tenor saxophone (MTG Solo Saxophones)",
+   "library": "mtg-solo-sax",
+   "file": "MTG Solo Saxophones/MTG Tenor Sax.sfz",
+   "kind": "tonal",
+   "range": ["G#2", "E5"],
+   "preset": {"gain_db": 23, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["tenor_sax"],
+   "about": "See sax.alto.mtg. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "sax.baritone.mtg": {
+   "title": "Baritone saxophone (MTG Solo Saxophones; 3 velocity layers)",
+   "library": "mtg-solo-sax",
+   "file": "MTG Solo Saxophones/MTG Baritone Sax.sfz",
+   "kind": "tonal",
+   "range": ["C2", "A4"],
+   "preset": {"gain_db": 25, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["baritone_sax"],
+   "about": "See sax.alto.mtg. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "bagpipe.freepats": {
+   "title": "Bagpipe in G (FreePats: chanter E4-A5, the two drones on octaves 2 and 3)",
+   "library": "freepats-bagpipe",
+   "file": "Bagpipe 20260806.sfz",
+   "kind": "tonal",
+   "range": ["C2", "A5"],
+   "preset": {"gain_db": -7, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["bagpipe", "dudas", "duda", "cimpoi", "drone"],
+   "about": "A French-Flemish bagpipe (a Rémy Dubois design), not a Latvian dūdas, a Ukrainian duda or a Romanian cimpoi: a stand-in of the same family. The chanter plays E4-A5 in this engine's note names (C4 = 60; the library's readme calls it F4-G6); G2 is the low drone and G3 the high one, other keys of octaves 2-3 transpose them. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "recorder.soprano.vcsl": {
+   "title": "Baroque soprano recorder (VCSL: sustain and staccato by keyswitch)",
+   "library": "vcsl-recorder",
+   "file": "Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder - Keyswitch.sfz",
+   "files": ["Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder - Keyswitch.sfz", "Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/*", "README.md"],
+   "kind": "tonal",
+   "range": ["C5", "D7"],
+   "articulations": {"sustain": {"keyswitch": "C3"}, "stac": {"keyswitch": "C#3"}},
+   "preset": {"articulation": "sustain", "gain_db": 8, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["recorder", "sopilka", "fluier", "stabule"],
+   "about": "A duct flute of the same family as the fluier, sopilka and stabule, not one of them: a stand-in. No overblown register breaks, no half-holing. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "recorder.alto.vcsl": {
+   "title": "Baroque alto recorder (VCSL: sustain, vibrato and staccato by keyswitch)",
+   "library": "vcsl-recorder",
+   "file": "Aerophones/Edge-blown Aerophones/Baroque Alto Recorder - Keyswitch.sfz",
+   "files": ["Aerophones/Edge-blown Aerophones/Baroque Alto Recorder - Keyswitch.sfz", "Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/*", "README.md"],
+   "kind": "tonal",
+   "range": ["F4", "G6"],
+   "articulations": {"sustain": {"keyswitch": "C3"}, "vib": {"keyswitch": "C#3"}, "stac": {"keyswitch": "D3"}},
+   "preset": {"articulation": "sustain", "gain_db": 8, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["recorder", "sopilka", "fluier", "stabule"],
+   "about": "See recorder.soprano.vcsl. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "recorder.tenor.vcsl": {
+   "title": "Baroque tenor recorder (VCSL: sustain, vibrato and staccato by keyswitch)",
+   "library": "vcsl-recorder",
+   "file": "Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder - Keyswitch.sfz",
+   "files": ["Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder - Keyswitch.sfz", "Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder/*", "README.md"],
+   "kind": "tonal",
+   "range": ["C4", "D6"],
+   "articulations": {"sustain": {"keyswitch": "C3"}, "vib": {"keyswitch": "C#3"}, "stac": {"keyswitch": "D3"}},
+   "preset": {"articulation": "sustain", "gain_db": 14, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["recorder", "fluier", "stabule"],
+   "about": "See recorder.soprano.vcsl. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
   "bass.electric.growlybass": {
    "title": "Electric bass (Karoryfer Growlybass: a Squier Jazz Bass with roundwound strings, recorded direct; 4 velocity layers x 4 round robins, release samples)",
    "library": "growlybass",
@@ -1415,14 +1513,38 @@
   "synth.darbukakit": {"title": "Own synth: darbuka as a kit, one piece per stroke (the fallback of perc.darbuka.vcsl: the same piece names)", "kind": "kit", "synth": {"pieces": {"doum": {"type": "darbuka", "stroke": "doum"}, "tek": {"type": "darbuka", "stroke": "tek"}, "slap": {"type": "darbuka", "stroke": "slap"}, "tap": {"type": "darbuka", "stroke": "ka"}}}, "roles": ["darbuka"]},
   "synth.shakerkit": {"title": "Own synth: shaker as a kit (the fallback of perc.shaker.vcsl: the same piece names)", "kind": "kit", "synth": {"pieces": {"down": {"type": "shaker"}, "up": {"type": "shaker"}, "slap": {"type": "shaker"}, "roll": {"type": "shaker"}}}, "roles": ["shaker"]},
   "synth.cowbellkit": {"title": "Own synth: cowbell as a kit (the fallback of perc.cowbells.vcsl: the same piece names)", "kind": "kit", "synth": {"pieces": {"cowbell": {"type": "cowbell"}, "cowbell2": {"type": "cowbell"}}}, "roles": ["cowbell"]},
-  "synth.piano": {
-   "title": "Own synth: piano (engine/instruments.py)",
-   "synth": {
-    "type": "piano"
-   },
-   "roles": [
-    "piano"
-   ]
+  "trumpet.vsco.open": {
+   "title": "Solo trumpet, sustained, with a brightening preset (VSCO 2 CE; the samples of trumpet.vsco.sus)",
+   "library": "vsco2ce-trumpet",
+   "file": "TrumpetSus.sfz",
+   "files": ["TrumpetSus.sfz", "Brass/Trumpet/sus/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["E3", "C6"],
+   "preset": {"gain_db": -4, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "fx": [{"type": "hpf", "hz": 180}, {"type": "highshelf", "hz": 1500, "gain_db": 6}]},
+   "roles": ["trumpet", "trumpets", "brass"],
+   "about": "trumpet.vsco.sus for the orchestral, carol and folk pools: the preset EQ answers the measured 1/3-octave residual against the Iowa MIS and Philharmonia trumpet references (the library is a soft, distant trumpet; the shelf is capped at 6 dB, with it the distance falls from 6.9 to 5.3 dB). Two dynamics, no legato, tonguing marks, falls or shakes. Values hand-tuned (librarian, 2026-12-01)."
+  },
+  "trumpet.vsco.stac": {
+   "title": "Solo trumpet, staccato (VSCO 2 CE)",
+   "library": "vsco2ce-trumpet",
+   "file": "TrumpetStac.sfz",
+   "files": ["TrumpetStac.sfz", "Brass/Trumpet/stac/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["E3", "C6"],
+   "preset": {"gain_db": -4, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "fx": [{"type": "hpf", "hz": 180}, {"type": "highshelf", "hz": 1500, "gain_db": 6}]},
+   "roles": ["trumpet", "brass_stabs"],
+   "about": "The short notes of the VSCO trumpet, for stabs and afterbeats, with trumpet.vsco.open's preset. Values hand-tuned (librarian, 2026-12-01)."
+  },
+  "trumpet.vsco.straight": {
+   "title": "Solo trumpet with a straight mute, sustained (VSCO 2 CE)",
+   "library": "vsco2ce-trumpet",
+   "file": "TrumpetStraightMuteSus.sfz",
+   "files": ["TrumpetStraightMuteSus.sfz", "Brass/Trumpet/straightM-sus/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["A#3", "C6"],
+   "preset": {"gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["trumpet", "trumpet_muted"],
+   "about": "See trumpet.vsco.sus. Not measured (no reference recording of a muted trumpet). Preset values hand-tuned (librarian, 2026-12-01)."
   },
   "synth.piano": {
    "title": "Own synth: piano (engine/instruments.py)",
