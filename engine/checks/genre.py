@@ -841,7 +841,7 @@ def walking(ctx, step, p):
             bad.append(f"{s['name']}: {cs:.0%} chord tones on 1 and 3")
     for s in two:
         sn = [n for n in ns if n["sec"] == s["name"]]
-        per = Counter(n["bar"] for n in sn if round(n["pos16"] % 8, 2) not in (0.0,))
+        per = Counter(n["bar"] for n in sn if min(n["pos16"] % 8, 8 - n["pos16"] % 8) >= 0.05)  # 7.9999 is beat 3
         w = [b for b, c in per.items() if c > p["skips"]]
         if w:
             bad.append(f"{s['name']}: {len(w)} bars with more than {p['skips']} skip")
