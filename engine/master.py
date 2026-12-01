@@ -169,10 +169,15 @@ def resolve_settings(genre=None, target=None, published=False, strand=None, **ov
                              + (", ".join(ok) if ok else "(none: this genre has no strands)"))
         st = mb[strand]
         if st.get("genre"):  # a strand that is mastered as another genre (hip hop's boom-bap strands)
-            genre = st["genre"]
-            if genre not in genres:
-                raise SystemExit(f"master: strand {strand!r} points to unknown genre {genre!r}")
-        s = dict(genres[genre]["master"])
+            if st["genre"] not in genres:
+                raise SystemExit(f"master: strand {strand!r} points to unknown genre {st['genre']!r}")
+            if st.get("strand"):  # ... or as a strand of another genre (romanian `fusion` = joc `fusion`)
+                genre, s = resolve_settings(st["genre"], strand=st["strand"])
+            else:
+                genre = st["genre"]
+                s = dict(genres[genre]["master"])
+        else:
+            s = dict(genres[genre]["master"])
         s.update({k: v for k, v in st.items() if k in SETTINGS})
     else:
         s = dict(genres[genre]["master"])

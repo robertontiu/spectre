@@ -397,3 +397,46 @@ def test_joc_mix():
     L2["brief"]["strand"] = "taraf"
     _set_track(L2, "vln", "send_delay", 0.1)
     assert bad(run("mix.one_space", L2, J, no_delay_strands=["taraf"], max_returns=2))
+
+
+# ---------------------------------------------------------------- folk strands -> master settings
+
+def _doc_strands(genre):
+    """The strand names of docs/genres/<genre>/master.md 'Strands and settings' (rows in parentheses have moved)."""
+    import re
+    rows = open(os.path.join(ROOT, "docs", "genres", genre, "master.md"), encoding="utf-8").read().split("\n")
+    return [m.group(1) for r in rows for m in [re.match(r"\| `([a-z_]+)`", r)] if m]
+
+
+def test_folk_strands_resolve():
+    import master as MA
+    want = {("romanian", "fusion"): ("ro_fusion", -11.0, 0.6), ("romanian", "taraf"): ("joc_taraf", -13.0, 0.4),
+            ("romanian", "folk_trap"): ("hiphop_2015", -10.5, 0.7),
+            ("latvian", "folkpop_band"): ("lv_folk_nometal", -12.0, 0.4),
+            ("ukrainian", "ethno_acoustic"): ("ua_dakhabrakha", -12.0, 0.4)}
+    for g in ("romanian", "latvian", "ukrainian"):
+        assert CF.engine_genre(g) == g
+        names = _doc_strands(g)
+        assert "folk_trap" in names and len(names) >= 2, names
+        assert set(names) == set(MA.strands(g)), (g, names, list(MA.strands(g)))
+        for s in names:
+            _, st = MA.resolve_settings(g, strand=s)
+            assert st["target"] in MA.TARGETS
+            if (g, s) in want:
+                assert (st["target"], st["lufs"], st["eq"]) == want[(g, s)], (g, s, st)
+        # the brief's strand list is the doc's table
+        assert set(CF.genre_config(g)["checks"]["brief.fields"][1]["strands"]) == set(names)
+    # the v1 joc strands of the split genres master as those genres
+    assert MA.resolve_settings("joc", strand="fanfare")[1]["target"] == "fanfare_band"
+    assert MA.resolve_settings("joc", strand="transylvania_strings")[1]["lufs"] == -15.0
+
+
+def test_settings_from_genre_strand():
+    L = copy.deepcopy(joc())
+    L["master"] = {"release": {"genre": "romanian", "strand": "fusion", "target": "ro_fusion", "lufs": -11.0,
+                               "eq": 0.6}}
+    assert not bad(run("master.settings_from_genre", L, "romanian"))
+    L["master"]["release"]["lufs"] = -10.5
+    assert bad(run("master.settings_from_genre", L, "romanian"))
+    L["master"]["release"].update(lufs=-11.0, strand="fanfare")
+    assert bad(run("master.settings_from_genre", L, "romanian"))

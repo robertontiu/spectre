@@ -1695,15 +1695,36 @@ def settings_from_genre(ctx, step, p):
     ov = ctx.marks("master").get("overrides") or {}
     if not ctx.engine_genre or not ctx.genre_cfg:
         return R(1, 0, fail=True, items=["no engine genre (master.release.genre or the genre's checks.json engine_genre)"])
-    gm = ctx.genre_cfg.get("master") or {}
-    sm = ((ctx.genre_cfg.get("master_by_strand") or {}).get(rel.get("strand")) or {})
+    g, want, err = release_settings(ctx, strict=True)
+    if err:
+        return R(1, 0, fail=True, items=[err])
     bad = []
     for k in ("lufs", "tp", "eq", "translate", "target", "dynamics"):
         v = rel.get(k, (M.get("master") or {}).get(k))
-        want = sm.get(k, gm.get(k)) if isinstance(sm, dict) else gm.get(k)
-        if v is not None and want is not None and v != want and not ov.get(k):
-            bad.append(f"{k} {v} (genre {want}) with no override reason")
-    return R(len(bad), 0, fail=bool(bad), items=bad)
+        if v is not None and want.get(k) is not None and v != want[k] and not ov.get(k):
+            bad.append(f"{k} {v} (genre {want[k]}) with no override reason")
+    return R(len(bad), 0, fail=bool(bad), items=bad, note=f"settings of {g}" + (f", strand {rel['strand']}" if
+             rel.get("strand") else ""))
+
+
+def release_settings(ctx, strict=False):
+    """(genre, settings, error) of the master this track takes (engine/master.py resolve_settings, which follows a
+    strand that points to another genre or its strand): master.release.genre and .strand, else the engine genre and
+    brief.strand where that names one of its strands. strict: a release strand the genre lacks is an error; otherwise
+    the genre's own master stands in."""
+    import master as MA
+    rel = ctx.layer("master").get("release") or {}
+    g = rel.get("genre") or ctx.engine_genre
+    if not g:
+        return None, {}, "no engine genre"
+    st = rel.get("strand") or (ctx.strand if ctx.strand in MA.strands(g) else None)
+    try:
+        g2, s = MA.resolve_settings(g, strand=st)
+    except SystemExit as e:
+        if strict or st is None:
+            return g, {}, str(e)
+        g2, s = MA.resolve_settings(g)
+    return g2, s, None
 
 
 # ====================================================================== merges

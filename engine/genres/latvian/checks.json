@@ -1,6 +1,6 @@
 {
  "extends": "base",
- "engine_genre": "hiphop",
+ "engine_genre": "latvian",
  "_about": "Check settings of docs/genres/latvian/*.md (tool rules, 'Checks needed', overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. checks.json cannot key a setting by strand, lead mode or brief style: the default strand (folk_trap, 808-led) is configured and the reason says what is read in review.",
  "checks": {
   "brief.in_genre_range": [
@@ -284,7 +284,7 @@
   "master.settings_from_genre": [
    "error",
    null,
-   "master.md master.latvian.R1: the strand table. Strand names of master.md differ from genres.json keys (hiphop: ro_fusion, ua_ethno, lv_folkpop; the acoustic Romanian strands live under joc): a strand other than folk_trap is compared against hiphop's default unless the master layer names the genres.json strand"
+   "master.md master.latvian.R1: the strand table; engine/genres.json `latvian` names each strand of master.md and the genre and strand that masters it (resolved by engine/master.py resolve_settings)"
   ],
   "master.lufs": [
    "error",

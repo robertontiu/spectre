@@ -432,19 +432,16 @@
         "basis": "measured: 103 Taraf de Haidouks recordings 1993-2015"
       },
       "fanfare": {
-        "target": "ro_fanfare",
-        "eq": 0.5,
-        "lufs": -12.0,
-        "tp": -1.0,
-        "basis": "measured: 105 Fanfare Ciocarlia recordings 1997-2016 (one band)",
-        "note": "kept for v1 (`--genre joc --strand fanfare`). Since 2026-12-01 the brass band is the genre `fanfare` (target fanfare_band, the band's own albums; within 1.5 dB of ro_fanfare)"
+        "label": "Moldavian brass (v1 `--genre joc --strand fanfare`)",
+        "genre": "fanfare",
+        "basis": "the genre `fanfare` since 2026-12-01 (target fanfare_band, the band's own albums, within 1.5 dB of ro_fanfare; eq 0.5, -12 LUFS as before)",
+        "note": "an alias kept for v1 commands: masters as the genre `fanfare` (docs/genres/fanfare/master.md). Until 2026-12-01 it was ro_fanfare (105 recordings of the band, collaborations included)"
       },
       "transylvania_strings": {
-        "target": "ro_transylvania_revival",
-        "eq": 0.3,
-        "lufs": -15.0,
-        "tp": -1.0,
-        "basis": "interim proxy: 69 recordings of Hungarian revival bands 1986-2008"
+        "label": "Transylvanian village string band (v1 `--genre joc --strand transylvania_strings`)",
+        "genre": "transylvania_strings",
+        "basis": "the genre `transylvania_strings` since 2026-12-01 (target transylvania_strings, within 2.2 dB of ro_transylvania_revival; eq 0.3, -15 LUFS as before)",
+        "note": "an alias kept for v1 commands: masters as the genre `transylvania_strings` (docs/genres/transylvania_strings/master.md). Until 2026-12-01 it was ro_transylvania_revival (the interim proxy, which mixed in a cimbalom band)"
       },
       "acoustic_unmeasured": {
         "target": "joc_taraf",
@@ -1430,5 +1427,111 @@
       "the Mezőség cycle: Y. Kotansky, Mezőségi táncok, https://socalfolkdance.org/articles/mezosegi_tancok_kotansky.htm",
       "catalogue: MusicBrainz + AcousticBrainz, tools/catalogue_stats.py albums transylvania_strings and tools/refcurve.py (data/catalogue_references.json albums.transylvania_strings, target transylvania_strings), 2026-12-01; docs/genres/transylvania_strings/reference.md 'Catalogue measurements'"
     ]
+  },
+  "romanian": {
+    "name": "Romanian folk for trap (v2 genre): folk material over a trap beat",
+    "doc": "docs/genres/romanian/README.md",
+    "status": "a v2 genre's strand table (2026-12-01): each strand of docs/genres/romanian/master.md points to the genres.json genre and strand that masters it, so `studio.py master --genre romanian --strand <name>` and master.settings_from_genre read the doc's own strand names. Moldavian brass and the Transylvanian string band are genres of their own (fanfare, transylvania_strings)",
+    "master": {
+      "target": "hiphop_2015",
+      "lufs": -10.5,
+      "tp": -1.0,
+      "eq": 0.7,
+      "translate": 0.5,
+      "mono_below": 120.0
+    },
+    "master_note": "a copy of `hiphop`'s master: the default strand folk_trap is folk material over an 808-led trap beat, mastered as hip hop",
+    "master_by_strand": {
+      "note": "the strand names of docs/genres/romanian/master.md 'Strands and settings'; each entry masters as the named genre and strand (engine/master.py resolve_settings)",
+      "folk_trap": {
+        "label": "folk material over an 808-led trap beat (default)",
+        "genre": "hiphop",
+        "strand": "folkfusion"
+      },
+      "fusion": {
+        "label": "folk over hip hop or electronics without a dominant 808",
+        "genre": "joc",
+        "strand": "fusion"
+      },
+      "trapmanele": {
+        "label": "manele vocals or melodies over trap production",
+        "genre": "joc",
+        "strand": "manele"
+      },
+      "wedding_band": {
+        "label": "today's amplified wedding band (master settings only)",
+        "genre": "joc",
+        "strand": "wedding_band"
+      },
+      "taraf": {
+        "label": "acoustic village taraf, Muntenia or Oltenia (master settings only)",
+        "genre": "joc",
+        "strand": "taraf"
+      },
+      "acoustic_unmeasured": {
+        "label": "Maramures, Bihor, Banat, Dobrogea, peasant and pastoral (master settings only)",
+        "genre": "joc",
+        "strand": "acoustic_unmeasured"
+      },
+      "urban_period": {
+        "label": "urban lautareasca, folk orchestra, muzica populara (master settings only)",
+        "genre": "joc",
+        "strand": "urban_period"
+      }
+    }
+  },
+  "latvian": {
+    "name": "Latvian folk for trap (v2 genre): folk material over a trap beat",
+    "doc": "docs/genres/latvian/README.md",
+    "status": "a v2 genre's strand table (2026-12-01): each strand of docs/genres/latvian/master.md points to the genres.json genre and strand that masters it, so `studio.py master --genre latvian --strand <name>` and master.settings_from_genre read the doc's own strand names.",
+    "master": {
+      "target": "hiphop_2015",
+      "lufs": -10.5,
+      "tp": -1.0,
+      "eq": 0.7,
+      "translate": 0.5,
+      "mono_below": 120.0
+    },
+    "master_note": "a copy of `hiphop`'s master: the default strand folk_trap is folk material over an 808-led trap beat, mastered as hip hop",
+    "master_by_strand": {
+      "note": "the strand names of docs/genres/latvian/master.md 'Strands and settings'; each entry masters as the named genre and strand (engine/master.py resolve_settings)",
+      "folk_trap": {
+        "label": "folk material over an 808-led trap beat (default)",
+        "genre": "hiphop",
+        "strand": "folkfusion"
+      },
+      "folkpop_band": {
+        "label": "folk-pop and ethno-trance bands (master settings only)",
+        "genre": "hiphop",
+        "strand": "lv_folkpop"
+      }
+    }
+  },
+  "ukrainian": {
+    "name": "Ukrainian folk for trap (v2 genre): folk material over a trap beat",
+    "doc": "docs/genres/ukrainian/README.md",
+    "status": "a v2 genre's strand table (2026-12-01): each strand of docs/genres/ukrainian/master.md points to the genres.json genre and strand that masters it, so `studio.py master --genre ukrainian --strand <name>` and master.settings_from_genre read the doc's own strand names.",
+    "master": {
+      "target": "hiphop_2015",
+      "lufs": -10.5,
+      "tp": -1.0,
+      "eq": 0.7,
+      "translate": 0.5,
+      "mono_below": 120.0
+    },
+    "master_note": "a copy of `hiphop`'s master: the default strand folk_trap is folk material over an 808-led trap beat, mastered as hip hop",
+    "master_by_strand": {
+      "note": "the strand names of docs/genres/ukrainian/master.md 'Strands and settings'; each entry masters as the named genre and strand (engine/master.py resolve_settings)",
+      "folk_trap": {
+        "label": "folk material over an 808-led trap beat, electro-folk included (default)",
+        "genre": "hiphop",
+        "strand": "folkfusion"
+      },
+      "ethno_acoustic": {
+        "label": "acoustic ethno bands (master settings only)",
+        "genre": "hiphop",
+        "strand": "ua_ethno"
+      }
+    }
   }
 }

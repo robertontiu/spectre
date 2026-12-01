@@ -73,7 +73,8 @@ NORMS = {"default": dict(jumps=3, prep=0.3, score=5.0),
          "song": dict(jumps=3, prep=0.3, score=6.0)}
 FAMILY = {"techno": "dj", "trance": "dj", "trance_radio": "dj", "psytrance": "dj", "dubstep": "dj",
           "trap": "song", "hiphop": "song", "hiphop_golden": "song", "boombap": "song", "rock": "song",
-          "latinpop": "song", "joc": "song", "caroling": "song", "chamberscore": "song", "cinematic": "song"}
+          "latinpop": "song", "joc": "song", "caroling": "song", "chamberscore": "song", "cinematic": "song",
+          "romanian": "song", "latvian": "song", "ukrainian": "song"}
 # --coherence: a track splits into two songs when under SPLIT_SHARE of the second block's melodic cells were heard in
 # the first AND its sections' best motif match in the first block is under SPLIT_LINK (hand-tuned; was 0.35 / 0.35
 # until 2026-11-26, which passed All Hands v035 at 53% / 0.37 against the owner's ear)

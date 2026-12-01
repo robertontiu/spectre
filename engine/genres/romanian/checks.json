@@ -1,6 +1,6 @@
 {
  "extends": "base",
- "engine_genre": "hiphop",
+ "engine_genre": "romanian",
  "_about": "Check settings of docs/genres/romanian/*.md (tool rules, 'Checks needed', overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. checks.json cannot key a setting by strand, lead mode or brief style: the default strand (folk_trap, 808-led) is configured and the reason says what is read in review.",
  "checks": {
   "brief.in_genre_range": [
@@ -23,12 +23,11 @@
      "trapmanele",
      "wedding_band",
      "taraf",
-     "fanfare",
      "acoustic_unmeasured",
      "urban_period"
     ]
    },
-   "brief.md brief.romanian.R2: the strand list of master.md (null = folk_trap)"
+   "brief.md brief.romanian.R2: the strand list of master.md (null = folk_trap); fanfare and transylvania_strings are genres of their own since 2026-12-01"
   ],
   "clarity.role_empty": [
    "error",
@@ -285,7 +284,7 @@
   "master.settings_from_genre": [
    "error",
    null,
-   "master.md master.romanian.R1: the strand table. Strand names of master.md differ from genres.json keys (hiphop: ro_fusion, ua_ethno, lv_folkpop; the acoustic Romanian strands live under joc): a strand other than folk_trap is compared against hiphop's default unless the master layer names the genres.json strand"
+   "master.md master.romanian.R1: the strand table; engine/genres.json `romanian` names each strand of master.md and the genre and strand that masters it (resolved by engine/master.py resolve_settings)"
   ],
   "master.lufs": [
    "error",

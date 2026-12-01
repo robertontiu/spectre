@@ -635,8 +635,9 @@ def loudness_span(ctx, step, p):
 @check("spectrum.target_dev", needs=("render",))
 def target_dev(ctx, step, p):
     import master as MA
+    from .music import release_settings
     gm = (ctx.genre_cfg or {}).get("master") or {}
-    target = gm.get("target")
+    target = release_settings(ctx)[1].get("target") or gm.get("target")   # the strand's target where one is named
     if not target:
         return skip("no genre target curve")
     if step == "master" and p.get("master_top"):

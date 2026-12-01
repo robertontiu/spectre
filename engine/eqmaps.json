@@ -17,7 +17,7 @@
     "voice": "vocal", "piano": "keys", "ep": "keys", "comp": "keys", "chords": "keys", "ride": "cymbals",
     "brush": "snare", "brushes": "snare", "drone": "pad"
   },
-  "_aliases": {"trance_radio": "trance", "trap": "hiphop", "hiphop_golden": "hiphop", "boombap": "hiphop"},
+  "_aliases": {"trance_radio": "trance", "trap": "hiphop", "hiphop_golden": "hiphop", "boombap": "hiphop", "romanian": "hiphop", "latvian": "hiphop", "ukrainian": "hiphop"},
   "trance": {
     "source": "docs/TRANCE.md 'Modern trance production', B: the professional trance producer's EQ map [P], checked against iZotope, Attack Magazine, Sound On Sound, NI, Cold Rush",
     "tolerance_db": 6,
@@ -272,6 +272,26 @@
       "brass": {"hp": [150, 150], "cut": [[500, 800]]},
       "choir": {"hp": [100, 250], "cut": [[200, 400], [500, 1200], [5000, 8000]], "own": [[2000, 5000]]},
       "return": {"hp": [200, 200], "lp": [4800, 8000], "cut": [[300, 500]]}
+    }
+  },
+  "fanfare": {
+    "source": "no source on mixing a village brass band was read (docs/genres/fanfare/mix.md): the joc map (general acoustic-instrument guidance, docs/JOC_TIGANESC.md) for the lead horn or reed, the tuba as bass and the big drum as kick; the brass row of the caroling map (iZotope EQ cheat sheet, via docs/CAROLING.md) for the afterbeat horns. All rows hand-tuned [H]; light moves",
+    "tolerance_db": 9,
+    "inherit": "joc",
+    "core": ["lead", "brass", "bass", "kick|perc"],
+    "roles": {
+      "lead": {"hp": [140, 180], "cut": [[200, 500]], "own": [[1500, 4000]]},
+      "brass": {"hp": [100, 150], "cut": [[500, 800]], "own": [[200, 500]]}
+    }
+  },
+  "transylvania_strings": {
+    "source": "no source on mixing a village string band was read: the joc map (general acoustic-instrument guidance, docs/JOC_TIGANESC.md) for the fiddle and the bass; the kontra (role keys or strings) takes the joc acoustic row, its high-pass under its lowest string G3 (196 Hz, Arendas 2018). All rows hand-tuned [H]; light moves",
+    "tolerance_db": 9,
+    "inherit": "joc",
+    "core": ["lead", "keys|strings|pad", "bass"],
+    "roles": {
+      "strings": {"hp": [100, 120], "cut": [[200, 400]], "own": [[1500, 2500]]},
+      "keys": {"hp": [100, 120], "cut": [[200, 400]], "own": [[1500, 2500]]}
     }
   }
 }
