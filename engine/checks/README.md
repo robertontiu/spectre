@@ -45,18 +45,21 @@ skips, or fails where the doc makes the declaration the rule.
 
 | Key | Shape | Read by |
 |---|---|---|
-| `harmony.marks.sections[chart]` | `{"key", "mode", "bars", "irregular": reason, "drone", "functional": reason}` | harmony.section_forms, section keys, modes |
+| `harmony.marks.sections[chart]` | `{"key", "mode", "bars" (bars of the chart's metre), "metre", "irregular": reason, "drone", "functional": reason}` | harmony.section_forms, section keys, modes, the metre-aware checks |
+| `<layer>.marks.metre` (melody, harmony, groove, form) | `"3/4"`, `"6/8"`, `"7/8 (2+2+3)"` or `{"sig", "grouping", "bar16", "offset16"}`: the locked metre (the first musical step writes it; `brief.metre` is the proposal) | every check that counts bars or strong beats (`music.metre_of`) |
+| `palette.marks.family` | `{track: "wind" | "voice" | "bowed" | "plucked" | "struck" | "organ" | "bellows" | "drone" | "synth"}` | which performance checks measure a lead (`music.family_of`, `applicable`) |
 | `harmony.marks.chords["chart:i"]` | `["tritone_sub", "borrowed", "anticipation"]` | chord-vocabulary checks |
 | `harmony.marks.chorus_form` | `{"form": "AABA", "bars": 32}` or `"AABA"` or `{"irregular": reason}` | harmony.chorus_form |
 | `harmony.marks.given_chart` | one chord symbol per bar of the parsed source (given tunes) | chart fidelity |
 | `melody.marks.mode` | `"D dorian"` or `{"centre": "D", "scale": [0, 2, 3, ...], "mobile": [9]}` | mode_fit, declared mode |
 | `melody.marks.on` | `{pattern: chart}`: aligns a melody pattern to a chart before Form | chord fit before Form |
 | `melody.marks.theme` | `[pattern, ...]`: the main theme | motif and hook checks |
-| `melody.marks.given` | the given tune (or `brief.given`) | given-tune checks |
+| `melody.marks.given` | the given tune (or `brief.given`): `{"source", "pattern" (a name or a list), "track", "notes", "transpose", "quote": true}`, a list of those, or a source name | given-tune checks; melody.phrase_rests and melody.climax leave the given patterns out (not a `quote`) |
 | `groove.marks.cell` | `{"accents": [step, ...], "grid": 16}` or `"plain trap"` | groove.cell_present |
 | `groove.marks.fills` | `[{"sec": name, "bar": n}]` | fill checks |
 | `form.marks.sections[sec]` | `chorus` (`{"n": 2, "covers": "AABA"}`), `lead`, `drum_tools` (brushes, sticks), `bass_feel` (two, walk, pedal, tacet), `statement` (plain, paraphrase), `comp`, `kicks` (bars or true), `shout`, `valley`, `break`, `stop`, `solo_peak` (letters or `[first, last]`), `role` ("hook"), `drone` (key, note or true), `theme`, `chart`, `energy`, `loop`, `seam` | form and genre checks; a key may also sit on the arrangement entry |
-| `form.marks.tempo_plan` | a declared tempo plan (exempts form.tempo_plan from the genre range) | form.tempo_plan |
+| `form.marks.tempo_plan` | a declared tempo plan (exempts form.tempo_plan from the genre range); the brief's proposal is `brief.tempo_plan` | form.tempo_plan |
+| `form.marks.sections[sec].metre`, `.irregular` | a section in its own metre; a section length off the phrase unit on purpose (a reason) | form.bar_counts, melody.chord_fit, melody.phrase_rests |
 | `form.marks.acts` | `"intended"`: a split between acts is meant | the coherence check |
 | `parts.marks.passing` | `["track:pos16", ...]`: notes outside the chord on purpose | chart fidelity |
 | `performance.marks.solo`, `.paraphrase` | `[section, ...]` | lead fidelity, chord fit |
@@ -65,6 +68,12 @@ skips, or fails where the doc makes the declaration the rule.
 | `master.marks.overrides` | `{setting: reason}`: a release setting that departs from the genre | master.settings_from_genre |
 | `<layer>.marks.idiom` | `"bebop"` (or `brief.proposed.idiom`) | eighth-run and idiom checks |
 | `<layer>.marks.changes` | `[{"item", "what", "before", "after", "lock"?}]`: the holistic pass's change records | holistic.change_has_cause |
+
+## Metre, roles and families
+
+- **Metre.** The engine's bar is 16 sixteenths; a check that counts bars, phrase lengths or strong positions asks `music.metre_of(ctx, sec=None, chart=None)` and counts in the metre's bars (`bar16`, `strong`, `metre_pos`, `on_strong`). The rules are in docs/steps/README.md "Metre". A new check that counts bars does the same; one that is defined for 4/4 only says so and returns `na` in another metre (`groove.syncopation_index`).
+- **Roles.** `tracks.<t>.role` is one word of the shared vocabulary in `engine/eqmaps.json` (`_roles`), one of its other names (`_role_aliases`: `comp` = `keys`, `ride` = `cymbals`, `voice` = `vocal`...), or a row the genre's map adds. `ctx.role(t)` is the declared name, `ctx.canon_role(t)` the role it stands for; `ctx.lead_tracks()`, `bass_tracks()` and `tracks_with()` match either. A pool role (`inst.role`) is an instrument slot, not this.
+- **Families.** `music.family_of(ctx, t)` and `music.applicable(ctx, check_id, params)` decide which leads a performance check measures (`APPLIES`; a check's `families`, `exempt_insts` and `unknown` parameters change it).
 
 A change record's `item` is a check id, review item id, ruling id or ledger open-item text that existed before the
 holistic pass (an open item in the snapshot's ledger, a check or review that failed or warned before it, or a

@@ -14,7 +14,7 @@
    "views": ["chord_chart", "chroma"], "checks": ["ledger.tempo_key_lock", "harmony.chart_complete", "harmony.symbols_valid", "harmony.no_voicings", "harmony.rhythm", "harmony.phrase_grid", "melody.chord_fit"]},
   {"id": "melody", "n": 4, "layers": ["melody"], "skippable": true,
    "scope": "what notes: the composed line (theme, head, hook, topline), its contour, its rhythm and how it sits on the chords",
-   "views": ["piano_roll", "contour", "range"], "checks": ["melody.chord_fit", "melody.range", "melody.interval_profile", "melody.leap_recovery", "melody.phrase_rests", "melody.motif_recurrence", "melody.given_intact", "melody.notes_only", "melody.climax"]},
+   "views": ["piano_roll", "contour", "range"], "checks": ["ledger.tempo_key_lock", "melody.chord_fit", "melody.range", "melody.interval_profile", "melody.leap_recovery", "melody.phrase_rests", "melody.motif_recurrence", "melody.given_intact", "melody.notes_only", "melody.climax"]},
   {"id": "groove", "n": 5, "layers": ["groove"], "skippable": true,
    "scope": "drum and percussion patterns and the time feel (swing, placement, accents); the bass where the genre treats kick and bass as one unit",
    "views": ["onset_grid", "timing_deviation"], "checks": ["ledger.tempo_key_lock", "ring.tone", "groove.feel_declared", "groove.microtiming_range", "groove.humanize_structure", "groove.velocity_levels", "groove.syncopation_index", "groove.roll_rate", "clarity.masked_share", "bass.follows_chart", "loops.run_bars"]},

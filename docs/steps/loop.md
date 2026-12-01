@@ -2,7 +2,7 @@
 
 One agent builds the core loop: the sounds, the groove and the hook, with a rough balance. Switched on per genre, for loop-first genres (V2 2.1). In electronic music and much hip hop, sound design, composition and rough mixing happen in one act at the start; the form is made later from that material ([producer-workflow.md](../v2/producer-workflow.md) 2.2).
 
-Conventions: [README.md](README.md). **Read first:** [palette.md](palette.md) and [groove.md](groove.md) in full, and [melody.md](melody.md) where the genre's workflow puts the hook's notes in the `melody` layer. Every rule of the merged steps applies. This doc holds only what the merge adds.
+Conventions: [README.md](README.md). **Read first:** [merge.md](merge.md) (how any merged step works), then [palette.md](palette.md) and [groove.md](groove.md) in full, and [melody.md](melody.md) where the genre's workflow puts the hook's notes in the `melody` layer. Every rule of the merged steps applies. This doc holds only what the merge adds.
 
 ## What the merged step owns
 

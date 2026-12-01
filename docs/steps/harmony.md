@@ -8,7 +8,7 @@ Conventions: [README.md](README.md). Written together with a melody, this step r
 
 - **Writes:** the `harmony` layer: key and mode per section, the chords bar by bar (symbol, start beat, length; a bass note only where the chart means an inversion or a pedal), the harmonic rhythm, the chord form of each distinct section.
 - **Reads:** the brief; the melody layer where the melody comes first (given tunes, the folk genres, caroling).
-- **Does not:** write voicings, registers, doublings or rhythms of accompaniment (Parts); write a bass line (Groove or Parts; in caroling the bass is a voice of the harmony and is written here: V2 2.1); decide the order and number of sections (Form). It may state the chord form of *one* verse, chorus or loop.
+- **Does not:** write voicings, registers, doublings or rhythms of accompaniment (Parts); write a bass line (Groove or Parts), **except where the genre's workflow puts the bass in Harmony** (caroling: the bass is a voice of the harmonisation, V2 2.1): then it writes the chart and one bass line, and nothing else that sounds; decide the order and number of sections (Form). It may state the chord form of *one* verse, chorus or loop.
 - **Locks** tempo and key if it is the workflow's first musical step.
 
 ## How to work
@@ -30,9 +30,9 @@ Conventions: [README.md](README.md). Written together with a melody, this step r
 
 - **harmony.general.R1** [tool] The chart is complete: every bar of every section form it declares has a chord (or an explicit `N.C.` or drone), each section states its key and mode, and chord lengths sum to the section's bars. *Check:* `harmony.chart_complete`. *Source:* V2 2.1 (the layer is a chord chart) [R].
 - **harmony.general.R2** [tool] Every chord symbol parses to a root and a quality the engine knows. *Check:* `harmony.symbols_valid`. *Source:* engine chord notation, MANUAL.md [R].
-- **harmony.general.R3** [tool] The harmony layer holds no voicings: no octaves, no per-instrument notes, no rhythms shorter than the chord's own length. *Check:* `harmony.no_voicings`. *Source:* V2 2.1, "Voicings moved from Harmony to Parts" [R].
-- **harmony.general.R4** [tool] Chord changes start on a strong metric position (the downbeat or the half-bar in 4/4; the genre sets the list), unless the chord is marked `anticipation`. The number of changes per bar stays inside the genre's range. *Check:* `harmony.rhythm`. *Source:* harmonic change as a cue to metre [B: Lerdahl & Jackendoff 1983; Temperley 2001]; the default positions and range are hand-tuned.
-- **harmony.general.R5** [tool] Each section form's length is a multiple of the genre's phrase unit (default 4 bars), unless the section is marked `irregular` with a reason. *Check:* `harmony.phrase_grid`. *Source:* phrase structure in 4- and 8-bar units across the genre docs [R: CRAFT.md 6; PRODUCTION.md 4c]; a default, hand-tuned.
+- **harmony.general.R3** [tool] The harmony layer holds no voicings: no octaves, no per-instrument notes, no rhythms shorter than the chord's own length. The one exception is the bass voice of a genre whose bass home is Harmony: a single monophonic line on a bass track (octave-specific, since it is a line and not a voicing). No second voice, no chords in it, no other instrument. *Check:* `harmony.no_voicings`. *Source:* V2 2.1, "Voicings moved from Harmony to Parts" and "Where the bass belongs" [R]; the bass is written with the chords in chorale harmonisation [R: docs/genres/caroling/workflow.md].
+- **harmony.general.R4** [tool] Chord changes start on a strong metric position (the downbeat or the half-bar in 4/4, where the genre sets the list; in any other metre the start of each of the metre's groups: the downbeat in 3/4, the two dotted quarters of 6/8, the 2+2+3 of a 7/8), unless the chord is marked `anticipation`. The number of changes per bar stays inside the genre's range. *Check:* `harmony.rhythm`. *Source:* harmonic change as a cue to metre [B: Lerdahl & Jackendoff 1983; Temperley 2001]; the default positions and range are hand-tuned.
+- **harmony.general.R5** [tool] Each section form's length is a multiple of the genre's phrase unit (default 4 bars, counted in bars of the chart's metre), unless the section is marked `irregular` with a reason. *Check:* `harmony.phrase_grid`. *Source:* phrase structure in 4- and 8-bar units across the genre docs [R: CRAFT.md 6; PRODUCTION.md 4c]; a default, hand-tuned.
 - **harmony.general.R6** [tool] Where a melody layer exists, its notes on strong beats are tones of the chord under them, or tensions the genre config allows on that chord quality, in at least the threshold share of cases. *Check:* `melody.chord_fit` (shared with Melody). *Source:* chord-tone placement on strong beats [B: Perricone 2000; Levine 1995]; the 70% default is hand-tuned.
 - **harmony.general.R7** [tool] If this is the workflow's first musical step, its ledger block locks tempo and key. *Check:* `ledger.tempo_key_lock`. *Source:* V2 2.1 [R].
 - **harmony.general.R8** [tool] A given melody is unchanged: the melody layer's pitches and rhythm are identical before and after this step. *Check:* `scope.layer_ownership` (the ownership diff). *Source:* V2 section 5; LESSONS.md session 021 [R].
@@ -82,11 +82,11 @@ The control gave the whole chart, so 024-027 say nothing about writing one. They
 
 | Check id | What it measures | Default | Threshold source | Rules |
 |---|---|---|---|---|
-| `harmony.chart_complete` | every bar of each declared section form covered; key and mode present per section; lengths sum | error | V2 2.1 | R1 |
+| `harmony.chart_complete` | every bar of each declared section form covered (whole bars of the chart's metre: [README.md](README.md) "Metre"); key and mode present per section; lengths sum | error | V2 2.1 | R1 |
 | `harmony.symbols_valid` | every symbol parses with the engine's chord parser | error | MANUAL.md | R2 |
-| `harmony.no_voicings` | the layer has no octave-specific notes, no per-instrument fields, no event shorter than its chord | error | V2 2.1 | R3 |
-| `harmony.rhythm` | share of chord onsets on the genre's strong positions (unmarked ones); changes per bar | 100% of unmarked onsets on beats 1 or 3 in 4/4; at most 2 changes per bar; error and warn | sourced tendency, hand-tuned values | R4 |
-| `harmony.phrase_grid` | each section form's bar count modulo the phrase unit | multiple of 4; warn | hand-tuned | R5 |
+| `harmony.no_voicings` | the layer has no octave-specific chords, no per-instrument fields, no notes; where the workflow's bass home is Harmony (or `bass_voice` is set), one monophonic line on one bass track is allowed | error | V2 2.1 | R3 |
+| `harmony.rhythm` | share of chord onsets on the strong positions (unmarked ones); changes per bar of the metre | 100% of unmarked onsets on beats 1 or 3 in 4/4, on the group starts in another metre (`strong_by_metre` sets a genre's own); at most 2 changes per bar; error and warn | sourced tendency, hand-tuned values | R4 |
+| `harmony.phrase_grid` | each section form's bar count, in bars of its metre, modulo the phrase unit | multiple of 4; warn | hand-tuned | R5 |
 | `melody.chord_fit` | share of melody notes on strong beats that are chord tones or allowed tensions of the chord sounding there | at least 70%; warn | hand-tuned | R6 |
 | `ledger.tempo_key_lock` | see [brief.md](brief.md) | error | V2 2.1 | R7 |
 

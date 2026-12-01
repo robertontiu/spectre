@@ -2,14 +2,14 @@
 
 Drum and percussion patterns and the time feel: swing, placement, accents. Where the genre treats kick and bass as one unit, the bass is written here too (the genre's workflow file says so: V2 2.1).
 
-Conventions: [README.md](README.md). In loop-first genres this step runs inside the Loop merge: read [loop.md](loop.md) too. Vocabulary by style (boom-bap, trap, drill and so on) is in [CRAFT.md](../CRAFT.md) 1-3 and the genre configs.
+Conventions: [README.md](README.md). In loop-first genres this step runs inside the Loop merge: read [loop.md](loop.md) too. In any other merge (`[G+H]`, `[A+G]`, `[G+A]`): [merge.md](merge.md) and "When Groove is merged" below. Vocabulary by style (boom-bap, trap, drill and so on) is in [CRAFT.md](../CRAFT.md) 1-3 and the genre configs.
 
 ## What the step owns
 
 - **Writes:** the `groove` layer: the patterns of every drum and percussion voice; per instrument the time feel (swing ratio, placement in ms, humanizing model); velocities and accents of those patterns; the planned variations (turns, fills as part of the drummer's playing); the bass line and its relation to the kick where the genre puts the bass here.
 - **Reads:** the brief, the palette, the harmony layer (the bass follows the chart), the melody.
 - **Does not:** decide which sections the patterns play in (Form); write comping, pads or a walking or written bass (Parts); shape the lead's timing (Performance); add risers and effect fills (Detail). The line with Performance: the rhythm section's feel *is* its part, so it is set here; Performance sets the feel of the lead and exposed lines against it.
-- **Locks** tempo (and key) if it is the workflow's first musical step.
+- **Locks** tempo (and key, and the metre where it is not 4/4) if it is the workflow's first musical step.
 
 ## How to work
 
@@ -32,6 +32,17 @@ Conventions: [README.md](README.md). In loop-first genres this step runs inside 
 7. **Plan the variation with the pattern.** A small change every 4-8 bars, a larger one every 8-16 [R: PRODUCTION.md 4c, Snoman; Butler]. A one-bar turn every 8 bars written into the patterns removed every loop flag in one session without touching the hooks [R: LESSONS.md, session 020 v045].
 8. **Check what the rhythm means.** An even stomp on every quarter reads as an army; triplets sway, straight eighths march [R: LESSONS.md sessions 005, 006]. Test the feel against the brief's wrong feelings.
 
+**When Groove is merged.** Groove is the step most often merged outside the two named presets: with Harmony where the rhythmic cycle and the changes are designed as one thing (`[G+H]`: Latin pop, contemporary jazz), with Parts where the band's roles are the rhythm (`[A+G]`, `[G+A]`: cinematic, joc). The general rules of a merge are in [merge.md](merge.md). What changes in this step:
+
+1. **The other member's layer is not a given.** Alone, Groove reads the chart and follows it. In `[G+H]` the harmonic rhythm and the pattern are fitted to each other: a chord may move to where the cell's accent falls, and the cell may bend to where the chord must change. R9 (the bass follows the chart) is then measured on the result, not used as a constraint while writing.
+2. **Who owns a figure is decided by its layer, not by who thought of it.** A comping rhythm, a strummed pattern or an ostinato is Parts even when it carries the groove; in `[A+G]` the agent writes it into the parts layer and the drums and percussion into the groove layer. Mixing them in one layer breaks the ownership of every later reopen.
+3. **The feel is declared once and holds for both layers.** Swing, placement and the humanizing model are groove-layer declarations (R1). Pitched parts written in the same unit take the same swing; their own placement against it is Performance, as always.
+4. **The bass follows its home, not the merge.** A merge with Parts does not move an 808 into the parts layer or a walking bass into the groove layer: the workflow's `bass` line still says where each kind of bass is written.
+5. **The audition render carries both layers.** Alone, Groove renders drums (and bass) only. Merged, the loop the unit auditions includes the other member's layer, and the masking and loop checks (R8, R10) run on that.
+6. **One ledger block.** State the feel numbers and the locked accents first: they are what every later step reads from this unit.
+
+**Metre.** The syncopation measure of R5 is defined for 4/4 and is not taken in another metre. In a metre with a grouping (7/8 as 2+2+3, a slow hora felt 3+2) the grouping is the groove's first decision: declare it with the metre and make the low voices mark the group starts. A drum or chord pattern may take its own grid (a 7-step string in one pattern bar), which makes one pattern bar one bar of the dance; say so in the metre declaration (`"bar16": 16`), so that bars are counted the same way by every check ([README.md](README.md), "Metre").
+
 ## Rules
 
 - **groove.general.R1** [tool] Every rhythm instrument declares its time feel: swing ratio (or straight), placement offset in ms, and humanizing model (none, consistent placement, or structured drift). Each value lies inside the genre's range for that instrument. *Check:* `groove.feel_declared`. *Source:* swing and placement per player [R: JAZZ.md; CRAFT.md 1]; ranges per genre.
@@ -39,7 +50,7 @@ Conventions: [README.md](README.md). In loop-first genres this step runs inside 
 - **groove.general.R3** [tool] Where a voice is humanized, its deviations are structured: lag-1 autocorrelation of successive deviations is at or above the threshold, or the voice uses consistent placement only. Independent jitter alone fails. *Check:* `groove.humanize_structure`. *Source:* Hennig et al. 2011 [R]; engine measurement: structured `humanize` +0.66, `humanize_ms` jitter +0.01 [R: PRODUCTION.md section 6, item 7]; the 0.2 threshold is hand-tuned.
 - **groove.general.R4** [tool] Velocities are not flat: every played (non-machine) rhythm voice with more than 8 hits per bar uses at least three distinct velocity levels, and ghost notes, where marked, lie in the genre's ghost range. Voices the genre declares mechanical are exempt. *Check:* `groove.velocity_levels`. *Source:* CRAFT.md 1; JAZZ.md "Ghost notes" [R]; the level count is hand-tuned.
 - **groove.general.R5** [tool] The pattern's syncopation lies in the genre's band (default: neither zero nor above the upper limit), measured on the combined kick-snare-hat pattern with the Longuet-Higgins and Lee index Witek used. *Check:* `groove.syncopation_index`. *Source:* Witek et al. 2014 [V]; the band is the genre's and starts hand-tuned; warn.
-- **groove.general.R6** [tool] Noise instruments (clap, snare) are not rolled faster than sixteenth notes. *Check:* `groove.roll_rate`. *Source:* LESSONS.md, session 019 v041: a clap at 32nds fused into an 80-100 Hz flutter [R]. Hat rolls are exempt (CRAFT.md 2).
+- **groove.general.R6** [tool] A clap is not rolled faster than sixteenth notes. A snare rolled or flammed faster is reported as a warning: check by ear that it has not fused into a tone. *Check:* `groove.roll_rate`. *Source:* LESSONS.md, session 019 v041: a clap at 32nds fused into an 80-100 Hz flutter [R]. Calibrated on sessions 016-027: every clap sits at a sixteenth or slower, and three published tracks roll a snare faster (sixteenth triplets in 019, 64ths in the builds of 020, a ruff in 022), so the snare half of the earlier rule was not what the owner's ear had passed. Hat rolls are exempt (CRAFT.md 2).
 - **groove.general.R7** [tool] No rhythm voice produces a persistent ringing tone. *Check:* `ring.tone`. *Source:* PRODUCTION.md 4c (d): a pitched hit repeated at one tuning fuses into a held tone [R].
 - **groove.general.R8** [tool] Where the bass is in this layer, kick and bass do not mask each other: the bass stem's masked share against the kick in the loop is at or below the genre's maximum. *Check:* `clarity.masked_share`. *Source:* PRODUCTION.md 2; LESSONS.md remix pass (59% masked was heard as a fault; 31% after the fix) [R]; the 45% default is hand-tuned between those two values.
 - **groove.general.R9** [tool] Where the bass is in this layer, its notes on the chart's chord onsets are the chord's root or the chart's stated bass note, in at least the threshold share of cases. *Check:* `bass.follows_chart`. *Source:* the bass as harmonic foundation [R: producer-workflow.md 5]; the 80% default is hand-tuned.
@@ -93,10 +104,10 @@ The control fixed about 75%, including literal hat and sweep patterns; those are
 |---|---|---|---|---|
 | `groove.feel_declared` | each rhythm track has swing, placement and humanizing fields; values inside the genre's per-instrument ranges | error | genre configs (for jazz: measured, JAZZ.md) | R1 |
 | `groove.microtiming_range` | per voice, SD and maximum of performed onset minus declared position | SD at most 15 ms; maximum 40 ms; error | sourced direction, hand-tuned values | R2 |
-| `groove.humanize_structure` | lag-1 autocorrelation of successive onset deviations per humanized voice | at least 0.2; warn | Hennig et al.; engine measurement; value hand-tuned | R3 |
+| `groove.humanize_structure` | lag-1 autocorrelation of successive onset deviations per humanized voice | at least 0.2; warn | Hennig et al.; engine measurement; calibrated on sessions 024-027 (the weakest run 0.01-0.09 per voice, the other three 0.27-0.87) | R3 |
 | `groove.velocity_levels` | distinct velocity levels (bins of 0.1) per non-mechanical voice with more than 8 hits per bar; ghost notes inside the genre's range | at least 3; ghosts 0.15-0.45; warn | CRAFT.md; hand-tuned | R4 |
-| `groove.syncopation_index` | Longuet-Higgins and Lee syncopation of the combined drum pattern per bar | above 0 and under the genre's upper limit; warn | Witek et al. 2014; band per genre, hand-tuned | R5 |
-| `groove.roll_rate` | shortest inter-onset interval of clap and snare voices against a sixteenth note | no shorter than a sixteenth; error | LESSONS.md session 019 | R6 |
+| `groove.syncopation_index` | Longuet-Higgins and Lee syncopation of the combined drum pattern per bar; 4/4 only (not measured in another metre) | above 0 and under the genre's upper limit; warn | Witek et al. 2014 (4/4 breaks); band per genre, hand-tuned. On sessions 016-027 five of twelve measure exactly 0 (four-on-the-floor, ride patterns): a genre whose pulse is plain sets its own band or switches it off | R5 |
+| `groove.roll_rate` | shortest inter-onset interval of clap voices (error) and snare voices (warn) against a sixteenth note | no shorter than a sixteenth | LESSONS.md session 019; calibrated on sessions 016-027 | R6 |
 | `ring.tone` | existing `listen --ring` | existing thresholds | PRODUCTION.md 4c | R7 |
 | `clarity.masked_share` | existing `listen --clarity`: a stem's masked share (here: bass or 808 against the kick) | at most 45% for the bass; warn | hand-tuned between two measured cases | R8 |
 | `bass.follows_chart` | share of chord onsets where the bass plays the chord's root or the chart's bass note | at least 80%; warn | hand-tuned | R9 |

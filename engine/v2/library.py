@@ -155,13 +155,17 @@ def docs_for(sid, genre=None):
 
 
 def unit_docs(uid, members, genre=None, kinds=("knowledge", "genre"), repo=None):
-    """The docs of one unit, in reading order: for a named merge (Song, Loop) its merge doc first, then every member
-    step's docs; for a custom merge only the members' (V2 2.1: no merge doc exists for it). kinds: which of
+    """The docs of one unit, in reading order: for any merged unit the general merge doc (docs/steps/merge.md), for
+    a named merge (Song, Loop) its own merge doc next, then every member step's docs. kinds: which of
     knowledge, genre, review, genre_review. A genre doc whose first line after the title says `Replaces:
     docs/steps/<step>.md` replaces the shared one (docs/steps/README.md, point 4). Only existing files are returned
     when `repo` is given (the repo root); otherwise every path."""
     ids = ([uid] if merge(uid) is not None and uid not in members else []) + list(members)
     out = []
+    if len(members) > 1 and "knowledge" in kinds:  # any merged unit: the general merge doc (docs/steps/merge.md)
+        gm = lib()["docs"]["knowledge"].format(step="merge")
+        if repo is None or os.path.exists(os.path.join(repo, gm)):
+            out.append(gm)
     for sid in ids:
         d = docs_for(sid, genre)
         replaced = False

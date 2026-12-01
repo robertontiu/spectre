@@ -22,8 +22,9 @@ Status: written 2026-11-30 for the v2 build. Research basis: [docs/v2/producer-w
 | 12 | Master | [master.md](master.md) | [review/master.md](review/master.md) | `master` |
 | merge | Song = Harmony + Melody | [song.md](song.md) | [review/song.md](review/song.md) | `harmony`, `melody` |
 | merge | Loop = Palette + Groove + the hook | [loop.md](loop.md) | [review/loop.md](review/loop.md) | `palette`, `groove` (and `melody` for the hook where the genre's workflow says so) |
+| merge | any other 2-3 step merge in a genre's row (`[D+X]`, `[G+H]`, `[P+A]`, ...) | [merge.md](merge.md) | the reviewer docs of the merged steps | the layers of the merged steps |
 
-A merged step reads its merge doc **and** the docs of every step it merges. The merge doc holds only what the merge adds.
+A merged step reads [merge.md](merge.md) (how any merge works: ownership, checks, the one ledger block, the review), its own merge doc where it has one (Song, Loop), **and** the docs of every step it merges. A merge doc holds only what the merge adds; merge.md holds no rules of its own.
 
 ## The shape of a step doc
 
@@ -154,6 +155,27 @@ Each step doc ends with "Checks needed": a table of the mechanical checks its `[
 - Some measures are proposed under two step names because they run on different renders (`mix.low_end_mono` and `master.low_end_mono`; `mix.width` and `master.width`; `mix.section_contour`, `holistic.contour_delta` and `master.contour_delta`). The registry may implement each family as one check with the step as a parameter.
 - Two checks are common to every step and are not repeated in the tables: `scope.layer_ownership` (the ownership diff of V2 section 5: a step changed only its own layer) and `ledger.block_shape` (the step appended one block with the four fields, under the size cap).
 
+### Metre
+
+The engine's bar is always 16 sixteenth steps, and `bpm` always counts quarter notes. A track in another metre writes its bars inside that grid, and **every rule and check that speaks of bars, phrase lengths or strong beats means bars of the metre, never engine bars**.
+
+| Metre | Steps per bar | Strong positions (steps) | Engine bars and metre bars |
+|---|---|---|---|
+| 4/4 | 16 | 0, 8 (the genre may set others) | the same |
+| 3/4 | 12 | 0 | 3 engine bars = 4 bars |
+| 6/8 | 12 (an eighth = 2 steps) | 0, 6 | 3 engine bars = 4 bars; the dotted quarter = bpm / 1.5 |
+| 2/4 | 8 | 0 | 1 engine bar = 2 bars |
+| 7/8 as 2+2+3 | 14 | 0, 4, 8 | 7 engine bars = 8 bars |
+| 7/16 as 2+2+3 | 7 | 0, 2, 4 | 7 engine bars = 16 bars |
+| any *n*/*d* | *n* × 16 / *d* | the start of each group | |
+
+- **Declared** as `metre`: `"3/4"`, `"6/8"`, `"7/8 (2+2+3)"`, or `{"sig": "7/16", "grouping": [2, 2, 3], "bar16": 16, "offset16": 0}`. The grouping must sum to the bar. Without a grouping, 4/4 is 2+2, a compound metre (6/8, 9/8, 12/8) is in threes, and any other metre has one strong position, the downbeat.
+- **Where:** Brief proposes it (`brief.metre`); the first musical step locks it with tempo and key (`marks.metre` in its layer, and a line under "Locked"); a chart or a section in another metre says so itself (`harmony.marks.sections.<chart>.metre`, `form.marks.sections.<section>.metre`). The most specific declaration wins. Nothing declared means 4/4.
+- **`bar16`** is for a pattern that takes its own grid: a 7-step drum string in one pattern bar makes one engine bar one bar of the dance, with the tempo set so that the bar lasts as long as the dance's bar. Then `"bar16": 16`, and bars are engine bars again.
+- **`offset16`** is an upbeat written before the first barline (a carol's pickup bar: 16 steps, the upbeat at its end).
+- **Which checks count this way:** `harmony.chart_complete`, `harmony.rhythm`, `harmony.phrase_grid`, `melody.chord_fit`, `melody.phrase_rests`, `form.bar_counts`, `loop.internal_motion`, `loop.render_and_balance`. `groove.syncopation_index` is defined for 4/4 and is not measured in another metre. The spans the listening checks were calibrated on by ear (`events.drought_bars`, `events.highlight_drought`, `loops.run_bars`) are durations stated in engine bars of four quarter notes; they stay in engine bars in every metre, their result says so, and a genre in another metre sets its own limit. Genre checks that count beats of a 4/4 bar (the jazz checks in `engine/checks/genre.py`) apply to 4/4 genres only.
+- **A helper for new checks:** `metre_of(ctx, sec, chart)`, `metre_pos` and `on_strong` in `engine/checks/music.py`.
+
 ## Views
 
 V2 6.1 gives a view set per step. Each step doc lists the views that apply and marks any view beyond V2's table as a proposal. Numbers lead, pictures support: a view is requested when a number needs explaining, not by default.
@@ -169,6 +191,17 @@ Fixed shape (V2 section 4), about 300 tokens at most:
 ## Open issues for the build
 
 1. **Rule room has first values, not tested optima.** They are stated per step ("Rule room" above and in each step doc) and derived in [docs/v2/control-run1-analysis.md](../v2/control-run1-analysis.md). Four of the twelve are hand-tuned (Brief, Harmony, Detail, Holistic pass), because the control fixed those steps completely or never ran them, and two more (Palette, Groove) move away from the control's share by inference. The control varied the model and not the room (one run per model, one genre), so no value is shown to be better than its neighbours. Revise them after control run 2 (the same brief through the v2 workflow). The same analysis lists the checks that collided with fixed items in the control (`coherence.two_songs`, `events.drought_bars`, `master.eq_at_limit` at 31.5 Hz): the `jazz_swing_combo` config has to settle those before run 2.
-2. **Thresholds are mostly hand-tuned.** The calibrated ones are those v1 calibrated on the owner's verdicts (seams, coherence, events, loops, ring, tension: [PRODUCTION.md](../PRODUCTION.md) 4b, 4c). Every new note-level check (`melody.*`, `parts.*`, `performance.*`) needs a calibration run over published sessions before it is set to `error`; the tables propose `warn` where the risk of a false alarm is highest.
+2. **Thresholds are mostly hand-tuned.** The calibrated ones are those v1 calibrated on the owner's verdicts (seams, coherence, events, loops, ring, tension: [PRODUCTION.md](../PRODUCTION.md) 4b, 4c) and those of the first calibration run below. Every other note-level check (`melody.*`, `parts.*`, `performance.*`) still needs one before it is set to `error`; the tables propose `warn` where the risk of a false alarm is highest.
+
+   **Calibration run 1 (2026-12-01).** The note-level checks were run on the twelve sessions whose `project.json` is in the working tree (016-023, published and approved by ear; 024-027, the control, which the owner ranked 024 < 025 < 026 < 027), each cut into layers with `layers.split`. No audio was rendered. A v1 project has no Melody/Performance split, no theme, `passing` or `given` marks, and counts arps and solos as lead, so a fail there is evidence only where the cause is clear. `engine/checks/base.json` records each result in the check's `source`.
+
+   | Result | Checks |
+   |---|---|
+   | **Changed by the measurement** | `form.bar_counts` (per-section multiples of 4 failed 8 of 12: now groups of up to three sections and a free ending, 12 of 12 pass); `groove.roll_rate` (clap stays an error; three published tracks roll a snare faster: a warn); `performance.velocity_shape` (range 0.15 to 0.05; the correlation over the whole line); `performance.timing_feel` (the "or a declared placement" of its rule was not implemented, so two of the three best control runs failed); `parts.lead_clearance` (0.10 to 0.20) and `parts.voice_motion` (2.5 to 3.5), both of which failed the best-ranked runs; `palette.roles_declared` (roles outside the genre's own map failed 5 of 12: a warn) |
+   | **Supported as they are** (the value separates the weakest control run from the better ones, or no approved track falls outside it) | `performance.breath` 10 s (121.9 s, 16.8 s against 6.6 s, 4.6 s); `performance.timing_feel` autocorrelation 0.2 (0.08 against 0.60-0.81); `groove.humanize_structure` 0.2 (0.01-0.09 against 0.27-0.87); `performance.long_note_motion` 60% (15% against 100%); `parts.low_interval_limit` (15 cases against 0); `melody.chord_fit` 70% (all at 73-97%); `melody.motif_recurrence` 40% (all at 60-100%); `groove.microtiming_range` (largest SD 7.9 ms, largest deviation 14.7 ms); `mix.eq_extreme` 6 dB (11 of 12 at 5 dB or less) |
+   | **Measured, not settled: still hand-tuned** | `melody.phrase_rests` 8 bars (the control runs sit at 8.0, 8.0, 7.9, 2.4, so it does not separate them, and four published v1 tracks exceed it); `melody.interval_profile` 50% steps (the control runs measure 40-46% with their solos counted); `melody.range` span 19 (the best control run spans 21); `melody.leap_recovery` (7 of 10 pass); `groove.syncopation_index` (5 of 12 measure exactly 0); `bass.follows_chart` (control runs 0.83-1.0, three published tracks 0.19-0.41, cause not traced); `performance.ornament_density` |
+   | **Not measurable on v1 sessions** | `melody.climax` (no theme marks); `parts.chart_fidelity` (no `passing` marks: all 9 measurable sessions fall under 0.95); `melody.given_intact`, `performance.melody_intact`; every `harmony.*` check on charts (v1 has none); every check that needs a render (not rendered in this run); sessions 010 and 012 (their projects are not in the working tree; not pulled) |
+
+   Four tracks ranked once by one listener, and eight approved ones, are a small sample: "calibrated" here means "no longer contradicts what was measured", not "optimal".
 3. **Override syntax and rule-line format** above are proposals for the docs lint, not agreed formats.
 4. **The Performance layer's schema** decides what several `performance.*` checks can read (per-note timing offsets, velocities, articulation marks, curves). The checks are specified against the performed events (`studio.performed`), which exist today.

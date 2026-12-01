@@ -2,7 +2,7 @@
 
 One agent writes the chords and the melody together. Switched on per genre, for song-first and score genres (V2 2.1). Songwriters write the two as one act: the "song" is one of the three stable layers of a record (song, arrangement, track), and writing harmony and melody in separate hands contradicts how songs are made ([producer-workflow.md](../v2/producer-workflow.md) 1, 3, 7).
 
-Conventions: [README.md](README.md). **Read first:** [harmony.md](harmony.md) and [melody.md](melody.md) in full. Every rule of both applies. This doc holds only what the merge adds.
+Conventions: [README.md](README.md). **Read first:** [merge.md](merge.md) (how any merged step works), then [harmony.md](harmony.md) and [melody.md](melody.md) in full. Every rule of both applies. This doc holds only what the merge adds.
 
 ## What the merged step owns
 

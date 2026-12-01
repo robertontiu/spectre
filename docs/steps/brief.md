@@ -8,7 +8,7 @@ Conventions (rule IDs, tags, evidence labels): [README.md](README.md).
 
 - **Writes:** the `brief` layer only.
 - **Reads:** the user's prompt, the genre's configs, [LESSONS.md](../LESSONS.md) "Across genres".
-- **Does not:** write notes, chords, patterns, sounds or a section list. It *proposes* tempo and key; the first musical step (Song, Loop, Harmony or Melody, by the genre's workflow) locks them (V2 2.1).
+- **Does not:** write notes, chords, patterns, sounds or a section list. It *proposes* tempo and key, and the metre and a tempo plan where the track has them; the first musical step (Song, Loop, Harmony, Melody or Groove, by the genre's workflow) locks them (V2 2.1).
 
 The brief travels to every later step together with the original prompt (V2 2.4). Intent is lost at handoffs, so the brief must be short enough to be read by everyone and concrete enough to be checked against.
 
@@ -21,7 +21,8 @@ The brief travels to every later step together with the original prompt (V2 2.4)
 5. **Choose the frame.** Genre and, where the genre is split, its strand, era or region. A brief that names none aims at the modern era (ORCHESTRATION.md standing rule 20). The lead mode (V2 section 9). The ensemble in words. The length range.
 6. **Give it a dramaturgy if it has a subject.** A statement needs an arc, not a mood: two opposing forces, each with its own sound world; how one gives way [R: LESSONS.md, sessions 005, 008, 011]. One or two lines. The Form step builds it; the brief only names it.
 7. **Name what to avoid repeating.** One habit of earlier tracks this one departs from [R: LESSONS.md preamble].
-8. **Where the prompt contradicts the genre's research, say so.** A number in a prompt is a reading, not an order: a tempo of 50 for a dance whose range is 100-140 was used as a slow door into the dance [R: LESSONS.md, session 010]. Flag the conflict, follow the research, give the reason (AGENTS.md rule 9).
+8. **State the metre and the tempo plan where they are not the default.** A track is in 4/4 at one tempo unless the brief says otherwise. Where the genre or the prompt asks for another metre (a waltz, a 6/8 carol, a 7/8 dance), write `metre`: beats over unit, with the grouping where the bar is uneven (`"3/4"`, `"6/8"`, `"7/8 (2+2+3)"`). Say which pulse `tempo_proposed` counts when it is not the quarter note (the dotted quarter of a 6/8; the engine's `bpm` always counts quarters, and the locking step converts). Where the tempo changes by design (a slow opening before a dance, a dance that climbs, a free-rhythm introduction), write `tempo_plan`: the named parts and the tempo of each (`{"opening": {"free": true}, "dance_start": 120, "dance_end": 132}`). Both are proposals, like tempo and key.
+9. **Where the prompt contradicts the genre's research, say so.** A number in a prompt is a reading, not an order: a tempo of 50 for a dance whose range is 100-140 was used as a slow door into the dance [R: LESSONS.md, session 010]. Flag the conflict, follow the research, give the reason (AGENTS.md rule 9).
 
 ## Rules
 
@@ -40,6 +41,7 @@ The brief travels to every later step together with the original prompt (V2 2.4)
 - **brief.general.R13** [guide] Name one habit of earlier tracks that this one departs from. *Source:* LESSONS.md preamble [R].
 - **brief.general.R14** [guide] Keep it to what a later step will use. If a line would change nobody's decision, cut it. A brief of about 150-250 words is enough. *Source:* [I]; the size is hand-tuned.
 - **brief.general.R15** [guide] Propose the tempo from the feeling and the genre's centre, and the key from the lead's best register (or, in kick-and-bass genres, from where the kick and bass tune well). Say which reasoning was used, so the locking step can overrule it with cause. *Source:* producer-workflow.md 7, point 10 [I there].
+- **brief.general.R16** [tool] A `metre`, where the brief states one, is written as beats over unit with a grouping that sums to the bar (`3/4`, `6/8`, `7/8 (2+2+3)`), and a `tempo_plan`, where the brief states one, names at least one part with a tempo (a number or a range) or marks it `free`. Both fields are optional in the shared brief (absent means 4/4 at one tempo); a genre config makes either required or limits the metres. *Check:* `brief.fields`. *Source:* the genres that need them (caroling: 3/4, 6/8 or 4/4 with a tempo range per metre; joc: a slow opening and a climbing dance; the Romanian and Balkan asymmetric dances) [R: docs/genres/caroling/brief.md, joc_tiganesc/brief.md, romanian/groove.md]; the field shapes are a proposal.
 
 ## Lead modes (V2 section 9)
 
@@ -70,7 +72,7 @@ The control brief fixed this step completely, so sessions 024-027 say nothing ab
 
 - **Decisions:** the feeling; the wrong feelings; genre and strand; lead mode; ensemble; length; the dramaturgy in one line.
 - **Locked:** feeling, wrong feelings, genre, strand, lead mode, the prompt's explicit constraints.
-- **Not locked:** tempo and key (proposals).
+- **Not locked:** tempo, key, metre and the tempo plan (proposals).
 - **Open items:** conflicts between the prompt and the research; anything the prompt left open that a later step must decide.
 - **Render and readout:** none (no audio yet); the results of `brief.fields` and `brief.in_genre_range`.
 
@@ -82,9 +84,9 @@ None. V2 6.1 lists no view for the brief, and there is nothing to draw.
 
 | Check id | What it measures | Default | Threshold source | Rules |
 |---|---|---|---|---|
-| `brief.fields` | every required field is present and well-formed; `genre` is registered; `strand` is one of the genre's; `lead_mode` is one of three values; `wrong_feelings` has at least 2 entries; `feeling` is one sentence | error | V2 2.1 and section 9; "at least 2" is hand-tuned | R1, R2 |
+| `brief.fields` | every required field is present and well-formed; `genre` is registered; `strand` is one of the genre's; `lead_mode` is one of three values; `wrong_feelings` has at least 2 entries; `feeling` is one sentence; a stated `metre` parses (and is one of the genre's `metres`, where it lists them) and a stated `tempo_plan` has a tempo per part | error | V2 2.1 and section 9; "at least 2" is hand-tuned | R1, R2, R16 |
 | `brief.in_genre_range` | `tempo_proposed` and `length` against the genre's (strand's) ranges in its config; passes with a matching `deviation` entry | error | each genre's measured ranges (genres.json, genre configs) | R4 |
-| `ledger.tempo_key_lock` | tempo and key appear under "Locked" first in the block of the workflow's first musical step, and not before | error | V2 2.1 | R5 |
+| `ledger.tempo_key_lock` | tempo and key appear under "Locked" first in the block of the workflow's first musical step (Harmony, Melody, Groove, or the Song or Loop merge), and not before; a proposed metre other than 4/4 is locked there too | error (the metre: warn) | V2 2.1 | R5 |
 
 ## Sources
 
