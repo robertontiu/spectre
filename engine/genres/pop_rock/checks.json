@@ -145,6 +145,25 @@
    },
    "mix.md R1: -1 to +0.5 LU in choruses (Gerdes & Siedenburg 2023); the solo strands' +1 to +3.5 in the strands block"
   ],
+  "clarity.crest": [
+   "warn",
+   {
+    "min_db": {
+     "mid": 6
+    }
+   },
+   "mix.md 'Shared rules, configured' mix.general.R12: mid crest at least 6 dB in the chorus (the peak section); hand-tuned (4.5 dB was a fault: LESSONS.md)"
+  ],
+  "master.width": [
+   "warn",
+   {
+    "range_lu": [
+     -11,
+     -7
+    ]
+   },
+   "master.md 'Shared rules, configured' master.general.R9: width -11 to -7 LU (reference.md 'Mastering')"
+  ],
   "mix.width": [
    "warn",
    {

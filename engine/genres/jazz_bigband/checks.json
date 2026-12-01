@@ -18,6 +18,7 @@
   "mix.width": ["warn", {"range_lu": [-14, -6]}, "mix.md mix.general.R11; hand-tuned, unmeasured"],
   "mix.low_end_mono": ["error", {"below_hz": 80}, "mix.md: mono below 80 Hz (JAZZ.md)"],
   "master.plr": ["warn", {"min": 9}, "master.md R2; hand-tuned, untested"],
+  "master.width": ["warn", {"range_lu": [-14, -6]}, "master.md master.general.R9: as mix.md, -14 to -6 LU; hand-tuned, unmeasured"],
   "master.lra": ["warn", {"range": [4, 10]}, "master.md R2; hand-tuned, untested"],
   "master.limiter_gr": ["warn", {"keep_db": 7}, "master.md R3; shared, untested"],
   "master.eq_at_limit": ["error", {"min_hz": 40}, "master.md: counted from 40 Hz up, as in jazz_swing_combo (control-run1-analysis.md)"],

@@ -170,6 +170,25 @@
    },
    "mix.md R4: 120 Hz (golden 150 Hz: strands block)"
   ],
+  "clarity.crest": [
+   "warn",
+   {
+    "min_db": {
+     "mid": 6
+    }
+   },
+   "mix.md 'Shared rules, configured' mix.general.R12: mid crest at least 6 dB in the hook; hand-tuned (4.5 dB was a fault in the remix pass)"
+  ],
+  "master.width": [
+   "warn",
+   {
+    "range_lu": [
+     -40,
+     -8.5
+    ]
+   },
+   "master.md 'Shared rules, configured' master.general.R9: width at most -8.5 LU (iZotope 2024; bound hand-tuned; the lower end as mix.width)"
+  ],
   "mix.width": [
    "warn",
    {
