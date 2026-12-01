@@ -692,9 +692,22 @@ def _warn(key, msg):
 
 
 def velocity(v, preset):
+    """The engine's 0-1 velocity -> the player's (hd, 0-1): `curve`, `min`, `max`; then, where the definition measured
+    one, `levels`: [[MIDI velocity, dB], ...], the velocities at which the library's level reaches a new maximum
+    (ascending in both). A library whose velocity layers overlap in level (a louder layer starting quieter than the
+    top of the one below, as Meatbass's pizzicato at 97) then plays on those points only: the velocity (after `curve`)
+    sets a target level linear in dB between the levels at `min` and `max`, and the player is sent the loudest point
+    at or under it, so the level rises evenly with the velocity and never falls."""
     c = preset.get("velocity") or {}
     v = float(np.clip(v, 0.0, 1.0)) ** float(c.get("curve", 1.0))
     lo, hi = float(c.get("min", 0.0)), float(c.get("max", 1.0))
+    lv = c.get("levels")
+    if lv:
+        vs = np.array([float(a) for a, _ in lv])
+        dbs = np.array([float(b) for _, b in lv])
+        a, b = (float(np.interp(x * 127, vs, dbs)) for x in (lo, hi))
+        i = int(np.searchsorted(dbs, a + (b - a) * v + 1e-9, side="right")) - 1
+        return float(vs[max(i, 0)]) / 127
     return float(np.clip(lo + (hi - lo) * v, 1.0 / 127, 1.0))
 
 
