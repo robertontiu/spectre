@@ -41,7 +41,7 @@ Genre id `trance` (the master configuration `--genre trance` in `engine/genres.j
 
 ## Priority between steps (the tie-breaker, V2 7.3)
 
-1. **song**: the theme and its chords are the track [S S1, S4].
+1. **song**: the theme and its chords are the track [R S1, S4].
 2. **form** and **detail**: the release is made by the break routine; a sound or a part gives way to it.
 3. **palette** and **performance**: the lead's sound and its statements.
 4. **groove**: the pulse is fixed by the genre; inside it the bass yields to the theme's register and to the kick.

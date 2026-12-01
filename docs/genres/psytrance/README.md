@@ -1,6 +1,6 @@
 # Psytrance (`psytrance`): genre docs for v2
 
-The reader's file for this genre: what is in the folder, why the genre stands on its own, what changed from the earlier brief, and the full sources behind the ids the step docs cite (`[S S1]`, `[M S7]`). Agents never read it; the step docs carry every rule with its numbers and a tag plus an id. One flat genre: nothing here is inherited from another genre (V2 2.3).
+The reader's file for this genre: what is in the folder, why the genre stands on its own, what changed from the earlier brief, and the full sources behind the ids the step docs cite (`[R S1]`, `[R S7]`). Agents never read it; the step docs carry every rule with its numbers and a tag plus an id. One flat genre: nothing here is inherited from another genre (V2 2.3).
 
 ## Index
 
@@ -69,7 +69,7 @@ All electronic roles stay on Spectre's own synths. Seasoning instruments (`sleig
 
 ## Sources
 
-The step docs cite these by id after the evidence tag ([docs/steps/README.md](../../steps/README.md)): [R] sourced, [M] measured, [S] a practitioner source, [V] verified, [B] a book, [I] inference; "hand-tuned" marks a starting value that moves with the owner's verdicts.
+The step docs cite these by id after an evidence tag in the vocabulary of [docs/steps/README.md](../../steps/README.md) "Sources" ([V] verified, [B] a book, [R] sourced or measured, [I] inference, hand-tuned), e.g. `[R S4]`.
 
 - **S1** bonedo.de, *Psytrance produzieren*: Workshop 1, kick, bass, percussion: https://www.bonedo.de/artikel/psytrance-produzieren-workshop-1-kick-bass-percussion/ ; beats, arrangement, sound design: https://www.bonedo.de/artikel/psytrance-produzieren-beats-arrangement-sounddesign/ ; Crashkurs 4, vocals, arrangement, mixing: https://www.bonedo.de/?p=1930567 . The short version and the shared core of the genre rest mainly on these.
 - **S2** Strands, history and tempi: psytranceguide.com (strands, tempi, eras, artists; raw trance and hypnotic psy as newer labels): https://psytranceguide.com ; Wikipedia, *Psychedelic trance*: https://en.wikipedia.org/wiki/Psychedelic_trance ; Insomniac, *10 trance subgenres you need to know*: https://insomniac.com/magazine/10-trance-subgenres-you-need-to-know ; DoubleBlind, *What is progressive psytrance*: https://doubleblindmag.com/what-is-progressive-psytrance/

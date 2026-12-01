@@ -4,7 +4,7 @@ Replaces: docs/steps/performance.md
 
 Genre config for step 8 (Performance). It **replaces** the shared doc: no `performance.general` rule applies to psytrance, and [review/performance.md](review/performance.md) replaces the shared reviewer doc. Why: the shared doc is about phrasing a lead line against the grid (dynamics arcs, placement, ornaments, breath). Psytrance keeps the grid machine-tight; its expression is the modulation of the lead sounds, and the workflow research puts it inside Detail. The step runs merged with Detail as one agent ([workflow.md](workflow.md)).
 
-Evidence tags as in [docs/steps/README.md](../../steps/README.md): [R] sourced, [M] measured, [S] a practitioner source, [V] verified, [B] a book, [I] inference, hand-tuned (a starting value that moves with the owner's verdicts). An id after the tag (S6) names the source group; the full citations are in this genre's README.
+Evidence tags as in [docs/steps/README.md](../../steps/README.md) "Sources": [V] verified, [B] a book, [R] sourced or measured (the source is named), [I] inference, hand-tuned (a starting value that moves with the owner's verdicts). An id after the tag ([R S6]) names the source group in this genre's README "Sources".
 
 ## What the step owns
 
@@ -22,9 +22,9 @@ Evidence tags as in [docs/steps/README.md](../../steps/README.md): [R] sourced, 
 
 ## Rules
 
-- **performance.psytrance.R1** [tool] The leads move: in every 16-bar block of a drive or drop, at least one declared parameter of a sounding lead voice changes by at least the threshold (cutoff half an octave; another parameter 10% of its range). *Check:* `performance.ride_coverage`. *Source:* [S S2, S4]; thresholds hand-tuned.
-- **performance.psytrance.R2** [tool] The grid is kept: the performance layer holds no timing offset over 1 ms for any voice. *Check:* `performance.grid_locked`. *Source:* [S S1, S2].
-- **performance.psytrance.R3** [tool] An acid line carries at least two kinds of mark among accent, slide and plain. *Check:* `performance.articulation_variety` (on marks). *Source:* [S S2, S4]; the 10% share is the shared hand-tuned default.
+- **performance.psytrance.R1** [tool] The leads move: in every 16-bar block of a drive or drop, at least one declared parameter of a sounding lead voice changes by at least the threshold (cutoff half an octave; another parameter 10% of its range). *Check:* `performance.ride_coverage`. *Source:* [R S2, S4]; thresholds hand-tuned.
+- **performance.psytrance.R2** [tool] The grid is kept: the performance layer holds no timing offset over 1 ms for any voice. *Check:* `performance.grid_locked`. *Source:* [R S1, S2].
+- **performance.psytrance.R3** [tool] An acid line carries at least two kinds of mark among accent, slide and plain. *Check:* `performance.articulation_variety` (on marks). *Source:* [R S2, S4]; the 10% share is the shared hand-tuned default.
 - **performance.psytrance.R4** [tool] The notes are unchanged: with marks removed, each performed voice equals the `melody` layer; a `given` tune exactly. *Check:* `performance.melody_intact`. *Source:* [R S12, S8, S9].
 - **performance.psytrance.R5** [tool] In `vocal_ready` mode no `lead` track sounds in the breakdown's vocal window and the guide export exists. *Check:* `performance.vocal_ready`. *Source:* [R S12].
 - **performance.psytrance.R6** [judge] Every ride has a direction that agrees with the form: the ledger lists each ride (voice, parameter, bars, from and to); rides open into sections of higher declared energy and close into lower ones; a ride that reverses within two bars of a section line is named as a deliberate cut. *Source:* [R S9].
@@ -44,8 +44,8 @@ Decisions: each ride in one line. Locked: the rides' end states at each section 
 
 | Check id | What it measures here | Value, severity | Threshold source | Rules |
 |---|---|---|---|---|
-| `performance.ride_coverage` | per 16-bar block of drive and drop sections: the largest change of any declared parameter of a sounding lead voice | cutoff at least 0.5 octave, or another parameter at least 10% of its range; error | [S S1, S5]; thresholds hand-tuned | R1 |
-| `performance.grid_locked` | timing offsets on any voice in the performance layer | at most 1 ms; error | [S S1, S2, S10] | R2 |
+| `performance.ride_coverage` | per 16-bar block of drive and drop sections: the largest change of any declared parameter of a sounding lead voice | cutoff at least 0.5 octave, or another parameter at least 10% of its range; error | [R S1, S5]; thresholds hand-tuned | R1 |
+| `performance.grid_locked` | timing offsets on any voice in the performance layer | at most 1 ms; error | [R S1, S2, S10] | R2 |
 | `performance.articulation_variety` | kinds of mark on acid lines | two kinds with at least 10% each; warn | [R S2, S4]; share hand-tuned | R3 |
 | `performance.melody_intact` | shared | 100%; error | V2 section 5 | R4 |
 | `performance.vocal_ready` | shared | error (`vocal_ready` only) | V2 9, 12 | R5 |

@@ -2,7 +2,7 @@
 
 Genre config for step 7 (Parts). Read the shared doc [docs/steps/parts.md](../../steps/parts.md) first and whole; this file holds only what psytrance adds or changes. Where the two disagree, this file wins.
 
-Evidence tags as in [docs/steps/README.md](../../steps/README.md): [R] sourced, [M] measured, [S] a practitioner source, [V] verified, [B] a book, [I] inference, hand-tuned (a starting value that moves with the owner's verdicts). An id after the tag (S6) names the source group; the full citations are in this genre's README.
+Evidence tags as in [docs/steps/README.md](../../steps/README.md) "Sources": [V] verified, [B] a book, [R] sourced or measured (the source is named), [I] inference, hand-tuned (a starting value that moves with the owner's verdicts). An id after the tag ([R S6]) names the source group in this genre's README "Sources".
 
 A light step, after Melody and before Form. **Flagged change to the V2 row** (workflow.md): the row lists Parts as minimal with no place in the order. A psy producer's last writing stage is pads, atmospheres and voices, after leads and sequences [V S6], and those need an owning layer.
 
@@ -21,8 +21,8 @@ It does not write the bass (Groove), the leads (Melody) or FX hits (Detail).
 
 ## Rules
 
-- **parts.psytrance.R1** [tool] No part written here carries energy below the sub line: each is at least 12 dB down below 150 Hz. *Check:* `clarity.low_end_owner`. *Source:* [S S1, S10].
-- **parts.psytrance.R2** [guide] Atmosphere belongs to the breaks and the breakdown; in a drop it is a gated pad at most. *Source:* [S S1, S5]; hand-tuned.
+- **parts.psytrance.R1** [tool] No part written here carries energy below the sub line: each is at least 12 dB down below 150 Hz. *Check:* `clarity.low_end_owner`. *Source:* [R S1, S10].
+- **parts.psytrance.R2** [guide] Atmosphere belongs to the breaks and the breakdown; in a drop it is a gated pad at most. *Source:* [R S1, S5]; hand-tuned.
 - **parts.psytrance.R3** [guide] Give synths room by short decay tails; a pad that hangs over the roll blurs it. *Source:* [V S1].
 
 ## Rule room
@@ -33,4 +33,4 @@ It does not write the bass (Groove), the leads (Melody) or FX hits (Detail).
 
 | Check id | What it measures here | Value, severity | Threshold source | Rules |
 |---|---|---|---|---|
-| `clarity.low_end_owner` | shared; sub line 150 Hz; the parts written here | 12 dB down; warn | [S S1, S10] | R1 |
+| `clarity.low_end_owner` | shared; sub line 150 Hz; the parts written here | 12 dB down; warn | [R S1, S10] | R1 |

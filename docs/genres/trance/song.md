@@ -2,7 +2,7 @@
 
 Genre config for step Song (merge: Harmony + Melody). Read the shared doc [docs/steps/song.md](../../steps/song.md) first and whole; this file holds only what trance adds or changes. Where the two disagree, this file wins.
 
-Evidence tags as in [docs/steps/README.md](../../steps/README.md): [R] sourced, [M] measured, [S] a practitioner source, [V] verified, [B] a book, [I] inference, hand-tuned (a starting value that moves with the owner's verdicts). An id after the tag (S6) names the source group; the full citations are in this genre's README.
+Evidence tags as in [docs/steps/README.md](../../steps/README.md) "Sources": [V] verified, [B] a book, [R] sourced or measured (the source is named), [I] inference, hand-tuned (a starting value that moves with the owner's verdicts). An id after the tag ([R S6]) names the source group in this genre's README "Sources".
 
 The first musical step: the breakdown's chords and the lead melody, written together. Read [docs/steps/song.md](../../steps/song.md), [harmony.md](../../steps/harmony.md) and [melody.md](../../steps/melody.md), then the genre configs [harmony.md](harmony.md) and [melody.md](melody.md). It locks tempo and key.
 
@@ -20,12 +20,12 @@ The first musical step: the breakdown's chords and the lead melody, written toge
 
 | Shared rule | Value here | Source |
 |---|---|---|
-| song.general.R3 `song.section_contrast` | on where the main drop has its own statement: the main-drop statement of the theme is higher than the first-drop or breakdown statement by at least 2 semitones in mean pitch, or reaches a higher top note | [S S4, S1]; value hand-tuned |
+| song.general.R3 `song.section_contrast` | on where the main drop has its own statement: the main-drop statement of the theme is higher than the first-drop or breakdown statement by at least 2 semitones in mean pitch, or reaches a higher top note | [R S4, S1]; value hand-tuned |
 
 ## Rules
 
 - **song.trance.R1** [judge] The hook is one theme, and the ledger says how it will be held back: which statement is partial or filtered, and where it is first heard whole. *Source:* [R S13; docs/steps/song.md R8].
-- **song.trance.R2** [guide] Write the breakdown statement first, slow and plain (a piano or the bare lead over pads): if the theme does not hold there, no drop will save it. *Source:* [S S1, S2]; hand-tuned.
+- **song.trance.R2** [guide] Write the breakdown statement first, slow and plain (a piano or the bare lead over pads): if the theme does not hold there, no drop will save it. *Source:* [R S1, S2]; hand-tuned.
 - **song.trance.R3** [guide] One of the two is the simple one: a workhorse progression under a shaped melody, or a plain ostinato over harmony that moves. *Source:* [R S13, S3; docs/steps/song.md R7].
 
 ## Rule room
@@ -36,5 +36,5 @@ The merge adds no room of its own; the values of the steps it merges apply to th
 
 | Check id | What it measures here | Value, severity | Threshold source | Rules |
 |---|---|---|---|---|
-| `song.section_contrast` | main-drop statement against the first-drop or breakdown statement: mean pitch, top note | 2 semitones higher or a higher top note; warn | [S S4]; value hand-tuned | song.general.R3 |
+| `song.section_contrast` | main-drop statement against the first-drop or breakdown statement: mean pitch, top note | 2 semitones higher or a higher top note; warn | [R S4]; value hand-tuned | song.general.R3 |
 | `scope.layer_ownership` | configured: `harmony`, `melody` | error | V2 2.1 | song.general.R2 |

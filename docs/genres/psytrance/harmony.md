@@ -2,7 +2,7 @@
 
 Genre config for step 3 (Harmony). Read the shared doc [docs/steps/harmony.md](../../steps/harmony.md) first and whole; this file holds only what psytrance adds or changes. Where the two disagree, this file wins.
 
-Evidence tags as in [docs/steps/README.md](../../steps/README.md): [R] sourced, [M] measured, [S] a practitioner source, [V] verified, [B] a book, [I] inference, hand-tuned (a starting value that moves with the owner's verdicts). An id after the tag (S6) names the source group; the full citations are in this genre's README.
+Evidence tags as in [docs/steps/README.md](../../steps/README.md) "Sources": [V] verified, [B] a book, [R] sourced or measured (the source is named), [I] inference, hand-tuned (a starting value that moves with the owner's verdicts). An id after the tag ([R S6]) names the source group in this genre's README "Sources".
 
 Nearly skipped, and written inside the Loop step. The `harmony` layer is one line: the root (the note the kick is tuned to and the bass rolls on) and the mode, minor or modal (Dorian, Phrygian) [R S1, S10]; hand-tuned.
 
@@ -23,8 +23,8 @@ The one place with chords is the **big breakdown**, where festival and full-on t
 
 ## Rules
 
-- **harmony.psytrance.R1** [tool] The chart declares one root and one mode for the whole track; only a section form named for the breakdown may hold more than one chord, and it keeps the root as its pedal or its first and last chord. *Check:* `harmony.chart_complete`; `harmony.rhythm`. *Source:* [S S1, S10]; hand-tuned.
-- **harmony.psytrance.R2** [tool] The root is the kick's note and the bass's note. *Check:* `palette.kick_tuning`; `bass.follows_chart`. *Source:* [S S1, S10].
+- **harmony.psytrance.R1** [tool] The chart declares one root and one mode for the whole track; only a section form named for the breakdown may hold more than one chord, and it keeps the root as its pedal or its first and last chord. *Check:* `harmony.chart_complete`; `harmony.rhythm`. *Source:* [R S1, S10]; hand-tuned.
+- **harmony.psytrance.R2** [tool] The root is the kick's note and the bass's note. *Check:* `palette.kick_tuning`; `bass.follows_chart`. *Source:* [R S1, S10].
 - **harmony.psytrance.R3** [guide] Colour comes from the mode's characteristic note in the leads (the ♭2 of Phrygian, the raised 6 of Dorian), not from chord changes. *Source:* [I]; [R S11] names the modes.
 
 ## Rule room

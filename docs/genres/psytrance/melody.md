@@ -2,7 +2,7 @@
 
 Genre config for step 4 (Melody). Read the shared doc [docs/steps/melody.md](../../steps/melody.md) first and whole; this file holds only what psytrance adds or changes. Where the two disagree, this file wins.
 
-Evidence tags as in [docs/steps/README.md](../../steps/README.md): [R] sourced, [M] measured, [S] a practitioner source, [V] verified, [B] a book, [I] inference, hand-tuned (a starting value that moves with the owner's verdicts). An id after the tag (S6) names the source group; the full citations are in this genre's README.
+Evidence tags as in [docs/steps/README.md](../../steps/README.md) "Sources": [V] verified, [B] a book, [R] sourced or measured (the source is named), [I] inference, hand-tuned (a starting value that moves with the owner's verdicts). An id after the tag ([R S6]) names the source group in this genre's README "Sources".
 
 The second musical step, merged with a second Palette pass: one agent designs the lead, acid and FX sounds **and** writes what they play, because here the sound's modulation is the line [I S12]. It writes the `melody` layer and adds to the `palette` layer (see [palette.md](palette.md) for the sound rules; this file covers the notes). The same producer order: after drums, bass and groove elements, a producer moves on to leads and sequences [V S6].
 
@@ -36,9 +36,9 @@ So: the breakdown's theme is **grown from a drive motif or foreshadowed by one**
 
 ## Rules
 
-- **melody.psytrance.R1** [tool] Each drive motif is a cell of 1 to 4 bars that repeats; the breakdown theme is 8 or 16 bars. *Check:* `melody.hook_length` (per voice). *Source:* [S S1, S2]; the cell limit is hand-tuned.
-- **melody.psytrance.R2** [tool] The two acts share material: of the 4-note cells of everything written for the big breakdown and after it, at least 58% occur in the motifs of the first half, or the best-match motif score between the halves is at least 0.45. *Check:* `coherence.two_songs` (run on the `melody` layer at this step). *Source:* [M S9].
-- **melody.psytrance.R3** [judge] The voices converse: the ledger names at least two voices (two leads, or a lead and an FX voice) and who answers whom, and in the layer one rests or holds while the other speaks. In the `progressive` and `night` strands one voice is enough if the ledger says the groove or the FX is the other. *Source:* [S S1, S2].
+- **melody.psytrance.R1** [tool] Each drive motif is a cell of 1 to 4 bars that repeats; the breakdown theme is 8 or 16 bars. *Check:* `melody.hook_length` (per voice). *Source:* [R S1, S2]; the cell limit is hand-tuned.
+- **melody.psytrance.R2** [tool] The two acts share material: of the 4-note cells of everything written for the big breakdown and after it, at least 58% occur in the motifs of the first half, or the best-match motif score between the halves is at least 0.45. *Check:* `coherence.two_songs` (run on the `melody` layer at this step). *Source:* [R S9].
+- **melody.psytrance.R3** [judge] The voices converse: the ledger names at least two voices (two leads, or a lead and an FX voice) and who answers whom, and in the layer one rests or holds while the other speaks. In the `progressive` and `night` strands one voice is enough if the ledger says the groove or the FX is the other. *Source:* [R S1, S2].
 - **melody.psytrance.R4** [judge] The breakdown's theme has a stated origin: the ledger names the drive motif it grows from and the transformation (slowed, re-voiced, an octave up, its rhythm recast), or the fragment of it that will be heard before the breakdown and where (an open item for Form). *Source:* [R S9].
 - **melody.psytrance.R5** [guide] Write the line and the sound's movement together: a three-note acid figure is nothing until the cutoff and the slides are heard. Hand the movement to Performance as an open item. *Source:* [I S12].
 - **melody.psytrance.R6** [guide] When a quoted tune is the seasoning: the bell instrument states 4-8 notes slowly in the breakdown; then the lead takes the same notes as the build's riff, an octave down and in the track's minor key, so the quote becomes the drive. *Source:* [R S11]; hand-tuned.
@@ -56,6 +56,6 @@ Decisions: each voice and what it answers; the theme and its origin. Locked: the
 
 | Check id | What it measures here | Value, severity | Threshold source | Rules |
 |---|---|---|---|---|
-| `melody.hook_length` | per voice: the repeating cell's length; the theme's length | motifs 1-4 bars; theme 8 or 16; warn | [S S1, S2, S5]; hand-tuned | R1 |
-| `coherence.two_songs` | existing measure, applied to the notes of the `melody` layer split at the big breakdown | at least 58% shared cells or best-match motif at least 0.45; error | [M S9], calibrated on the owner's ear | R2 |
+| `melody.hook_length` | per voice: the repeating cell's length; the theme's length | motifs 1-4 bars; theme 8 or 16; warn | [R S1, S2, S5]; hand-tuned | R1 |
+| `coherence.two_songs` | existing measure, applied to the notes of the `melody` layer split at the big breakdown | at least 58% shared cells or best-match motif at least 0.45; error | [R S9], calibrated on the owner's ear | R2 |
 | `scope.layer_ownership` | configured for this merged step: `melody`, and additions to `palette` (no change to entries the Loop step locked) | error | workflow.md | (merge) |

@@ -2,7 +2,7 @@
 
 Genre config for step 4 (Melody). Read the shared doc [docs/steps/melody.md](../../steps/melody.md) first and whole; this file holds only what trance adds or changes. Where the two disagree, this file wins.
 
-Evidence tags as in [docs/steps/README.md](../../steps/README.md): [R] sourced, [M] measured, [S] a practitioner source, [V] verified, [B] a book, [I] inference, hand-tuned (a starting value that moves with the owner's verdicts). An id after the tag (S6) names the source group; the full citations are in this genre's README.
+Evidence tags as in [docs/steps/README.md](../../steps/README.md) "Sources": [V] verified, [B] a book, [R] sourced or measured (the source is named), [I] inference, hand-tuned (a starting value that moves with the owner's verdicts). An id after the tag ([R S6]) names the source group in this genre's README "Sources".
 
 Written inside the Song step.
 
@@ -36,4 +36,4 @@ Written inside the Song step.
 
 | Check id | What it measures here | Value, severity | Threshold source | Rules |
 |---|---|---|---|---|
-| `melody.theme_length` | theme length in bars; chord loop length divides it | 8 or 16 bars; warn | [S S1]; [V S6] | R1 |
+| `melody.theme_length` | theme length in bars; chord loop length divides it | 8 or 16 bars; warn | [R S1]; [V S6] | R1 |

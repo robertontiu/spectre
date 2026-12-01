@@ -2,7 +2,7 @@
 
 Genre config for step Loop (merge). Read the shared doc [docs/steps/loop.md](../../steps/loop.md) first and whole; this file holds only what psytrance adds or changes. Where the two disagree, this file wins.
 
-Evidence tags as in [docs/steps/README.md](../../steps/README.md): [R] sourced, [M] measured, [S] a practitioner source, [V] verified, [B] a book, [I] inference, hand-tuned (a starting value that moves with the owner's verdicts). An id after the tag (S6) names the source group; the full citations are in this genre's README.
+Evidence tags as in [docs/steps/README.md](../../steps/README.md) "Sources": [V] verified, [B] a book, [R] sourced or measured (the source is named), [I] inference, hand-tuned (a starting value that moves with the owner's verdicts). An id after the tag ([R S6]) names the source group in this genre's README "Sources".
 
 The first musical step: the kick, the bass and the percussion. The basic framework of every psytrance track is the combination of kick and bass [V S1, S12]; a progressive-psy producer starts with drums and bass (refined later), followed by groove elements: percussion, crashes and FX [V S6].
 
@@ -38,7 +38,7 @@ It locks tempo and key.
 ## Rules
 
 - **loop.psytrance.R1** [tool] The loop render is 8 bars of kick, bass and percussion at the locked tempo. *Check:* `loop.render_and_balance` (8 bars); `clarity.role_empty` (core roles: kick, bass, hats). *Source:* [R S1, S2]; the length is hand-tuned.
-- **loop.psytrance.R2** [tool] Kick and bass together sit on the target in the sub: at 40-63 Hz the loop render is within -2 to +3 dB of `psytrance_2015` (or the strand's target). *Check:* `spectrum.target_dev` (40-63 Hz, on the loop render). *Source:* [M S7, S3, S8]; the window is hand-tuned.
+- **loop.psytrance.R2** [tool] Kick and bass together sit on the target in the sub: at 40-63 Hz the loop render is within -2 to +3 dB of `psytrance_2015` (or the strand's target). *Check:* `spectrum.target_dev` (40-63 Hz, on the loop render). *Source:* [R S7, S3, S8]; the window is hand-tuned.
 - **loop.psytrance.R3** [guide] Kick and bass are judged as one instrument: listen to the roll, not to either sound. *Source:* [R S1; docs/steps/loop.md].
 - **loop.psytrance.R4** [guide] Do not polish the phase now. Set tuning, kick length and the bass envelope; come back for the last trim when the leads exist. *Source:* [V S1].
 
@@ -52,5 +52,5 @@ The merge adds no room of its own; the values of the steps it merges apply to th
 |---|---|---|---|---|
 | `loop.render_and_balance` | an 8-bar loop render; balance entries for kick, bass, hats | 8 bars; error | hand-tuned | R1 |
 | `clarity.role_empty` | core roles kick, bass, hats in the loop | error | [R S1, S10] | R1 |
-| `spectrum.target_dev` | existing; 40-63 Hz on the loop render against the strand's target | -2 to +3 dB; error | [M S7, S3]; window hand-tuned | R2 |
+| `spectrum.target_dev` | existing; 40-63 Hz on the loop render against the strand's target | -2 to +3 dB; error | [R S7, S3]; window hand-tuned | R2 |
 | `scope.layer_ownership` | configured: `palette`, `groove`, `harmony` | error | workflow.md | loop.general.R2 |

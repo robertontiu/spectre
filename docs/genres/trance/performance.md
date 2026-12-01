@@ -2,7 +2,7 @@
 
 Genre config for step 8 (Performance). Read the shared doc [docs/steps/performance.md](../../steps/performance.md) first and whole; this file holds only what trance adds or changes. Where the two disagree, this file wins.
 
-Evidence tags as in [docs/steps/README.md](../../steps/README.md): [R] sourced, [M] measured, [S] a practitioner source, [V] verified, [B] a book, [I] inference, hand-tuned (a starting value that moves with the owner's verdicts). An id after the tag (S6) names the source group; the full citations are in this genre's README.
+Evidence tags as in [docs/steps/README.md](../../steps/README.md) "Sources": [V] verified, [B] a book, [R] sourced or measured (the source is named), [I] inference, hand-tuned (a starting value that moves with the owner's verdicts). An id after the tag ([R S6]) names the source group in this genre's README "Sources".
 
 A light step in trance: the lead is sequenced and the grid is tight, so the performance is in the sound's movement and in how each statement of the theme differs from the last. The shared doc applies; the parts of it about timing against the grid do not.
 
@@ -31,10 +31,10 @@ There is no `voice` mode (Spectre makes instrumentals only); a wordless `vox2` c
 ## Rules
 
 - **performance.trance.R1** [tool] The grid is kept: no timing offsets beyond 1 ms on `kick`, `bass`, `clap`, `hats`, and none beyond 5 ms on the lead. *Check:* `performance.grid_locked`. *Source:* [R S1]; the lead's 5 ms is hand-tuned.
-- **performance.trance.R2** [tool] The statements of the theme differ: between the breakdown statement and the main-drop statement at least two of octave, filter cutoff (half an octave or more), level (3 dB or more), layer count and gate differ. *Check:* `performance.statement_contrast` (new). *Source:* [S S4, S1]; thresholds hand-tuned.
+- **performance.trance.R2** [tool] The statements of the theme differ: between the breakdown statement and the main-drop statement at least two of octave, filter cutoff (half an octave or more), level (3 dB or more), layer count and gate differ. *Check:* `performance.statement_contrast` (new). *Source:* [R S4, S1]; thresholds hand-tuned.
 - **performance.trance.R3** [guide] State the theme plainly once before decorating it; the breakdown is where the listener learns it. *Source:* [R S1, S2].
-- **performance.trance.R4** [guide] Let supporting layers bloom as the lead decays: slower attacks, longer releases. *Source:* [S S6].
-- **performance.trance.R5** [guide] Perform the sound: a filter that opens through a statement, a pad swell on an 8-bar attack, a 4-bar sweep. *Source:* [S S10, S1].
+- **performance.trance.R4** [guide] Let supporting layers bloom as the lead decays: slower attacks, longer releases. *Source:* [R S6].
+- **performance.trance.R5** [guide] Perform the sound: a filter that opens through a statement, a pad swell on an 8-bar attack, a 4-bar sweep. *Source:* [R S10, S1].
 
 ## Rule room
 
@@ -44,6 +44,6 @@ There is no `voice` mode (Spectre makes instrumentals only); a wordless `vox2` c
 
 | Check id | What it measures here | Value, severity | Threshold source | Rules |
 |---|---|---|---|---|
-| `performance.grid_locked` | timing offsets per voice in the performance layer | at most 1 ms on kick, bass, clap, hats; 5 ms on the lead; error | [S S1] | R1 |
+| `performance.grid_locked` | timing offsets per voice in the performance layer | at most 1 ms on kick, bass, clap, hats; 5 ms on the lead; error | [R S1] | R1 |
 | `performance.statement_contrast` | per pair of theme statements (breakdown, main drop): octave, cutoff, level, sounding layers, gate | at least 2 differ; warn | hand-tuned | R2 |
 | `performance.timing_feel` | off | off | docs/steps/performance.md (grid-tight genres) | performance.general.R2 |

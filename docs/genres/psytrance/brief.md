@@ -2,7 +2,7 @@
 
 Genre config for step 1 (Brief). Read the shared doc [docs/steps/brief.md](../../steps/brief.md) first and whole; this file holds only what psytrance adds or changes. Where the two disagree, this file wins.
 
-Evidence tags as in [docs/steps/README.md](../../steps/README.md): [R] sourced, [M] measured, [S] a practitioner source, [V] verified, [B] a book, [I] inference, hand-tuned (a starting value that moves with the owner's verdicts). An id after the tag (S6) names the source group; the full citations are in this genre's README.
+Evidence tags as in [docs/steps/README.md](../../steps/README.md) "Sources": [V] verified, [B] a book, [R] sourced or measured (the source is named), [I] inference, hand-tuned (a starting value that moves with the owner's verdicts). An id after the tag ([R S6]) names the source group in this genre's README "Sources".
 
 ## What psytrance asks of a brief
 
@@ -10,17 +10,17 @@ Evidence tags as in [docs/steps/README.md](../../steps/README.md): [R] sourced, 
 
 **Shared core** (every modern strand; stop if a choice breaks one of these) [R S1, S2]:
 
-1. 4/4, a kick on every beat, straight 16ths, no swing (machine-tight is the style) [S S1].
-2. Kick and bass interlock: the bass fills the 16ths the kick leaves (rolling KBBB, or offbeat, or triplet in tribal psy) [S S1, S2].
-3. A short kick: no longer than an eighth note, a sine with a fast pitch drop, with its 200-600 Hz dipped just after the transient [S S1].
-4. Leads, acid lines and FX are sound design that answer each other. Psy has no verse and chorus; the theme lives in the breakdown [S S1].
-5. 16- or 32-bar passages; something enters or leaves every 4-8 bars [S S1, S2].
-6. Samples, not singers: the genre uses short sampled phrases and long atmospheric voices behind a rhythmic gate [S S1]. Spectre samples no recordings and makes instrumentals only, so this becomes a wordless texture at most.
-7. Long DJ tracks: 7-9 minutes [S S1]; another source gives 6-10 [S S2].
+1. 4/4, a kick on every beat, straight 16ths, no swing (machine-tight is the style) [R S1].
+2. Kick and bass interlock: the bass fills the 16ths the kick leaves (rolling KBBB, or offbeat, or triplet in tribal psy) [R S1, S2].
+3. A short kick: no longer than an eighth note, a sine with a fast pitch drop, with its 200-600 Hz dipped just after the transient [R S1].
+4. Leads, acid lines and FX are sound design that answer each other. Psy has no verse and chorus; the theme lives in the breakdown [R S1].
+5. 16- or 32-bar passages; something enters or leaves every 4-8 bars [R S1, S2].
+6. Samples, not singers: the genre uses short sampled phrases and long atmospheric voices behind a rhythmic gate [R S1]. Spectre samples no recordings and makes instrumentals only, so this becomes a wordless texture at most.
+7. Long DJ tracks: 7-9 minutes [R S1]; another source gives 6-10 [R S2].
 
 ## Strands (the `strand` field)
 
-Keys are the engine's `master_by_strand` keys (`engine/genres.json`, `psytrance`). Ranges [S S2], [M S3]. The default tempo in brackets is a choice inside the range (hand-tuned).
+Keys are the engine's `master_by_strand` keys (`engine/genres.json`, `psytrance`). Ranges [R S2], [R S3]. The default tempo in brackets is a choice inside the range (hand-tuned).
 
 | `strand` | What it is | Tempo (default) | Length | Leads |
 |---|---|---|---|---|
@@ -30,9 +30,9 @@ Keys are the engine's `master_by_strand` keys (`engine/genres.json`, `psytrance`
 | `night` | night full-on / twilight: darker, more distorted | 145-150 (147) | 7-9 min | twisted FX, lasers, synthetic chatter, less melody |
 | `hitech` | hi-tech, **on request only** (not measured) | 170-200 | 6-8 min (hand-tuned) | fast arpeggios and FX |
 
-Neighbours that are not this genre: dark psy (140-155; cold, spooky FX, horror samples), forest (150-160; nature ambience, few breakdowns), psy-techno (125-137), psychill (90-120), Goa (the 1990s sound: Indian scales, a 909, long acid lines) [S S2].
+Neighbours that are not this genre: dark psy (140-155; cold, spooky FX, horror samples), forest (150-160; nature ambience, few breakdowns), psy-techno (125-137), psychill (90-120), Goa (the 1990s sound: Indian scales, a 909, long acid lines) [R S2].
 
-Time: the modern era, 2015-2026, is one target (`psytrance_2015`; 2022-2026 extrapolated). No measurement shows a tonal change inside it; the yearly tempo median moved only from 138 (2008) to 144 (2024) [M S3].
+Time: the modern era, 2015-2026, is one target (`psytrance_2015`; 2022-2026 extrapolated). No measurement shows a tonal change inside it; the yearly tempo median moved only from 138 (2008) to 144 (2024) [R S3].
 
 ## Lead mode (V2 section 9)
 
@@ -55,18 +55,18 @@ A seasoned track is where the owner heard the second half as a different song (m
 
 | Shared rule | Value here | Source |
 |---|---|---|
-| brief.general.R4 `length` | 7:00-9:00; `hitech` 6:00-8:00 | [S S1, S2]; the hi-tech value is hand-tuned |
-| brief.general.R4 `tempo_proposed` | the strand's range in the table; 134-150 outside `hitech` | [S S2]; [M S3] |
+| brief.general.R4 `length` | 7:00-9:00; `hitech` 6:00-8:00 | [R S1, S2]; the hi-tech value is hand-tuned |
+| brief.general.R4 `tempo_proposed` | the strand's range in the table; 134-150 outside `hitech` | [R S2]; [R S3] |
 
 ## Rules
 
 - **brief.psytrance.R1** [tool] The brief's `strand` is one of `default`, `fullon`, `progressive`, `night`, `hitech`, or `null`. *Check:* `brief.fields` (strand list from this config). *Source:* [R S2; engine/genres.json `psytrance.master_by_strand`].
-- **brief.psytrance.R2** [tool] `tempo_proposed` and `length` lie inside the strand's ranges. *Check:* `brief.in_genre_range`. *Source:* [S S1, S2]; [M S3].
-- **brief.psytrance.R3** [judge] `strand` is `hitech` only if the prompt asks for hi-tech or for a tempo of 170 bpm or more. *Source:* [S S2].
+- **brief.psytrance.R2** [tool] `tempo_proposed` and `length` lie inside the strand's ranges. *Check:* `brief.in_genre_range`. *Source:* [R S1, S2]; [R S3].
+- **brief.psytrance.R3** [judge] `strand` is `hitech` only if the prompt asks for hi-tech or for a tempo of 170 bpm or more. *Source:* [R S2].
 - **brief.psytrance.R4** [judge] A second subject (a season, a place, a quote) is framed as a seasoning: the brief says in which two or three places it may appear and names the wrong feeling in which it takes over. *Source:* [R S11]; hand-tuned.
-- **brief.psytrance.R5** [guide] Propose the key from the kick: its fundamental at 45-60 Hz on the root gives F♯1 (46.2 Hz), G1 (49.0), A1 (55.0); psy keys commonly sit there. Minor, or modal (Dorian, Phrygian). *Source:* [S S1]; the frequencies are pitch arithmetic, the habit hand-tuned.
+- **brief.psytrance.R5** [guide] Propose the key from the kick: its fundamental at 45-60 Hz on the root gives F♯1 (46.2 Hz), G1 (49.0), A1 (55.0); psy keys commonly sit there. Minor, or modal (Dorian, Phrygian). *Source:* [R S1]; the frequencies are pitch arithmetic, the habit hand-tuned.
 - **brief.psytrance.R6** [guide] Any quoted tune is public domain, verified (two independent scores and an engine check) and recorded as `given`; quote 4-8 notes, never a whole verse. *Source:* [R S11].
-- **brief.psytrance.R7** [guide] Name the nearest wrong strand as a wrong feeling: uplifting trance (a 138 offbeat bass under sidechained supersaws), festival EDM (a snare build to a one-note drop), dark or forest psy, a techno rumble. *Source:* [S S2, S1, S10].
+- **brief.psytrance.R7** [guide] Name the nearest wrong strand as a wrong feeling: uplifting trance (a 138 offbeat bass under sidechained supersaws), festival EDM (a snare build to a one-note drop), dark or forest psy, a techno rumble. *Source:* [R S2, S1, S10].
 
 ## Rule room
 
@@ -77,4 +77,4 @@ A seasoned track is where the owner heard the second half as a different song (m
 | Check id | What it measures here | Value, severity | Threshold source | Rules |
 |---|---|---|---|---|
 | `brief.fields` | strand in the list above | error | engine/genres.json | R1 |
-| `brief.in_genre_range` | tempo and length against the strand's ranges | error | [S S1, S2]; [M S3] | R2 |
+| `brief.in_genre_range` | tempo and length against the strand's ranges | error | [R S1, S2]; [R S3] | R2 |
