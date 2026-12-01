@@ -4,7 +4,7 @@ Adds to [docs/steps/holistic.md](../../steps/holistic.md). **Nothing genre-speci
 
 The whole-track checks the pass re-runs use this genre's values: `loops.run_bars` 8, `events.drought_bars` 16, `tension.respiro_rise` off, `spectrum.target_dev` against the strand's target ([mix.md](mix.md) R1), `clarity.masked_share` for the lead, `groove.cell_match` and `bass.range` ([groove.md](groove.md)).
 
-One reminder, as a guide: after any change, re-read the smallest section. When the last chorus shrinks, what remains is exposed [R: LESSONS.md "The smallest section must be the clearest (014)"].
+One reminder, as a guide: after any change, re-read the smallest section. When the last chorus shrinks, what remains is exposed [M M5]. Source ids resolve in the genre's README.
 
 
 ## Rule room
