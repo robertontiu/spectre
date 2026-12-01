@@ -17,7 +17,7 @@ No `loop.md`: the genre does not use the Loop merge.
 - **Workflow:** the record-production model: Song first, then the band cast, the kit, the parts (with the bass), the form confirmed, the lead performed, sweetening ([workflow.md](workflow.md)). Verified this session on two producer accounts.
 - **Measured targets:** `rock_2015` (408 tracks) with strand curves `rock_punk` and `rock_altpop`; -8.5 LUFS tested in the engine (PLR 7.5, LRA 4.0); tempo median 115-122 in every period 1995-2021; length medians 3:25-3:41; the lead at +0.2 dB over the band.
 
-**Strands kept inside the genre:** `arena`, `punk`, `indie`, `altpop`, `folkpop`, `ballad`. The v1 research found the measurable differences are **between strands, not between periods**, and that they are small: every period and strand measured lies within about 4 dB of every other in every band [M M1]. Loudness differs by period (the 1990s at -11) and is a master setting.
+**Strands kept inside the genre:** `arena`, `punk`, `indie`, `altpop`, `folkpop`, `ballad`. The v1 research found the measurable differences are **between strands, not between periods**, and that they are small: every period and strand measured lies within about 4 dB of every other in every band [R M1]. Loudness differs by period (the 1990s at -11) and is a master setting.
 
 **A strand whose workflow differs:** the `altpop` / bedroom crossover is often track-first (a programmed beat or loop before the song) and its masters are far denser on the charts (-5.1 to -6.8 LUFS). Both tests of V2 2.3 lean toward a split, but its tag set is diluted with non-guitar indie pop, its loud masters are untested in the engine and no session exists. Kept as a strand with a workflow variant ([workflow.md](workflow.md)); **flagged for the owner or orchestrator**.
 
@@ -88,7 +88,7 @@ From [docs/v2/instrument-research.md](../../v2/instrument-research.md) "pop_rock
 
 ## Sources
 
-The step docs cite these by tag and id: `[R]` published research or measurement, `[S]` a practitioner source (interviews, magazines, producer guides), `[B]` a book or thesis, `[M]` measured in this repository, `[I]` inference; `hand-tuned` and `craft` mark values with no source. The research was read 2026-11 to 2026-12-01.
+The step docs cite these in the vocabulary of [docs/steps/README.md](../../steps/README.md) "Sources": `[R <id>]` sourced in this repository (the id resolves below), `[B <id>]` a book or thesis cited from memory, `[I]` inference, `hand-tuned` a number with no source (`craft` marks common practice with no source). The labels on each entry below are research background: [R] published research or measurement, [S] a practitioner source (interviews, magazines, producer guides), [B] a book or thesis, [M] measured in this repository. The research was read 2026-11 to 2026-12-01.
 
 **Published**
 - **S1** [S] MusicRadar, "Anatomy of an arrangement" (song sections: intro, verse, chorus, middle 8, outro, tag): https://www.musicradar.com/how-to/song-sections-explained-intro-verse-chorus-middle8-outro-tag-bridge

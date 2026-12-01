@@ -13,9 +13,9 @@ The **sung melody**, whoever plays it. Write it like a singer would: phrases wit
 - **melody.pop_rock.R3** [tool] The highest note of the whole melody occurs in a chorus, and its longest statement (at least 2 beats) is in the last chorus's variant. *Check:* `melody.climax`, configured: section kind `chorus`; held at least 2 beats in the final variant. *Source:* one held peak note in the last chorus (craft); warn.
 - **melody.pop_rock.R4** [tool] (retired 2026-12-01: voice work dropped, Spectre makes instrumentals only) Was: In `voice` mode syllables are not too fast for words: no run of more than 4 syllables on 8th notes or shorter at tempos above 120.
 - **melody.pop_rock.R5** [judge] The chorus melody has a hook a listener can name: the ledger gives the hook's notes and rhythm; it is stated at least twice inside one chorus; and the verse does not use it. *Source:* melody.general.R10; song.general.R8; the withholding in the verse is [I].
-- **melody.pop_rock.R6** [guide] If the song has a rhythmic cell (a 3-cycle against 4), let the hook's rhythm carry it too. *Source:* [M M4].
+- **melody.pop_rock.R6** [guide] If the song has a rhythmic cell (a 3-cycle against 4), let the hook's rhythm carry it too. *Source:* [R M4].
 - **melody.pop_rock.R7** [guide] Verses speak, choruses sing: more notes and shorter values in the verse, fewer and longer in the chorus. *Source:* craft; [B] (the shared melody doc's songwriting source).
-- **melody.pop_rock.R8** [guide] Write for the instrument that will sing it: a piano cannot sustain a 2-bar peak; the engine's own `eguitar` synth cannot bend or slide (a bank guitar can, through the pitch wheel: performance.md R7), so on `eguitar` do not write a line that depends on bends. A wordless `vox`-like lead gets buried behind distorted guitars; a lead guitar or piano carries the melody better. *Source:* [M M3].
+- **melody.pop_rock.R8** [guide] Write for the instrument that will sing it: a piano cannot sustain a 2-bar peak; the engine's own `eguitar` synth cannot bend or slide (a bank guitar can, through the pitch wheel: performance.md R7), so on `eguitar` do not write a line that depends on bends. A wordless `vox`-like lead gets buried behind distorted guitars; a lead guitar or piano carries the melody better. *Source:* [R M3].
 
 ## Rule room
 

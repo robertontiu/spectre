@@ -26,9 +26,9 @@ Genre id `pop_rock` (the v1 master configuration is `--genre rock` in `engine/ge
 
 | From | To | Why | Source |
 |---|---|---|---|
-| mix | parts | masking is an arrangement problem: change a voicing or an octave, thin a part, take one out (in session 009 the organ was 98% masked and five sources sat within 10 dB at 150-400 Hz) | [M M5]; [R: producer-workflow.md 4 (Senior; Owsinski)] |
-| performance | song (melody) | a phrase leaves no breath or sits badly on the lead instrument | [S S22] ("a writing and note-length problem ... not a mix problem"); [R: producer-workflow.md 4] [I there] |
-| form | parts | the chorus does not lift: something must leave the verse or join the chorus | [S S43] ("Drop guitars out of the verse so the chorus hits harder") |
+| mix | parts | masking is an arrangement problem: change a voicing or an octave, thin a part, take one out (in session 009 the organ was 98% masked and five sources sat within 10 dB at 150-400 Hz) | [R M5]; [R: producer-workflow.md 4 (Senior; Owsinski)] |
+| performance | song (melody) | a phrase leaves no breath or sits badly on the lead instrument | [R S22] ("a writing and note-length problem ... not a mix problem"); [R: producer-workflow.md 4] [I there] |
+| form | parts | the chorus does not lift: something must leave the verse or join the chorus | [R S43] ("Drop guitars out of the verse so the chorus hits harder") |
 | any musical step | song (tempo) | a section wants another tempo; tempos may differ by section | [V: Sound On Sound, "Inside Track: Olivia Rodrigo 'Vampire'": the tempo was debated and re-recorded; "I had to slow down the first verse by 1bpm"] |
 | mix | palette | replace a sound that does not sit (a kick head tuned on a band border) | [R: LESSONS.md sessions 008, 009] |
 
@@ -40,7 +40,7 @@ Genre id `pop_rock` (the v1 master configuration is `--genre rock` in `engine/ge
 
 1. **song**: "The song is the most important part" [V: Sound On Sound, Nigro].
 2. **performance** (the lead): everything is carved around the lead (craft).
-3. **form**: dynamics between sections are the main tool [S S1].
+3. **form**: dynamics between sections are the main tool [R S1].
 4. **groove**, then **parts**.
 5. **mix**: it queues Parts before it carves.
 6. **palette**, **detail**.
@@ -57,7 +57,7 @@ V2 2.2 row: `B → Song[H+M] → (P) → G → A → F → X → D`, nothing ski
 | X after F | **Holds**: the lead vocal is redone "after the tracks were laid down" | [V] Kurstin |
 | D last | **Holds** (sweetening) | [R: producer-workflow.md 2.1] |
 | Mix → A; X → M | **Hold**; three more added (table above) | as cited |
-| Strand variant | **Added, not as a row change:** in the alt-pop / bedroom crossover and some arena records the track comes first (a programmed kick and snare, a loop) and drums are programmed before a drummer plays over them. That is the track-and-hook family; a brief in the `altpop` strand may run `G` before `Song` | [S S34] (Billboard on a kick-and-snare start; MusicRadar 2024 and 2025)]; [V] Nigro: "With most songs I program the drums first, and then a drummer enhances this by pulling and pushing" |
+| Strand variant | **Added, not as a row change:** in the alt-pop / bedroom crossover and some arena records the track comes first (a programmed kick and snare, a loop) and drums are programmed before a drummer plays over them. That is the track-and-hook family; a brief in the `altpop` strand may run `G` before `Song` | [R S34] (Billboard on a kick-and-snare start; MusicRadar 2024 and 2025)]; [V] Nigro: "With most songs I program the drums first, and then a drummer enhances this by pulling and pushing" |
 
 **Proposed row:** unchanged: `B → Song[H+M] → (P) → G → A → F → X → D`, with the form sketch in Song's ledger; loop-backs Mix → A, X → M, F → A, any → Song (tempo), Mix → P.
 

@@ -16,7 +16,7 @@ Evidence: the step docs cite by tag and id ("Sources" below). [workflow.md](work
 
 ## Granularity basis (V2 2.3)
 
-Why this is its own genre: **workflow** (track-and-hook over a genre-defining rhythm cell written per instrument, with the bass in Groove: [workflow.md](workflow.md)) and **measured targets** (its own tonal curves `latinpop_ref`, `_dark`, `_bright`, measured on 24 albums, 301 tracks; tempo, length, loudness and key share per strand [M M1, M3]).
+Why this is its own genre: **workflow** (track-and-hook over a genre-defining rhythm cell written per instrument, with the bass in Groove: [workflow.md](workflow.md)) and **measured targets** (its own tonal curves `latinpop_ref`, `_dark`, `_bright`, measured on 24 albums, 301 tracks; tempo, length, loudness and key share per strand [R M1, M3]).
 
 The genre holds several strands. **No split was made here** (the brief for this pass). The recommendation, by the granularity rule, is in [workflow.md](workflow.md) "Strands and the granularity rule":
 - **`urbano` (reggaetón, romantic dembow, Latin trap, Dominican dembow): split recommended.** Both tests: its own measured target and a different workflow.
@@ -85,7 +85,7 @@ Not covered by any candidate: requinto, güira, cuatro, charango, tambora, tolol
 
 ## Sources
 
-The step docs cite these by tag and id: `[R]` published research or measurement, `[S]` a practitioner source (interviews, magazines, producer guides, encyclopaedia articles, press), `[B]` a book or thesis, `[M]` measured in this repository, `[I]` inference; `hand-tuned` and `craft` mark values with no source. The research was read 2026-11-24 to 2026-12-01. Artists and records are named as schools and evidence only, never as tracks to copy.
+The step docs cite these in the vocabulary of [docs/steps/README.md](../../steps/README.md) "Sources": `[R <id>]` sourced in this repository (the id resolves below), `[B <id>]` a book or thesis cited from memory, `[I]` inference, `hand-tuned` a number with no source (`craft` marks common practice with no source). The labels on each entry below are research background: [R] published research or measurement, [S] a practitioner source (interviews, magazines, producer guides, encyclopaedia articles, press), [B] a book or thesis, [M] measured in this repository. The research was read 2026-11-24 to 2026-12-01. Artists and records are named as schools and evidence only, never as tracks to copy.
 
 **Published**
 - **S1** [S] Ubisoft Rocksmith+, "Breaking Down Bachata" (2021): part 1, overview (derecho in verses, majao in choruses, mambo in bridges and interludes, where instruments improvise): https://ubisoft.com/en-au/game/rocksmith/plus/news-updates/4JGuRsatSHe2lZ4XuGxuUF/breaking-down-bachata-part-1-overview ; part 2, percussion (bongó and güira patterns): https://ubisoft.com/en-au/game/rocksmith/plus/news-updates/3DgS3IltlNGQk5RL2CvHgZ/breaking-down-bachata-part-2-percussion ; part 3, guitars (the requinto "the lead melodic instrument" that "riffs off the vocal melody"; the segunda; bass "1, (2) and 3, 4"): https://ubisoft.com/en-gb/game/rocksmith/plus/news-updates/42YP2fih1AY3wVyZhWhLrZ/breaking-down-bachata-part-3-guitars

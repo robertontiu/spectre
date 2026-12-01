@@ -31,7 +31,7 @@ This is the V2 2.2 row, unchanged.
 - **Harmony with the groove.** The bass pattern is part of the cell and needs roots ("1, (2) and 3, 4" in bachata; half, quarter, quarter in the bolero) [R: groove.md]; progressions are short (I-IV-V7 families, two- to four-chord loops) [R: [harmony.md](harmony.md)]. The merge is [I] from those two facts.
 - **Either may start.** Track first: Tainy on "Hablamos Mañana", "I had this simple track with just what you'd listen to in the intro. That's where Bad Bunny started creating the hook and his verse"; on "Un Call" the beat existed and the singer "just went in and did his thing. And then after that, I just added some little details" [V: Splice, Tainy Q&A]. Melody first: two producers in the same Splice piece start "with a melody" [V]; a bachata writer "went into the studio with a lot of melodies and ideas and themes and started creating music" [V: Complex 2017, Romeo Santos].
 - **Form after the track and the topline.** Tainy on "MERA": "After hearing the rough idea, I went in and started tweaking some stuff and organizing the structure" [V: Splice Q&A].
-- **Palette with Parts, late.** In the acoustic strands the palette is casting a small band with fixed jobs, and arrangements "grow by adding the second guitar, bass, percussion, strings or piano" [S S1]; hand-tuned. Casting and arranging are one decision [I].
+- **Palette with Parts, late.** In the acoustic strands the palette is casting a small band with fixed jobs, and arrangements "grow by adding the second guitar, bass, percussion, strings or piano" [R S1]; hand-tuned. Casting and arranging are one decision [I].
 - **Not verified:** the order inside a bolero or balada production. The tradition is a composed song handed to an arranger [I]; no source describing the steps was found. The row covers it through "melody may start".
 
 ## Loop-backs
@@ -45,8 +45,8 @@ This is the V2 2.2 row, unchanged.
 
 ## Priority between steps (the tie-breaker, V2 7.3)
 
-1. **melody, performance** (the sung line, or the instrument standing in for it, is the centre of the record [S S13, S26]);
-2. **groove** (the cell is the strand's identity [V: Splice]; [S S1, S6]);
+1. **melody, performance** (the sung line, or the instrument standing in for it, is the centre of the record [R S13, S26]);
+2. **groove** (the cell is the strand's identity [V: Splice]; [R S1, S6]);
 3. **harmony**;
 4. **form**;
 5. **parts, palette**;
@@ -68,8 +68,8 @@ A style becomes its own genre when the research shows a different workflow or di
 
 | Strand | Workflow | Measured targets | Recommendation |
 |---|---|---|---|
-| **urbano** (reggaetón, romantic dembow, Latin trap, Dominican dembow) | **differs**: programmed drum-machine kit and 808, the sound of kick and bass chosen with the pattern (the loop-first habits of hip hop: Palette early, Groove ↔ Palette); the track-first evidence above is all urbano [V] | **differ**: `latinpop_urbano` (262 tracks) is +5.5 to +10 dB at 31.5-50 Hz against `latinpop_ref`; the romantic dembow albums are 3.5-7 dB heavier at 31.5-63 Hz; 73% minor against 15-27%; `translate` 0.5 [M M1, M2] ([master.md](master.md)) | **split** into its own genre (`latin_urbano`), seeded from this one and from hip hop. Both tests |
-| **bachata** against **bolero, balada, acoustic pop** | **same**: a guitar or piano band, a cell per instrument, song form [S S1, S4] | **differ**: tempo 128 (122-133) against 75-82; top end up to 10 dB apart (`latinpop_bright`, `latinpop_dark`); dynamic complexity 3.0-3.4 against 4.3-4.4; loudness -9.7 against -12.7 [M M1, M2] | qualifies on targets alone. **Keep as strands** if the check registry can key thresholds by `strand`: the jazz precedent keeps mastering variants and tempo variants inside one genre (V2 2.3), and an intimate brief may deliberately mix the two (session 014's bolero-bachata). The owner decides |
+| **urbano** (reggaetón, romantic dembow, Latin trap, Dominican dembow) | **differs**: programmed drum-machine kit and 808, the sound of kick and bass chosen with the pattern (the loop-first habits of hip hop: Palette early, Groove ↔ Palette); the track-first evidence above is all urbano [V] | **differ**: `latinpop_urbano` (262 tracks) is +5.5 to +10 dB at 31.5-50 Hz against `latinpop_ref`; the romantic dembow albums are 3.5-7 dB heavier at 31.5-63 Hz; 73% minor against 15-27%; `translate` 0.5 [R M1, M2] ([master.md](master.md)) | **split** into its own genre (`latin_urbano`), seeded from this one and from hip hop. Both tests |
+| **bachata** against **bolero, balada, acoustic pop** | **same**: a guitar or piano band, a cell per instrument, song form [R S1, S4] | **differ**: tempo 128 (122-133) against 75-82; top end up to 10 dB apart (`latinpop_bright`, `latinpop_dark`); dynamic complexity 3.0-3.4 against 4.3-4.4; loudness -9.7 against -12.7 [R M1, M2] | qualifies on targets alone. **Keep as strands** if the check registry can key thresholds by `strand`: the jazz precedent keeps mastering variants and tempo variants inside one genre (V2 2.3), and an intimate brief may deliberately mix the two (session 014's bolero-bachata). The owner decides |
 | **balada, acoustic pop** against **bolero** | same | within the data's spread except the ballad's top (≈ `latinpop_ref`) | no split |
 | **música mexicana** (banda, norteño, sierreño, corridos tumbados) | **unknown**: not researched; 6/8, no drum kit, tuba or tololoche bass | **differ**, thin: `latinpop_mexicano` (75 tracks, 8% lossless; tumbados unmeasured) is 6-9 dB leaner at 31.5-50 Hz | a genre of its own **when a brief asks**: it needs its own research pass (patterns per instrument, a local measurement) and instruments the bank lacks. Not split now |
 | **tropical** (salsa, cumbia, merengue) | **unknown**: not researched; clave-led percussion sections and horns | fit `latinpop_ref`; the three styles are pooled (475 tracks) and not separable | same: research first. Not split now |
@@ -78,6 +78,6 @@ A style becomes its own genre when the research shows a different workflow or di
 ## Model notes
 
 - **Groove before Palette.** The groove loop is rendered on the pool's first-ranked definition for each of the strand's core percussion and bass roles. The groove ledger records that cast as provisional, not locked. `[P+A]` confirms or replaces it; a replacement that changes the low end or the percussion's top queues Groove.
-- **The percussion stand-ins mislead.** v1 measured `tom` as bongó as "an 808 boing" and `shaker` as a block of 4-11 kHz noise [M M5]. Judge the bongó and güira soloed before trusting a groove render.
-- **The key detector fails on this harmony** (it read D major as G♭ minor in session 014 [M M5]): trust the chart, not a detected key.
-- **`strings_section` and several acoustic instruments barely follow velocity** [M M7]: dynamics are written as gains and curves in Performance and Mix.
+- **The percussion stand-ins mislead.** v1 measured `tom` as bongó as "an 808 boing" and `shaker` as a block of 4-11 kHz noise [R M5]. Judge the bongó and güira soloed before trusting a groove render.
+- **The key detector fails on this harmony** (it read D major as G♭ minor in session 014 [R M5]): trust the chart, not a detected key.
+- **`strings_section` and several acoustic instruments barely follow velocity** [R M7]: dynamics are written as gains and curves in Performance and Mix.
