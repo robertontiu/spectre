@@ -439,6 +439,9 @@ def test_folk_strands_resolve():
     # the v1 joc strands of the split genres master as those genres
     assert MA.resolve_settings("joc", strand="fanfare")[1]["target"] == "fanfare_band"
     assert MA.resolve_settings("joc", strand="transylvania_strings")[1]["lufs"] == -16.5  # owner, 2026-12-01
+    # caroling's default follows the measured instrumental carol records (2026-12-01; -14 until then)
+    assert MA.resolve_settings("caroling")[1]["lufs"] == -18.0
+    assert MA.resolve_settings("caroling", strand="crooner")[1]["lufs"] == -14.0
 
 
 def test_settings_from_genre_strand():
