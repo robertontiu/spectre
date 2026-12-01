@@ -386,7 +386,7 @@ def invalidate(sdir, Q, st, wf, unit, run_idx):
     owed = {i["unit"] for i in Q["items"] if i["status"] in ("pending", "held")}
     rec = {"after": unit, "run": run_idx, "checked": {}, "queued": [], "registry": None, "at": _now()}
     for u in later:
-        res = CR.unit_checks(sdir, u, wf)
+        res = CR.unit_checks(sdir, u, wf, invalidation=True)
         rec["registry"] = res["registry"]
         rec["checked"][u] = res["failed"]
         for r in res["results"]:

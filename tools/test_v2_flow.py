@@ -829,3 +829,10 @@ def test_retro_gathers_incidents_checks_creativity_and_writes_rules():
     finally:
         s.close()
 
+
+
+def test_invalidation_skips_a_steps_own_diff_checks():
+    """After Mix re-runs, the holistic pass's snapshot-diff checks would count Mix's change as its own (pilot 028)."""
+    from v2 import checkrun as CR
+    hol = next(s for s in L.lib()["steps"] if s["id"] == "holistic")["checks"]
+    assert set(CR.OWN_DIFF) <= set(hol) and "holistic.locks_intact" not in CR.OWN_DIFF

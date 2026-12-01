@@ -117,12 +117,20 @@ def builtin(sdir, unit, wf, layers):
     return out
 
 
-def unit_checks(sdir, unit, wf=None):
+# Checks that measure a step's own change against its snapshot: meaningless after another unit re-ran (they would
+# count that unit's change as this one's), so smart invalidation skips them.
+OWN_DIFF = ("holistic.change_budget", "holistic.change_has_cause", "holistic.no_regression",
+            "holistic.contour_delta")
+
+
+def unit_checks(sdir, unit, wf=None, invalidation=False):
     from . import session as SS  # late: session imports nothing from here
     wf = wf or SS.workflow_of(SS.load_state(sdir))
     u = W.unit(wf, unit)
     layers = LY.read_layers(os.path.join(sdir, "project"))
     reg, res = _registry_results(sdir, unit, u["steps"], layers)
     res = res + builtin(sdir, unit, wf, layers)
+    if invalidation:
+        res = [r for r in res if r["id"] not in OWN_DIFF]
     failed = sorted({r["id"] for r in res if r["result"] in ("fail", "error") and r.get("severity") != "warn"})
     return {"unit": unit, "registry": reg, "results": res, "failed": failed}
