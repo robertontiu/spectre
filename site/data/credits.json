@@ -14,8 +14,126 @@
       "attribution": "Headroom Piano by Bengt Nilsson, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); SFZ mapping by kinwie",
       "uses": [
         {
+          "genre": "caroling",
+          "role": "piano"
+        },
+        {
+          "genre": "caroling_crooner",
+          "role": "piano"
+        },
+        {
+          "genre": "chamber_score",
+          "role": "piano"
+        },
+        {
+          "genre": "cinematic_hybrid",
+          "role": "piano"
+        },
+        {
+          "genre": "dubstep",
+          "role": "piano"
+        },
+        {
+          "genre": "jazz_bigband",
+          "role": "piano"
+        },
+        {
+          "genre": "jazz_contemporary",
+          "role": "piano"
+        },
+        {
+          "genre": "jazz_cool",
+          "role": "piano"
+        },
+        {
           "genre": "jazz_swing_combo",
           "role": "piano"
+        },
+        {
+          "genre": "latin_pop",
+          "role": "piano_montuno"
+        },
+        {
+          "genre": "pop_rock",
+          "role": "piano"
+        },
+        {
+          "genre": "trance",
+          "role": "piano"
+        }
+      ]
+    },
+    {
+      "id": "jrhodes3d",
+      "title": "jRhodes3d",
+      "author": "Jeff Learman",
+      "page": "https://github.com/sfzinstruments/jlearman.jRhodes3d",
+      "licence": {
+        "name": "Creative Commons Attribution 4.0 (samples; CC0 for music made with them)",
+        "spdx": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "attribution": "jRhodes3d samples by Jeff Learman, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://github.com/sfzinstruments/jlearman.jRhodes3d",
+      "uses": [
+        {
+          "genre": "hiphop",
+          "role": "electric_piano"
+        },
+        {
+          "genre": "jazz_contemporary",
+          "role": "electric_piano"
+        }
+      ]
+    },
+    {
+      "id": "emilyguitar",
+      "title": "Karoryfer Emilyguitar",
+      "author": "Karoryfer Samples (D. Smolken)",
+      "page": "https://shop.karoryfer.com/pages/free-samples",
+      "licence": {
+        "name": "Creative Commons 0 (CC0 1.0)",
+        "spdx": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "attribution": null,
+      "uses": [
+        {
+          "genre": "jazz_contemporary",
+          "role": "electric_guitar_clean"
+        },
+        {
+          "genre": "pop_rock",
+          "role": "guitar_clean"
+        }
+      ]
+    },
+    {
+      "id": "growlybass",
+      "title": "Karoryfer Growlybass",
+      "author": "Karoryfer Samples",
+      "page": "https://shop.karoryfer.com/pages/free-samples",
+      "licence": {
+        "name": "Creative Commons 0 (CC0 1.0)",
+        "spdx": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "attribution": null,
+      "uses": [
+        {
+          "genre": "hiphop",
+          "role": "bass"
+        },
+        {
+          "genre": "jazz_contemporary",
+          "role": "electric_bass"
+        },
+        {
+          "genre": "latin_pop",
+          "role": "bass"
+        },
+        {
+          "genre": "pop_rock",
+          "role": "bass"
         }
       ]
     },
@@ -32,8 +150,36 @@
       "attribution": null,
       "uses": [
         {
+          "genre": "caroling_crooner",
+          "role": "upright_bass"
+        },
+        {
+          "genre": "hiphop",
+          "role": "upright_bass"
+        },
+        {
+          "genre": "jazz_bigband",
+          "role": "upright_bass"
+        },
+        {
+          "genre": "jazz_contemporary",
+          "role": "upright_bass"
+        },
+        {
+          "genre": "jazz_cool",
+          "role": "upright_bass"
+        },
+        {
           "genre": "jazz_swing_combo",
           "role": "upright_bass"
+        },
+        {
+          "genre": "joc_tiganesc",
+          "role": "bass"
+        },
+        {
+          "genre": "romanian",
+          "role": "double_bass"
         }
       ]
     },
@@ -50,8 +196,228 @@
       "attribution": null,
       "uses": [
         {
+          "genre": "caroling_crooner",
+          "role": "archtop_guitar"
+        },
+        {
+          "genre": "jazz_bigband",
+          "role": "archtop_guitar"
+        },
+        {
+          "genre": "jazz_contemporary",
+          "role": "archtop_guitar"
+        },
+        {
+          "genre": "jazz_cool",
+          "role": "archtop_guitar"
+        },
+        {
           "genre": "jazz_swing_combo",
           "role": "archtop_guitar"
+        }
+      ]
+    },
+    {
+      "id": "bigcat-cello",
+      "title": "Karoryfer x bigcat cello",
+      "author": "Karoryfer Samples and bigcat instruments (cello played by Kamila Borowiak)",
+      "page": "https://shop.karoryfer.com/pages/free-samples",
+      "licence": {
+        "name": "Creative Commons 0 (CC0 1.0)",
+        "spdx": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "attribution": null,
+      "uses": [
+        {
+          "genre": "chamber_score",
+          "role": "solo_cello"
+        }
+      ]
+    },
+    {
+      "id": "freepats-nylon-guitar",
+      "title": "Spanish Classical Guitar",
+      "author": "FreePats (Roberto)",
+      "page": "https://freepats.zenvoid.org/Guitar/acoustic-guitar.html",
+      "licence": {
+        "name": "Creative Commons 0 (CC0 1.0)",
+        "spdx": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "attribution": null,
+      "uses": [
+        {
+          "genre": "latin_pop",
+          "role": "nylon_guitar"
+        }
+      ]
+    },
+    {
+      "id": "upright-piano-kw",
+      "title": "Upright Piano KW",
+      "author": "FreePats (recorded by Gonzalo, processed by Roberto)",
+      "page": "https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html",
+      "licence": {
+        "name": "Creative Commons 0 (CC0 1.0)",
+        "spdx": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "attribution": null,
+      "uses": [
+        {
+          "genre": "hiphop",
+          "role": "piano"
+        }
+      ]
+    },
+    {
+      "id": "vcsl-harp",
+      "title": "VCSL Concert Harp",
+      "author": "Versilian Studios LLC (Versilian Community Sample Library, VCSL)",
+      "page": "https://github.com/sgossner/VCSL",
+      "licence": {
+        "name": "Creative Commons 0 (CC0 1.0)",
+        "spdx": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "attribution": null,
+      "uses": [
+        {
+          "genre": "caroling",
+          "role": "harp"
+        },
+        {
+          "genre": "caroling_crooner",
+          "role": "harp"
+        },
+        {
+          "genre": "chamber_score",
+          "role": "harp"
+        },
+        {
+          "genre": "cinematic_hybrid",
+          "role": "harp"
+        }
+      ]
+    },
+    {
+      "id": "vcsl-glockenspiel",
+      "title": "VCSL Glockenspiel",
+      "author": "Versilian Studios LLC (Versilian Community Sample Library, VCSL)",
+      "page": "https://github.com/sgossner/VCSL",
+      "licence": {
+        "name": "Creative Commons 0 (CC0 1.0)",
+        "spdx": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "attribution": null,
+      "uses": [
+        {
+          "genre": "caroling",
+          "role": "glockenspiel"
+        },
+        {
+          "genre": "caroling_crooner",
+          "role": "glockenspiel"
+        },
+        {
+          "genre": "chamber_score",
+          "role": "glockenspiel"
+        }
+      ]
+    },
+    {
+      "id": "vcsl-percussion",
+      "title": "VCSL percussion",
+      "author": "Versilian Studios LLC (Versilian Community Sample Library, VCSL)",
+      "page": "https://github.com/sgossner/VCSL",
+      "licence": {
+        "name": "Creative Commons 0 (CC0 1.0)",
+        "spdx": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "attribution": null,
+      "uses": [
+        {
+          "genre": "caroling",
+          "role": "sleigh_bells"
+        },
+        {
+          "genre": "caroling_crooner",
+          "role": "sleigh_bells"
+        },
+        {
+          "genre": "cinematic_hybrid",
+          "role": "suspended_cymbal"
+        },
+        {
+          "genre": "jazz_contemporary",
+          "role": "cowbell"
+        },
+        {
+          "genre": "jazz_contemporary",
+          "role": "shaker"
+        },
+        {
+          "genre": "joc_tiganesc",
+          "role": "darbuka"
+        },
+        {
+          "genre": "latin_pop",
+          "role": "cowbell"
+        },
+        {
+          "genre": "latin_pop",
+          "role": "shaker"
+        },
+        {
+          "genre": "pop_rock",
+          "role": "shaker"
+        },
+        {
+          "genre": "psytrance",
+          "role": "darbuka"
+        },
+        {
+          "genre": "romanian",
+          "role": "darbuka"
+        }
+      ]
+    },
+    {
+      "id": "vcsl-pipe-organ",
+      "title": "VCSL Pipe Organ",
+      "author": "Versilian Studios LLC (Versilian Community Sample Library, VCSL)",
+      "page": "https://github.com/sgossner/VCSL",
+      "licence": {
+        "name": "Creative Commons 0 (CC0 1.0)",
+        "spdx": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "attribution": null,
+      "uses": [
+        {
+          "genre": "caroling",
+          "role": "organ"
+        }
+      ]
+    },
+    {
+      "id": "vcsl-tubular-bells",
+      "title": "VCSL Tubular Bells 1",
+      "author": "Versilian Studios LLC (Versilian Community Sample Library, VCSL)",
+      "page": "https://github.com/sgossner/VCSL",
+      "licence": {
+        "name": "Creative Commons 0 (CC0 1.0)",
+        "spdx": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "attribution": null,
+      "uses": [
+        {
+          "genre": "caroling_crooner",
+          "role": "chimes"
         }
       ]
     },
@@ -70,6 +436,76 @@
         {
           "genre": "jazz_swing_combo",
           "role": "kit"
+        }
+      ]
+    },
+    {
+      "id": "vsco2ce-strings",
+      "title": "VSCO 2 Community Edition, strings",
+      "author": "Versilian Studios LLC (VS Chamber Orchestra: Community Edition; recorded by Sam Gossner and Simon Dalzell)",
+      "page": "https://github.com/sgossner/VSCO-2-CE",
+      "licence": {
+        "name": "Creative Commons 0 (CC0 1.0)",
+        "spdx": "CC0-1.0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "attribution": null,
+      "uses": [
+        {
+          "genre": "caroling",
+          "role": "strings"
+        },
+        {
+          "genre": "caroling_crooner",
+          "role": "strings_section"
+        },
+        {
+          "genre": "chamber_score",
+          "role": "contrabass"
+        },
+        {
+          "genre": "chamber_score",
+          "role": "strings_section"
+        },
+        {
+          "genre": "cinematic_hybrid",
+          "role": "strings_high"
+        },
+        {
+          "genre": "cinematic_hybrid",
+          "role": "strings_low"
+        },
+        {
+          "genre": "cinematic_hybrid",
+          "role": "strings_spiccato"
+        },
+        {
+          "genre": "dubstep",
+          "role": "strings"
+        },
+        {
+          "genre": "hiphop",
+          "role": "strings"
+        },
+        {
+          "genre": "jazz_bigband",
+          "role": "strings"
+        },
+        {
+          "genre": "latin_pop",
+          "role": "strings"
+        },
+        {
+          "genre": "pop_rock",
+          "role": "strings_pad"
+        },
+        {
+          "genre": "trance",
+          "role": "strings"
+        },
+        {
+          "genre": "transylvania_strings",
+          "role": "bass"
         }
       ]
     }
