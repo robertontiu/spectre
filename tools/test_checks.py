@@ -826,6 +826,31 @@ def test_parts_clarity_judges_own_stems_and_waits_for_pending(monkeypatch):
     assert _fn("clarity.role_empty")(_ctx(L), "mix", {"core": None})["fail"]
 
 
+def test_role_empty_reads_the_form_soloist(monkeypatch):
+    """A section the form gives to a soloist (028's valley: `lead: comp`, `soloist: piano`, the guitar lead resting)
+    has its lead role filled by the soloist; with the soloist silent it fails even if the head's lead sounds."""
+    import checks.audio as AU
+    L = _layers(form={"arrangement": [{"name": "valley", "bars": 4, "play": []}],
+                      "marks": {"sections": {"valley": {"lead": "comp", "soloist": "kokle"}}}})
+    L["palette"]["tracks"]["kokle"]["role"] = "keys"   # the comper
+    stems = [{"name": "kokle", "role": "keys"}, {"name": "bass", "role": "bass"}]
+    cl = {"sections": [{"section": "valley", "peak": True, "stems": stems,
+                        "flags": ["role empty in a peak section: lead"]}]}
+    monkeypatch.setattr(AU, "clarity", lambda ctx: (cl, {}))
+    monkeypatch.setattr(AU, "need", lambda ctx: None)
+    for core in (None, ["lead", "bass"]):
+        r = _fn("clarity.role_empty")(_ctx(L), "mix", {"core": core})
+        assert not r["fail"], (core, r)
+    cl["sections"][0]["stems"] = [{"name": "lead", "role": "lead"}, {"name": "bass", "role": "bass"}]
+    cl["sections"][0]["flags"] = []
+    r = _fn("clarity.role_empty")(_ctx(L), "mix", {"core": ["lead", "bass"]})
+    assert r["fail"] and "soloist kokle does not sound" in r["items"][0], r
+    del L["form"]["marks"]["sections"]["valley"]["soloist"]   # `lead: comp` alone names the comper
+    cl["sections"][0]["stems"] = stems
+    assert AU.section_soloists(_ctx(L), "valley") == ["kokle"]
+    assert not _fn("clarity.role_empty")(_ctx(L), "mix", {"core": ["lead", "bass"]})["fail"]
+
+
 def test_chord_timeline_from_chorus_letters():
     """A section mapped only by chorus letters plays harmony's chorus_form charts; a split chorus picks its place."""
     ch = {"A1": "C:64", "A2": "F:64", "B": "G:64", "A3": "Am:64", "intro": "Dm:32 G:32"}

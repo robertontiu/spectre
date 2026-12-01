@@ -91,7 +91,7 @@ The control ran this step at about 50%: 4 of 4 clean masters. Two findings shape
 | `spectrum.target_dev` | existing spectrum-against-target (as in the master report), run on the premaster: deviation per region with the curve laid at the mix's 1 kHz level | within ±4 dB per region; no deficit over 2 dB above 5 kHz; warn | derived from the master's limits; hand-tuned | R1 |
 | `clarity.masked_share` | existing `listen --clarity` | lead at most 35% (warn); any stem over 90% (error) | Aichinger et al. via PRODUCTION.md; lead value hand-tuned | R2 |
 | `clarity.lowmid_crowd` | existing clarity warning | more than 4 sources within 10 dB at 150-400 Hz; warn | PRODUCTION.md | R3 |
-| `clarity.role_empty` | existing clarity warning | a core role empty in a peak section | PRODUCTION.md | R3 |
+| `clarity.role_empty` | existing clarity warning | a core role empty in a peak section; where `form.marks.sections` gives the section to a soloist (`soloist`, or `lead` naming `comp`, `bass` or a track), the soloist fills the lead role, and only it does | PRODUCTION.md | R3 |
 | `mix.low_end_mono` | left-right correlation of the premaster below the mono point (the master report's low-end correlation, run earlier) | at least 0.9 below 120 Hz; error | MASTERING.md; value hand-tuned | R4 |
 | `mix.mono_fold` | integrated loudness stereo minus mono; lead-against-rest level in stereo and mono | at most 3 LU; at most 2 dB; warn | hand-tuned | R5 |
 | `mix.headroom` | unclipped peak per track, bus and return; premaster true peak | under 0 dBFS; at most -1 dBTP; error | LESSONS.md session 007; value hand-tuned | R6 |

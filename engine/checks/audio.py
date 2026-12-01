@@ -383,6 +383,23 @@ def masked_share(ctx, step, p):
 LEAD_ALT = __import__("re").compile(r": [^:]*\b(lead|vocal|voice|vox)\b[^:]*$")
 
 
+def section_soloists(ctx, sec):
+    """The tracks the form gives a section's lead voice to when it is not the head's lead: `soloist` (a track or a
+    list), else `lead` naming `comp`, `bass` or a track. None when the section keeps the head's lead (`lead` absent,
+    "lead", "solo" or "none")."""
+    s = marks_sec(ctx, sec, "soloist")
+    if s:
+        return [s] if isinstance(s, str) else list(s)
+    ld = marks_sec(ctx, sec, "lead")
+    if ld == "comp":
+        return [t for t in ctx.chord_tracks() if t not in ctx.lead_tracks()]
+    if ld == "bass":
+        return ctx.bass_tracks()
+    if isinstance(ld, str) and ld in ctx.tracks:
+        return [ld]
+    return None
+
+
 @check("clarity.role_empty", needs=("render", "listen", "stems"))
 def role_empty(ctx, step, p):
     cl, e = _clar(ctx)
@@ -403,9 +420,18 @@ def role_empty(ctx, step, p):
             bad += [f"{sec['section']}: {alt}" for alt in core if not any(a in have for a in alt.split("|"))]
         else:
             bad += [f"{sec['section']}: {f}" for f in sec.get("flags") or [] if f.startswith("role empty")]
-        if str(((ctx.marks("form").get("sections") or {}).get(sec["section"]) or {}).get("lead")) == "none":
+        if str(marks_sec(ctx, sec["section"], "lead")) == "none":
             new = [b for b in bad[n0:] if not LEAD_ALT.search(b)]   # form declared the section without a lead
             bad[n0:] = new
+        else:
+            solo = section_soloists(ctx, sec["section"])
+            if solo is not None:   # the form gave the lead to a soloist: it fills the lead role, and only it does
+                new = [b for b in bad[n0:] if not LEAD_ALT.search(b)]
+                sounding = {st["name"] for st in sec.get("stems") or []}
+                if not sounding & set(solo):
+                    new.append(f"{sec['section']}: soloist {', '.join(solo) or '(none found)'} does not sound "
+                               "(form.marks.sections lead/soloist)")
+                bad[n0:] = new
         if pend and len(bad) > n0:   # a later step still owes patterns here: the empty role may be theirs
             wait += [f"{b} (pending: {', '.join(pend)})" for b in bad[n0:]]
             del bad[n0:]
