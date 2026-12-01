@@ -10,8 +10,8 @@ Adds to [docs/steps/master.md](../../steps/master.md). Measurements, curves and 
 | `wedding_band` | `ro_fusion` | -11 | -1 | 0.5 | no wedding recordings measured; the nearest measured amplified band |
 | `manele` | `ro_fusion` | -11 | -1 | 0.5 | 14 recordings (thin) agree within 1-3 dB; with an 808 beat use the host genre |
 | `fusion` | `ro_fusion` | -11 | -1 | 0.6 | 138 recordings, 6 artists, 1997-2022 |
-| `fanfare` | `ro_fanfare` | -12 | -1 | 0.5 | 105 recordings of one band |
-| `transylvania_strings` | `ro_transylvania_revival` (interim proxy) | -15 | -1 | 0.3 | 69 recordings of Hungarian revival bands |
+| (`fanfare`) | the genre `fanfare` (`fanfare_band`) | -12 | -1 | 0.5 | not a strand of this genre since 2026-12-01: [../fanfare/master.md](../fanfare/master.md); the v1 name stays in engine/genres.json as an alias that masters as that genre (until then `ro_fanfare`, 105 recordings of one band) |
+| (`transylvania_strings`) | the genre `transylvania_strings` | -15 | -1 | 0.3 | not a strand of this genre since 2026-12-01: [../transylvania_strings/master.md](../transylvania_strings/master.md); the v1 name stays as an alias that masters as that genre (until then the interim proxy `ro_transylvania_revival`) |
 | `acoustic_unmeasured` | `joc_taraf` | -14 | -1 | 0.3 | no data; hand-tuned lighter and quieter |
 | `urban_period` | `joc_taraf` | -13.5 | -1 | 0.3 | period recordings are not a target |
 

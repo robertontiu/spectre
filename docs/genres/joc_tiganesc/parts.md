@@ -14,7 +14,7 @@ Patterns (one pattern bar = two bars of 2/4 = 16 steps) [R: band-and-patterns.md
 | Guitar (`acguitar`, `chop` 0.7-0.9) | afterbeats `..x...x...x...x.`, `stab_len` 1, `strum` down | lifts: a sixteenth push (`..x..xx...x..xx.`) or up-strums (`strum: alt`); full strums on the downbeat only at cadences |
 | Accordion | reinforces the afterbeat | doubles the chop for width and sustain |
 | Țambal (own `cimbalom`) | rhythmic in Muntenia (it "sets the rhythm" and "indicates accelerations"); arpeggios in Banat | doubles the afterbeat, or shadows the lead |
-| Second violin, viola (contră) | Transylvania: bowed triads, two chords per bow stroke or the off-beats only | strand `transylvania_strings` |
+| Second violin, viola (contră) | Transylvania: bowed triads, two chords per bow stroke or the off-beats only | the genre `transylvania_strings` (no longer a strand here) |
 
 **Doublings of the lead** [R: mix-and-master.md "Layer roles"]: alone for the tune; at climaxes doubled in thirds, sixths or octaves by a second violin, by the violin's own double stops (Performance), or shadowed by țambal or accordion. Recipe for the shadow: the țambal an octave below the violin, velocity about 0.6, 12 ms late, 6 dB down, only where the tune climbs.
 

@@ -15,8 +15,8 @@ Adds to [docs/steps/brief.md](../../steps/brief.md). Background: [reference/trad
 |---|---|---|
 | `taraf` (default; `null` means this) | Muntenia: the acoustic string taraf and the southern wedding; violin, guitar or cobza chops, bass, tobă; the dry ("rece") sound | the cell this genre was researched in |
 | `wedding_band` | today's amplified wedding band: accordion or clarinet may lead, synthesizer, a long plate reverb | master target is a proxy (no wedding recordings measured) |
-| `fanfare` | a Moldavian brass fanfare playing the joc | measured on one band |
-| `transylvania_strings` | the Transylvanian *țigănește*: **a slow csárdás** of a string trio (violin, three-string contră, double bass), no percussion | interim proxy; **this genre's tempo, accompaniment and percussion rules do not apply**: see README, open issues |
+| (`fanfare`) | a Moldavian brass fanfare | **not a strand here since 2026-12-01**: the genre [`fanfare`](../fanfare/README.md). `--genre joc --strand fanfare` stays as a v1 alias that masters as that genre |
+| (`transylvania_strings`) | the Transylvanian string band | **not a strand here since 2026-12-01**: the genre [`transylvania_strings`](../transylvania_strings/README.md). `--genre joc --strand transylvania_strings` stays as a v1 alias that masters as that genre |
 | `manele`, `fusion` | manele-flavoured or fusion joc | measured as `ro_fusion`; with a dominant 808 the host genre is hip hop |
 | `acoustic_unmeasured`, `urban_period` | other acoustic regions; period colour | no data |
 

@@ -1,6 +1,6 @@
 # Fanfare: Mix (genre config)
 
-Adds to [docs/steps/mix.md](../../steps/mix.md). Measurements: [reference.md](reference.md) section 4. **No source on mixing a village brass band was read**: what this file fixes comes from the catalogue measurements and the shared rules; everything else is marked [I] and left as guidance. There is no EQ map for the engine genre `fanfare` yet (README "Open issues" 4), so the role checks run against the shared role vocabulary only.
+Adds to [docs/steps/mix.md](../../steps/mix.md). Measurements: [reference.md](reference.md) section 4. **No source on mixing a village brass band was read**: what this file fixes comes from the catalogue measurements and the shared rules; everything else is marked [I] and left as guidance. The EQ map engine/eqmaps.json `fanfare` is borrowed and hand-tuned (the `joc` map plus the `caroling` brass row; README "Open issues" 4): `clarity`'s role checks and `eq: auto` read it as a starting point, not as a source.
 
 ## What the records measure [R: reference.md section 4]
 

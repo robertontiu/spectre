@@ -16,7 +16,7 @@ Adds to [docs/steps/master.md](../../steps/master.md). Measurements and the curv
 
 There is **one strand** (`null`). The genre has no `master_by_strand`.
 
-History, so old notes resolve: until 2026-12-01 a fanfare brief was mastered as `--genre joc --strand fanfare` (target `ro_fanfare`, -12 LUFS, `eq` 0.5; measured 2026-11-25 on 105 recordings credited to the band, collaborations included). That entry stays in engine/genres.json for v1. `fanfare_band` and `ro_fanfare` agree within 1.5 dB from 32 Hz to 15.5 kHz, so a track mastered either way meets the same target within the limiter's tolerance.
+History, so old notes resolve: until 2026-12-01 a fanfare brief was mastered as `--genre joc --strand fanfare` (target `ro_fanfare`, -12 LUFS, `eq` 0.5; measured 2026-11-25 on 105 recordings credited to the band, collaborations included). That entry stays in engine/genres.json for v1 as an alias that masters as this genre (target `fanfare_band` since 2026-12-01). `fanfare_band` and `ro_fanfare` agree within 1.5 dB from 32 Hz to 15.5 kHz, so a track mastered either way meets the same target within the limiter's tolerance.
 
 ## Rules
 

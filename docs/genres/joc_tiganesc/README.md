@@ -38,7 +38,7 @@ Both tests of V2 2.3 hold against its nearest neighbour, `romanian` (folk materi
 - **Workflow:** an acoustic dance band with no beat grid to fold into: Melody → Harmony → the țiitură (Groove and Parts as one) → Form → Performance, with Performance the main step and Detail skipped. The folk-for-trap genres run Melody → Palette → Groove (trap drums and 808) → Form → Parts → Performance → Detail.
 - **Measured targets:** its own curve (`joc_taraf`), -13 LUFS against the -11 of the fusion and hip hop targets, 7-12 dB darker above 5 kHz than `ro_fusion` [R: reference/mix-and-master.md; docs/MASTERING.md].
 
-**The strands are not all the same genre, and this is flagged.** `taraf` and `wedding_band` share this workflow. `fanfare` (a brass lead; none of the violin rules apply) and `transylvania_strings` (a *slow* csárdás by a string trio with no percussion: "this brief's tempo doesn't apply") differ in ensemble, tempo and accompaniment, and each has its own measured or proxy target. By the granularity rule they are candidates for their own genres. They are kept as strands here because v1 has only master settings for them and no workflow knowledge; a brief that asks for either should be treated as outside this genre's rules until that research exists (open issue 1).
+**Two strands became genres (2026-12-01).** The brass fanfare and the Transylvanian string band are the genres [`fanfare`](../fanfare/README.md) and [`transylvania_strings`](../transylvania_strings/README.md); this genre's strand list no longer names them, and `--genre joc --strand fanfare|transylvania_strings` stay as v1 aliases that master as those genres. What was flagged before the split: `taraf` and `wedding_band` share this workflow. `fanfare` (a brass lead; none of the violin rules apply) and `transylvania_strings` (a *slow* csárdás by a string trio with no percussion: "this brief's tempo doesn't apply") differ in ensemble, tempo and accompaniment, and each has its own measured or proxy target. By the granularity rule they are candidates for their own genres. They are kept as strands here because v1 has only master settings for them and no workflow knowledge; a brief that asks for either should be treated as outside this genre's rules until that research exists (open issue 1).
 
 ## What came from the v1 doc, and where it went
 
@@ -107,7 +107,7 @@ From [docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3
 
 ## Open issues
 
-1. **Strands `fanfare` and `transylvania_strings` have no workflow knowledge** and break this genre's violin, tempo and percussion rules. Research them as genres, or remove them from this genre's strand list.
+1. **Closed 2026-12-01: strands `fanfare` and `transylvania_strings`** are genres of their own (`fanfare`, `transylvania_strings`) and left this genre's strand list; their v1 master names stay as aliases.
 2. **Voice mode contradicts V2 section 9** (above). Needs the owner's decision.
 3. **The cimbalom is an own synth** and has never been compared against a reference recording in a blind A/B (V2 8.4 asks the owner's ear for own synths). The same holds for `violin` as a lăutar lead, though session 010 was approved with it.
 4. **No pan flute (nai)** exists as sample or synth; cobza and taragot are stand-ins.

@@ -37,7 +37,7 @@ V2 2.2 row: `B → M → H → [G+A] → F → X`, skipped `D, (P)`, loop-back `
 
 ## Changes to the V2 row (flagged)
 
-1. **Palette gets a fixed position: right after Brief.** The V2 row lists `(P)` as light without placing it. Casting comes first because the key is chosen for the violin's open strings (the reference tune sits on the D and A strings with a pedal-like return to the open D [R: reference/violin-idiom.md]) and because the strand (taraf, wedding band, fanfare) decides which instruments hold the țiitură. [I].
+1. **Palette gets a fixed position: right after Brief.** The V2 row lists `(P)` as light without placing it. Casting comes first because the key is chosen for the violin's open strings (the reference tune sits on the D and A strings with a pedal-like return to the open D [R: reference/violin-idiom.md]) and because the strand (taraf, wedding band; the fanfare is now its own genre) decides which instruments hold the țiitură. [I].
 2. **A second loop-back, X → [G+A], is added.** Where the primaș takes a breathing space or lingers on the dominant, the band has to hold with it: "imposent à leurs subordonnés de les suivre promptement et de synchroniser leurs changements harmoniques" [V: Rădulescu 1993]. In v2 that is a request from Performance to the merged step (a held bar, a stop), never an edit.
 3. **No merge doc exists for Groove + Parts.** The shared library has merge docs only for Song and Loop. Until one exists, the merged agent reads both shared docs, both genre configs ([groove.md](groove.md), [parts.md](parts.md)) and the section below. Reported as a needed shared-doc change.
 

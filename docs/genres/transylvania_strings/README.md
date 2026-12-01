@@ -97,7 +97,7 @@ Default: the violin. Wordless whoops and calls are instruments in every mode. `v
 9. **The Romanian side is thinner than the Hungarian.** The rhythm and tempo data come from Hungarian dance-music research (which covers the Romanian dances of the same villages and bands); no Romanian-language source was opened. The 10/16 învârtita of the south and the Romanian cycles' tempos rest on the carried research and on Árendás's village notes.
 10. **No Hungarian singing voice** is approved; sung Hungarian words cannot be made. Shouted verses and whoops have no shout model.
 11. **All new thresholds are uncalibrated**: the 80% rhythm share, the 60% pillar-root share, the ornament band, the bass's 70%, the event warnings. No session exists to run them on.
-12. **The v1 strand stays.** `joc --strand transylvania_strings` (engine/genres.json) still masters to the interim proxy `ro_transylvania_revival`, and the docs of `joc_tiganesc` still list the strand (its README flags it as outside that genre's rules). The `romanian` docs point here. Whether to remove the strand from the engine's `joc` entry and from `joc_tiganesc` is left to the owner.
+12. **The v1 strand is an alias (2026-12-01).** `joc --strand transylvania_strings` (engine/genres.json) now masters as this genre (target `transylvania_strings`, same -15 LUFS and `eq` 0.3; until then the interim proxy `ro_transylvania_revival`); `joc_tiganesc` and `romanian` no longer list the strand and point here. Removing the alias altogether is left to the owner; no session used it.
 
 ## Sources
 
