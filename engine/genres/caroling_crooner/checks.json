@@ -453,6 +453,7 @@
    ]
   },
   "mix": {
+   "palette.static_guard": ["warn", null, "palette.md R3, checked again at Mix: track fx (the guard filters) belong to the Mix layer, and own synths have no instrument fx; hand-tuned"],
    "mix.bus_comp": [
     "error",
     null,

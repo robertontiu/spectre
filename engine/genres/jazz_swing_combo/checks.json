@@ -82,6 +82,7 @@
    "performance.ornament_kinds": ["warn", {"fall_phrase_max": 0.25, "rough_phrases_max": 2}, "performance.md R7: falls end at most 25% of phrases; growl or honk in at most 2 phrases outside sections marked crowd (control-run1-analysis.md 4); hand-tuned"]
   },
   "mix": {
+   "palette.static_guard": ["warn", null, "palette.md R3, checked again at Mix: track fx (the guard filters) belong to the Mix layer, and own synths have no instrument fx; hand-tuned"],
    "mix.bus_comp": ["error", null, "mix.md R1"],
    "mix.space_count": ["warn", null, "mix.md R2"],
    "clarity.noise_bed": ["error", null, "mix.md R3"],
