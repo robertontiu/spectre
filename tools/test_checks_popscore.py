@@ -754,15 +754,37 @@ def test_lead_slot():
     assert run("mix.lead_slot", P, step="mix", genre="pop_rock")["fail"]
 
 
-def test_wet_dry():
+def test_wet_dry_measures_and_compares_with_the_band(monkeypatch, tmp_path):
+    """`mix.wet_dry` (029, G10): measured by window renders of the peak section with only the lead's, then only the
+    band's sends (K-weighted gated loudness of dry against returns), the lead compared with the band first: the
+    12-15 dB range applies only where the lead is wetter than the band or the brief asks for distance. The old
+    estimate (send level and the shared reverb's return_db) read a dry lead out of range and failed it."""
     P = project()
-    assert run("mix.wet_dry", P, step="mix", genre="pop_rock").get("skip")
-    P["tracks"]["lead"]["send_reverb"] = 0.18   # about 13.4 dB under after the 1.5 dB offset
-    P["tracks"]["pad"]["send_reverb"] = 0.3
-    r = run("mix.wet_dry", P, step="mix", genre="pop_rock")
-    assert not r["fail"] and 12 <= r["value"]["lead_under_db"] <= 15, r
-    P["tracks"]["lead"]["send_reverb"] = 0.6
-    assert run("mix.wet_dry", P, step="mix", genre="pop_rock")["fail"]
+    P["arrangement"][0]["play"] = ["tune", "chords"]
+    P["arrangement"][1]["play"] = ["tune", "low", "chords"]
+    P["mix"] = {"returns": {"plate": {"type": "reverb", "size": 0.6, "return_db": -6}}}
+    meta = secs_meta(P, rms={"lead": 0.1, "pad": 0.1})
+    meta["stems_rms"]["pad"] = [0.1] * len(meta["stems_rms"]["pad"])
+    pj = tmp_path / "v001.project.json"
+    p = CF.effective("mix.wet_dry", "mix", "pop_rock")["params"]
+
+    def check(lead_send, pad_send, marks=None):
+        P["tracks"]["lead"]["sends"] = {"plate": lead_send}
+        P["tracks"]["pad"]["sends"] = {"plate": pad_send}
+        pj.write_text(json.dumps(P))
+        c = ctx_of(P, marks=marks, step="mix", genre="pop_rock", meta=meta)
+        monkeypatch.setattr(type(c), "render", property(lambda self: {"project": str(pj), "ver": "v001"}))
+        return RG.get("mix.wet_dry").fn(c, "mix", p)
+    r = check(0.05, 0.3)                       # a dry lead in a wet band: no wetter, the range does not apply
+    v = r["value"]
+    assert not r["fail"] and v["lead_under_db"] > v["band_under_db"] + 6, r
+    assert "does not apply" in r["note"], r
+    r = check(0.05, 0.3, marks={"mix": {"lead_distance": "a voice heard from across the room"}})
+    assert r["fail"] and "range applied: the brief asks for distance" in r["note"], r
+    r = check(0.6, 0.05)                       # a lead far wetter than its band: judged, and too wet
+    v = r["value"]
+    assert r["fail"] and v["lead_under_db"] < v["band_under_db"] and "wetter than its band" in r["note"], r
+    assert any("wetter than the band" in i or "under its dry signal" in i for i in r["items"]), r
 
 
 def test_bus_compression():

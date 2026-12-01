@@ -379,7 +379,7 @@
    "mix.wet_dry": [
     "warn",
     null,
-    "mix.md R4; warn because the engine estimates the ratio from sends (calibrated on session 009), not measures it"
+    "mix.md R4; measured (window renders with and without sends); warn because the 12-15 dB range was measured on a sung lead (session 009) and is not confirmed for an instrument lead"
    ],
    "mix.bus_compression": [
     "warn",
