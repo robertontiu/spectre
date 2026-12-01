@@ -20,6 +20,8 @@ Errors (exit 1):
   judge.count    more than 10 [judge] rules for one step in one genre (shared + genre; 9-10 is a warning)
   workflow       a workflow manifest (engine/genres/<genre>/workflow.json) that does not validate (non-library steps,
                  bad merges, ...), or a step it runs with no genre doc docs/genres/<genre>/<step>.md
+  room.missing   a step doc with no "## Rule room" section (V2 3.4): every library step and merge doc in docs/steps,
+                 and every genre doc of a step its workflow runs (a skipped step's stub needs none)
   pool           a pool (engine/genres/<genre>/pool.json) naming an instrument not in the bank or with a licence
                  that is not allowed (engine/bank.py pool_problems)
   override       a line under "Shared rules, overridden" with no reason, or naming a rule that does not exist
@@ -297,6 +299,21 @@ def lint_workflows(L):
                 d = os.path.join(GENRES_DIR, g, f"{st}.md")
                 if not os.path.exists(d):
                     L.err("workflow", rel(p), f"step {st} runs in {g} but has no genre doc {rel(d)}")
+                elif not has_room(d):
+                    L.err("room.missing", rel(d), f"step {st} runs in {g} but its genre doc has no \"## Rule room\"")
+
+
+def has_room(path):
+    with open(path, encoding="utf-8") as fh:
+        return any(ln.strip() == "## Rule room" for ln in fh)
+
+
+def lint_shared_room(L):
+    steps, merges = lib_steps()
+    for st in steps + merges:
+        d = os.path.join(REPO, "docs", "steps", f"{st}.md")
+        if os.path.exists(d) and not has_room(d):
+            L.err("room.missing", rel(d), f"shared step doc {st} has no \"## Rule room\"")
 
 
 def lint_pools(L):
@@ -378,6 +395,7 @@ def run(update_lock=False):
     lint_tool_checks(L, rules)
     lint_judge_count(L, rules)
     lint_workflows(L)
+    lint_shared_room(L)
     lint_pools(L)
     lint_overrides(L, rules)
     return L, rules
