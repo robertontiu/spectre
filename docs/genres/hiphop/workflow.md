@@ -31,7 +31,7 @@ Both starts are real, and the brief or the producer picks one. The manifest list
 | **Loop first** (default) | Loop (sounds, chords, motif; locks tempo and key) → Groove (drums, then the 808) | sample-based and melody-led beats; most trap | [V] a Sound On Sound interview: adding drums is the final step of the duo's process; [V] a 2016 producer interview: begins with the main melody or sound and builds the loop from it; [R: producer-workflow.md 6 (Schloss, *Making Beats*: the ear for the source, then pairing it with a drum track)] |
 | **Drums first** | Loop, visit 1 (the kit and the 808 sound only) → Groove, visit 1 (drums; locks tempo) → Loop, visit 2 (chords and motif; locks key) → Groove, visit 2 (the 808 line) | drum-led pockets: boom-bap, drill, jerk, club figures | [V] Native Instruments, "How to make a trap beat": drum pattern, then melodic elements, then the 808 bass, then a counter melody; [R: producer-workflow.md 6: the order is "a much-debated subject"] |
 
-In both schools **the 808 or bass line is written after the key exists**: it is tuned to the key and plays against the drums [R: reference.md CRAFT 3]; [V: Native Instruments: the 808 after the drums and the first melodic element; "focusing on how it interacts with the drum part"].
+In both schools **the 808 or bass line is written after the key exists**: it is tuned to the key and plays against the drums (craft); [V: Native Instruments: the 808 after the drums and the first melodic element; "focusing on how it interacts with the drum part"].
 
 ## Loop-backs
 
@@ -40,15 +40,15 @@ In both schools **the 808 or bass line is written after the key exists**: it is 
 | groove | loop | yes | either may start (above); a kick or 808 sound that does not sit is replaced in the palette; a motif is re-cut to the drums' pocket | [R: producer-workflow.md 4 (Groove → Palette), 6]; [V: sources above] |
 | form | parts | no | thinning the music in the verse for the lead | [R: producer-workflow.md 4 (DeSantis)] |
 | performance | melody (loop) | no | a phrase leaves no breath or no room for a slide | [R: producer-workflow.md 4] [I there] |
-| mix | loop (palette) | no | retune the kick away from the 808 instead of notching | [R: reference.md "Aggressive hip hop" (002: kick at 62 Hz); LESSONS.md session 008] |
+| mix | loop (palette) | no | retune the kick away from the 808 instead of notching | [R M5, M7] |
 
 ## Where the bass lives
 
-**Groove** (V2 2.1): the 808 "is a bass instrument, not a drum", carries rhythm and pitch, and is written against the kick [R: reference.md CRAFT 3]. A sampled-record bass line in the boom-bap strands (an electric or upright bass under the loop) is also written here, with the drums.
+**Groove** (V2 2.1): the 808 "is a bass instrument, not a drum", carries rhythm and pitch, and is written against the kick (craft). A sampled-record bass line in the boom-bap strands (an electric or upright bass under the loop) is also written here, with the drums.
 
 ## Priority between steps (the tie-breaker, V2 7.3)
 
-1. **groove**: the pocket is the first emotion; drums and the low end carry the track, and in a verse they carry it alone [R: reference.md CRAFT 1; "Aggressive hip hop"].
+1. **groove**: the pocket is the first emotion; drums and the low end carry the track, and in a verse they carry it alone (craft; [R M5]).
 2. **loop** (the motif and its sound).
 3. **performance** (the lead), in `instrument` mode. In `vocal_ready` mode the room for the voice ranks here instead and beats every music part.
 4. **form**, **detail**.
@@ -63,11 +63,11 @@ V2 2.2 row: `B → Loop[P+H+M] ⇄ G → F → X → D`, A minimal, G ↔ Loop (
 
 | Point | Finding | Evidence |
 |---|---|---|
-| Loop[P+H+M] as one act | **Holds.** The melodic loop is found as sound, chords and motif together, as a sample would arrive | [R: producer-workflow.md 2.2, 6 (Schloss)]; [R: reference.md "Layer roles", Melody / sample] |
+| Loop[P+H+M] as one act | **Holds.** The melodic loop is found as sound, chords and motif together, as a sample would arrive | [R: producer-workflow.md 2.2, 6 (Schloss)]; (layering craft; hand-tuned) |
 | ⇄ with G | **Holds**, sourced both ways this session (table above). **Precision added:** the drums-first school needs two visits of each step, because the Loop step owns the palette (the kit must be cast before the drums) and the 808 line needs the key | [V] Native Instruments; SOS; ownership in V2 section 5 |
-| The 808 after the key | **Added** as a fixed point inside the ⇄ | [V] Native Instruments; [R: CRAFT 3] |
-| A minimal | **Changed: Parts kept as a light step** after Groove. A counter-melody is a named step in a trap tutorial, and the hook's "fullest version" needs written layers | [V] Native Instruments ("Create a counter melody", step 4); [R: reference.md "Configuration", Role] |
-| F by muting | **Holds** | [R: reference.md CRAFT 6; producer-workflow.md 2.2] |
+| The 808 after the key | **Added** as a fixed point inside the ⇄ | [V] Native Instruments; craft |
+| A minimal | **Changed: Parts kept as a light step** after Groove. A counter-melody is a named step in a trap tutorial, and the hook's "fullest version" needs written layers | [V] Native Instruments ("Create a counter melody", step 4); [R S4]; craft |
+| F by muting | **Holds** | [R: producer-workflow.md 2.2]; craft |
 | X before D | **Holds** in `instrument` mode. In v1 the beat left the verses to a rapper; v2's default puts an instrument lead there, so Performance has real work | V2 section 9; [README.md](README.md) "Lead mode" |
 
 **Proposed row:** `B → Loop[P+H+M] ⇄ G → (A) → F → X → D`, with the two visit plans above for the ⇄.
