@@ -560,31 +560,6 @@ def small_changes(ctx, step, p):
              {"vary_share": p["vary_share"], "max_diff": p["max_diff"]}, fail=fail, items=items)
 
 
-def voice_mode(ctx):
-    from v2 import library as LIB
-    try:
-        return LIB.lead_mode(ctx.layer("brief").get("lead_mode") or "instrument")
-    except KeyError:
-        return None
-
-
-@check("melody.syllable_rate")
-def syllable_rate(ctx, step, p):
-    if voice_mode(ctx) != "voice":
-        return na("not voice mode")
-    if ctx.bpm <= p["min_bpm"]:
-        return na(f"tempo {ctx.bpm} at or under {p['min_bpm']}")
-    worst, bad = 0, []
-    for ln in ctx.lead_lines():
-        run = 0
-        for n in ln["notes"]:
-            run = run + 1 if n["dur16"] <= p["max_dur16"] + 1e-6 else 0
-            worst = max(worst, run)
-            if run == p["max_run"] + 1:
-                bad.append(f"{ln['name']} track bar {n['bar'] + 1}")
-    return R(worst, p["max_run"], fail=worst > p["max_run"], items=bad)
-
-
 @check("melody.diatonic_share")
 def diatonic_share(ctx, step, p):
     from .ctx import parse_key

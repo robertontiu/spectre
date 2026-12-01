@@ -1,78 +1,20 @@
-"""Voices: `singer` (sings words) and `vox2` (the improved wordless voice).
+"""`vox2`: the improved wordless voice, an instrument.
 
-`singer` sings words with a singing voice synthesizer: a DiffSinger voicebank (engine/svs.py; voices in
-engine/voices.json and docs/voice/VOICES.md). This module is its entry point: it parses the lyric notation shared by
-the studio and svs.py and dispatches to svs. `"source": "svs"` is the only source and the default, so a `singer`
-track without `source` sings with svs too; any other `source` is an error (see docs/MANUAL.md "Voices").
-
-`vox2` (below) is pure synthesis, no model: an LF glottal source, formant vowels and soft consonant onsets for
-wordless lines and chops.
+Pure synthesis, no model and no recordings: an LF glottal source, formant vowels and soft consonant onsets for
+wordless lines, pads and chops. It sings no words (Spectre makes instrumentals only).
 """
 import functools
 import hashlib
-import sys
 
 import numpy as np
 from scipy import signal
 
 SR = 44100
 
-_WARNED = set()
-
-
-def _warn(msg):
-    if msg not in _WARNED:
-        _WARNED.add(msg)
-        print("warning: singer: " + msg, file=sys.stderr)
-
 
 def _seed(*parts):
     h = hashlib.sha1(repr(parts).encode()).digest()
     return int.from_bytes(h[:4], "little")
-
-
-# ------------------------------------------------------------------ lyrics -> per-note syllables
-
-def parse_lyrics(text):
-    """'here you are, round and round _ a-round' -> list of tokens per note: (word, syllable index, n syllables)
-    or '_' (hold the previous syllable over this note: a melisma). Punctuation is ignored."""
-    toks = []
-    for raw in str(text).replace("\n", " ").split():
-        if raw in ("_", "~"):
-            toks.append("_")
-            continue
-        wd = "".join(c for c in raw if c.isalnum() or c in "-'[]@:")
-        if not wd:
-            continue
-        n = len([s for s in wd.split("-") if s])
-        for i in range(n):
-            toks.append((wd, i, n))
-    return toks
-
-
-# ------------------------------------------------------------------ the sung line
-
-def sing(p, notes, total_n):
-    """Render a sung line with the singing voice synthesizer (engine/svs.py). notes: list of dict(t0, n, f, vel,
-    glide[, syl]). Returns mono, or stereo (2, N) when `double` > 0. `source` defaults to "svs", the only one."""
-    src = p.get("source", "svs")
-    if src != "svs":
-        raise ValueError(f"singer: source {src!r} does not exist; the singer has one source, \"svs\" (the default: "
-                         "DiffSinger voices, docs/MANUAL.md \"Voices\"). For a wordless line use vox or vox2")
-    import svs
-    return svs.sing(p, notes, total_n)
-
-
-def _norm(y):
-    """Gain that puts the sung parts (50 ms windows above -40 dB of the loudest) at 0.2 RMS, about where `vox`
-    sits, so levels don't depend on the lyric or the melody."""
-    w = int(0.05 * SR)
-    n = len(y) // w
-    if n == 0:
-        return 1.0
-    r = np.sqrt((y[:n * w].reshape(n, w) ** 2).mean(1))
-    act = r[r > r.max() * 0.01]
-    return 0.2 / max(float(np.sqrt((act ** 2).mean())) if len(act) else 1.0, 1e-9)
 
 
 # ------------------------------------------------------------------ vox2: the improved wordless voice

@@ -415,7 +415,7 @@ def test_performance_families():
     assert "na" not in vs(_ctx(_perf("piano")), "performance", _params("performance.velocity_shape"))
     # a role alias counts: a track declared `voice` is a vocal lead
     assert MU.family_of(_ctx(_perf("polysynth", role="voice")), "lead") == "synth"
-    assert _ctx(_perf("singer", role="voice")).lead_tracks() == ["lead"]
+    assert _ctx(_perf("vox2", role="voice")).lead_tracks() == ["lead"]
 
 
 def test_role_vocabulary():

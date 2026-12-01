@@ -7,7 +7,6 @@ Every pack is a dict (JSON for the orchestrator) and a markdown rendering (the a
                               merge's doc first), the original prompt, the whole ledger with the locks in force, the
                               open items handed forward, why it runs (first run, a request, a ruling, an invalidation,
                               a review fix with the reviewer's items), the lead mode, its layers and its enqueue rights.
-                              In voice mode Performance and Mix also get the vocal docs (docs/voice/).
   review_pack(sdir, unit)     the reviewer (prompts/v2/reviewer.md, Sonnet): the reviewer docs ([judge] goals) of the
                               unit, the OUTPUT (its layers, its ledger block, the mechanical check results with warns
                               as context, the latest views; for performance and melody each section's statement,
@@ -35,7 +34,6 @@ from . import queue as QU
 from . import workflow as W
 
 PROMPT_FILE = "original_prompt.md"
-VOICE_DOCS = ("docs/voice/VOICES.md", "docs/voice/MIXING.md", "docs/voice/GENERAL.md")
 LEAD_NOTES = {
     "instrument": "Lead instrument (default, V2 9): an instrument plays the lead; Performance performs it first.",
     "vocal_ready": "Vocal-ready (V2 9): NO lead instrument in the mix. The melody layer is the guide melody for a "
@@ -43,9 +41,6 @@ LEAD_NOTES = {
                    "on a simple instrument (tools/v2.py export-guide), the vocal range (300 Hz-3 kHz) is kept clear "
                    "(parts.vocal_window) and fills are placed between the vocal phrases, never under them "
                    "(tools/v2.py lead-check). A lead-role track may exist only as the muted guide.",
-    "voice": "Voice (experimental, opt-in only, V2 9): Spectre sings. The voice REPLACES the instrument lead: the lead "
-             "track is a singer track (DiffSinger voicebank, docs/voice/), its patterns carry lyrics; instruments may "
-             "answer between phrases. The vocal docs plug in for Performance and Mix.",
 }
 
 
@@ -149,8 +144,6 @@ def step_pack(sdir, unit, inline=False):
     Q = QU.sync(sdir)
     mode = lead_mode(sdir, st)
     docs = unit_docs(wf, unit, ("knowledge", "genre"))
-    if mode == "voice" and set(u["steps"]) & {"performance", "mix"}:
-        docs += [d for d in VOICE_DOCS if os.path.exists(os.path.join(REPO, d))]
     ok, why_not = QU.can_enqueue(Q, unit)
     pack = {"role": "step", "session": st["name"], "genre": st["genre"], "unit": unit, "steps": u["steps"],
             "layers": u["layers"], "light": u["light"],

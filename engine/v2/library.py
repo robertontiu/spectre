@@ -67,7 +67,7 @@ def layers():
 
 
 def lead_mode(m):
-    """The canonical lead mode (V2 9): instrument | vocal_ready | voice; accepts the alias vocal-ready. Raises
+    """The canonical lead mode (V2 9): instrument | vocal_ready; accepts the alias vocal-ready. Raises
     KeyError for anything else."""
     L = lib()
     m = L.get("lead_mode_aliases", {}).get(m, m)

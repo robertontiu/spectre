@@ -63,7 +63,7 @@ TYPE_ROLE = {
     "viola": "low-strings", "cello": "low-strings", "choir": "choir", "bell": "bells", "musicbox": "bells",
     "celesta": "bells", "glockenspiel": "bells", "vibraphone": "bells", "pluck": "pluck", "organ": "organ",
     "vinyl": "texture", "tape": "texture", "rain": "texture", "eguitar": "guitar", "cleanguitar": "acoustic",
-    "acguitar": "acoustic", "vox": "vocal", "vox2": "vocal", "singer": "vocal", "violin": "lead", "fiddle": "lead",
+    "acguitar": "acoustic", "vox": "vocal", "vox2": "vocal", "violin": "lead", "fiddle": "lead",
     "kokle": "pluck", "cimbalom": "pluck", "oud": "pluck", "lira": "pluck", "nai": "lead", "ney": "lead",
     "dudas": "lead", "trembita": "lead", "tridksnis": "perc",
     "acid": "upper-bass", "snare909": "snare", "clap909": "clap", "ride909": "cymbals",

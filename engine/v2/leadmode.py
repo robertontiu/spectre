@@ -1,4 +1,4 @@
-"""Lead modes (docs/V2.md section 9 and the section 12 vocal-ready extras): instrument | vocal_ready | voice.
+"""Lead modes (docs/V2.md section 9 and the section 12 vocal-ready extras): instrument | vocal_ready.
 
   instrument   (default) an instrument plays the lead; Performance performs it first.
   vocal_ready  no lead instrument at all. The melody layer is the GUIDE for a voice the user adds elsewhere:
@@ -14,22 +14,12 @@
                    without one;
                  - `vocal_ready_check` (performance.vocal_ready): no lead track sounds, the guide MIDI exists and
                    holds the melody layer's notes.
-  voice        experimental, opt-in only (the prompt asks for Spectre to sing words): the sung vocal usually REPLACES
-               the instrument lead. The lead is a singer track (DiffSinger, engine/singer.py, docs/voice/) with
-               `vox: "vocal"`; no other track carries the lead role (instruments may answer between phrases, without
-               the lead role), unless the genre's workflow keeps its instrument lead beside the vocal
-               (`voice_keeps_lead`, with its reason: joc). Its parts carry lyrics ({"notes": ..., "lyrics": ...}).
-               The vocal docs plug in for Performance and Mix (packs.py).
 
-  Voice as instrument vs sung vocals (owner decision, 2026-12-01). A singer track's palette field `vox`:
-    "instrument"  a wordless voice used as an instrument: a choir pad, a sung drone, calls and shouts. Allowed in
-                  every mode by default, like any instrument; never the lead role (a lead with words is a vocal).
-                  Its parts still carry syllables as `lyrics` (vowels, the call's word).
-    "vocal"       sung words, the singing voice (the default for a singer track without `vox`): only in voice mode.
+  Spectre makes instrumentals only (owner decision, 2026-12-01): there is no singing mode and no singing engine. A
+  wordless synthesised voice (vox, vox2, choir) is an instrument like any other.
 
   mode_of(layers)                       the normalised lead mode of a layer set
-  vox_of(track)                         "instrument" | "vocal" for a singer track
-  check(layers, keeps_lead=None)        (errors, warnings) of the lead mode against palette, melody, performance
+  check(layers)                         (errors, warnings) of the lead mode against palette and performance
   guide_project(layers, wf)             the project that plays only the guide (performance and detail left out)
   guide_notes(layers, wf)               [(t, dur, midi)] of the guide, and the sections
 """
@@ -67,58 +57,18 @@ def lead_tracks(palette):
     return [t for t, tr in (palette.get("tracks") or {}).items() if tr.get("role") in LY.LEAD_ROLES]
 
 
-def singer_tracks(palette):
-    return [t for t, tr in (palette.get("tracks") or {}).items() if (tr.get("inst") or {}).get("type") == "singer"
-            or tr.get("preset") in ("singer",)]
-
-
-VOX = ("instrument", "vocal")
-
-
-def vox_of(tr):
-    """A singer track's use (V2 9): "instrument" (wordless: choir pad, drone, calls, shouts) or "vocal" (sung words,
-    the default)."""
-    return tr.get("vox") if tr.get("vox") in VOX else "vocal"
-
-
-def check(layers, keeps_lead=None):
-    """(errors, warnings) for the lead mode (V2 9). Runs once palette exists. `keeps_lead`: the genre workflow's
-    reason to keep an instrument lead beside a sung vocal (workflow.voice_keeps_lead), or None."""
+def check(layers):
+    """(errors, warnings) for the lead mode (V2 9). Runs once palette exists."""
     mode = mode_of(layers)
     pal = layers.get("palette") or {}
     errs, warns = [], []
     if not pal.get("tracks"):
         return errs, warns
-    if keeps_lead is None and mode == "voice":
-        g = (layers.get("brief") or {}).get("genre")
-        if g:
-            try:
-                from . import workflow as W
-                keeps_lead = W.voice_keeps_lead(W.load(g))
-            except Exception:  # no workflow for the genre (v1 genre names): the vocal replaces the lead
-                keeps_lead = None
     leads = lead_tracks(pal)
-    sing_all = singer_tracks(pal)
-    for t, tr in (pal.get("tracks") or {}).items():
-        if "vox" in tr and tr["vox"] not in VOX:
-            errs.append(f"palette track '{t}': vox must be one of {list(VOX)}, not {tr['vox']!r}")
-    vox_inst = [t for t in sing_all if vox_of(pal["tracks"][t]) == "instrument"]
-    sing = [t for t in sing_all if t not in vox_inst]          # sung vocals
-    for t in vox_inst:
-        if pal["tracks"][t].get("role") in LY.LEAD_ROLES:
-            errs.append(f"singer track '{t}' is a voice used as an instrument (vox instrument) but has the lead "
-                        "role; a lead with words is a sung vocal (vox vocal, lead_mode voice)")
     if mode == "instrument":
-        if sing:
-            warns.append(f"lead mode instrument: sung vocal track(s) {sing}; sung words are used only when the prompt "
-                         "asks for them (lead_mode voice, V2 9). A wordless voice (choir pad, drone, calls, shouts) "
-                         "is an instrument: set vox \"instrument\"")
         if not leads:
             warns.append("lead mode instrument: no track has the role lead")
     elif mode == "vocal_ready":
-        if sing:
-            errs.append(f"vocal_ready: sung vocal track(s) {sing}; the user adds the voice elsewhere (a wordless "
-                        "voice used as an instrument, vox instrument, may stay)")
         if len(leads) > 1:
             errs.append(f"vocal_ready: one guide track only (role lead), found {leads}")
         if not leads:
@@ -131,28 +81,6 @@ def check(layers, keeps_lead=None):
                             "performed; the guide is the melody layer)")
             if t in (perf.get("tracks") or {}):
                 warns.append(f"vocal_ready: performance settings on the guide track '{t}' change the guide MIDI")
-    elif mode == "voice":
-        if not sing:
-            errs.append("voice: no sung vocal track (a palette track with inst.type singer, vox vocal and usually "
-                        "role lead)")
-        inst_leads = [t for t in leads if t not in sing]
-        if inst_leads and not keeps_lead:
-            errs.append(f"voice: the sung vocal replaces the instrument lead; {inst_leads} carry the lead role (an "
-                        "instrument may answer between phrases without it; a genre that keeps its instrument lead "
-                        "says so in workflow.json voice_keeps_lead)")
-        elif inst_leads:
-            warns.append(f"voice: {inst_leads} keep the lead role beside the vocal (the genre's reason: {keeps_lead})")
-        for t in sing:
-            if pal["tracks"][t].get("role") not in LY.LEAD_ROLES:
-                warns.append(f"voice: singer track '{t}' has no lead role")
-    if mode == "voice" or vox_inst:
-        for ly in LY.PATTERN_LAYERS:
-            for p, pat in ((layers.get(ly) or {}).get("patterns") or {}).items():
-                for t in (sing if mode == "voice" else []) + vox_inst:
-                    part = (pat or {}).get(t)
-                    if part is not None and not (isinstance(part, dict) and part.get("lyrics")):
-                        errs.append(f"{ly} pattern '{p}' gives the singer '{t}' notes without lyrics "
-                                    "({\"notes\": ..., \"lyrics\": ...}; a wordless voice sings vowels or its call)")
     return errs, warns
 
 

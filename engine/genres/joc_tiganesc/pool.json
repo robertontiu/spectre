@@ -59,7 +59,7 @@
   },
   {
    "role": "calls",
-   "def": "synth.singer"
+   "def": "synth.vox2"
   }
  ],
  "wanted": [
@@ -77,6 +77,6 @@
    "why": "weak",
    "note": "librarian: own_synth > vcsl > freepats_world_perc; the own tobă has no recording it was fitted to. vcsl's concert bass drum (perc.bassdrum.vcsl) is rated positive as a bass drum (4.35 dB from the Philharmonia bass-drum references, own `bassdrum` 4.40; blind phrase the same), but it is not a tobă: a soft beater on a concert drum, no mounted cymbal, no stick on the rim. freepats_world_perc has no bass drum. The own tobă stays (librarian, 2026-12-01). The darbuka is now sampled (vcsl, positive)"
   },
-  {"role": "calls", "why": "weak", "note": "calls and shouts: the wordless voice of engine/singer.py (`vox: instrument`, owner decision 2026-12-01) is a sung voice, not a shout. Librarian search 2026-12-01: no library of calls or shouts under an allowed licence. The sample packs found (Sample Focus, Loopmasters, Splice) are royalty-free under their own terms, not on engine/bank.json's list; Freesound has single CC0 clips, each file's licence to be checked and none a playable instrument; Karoryfer's CC0 '272 Merry Orks' is death-metal screaming. "}
+  {"role": "calls", "why": "weak", "note": "calls and shouts: the wordless voice of engine/vox2.py (`vox2`, pure synthesis) is a sung voice, not a shout. Librarian search 2026-12-01: no library of calls or shouts under an allowed licence. The sample packs found (Sample Focus, Loopmasters, Splice) are royalty-free under their own terms, not on engine/bank.json's list; Freesound has single CC0 clips, each file's licence to be checked and none a playable instrument; Karoryfer's CC0 '272 Merry Orks' is death-metal screaming. "}
  ]
 }

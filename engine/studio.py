@@ -37,7 +37,7 @@ DEFAULT_GAIN.update({"supersaw": -12, "trancebass": -6, "clubkick": -1, "kitkick
                      "vox": -9})
 DEFAULT_GAIN.update({"handclap": -5})
 DEFAULT_GAIN.update({"bank": 0, "bankkit": 0})  # bank levels live in each definition's preset gain_db
-DEFAULT_GAIN.update({"singer": -9, "vox2": -9})
+DEFAULT_GAIN.update({"vox2": -9})
 DEFAULT_GAIN.update({"violin": -8, "acguitar": -7, "toba": -4})
 DEFAULT_GAIN.update({"celesta": -12, "glockenspiel": -12, "cello": -12, "viola": -10, "strings_section": -17,
                      "vibraphone": -14})
@@ -69,20 +69,6 @@ BASS_FX = ("multiband", "fold", "asym", "hardclip", "comb", "flanger", "resonato
 # engine/mixbus.py; _CTX carries the render's events and genre to the fx that need them (dyneq, role EQ).
 import mixbus as MB  # noqa: E402
 _CTX = {"events": {}, "genre": None}
-
-
-def _attach_lyrics(part, new, tname):
-    """singer: a pattern part {"notes": ..., "lyrics": ...} puts one syllable on each note, in order."""
-    if not (isinstance(part, dict) and part.get("lyrics")):
-        return new
-    import singer
-    toks = singer.parse_lyrics(part["lyrics"])
-    if len(toks) != len(new):
-        print(f"warning: track '{tname}': {len(toks)} syllables for {len(new)} notes; extra notes hold the last "
-              "syllable, extra syllables are dropped", file=sys.stderr)
-    for i, e in enumerate(new):
-        e["syl"] = toks[i] if i < len(toks) else "_"
-    return new
 
 
 # ------------------------------------------------------------------ helpers
@@ -547,7 +533,6 @@ def schedule(P, hand):
                     else:
                         spec = part["notes"] if isinstance(part, dict) else part
                         new = hand.note_events(spec, t0, tr)
-                        new = _attach_lyrics(part, new, tname)
                     lim = s0 + bars * bar
                     if in_fill:
                         lim = min(lim, s0 + (bars - fill_bars) * bar)
@@ -568,7 +553,6 @@ def schedule(P, hand):
                     new = hand.chord_events(part, fill_bars, t0, tr, chord_state.setdefault(tname, {}))
                 else:
                     new = hand.note_events(part["notes"] if isinstance(part, dict) else part, t0, tr)
-                    new = _attach_lyrics(part, new, tname)
                 events[tname] += new
         t += bars * bar
         bar_i += bars
@@ -981,8 +965,6 @@ def render_track(name, tr, evs, holds, total_n, bpm):
         notes = [dict(t0=max(0, int(e["t"] * SR)), n=int(e["dur"] * SR), f=midi_to_hz(e["midi"] + p.get("transpose", 0)),
                       vel=e["vel"], glide=e.get("glide", False)) for e in evs]
         for nt, e in zip(notes, evs):
-            if "syl" in e:  # singer: the syllable on this note
-                nt["syl"] = e["syl"]
             if "art" in e:  # violin: articulations written after the note length
                 nt["art"] = e["art"]
             if typ == "acid":  # accents, and the note's automated params
@@ -996,7 +978,7 @@ def render_track(name, tr, evs, holds, total_n, bpm):
             _warn_once(f"auto-mono-{typ}", f"warning: track '{name}': section \"inst\" automation does not reach the "
                        f"monophonic '{typ}' (it reaches acid, polyphonic and drum instruments); ignored")
         mono = I.mono_voice(typ, p, notes, total_n)
-        if mono.ndim == 2:  # stereo voices (singer with a double): pan acts as balance
+        if mono.ndim == 2:  # a stereo monophonic voice: pan acts as balance
             st_buf, mono = mono, np.zeros(total_n, dtype=np.float32)
     elif typ in I.TONAL:
         fn = I.TONAL[typ]
@@ -1069,11 +1051,6 @@ def render_track(name, tr, evs, holds, total_n, bpm):
     return st
 
 
-# Tracks a window render (`render(..., window=...)`, the ears' stem analysis) still renders whole and then crops:
-# a sung phrase cut at the window's edge would be a new phrase to synthesize.
-WHOLE_TYPES = {"singer"}
-
-
 def _window(events, holds, sections, total, window, pre):
     """Events, holds and sections of the span [t0 - pre, t1), shifted so the span starts at 0 (a window render).
     Returns them with the new total and the offset."""
@@ -1122,50 +1099,6 @@ def _window_auto(st, au, a, b, n):
                         g = lambda p: pts[i] * (pts[i + 1] / pts[i]) ** ((p - sa) / max(sb - sa, 1))
                         st = fn(st, ca, cb, g(ca), g(cb))
     return st
-
-
-# Voice defaults (2026-11-26): the owner's verdicts by ear (docs/HANDOFF.md section 5 f), as defaults for new projects
-# only. A project with "voice_defaults": 2 (prompts/producer.md asks every new project to set it) gets, on every
-# `singer` track, whatever of the following it does not set itself; a project without the key (every project before
-# 2026-11-26) renders exactly as before. Choirs (role "choir"): `svs_vibrato` 0.3 (examples/vocals/svs/
-# choir-vibrato-0.3.mp3, chosen over 1). Other voices: the blend-d treatment (examples/vocals/svs/blend-d.mp3 and the
-# README table there): its fx chain, reverb send 0.32 behind a 60 ms pre-delay, delay send 0.12, a double 0.2 panned
-# 0.7, a breath, soft phrase edges.
-VOICE_DEFAULTS = {
-    "choir": {"inst": {"svs_vibrato": 0.3}},
-    "voice": {"inst": {"double": 0.2, "double_pan": 0.7, "inhale": 0.3, "svs_fade_in_ms": 30, "svs_fade_out_ms": 120},
-              "track": {"send_reverb": 0.32, "reverb_predelay_ms": 60, "send_delay": 0.12,
-                        "fx": [{"type": "hpf", "hz": 100}, {"type": "eq", "hz": 800, "gain_db": -2.5, "q": 0.9},
-                               {"type": "eq", "hz": 3000, "gain_db": -3, "q": 0.9},
-                               {"type": "highshelf", "hz": 8000, "gain_db": 3},
-                               {"type": "comp", "threshold_db": -22, "ratio": 3}]}},
-}
-
-
-def _voice_defaults(P):
-    """A copy of P with the voice defaults filled in when it asks for them ("voice_defaults": 2); P itself otherwise."""
-    v = P.get("voice_defaults", 1)
-    if v not in (1, 2):
-        raise ValueError(f'"voice_defaults" must be 1 (none: every project before 2026-11-26) or 2, not {v!r}')
-    if v == 1:
-        return P
-    import copy
-    tracks = {}
-    for name, tr in P["tracks"].items():
-        if (tr.get("inst") or {}).get("type") != "singer":
-            tracks[name] = tr
-            continue
-        tr = copy.deepcopy(tr)
-        d = VOICE_DEFAULTS["choir" if tr.get("role") == "choir" else "voice"]
-        for k, val in d.get("inst", {}).items():
-            tr["inst"].setdefault(k, val)
-        for k, val in d.get("track", {}).items():
-            if k == "send_reverb" and tr.get("sends"):
-                continue  # the voice goes to named returns: its sends are the producer's
-            if k not in tr:
-                tr[k] = copy.deepcopy(val)
-        tracks[name] = tr
-    return dict(P, tracks=tracks)
 
 
 def _presets(P):
@@ -1422,11 +1355,11 @@ def _process_return(rn, cfg, x, beat, duck_env):
 
 
 def performed(P):
-    """The project as the render performs it: -> (P prepared (presets, rumble, stacks, voice defaults filled in), the
+    """The project as the render performs it: -> (P prepared (presets, rumble, stacks), the
     hand, (events, holds, sections, total)). `events[track]` are the performed note events after the arrangement,
-    swing, humanizing, chords, strums and the tempo map (dicts t, dur, midi, vel, glide, art, syl...; drum hits t,
+    swing, humanizing, chords, strums and the tempo map (dicts t, dur, midi, vel, glide, art...; drum hits t,
     vel, ps), the same draws `render` makes. `render` starts with it; tools/export_midi.py reads it."""
-    P = _voice_defaults(_prepare(_rumble_setup(_bank_prepare(_presets(P)))))
+    P = _prepare(_rumble_setup(_bank_prepare(_presets(P))))
     hand = Hand(P["bpm"], P.get("swing", 0.5), P.get("seed", 1))
     return P, hand, schedule(P, hand)
 
@@ -1483,18 +1416,9 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
             continue
         if per_track:
             I.RNG = track_rng(P, name, 1)
-        if whole is not None and tr["inst"]["type"] in WHOLE_TYPES:  # window render: render whole, then crop
-            full = render_track(name, tr, whole["events"][name], whole["holds"][name],
-                                int((whole["total"] + tail) * SR), P["bpm"])
-            a0 = int(round(offset * SR))
-            st = np.zeros((2, total_n), dtype=np.float32)
-            m_ = max(0, min(total_n, full.shape[1] - a0))
-            st[:, :m_] = full[:, a0:a0 + m_]
-            del full
-        else:
-            st = render_track(name, tr, events[name], holds[name], total_n, P["bpm"])
-            if whole is None and name in _CTX["src_ctx"]["sources"] and name not in _CTX["sample_cache"]:
-                _CTX["sample_cache"][name] = st.copy()  # a sampler plays this track: reuse this render
+        st = render_track(name, tr, events[name], holds[name], total_n, P["bpm"])
+        if whole is None and name in _CTX["src_ctx"]["sources"] and name not in _CTX["sample_cache"]:
+            _CTX["sample_cache"][name] = st.copy()  # a sampler plays this track: reuse this render
         # choke: another track's hits cut this track's ring (closed hat chokes the open hat)
         cb = tr.get("choke_by")
         if cb and cb in events:

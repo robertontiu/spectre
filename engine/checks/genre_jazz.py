@@ -104,7 +104,7 @@ def instrument(ctx, t):
     tr = ctx.tracks.get(t) or {}
     inst = tr.get("inst") or {}
     it = ctx.inst_type(t)
-    if it == "singer" or ctx.is_drum(t):
+    if ctx.is_drum(t):
         return None
     s = " ".join(str(x) for x in (t, it, inst.get("voice"), inst.get("def"), inst.get("role"), tr.get("role"))
                  if x).lower()

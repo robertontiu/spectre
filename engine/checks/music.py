@@ -849,14 +849,14 @@ def given_intact(ctx, step, p):
 @check("melody.notes_only")
 def notes_only(ctx, step, p):
     """No non-default velocities (more than one velocity value in a part), no articulations (`/...`), accents
-    (`!`, a trailing `.`), glides (`~`) or per-part fields beyond notes and lyrics."""
+    (`!`, a trailing `.`), glides (`~`) or per-part fields beyond notes."""
     bad = []
     for pn, pat in (ctx.layer("melody").get("patterns") or {}).items():
         for t in _pat_tracks(pat):
             part = pat[t]
             spec = part.get("notes") if isinstance(part, dict) else part
             if isinstance(part, dict):
-                extra = sorted(k for k in part if k not in ("notes", "lyrics", "syl"))
+                extra = sorted(k for k in part if k != "notes")
                 if extra:
                     bad.append(f"{pn}.{t}: fields {extra}")
             vels, marks = set(), []
@@ -1494,7 +1494,7 @@ def parallels(ctx, step, p):
 FAMILIES = ("wind", "voice", "bowed", "plucked", "struck", "organ", "bellows", "drone", "synth", "drums")
 FAMILY_BY_TYPE = {
     "sax": "wind", "woodwind": "wind", "brass": "wind", "nai": "wind", "ney": "wind", "trembita": "wind",
-    "singer": "voice", "vox": "voice", "vox2": "voice", "vox2choir": "voice", "choir": "voice",
+    "vox": "voice", "vox2": "voice", "vox2choir": "voice", "choir": "voice",
     "violin": "bowed", "fiddle": "bowed", "viola": "bowed", "cello": "bowed", "strings": "bowed",
     "strings_section": "bowed",
     "acguitar": "plucked", "cleanguitar": "plucked", "eguitar": "plucked", "archtop": "plucked", "kokle": "plucked",
@@ -1509,7 +1509,7 @@ FAMILY_BY_TYPE = {
 FAMILY_KEYWORDS = [
     (r"sax|clarinet|flute|oboe|bassoon|cor_anglais|piccolo|recorder|whistle|pan_?flute|nai|kaval|fluier|sopilka|duduk|"
      r"taragot|trumpet|cornet|trombone|horn|tuba|euphonium|brass|woodwind|ocarina", "wind"),
-    (r"choir|voice|vocal|singer|vox", "voice"),
+    (r"choir|voice|vocal|vox", "voice"),
     (r"bagpipe|hurdy|lira|drone", "drone"),
     (r"accordion|bandoneon|melodica|harmonium", "bellows"),
     (r"organ", "organ"),

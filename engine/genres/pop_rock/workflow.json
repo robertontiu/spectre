@@ -1,6 +1,6 @@
 {
  "genre": "pop_rock",
- "about": "Record production, song first (docs/genres/pop_rock/workflow.md): the song (chords, the sung melody, a form sketch), the band cast lightly, the kit, the parts, the form locked, the lead take, sweetening.",
+ "about": "Record production, song first (docs/genres/pop_rock/workflow.md): the song (chords, the melody a singer would sing, a form sketch), the band cast lightly, the kit, the parts, the form locked, the lead take, sweetening.",
  "source": "docs/genres/pop_rock/workflow.md 'The verified order' and 'Manifest': B -> Song[H+M] -> (P) -> G -> A -> F -> X -> D -> Mix -> Holistic -> Master, the docs/V2.md 2.2 row unchanged. Loop-backs: V2's Mix -> A and X -> M, plus F -> A, any musical step -> Song (tempo), Mix -> P (workflow.md 'Loop-backs'). Bass in Parts.",
  "_note": "strand altpop may run Groove before Song (track-and-hook family, workflow.md 'Does the V2 row hold?'): either_order [[song, groove]] for that strand only; the schema has no per-strand order, so the default row is written here. The Song step writes a form sketch in its ledger block; Form locks it.",
  "steps": ["brief", "song", "palette", "groove", "parts", "form", "performance", "detail", "mix", "holistic", "master"],
@@ -10,7 +10,7 @@
  "skip": [],
  "loops_back": [
   {"from": "mix", "to": "parts", "why": "masking is an arrangement problem: change a voicing or an octave, thin a part, take one out"},
-  {"from": "performance", "to": "melody", "why": "a phrase leaves no breath, sits badly on the lead instrument, or its words cannot be understood at that syllable rate"},
+  {"from": "performance", "to": "melody", "why": "a phrase leaves no breath or sits badly on the lead instrument"},
   {"from": "form", "to": "parts", "why": "the chorus does not lift: something must leave the verse or join the chorus"},
   {"from": "groove", "to": "song", "why": "tempo: a section wants another tempo (any musical step -> Song)"},
   {"from": "parts", "to": "song", "why": "tempo: a section wants another tempo (any musical step -> Song)"},

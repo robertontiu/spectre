@@ -603,36 +603,21 @@ def test_vocal_ready_guide_export():
         s.close()
 
 
-def test_voice_mode_replaces_the_lead():
+def test_no_voice_mode():
+    """Owner decision 2026-12-01: Spectre makes instrumentals only. There is no voice lead mode; a wordless
+    synthesised voice (vox2) is an instrument like any other and needs no lyrics."""
     L = copy.deepcopy(JAZZ_LAYERS)
     L["brief"] = {"lead_mode": "voice"}
-    errs, _ = LM.check(L)
-    assert any("no sung vocal" in e for e in errs) and any("replaces the instrument lead" in e for e in errs)
-    errs, warns = LM.check(L, keeps_lead="joc: the violin leads")      # a genre that keeps its instrument lead
-    assert not any("replaces the instrument lead" in e for e in errs) and any("keep the lead role" in w for w in warns)
-    L["palette"]["tracks"]["tp"] = {"inst": {"type": "singer"}, "role": "lead"}
-    L["melody"]["patterns"]["head"]["tp"] = {"notes": "0:C5:16", "lyrics": "la"}
-    assert LM.check(L)[0] == []
-
-
-def test_wordless_voice_is_an_instrument():
-    """Owner decision 2026-12-01: a wordless voice (choir pad, drone, calls, shouts) is an instrument, allowed in
-    every mode; sung words are voice mode."""
-    L = copy.deepcopy(JAZZ_LAYERS)
-    L["palette"]["tracks"]["hey"] = {"inst": {"type": "singer"}, "vox": "instrument", "role": "pad"}
-    L["melody"]["patterns"]["head"]["hey"] = {"notes": "0:C4:4", "lyrics": "hey"}
-    errs, warns = LM.check(L)                                            # instrument mode: no warning about it
-    assert errs == [] and not any("hey" in w for w in warns)
-    L["brief"] = {"lead_mode": "vocal_ready"}
-    assert not any("hey" in e for e in LM.check(L)[0])
+    try:
+        LM.check(L)
+        raise AssertionError("voice is not a lead mode")
+    except KeyError:
+        pass
     L["brief"] = {}
-    L["melody"]["patterns"]["head"]["hey"] = "0:C4:4"                     # still needs syllables
-    assert any("without lyrics" in e for e in LM.check(L)[0])
-    L["melody"]["patterns"]["head"]["hey"] = {"notes": "0:C4:4", "lyrics": "hey"}
-    L["palette"]["tracks"]["hey"]["role"] = "lead"                       # a wordless voice is never the lead
-    assert any("never" in e or "lead role" in e for e in LM.check(L)[0])
-    L["palette"]["tracks"]["hey"] = {"inst": {"type": "singer"}, "role": "pad"}   # no vox: a sung vocal
-    assert any("sung vocal" in w for w in LM.check(L)[1])
+    L["palette"]["tracks"]["hey"] = {"inst": {"type": "vox2"}, "role": "pad"}
+    L["melody"]["patterns"]["head"]["hey"] = "0:C4:4"
+    errs, warns = LM.check(L)
+    assert errs == [] and not any("hey" in w for w in warns)
 
 
 # ---------------------------------------------------------------- remix, remaster, new version (V2 7.4)

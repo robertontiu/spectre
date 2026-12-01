@@ -59,7 +59,7 @@
   {
    "role": "vocal",
    "why": "missing",
-   "note": "a shouted or spoken loop (palette.md 'Voice'): a wordless `singer` with `vox: instrument` or a chopped print; no definition here"
+   "note": "a shouted or spoken loop (palette.md 'Voice'): the own wordless `vox2` (pure synthesis) or a chopped print; no definition here"
   },
   {"role": "reverb", "why": "weak", "note": "librarian: own_synth > voxengo_ir > aachen_air: the own reverb stays first. The engine now has convolution (a return or fx of `\"type\": \"ir\"`, docs/MANUAL.md \"Bank instruments\") and the Aachen AIR database (MIT) is in the bank (rooms of 0.24-0.84 s, a church of 3.4-5 s) for a track that wants a real space. voxengo_ir cannot be a bank library: its terms are a custom licence (royalty-free, redistribution only complete and unaltered), not an SPDX licence on engine/bank.json's allowed list (the owner's decision). openair was not reachable from this session (www.openair.hosted.york.ac.uk and openairlib.net: no connection), so its per-response licences were not verified"}
  ]

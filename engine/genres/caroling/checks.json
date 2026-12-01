@@ -3,12 +3,12 @@
  "engine_genre": "caroling",
  "_about": "Check settings of docs/genres/caroling/*.md (tool rules, 'Checks needed', overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. checks.json cannot key a setting by strand, metre or lead mode: where the docs do, the default (no strand, instrument mode) is set and the reason says what is read in review.",
  "checks": {
-  "brief.fields": ["error", {"metres": ["3/4", "6/8", "4/4"], "strands": ["street", "handbells", "choir", "brass", "crooner", "midcentury_era", "acappella"]}, "brief.md R1, R2: metre one of three; strand from genres.json caroling.master_by_strand (null = the genre's master). 'acappella only with lead_mode voice' is not a parameter of the check: read in review (and by palette.no_voice, which fails a worded voice outside voice mode)"],
+  "brief.fields": ["error", {"metres": ["3/4", "6/8", "4/4"], "strands": ["street", "handbells", "choir", "brass", "crooner", "midcentury_era"]}, "brief.md R1, R2: metre one of three; strand from genres.json caroling.master_by_strand (null = the genre's master). The acappella strand (no instruments) is retired with voice work (2026-12-01); its measured master stays in genres.json as data"],
   "brief.in_genre_range": ["error", {"tempo_classes": [[75, 90], [84, 112]], "length": "2:00-3:30", "length_by_strand": {"choir": "2:00-4:00", "crooner": "2:00-4:00", "handbells": "2:00-4:00"}}, "brief.md brief.general.R4: 6/8 dotted quarter 50-60 (engine bpm 75-90), 3/4 and 4/4 quarter 84-112; 2:00-3:30, up to 4:00 for choir, crooner, handbells (strands-and-masters.md). The tempo band is not keyed by metre: either passes"],
   "palette.roles_declared": ["error", {"forbidden": ["808", "sub", "kick", "snare", "clap", "hats", "cymbals"]}, "palette.md R2: no drum kit voice, no sub or 808 (strands-and-masters.md). A brief that asks for a rhythm section belongs to caroling_crooner (palette.caroling.R2)"],
   "clarity.role_empty": ["error", {"core": ["alto", "tenor", "bass"]}, "palette.md palette.general.R3: the four-part core; the lead is required outside vocal_ready but not keyable by lead mode (the tune is checked by parts.melody_on_top). A polyphonic instrument covering the parts takes the roles in its track's role list"],
   "clarity.low_end_owner": ["warn", {"sub_hz": 120, "low_roles": ["bass", "low-strings", "organ"]}, "palette.md palette.general.R5: sub line 120 Hz; only the bass instrument below it (strands-and-masters.md)"],
-  "melody.range": ["error", {"span": 14}, "melody.md melody.general.R1: at most 14 semitones (hymnal range D4-E5); hand-tuned as a limit. The vocal ranges of vocal_ready and voice mode are read in review"],
+  "melody.range": ["error", {"span": 14}, "melody.md melody.general.R1: at most 14 semitones (hymnal range D4-E5); hand-tuned as a limit. The vocal range of vocal_ready is read in review"],
   "melody.phrase_rests": ["warn", {"max_bars": 16, "rest16": 0, "given_exempt": true}, "melody.md override of melody.general.R5: off for a given tune; for an original tune the minimum rest is zero and the limit one verse (16 carol bars); the breath is made in Performance (performance.phrase_lift)"],
   "melody.climax": ["warn", {"given_exempt": true}, "melody.md override of melody.general.R9: off for a given tune (CAROL's highest note falls on its first downbeat)"],
   "melody.chord_fit": ["warn", {"share": 0.8, "strong": [0, 4, 8, 12], "strong_by_metre": {"3/4": [0, 4, 8], "6/8": [0, 6]}}, "harmony.md harmony.general.R6: at least 80% of the tune's beat notes are chord tones; hand-tuned"],
@@ -41,10 +41,6 @@
   "master.low_end_mono": ["error", {"min_corr": 0.9}, "master.md master.general.R7: mono below 120 Hz"]
  },
  "steps": {
-  "palette": {
-   "palette.no_voice": ["error", null, "palette.md R1 (owner decision 2026-12-01): outside voice mode no voice sings words; a wordless voice (vox instrument) is allowed"],
-   "palette.voice_for_words": ["error", {"voices": ["hanami", "hanami-soft"]}, "palette.md R3: measured on session 012 (2 of 8 words heard on hanami-dark, 7 of 8 on hanami)"]
-  },
   "melody": {
    "ledger.tempo_key_lock": ["error", null, "melody.md R1: the first musical step locks tempo and key (V2 2.1)"],
    "melody.given_source_verified": ["error", {"verified": ["CAROL", "THE FIRST NOWELL"]}, "melody.md R2: the verified list of carols.md"],
@@ -71,15 +67,13 @@
   },
   "performance": {
    "performance.phrase_lift": ["error", {"gap_s": 0.15, "window_s": 0.1}, "performance.md R1: 150 ms lift after each phrase end, the parts' lift (a gap, or a 6 dB dip read from the render's stem envelopes) warn only; hand-tuned"],
-   "performance.ensemble_spread": ["warn", {"median_ms": [5, 25], "max_ms": 40}, "performance.md R2: median 5-25 ms, maximum 40 ms (voice research; hand-tuned)"],
-   "performance.voice_word_alignment": ["error", {"rest16": 2}, "performance.md R3: measured on session 012"]
+   "performance.ensemble_spread": ["warn", {"median_ms": [5, 25], "max_ms": 40}, "performance.md R2: median 5-25 ms, maximum 40 ms (voice research; hand-tuned)"]
   },
   "mix": {
    "mix.dynamics_light": ["warn", {"part_max_ratio": 2, "bus_max_ratio": 2, "bus_max_gr_db": 6}, "mix.md R2: at most 2:1 per part, no multiband, clipper or ott (Sound On Sound via reference); the bus's gain reduction is mix.bus_gr's"],
    "mix.bus_gr": ["warn", {"max_db": 6}, "mix.md R2: about 6 dB off the ensemble bus's peaks (Sound On Sound via reference); measured on a window render of the loudest section"],
-   "mix.low_boost": ["error", {"below_hz": 200, "max_db": 0}, "mix.md R1: no boost below 200 Hz on any track, bus or the mix, no sub layer ('no low-end boosts', max_low_boost_db 0); strand acappella exempt (the strands block)"],
-   "mix.one_space": ["warn", {"max_returns": 1, "max_spread": 0.1}, "mix.md R3: one return per section, the four parts' sends within 0.1; hand-tuned"],
-   "voice.words_heard": ["warn", {"share": 0.75, "model": "small.en"}, "mix.md R4: at least 75% of the worded lines' words heard by Whisper small.en, run by the check on the render (session 012); voice mode only"]
+   "mix.low_boost": ["error", {"below_hz": 200, "max_db": 0}, "mix.md R1: no boost below 200 Hz on any track, bus or the mix, no sub layer ('no low-end boosts', max_low_boost_db 0)"],
+   "mix.one_space": ["warn", {"max_returns": 1, "max_spread": 0.1}, "mix.md R3: one return per section, the four parts' sends within 0.1; hand-tuned"]
   },
   "master": {
    "spectrum.target_dev": ["warn", {"top_deficit_db": 4}, "master.md master.general.R4: 4 dB instead of 2 at 1-16 kHz; hand-tuned"]
@@ -88,7 +82,6 @@
  "strands": {
   "handbells": {"checks": {"master.plr": ["warn", {"min": 14}, "master.md master.general.R5: at least 14 dB on the keep path of this strand (master.md 'Settings per strand'); hand-tuned"]}},
   "choir": {"checks": {"master.plr": ["warn", {"min": 14}, "master.md master.general.R5: at least 14 dB on the keep path of this strand (master.md 'Settings per strand'); hand-tuned"]}},
-  "brass": {"checks": {"master.plr": ["warn", {"min": 14}, "master.md master.general.R5: at least 14 dB on the keep path of this strand (master.md 'Settings per strand'); hand-tuned"]}},
-  "acappella": {"steps": {"mix": {"mix.low_boost": ["off", null, "mix.md R1: strand acappella (voice mode) is exempt: low-end boosts allowed (master.md 'Settings per strand')"]}}}
+  "brass": {"checks": {"master.plr": ["warn", {"min": 14}, "master.md master.general.R5: at least 14 dB on the keep path of this strand (master.md 'Settings per strand'); hand-tuned"]}}
  }
 }

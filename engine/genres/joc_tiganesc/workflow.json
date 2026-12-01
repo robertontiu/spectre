@@ -68,7 +68,6 @@
   "_priority_note": "workflow.md: in the dance sections a conflict about time is settled for Groove (the band's time wins over the violin); a conflict about notes for the violin. The tier order cannot express that split; the resolver applies it.",
   "bass": "parts",
   "tempo_key": "melody",
-  "voice_keeps_lead": "The violin keeps the dance in voice mode: the idiomatic voice over a joc is a call or shout (strigaturi, a comanda) in the violin's gaps, 'never the lead: the violin leads', and a voice may carry only the slow opening (docs/genres/joc_tiganesc/reference/voice-mode.md; workflow.md 'Lead modes'). Calls and shouts are instruments (vox instrument) by default.",
   "models": {
     "creative": "opus",
     "reviewer": "sonnet",

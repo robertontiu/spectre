@@ -289,13 +289,6 @@
     "harmony.md R2"
    ]
   },
-  "melody": {
-   "melody.syllable_rate": [
-    "warn",
-    null,
-    "melody.md R4; hand-tuned"
-   ]
-  },
   "palette": {
    "palette.guitar_pair": [
     "warn",

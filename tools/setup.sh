@@ -11,9 +11,9 @@
 #      the active genres' pools only (`engine_assets.py bank install`; the orchestrator sets the active genres with
 #      `engine_assets.py bank activate <genre>...`), trimmed to the bank budget (SPECTRE_BANK_BUDGET_GB, 20 GB)
 #   5. tools/engine_assets.py status        (exits non-zero while a required resource is missing)
-# `tools/setup.sh --required` installs only the required resources (about 2.1 GB: the voicebanks, the vocoder and
-# Whisper small; enough to produce tracks). Without it every resource is installed, the optional references and
-# Whisper medium included (about 5 GB).
+# `tools/setup.sh --required` installs only the required resources (the system tools and the pip requirements; the
+# instrument bank is installed per active genre pool in step 4). Without it the optional measurement references are
+# installed too.
 # Python: run it inside a virtual environment (python3 -m venv .venv && . .venv/bin/activate) unless this machine's
 # own Python is meant to carry the packages; outside one, pip installs into the system Python.
 # In a Claude Code cloud environment the variables are only set once the session runs (not in the
@@ -36,10 +36,6 @@ fi
 PIPFLAGS="-q"
 if [ -z "${VIRTUAL_ENV:-}" ]; then PIPFLAGS="-q --break-system-packages"; fi
 python3 -m pip install $PIPFLAGS -r requirements.txt
-# pyworld is for measurement scripts only (examples/vocals/svs/) and builds from source where no wheel exists
-# (it needs a C++ compiler); a failure here never blocks the engine.
-python3 -m pip install $PIPFLAGS "pyworld>=0.3.4" \
-  || echo "setup: pyworld did not install (needs a C++ compiler); only examples/vocals/svs/ measurements use it"
 
 python3 tools/engine_assets.py install $ONLY
 

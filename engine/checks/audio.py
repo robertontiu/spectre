@@ -673,7 +673,7 @@ def env_db(e, hop, a, b):
 
 
 def _is_voice(ctx, t):
-    return ctx.inst_type(t) == "singer" or ctx.role(t) in ("vocal", "vox", "voice")
+    return ctx.role(t) in ("vocal", "vox", "voice")
 
 
 def gated_lufs(z, hop, a, b):
