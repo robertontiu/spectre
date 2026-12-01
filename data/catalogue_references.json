@@ -2312,7 +2312,102 @@
      "ab_tracks": 9
     }
    ]
-  }
+  },
+   "fanfare": {
+    "source": "docs/genres/fanfare/reference.md 'Catalogue measurements' (2026-12-01); the Moldavian brass fanfare by strand (band = Fanfare Ciocărlia's own albums, the village band of Zece Prăjini in studio recordings; guests = the same band with guest singers, a second (Serbian) brass band or a guitarist; urban_hybrid = Mahala Raï Banda, brass players from Zece Prăjini with violins and accordion from Clejani and a drum kit, a comparison set and not a target); the other village bands in MusicBrainz (Fanfare Savale, Fanfara Zece Prăjini's Ethnophonie and Buda records, Fanfare Vagabontu, Fanfara din Cozmești) have no AcousticBrainz data; year = year of first release; ab_tracks = tracks with AcousticBrainz data when the list was made",
+    "fold": {
+     "*": [
+      90,
+      180
+     ]
+    },
+    "min_length": {
+     "curves": 30,
+     "tables": 0
+    },
+    "releases": [
+     {
+      "strand": "band",
+      "artist": "Fanfare Ciocărlia",
+      "album": "Radio Pașcani",
+      "year": 1998,
+      "release": "0e95e544-0426-4c43-a55f-8245d33fc579",
+      "ab_tracks": 23
+     },
+     {
+      "strand": "band",
+      "artist": "Fanfare Ciocărlia",
+      "album": "Baro Biao: World Wide Wedding",
+      "year": 1999,
+      "release": "f136031e-cebf-4260-8ab3-8c76062535c5",
+      "ab_tracks": 18
+     },
+     {
+      "strand": "band",
+      "artist": "Fanfare Ciocărlia",
+      "album": "Iag Bari: The Gypsy Horns From the Mountains Beyond",
+      "year": 2001,
+      "release": "c31fc81f-1393-4599-93c2-7d8ef32fc962",
+      "ab_tracks": 14
+     },
+     {
+      "strand": "band",
+      "artist": "Fanfare Ciocărlia",
+      "album": "Gili Garabdi: Ancient Secrets of Gypsy Brass",
+      "year": 2005,
+      "release": "9919908d-8e39-4152-beaf-864566d579cf",
+      "ab_tracks": 8
+     },
+     {
+      "strand": "band",
+      "artist": "Fanfare Ciocărlia",
+      "album": "Onwards to Mars!",
+      "year": 2016,
+      "release": "05403e29-e912-49bb-ade3-1d2bec86a95e",
+      "ab_tracks": 14
+     },
+     {
+      "strand": "guests",
+      "artist": "Fanfare Ciocărlia",
+      "album": "Queens and Kings",
+      "year": 2007,
+      "release": "5e80ba68-d1c7-3352-8f92-7d8ecff54ae9",
+      "ab_tracks": 13
+     },
+     {
+      "strand": "guests",
+      "artist": "Fanfare Ciocărlia / Boban i Marko Marković Orkestar",
+      "album": "Balkan Brass Battle",
+      "year": 2011,
+      "release": "7873b54e-8c3b-4b84-8e58-b77f5d1261a8",
+      "ab_tracks": 13
+     },
+     {
+      "strand": "guests",
+      "artist": "Adrian Raso & Fanfare Ciocărlia",
+      "album": "Devil’s Tale",
+      "year": 2014,
+      "release": "436beef6-3f5d-4a0d-9cd6-239e73834531",
+      "ab_tracks": 12
+     },
+     {
+      "strand": "urban_hybrid",
+      "artist": "Mahala Raï Banda",
+      "album": "Mahala Raï Banda",
+      "year": 2004,
+      "release": "30a99b15-76d3-46aa-800b-f16ac69fe23a",
+      "ab_tracks": 12
+     },
+     {
+      "strand": "urban_hybrid",
+      "artist": "Mahala Raï Banda",
+      "album": "Ghetto Blasters",
+      "year": 2009,
+      "release": "a8e6e433-f5bb-4ae9-ac6e-912c0dde89e3",
+      "ab_tracks": 13
+     }
+    ]
+   }
  },
  "targets": {
   "trance_2015": {
@@ -2466,6 +2561,12 @@
     "Fanfare Ciocărlia"
    ]
   },
+   "fanfare_band": {
+    "albums": "fanfare",
+    "strands": [
+     "band"
+    ]
+   },
   "ro_fusion": {
    "artist": [
     "b115f23e-c1f3-4cbe-95b5-615276ade5f9",
