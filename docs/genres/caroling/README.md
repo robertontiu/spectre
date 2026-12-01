@@ -392,7 +392,7 @@ The cross-genre method is in the v1 production guide. Labels: **[M]** measured, 
 | Choir, upper voices (svs voices: follow "Mixing the voice") | 100-250 Hz by voice | 200-400 Hz on the group if the organ is under it; nasal 500 Hz-1.2 kHz; 5-8 kHz harshness and sibilance | 2-5 kHz for words; air from 10 kHz for the *group* only (a shelf that suits five voices is hiss on one: the v1 lessons log, 012) | iZotope EQ cheat sheet (vocals); [P]; [M] this repo |
 | Handbells, glockenspiel | 300-500 Hz [H] | harsh partials at 3-5 kHz | the fundamental and third harmonic; 8-12 kHz shimmer | [P] air layer; Rossing |
 | Brass (chorale) | 150 Hz | 500-800 Hz boxiness; 1-5 kHz harshness | 5 kHz up only if it must speak | iZotope (brass) |
-| Organ manuals | 100-150 Hz [H] | 200-500 Hz under the choir | reeds at 1-3 kHz to fill a presence gap (LESSONS, 012) | [P] pads; [M] this repo |
+| Organ manuals | 100-150 Hz [H] | 200-500 Hz under the choir | reeds at 1-3 kHz to fill a presence gap (the v1 lessons log, 012: [docs/steps/SOURCES.md](../../steps/SOURCES.md) S3) | [P] pads; [M] this repo |
 | Organ pedal, cello bass | 30-40 Hz | 200-400 Hz | 60-200 Hz body | iZotope (piano low end, strings) |
 | Piano | 60 Hz | 200-500 Hz mud | 60-200 Hz body; 2-5 kHz only if masked | iZotope |
 | Sleigh bells | 1-2 kHz [H] | 5-8 kHz | 8-12 kHz, quiet | [P] hats |
@@ -452,6 +452,8 @@ The tunes, phrase tables and the public-domain list are in melody.md. How they w
 
 The step configs and reviewer docs cite sources by evidence label and id (for example `[V S3]`); this table resolves the ids for this genre. Labels as in docs/steps/README.md.
 
+Where a row below names one of the retired shared v1 docs, its content now lives here: "the v1 lessons" (log, sessions, remix pass) in [docs/steps/SOURCES.md](../../steps/SOURCES.md) S3 ("Lessons across genres", "v1 session lessons") and S4 ("Remix pass"); "the v1 production" guide or notes in [docs/steps/SOURCES.md](../../steps/SOURCES.md) "Production research" (S9, S10, S17, S22, S23; its section 3 and checklist in [docs/agents/genre-research.md](../../agents/genre-research.md)); "the v1 mastering" guide or notes in [docs/agents/mastering.md](../../agents/mastering.md) (era targets in [docs/agents/genre-research.md](../../agents/genre-research.md)). The full v1 texts are in git history.
+
 | Id | Label | What it stands for (as cited in the step configs) |
 |---|---|---|
 | S1 | R | the v1 strands-and-masters notes "The dimensions" / the v1 strands-and-masters notes, Configuration, "The shared core" / "two or three minutes" / the v1 strands-and-masters notes, Configuration / Mutopia tempo marks and catalogue estimates / the v1 strands-and-masters notes "Current practice (2023-2026)" / the v1 strands-and-masters notes, Configuration, Tempo / the v1 strands-and-masters notes, Configuration, Keys / the v1 strands-and-masters notes, room row / the v1 strands-and-masters notes "The mastering decision" / the v1 strands-and-masters notes "Era assessment" / the v1 strands-and-masters notes "Era assessment", adopted 2026-11-25 / the v1 strands-and-masters notes, strand E / "mono below 120 Hz (an organ pedal, a tuba or bass only)" / the v1 strands-and-masters notes, Configuration and "The shared core" / "no sub: nothing below about 40 Hz in any strand" / the v1 strands-and-masters notes, Timeline / the v1 strands-and-masters notes, strand B / the v1 strands-and-masters notes "The shared core", "no sub" / the v1 strands-and-masters notes, strand E techniques (LV, martellato, shake, thumb damp, mallets) / the v1 strands-and-masters notes "The shared core" |
@@ -460,7 +462,7 @@ The step configs and reviewer docs cite sources by evidence label and id (for ex
 | S4 | R | the v1 carol notes / the v1 carol notes "The grid" / the v1 carol notes, the rule above the table / "later arrangements, harmonizations and translations are not [public domain] (write your own harmony)" / the v1 carol notes, the two forms / "Only the two carols under 'Verified melodies' may be quoted as they stand" / the v1 carol notes, the forms of CAROL and THE FIRST NOWELL / the v1 carol notes "The one disagreement" / the v1 carol notes, the note strings |
 | S5 | B | owner decisions 2026-11-30 and 2026-12-01 (V2 2.2, section 9) |
 | S6 | R | the v1 mixing notes / "choose one space per moment and let a change of space mean something" / the v1 mixing notes "Layer roles" / the v1 mixing notes "A choir is already a stack" / the v1 mixing notes "Layer roles", read for instruments / "lower voices go under the tune, not over it" |
-| S7 | R | the v1 lessons log, 012 / the v1 lessons log 021 |
+| S7 | R | the v1 lessons log, 012 / the v1 lessons log 021 ("A solo on a song stays on the song"); both in [docs/steps/SOURCES.md](../../steps/SOURCES.md) S3 |
 | S8 | R | genres.json |
 | S9 | R | the v1 strands-and-masters notes / the v1 strands-and-masters notes, Configuration, "Meter and feel" |
 | S10 | R | producer-workflow.md 7, point 9 [R, inference there] / producer-workflow.md 7 ("plainer first verses") |
