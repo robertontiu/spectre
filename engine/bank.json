@@ -252,6 +252,61 @@
      "kit",
      "toba"
     ]
+   },
+   "synth.upright": {
+    "title": "Own synth: upright (double) bass, pizzicato (engine/jazz.py `upright`)",
+    "synth": {"type": "upright"},
+    "roles": ["bass"]
+   },
+   "synth.jazzpiano": {
+    "title": "Own synth: jazz grand piano (engine/jazz.py `jazzpiano`)",
+    "synth": {"type": "jazzpiano"},
+    "roles": ["piano"]
+   },
+   "synth.archtop": {
+    "title": "Own synth: archtop jazz guitar (engine/jazz.py `archtop`)",
+    "synth": {"type": "archtop"},
+    "roles": ["guitar"]
+   },
+   "synth.vibraphone": {
+    "title": "Own synth: vibraphone (engine/instruments.py `vibraphone`)",
+    "synth": {"type": "vibraphone"},
+    "roles": ["vibraphone", "lead"]
+   },
+   "synth.ebass": {
+    "title": "Own synth: electric bass, fingered (engine/instruments.py `ebass`)",
+    "synth": {"type": "ebass"},
+    "roles": ["bass"]
+   },
+   "synth.cleanguitar": {
+    "title": "Own synth: clean electric guitar (engine/instruments.py `cleanguitar`)",
+    "synth": {"type": "cleanguitar"},
+    "roles": ["guitar"]
+   },
+   "synth.pad": {
+    "title": "Own synth: pad (engine/instruments.py `pad`)",
+    "synth": {"type": "pad"},
+    "roles": ["pad"]
+   },
+   "synth.jazzkit": {
+    "title": "Own synths: jazz kit, sticks and brushes (engine/jazz.py; one piece per voice or stroke)",
+    "kind": "kit",
+    "synth": {
+     "pieces": {
+      "kick": {"type": "jazzkick"},
+      "snare": {"type": "jazzsnare", "stroke": "stick"},
+      "xstick": {"type": "jazzsnare", "stroke": "xstick"},
+      "rimshot": {"type": "jazzsnare", "stroke": "rimshot"},
+      "ride": {"type": "jazzride"},
+      "hat": {"type": "jazzhat", "stroke": "foot"},
+      "hatstick": {"type": "jazzhat", "stroke": "stick"},
+      "tom": {"type": "jazztom"},
+      "sweep": {"type": "brushes", "stroke": "sweep"},
+      "tap": {"type": "brushes", "stroke": "tap"},
+      "slap": {"type": "brushes", "stroke": "slap"}
+     }
+    },
+    "roles": ["kit"]
    }
  }
 }
