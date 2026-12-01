@@ -9,3 +9,4 @@ This step runs merged with Parts: the same output is also reviewed with [parts.m
 - `groove.fanfare.R2` **The groove is the brief's dance, and the ledger says so.**
   - Evidence: the brief's dance type; the ledger's decisions; `groove.marks.cell`.
   - Fail when: the ledger does not name the dance the groove plays; or it names another dance than the brief; or the dance is a manea and no syncopated cell is declared in `groove.marks.cell`.
+

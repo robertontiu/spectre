@@ -136,8 +136,8 @@ For a track whose feeling is drive and determination with a hint of the season (
 - **Celesta and glockenspiel**: `celesta` and `glockenspiel` (measured, engine/chamber.py): bell colour for a theme, an octave or two above the lead, with long reverb and a dotted-8th delay. The celesta is softer; the glockenspiel cuts through a full mix.
 - **Bells**: `bell` with `"clean": true`, a tubular or handbell tone for one struck note on a downbeat after the cliff.
 
-**A carol quote** (public domain only; docs/CAROLING.md "Public-domain carols"). Quote 4-8 notes, never a whole verse; recast the rhythm to the 16th grid; harmonise it yourself (later arrangements are not public domain).
-- **The First Nowell** (traditional, printed by Sandys 1833): **verified** in docs/CAROLING.md (two independent scores plus a machine-readable check; `examples/caroling/check/melodies.py`). Its falling-then-rising opening ("The first No-well") is a clean 6-8 note motif.
+**A carol quote** (public domain only; docs/genres/caroling/melody.md "The public-domain list"). Quote 4-8 notes, never a whole verse; recast the rhythm to the 16th grid; harmonise it yourself (later arrangements are not public domain).
+- **The First Nowell** (traditional, printed by Sandys 1833): **verified** in docs/genres/caroling/melody.md (two independent scores plus a machine-readable check; `examples/caroling/check/melodies.py`). Its falling-then-rising opening ("The first No-well") is a clean 6-8 note motif.
 - **It Came Upon the Midnight Clear** (CAROL, R. S. Willis 1850): **verified** there too; a 6/8 tune, so needs re-barring to 4/4.
 - Candidates **not yet verified** (the CAROLING rule: two independent scores and an engine check before quoting): *God Rest Ye Merry, Gentlemen* (traditional, Sandys 1833; its minor key suits psy best), *Jingle Bells* (Pierpont 1857; the familiar chorus is a later variant, recorded by 1898, still before 1929), *Carol of the Bells* (Leontovych's melody, before 1916; its four-note ostinato is close to a psy riff, but Wilhousky's English words of 1936 are protected, so melody only, and verify the edition). Do **not** use *We Wish You a Merry Christmas* (its familiar tune is first documented in a 1935 arrangement) or anything from the 1930s on.
 
@@ -190,7 +190,7 @@ Everything a modern psy track needs exists. New in this research: `sleighbells` 
 - Insomniac, 10 trance subgenres: https://insomniac.com/magazine/10-trance-subgenres-you-need-to-know ; doubleblindmag, progressive psytrance: https://doubleblindmag.com/what-is-progressive-psytrance/
 - Catalogue: MusicBrainz (https://musicbrainz.org/doc/MusicBrainz_API) and AcousticBrainz (CC0, https://acousticbrainz.org/), via tools/refcurve.py
 - Sleigh bells reference: VSCO-2 CE (Versilian Studios, CC0), https://github.com/sgossner/VSCO-2-CE (commit 4403009), measured only
-- Carols: docs/CAROLING.md "Public-domain carols" and "Verified melodies" (Hutchins 1916; Mutopia; hymnary.org; Wikipedia list of Christmas carols, Jingle Bells, We Wish You a Merry Christmas, Carol of the Bells)
+- Carols: docs/genres/caroling/melody.md "The public-domain list" and "The verified tunes" (Hutchins 1916; Mutopia; hymnary.org; Wikipedia list of Christmas carols, Jingle Bells, We Wish You a Merry Christmas, Carol of the Bells)
 
 ---
 

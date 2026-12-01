@@ -19,5 +19,5 @@ python3 tools/remix/deliver.py sessions/NNN-name <title-slug>-mastered.mp3 vNNN 
 ```
 
 The lessons of the 2026-11-25 remix pass of the first 15 tracks (undo old-curve carving in steps, separate kick and
-808 with a keyed `dyneq`, check the section contour after every master) are in docs/LESSONS.md "Remix pass
+808 with a keyed `dyneq`, check the section contour after every master) are in docs/steps/SOURCES.md "Remix pass
 (2026-11-25)".

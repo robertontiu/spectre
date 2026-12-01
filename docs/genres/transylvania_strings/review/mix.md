@@ -5,3 +5,4 @@ Derived from [../mix.md](../mix.md). Only its `[judge]` rules, as goals. Read to
 ## Goals
 
 No genre goal: [../mix.md](../mix.md) has no `[judge]` rule. Apply the shared reviewer doc. For `mix.general.R16`: the space concept is one small room, one reverb return, no delay.
+

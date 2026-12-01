@@ -1,6 +1,6 @@
 # The retro: lessons after delivery
 
-After every delivered pass (the queue says the track is complete, or the hard cap stopped it), one agent walks back through the track's logs and asks of every re-run, failed round and open item: **could a sentence in a doc have prevented it?** Where yes, and only where the sentence does not narrow what the genre may do, it becomes a rule for every future track: a general one in `docs/steps/<step>.md` when the mistake is a craft or hand-off mistake of any genre, a genre one in `docs/genres/<genre>/<step>.md` when it belongs to the genre. It is the v2 form of [LESSONS.md](../LESSONS.md), written as rules the next step agent reads, and checked so that it never becomes taste ([V2.md](../V2.md) 7.5).
+After every delivered pass (the queue says the track is complete, or the hard cap stopped it), one agent walks back through the track's logs and asks of every re-run, failed round and open item: **could a sentence in a doc have prevented it?** Where yes, and only where the sentence does not narrow what the genre may do, it becomes a rule for every future track: a general one in `docs/steps/<step>.md` when the mistake is a craft or hand-off mistake of any genre, a genre one in `docs/genres/<genre>/<step>.md` when it belongs to the genre. This is how v2 learns: each lesson becomes a rule the next step agent reads, logged in [docs/v2/retros.md](../v2/retros.md), and checked so that it never becomes taste ([V2.md](../V2.md) 7.5). There is no separate lessons file.
 
 Conventions: [README.md](README.md). This doc holds no rules of its own: the retro writes into the step docs.
 
@@ -16,14 +16,14 @@ Conventions: [README.md](README.md). This doc holds no rules of its own: the ret
 2. **Find each cause, then classify it:**
    - `missed_rule`: a rule already said it and the agent did not do it. Ask why: if the rule is clear and the agent simply missed it, that is `one_off`. If the wording let a careful agent miss it (buried, ambiguous, in another step's doc, no example), propose an **amend**: a sharper sentence attached to that rule.
    - `missing_rule`: nothing said it, and a careful agent of that step could have known it from what it reads. Propose an **add**.
-   - `engine_gap`: a tool could not do it, a check measured the wrong thing, a pack lacked a field, a threshold is uncalibrated. **Not a rule.** List it under `engine_gaps`, one line with the evidence: it is **fixed in the engine before delivery** (with a test), not written up as a known limit (owner, 2026-12-01: "The gaps should be addressed in retro not noted as known limitations"). A rule that tells agents to work around a bug hides the bug.
+   - `engine_gap`: a tool could not do it, a check measured the wrong thing, a pack lacked a field, a threshold is uncalibrated. **Not a rule.** List it under `engine_gaps`, one line with the evidence: it is **fixed in the engine before delivery** (with a test), not written up as a known limit. A rule that tells agents to work around a bug hides the bug.
    - `taste`: the reviewer or the owner preferred something else, and both were defensible. **No rule.**
    - `one_off`: an ordinary slip with a clear rule. **No rule:** rules added for single slips are clutter, and clutter is how rules get missed.
 3. **Place each proposal at the right scope.** General if the mistake could happen in any genre (a hand-off omission, a ledger habit, a check run too late, an order of work). Genre if it depends on the genre's sound, ensemble or conventions. A general rule must read true in a jazz combo, a techno track and a carol alike; if it does not, it is a genre rule.
 4. **Place it in the step that could have prevented it,** not the step that suffered it. The mix that re-ran because the master's EQ hit its limit was caused by a mix that never compared its low end with the target: the rule goes to mix.
 5. **Write the rule as the step docs do:** one sentence of what to do, a reason, the tag. [guide] when it is method (how to work, what to check before handing on); [judge] when a reviewer can verify it from the output, and then a goal (title, evidence, fail when). Never [tool]: a rule that needs a new check is an engine gap. Prefer [guide]: a step may carry only 8-10 [judge] rules (shared + genre; `tools/docs_lint.py` judge.count), and a reviewer goal costs every future review.
 6. **Check it against the creativity test below yourself**, before proposing. Drop what fails.
-7. **An empty report is a good report.** A track whose steps all passed first time, or whose incidents were all one-offs, taste or engine gaps, adds no rule; the log still records it.
+7. **An empty report is a good report.** Rules are cheap to add and expensive to read: keep only rules that prevent a measured cost (many late local "improvements" measure as nothing) [R S4]. A track whose steps all passed first time, or whose incidents were all one-offs, taste or engine gaps, adds no rule; the log still records it.
 
 ## The creativity test
 
@@ -42,9 +42,4 @@ The retro writes no ledger block (the track is done). Its record is `sessions/<s
 
 ## After apply
 
-`tools/docs_lint.py` must pass. A new [judge] rule's goal is written by the tool from the proposal, and an amend of an existing [judge] rule adds its sentence to that rule's goal as an "Also fail when" line (whatever the proposal's tag: the rule's text changed, so the reviewer's goal must follow); read the goal once against the rule, then `tools/docs_lint.py --update-lock`. Commit the changed docs and the log by path (AGENTS.md rule 3). [LESSONS.md](../LESSONS.md) gets a line only for a lesson that changes how sessions are run, not for each rule.
-
-## Sources
-
-- V2 7.5; the pilot (session 028), whose re-runs and review rounds this procedure was first written against.
-- [LESSONS.md](../LESSONS.md) "Remix pass": many late local "improvements" measured as nothing; rules are cheap to add and expensive to read, so only rules that prevent a measured cost are kept [R].
+`tools/docs_lint.py` must pass. A new [judge] rule's goal is written by the tool from the proposal, and an amend of an existing [judge] rule adds its sentence to that rule's goal as an "Also fail when" line (whatever the proposal's tag: the rule's text changed, so the reviewer's goal must follow); read the goal once against the rule, then `tools/docs_lint.py --update-lock`. Commit the changed docs and the log by path (AGENTS.md rule 3). A lesson that changes how sessions are run rather than what a step does goes into the track's entry in [docs/v2/retros.md](../v2/retros.md) for the orchestrator, not into a step doc.

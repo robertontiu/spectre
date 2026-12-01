@@ -1,4 +1,4 @@
-"""Ears for stems: `studio.py listen --clarity` (docs/PRODUCTION.md section 2, "A clarity analysis for listen").
+"""Ears for stems: `studio.py listen --clarity` (docs/steps/SOURCES.md section 2, "A clarity analysis for listen").
 
 The engine renders every track separately before summing, so the stems are free: a section is re-rendered in memory
 (a window render, `studio.render(..., window=...)`, with two bars of pre-roll) and every track, plus the reverb,
@@ -24,7 +24,7 @@ time-frequency cells:
               genre's target curve (0 = balanced like the genre's average record; engine/eqmaps.json)
   flags       core roles empty in a peak section, regions with a single source in a peak section, stems over 90%
               masked, more than four sources within 10 dB at 150-400 Hz, low-mid build-up over +3 dB, EQ map
-              deviations. Thresholds are hand-tuned [H], to be tuned against listening verdicts (docs/LESSONS.md).
+              deviations. Thresholds are hand-tuned [H], to be tuned against listening verdicts (docs/steps/SOURCES.md (S3)).
 
 What it cannot do: say that a mix is good (Hafezi and Reiss 2015: objective masking measures are poorly suited to
 quantifying perceived masking). Numbers find the candidates; ears confirm.
@@ -256,7 +256,7 @@ def analyse(stems, roles, mix, target, eqmap, peak, layers=None):
 
 def stack_view(layers, eqmap, tcurve):
     """Per stack: each layer's share of the stack's energy per region and overall, its level against the stack's
-    loudest layer, and its EQ map check under its own role (docs/PRODUCTION.md section 2, item c: a layer that adds
+    loudest layer, and its EQ map check under its own role (docs/steps/SOURCES.md section 2, item c: a layer that adds
     nothing shows up here)."""
     res = []
     for stack, L in layers.items():

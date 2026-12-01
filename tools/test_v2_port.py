@@ -1,0 +1,385 @@
+"""Tests for porting a v1 track into v2 (docs/V2.md 7.6; engine/v2/port.py; tools/v2.py port).
+
+    python3 -m pytest tools/test_v2_port.py -q
+
+Every test ports a small v1 project from examples/ into a temporary sessions root; nothing renders or fetches.
+"""
+import json
+import os
+import shutil
+import sys
+import tempfile
+
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "engine"))
+
+from v2 import layers as LY  # noqa: E402
+from v2 import ledger as LG  # noqa: E402
+from v2 import packs as PK  # noqa: E402
+from v2 import port as PT  # noqa: E402
+from v2 import queue as QU  # noqa: E402
+from v2 import session as SS  # noqa: E402
+from v2 import workflow as W  # noqa: E402
+
+POPROCK = os.path.join(ROOT, "examples", "poprock-test.json")
+JAZZ = os.path.join(ROOT, "examples", "jazz-test.json")
+SOUND_KEYS = ("inst", "layers", "preset", "vox", "gain_db", "pan", "fx", "send_reverb", "send_delay")
+
+
+@pytest.fixture
+def root():
+    d = tempfile.mkdtemp(prefix="v2port-")
+    yield d
+    shutil.rmtree(d, ignore_errors=True)
+
+
+def _layers(sdir):
+    return LY.read_layers(os.path.join(sdir, "project"))
+
+
+def _ledger(sdir):
+    return LG.load(os.path.join(sdir, "ledger.json"))
+
+
+# ---------------------------------------------------------------- composition mode
+
+def test_composition_locks_the_composition_and_starts_at_palette(root):
+    r = PT.port(POPROCK, "101-comp", "composition", "pop_rock", reason="redo it in v2", root=root)
+    sdir = r["session"]
+    wf = W.load("pop_rock")
+    sound = [u["id"] for u in W.units(wf) if u["layers"] == "all" or set(u["steps"]) & PT.SOUND_STEPS]
+    assert r["ported"] == [u for u in W.unit_ids(wf) if u not in sound]
+    assert "palette" not in r["ported"] and "song" in r["ported"] and "form" in r["ported"]
+    st = SS.load_state(sdir)
+    assert SS.passed_units(st) == r["ported"] and PT.port_frozen(st) == r["ported"]
+    assert SS.runs_used(st) == 0                                   # the port's passes are not runs
+    nx = QU.next_action(sdir)
+    assert nx["action"] == "run_step" and nx["unit"] == "palette" and not nx["rerun"]
+    assert "ported" in SS.status(sdir)
+    lay = _layers(sdir)
+    # no v1 instrument, and nothing of performance, detail, mix or master
+    assert set(lay) <= {"brief", "palette", "harmony", "melody", "groove", "form", "parts"}
+    for t, tr in lay["palette"]["tracks"].items():
+        assert not any(k in tr for k in SOUND_KEYS), (t, tr)
+        assert LY.uncast(tr)
+    assert lay["palette"]["tracks"]["bass"] == {"role": "bass"}    # a role kept as the hint
+    # the composition is kept as written
+    v1 = json.load(open(POPROCK))
+    assert lay["harmony"]["bpm"] == v1["bpm"] and "verse" in lay["parts"]["patterns"]
+    assert [s["name"] for s in lay["form"]["arrangement"]] == [s["name"] for s in v1["arrangement"]]
+    # the port block
+    pb = lay["brief"]["port"]
+    assert pb["mode"] == "composition" and pb["locked"] == r["ported"] and pb["source"]["title"] == v1["title"]
+    assert any("palette" in d for d in pb["dropped"]) and any(d.startswith("mix") for d in pb["dropped"])
+    assert os.path.isfile(os.path.join(sdir, "port", "essence.md"))
+    # the ledger: one port block, locking the port block's source and mode and each kept layer whole
+    L = _ledger(sdir)
+    assert len(L["blocks"]) == 1 and L["blocks"][0]["step"] == "port" and LG.check_block(L["blocks"][0]) == []
+    places = {(lk["layer"], lk["path"]) for lk in L["blocks"][0]["locked"]}
+    assert {("brief", "/port/source"), ("brief", "/port/mode"), ("harmony", ""), ("parts", ""), ("form", ""),
+            ("groove", "")} <= places
+    assert LG.check_locks(L, lay)[0] == []
+    sc = json.load(open(os.path.join(sdir, "scorecard.json")))
+    assert any(e["kind"] == "port" and e["result"] == "composition" for e in sc["entries"])
+    # the layers merge: uncast tracks play a stand-in until palette casts them
+    errs, warns = LY.validate(lay, tempo_layer=W.tempo_layer(wf), bass=wf["bass"])
+    assert errs == [] and any("no instrument yet" in w for w in warns)
+    errs, _ = LY.validate(lay, tempo_layer=W.tempo_layer(wf), bass=wf["bass"], complete=True)
+    assert any("no instrument yet" in e for e in errs)            # from mix on, every track must be cast
+    proj, _ = LY.merge(lay, tempo_layer=W.tempo_layer(wf), bass=wf["bass"])
+    assert proj["tracks"]["kick"]["inst"] == LY.STANDIN
+
+
+def test_composition_of_jazz_next_is_the_first_sound_unit(root):
+    r = PT.port(JAZZ, "102-jazz", "composition", "jazz_swing_combo", root=root)
+    wf = W.load("jazz_swing_combo")
+    first = next(u for u in W.unit_ids(wf) if u not in r["ported"])
+    assert set(W.unit(wf, first)["steps"]) & PT.SOUND_STEPS
+    assert QU.next_action(r["session"])["unit"] == first
+    pal = _layers(r["session"])["palette"]["tracks"]
+    assert set(pal) == set(json.load(open(JAZZ))["tracks"]) and all(LY.uncast(t) for t in pal.values())
+
+
+def test_a_ported_part_changes_through_a_request_and_its_lock_is_retaken(root):
+    r = PT.port(POPROCK, "103-loop", "composition", "pop_rock", root=root)
+    sdir = r["session"]
+    # palette casts every track fresh
+    SS.step_begin(sdir, "palette")
+    lay = _layers(sdir)
+    for t, tr in lay["palette"]["tracks"].items():
+        tr["inst"] = {"type": "piano"}
+    LY.write_layers(os.path.join(sdir, "project"), {"palette": lay["palette"]})
+    L = _ledger(sdir)
+    LG.append(L, LG.new_block(L, "palette", "palette", "opus", 1, ["cast"], [], [], {"version": None, "readout": "-"}))
+    LG.save(os.path.join(sdir, "ledger.json"), L)
+    rep = SS.step_end(sdir, checks=False)
+    assert rep["ok"], rep
+    # a part does not fit its new instrument: palette asks parts, naming the port lock
+    plock = next(lk["id"] for lk in _ledger(sdir)["blocks"][0]["locked"] if lk["layer"] == "parts")
+    q = QU.request(sdir, "palette", "parts", "move the clean arp up an octave", "palette.general.R20: range",
+                   lock=plock, requeue_self=False)
+    assert q["status"] == "queued"
+    QU.record_review(sdir, "palette", "pass", model="sonnet")
+    nx = QU.next_action(sdir)
+    assert nx["unit"] == "parts" and nx["allow"] == [plock]
+    SS.step_begin(sdir, "parts", requested_by="palette", reason="range", lock=plock)
+    QU.mark_running(sdir, "parts")
+    lay = _layers(sdir)
+    lay["parts"]["patterns"]["verse"]["clean"]["register"] = "D4"
+    LY.write_layers(os.path.join(sdir, "project"), {"parts": lay["parts"]})
+    L = _ledger(sdir)
+    LG.append(L, LG.new_block(L, "parts", "parts", "opus", 1, ["clean arp up an octave"], [], [],
+                              {"version": None, "readout": "-"}))
+    LG.save(os.path.join(sdir, "ledger.json"), L)
+    rep = SS.step_end(sdir, allow=[plock], checks=False)
+    assert rep["ok"], rep
+    L = _ledger(sdir)
+    new = [lk for lk in L["blocks"][-1]["locked"] if lk["layer"] == "parts" and lk["path"] == ""]
+    assert len(new) == 1 and new[0]["value"]["patterns"]["verse"]["clean"]["register"] == "D4"
+    assert LG.check_locks(L, _layers(sdir))[0] == []              # the changed part binds the later units
+    assert "parts" not in PT.port_frozen(SS.load_state(sdir))
+
+
+def test_without_the_request_a_ported_layer_is_locked(root):
+    r = PT.port(POPROCK, "104-held", "composition", "pop_rock", root=root)
+    sdir = r["session"]
+    SS.step_begin(sdir, "palette")
+    lay = _layers(sdir)
+    for tr in lay["palette"]["tracks"].values():
+        tr["inst"] = {"type": "piano"}
+    LY.write_layers(os.path.join(sdir, "project"), {"palette": lay["palette"]})
+    L = _ledger(sdir)
+    LG.append(L, LG.new_block(L, "palette", "palette", "opus", 1, ["cast"], [], [], {"version": None, "readout": "-"}))
+    LG.save(os.path.join(sdir, "ledger.json"), L)
+    assert SS.step_end(sdir, checks=False)["ok"]
+    lay = _layers(sdir)
+    lay["form"]["arrangement"][0]["bars"] = 16
+    L = _ledger(sdir)
+    bad, _ = LG.check_locks(L, lay)
+    assert [v["lock"]["layer"] for v in bad] == ["form"]
+
+
+# ---------------------------------------------------------------- essence mode
+
+def test_essence_starts_at_brief_with_nothing_locked(root):
+    r = PT.port(POPROCK, "105-ess", "essence", "pop_rock", reason="keep the feeling, new song", root=root)
+    sdir = r["session"]
+    assert r["ported"] == []
+    st = SS.load_state(sdir)
+    assert SS.passed_units(st) == [] and st["port"]["mode"] == "essence"
+    assert QU.next_action(sdir)["unit"] == "brief"
+    lay = _layers(sdir)
+    assert set(lay) == {"brief"}                                   # nothing of the v1 project is a layer
+    pb = lay["brief"]["port"]
+    assert pb["mode"] == "essence" and pb["keeps"] == [] and pb["locked"] == []
+    L = _ledger(sdir)
+    assert {(lk["layer"], lk["path"]) for lk in L["blocks"][0]["locked"]} == {("brief", "/port/source"),
+                                                                             ("brief", "/port/mode")}
+    e = json.load(open(os.path.join(sdir, "port", "essence.json")))
+    assert e["bpm"] == 124 and e["hook"]["track"] == "vox" and e["chords"]["chords"].startswith("D:16")
+    assert [s["name"] for s in e["form"]] == ["verse", "pre", "chorus", "end"]
+    md = open(os.path.join(sdir, "port", "essence.md")).read()
+    assert "Hook motif" in md and "Chord loop" in md and "not notes to copy" in md
+    prompt = open(os.path.join(sdir, "original_prompt.md")).read()
+    assert "essence" in prompt and "recognisable" in prompt
+    pk = PK.step_md(PK.step_pack(sdir, "brief"))
+    assert "## The port" in pk and "essence port" in pk and "port.keeps" in pk
+    pk = PK.step_md(PK.step_pack(sdir, "song"))
+    assert "## The port" in pk and "not notes to copy" in pk
+
+
+def test_essence_brief_may_fill_keeps_but_not_change_the_source(root):
+    sdir = PT.port(POPROCK, "106-keeps", "essence", "pop_rock", root=root)["session"]
+    lay = _layers(sdir)
+    lay["brief"]["port"]["keeps"] = ["the falling verse hook, F#-A-B-A"]
+    assert LG.check_locks(_ledger(sdir), lay)[0] == []
+    lay["brief"]["port"]["mode"] = "composition"
+    assert [v["lock"]["path"] for v in LG.check_locks(_ledger(sdir), lay)[0]] == ["/port/mode"]
+
+
+# ---------------------------------------------------------------- refusals, CLI, storage
+
+def test_refusals(root):
+    with pytest.raises(PT.PortError):
+        PT.port(POPROCK, "107-x", "remix", "pop_rock", root=root)
+    with pytest.raises(PT.PortError):
+        PT.port(os.path.join(root, "nope.json"), "107-x", "essence", "pop_rock", root=root)
+    sdir = PT.port(POPROCK, "107-x", "essence", "pop_rock", root=root)["session"]
+    with pytest.raises(PT.PortError):
+        PT.port(POPROCK, "107-x", "essence", "pop_rock", root=root)       # never over an existing session
+    with pytest.raises(PT.PortError):
+        PT.port(POPROCK, "008-x", "essence", "pop_rock", root=root)       # a published track's number is taken
+    with pytest.raises(PT.PortError):
+        PT.port(sdir, "108-y", "essence", "pop_rock", root=root)          # a v2 session is reopened, not ported
+
+
+def test_cli_and_a_v1_session_folder(root, capsys):
+    v1 = os.path.join(root, "v1", "999-old-song")
+    os.makedirs(v1)
+    shutil.copy(POPROCK, os.path.join(v1, "project.json"))
+    with open(os.path.join(v1, "PROMPT.md"), "w") as f:
+        f.write("A short v1 brief.\n")
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("v2cli", os.path.join(ROOT, "tools", "v2.py"))
+    cli = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cli)
+    rc = cli.main(["port", v1, os.path.join(root, "s", "110-new"), "--mode", "composition", "--genre", "pop_rock",
+                   "--reason", "the owner asked"])
+    assert rc == 0
+    out = capsys.readouterr().out
+    assert "passed and locked by the port" in out and "next: palette" in out
+    sdir = os.path.join(root, "s", "110-new")
+    st = SS.load_state(sdir)
+    assert st["port"]["source"]["id"] == "999" and st["port"]["source"]["session"] == "999-old-song"
+    assert open(os.path.join(sdir, "port", "v1-prompt.md")).read() == "A short v1 brief.\n"
+    with pytest.raises(SystemExit):
+        cli.main(["port", v1, os.path.join(root, "s", "111-bad"), "--mode", "nope", "--genre", "pop_rock"])
+    assert cli.main(["port", sdir, os.path.join(root, "s", "112-bad"), "--mode", "essence",
+                     "--genre", "pop_rock"]) == 2                  # a v2 session: an error, not a traceback
+
+
+def test_the_port_reference_goes_to_the_bucket():
+    sys.path.append(os.path.join(ROOT, "tools"))
+    import upload_track as U
+    assert U.object_name("port/essence.md") == "v2/port/essence.md"
+    assert U.object_name("port/v1-project.json") == "v2/port/v1-project.json"
+
+
+def test_a_ported_unit_is_never_queued_by_the_gate_or_invalidation(root, monkeypatch):
+    from v2 import checkrun as CR
+    sdir = PT.port(POPROCK, "113-gate", "composition", "pop_rock", root=root)["session"]
+    monkeypatch.setattr(CR, "unit_checks", lambda s, u, wf, invalidation=True: {
+        "registry": "test", "failed": ["x.fails"], "results": [{"id": "x.fails", "result": "fail", "message": "m"}]})
+    st, wf = SS.load_state(sdir), W.load("pop_rock")
+    Q = QU.load(sdir)
+    assert QU.complete_gate(sdir, Q, st, wf) == []
+    assert {o["unit"] for o in Q["open_items"]} == set(PT.ported_units(st))
+    assert all("ported unit" in o["text"] for o in Q["open_items"])
+    Q = QU.load(sdir)
+    rec = QU.invalidate(sdir, Q, st, wf, "brief", 0)
+    later = set(PT.ported_units(st)) - {"brief"}
+    assert rec["queued"] == []
+    assert {o["unit"] for o in Q["open_items"] if o["source"] == "port" and o["ref"] == "run0"} == later
+
+
+# ---------------------------------------------------------------- a new track; the source untouched
+
+def _v1_session(root, name="005-old-song"):
+    v1 = os.path.join(root, "v1", name)
+    os.makedirs(os.path.join(v1, "tools"))
+    shutil.copy(POPROCK, os.path.join(v1, "project.json"))
+    for rel, text in (("PROMPT.md", "A short v1 brief.\n"), ("journal.md", "v1 journal\n"),
+                      ("tools/build.py", "print('v1')\n")):
+        with open(os.path.join(v1, rel), "w") as f:
+            f.write(text)
+    return v1
+
+
+def _snapshot(d):
+    import hashlib
+    out = {}
+    for base, dirs, files in os.walk(d):
+        for n in dirs + files:
+            p = os.path.join(base, n)
+            st = os.stat(p)
+            digest = None if os.path.isdir(p) else hashlib.sha256(open(p, "rb").read()).hexdigest()
+            out[os.path.relpath(p, d)] = (st.st_mode, st.st_mtime_ns, st.st_size, digest)
+    return out
+
+
+def _cast_palette(sdir):
+    SS.step_begin(sdir, "palette")
+    lay = _layers(sdir)
+    for tr in lay["palette"]["tracks"].values():
+        tr["inst"] = {"type": "piano"}
+    LY.write_layers(os.path.join(sdir, "project"), {"palette": lay["palette"]})
+    L = _ledger(sdir)
+    LG.append(L, LG.new_block(L, "palette", "palette", "opus", 1, ["cast"], [], [], {"version": None, "readout": "-"}))
+    LG.save(os.path.join(sdir, "ledger.json"), L)
+    rep = SS.step_end(sdir, checks=False)
+    assert rep["ok"], rep
+
+
+def test_the_source_session_is_byte_identical_after_a_port(root):
+    v1 = _v1_session(root)
+    before = _snapshot(v1)
+    sroot = os.path.join(root, "s")
+    a = PT.port(v1, "anyway", "composition", "pop_rock", root=sroot, rerun=["parts"])
+    b = PT.port(v1, "anyway-essence", "essence", "pop_rock", root=sroot)
+    assert _snapshot(v1) == before and os.listdir(os.path.dirname(v1)) == ["005-old-song"]
+    for r in (a, b):
+        assert not os.path.realpath(r["session"]).startswith(os.path.realpath(v1) + os.sep)
+    assert os.path.basename(a["session"]) != os.path.basename(b["session"])
+
+
+def test_a_bare_name_takes_the_next_free_number_and_records_the_source_id(root):
+    v1 = _v1_session(root)
+    sroot = os.path.join(root, "s")
+    os.makedirs(os.path.join(sroot, "150-other"))
+    assert PT.next_free(sroot) == "151"
+    sdir = PT.port(v1, "anyway", "composition", "pop_rock", root=sroot)["session"]
+    assert os.path.basename(sdir) == "151-anyway" and PT.next_free(sroot) == "152"
+    assert SS.load_state(sdir)["port"]["source"]["id"] == "005"
+    assert _layers(sdir)["brief"]["port"]["source"]["id"] == "005"
+    dec = " ".join(_ledger(sdir)["blocks"][0]["decisions"])
+    assert "v1 track 005" in dec and "read only" in dec
+    # with no session folders, the next free number follows the published tracks
+    empty = os.path.join(root, "empty")
+    assert int(PT.next_free(empty)) == max(PT.taken_numbers(empty)) + 1
+
+
+def test_the_new_folder_is_never_the_source_or_inside_it(root):
+    v1 = _v1_session(root)
+    before = _snapshot(v1)
+    with pytest.raises(PT.PortError):
+        PT.port(v1, v1, "essence", "pop_rock")                              # the source itself
+    with pytest.raises(PT.PortError):
+        PT.port(v1, os.path.join(v1, "206-inside"), "essence", "pop_rock")  # inside the source
+    with pytest.raises(PT.PortError):
+        PT.port(v1, "005-again", "essence", "pop_rock", root=os.path.join(root, "s"))   # the source's number
+    assert _snapshot(v1) == before
+
+
+def test_composition_keeps_the_arrangement_and_rerun_units_upgrade_it(root):
+    # theme, genre and essence kept, the arrangement (form, parts) kept as written, every sound redone; --rerun lets
+    # parts and form run again on the v1 material instead of passing them
+    r = PT.port(POPROCK, "120-up", "composition", "pop_rock", root=root, rerun=["parts", "form"])
+    sdir = r["session"]
+    assert r["rerun"] == ["parts", "form"] and not {"parts", "form"} & set(r["ported"])
+    assert {"brief", "song", "groove"} <= set(r["ported"])
+    lay = _layers(sdir)
+    v1 = json.load(open(POPROCK))
+    assert "verse" in lay["parts"]["patterns"]
+    assert [s["name"] for s in lay["form"]["arrangement"]] == [s["name"] for s in v1["arrangement"]]
+    assert lay["brief"]["port"]["rerun"] == ["parts", "form"]
+    assert not {lk["layer"] for lk in _ledger(sdir)["blocks"][0]["locked"]} & {"parts", "form"}
+    st = SS.load_state(sdir)
+    assert st["port"]["rerun"] == ["parts", "form"] and "parts" not in SS.passed_units(st)
+    assert QU.next_action(sdir)["unit"] == "palette"
+    _cast_palette(sdir)
+    QU.record_review(sdir, "palette", "pass", model="sonnet")
+    assert QU.next_action(sdir)["unit"] == "parts"                 # groove stays passed; parts runs on the v1 parts
+    md = PK.step_md(PK.step_pack(sdir, "parts"))
+    assert "starting point" in md and "Upgrade it" in md
+    with pytest.raises(PT.PortError):
+        PT.port(POPROCK, "121-x", "composition", "pop_rock", root=root, rerun=["palette"])   # not a ported unit
+    with pytest.raises(PT.PortError):
+        PT.port(POPROCK, "122-x", "essence", "pop_rock", root=root, rerun=["parts"])
+
+
+def test_a_locked_arrangement_still_changes_through_the_request_queue(root):
+    r = PT.port(POPROCK, "125-keep", "composition", "pop_rock", root=root)
+    sdir = r["session"]
+    assert {"parts", "form", "groove"} <= set(r["ported"])
+    _cast_palette(sdir)
+    L = _ledger(sdir)
+    form_lock = next(lk["id"] for lk in L["blocks"][0]["locked"] if lk["layer"] == "form")
+    assert PT.is_port_lock(L, form_lock)
+    q = QU.request(sdir, "palette", "form", "a longer outro for the new strings", "palette.general.R20",
+                   lock=form_lock, requeue_self=False)
+    assert q["status"] == "queued"
+    QU.record_review(sdir, "palette", "pass", model="sonnet")
+    nx = QU.next_action(sdir)
+    assert nx["unit"] == "form" and nx["allow"] == [form_lock]

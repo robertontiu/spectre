@@ -74,5 +74,5 @@ Starting points per source, not settings [R S14, S15, S24]; a cut you cannot hea
 | `clarity.lowmid_crowd` | sources within 10 dB at 150-400 Hz | at most 4; warn | shared | R5 |
 | `mix.front_back` | the lead minus the drums (their kit bus), per section, K-weighted gated loudness | at least +3 LU; warn | [R S12]; [I] for an instrument lead | R15 |
 | `mix.shared_space` | relative reverb loudness; the band's share in the common reverb; the lead in it | RRL -20 to -9 LU; share at least 0.6; the lead required; warn | [R S13]; [R S16, S17]; share hand-tuned | R16 |
-| `mix.aliasing` | each drive, sat and amp stage, engine rate against 8x oversampled, ANMR | at most -10 dB; warn | [R S18] | R17 |
+| `mix.aliasing` | each drive, sat and amp stage, as the engine runs it (oversampled) against 32x, ANMR | at most -10 dB; warn | [R S18] | R17 |
 | `clarity.role_empty`, `mix.low_end_mono`, `mix.mono_fold`, `mix.headroom`, `phone.top_end`, `ring.tone`, `mix.section_contour`, `mix.returns_filtered`, `clarity.crest`, `mix.eq_extreme` | as shared, values in the configured table | | | mix.general |

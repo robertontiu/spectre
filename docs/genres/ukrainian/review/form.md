@@ -5,3 +5,4 @@ Derived from [../form.md](../form.md). Only its `[judge]` rules, as goals. Read 
 ## Goals
 
 No genre goals. This genre's config for the step has no `[judge]` rule; the shared reviewer doc applies alone.
+

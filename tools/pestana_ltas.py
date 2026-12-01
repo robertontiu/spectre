@@ -8,7 +8,7 @@ genre") is vector graphics in the authors' PDF, so the curves can be read exactl
   pdftocairo -svg -f 5 -l 5 pestana.pdf p5.svg
   python3 tools/pestana_ltas.py p5.svg
 
-Method (see docs/MASTERING.md, "Measured targets"):
+Method (see docs/agents/mastering.md, "Measured targets"):
   1. Fig. 5's seven curves are SVG paths 772-804 (one group per legend entry, in legend order). Axis calibration
      comes from the figure's own grid: decade lines at 100 Hz / 1 kHz / 10 kHz, horizontal lines at -100..-30 dB.
   2. The curves are per-FFT-bin levels (4096-point FFT, ~10.8 Hz bins, mono L+R). A 1/3-octave band holds a

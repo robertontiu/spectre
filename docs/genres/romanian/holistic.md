@@ -8,7 +8,7 @@ None. The shared rules apply as they are.
 
 ## Rule room
 
-**Fixed 100% / free 0%**, as shared (hand-tuned). Fixed: the scope of the pass, as shared. Free: nothing by design. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+**Fixed 100% / free 0%**, as shared (hand-tuned). Fixed: the scope of the pass, as shared. Free: nothing by design.
 
 ## Shared rules, configured
 
@@ -19,3 +19,4 @@ None. The shared rules apply as they are.
 ## Checks needed
 
 None beyond the shared step's checks at their defaults.
+

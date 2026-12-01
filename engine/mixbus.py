@@ -1,4 +1,4 @@
-"""Stacks, buses, returns, production fx and structured humanizing (queue item 9b, sound side; docs/PRODUCTION.md
+"""Stacks, buses, returns, production fx and structured humanizing (queue item 9b, sound side; docs/steps/SOURCES.md
 "Gaps and proposals" 3, 4, 7; docs/MANUAL.md "Production: stacks, buses, synth voice").
 
 Everything here is opt-in: studio.py calls into it only when a project uses a key it handles (`layers`, `bus`,
@@ -12,7 +12,7 @@ Everything here is opt-in: studio.py calls into it only when a project uses a ke
                  2.5 kHz; per band thresholds above and below, ratio about 66:1 above, 4:1 upward below, output gains),
                  with `depth` (dry/wet), `time`, `upward`, `downward`, automatic make-up.
   dyneq          a peak cut that opens only while another track plays (keyed by its hits): the 808-under-kick notch.
-  clip           a soft clipper, 4x oversampled.
+  clip           a soft clipper, oversampled (engine/oversample.py).
   mseq           mid/side processing: an fx chain on the mid, another on the side, side high-pass.
   humanize       correlated timing (and velocity) drift: 1/f noise over the song plus per-phrase push and pull.
 """
@@ -242,16 +242,13 @@ def dyneq(st, fx, events):
 # ------------------------------------------------------------------ clip
 
 def clip(st, fx):
-    """Soft clipper, 4x oversampled. drive_db (0; gain into the clipper), ceiling_db (-1 dBFS), knee 0-1 (0.4; how
+    """Soft clipper, oversampled with ADAA1 (engine/oversample.py; 4x with scipy's default filter until 2026-12). drive_db (0; gain into the clipper), ceiling_db (-1 dBFS), knee 0-1 (0.4; how
     far under the ceiling the curve starts to bend), out_db (0)."""
     x = st.astype(np.float64) * db(float(fx.get("drive_db", 0.0)))
     c = db(float(fx.get("ceiling_db", -1.0)))
     thr = c * (1 - float(np.clip(fx.get("knee", 0.4), 0.0, 0.99)))
-    up = signal.resample_poly(x, 4, 1, axis=-1)
-    a = np.abs(up)
-    over = a > thr
-    up[over] = np.sign(up[over]) * (thr + (c - thr) * np.tanh((a[over] - thr) / (c - thr)))
-    y = signal.resample_poly(up, 1, 4, axis=-1)[:, :st.shape[1]]
+    import oversample as OS
+    y = OS.knee_clip(x, thr, c)
     return (y * db(float(fx.get("out_db", 0.0)))).astype(np.float32)
 
 

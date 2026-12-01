@@ -9,3 +9,4 @@ Derived from [../performance.md](../performance.md). Only its `[judge]` rules, a
 - `performance.fanfare.R3` **Ornaments are the idiom's three kinds, on a neighbour note.**
   - Evidence: the lead's articulation marks; `performance.marks.ornaments` and the notes it lists; the ledger's decisions.
   - Fail when: the ledger does not list the ornament kinds used; or a marked or listed ornament is not a grace note, a trill or a mordent; or its auxiliary note lies more than two semitones from the main note; or written-out ornaments exist that `performance.marks.ornaments` does not list.
+

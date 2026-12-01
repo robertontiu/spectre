@@ -107,7 +107,7 @@ PATTERN_META = ("bars", "free")
 LAYER_KEYS = {
     "brief": {"title", "about", "seed", "seeds", "voice_defaults", "genre", "lead_mode", "prompt", "feeling",
               "references", "ensemble", "length", "proposed", "wrong_feelings", "strand", "constraints",
-              "tempo_proposed", "key_proposed", "deviation", "given", "metre", "tempo_plan"},
+              "tempo_proposed", "key_proposed", "deviation", "given", "metre", "tempo_plan", "port"},
     "palette": {"tracks", "marks"},
     "harmony": {"key_plan", "charts", "patterns", "marks"},
     "melody": {"patterns", "marks"},
@@ -411,6 +411,11 @@ def validate(layers, tempo_layer=None, bass=None, complete=False):
         for t in data.get("tracks") or {}:
             if ly != "palette" and t not in pal:
                 errs.append(f"{ly}: track '{t}' is not in palette (palette defines the tracks)")
+    for t, tr in pal.items():  # a ported track (engine/v2/port.py) is named before palette casts it
+        if isinstance(tr, dict) and not uncast(tr):
+            continue
+        msg = f"palette: track '{t}' has no instrument yet (inst or layers)"
+        (errs if complete else warns).append(msg + ("" if complete else f": it plays a stand-in ({STANDIN['type']})"))
     owner = {}
     for ly in PATTERN_LAYERS:
         for p in layers.get(ly, {}).get("patterns") or {}:
@@ -627,6 +632,12 @@ def _expand_chords(part, charts):
 
 
 STANDIN = {"type": "piano"}  # the instrument a track plays before palette casts it (genres with Song or Melody first)
+SOUND_KEYS = ("inst", "layers", "preset", "vox")
+
+
+def uncast(tr):
+    """A palette track that names no sound yet (a ported track keeps its name and role only)."""
+    return not any(tr.get(k) for k in SOUND_KEYS)
 
 
 def _returns(layers):
@@ -712,6 +723,8 @@ def merge(layers, tempo_layer=None, bass=None, strict=False, guide=False):
     tracks = {}
     for t, tr in (g("palette").get("tracks") or {}).items():
         tracks[t] = copy.deepcopy(tr)
+        if uncast(tr):  # named (a port), not cast yet: a stand-in until palette casts it (validate warns)
+            tracks[t]["inst"] = dict(STANDIN)
     for ly in ("groove", "performance", "mix"):
         for t, tr in (g(ly).get("tracks") or {}).items():
             tracks[t].update(copy.deepcopy(tr))

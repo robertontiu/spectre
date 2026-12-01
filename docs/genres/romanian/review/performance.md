@@ -7,3 +7,4 @@ Derived from [../performance.md](../performance.md). Only its `[judge]` rules, a
 - `performance.romanian.R4` **Free-rhythm sections are marked and bounded.**
   - Evidence: the `rubato` marks in the performance layer; the form's `free` sections; the harmony under them; the timing-deviation view.
   - Fail when: the lead leaves the grid by more than the timing limit outside a marked section; or a marked section has no drone or held chord under it; or no return bar is marked. If there is no free-rhythm section, this goal passes.
+

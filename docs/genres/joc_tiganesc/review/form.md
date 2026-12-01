@@ -13,3 +13,4 @@ Derived from [../form.md](../form.md). Only its `[judge]` rules, as goals. Read 
 - `form.joc_tiganesc.R4` **Each round differs by more than tempo.**
   - Evidence: what the form names for each round (variation, ornament level, instruments in or out); the in/out map.
   - Fail when: two consecutive rounds have the same in/out map and the form names nothing but a tempo change between them.
+

@@ -4,13 +4,13 @@ Adds to [docs/steps/performance.md](../../steps/performance.md). **The main step
 
 ## What the sources say about the playing
 
-- **Figuration.** "In regions with advanced instrumental tradition, an instrumental performance usually wraps the tune in rich figurations", more so in dances that are not sung; dance tunes "may partly or wholly progress in sixteenth notes" on the fiddle [V: Szalay 2021].
-- **Under singing, plainer.** "When the dancers sing, the musician will, in turn, play in a more cantabile manner, with smooth ornamentation, and mostly omitting figurations. However, it is mandatory to go on with the melody as long as the dancers still sing it" [V: Szalay 2021]. The Szék magyar shows "the alternation of song-like and instrumentally figured playing" [V: Pávai 1993 p. 178, my translation].
-- **The drone string.** "The widely used fiddle technique of sounding a neighboring open string beside the melody string" [V: Szalay 2021].
-- **The low string.** The fiddler plays a passage "on the thick string" (the G string), an octave below; the kontra shortens its stroke there [V: Pávai 1993 p. 94].
-- **Leading.** The prímás "always begins a tune alone", and prepares "the opening note of the new melodic section with short passages at the end of the previous bar" as a hint to the band [V: Szalay 2021].
-- **Time.** In the slowest dances the fiddle draws out "a note with a more complicated ornamental formula, which the accompaniment waits for" [V: Pávai 1993 pp. 87-88]. In the dances proper the pulse does not bend to the fiddle: the musician watches the dancer's feet [V: Pávai 1993 p. 177].
-- **Dancers' voices.** Shouted dance words "usually only affect the tempo and possibly the rhythm of the music and dance" [V: Szalay 2021]; in the Mezőség they come "as the music speeds up" [V: Kotansky].
+- **Figuration.** "In regions with advanced instrumental tradition, an instrumental performance usually wraps the tune in rich figurations", more so in dances that are not sung; dance tunes "may partly or wholly progress in sixteenth notes" on the fiddle [V S2].
+- **Under singing, plainer.** "When the dancers sing, the musician will, in turn, play in a more cantabile manner, with smooth ornamentation, and mostly omitting figurations. However, it is mandatory to go on with the melody as long as the dancers still sing it" [V S2]. The Szék magyar shows "the alternation of song-like and instrumentally figured playing" [V S45].
+- **The drone string.** "The widely used fiddle technique of sounding a neighboring open string beside the melody string" [V S2].
+- **The low string.** The fiddler plays a passage "on the thick string" (the G string), an octave below; the kontra shortens its stroke there [V S22].
+- **Leading.** The prímás "always begins a tune alone", and prepares "the opening note of the new melodic section with short passages at the end of the previous bar" as a hint to the band [V S2].
+- **Time.** In the slowest dances the fiddle draws out "a note with a more complicated ornamental formula, which the accompaniment waits for" [V S46]. In the dances proper the pulse does not bend to the fiddle: the musician watches the dancer's feet [V S47].
+- **Dancers' voices.** Shouted dance words "usually only affect the tempo and possibly the rhythm of the music and dance" [V S2]; in the Mezőség they come "as the music speeds up" [V S3].
 - **Not sourced here:** the fiddle's vibrato, its intonation of the neutral third and its exact ornament types were not found in a source that was opened ([README.md](README.md) "Open issues"). The engine's violin articulations (slurs, graces, trills, slides, double stops `d=`, accents; docs/MANUAL.md) are the means; what follows about them is [I] unless marked.
 
 ## Shared rules, configured
@@ -19,24 +19,24 @@ Adds to [docs/steps/performance.md](../../steps/performance.md). **The main step
 |---|---|---|
 | performance.general.R2, `performance.timing_feel` | as shared in the dances; `rubato` sections exempt (shared) | shared |
 | performance.general.R4, breath | does not apply: the lead is a bowed string (the shared check covers wind and voice leads only) | shared |
-| performance.general.R6, `performance.ornament_density` | ornamented lead notes 5% to 50% of lead notes; warn | "rich figurations" [V: Szalay 2021]; the band is hand-tuned and uncalibrated |
-| performance.general.R8, `performance.melody_intact` | as shared: figuration keeps the tune's notes at their places; a repeat that changes them is a declared variant (Melody) | [workflow.md](workflow.md) "Loop-backs" |
-| performance.general.R14 | every repeat of a tune differs in figuration, register or bowing (the shared rule; here it is the form of the music) | [V: Szalay 2021] |
+| performance.general.R6, `performance.ornament_density` | ornamented lead notes 5% to 50% of lead notes; warn | [V S2]; the band is hand-tuned and uncalibrated |
+| performance.general.R8, `performance.melody_intact` | as shared: figuration keeps the tune's notes at their places; a repeat that changes them is a declared variant (Melody) | [R S48] |
+| performance.general.R14 | every repeat of a tune differs in figuration, register or bowing (the shared rule; here it is the form of the music) | [V S2] |
 
 ## Rules
 
-- **performance.transylvania_strings.R1** [judge] Where a section is marked as a sung dance (on the records the dancers sing; here wordless calls or nothing), the fiddle keeps playing the tune and plays it plainer than in the unsung repeats of the same tune: fewer ornaments and no running figuration there. A sung section in which the fiddle rests, or figures as densely as elsewhere, fails. *Source:* [V: Szalay 2021].
-- **performance.transylvania_strings.R2** [judge] The prímás leads every seam: for each new tune and each new dance the ledger says how the fiddle brings it in (alone for the first beats or bars, or with a pick-up passage in the last bar of the tune before), and the performed lead shows it. *Source:* [V: Szalay 2021].
-- **performance.transylvania_strings.R3** [guide] Build each tune's repeats as a rise: first plain, then figured, then with the drone string or in the low octave, the most figured last. *Source:* [V: Szalay 2021]; the order is [I].
-- **performance.transylvania_strings.R4** [guide] Use the open string as a drone under the tune where the key gives one (G, D, A, E), in the engine `d=` on the neighbouring string. *Source:* [V: Szalay 2021].
-- **performance.transylvania_strings.R5** [guide] In a limping dance hold one note of a line longer than written and let the band wait (a request to Groove + Parts); do it at a line's peak, not in every bar. *Source:* [V: Pávai 1993 pp. 87-88].
-- **performance.transylvania_strings.R6** [guide] Bow in short, separate strokes for the men's dances and slur in pairs for the turning dances; accent with bow speed, not with vibrato. *Source:* [I], from the kontra's strokes [V: Árendás 2018 ch. 3.2].
-- **performance.transylvania_strings.R7** [guide] The exposed lines after the lead are the kontra's accents and the bass's attacks: perform them (velocity per pulse, a shorter note before the accent) before adding anything to the fiddle. *Source:* [V: Pávai 1993 pp. 90-92].
-- **performance.transylvania_strings.R8** [guide] No concert rubato in a dance, no wide continuous vibrato, no portamento on every interval: those are the restaurant orchestra. *Source:* [I]; [brief.md](brief.md) R5.
+- **performance.transylvania_strings.R1** [judge] Where a section is marked as a sung dance (on the records the dancers sing; here wordless calls or nothing), the fiddle keeps playing the tune and plays it plainer than in the unsung repeats of the same tune: fewer ornaments and no running figuration there. A sung section in which the fiddle rests, or figures as densely as elsewhere, fails. *Source:* [V S2].
+- **performance.transylvania_strings.R2** [judge] The prímás leads every seam: for each new tune and each new dance the ledger says how the fiddle brings it in (alone for the first beats or bars, or with a pick-up passage in the last bar of the tune before), and the performed lead shows it. *Source:* [V S2].
+- **performance.transylvania_strings.R3** [guide] Build each tune's repeats as a rise: first plain, then figured, then with the drone string or in the low octave, the most figured last. *Source:* [V S2]; the order is [I].
+- **performance.transylvania_strings.R4** [guide] Use the open string as a drone under the tune where the key gives one (G, D, A, E), in the engine `d=` on the neighbouring string. *Source:* [V S2].
+- **performance.transylvania_strings.R5** [guide] In a limping dance hold one note of a line longer than written and let the band wait (a request to Groove + Parts); do it at a line's peak, not in every bar. *Source:* [V S46].
+- **performance.transylvania_strings.R6** [guide] Bow in short, separate strokes for the men's dances and slur in pairs for the turning dances; accent with bow speed, not with vibrato. *Source:* [I], from the kontra's strokes [V S35].
+- **performance.transylvania_strings.R7** [guide] The exposed lines after the lead are the kontra's accents and the bass's attacks: perform them (velocity per pulse, a shorter note before the accent) before adding anything to the fiddle. *Source:* [V S49].
+- **performance.transylvania_strings.R8** [guide] No concert rubato in a dance, no wide continuous vibrato, no portamento on every interval: those are the restaurant orchestra. *Source:* [I]; [R S50].
 
 ## Wordless voices
 
-Wordless whoops and calls are instruments: on the dance's pulse, at the tempo steps. Sung words (the dancers' song over a slow dance or a csárdás) were removed with voice work on 2026-12-01; on a sung dance the fiddle plays more cantabile (R1).
+Wordless whoops and calls are instruments: on the dance's pulse, at the tempo steps. Sung words (the dancers' song over a slow dance or a csárdás) are not made (instrumentals only); on a sung dance the fiddle plays more cantabile (R1).
 
 ## Rule room
 
@@ -49,6 +49,3 @@ Wordless whoops and calls are instruments: on the dance's pulse, at the tempo st
 | `performance.ornament_density` | ornamented lead notes over lead notes | 5% to 50%; warn | hand-tuned | performance.general.R6 |
 | `performance.velocity_shape`, `performance.timing_feel`, `performance.articulation_variety`, `performance.long_note_motion`, `performance.loudness_span`, `performance.melody_intact`, `melody.chord_fit`, `performance.vocal_ready` | as shared | shared | shared | performance.general |
 
-## Sources
-
-[reference.md](reference.md) "Sources".

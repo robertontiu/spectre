@@ -11,3 +11,4 @@ Derived from [../parts.md](../parts.md). Only its `[judge]` rules, as goals. Rea
 - `parts.latvian.R4` **Second lines are of a documented texture.**
   - Evidence: the texture the ledger names; the second lines against the lead (intervals, entries, the last note of each stanza); the brief's region.
   - Fail when: a repeat enters together with the call or before it; a half part enters at the start of the phrase; a drone sits on a degree other than the tonic or fifth with no reason; or thirds run through a brief that names a drone region, with no reason in the ledger. If there is no second line, this goal passes.
+

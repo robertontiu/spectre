@@ -1,8 +1,8 @@
 # Fanfare: Mix (genre config)
 
-Adds to [docs/steps/mix.md](../../steps/mix.md). Measurements: [reference.md](reference.md) section 4. **No source on mixing a village brass band was read**: what this file fixes comes from the catalogue measurements and the shared rules; everything else is marked [I] and left as guidance. The EQ map engine/eqmaps.json `fanfare` is borrowed and hand-tuned (the `joc` map plus the `caroling` brass row; README "Open issues" 4): `clarity`'s role checks and `eq: auto` read it as a starting point, not as a source.
+Adds to [docs/steps/mix.md](../../steps/mix.md). Measurements: below; the curve in [master.md](master.md). **No source on mixing a village brass band was read**: what this file fixes comes from the catalogue measurements and the shared rules; everything else is marked [I] and left as guidance. The EQ map engine/eqmaps.json `fanfare` is borrowed and hand-tuned (the `joc` map plus the `caroling` brass row; README "Open issues" 4): `clarity`'s role checks and `eq: auto` read it as a starting point, not as a source.
 
-## What the records measure [R: reference.md section 4]
+## What the records measure [R S14]
 
 | Quantity | The band's own albums (77 tracks, 1998-2016) | Reading |
 |---|---|---|
@@ -17,12 +17,12 @@ Width, true peak, LRA and PLR are not measured (AcousticBrainz has none of them)
 
 ## Rules
 
-- **mix.fanfare.R1** [tool] The premaster's spectrum is held against `fanfare_band`: region deviations within the shared limit from 40 Hz up. *Check:* `spectrum.target_dev`. *Source:* the measured curve [R: reference.md section 4]; the 40 Hz floor because the curve below it rests on the smoothness term (about ±3 dB).
+- **mix.fanfare.R1** [tool] The premaster's spectrum is held against `fanfare_band`: region deviations within the shared limit from 40 Hz up. *Check:* `spectrum.target_dev`. *Source:* the measured curve [R S14]; the 40 Hz floor because the curve below it rests on the smoothness term (about ±3 dB).
 - **mix.fanfare.R2** [tool] The low end belongs to the tubas and the big drum: below 150 Hz no other stem carries energy within 12 dB of them. *Check:* `clarity.low_end_owner`. *Source:* palette.fanfare.R2; the measured low end [R].
-- **mix.fanfare.R3** [guide] Do not darken the band to make it "sit": a top end 3-5.5 dB above the taraf's is the instrument family, and the curve already says how much. *Source:* reference.md section 4, finding 3 [R].
+- **mix.fanfare.R3** [guide] Do not darken the band to make it "sit": a top end 3-5.5 dB above the taraf's is the instrument family, and the curve already says how much. *Source:* [R S48].
 - **mix.fanfare.R4** [guide] Do not build a sub: the curve is 8.5 dB down at 50 Hz and 17 at 40. A tuba's and a drum's weight is at 63-100 Hz. High-pass the horns and reeds, not the tubas. *Source:* the curve [R].
 - **mix.fanfare.R5** [guide] One short room for the whole band, the lead a little nearer than the sections; no long tail. *Source:* [I]; palette.fanfare.R6.
-- **mix.fanfare.R6** [guide] Light bus compression is in character: the records are steady (dynamic complexity 3.2), and one village record is described as "rather compressed". Keep the drum's attack. *Source:* reference.md section 4 [R]; [V: SL31].
+- **mix.fanfare.R6** [guide] Light bus compression is in character: the records are steady (dynamic complexity 3.2), and one village record is described as "rather compressed". Keep the drum's attack. *Source:* [R S14] [V S7].
 - **mix.fanfare.R7** [guide] Place the sections as a band stands: the lead and the reeds near the centre, trumpets and horns to the sides, tubas and drum in the centre. *Source:* [I].
 - **mix.fanfare.R8** [guide] A masked afterbeat horn is an arrangement fact (its octave, its length), not an EQ job: send it back to Parts (mix.general.R14). *Source:* shared rule; [I].
 
@@ -36,7 +36,7 @@ Width, true peak, LRA and PLR are not measured (AcousticBrainz has none of them)
 |---|---|---|
 | mix.general.R1 | target `fanfare_band` (engine genre `fanfare`); regions under 40 Hz not counted | measured; curve uncertainty |
 | mix.general.R2 | the lead's masked share at most 35% (shared); doublings of the lead by other horns raise it by construction: name them in the ledger (mix.general.R14 then does not send them back) | shared; parts.fanfare.R3 |
-| mix.general.R3 | core roles `lead`, `brass`, `bass`, `kick` | [palette.md](palette.md) |
+| mix.general.R3 | core roles `lead`, `brass`, `bass`, `kick` | [R S74] |
 | mix.general.R4 | mono below 120 Hz | carried over from the joc settings; hand-tuned (no scene-specific source) |
 | mix.general.R7 | the lead's level: no genre range set (unmeasured); the shared check reports only | hand-tuned gap |
 | mix.general.R10 | returns high-passed at 150 Hz or above (shared) | shared |
@@ -57,6 +57,3 @@ Width, true peak, LRA and PLR are not measured (AcousticBrainz has none of them)
 | `mix.width` | side minus mid | -16 to -8 LU; warn | hand-tuned | mix.general.R11 |
 | `clarity.masked_share`, `clarity.lowmid_crowd`, `clarity.role_empty`, `mix.mono_fold`, `mix.headroom`, `mix.lead_level`, `phone.top_end`, `ring.tone`, `mix.section_contour`, `mix.returns_filtered`, `clarity.crest`, `mix.eq_extreme`, `performance.loudness_span` | as shared | shared | shared | mix.general |
 
-## Sources
-
-[R] reference.md section 4 (catalogue measurements); engine/targets.json (`fanfare_band`, `joc_taraf`, `ro_fusion`); engine/genres.json (`fanfare`). [V] SL31.

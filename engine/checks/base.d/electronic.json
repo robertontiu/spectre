@@ -563,7 +563,7 @@
     ],
     "min_db": 12
    },
-   "source": "dubstep LESSONS.md session 017; values hand-tuned",
+   "source": "dubstep docs/steps/SOURCES.md S3, session 017; values hand-tuned",
    "rules": [
     "detail.dubstep.R1",
     "holistic.dubstep.R1"
@@ -626,7 +626,7 @@
    "params": {
     "min": 1
    },
-   "source": "techno PRODUCTION.md 4c (the listen --events flag), calibrated",
+   "source": "techno docs/steps/SOURCES.md 4c (the listen --events flag), calibrated",
    "rules": [
     "detail.techno.R1",
     "form.techno.R4"

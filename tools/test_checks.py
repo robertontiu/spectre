@@ -463,6 +463,20 @@ def test_brief_metre_and_tempo_plan():
     assert LY.validate_layer("brief", dict(base, metre="3/4", tempo_plan={"a": 90})) == []
 
 
+def test_brief_port_keeps():
+    # brief.general.R17: an essence port names at least one element it keeps; a composition port need not
+    bf = _fn("brief.fields")
+    base = dict(jazz_layers()["brief"])
+
+    def items(port):
+        r = bf(_ctx({"brief": dict(base, port=port)}), "brief", _params("brief.fields"))
+        return [i for i in r.get("items") or [] if "port" in i]
+    assert len(items({"mode": "essence", "keeps": []})) == 1
+    assert len(items({"mode": "essence", "keeps": ["  "]})) == 1
+    assert items({"mode": "essence", "keeps": ["the falling hook"]}) == []
+    assert items({"mode": "composition", "locked": ["song"]}) == []
+
+
 def test_genre_brief_keys():
     import v2.workflow as W
     wf = W.load("jazz_swing_combo")
@@ -1351,10 +1365,11 @@ def test_aliasing_anmr_hears_a_naive_clip():
 
 
 def test_aliasing_post_pair_changes_only_the_waveshaper():
-    """`mix.aliasing` on an amp (029: gtrL's `cleanguitar` amp, -6.8 dB): the oversampled run must differ from the
-    engine-rate run only by the folded energy. A first version ran the whole amp at 8x the sample rate, which moved
-    its filters (bilinear warping) and read a near-linear amp at about +0.5 dB; oversampling only the `tanh` calls
-    reads it far under the line, and a hard-driven bright input still over it."""
+    """`mix.aliasing` on an amp (029: gtrL's `cleanguitar` amp, -6.8 dB): the reference run must differ from the
+    engine's run only by the folded energy. A first version ran the whole amp at 8x the sample rate, which moved
+    its filters (bilinear warping) and read a near-linear amp at about +0.5 dB; running only the shapers faster
+    (engine/oversample.py) reads a quiet input far under the line. A hard-driven bright input reads over the line with
+    the engine as it was before 2026-12 (no oversampling, engine_k=1) and under it as the engine runs it now."""
     import numpy as np
     import instruments as I
     from checks import mix_space as MS
@@ -1362,10 +1377,12 @@ def test_aliasing_post_pair_changes_only_the_waveshaper():
     t = np.arange(int(1.5 * sr)) / sr
     x = ((np.sin(2 * np.pi * 1500 * t) + np.sin(2 * np.pi * 2200 * t)) * 0.25).astype(np.float32)   # a bright input
     p = {"drive": 3.0}
-    a, b = MS.post_pair(I.clean_amp, p, x * 0.01, 8)
+    a, b = MS.post_pair(I.clean_amp, p, x * 0.01, 32, engine_k=1)
     quiet = MS.nmr(b, a)[0]
     assert quiet < -20, quiet
-    a, b = MS.post_pair(I.clean_amp, p, x, 8)
-    loud = MS.nmr(b, a)[0]
-    assert loud > -10, (loud, quiet)
-    assert np.tanh is not None and np.tanh(np.ones(100)).shape == (100,)   # restored
+    a, b = MS.post_pair(I.clean_amp, p, x, 32, engine_k=1)
+    loud_old = MS.nmr(b, a)[0]
+    assert loud_old > -10, (loud_old, quiet)
+    a, b = MS.post_pair(I.clean_amp, p, x, 32)
+    loud_now = MS.nmr(b, a)[0]
+    assert loud_now < -10, (loud_now, loud_old)

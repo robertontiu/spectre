@@ -14,4 +14,5 @@ Derived from [../brief.md](../brief.md). Only its `[judge]` rules, as goals. Rea
 
 - `brief.latvian.R5` **Neutrality holds.**
   - Evidence: the brief's `feeling`, `wrong_feelings`, `constraints`; the user's prompt.
-  - Fail when: the brief names an enemy nation or party as the target; or it frames the subject as violent triumph where the prompt did not; or it adds a political stance the prompt does not contain; or the subject is political and `constraints` does not exclude the Lotte V voices for words.
+  - Fail when: the brief names an enemy nation or party as the target; or it frames the subject as violent triumph where the prompt did not; or it adds a political stance the prompt does not contain.
+

@@ -12,7 +12,7 @@ Why: a big-band chart's transitions are written music. What other genres do with
 | a break, a stop, a held chord | Form declares; every layer plays its own tracks |
 | crescendos and swells | Performance (the sections' velocities) |
 
-The reasoning is the combo's (producer-workflow.md 3 and 6: in jazz, fills are the drummer's performance and endings belong to the form) [R, I]; no big-band source consulted describes an effects stage.
+The reasoning is the combo's [R S9] [R, I]; no big-band source consulted describes an effects stage.
 
 ## Rules
 
@@ -25,7 +25,3 @@ Not applicable: the step does not run.
 ## Checks needed
 
 None at this step. `seams.unprepared_swap` runs at Form, at Mix and in the Holistic pass.
-
-## Sources
-
-- [R] docs/v2/producer-workflow.md 3, 6.

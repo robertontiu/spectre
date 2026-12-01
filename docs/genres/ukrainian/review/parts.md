@@ -11,3 +11,4 @@ Derived from [../parts.md](../parts.md). Only its `[judge]` rules, as goals. Rea
 - `parts.ukrainian.R4` **Second lines are of a documented texture.**
   - Evidence: the texture the ledger names; the second lines against the lead (intervals, entries, the last note of each stanza); the brief's region.
   - Fail when: second lines do not close to a unison or octave at stanza ends; or sustained stacked or parallel open fifths and fourths are presented as the village texture; or a texture is used that belongs to another zone than the brief names, with no reason in the ledger. If there is no second line, this goal passes.
+

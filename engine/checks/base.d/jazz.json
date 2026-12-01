@@ -12,7 +12,7 @@
     "max_choruses": 2,
     "max_choruses_blues": 3
    },
-   "source": "solo choruses: the Weimar Jazz Database measurement in docs/genres/jazz_cool/reference.md (median 2 choruses); the 50% share is hand-tuned. joc_tiganesc's 70% at dance tempo is hand-tuned",
+   "source": "solo choruses: the Weimar Jazz Database measurement in docs/genres/jazz_cool/README.md (median 2 choruses); the 50% share is hand-tuned. joc_tiganesc's 70% at dance tempo is hand-tuned",
    "rules": [
     "form.jazz_cool.R1",
     "form.joc_tiganesc.R2"
@@ -64,7 +64,7 @@
     "comp_vel": 0.45,
     "loud_margin": 0.1
    },
-   "source": "ride carries the time, foot hi-hat on 2 and 4, bass drum feathered, snare comps (Riley via docs/genres/jazz_cool/reference.md); the values are hand-tuned",
+   "source": "ride carries the time, foot hi-hat on 2 and 4, bass drum feathered, snare comps (Riley via docs/genres/jazz_cool/README.md); the values are hand-tuned",
    "rules": [
     "groove.jazz_cool.R1"
    ],
@@ -237,7 +237,7 @@
      ]
     }
    },
-   "source": "the saxophone and trumpet bands are the measured central 80% of 49 cool solos (Weimar Jazz Database via docs/genres/jazz_cool/reference.md), widened; trombone, French horn, tuba and flute hand-tuned from instrument ranges; the shares are hand-tuned",
+   "source": "the saxophone and trumpet bands are the measured central 80% of 49 cool solos (Weimar Jazz Database via docs/genres/jazz_cool/README.md), widened; trombone, French horn, tuba and flute hand-tuned from instrument ranges; the shares are hand-tuned",
    "rules": [
     "melody.jazz_cool.R1",
     "parts.jazz_cool.R4",
@@ -260,7 +260,7 @@
     "forbid": [],
     "forbid_strand": "acoustic"
    },
-   "source": "three to eight players and the nonet (Carnegie Hall; Birth of the Cool); one comper (Levine via docs/genres/jazz_cool/reference.md); the contemporary limits are hand-tuned",
+   "source": "three to eight players and the nonet (Carnegie Hall; Birth of the Cool); one comper (Levine via docs/genres/jazz_cool/README.md); the contemporary limits are hand-tuned",
    "rules": [
     "palette.jazz_cool.R1",
     "palette.jazz_cool.R2",
@@ -293,7 +293,7 @@
    "params": {
     "share": 0.75
    },
-   "source": "walking and two-feel bass (docs/genres/jazz_cool/reference.md); the share is hand-tuned",
+   "source": "walking and two-feel bass (docs/genres/jazz_cool/README.md); the share is hand-tuned",
    "rules": [
     "parts.jazz_cool.R1"
    ],
@@ -423,7 +423,7 @@
    "params": {
     "below": 48
    },
-   "source": "the bass and the piano's left hand share a register (parts.general.R14; PRODUCTION.md 2); C3 is hand-tuned as a register line",
+   "source": "the bass and the piano's left hand share a register (parts.general.R14; docs/steps/SOURCES.md 2); C3 is hand-tuned as a register line",
    "rules": [
     "parts.jazz_contemporary.R2"
    ],
@@ -438,7 +438,7 @@
     "tol": 0.02,
     "straight_max": null
    },
-   "source": "the soloist's swing ratio below the ride's, with the lead laid back (Friberg & Sundstrom; Nelias et al. via docs/genres/jazz_cool/reference.md); the tolerances are hand-tuned",
+   "source": "the soloist's swing ratio below the ride's, with the lead laid back (Friberg & Sundstrom; Nelias et al. via docs/genres/jazz_cool/README.md); the tolerances are hand-tuned",
    "rules": [
     "performance.jazz_cool.R1",
     "performance.jazz_contemporary.R1"
@@ -457,7 +457,7 @@
      5.0
     ]
    },
-   "source": "the Weimar Jazz Database measurement (docs/genres/jazz_cool/reference.md); the quantile choice is hand-tuned",
+   "source": "the Weimar Jazz Database measurement (docs/genres/jazz_cool/README.md); the quantile choice is hand-tuned",
    "rules": [
     "performance.jazz_cool.R2",
     "performance.jazz_contemporary.R2"
@@ -533,7 +533,7 @@
     "drum_bus_ok": false,
     "strands": {}
    },
-   "source": "no pumping in acoustic jazz (Senior; White via docs/genres/jazz_cool/reference.md; Tape Op 91; SonicScoop via docs/genres/jazz_contemporary/reference.md); values hand-tuned",
+   "source": "no pumping in acoustic jazz (Senior; White via docs/genres/jazz_cool/README.md; Tape Op 91; SonicScoop via docs/genres/jazz_contemporary/README.md); values hand-tuned",
    "rules": [
     "mix.jazz_cool.R1",
     "mix.jazz_contemporary.R1"
@@ -548,7 +548,7 @@
    "params": {
     "max_ms": 1
    },
-   "source": "timing belongs to Performance (docs/genres/jazz_cool/reference.md)",
+   "source": "timing belongs to Performance (docs/genres/jazz_cool/README.md)",
    "rules": [
     "mix.jazz_cool.R4",
     "mix.jazz_contemporary.R3"
@@ -588,7 +588,7 @@
     "chordal": null,
     "constraints": null
    },
-   "source": "the genres' brief.md line-up rules: JAZZ.md census and strand B; Wikipedia 'Big band' [V]; Carnegie Hall [V]; reference lists (trios to sextets); bounds hand-tuned",
+   "source": "the genres' brief.md line-up rules: docs/genres/jazz_bigband/README.md (census) and; Wikipedia 'Big band' [V]; Carnegie Hall [V]; reference lists (trios to sextets); bounds hand-tuned",
    "rules": [
     "brief.jazz_swing_combo.R2",
     "brief.jazz_swing_combo.R3",
@@ -625,7 +625,7 @@
     "last_within": 0.34,
     "last_min_share": 0.5
    },
-   "source": "the head arrangement [B: Berliner 1994; R: docs/genres/jazz_cool/reference.md]; the thirds are hand-tuned (docs/genres/jazz_cool/form.md R2)",
+   "source": "the head arrangement [B: Berliner 1994; R: docs/genres/jazz_cool/README.md]; the thirds are hand-tuned (docs/genres/jazz_cool/form.md R2)",
    "rules": [
     "form.jazz_cool.R2"
    ],
@@ -645,7 +645,7 @@
     "min_chairs": 3,
     "max_chord_share": 0.2
    },
-   "source": "Wikipedia 'Big band' [V]; JAZZ.md strand B; the bounds are hand-tuned (docs/genres/jazz_bigband/palette.md R1)",
+   "source": "Wikipedia 'Big band' [V]; docs/genres/jazz_bigband/README.md; the bounds are hand-tuned (docs/genres/jazz_bigband/palette.md R1)",
    "rules": [
     "palette.jazz_bigband.R1"
    ],
@@ -680,7 +680,7 @@
     "beat13_share": 0.85,
     "drone_ok": true
    },
-   "source": "chord tones on 1 and 3 [R: docs/genres/jazz_cool/reference.md, from Wikipedia 'Walking bass']; the shares are hand-tuned",
+   "source": "chord tones on 1 and 3 [R: docs/genres/jazz_cool/README.md, from Wikipedia 'Walking bass']; the shares are hand-tuned",
    "rules": [
     "parts.general.R4"
    ],
@@ -748,7 +748,7 @@
     "min_db": 6,
     "sections": "peak"
    },
-   "source": "JAZZ.md 'Low end and top end'; docs/genres/jazz_cool/reference.md; the 6 dB is hand-tuned",
+   "source": "docs/genres/jazz_cool/README.md 'Low end and top end'; docs/genres/jazz_cool/README.md; the 6 dB is hand-tuned",
    "rules": [
     "palette.jazz_swing_combo.R5",
     "mix.jazz_swing_combo.R5",
@@ -772,7 +772,7 @@
     "window_db": null,
     "window_abs_db": null
    },
-   "source": "the strands' measured curves (docs/MASTERING.md 'Era targets'); limits as spectrum.target_dev",
+   "source": "the strands' measured curves (docs/agents/genre-research.md 'Era targets'); limits as spectrum.target_dev",
    "rules": [
     "mix.general.R1",
     "master.general.R4"
@@ -791,7 +791,7 @@
     "no_boost_above_hz": null,
     "boost_tol_db": 0
    },
-   "source": "docs/genres/jazz_*/master.md R1 (JAZZ.md 'Mastering per strand'; reference.md tonal balance); ranges hand-tuned",
+   "source": "docs/genres/jazz_*/master.md R1 (docs/genres/jazz_swing_combo/master.md; reference.md tonal balance); ranges hand-tuned",
    "rules": [
     "master.jazz_swing_combo.R1",
     "master.jazz_bigband.R1",

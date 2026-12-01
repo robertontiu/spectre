@@ -1,4 +1,4 @@
-"""Modern synth voice and low-end / top-end sources (queue item 9b, sound side; docs/PRODUCTION.md "Gaps and
+"""Modern synth voice and low-end / top-end sources (queue item 9b, sound side; docs/steps/SOURCES.md "Gaps and
 proposals" 4 and 5; docs/MANUAL.md "Production: stacks, buses, synth voice").
 
 Additive: nothing here is used unless a project asks for it. Every random draw goes through `instruments.RNG` at call

@@ -8,7 +8,8 @@ Chain (each stage measured, every move bounded):
                   high-mid band tames harshness)
   4. Translation  harmonics generated from the bass (60-150 Hz) so the low end reads on laptop/phone speakers
   5. Glue         2:1 slow-attack bus compression, about 1-2 dB of reduction
-  6. Clip + limit soft clipper then a true-peak limiter running 4x oversampled; ceiling in dBTP
+  6. Clip + limit soft clipper (oversampled with ADAA1, engine/oversample.py) then a true-peak limiter running 4x
+                   oversampled; ceiling in dBTP
   7. Loudness     the limiter's drive is solved so integrated loudness hits the target
   8. QC           LUFS, true peak, PLR, loudness range, tonal deviation, mono-bass check, laptop simulation,
                   before/after picture
@@ -17,7 +18,7 @@ Chain (each stage measured, every move bounded):
   python3 master.py ... --legacy-master   # master version 1: reproduces the masters released before 2026-11-24
 
 Version 2 (default) lays the target over the mix at its level around 1 kHz, cuts excess top end at full strength and
-closes the loop on the finished master (see the comment above MASTER_VERSION and docs/MASTERING.md, "Top end").
+closes the loop on the finished master (see the comment above MASTER_VERSION and docs/agents/mastering.md, "Top end").
 The report also carries a phone-speaker check (`phone`; see phone_check).
 
 A genre (engine/genres.json) sets the target curve and every mastering setting; explicit flags override it.
@@ -29,6 +30,8 @@ import soundfile as sf
 import pyloudnorm as pyln
 from scipy import signal
 from scipy.ndimage import minimum_filter1d, uniform_filter1d
+
+import oversample as OS
 
 SR = 44100
 THIRD = np.array([31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600,
@@ -43,7 +46,7 @@ def db(x):
     return 10 ** (x / 20)
 
 
-# Tonal target curves (dB relative to 1 kHz per 1/3 octave; see docs/MASTERING.md for each derivation).
+# Tonal target curves (dB relative to 1 kHz per 1/3 octave; see docs/agents/mastering.md for each derivation).
 # Only the shape matters: the EQ aligns each curve to the mix on 200 Hz-5 kHz.
 # beat / trap: hand-tuned for 808 beats; the curve of sessions 001-006, kept exactly so their masters reproduce.
 # hiphop, trance, rock: measured. Average spectra of 772 US/UK #1 singles 1950-2010 by genre (Pestana, Ma, Reiss,
@@ -336,27 +339,17 @@ def tp_limit(x, ceiling_db, look_ms=1.5, release_ms=80, trace=None, trace_hop_s=
 
 
 def soft_clip(x, ceiling_db=-0.5, amount=0.5):
-    """Gentle oversampled clipper that shaves the top few dB of transients (one channel at a time)."""
+    """Gentle clipper that shaves the top few dB of transients: oversampled with ADAA1 (engine/oversample.py; 4x with
+    scipy's default filter until 2026-12)."""
     c = db(ceiling_db)
     knee = c * (1 - 0.35 * amount)
-    y = np.empty_like(x)
-    for i in range(x.shape[0]):
-        up = _up4(x[i])
-        a = np.abs(up)
-        over = a > knee
-        vals = np.sign(up[over]) * (knee + (c - knee) * np.tanh((a[over] - knee) / (c - knee)))
-        del a
-        up[over] = vals
-        del vals, over
-        y[i] = signal.resample_poly(up, 1, 4)[:x.shape[1]]
-        del up
-    return y
+    return OS.knee_clip(np.asarray(x, np.float64), knee, c)
 
 
 # ---------------------------------------------------------------- master version 2 (2026-11-24)
 # Version 1 (sessions 001-006 as first released) aligned the target on the median deviation over 200 Hz-5 kHz and
 # moved every band by `eq` (0.7) of its deviation, with a [1/4, 1/2, 1/4] smoothing over the bands. Measured on the
-# released masters, that left the top octaves 1-5 dB above the target (docs/MASTERING.md, "Top end"). Version 2:
+# released masters, that left the top octaves 1-5 dB above the target (docs/agents/mastering.md, "Top end"). Version 2:
 #   - reference level: the mean deviation over 500 Hz-2 kHz (the mix's level around 1 kHz, where every curve is
 #     normalised), so a dip or a note peak in one band no longer shifts the whole curve, and the presence region that
 #     is being judged no longer sets its own reference;
@@ -584,7 +577,7 @@ def _drive(pre, meter, lufs, tp, keep, gr_trace, drive=None):
     return y, lim_gr, drive
 
 
-# dynamics "contour" (2026-12-01, docs/MASTERING.md "Dynamics"): the normal chain, then a slow gain on the
+# dynamics "contour" (2026-12-01, docs/agents/mastering.md "Dynamics"): the normal chain, then a slow gain on the
 # pre-limiter signal that puts each moment's short-term loudness (3 s, K-weighted, relative to the track) back where
 # the master's input had it, solved again through the clipper and limiter (CONTOUR_RUNS times). Measured on track
 # 029's premaster: the normal chain moved sections by -1.06 to +2.61 LU, of which the multiband 1.0, the glue 0.75,
@@ -665,7 +658,10 @@ def _dynamics(x, rep, meter, lufs, tp, translate):
         bass = lin_lowpass(x.mean(0), 150, 8193)
         bass = bass - lin_lowpass(bass, 55, 8193)
         pk = np.abs(bass).max() + 1e-9
-        harm = np.tanh(bass / pk * 4) * pk
+        # oversampled like every engine shaper (engine/oversample.py); 2x is plenty here: the input is band-limited
+        # to 55-150 Hz, so the tanh's harmonics that reach 22 kHz are of order 147 and more (measured: no aliasing
+        # above the threshold in quiet even at 1x; tools/test_oversample.py)
+        harm = OS.shape(bass / pk, lambda u: np.tanh(4 * u), k=2) * pk
         sos = signal.butter(4, [160, 700], "band", fs=SR, output="sos")
         harm = signal.sosfiltfilt(sos, harm)
         x = x + np.stack([harm, harm]) * translate * 0.35
@@ -706,7 +702,7 @@ def master(x, lufs=-11.0, tp=-1.0, mono_below=120.0, eq_strength=0.7, translate=
            genre=None, version=MASTER_VERSION, phone=True, max_low_boost=None, dynamics="normal", closed_runs=4):
     """version 1 reproduces the masters released before 2026-11-24 sample for sample; version 2 is the default.
     dynamics "keep" (opt-in per genre or strand, or --dynamics keep): no multiband peak riding, a light 1.5:1 glue
-    and no soft clipper, only the true-peak limiter: for the acoustic genres, whose records move more (docs/MASTERING.md
+    and no soft clipper, only the true-peak limiter: for the acoustic genres, whose records move more (docs/agents/mastering.md
     "Dynamics"). dynamics "contour" (opt-in, pop_rock): the normal chain, then a slow gain before the clipper and
     limiter that keeps each section's loudness relative to the track as the input had it (_restore_contour)."""
     if dynamics not in DYNAMICS:
@@ -802,7 +798,7 @@ def master(x, lufs=-11.0, tp=-1.0, mono_below=120.0, eq_strength=0.7, translate=
 
 # The trial master's closed EQ loop runs once instead of up to four times: the loop only trims the 1-16 kHz bands by
 # the residual over 1 dB, while the readings the mix needs come from the open-loop EQ (the low bands that sit at their
-# limit) and the limiter. Measured on track 028's premasters (2026-12-01, jazz settings): see docs/MASTERING.md
+# limit) and the limiter. Measured on track 028's premasters (2026-12-01, jazz settings): see docs/agents/mastering.md
 # "Trial master".
 TRIAL_CLOSED_RUNS = 1
 
@@ -835,7 +831,7 @@ def trial(x, genre, strand=None, closed_runs=TRIAL_CLOSED_RUNS, **overrides):
 
 
 # ---------------------------------------------------------------- the shipped MP3
-# The 320 kbps encoder adds inter-sample overshoot (0.2-0.7 dB, docs/MASTERING.md "MP3 true peak"). The MP3 must land
+# The 320 kbps encoder adds inter-sample overshoot (0.2-0.7 dB, docs/agents/mastering.md "MP3 true peak"). The MP3 must land
 # at least MP3_MARGIN_DB under the ceiling, compared unrounded: the margin the trim always aimed for (overshoot plus
 # 0.05 dB). Before 2026-12-01 the measured peak was rounded to 0.01 dB before the comparison and only a peak over the
 # ceiling was trimmed, so 028's MP3 shipped at -1.005 dBTP against -1.0, a margin of 0.005 dB.
@@ -902,7 +898,7 @@ def main():
                     + ", ".join(load_genres()))
     ap.add_argument("--target", choices=sorted(TARGETS),
                     help="tonal target curve (default: the genre's); beat is the trap curve; era targets (measured, "
-                    "with provenance) are listed in engine/targets.json and docs/MASTERING.md")
+                    "with provenance) are listed in engine/targets.json and docs/agents/mastering.md")
     ap.add_argument("--published", action="store_true",
                     help="the genre's settings from before its era target (genres.json `master_published`): what its "
                     "already released tracks were mastered with")

@@ -30,7 +30,7 @@
     "tol16": 0.03,
     "accent": 0.8
    },
-   "source": "hiphop reference.md CRAFT 2; C (Lex Luger): 'Rolls point at something'",
+   "source": "hiphop reference.md beat craft 2 (docs/steps/SOURCES.md); C (Lex Luger): 'Rolls point at something'",
    "rules": [
     "groove.hiphop.R4"
    ],
@@ -43,7 +43,7 @@
    "params": {
     "share": 1.0
    },
-   "source": "hiphop reference.md CRAFT 3 ('Tune the 808 to the key')",
+   "source": "hiphop reference.md beat craft 3 (docs/steps/SOURCES.md) ('Tune the 808 to the key')",
    "rules": [
     "groove.hiphop.R5"
    ],
@@ -131,7 +131,7 @@
     "lo_hz": 4000,
     "hi_hz": 6000
    },
-   "source": "hiphop reference.md 'EQ map', Textures; MASTERING.md 'Top end'",
+   "source": "hiphop reference.md 'EQ map', Textures; docs/agents/mastering.md 'Top end'",
    "rules": [
     "palette.hiphop.R5"
    ],
@@ -150,7 +150,7 @@
     ],
     "max_forms": 3
    },
-   "source": "hiphop reference.md B; CRAFT 4; 'at most three' hand-tuned",
+   "source": "hiphop reference.md B; beat craft 4 (docs/steps/SOURCES.md); 'at most three' hand-tuned",
    "rules": [
     "harmony.hiphop.R1"
    ],
@@ -163,7 +163,7 @@
    "params": {
     "max_bars": 4
    },
-   "source": "hiphop reference.md CRAFT 4 ('a 2-bar motif'); 4 hand-tuned",
+   "source": "hiphop reference.md beat craft 4 (docs/steps/SOURCES.md) ('a 2-bar motif'); 4 hand-tuned",
    "rules": [
     "melody.hiphop.R1"
    ],
@@ -178,7 +178,7 @@
     "vary_share": 0.25,
     "max_diff": 0.5
    },
-   "source": "hiphop reference.md CRAFT 4 ('repeats with small changes'); thresholds hand-tuned",
+   "source": "hiphop reference.md beat craft 4 (docs/steps/SOURCES.md) ('repeats with small changes'); thresholds hand-tuned",
    "rules": [
     "melody.hiphop.R2"
    ],
@@ -192,7 +192,7 @@
     "every": 4,
     "vel_step": 0.1
    },
-   "source": "hiphop reference.md CRAFT 4; performance.general.R14 as a measure; hand-tuned",
+   "source": "hiphop reference.md beat craft 4 (docs/steps/SOURCES.md); performance.general.R14 as a measure; hand-tuned",
    "rules": [
     "performance.hiphop.R2"
    ],
@@ -222,7 +222,7 @@
      "hook"
     ]
    },
-   "source": "hiphop reference.md CRAFT 7; 'every hook' hand-tuned",
+   "source": "hiphop reference.md beat craft 7 (docs/steps/SOURCES.md); 'every hook' hand-tuned",
    "rules": [
     "detail.hiphop.R1"
    ],
@@ -237,7 +237,7 @@
     "min_db": 30,
     "floor_db": -60
    },
-   "source": "hiphop reference.md CRAFT 7; LESSONS.md session 007; pop_rock reference.md 'Song form'; 30 dB hand-tuned",
+   "source": "hiphop reference.md beat craft 7 (docs/steps/SOURCES.md); docs/steps/SOURCES.md S3, session 007; pop_rock reference.md 'Song form'; 30 dB hand-tuned",
    "rules": [
     "detail.hiphop.R2",
     "detail.pop_rock.R1"
@@ -255,7 +255,7 @@
     ],
     "tol_db": 0
    },
-   "source": "hiphop reference.md CRAFT 8 (craft, unsourced there)",
+   "source": "hiphop reference.md beat craft 8 (docs/steps/SOURCES.md) (craft, unsourced there)",
    "rules": [
     "mix.hiphop.R2"
    ],
@@ -429,7 +429,7 @@
     "share": 0.5,
     "min_pan": 0.7
    },
-   "source": "pop_rock reference.md 'Guitars' ('Make them complement'); PRODUCTION.md 1; half hand-tuned",
+   "source": "pop_rock reference.md 'Guitars' ('Make them complement'); docs/steps/SOURCES.md 1; half hand-tuned",
    "rules": [
     "parts.pop_rock.R1"
    ],
@@ -610,7 +610,7 @@
     "strands": null,
     "null_strand": null
    },
-   "source": "cinematic_hybrid master.md 'The derived loudest section'; LESSONS.md session 018",
+   "source": "cinematic_hybrid master.md 'The derived loudest section'; docs/steps/SOURCES.md S3, session 018",
    "rules": [
     "master.cinematic_hybrid.R2"
    ],
@@ -791,7 +791,7 @@
     "min_dur16": 0,
     "sidechain_ok": true
    },
-   "source": "hiphop reference.md 'Aggressive hip hop' (002), CRAFT 3; pop_rock reference.md 'What session 008 learned', LESSONS.md 'Fix low end by tuning, not EQ (008)'",
+   "source": "hiphop reference.md 'Aggressive hip hop' (002), beat craft 3 (docs/steps/SOURCES.md); pop_rock reference.md 'What session 008 learned', docs/steps/SOURCES.md (S3) 'Fix low end by tuning, not EQ (008)'",
    "rules": [
     "palette.hiphop.R3",
     "palette.pop_rock.R2",
@@ -814,7 +814,7 @@
     "max_deficit_db": 4,
     "low_midi": 28
    },
-   "source": "the master EQ's +4 dB boost limit (engine/master.py _v2_limits, MASTERING.md) and the genre's counted floor (master.eq_at_limit min_hz); a mix's band ratio is a power-weighted mean of its members' ratios, so it is at most the best member's; E1 (MIDI 28) is a four-string bass's lowest open string; ref 80-125 Hz hand-tuned",
+   "source": "the master EQ's +4 dB boost limit (engine/master.py _v2_limits, docs/agents/mastering.md) and the genre's counted floor (master.eq_at_limit min_hz); a mix's band ratio is a power-weighted mean of its members' ratios, so it is at most the best member's; E1 (MIDI 28) is a four-string bass's lowest open string; ref 80-125 Hz hand-tuned",
    "rules": [
     "palette.pop_rock.R10"
    ],

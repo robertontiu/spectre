@@ -28,7 +28,7 @@ per-band spread and provenance):
                python3 tools/refcurve.py add out/trance_2015.json [--note "..."]
 
 Only aggregates leave this tool (medians and spreads over many tracks, plus the list of titles measured): no per-track
-spectrum is written to a curve file (docs/PRODUCTION.md, "The legal and ethical position"). Downloads (MusicBrainz
+spectrum is written to a curve file (docs/agents/genre-research.md, "The legal and ethical position"). Downloads (MusicBrainz
 searches, the AcousticBrainz features used) are cached in ~/.cache/spectre/refs/catalogue (outside git).
 Data: MusicBrainz (https://musicbrainz.org/doc/MusicBrainz_API), AcousticBrainz (https://acousticbrainz.org/, CC0).
 """
@@ -351,7 +351,7 @@ def cmd_catalogue(args):
         years.append(y)
         lossless.append(bool(v.get("lossless")))
         if v.get("rg") is not None:
-            rgs.append(-23.7 - v["rg"])  # LUFS ~ -23.7 - ReplayGain (fitted on Spectre's masters, docs/CAROLING.md)
+            rgs.append(-23.7 - v["rg"])  # LUFS ~ -23.7 - ReplayGain (fitted on Spectre's masters, docs/genres/caroling/README.md)
     if not rows:
         raise SystemExit("no tracks with AcousticBrainz data")
     rel = np.array(rows)

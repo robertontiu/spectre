@@ -14,4 +14,5 @@ Derived from [../brief.md](../brief.md). Only its `[judge]` rules, as goals. Rea
 
 - `brief.romanian.R5` **Neutrality holds.**
   - Evidence: the brief's `feeling`, `constraints` and `references`; the user's prompt; [anthem.md](../anthem.md) if the anthem is named.
-  - Fail when: the brief uses nationalist or party imagery the prompt did not ask for; or it does not say what the folk material stands for; or the anthem is to be quoted and `constraints` lacks any of: fragments only, no new words, credit to Anton Pann, no Lotte V voice.
+  - Fail when: the brief uses nationalist or party imagery the prompt did not ask for; or it does not say what the folk material stands for; or the anthem is to be quoted and `constraints` lacks any of: fragments only, no new words, credit to Anton Pann.
+

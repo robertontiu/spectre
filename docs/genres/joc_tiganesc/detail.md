@@ -2,7 +2,7 @@
 
 **This step does not run in the joc țigănesc workflow** ([workflow.md](workflow.md)). This file exists so that the lint and a reader find the decision. It has no rules and no checks.
 
-Why: an acoustic dance band has no risers, sweeps or effect fills; Detail is skipped in the acoustic genres (producer-workflow.md 7, point 9 [R, inference there]). The idiom's own "no delay throws, no chops" for voices says the same [R: reference/voice-mode.md].
+Why: an acoustic dance band has no risers, sweeps or effect fills; Detail is skipped in the acoustic genres [R S1] (an inference there).
 
 Where the nearest things live:
 
@@ -18,3 +18,4 @@ Where the nearest things live:
 ## Rule room
 
 Not applicable: the step does not run.
+

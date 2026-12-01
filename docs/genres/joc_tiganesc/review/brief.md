@@ -13,3 +13,4 @@ Derived from [../brief.md](../brief.md). Only its `[judge]` rules, as goals. Rea
 - `brief.joc_tiganesc.R3` **Contradicting numbers and unclear words are read, and marked as readings.**
   - Evidence: the user's prompt; `tempo_plan`, `deviation`, `constraints`; the genre's dance tempo range (quarter = 110-140).
   - Fail when: the prompt gives a tempo outside the range and the brief either adopts it as the dance tempo without a `deviation`, or drops it without saying how it was read; or the prompt uses "rece" (or another word the brief cannot source) and the brief states its meaning as fact and not as an interpretation. If the prompt has no such number or word, this goal passes.
+

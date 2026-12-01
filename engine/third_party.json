@@ -846,7 +846,7 @@
    "id": "refs-carols",
    "kind": "files",
    "required": false,
-   "for": "examples/caroling/check/check_midi.py: verifies the quoted carol melodies in docs/CAROLING.md",
+   "for": "examples/caroling/check/check_midi.py: verifies the quoted carol melodies in docs/genres/caroling/melody.md",
    "licence": {
     "name": "Public domain (Mutopia Project)",
     "terms": "none"
@@ -876,12 +876,12 @@
    "id": "refs-anthem",
    "kind": "files",
    "required": false,
-   "for": "examples/anthem/check/: the independent checks of the anthem melody in docs/ROMANIAN.md 'Verified melody' (session 011)",
+   "for": "examples/anthem/check/: the independent checks of the anthem melody in docs/genres/romanian/anthem.md 'Verified melody' (session 011)",
    "licence": {
     "name": "mixed, see each file",
     "terms": "ro.mid: OpenTTD 'National Anthems of the World' vol. 5, says CC BY 4.0, provenance unclear, never commit it; navy_band.ogg: U.S. Navy Band, public domain (U.S. federal work); Drapelul.pdf: Law 75/1994 with its annexes, an official text excluded from copyright (Romanian Law 8/1996 art. 9)"
    },
-   "page": "docs/ROMANIAN.md 'Sources'",
+   "page": "docs/genres/romanian/anthem.md 'Sources'",
    "root": "cache",
    "path": "refs/anthem",
    "files": [
