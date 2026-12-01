@@ -8,7 +8,7 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). The EQ map, glue and build note
 |---|---|---|
 | Target curve | by strand: `latinpop_dark` (`bolero`, `acoustic`), `latinpop_ref` (`ballad`, default), `latinpop_bright` (`bachata`), `latinpop_urbano` (`urbano`) | measured [R: master.md] |
 | The middle | every strand measured sits within about 3 dB of `latinpop_ref` from 125 Hz to 5 kHz (relative to 1 kHz); the strands differ at the ends | measured [R: reference.md "The shared core" 2] |
-| Lead level, instrument or voice | 1 to 3 LU over the band under it | hand-tuned from the measured pop vocal level (2.7 dB over the accompaniment; solo artists higher): Gerdes & Siedenburg 2023 [R: voice.md] |
+| Lead level, instrument | -2 to +2 LU against the rest (K-weighted, gated) | the measured pop vocal levels applied to the instrument lead: -1.1 LU against the rest, -3.2 to +1.6 within one SD, plain BS.1770 on 62 pop and rock multitracks (Ward et al. 2017); 2.7 dB over the accompaniment A-weighted, about 2.4-5.6 dB lower read K-weighted on session 014 (Gerdes & Siedenburg 2023) [R: voice.md; docs/genres/pop_rock/reference.md "A lead instrument: level and space"]; session 014's requinto -1.3 and -0.8 in the mambos it leads alone [M, 2026-12-01] |
 | Mono | below 120 Hz | Sage Audio; the engine default [R] |
 | Image | centred: "the majority of sonic energy remains in the first 90 degrees"; guitars, bongó and güira panned moderately | Sage Audio [R]; no width measurement exists |
 | Width (side minus mid) | -14 to -7 LU | hand-tuned from the centred-image advice and the 2024 top-10 range (MASTERING.md "Stereo width") |
@@ -18,7 +18,7 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). The EQ map, glue and build note
 ## Rules
 
 - **mix.latin_pop.R1** [tool] From 125 Hz to 5 kHz the premaster lies within 3 dB of the strand's target; outside that band the shared ±4 dB applies. *Check:* `spectrum.target_dev`. *Source:* measured: "the middle of the spectrum is the genre; the ends are the strand" [R: reference.md "The shared core" 2]; using the measured spread as a limit is hand-tuned; warn.
-- **mix.latin_pop.R2** [tool] The lead sits 1 to 3 LU over the sum of the rest in the sections it plays. *Check:* `mix.lead_level`. *Source:* as in "Targets"; hand-tuned.
+- **mix.latin_pop.R2** [tool] The lead instrument sits -2 to +2 LU against the sum of the rest in the sections it plays. *Check:* `mix.lead_level`. *Source:* as in "Targets": no study measures a lead instrument's level, so the range is the measured pop vocal figures (Ward et al. 2017; Gerdes & Siedenburg 2023 converted) [R]; the old hand-tuned +1 to +3, converted to the K-weighted reading (+4.2 LU on session 014), would be +5.2 to +7.2, which no section of the published 014 reaches [M]; warn.
 - **mix.latin_pop.R3** [tool] Returns are filtered: high-pass at or above 200 Hz and a low-pass at or below 12 kHz. *Check:* `mix.returns_filtered`. *Source:* EQ map, reverb return row [R: below].
 - **mix.latin_pop.R4** [tool] No static EQ band on a guitar track moves more than 4 dB. *Check:* `mix.eq_extreme`, 4 dB for roles `lead`, `acoustic`, `guitar`. *Source:* "gentle on the guitars, they are the sound of the genre" [R: below]; 4 dB is hand-tuned.
 - **mix.latin_pop.R5** [tool] Width lies between -14 and -7 LU. *Check:* `mix.width`. *Source:* as in "Targets"; hand-tuned; warn.
@@ -37,7 +37,7 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). The EQ map, glue and build note
 |---|---|---|
 | mix.general.R1 (`spectrum.target_dev`) | R1 | [R]; hand-tuned |
 | mix.general.R4 (`mix.low_end_mono`) | 120 Hz | [R] |
-| mix.general.R7 (`mix.lead_level`) | +1 to +3 LU | hand-tuned |
+| mix.general.R7 (`mix.lead_level`) | -2 to +2 LU | Ward et al. 2017; Gerdes & Siedenburg 2023 (converted); session 014 |
 | mix.general.R10 (`mix.returns_filtered`) | 200 Hz; low-pass at most 12 kHz | [R] |
 | mix.general.R11 (`mix.width`) | -14 to -7 LU | hand-tuned |
 | mix.general.R13 (`mix.eq_extreme`) | 4 dB on guitars; 6 dB elsewhere | hand-tuned |
@@ -77,7 +77,7 @@ Sources for these two sections: iZotope, EQ cheat sheet: https://izotope.com/en/
 | Check id | What it measures | Value here | Threshold source | Rules |
 |---|---|---|---|---|
 | `spectrum.target_dev` | shared; against the strand's target | ±3 dB at 125 Hz-5 kHz, ±4 dB elsewhere; warn | measured spread [R]; hand-tuned as a limit | R1 |
-| `mix.lead_level` | shared | +1 to +3 LU; warn | hand-tuned | R2 |
+| `mix.lead_level` | shared | -2 to +2 LU; warn | Ward et al. 2017; Gerdes & Siedenburg 2023 (converted); session 014 | R2 |
 | `mix.returns_filtered` | shared | high-pass at least 200 Hz; low-pass at most 12 kHz; warn | [R] | R3 |
 | `mix.eq_extreme` | shared | 4 dB (guitar roles), 6 dB (others); warn | hand-tuned | R4 |
 | `mix.width` | shared | -14 to -7 LU; warn | hand-tuned | R5 |

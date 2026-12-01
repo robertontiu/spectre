@@ -24,7 +24,7 @@
   "performance.loudness_span": ["warn", {"min_lu": 6}, "performance.md performance.general.R7: at least 6 LU; hand-tuned"],
   "mix.returns_filtered": ["warn", {"hpf_min": 150}, "mix.md mix.general.R10: at least 150 Hz (the count: mix.return_count); hand-tuned"],
   "mix.low_end_mono": ["error", {"below_hz": 80}, "mix.md mix.general.R4: 80 Hz acoustic (groove: strands.groove); hand-tuned"],
-  "mix.lead_level": ["warn", {"range_db": [0, 3]}, "mix.md mix.general.R7: 0 to +3 dB in theme sections; hand-tuned"],
+  "mix.lead_level": ["warn", {"range_db": [1.7, 4.7]}, "mix.md mix.general.R7: +1.7 to +4.7 LU against the rest; converted from hand-tuned (0 to +3 under the unweighted stem reading; the K-weighted gated reading is 1.7 LU higher on the same renders, median of sessions 022-028, IQR 1.35-2.02)"],
   "mix.width": ["warn", {"range_lu": [-16, -8]}, "mix.md mix.general.R11: -16 to -8 LU acoustic (groove: strands.groove); hand-tuned, unmeasured"],
   "clarity.crest": ["warn", {"min_db": 10}, "mix.md mix.general.R12: 10 dB acoustic (groove: strands.groove); hand-tuned"],
   "mix.eq_extreme": ["warn", {"max_db": 4}, "mix.md mix.general.R13: 4 dB acoustic (groove: strands.groove); hand-tuned"],

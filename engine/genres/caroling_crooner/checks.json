@@ -473,11 +473,11 @@
     "warn",
     {
      "range_db": [
-      1,
-      4
+      2.7,
+      5.7
      ]
     },
-    "mix.md R4: the lead 1-4 dB over the sum of the rest (a voice 1-3: Gerdes & Siedenburg 2023; the instrument's upper edge hand-tuned)"
+    "mix.md R4: the lead instrument +2.7 to +5.7 LU against the rest; converted from hand-tuned (+1 to +4 under the unweighted stem reading, the voice figure applied to an instrument with a hand-tuned upper edge; the K-weighted gated reading is 1.7 LU higher on instrument leads over the swing combo, sessions 022-028)"
    ],
    "mix.peak_outlier": [
     "warn",

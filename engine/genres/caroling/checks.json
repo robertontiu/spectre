@@ -29,7 +29,7 @@
   "performance.long_note_motion": ["warn", {"exempt_insts": ["organ", "bells", "handbell", "celesta", "glockenspiel", "piano"]}, "performance.md override of performance.general.R5: off for organ, handbell, celesta, glockenspiel and piano leads (they cannot change a note after its attack)"],
   "mix.eq_extreme": ["warn", {"max_db": 3}, "mix.md R1, mix.general.R13: 3 dB per band on the parts ('gentle, broad moves of 1-3 dB'). The 'no boost below 200 Hz' limit is mix.low_boost's (the master's max_low_boost_db 0 is checked by master.settings_from_genre)"],
   "spectrum.target_dev": ["warn", {"region_db": 4, "top_deficit_db": 4}, "mix.md mix.general.R1, master.md master.general.R4: warn only, 4 dB at the top (the reference albums differ by 15-18 dB at both ends); hand-tuned"],
-  "mix.lead_level": ["warn", {"range_db": [0, 3]}, "mix.md mix.general.R7: the tune 0-3 LU over the accompaniment; hand-tuned"],
+  "mix.lead_level": ["warn", {"range_db": [1.2, 4.2]}, "mix.md mix.general.R7: the tune +1.2 to +4.2 LU against the rest; converted from hand-tuned (0-3 under the unweighted stem reading; the K-weighted gated reading is 1.2 LU higher on the published session 012, median of the sections where the tune sounds through, 0.6-3.7)"],
   "mix.low_end_mono": ["error", {"below_hz": 120, "min_corr": 0.9}, "mix.md mix.general.R4: mono below 120 Hz"],
   "mix.returns_filtered": ["warn", {"hpf_min": 200}, "mix.md mix.general.R10: high-pass at least 200 Hz (EQ map, reverb return)"],
   "clarity.crest": ["off", null, "mix.md mix.general.R12: no minimum (unmeasured)"],

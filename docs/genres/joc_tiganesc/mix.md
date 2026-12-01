@@ -33,7 +33,7 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). Background, the full EQ map and
 | mix.general.R1, `spectrum.target_dev` | against the strand's target ([master.md](master.md)); `warn` only; a deficit above 6.4 kHz of up to 6 dB is accepted for strand `taraf` | the lăutar recordings spread 8-11 dB (middle half) above 6.4 kHz; 010's top [R] |
 | mix.general.R4, mono point | 120 Hz | [R] |
 | mix.general.R6, headroom | as shared (premaster true peak at most -1 dBTP). Session 010's premaster peaked at +3 to +4.6 dBFS and "the master coped"; v2 does not allow that | [R: LESSONS.md, 010]; shared rule |
-| mix.general.R7, lead level | the violin 1-4 LU over the sum of the band in the sections it plays | no measured figure for folk; "the violin leads" [R]; hand-tuned |
+| mix.general.R7, lead level | the violin -7.5 to +1.5 LU against the sum of the band in the sections it plays (K-weighted, gated) | no measured figure for folk; "the violin leads" [R]; measured on the published session 010, the only joc track: its rounds -7.3 to -4.0 LU, the rara -2.9, the prelude +1.1 [M, 2026-12-01]. The earlier hand-tuned 1-4 LU (unweighted) read -9.4 to -3.9 on 010, outside its own range; converted (+2.2 LU on 010) it would be 3.2-6.2, which no section of 010 reaches, so the approved track decides; one track, so warn |
 | mix.general.R10, returns | high-pass at least 200 Hz; low-pass 6-12 kHz | [R: EQ map] |
 | mix.general.R11, width | side minus mid at most -8.5 LU (no wider than the 2024 chart average) | "avoid an excessively wide stereo image"; chart average -8.5 LU [R: Configuration]; using the chart average as the upper limit is hand-tuned |
 | mix.general.R12, crest | no minimum set | unmeasured |
@@ -61,7 +61,7 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). Background, the full EQ map and
 | `mix.dynamics_light` (new) | presence of `ott`, clipper, multiband; bus compressor ratio | none; at most 2:1; warn | reference (Beat Kitchen) | R1 |
 | `mix.bus_gr` (new) | the bus compressor's gain reduction (99th percentile, 10 ms frames) | at most 2 dB; warn | reference (Beat Kitchen) | R1 |
 | `mix.one_space` (new) | returns in use; every instrument's send target | one return; warn | reference | R2 |
-| `mix.lead_level` | violin against the rest; in voice mode, `call` stems against the violin | 1-4 LU over; calls 3-6 LU under; warn | hand-tuned | mix.general.R7; R3 |
+| `mix.lead_level` | violin against the rest; in voice mode, `call` stems against the violin | -7.5 to +1.5 LU; calls 3-6 LU under; warn | measured (session 010); calls hand-tuned | mix.general.R7; R3 |
 | `spectrum.target_dev` | against the strand's curve | warn only; up to 6 dB deficit above 6.4 kHz accepted (`taraf`) | reference | mix.general.R1 |
 | `mix.width` | side minus mid | at most -8.5 LU; warn | reference; hand-tuned | mix.general.R11 |
 | `mix.eq_extreme` | per-band gain | at most 3 dB; warn | reference | mix.general.R13 |

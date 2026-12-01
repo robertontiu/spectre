@@ -14,7 +14,7 @@ Against 1 kHz the reference set carries its weight at 80-125 Hz (the bass: +0.5 
 | mix.general.R2, `clarity.masked_share` | lead at most 35% masked | hand-tuned (the value of the acoustic combo genres) |
 | mix.general.R3 | at most 3 sources within 10 dB at 150-400 Hz; core roles `lead`, `comp`, `bass` | three players; hand-tuned |
 | mix.general.R4, `mix.low_end_mono` | mono below 120 Hz | copied from the acoustic Romanian settings; unmeasured (AcousticBrainz is mono) |
-| mix.general.R7, `mix.lead_level` | the fiddle 0 to 6 dB over the rest of the band; warn | hand-tuned; the prímás stands in front |
+| mix.general.R7, `mix.lead_level` | the fiddle +2.2 to +8.2 LU against the rest of the band (K-weighted, gated); warn | the prímás stands in front; converted from hand-tuned: 0 to 6 dB by the earlier unweighted stem reading, plus the 2.2 LU between the two readings on the nearest measured band (the joc session 010, violin over accompaniment and bass) [M, 2026-12-01]; unconfirmed: no Transylvanian track exists, and the published joc violin reads -7.3 to +1.1 |
 | mix.general.R11, `mix.width` | side minus mid -20 to -8 LU; warn | hand-tuned; unmeasured |
 | mix.general.R16 | the space concept is one small room | R1 below |
 
@@ -41,7 +41,7 @@ Against 1 kHz the reference set carries its weight at 80-125 Hz (the bass: +0.5 
 | `clarity.masked_share` | lead masked share | at most 35%; error | hand-tuned | mix.general.R2 |
 | `clarity.lowmid_crowd` | sources within 10 dB at 150-400 Hz | more than 3; warn | hand-tuned | mix.general.R3 |
 | `mix.low_end_mono` | correlation below 120 Hz | error | copied; unmeasured | mix.general.R4 |
-| `mix.lead_level` | lead minus the rest | 0 to 6 dB; warn | hand-tuned | mix.general.R7 |
+| `mix.lead_level` | lead against the rest | +2.2 to +8.2 LU; warn | converted from hand-tuned (session 010) | mix.general.R7 |
 | `mix.width` | side minus mid | -20 to -8 LU; warn | hand-tuned | mix.general.R11 |
 | `mix.mono_fold`, `mix.headroom`, `phone.top_end`, `ring.tone`, `mix.section_contour`, `mix.returns_filtered`, `clarity.crest`, `mix.eq_extreme`, `performance.loudness_span`, `clarity.role_empty` | as shared | shared | shared | mix.general |
 
