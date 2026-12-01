@@ -68,7 +68,8 @@
    "parts.tiitura_constant": ["warn", {"share": 0.7, "max_variants": 3, "max_len16": 1}, "parts.md R2, R3: one tiitura (Radulescu 1993; LESSONS.md 010); values hand-tuned"]
   },
   "form": {
-   "form.tempo_plan": ["error", {"range": [110, 140]}, "form.md R1: every dance section in 110-140. The climb (no round slower than the one before, the last the fastest) is not measured by the check: read in review"],
+   "form.tempo_plan": ["error", {"range": [110, 140]}, "form.md R1: every dance section in 110-140; the climb is form.tempo_climb's"],
+   "form.tempo_climb": ["error", {"dance_min_bpm": 110, "tol_bpm": 0}, "form.md R1: no dance round starts slower than the one before ends, the last round the fastest ('tempo rises round by round and accelerates at the end'); rounds are the sections at 110 bpm or more (the door is below)"],
    "form.section_share": ["warn", {"select": {"field": "dance", "values": [true]}, "measure": "duration", "min": 0.7, "max": null}, "form.md R2: the dance sections are at least 70% of the duration ('a door, not the room'); hand-tuned. Sections are marked `dance: true` in the form layer"]
   },
   "performance": {
@@ -78,7 +79,8 @@
    "performance.violin_syntax": ["error", null, "performance.md R4: velocity after the articulations (LESSONS.md 010)"]
   },
   "mix": {
-   "mix.dynamics_light": ["warn", {"no_air": true, "bus_max_ratio": 2, "bus_max_gr_db": 2}, "mix.md R1: no ott, clipper, multiband or air layer; bus at most 2:1 and 2 dB (Beat Kitchen via mix-and-master.md). Gain reduction is not measured"],
+   "mix.dynamics_light": ["warn", {"no_air": true, "bus_max_ratio": 2, "bus_max_gr_db": 2}, "mix.md R1: no ott, clipper, multiband or air layer; bus at most 2:1 (Beat Kitchen via mix-and-master.md); the 2 dB is mix.bus_gr's"],
+   "mix.bus_gr": ["warn", {"max_db": 2}, "mix.md R1: the band bus's compressor takes at most 2 dB (Beat Kitchen 1-2 dB, via mix-and-master.md); measured on a window render of the loudest section"],
    "mix.one_space": ["warn", {"max_returns": 1, "every_track": true, "no_delay_strands": ["taraf"]}, "mix.md R2: one shared short room for the band; no delay in taraf"]
   }
  }

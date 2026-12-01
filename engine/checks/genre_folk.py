@@ -16,14 +16,18 @@ makes the declaration the rule):
       dance (false: not a dance section), opening (true), stop (true: a declared stop)
   groove.marks.fills: [{"sec", "bar"}] (bar 1-based inside the section); parts.marks.walks: [{"sec", "bar"}]
   parts.marks.cadence: [pattern, ...] (afterbeat strums allowed long on a downbeat)
-  mix.marks.words_heard: {"heard", "total", "render", "model"} (the Whisper word count of the worded bars, written
-      by the session's words script after `tools/remix/waitfree.sh whisper`)
+  mix.marks.words_heard: {"heard", "total", "render", "model"} (a declared Whisper word count, read only when there
+      is no render of the layers: voice.words_heard runs faster-whisper on the render itself)
 
 Metres: one engine bar is 16 sixteenth steps. Joc counts 2/4: one engine bar holds two bars of 2/4 (beats at steps 0
 and 4 of each, afterbeats at 2 and 6). A caroling bar of three beats is 12 steps; a 6/8 beat (dotted quarter) is 6.
 """
+import json
+import math
+import os
 import re
 import statistics
+import subprocess
 import unicodedata
 
 from .registry import check
@@ -396,6 +400,33 @@ def final_rit(ctx, step, p):
              fail=bool(bad), items=bad)
 
 
+@check("form.tempo_climb")
+def tempo_climb(ctx, step, p):
+    """The dance rounds climb: no round starts slower than the one before ends, and the last round is the fastest."""
+    arr = (ctx.P or {}).get("arrangement") or []
+    if not arr:
+        return skip("no arrangement yet")
+    by = {a.get("name"): a for a in arr}
+    base = (ctx.P or {}).get("bpm") or ctx.bpm
+    rows = []
+    for s in dance_secs(ctx, p):
+        b = (by.get(s["name"]) or {}).get("bpm", base)
+        b = [x for x in (b if isinstance(b, list) else [b]) if isinstance(x, (int, float))]
+        if b:
+            rows.append((s["name"], float(b[0]), float(b[-1]), float(max(b))))
+    if len(rows) < 2:
+        return skip(f"fewer than two dance rounds at or above {p.get('dance_min_bpm', 0)} bpm")
+    tol = float(p.get("tol_bpm", 0))
+    bad = []
+    for (n0, _, l0, _), (n1, f1, _, _) in zip(rows, rows[1:]):
+        if f1 < l0 - tol:
+            bad.append(f"{n1} starts at {rnd(f1, 1)} bpm, slower than {n0} ends ({rnd(l0, 1)})")
+    top = max(r[3] for r in rows)
+    if rows[-1][3] < top - tol:
+        bad.append(f"the last round {rows[-1][0]} peaks at {rnd(rows[-1][3], 1)} bpm, under {rnd(top, 1)}")
+    return R({r[0]: [rnd(r[1], 1), rnd(r[2], 1)] for r in rows}, {"tol_bpm": tol}, fail=bool(bad), items=bad)
+
+
 # ================================================================ groove
 
 def _low_high(ctx):
@@ -601,6 +632,92 @@ def tiitura_constant(ctx, step, p):
              fail=share < p["share"] or variants > p["max_variants"] or bool(bad), items=items)
 
 
+# ---------------------------------------------------------------- parallels between voices on separate tracks
+
+def _line(ctx, t, low=False):
+    """[(start, end, midi)] of a track's written notes as one voice: the top note of notes that start together (the
+    bottom one for the bass)."""
+    by = {}
+    for n in pitched(ctx, [t]):
+        k = round(n["pos16"], 3)
+        cur = by.get(k)
+        if cur is None or (n["midi"] < cur[2] if low else n["midi"] > cur[2]):
+            by[k] = (n["pos16"], n["pos16"] + n["dur16"], n["midi"])
+    return sorted(by.values())
+
+
+def _sounding(line, x):
+    for s0, e0, m in reversed(line):
+        if s0 <= x + 1e-6:
+            return m if e0 > x + 1e-6 else None
+    return None
+
+
+def _parallels(a, b):
+    """[(step, "fifths" | "octaves")] where both voices move the same way from a perfect fifth or octave (or unison)
+    to the same interval. None when one voice only doubles the other (every shared moment an octave or unison)."""
+    xs = sorted({n[0] for n in a} | {n[0] for n in b})
+    out, prev, ivs = [], None, set()
+    for x in xs:
+        pa, pb = _sounding(a, x), _sounding(b, x)
+        if pa is None or pb is None:
+            prev = None
+            continue
+        iv = abs(pa - pb) % 12
+        ivs.add(iv)
+        if prev:
+            qa, qb = prev
+            da, db_ = pa - qa, pb - qb
+            if da and db_ and (da > 0) == (db_ > 0) and iv == abs(qa - qb) % 12 and iv in (0, 7):
+                out.append((x, "octaves" if iv == 0 else "fifths"))
+        prev = (pa, pb)
+    if ivs == {0}:
+        return None
+    return out
+
+
+def _voices(ctx):
+    """[(name, track)] top to bottom (the melody, the declared soprano, alto, tenor) and the bass track."""
+    v = satb(ctx)
+    out = [("melody", t) for t in ctx.lead_tracks() if not ctx.is_drum(t)]
+    for k in ("soprano", "alto", "tenor"):
+        if k in v and v[k] not in [t for _, t in out]:
+            out.append((k, v[k]))
+    taken = {t for _, t in out}
+    bass = v.get("bass") or next((t for t in ctx.tracks if ctx.role(t) == "bass" and t not in taken
+                                  and not ctx.is_drum(t)), None)
+    return out, bass if bass not in taken else None
+
+
+@check("parts.voice_parallels")
+def voice_parallels(ctx, step, p):
+    """Consecutive perfect fifths or octaves between voices on separate tracks: the outer pair (the top voice against
+    the bass) fails, an inner pair warns."""
+    if not ctx.sections():
+        return skip("no arrangement yet")
+    ups, bass = _voices(ctx)
+    if not ups or not bass:
+        return skip("no melody and bass voice (a lead track and palette.marks.satb.bass or a bass-role track)")
+    lines = {t: _line(ctx, t) for _, t in ups}
+    lines[bass] = _line(ctx, bass, low=True)
+    allv = ups + [("bass", bass)]
+    pairs = [(allv[0], allv[-1], True)]
+    if not p.get("outer_only"):
+        pairs += [(x, y, False) for i, x in enumerate(allv) for y in allv[i + 1:] if (x, y) != (allv[0], allv[-1])]
+    hard, soft, doubled = [], [], []
+    for (na_, ta), (nb, tb), outer in pairs:
+        r = _parallels(lines[ta], lines[tb])
+        if r is None:
+            doubled.append(f"{ta}/{tb}")
+            continue
+        for x, kind in r:
+            (hard if outer else soft).append(f"{na_} {ta} / {nb} {tb}, bar {int(x // 16) + 1} step "
+                                             f"{rnd(x % 16, 2)}: parallel {kind}")
+    note = f"doublings skipped: {', '.join(doubled)}" if doubled else None
+    return R(len(hard) + len(soft), 0, fail=bool(hard or soft), soft=not hard and bool(soft),
+             items=(hard + soft)[:20], note=note)
+
+
 # ================================================================ performance
 
 def _arts(n):
@@ -774,7 +891,9 @@ def phrase_lift(ctx, step, p):
     held = set(ctx.marks("palette").get("held") or [])
     parts = [t for t in part_tracks(ctx) if t not in held]
     pparts = pitched(ctx, parts, "perf")
-    hard, soft = [], []
+    meta = ctx.meta() if ctx.render else None
+    envs, hop = (meta or {}).get("stems_rms") or {}, (meta or {}).get("rms_hop", 0.05)
+    hard, soft, dipped = [], [], 0
     for pos, pn in pe:
         w = next((n for n in wr if abs(n["pos16"] - pos) <= TOL), None)
         if not w:
@@ -791,11 +910,33 @@ def phrase_lift(ctx, step, p):
         for q in pparts:
             qe = q["t"] + q["dur16"] * ctx.six
             if q["t"] < end - p["window_s"] and qe > end + p["window_s"]:
-                soft.append(f"{q['track']} {q['sec']} bar {q['bar'] + 1}: holds through the lift")
-    return R(len(hard) + len(soft), {"gap_s": p["gap_s"], "window_s": p["window_s"]}, fail=bool(hard or soft),
-             soft=not hard and bool(soft), items=(hard + soft)[:20],
-             note="a level dip of the parts is not measured (only their gaps): a part that dips 6 dB without a gap "
-                  "is listed")
+                d = _dip_db(envs.get(q["track"]), hop, end, p["gap_s"])
+                if d is not None and d >= p.get("dip_db", 6):
+                    dipped += 1
+                    continue
+                soft.append(f"{q['track']} {q['sec']} bar {q['bar'] + 1}: holds through the lift"
+                            + (f" (dips {rnd(d, 1)} dB)" if d is not None else ""))
+    note = (f"the parts' level dip read from the render's stem envelopes ({dipped} held notes dip "
+            f"{p.get('dip_db', 6)} dB or more)") if envs else \
+        "no render of these layers: a held part that dips without a gap is listed (the dip is read from a render)"
+    return R(len(hard) + len(soft), {"gap_s": p["gap_s"], "window_s": p["window_s"], "dip_db": p.get("dip_db", 6)},
+             fail=bool(hard or soft), soft=not hard and bool(soft), items=(hard + soft)[:20], note=note)
+
+
+def _dip_db(env, hop, t, gap):
+    """How far (dB) a stem's level falls in the lift after time t (the phrase end, seconds) against the 0.3 s before
+    it, from the render's RMS envelope (hop seconds per value). None without an envelope there."""
+    if not env:
+        return None
+    i0, i1 = max(0, int((t - 0.3) / hop)), max(0, int(t / hop))
+    j0, j1 = int(t / hop), int((t + max(gap, hop)) / hop) + 1
+    pre, post = env[i0:i1], env[j0:j1]
+    if not pre or not post:
+        return None
+    before = (sum(x * x for x in pre) / len(pre)) ** 0.5
+    if before <= 1e-6:
+        return None
+    return 20 * math.log10(before / max(min(post), 1e-6))
 
 
 @check("performance.ensemble_spread")
@@ -875,7 +1016,7 @@ def dynamics_light(ctx, step, p):
     if p.get("no_air"):
         bad += [f"{t}: an air layer" for t in ctx.tracks if ctx.role(t) == "air"]
     return R(len(bad), {k: p[k] for k in ("part_max_ratio", "bus_max_ratio", "bus_max_gr_db")}, fail=bool(bad),
-             items=bad, note="bus gain reduction not measured (the engine reports none per bus)")
+             items=bad, note="the bus's gain reduction is measured on a render by mix.bus_gr")
 
 
 def _sends(tr):
@@ -915,20 +1056,223 @@ def one_space(ctx, step, p):
              items=bad[:20])
 
 
+@check("mix.low_boost")
+def low_boost(ctx, step, p):
+    """No EQ boost below `below_hz` on any track, bus or the mix (eq and lowshelf moves, role presets included), and
+    no sub layer (role or instrument `sub`)."""
+    if strand(ctx) in (p.get("exempt_strands") or []):
+        return na(f"strand {strand(ctx)} is exempt")
+    P = ctx.P or {}
+    below, mx = p.get("below_hz", 200), p.get("max_db", 0)
+    places = [(t, tr, True) for t, tr in ctx.tracks.items()] + \
+        [(f"bus:{b}", tr or {}, False) for b, tr in (P.get("buses") or {}).items()] + [("mix", P.get("mix") or {}, False)]
+    bad = []
+    for name, tr, is_track in places:
+        fxs = [f for f in tr.get("fx") or [] if isinstance(f, dict)]
+        if is_track and tr.get("eq") and tr["eq"] != "none":
+            try:
+                import mixbus
+                fxs += [dict(f, _preset=True) for f in
+                        mixbus.role_eq(ctx.engine_genre, tr.get("role") or ctx.role(name), tr["eq"])]
+            except Exception:
+                pass
+        for f in fxs:
+            if f.get("type") not in ("eq", "lowshelf"):
+                continue
+            hz = f.get("hz", 200 if f["type"] == "lowshelf" else None)
+            g = f.get("gain_db", 0)
+            if isinstance(hz, (int, float)) and isinstance(g, (int, float)) and hz < below and g > mx:
+                bad.append(f"{name}: {f['type']} +{g} dB at {hz} Hz" + (" (role preset)" if f.get("_preset") else ""))
+        if is_track and (ctx.role(name) == "sub" or ((tr.get("inst") or {}).get("type") == "sub")):
+            bad.append(f"{name}: a sub layer")
+    return R(len(bad), {"below_hz": below, "max_db": mx}, fail=bool(bad), items=bad[:20])
+
+
+@check("mix.bus_gr", needs=("render", "stems"))
+def bus_gr(ctx, step, p):
+    """The gain reduction of each group bus's first compressor, measured on the loudest section: a window render keeps
+    the bus's member tracks, sums them with the bus gain, runs the bus fx before the compressor and the compressor
+    itself, and reads the 99th percentile of the 10 ms gain-reduction trace."""
+    from .audio import need, ctx_quiet
+    n = need(ctx)
+    if n:
+        return n
+    import numpy as np
+    P = json.load(open(ctx.render["project"]))
+    buses = P.get("buses") or {}
+    comp = {b: next(i for i, f in enumerate(B.get("fx") or []) if f.get("type") == "comp")
+            for b, B in buses.items() if any(f.get("type") == "comp" for f in (B or {}).get("fx") or [])}
+    if not comp:
+        return na("no compressor on a group bus")
+    nested = sorted(b for b in comp if any((B or {}).get("bus") == b for B in buses.values()))
+    members = {b: [t for t, tr in (P.get("tracks") or {}).items() if tr.get("bus") == b] for b in comp}
+
+    def f():
+        import clarity as CL
+        import studio as ST
+        meta = ctx.meta()
+        lv = CL.section_levels(meta)
+        s = max(meta["sections"], key=lambda x: lv[x["name"]])
+        t0, t1 = s["start"], s["end"]
+        pre = 2 * 4 * 60.0 / P["bpm"]
+        off = max(0.0, t0 - pre)
+        a0, a1 = int(round((t0 - off) * 44100)), int(round((t1 - off) * 44100))
+        want = {t for ts in members.values() for t in ts}
+        out = {}
+
+        def hook(name, st):
+            if name in want:
+                out[name] = np.array(st[:, a0:a1], dtype=np.float32)
+        ctx_quiet(lambda: ST.render(P, window=(t0, t1), stem_hook=hook, pre_roll=pre))
+        return s["name"], out
+    sec, stems = ctx._once("bus_gr_stems", f)
+    import pedalboard as pb
+    import studio as ST
+    val, bad = {}, []
+    for b, i in comp.items():
+        if b in nested:
+            continue
+        xs = [stems[t] for t in members[b] if t in stems]
+        if not xs:
+            continue
+        B = buses[b]
+        x = (sum(xs) * np.float32(10 ** (B.get("gain_db", 0) / 20))).astype(np.float32)
+        fx = B["fx"]
+        if i:
+            x = ST.apply_fx(x, fx[:i], P["bpm"], owner=b)
+        c = fx[i]
+        y = pb.Compressor(c.get("threshold_db", -18), c.get("ratio", 4), c.get("attack_ms", 10),
+                          c.get("release_ms", 120))(x, 44100)
+        fr = 441
+        k = min(x.shape[1], y.shape[1]) // fr
+        if k == 0:
+            continue
+        pi = (x[:, :k * fr].mean(0).reshape(k, fr) ** 2).mean(1)
+        po = (y[:, :k * fr].mean(0).reshape(k, fr) ** 2).mean(1)
+        live = pi > 1e-7                       # frames above -70 dBFS
+        if not live.any():
+            continue
+        gr = 10 * np.log10(pi[live] / np.maximum(po[live], 1e-12))
+        v = float(np.percentile(gr, 99))
+        val[b] = rnd(v, 1)
+        if v > p["max_db"]:
+            bad.append(f"bus {b}: {v:.1f} dB of gain reduction (at most {p['max_db']})")
+    if not val:
+        return skip("no compressed bus with signal in the loudest section" + (f"; nested buses {nested} are not "
+                                                                               "measured" if nested else ""))
+    note = f"section {sec}" + (f"; nested buses {nested} not measured" if nested else "")
+    return R(val, p["max_db"], fail=bool(bad), items=bad, note=note)
+
+
 # ================================================================ voice
 
-@check("voice.words_heard")
+def _norm_words(t):
+    t = unicodedata.normalize("NFD", str(t).lower())
+    t = "".join(ch for ch in t if unicodedata.category(ch) != "Mn")
+    return re.findall(r"[a-z]+", t.replace("-", "").replace("'", " "))  # a hyphen joins syllables (the lyrics' marks)
+
+
+def _worded_lines(ctx):
+    """[(t0, t1, words, track)] of every worded singer line (vox vocal) in the arrangement, in seconds of the render."""
+    import singer
+    if not ctx.sections():
+        return []
+    sing = {t for t, tr in ctx.tracks.items() if is_singer(tr) and vox(tr) == "vocal"}
+    out = []
+    for _, pn, t, part in raw_patterns(ctx):
+        if t not in sing or not isinstance(part, dict) or not part.get("lyrics"):
+            continue
+        words = " ".join(x[0] for x in singer.parse_lyrics(part["lyrics"]) if x != "_" and x[1] == 0)
+        steps = [float(x.split(":")[0]) for x in str(part.get("notes") or "").split() if ":" in x]
+        if not words or not steps:
+            continue
+        ns = pitched(ctx, [t], "perf")
+        for o in occurrences(ctx, pn.split(".")[0]):
+            sel = [n for n in ns if o + min(steps) - TOL <= n["pos16"] <= o + max(steps) + TOL]
+            if sel:
+                out.append((min(n["t"] for n in sel), max(n["t"] + n["dur16"] * ctx.six for n in sel), words, t))
+    return sorted(out)
+
+
+def _whisper_count(ctx, p):
+    """{heard, total, model, lines} from faster-whisper on the render (the master where there is one, else the mix):
+    each worded line cut from 0.5 s before to 0.6 s after, the line's words counted when found in order (diacritics
+    ignored, hyphenated syllables joined; sessions 012 and 021). Cached in .v2/checks/<ver>/words_heard.<model>.json."""
+    r = ctx.render
+    model = p.get("model") or "small"
+    cache = os.path.join(ctx.sdir, ".v2", "checks", r["ver"], f"words_heard.{model}.json") if ctx.sdir else None
+    if cache and os.path.exists(cache):
+        return json.load(open(cache))
+    lines = _worded_lines(ctx)
+    if not lines:
+        return None
+    if os.environ.get("SPECTRE_CHECKS_NO_WAIT") != "1":
+        repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        subprocess.run(["bash", os.path.join(repo, "tools", "remix", "waitfree.sh"), "whisper"], check=False,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    os.environ.setdefault("HF_HOME", os.path.expanduser("~/.cache/spectre/svs/hf"))
+    import numpy as np
+    from faster_whisper import WhisperModel
+    wav = r["wav"].replace(".wav", ".master.wav")
+    wav = wav if os.path.exists(wav) else r["wav"]
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", wav, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, dtype=np.float32)
+    lang = "en" if model.endswith(".en") else (p.get("language") or next(
+        ((ctx.tracks[t].get("inst") or {}).get("lang") for *_, t in lines if (ctx.tracks[t].get("inst") or {}).get("lang")),
+        None) or "en")
+    m = WhisperModel(model, device="cpu", compute_type="int8", cpu_threads=4)
+    heard = total = 0
+    rows = []
+    for t0, t1, words, _ in lines:
+        a, b = max(0, int((t0 - 0.5) * 16000)), int((t1 + 0.6) * 16000)
+        segs, _ = m.transcribe(x[a:b], language=lang, beam_size=5, condition_on_previous_text=False, vad_filter=False)
+        text = " ".join(sg.text.strip() for sg in segs)
+        got, want = _norm_words(text), _norm_words(words)
+        k = n = 0
+        for w in want:
+            if w in got[k:]:
+                k = got.index(w, k) + 1
+                n += 1
+        heard, total = heard + n, total + len(want)
+        rows.append({"t": round(t0, 2), "want": words, "got": text, "heard": n, "of": len(want)})
+    res = {"heard": heard, "total": total, "model": model, "language": lang, "render": r["ver"], "lines": rows}
+    if cache:
+        os.makedirs(os.path.dirname(cache), exist_ok=True)
+        json.dump(res, open(cache, "w"), indent=1)
+    return res
+
+
+@check("voice.words_heard", needs=("layers", "render"))
 def words_heard(ctx, step, p):
+    """The share of the worded lines' words that Whisper hears in the render (run here, cached per render); without a
+    render, a count written to mix.marks.words_heard is read instead."""
     if lead_mode(ctx) != "voice":
         return na("not voice mode")
-    m = ctx.marks("mix").get("words_heard")
-    if not isinstance(m, dict) or not m.get("total"):
-        return skip("no word count yet: run the session's words script on the quick master (Whisper "
-                    f"{p.get('model')}, after tools/remix/waitfree.sh whisper) and write mix.marks.words_heard "
-                    "{heard, total, render}")
     r = ctx.render
-    note = None
-    if r and m.get("render") and m["render"] != r["ver"]:
-        note = f"the count is of {m['render']}, the current render is {r['ver']}"
+    m = None
+    if r and p.get("run", True):
+        try:
+            m = _whisper_count(ctx, p)
+        except Exception as e:  # no model download, no ffmpeg: fall back to a declared count
+            m = None
+            err = f"Whisper did not run ({type(e).__name__}: {str(e)[:120]})"
+        else:
+            err = None
+        if m is None and err is None:
+            return skip("no worded singer line (vox vocal, with lyrics) in the layers")
+    else:
+        err = None
+    note = err
+    if m is None:
+        m = ctx.marks("mix").get("words_heard")
+        if not isinstance(m, dict) or not m.get("total"):
+            return skip((err + "; " if err else "") + "no render of these layers to transcribe and no declared "
+                        "count (mix.marks.words_heard {heard, total, render})")
+        if r and m.get("render") and m["render"] != r["ver"]:
+            note = (note + "; " if note else "") + f"the declared count is of {m['render']}, the render is {r['ver']}"
     share = float(m.get("heard", 0)) / float(m["total"])
-    return R(rnd(share), p["share"], fail=share < p["share"], note=note)
+    items = [f"{x['t']} s: {x['heard']}/{x['of']} ({x['want']!r} heard as {x['got']!r})"
+             for x in (m.get("lines") or []) if x["heard"] < x["of"]][:12]
+    return R(rnd(share), p["share"], fail=share < p["share"], items=items,
+             note=note or (f"Whisper {m.get('model')} on {m.get('render')}" if m.get("lines") else None))

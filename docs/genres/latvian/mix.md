@@ -42,7 +42,7 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). A trap mix (808 and kick forwar
 
 | Check id | What it measures | Threshold in this genre | Threshold source | Rules |
 |---|---|---|---|---|
-| `spectrum.target_dev` | premaster against the strand's target, per region | within 4 dB; at most +3 dB over the target at 315 Hz (the fixed case measured +2.9 dB; the boxy one +6.7 dB); warn | shared limit; LESSONS.md | R1 |
+| `spectrum.target_dev` | premaster against the strand's target, per region | within 4 dB; at most +3 dB over the target at 315 Hz (`window_hz` [280, 355], `window_db` [-4, 3]; the fixed case measured +2.9 dB; the boxy one +6.7 dB); warn | shared limit; LESSONS.md | R1 |
 | `mix.duck_keys` | **new.** Every track with role `kick` is a key of the 808's duck or dynamic EQ (read from the mix layer) | all kick tracks; warn | LESSONS.md remix pass | R2 |
 | `clarity.masked_share` | existing: 808 against kick; the lead per section | 808 at most 45%; lead at most 35%; warn | LESSONS.md; hand-tuned | R2, R3 |
 | `mix.lead_level` | lead stem loudness minus the sum of the other stems, per section | -8 to -2 LU; warn | hand-tuned | R3 |

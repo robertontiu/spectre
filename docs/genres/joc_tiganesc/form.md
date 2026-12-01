@@ -25,7 +25,7 @@ Adds to [docs/steps/form.md](../../steps/form.md). Runs after the band is writte
 
 ## Rules
 
-- **form.joc_tiganesc.R1** [tool] The tempo map climbs: every dance section's tempo lies in 110-140 (or is covered by the brief's `deviation`), no dance round is slower than the round before it, and the last round is the fastest. *Check:* `form.tempo_plan` (new). *Source:* "tempo rises round by round and accelerates at the end" [R: Configuration, Tempo].
+- **form.joc_tiganesc.R1** [tool] The tempo map climbs: every dance section's tempo lies in 110-140 (or is covered by the brief's `deviation`), no dance round is slower than the round before it, and the last round is the fastest. *Checks:* `form.tempo_plan` (the range), `form.tempo_climb` (new; the climb over the rounds at 110 bpm or more). *Source:* "tempo rises round by round and accelerates at the end" [R: Configuration, Tempo].
 - **form.joc_tiganesc.R2** [tool] The dance is the room: the sections at dance tempo make up at least 70% of the track's duration. *Check:* `form.section_share` (new). *Source:* "a door, not the room" [R: tradition.md]; 70% is hand-tuned.
 - **form.joc_tiganesc.R3** [judge] The form is rounds of the strains: every dance section is a statement of strains from the melody layer, in a stated order, and the sections between rounds are only those the form names as prelude, interlude or stop. A section with new thematic material that is not a strain (a bridge, a breakdown, a second tune) fails. *Source:* "rounds of a dance tune" [R: Configuration, Form].
 - **form.joc_tiganesc.R4** [judge] Each round is told apart from the one before by something the form names besides the tempo: the variation, the ornament level it asks of Performance, an instrument in or out. Rounds that differ only in tempo fail. *Source:* "each repeated with variation"; the rate of change [R: Configuration].
@@ -44,7 +44,8 @@ Adds to [docs/steps/form.md](../../steps/form.md). Runs after the band is writte
 
 | Check id | What it measures | Default here | Threshold source | Rules |
 |---|---|---|---|---|
-| `form.tempo_plan` (new) | tempo per section and ramp: range, non-decreasing over the dance rounds, the last the fastest | 110-140; error | reference | R1 |
+| `form.tempo_plan` | tempo per section and ramp against the range | 110-140; error | reference | R1 |
+| `form.tempo_climb` (new) | over the dance rounds: no round starts slower than the one before ends; the last the fastest | error | reference | R1 |
 | `form.section_share` (new) | share of the duration at dance tempo | at least 70%; warn | hand-tuned | R2 |
 | `form.bar_counts` | sections modulo 4 pattern bars; duration 3:00-5:00 | error | reference | form.general.R1 |
 | `form.energy_curve` | rank agreement; span | at least 0.7; at least 6 LU; warn | reference; hand-tuned | form.general.R3 |

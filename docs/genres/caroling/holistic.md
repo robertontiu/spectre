@@ -10,4 +10,4 @@ Adds to [docs/steps/holistic.md](../../steps/holistic.md). **Nothing genre-speci
 
 ## Checks needed
 
-No genre check. `holistic.no_regression` re-runs this genre's enabled checks, including `parts.satb_texture`, `parts.parallels` and `performance.phrase_lift`.
+No genre check. `holistic.no_regression` re-runs this genre's enabled checks, including `parts.satb_texture`, `parts.voice_parallels` and `performance.phrase_lift`.

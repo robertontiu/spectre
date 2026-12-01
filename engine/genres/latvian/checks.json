@@ -242,9 +242,11 @@
   "spectrum.target_dev": [
    "warn",
    {
-    "region_db": 4
+    "region_db": 4,
+    "window_hz": [280, 355],
+    "window_db": [-4, 3]
    },
-   "mix.md mix.latvian.R1: within 4 dB of the strand's target. The doc's 'at most +3 dB at 315 Hz' is not a parameter of the check: read in review"
+   "mix.md mix.latvian.R1: within 4 dB of the strand's target; the 315 Hz third octave (window 280-355 Hz) at most +3 dB over it (the fixed case measured +2.9 dB, the boxy one +6.7 dB; LESSONS.md session 006)"
   ],
   "mix.lead_level": [
    "warn",

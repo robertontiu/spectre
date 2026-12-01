@@ -19,7 +19,7 @@
   "events.drought_bars": ["error", {"max_bars": 16}, "form.md form.general.R6: 16 engine bars (calibrated, shared)"],
   "tension.respiro_rise": ["off", null, "form.md form.general.R7: off (for DJ genres)"],
   "parts.range": ["error", {"ranges": {"bass": ["E2", "C4"], "alto": ["G3", "D5"], "tenor": ["C3", "G4"]}}, "harmony.md R2 (bass E2-C4), parts.md R3 (alto G3-D5, tenor C3-G4): choral ranges (Aldwell & Schachter); hand-tuned"],
-  "parts.parallels": ["error", null, "harmony.md R3, parts.md parts.general.R9: no consecutive perfect fifths or octaves (Huron 2001). The check compares the voices of one track's chords, not voices on separate tracks: the outer-voice pair and the inner pairs are read in review until it does"],
+  "parts.parallels": ["error", null, "harmony.md R3, parts.md parts.general.R9: no consecutive perfect fifths or octaves (Huron 2001) inside one track's chords; the voices on separate tracks are compared by parts.voice_parallels"],
   "clarity.lowmid_crowd": ["warn", 4, "parts.md parts.general.R6: at most 4 sources within 10 dB at 150-400 Hz (shared)"],
   "performance.timing_feel": ["error", {"sd_ms": [4, 15], "max_ms": 40, "placement_ms": null}, "performance.md performance.general.R2: lead SD 4-15 ms around the beat, no placement, max 40 ms; hand-tuned"],
   "performance.ornament_density": ["warn", {"band": [0, 0.05]}, "performance.md performance.general.R6: 0-5% of lead notes ('plain'); a descant's 10% is read in review; hand-tuned"],
@@ -27,7 +27,7 @@
   "performance.melody_intact": ["error", {"given_share": 1.0}, "performance.md performance.general.R8: 100% for a given tune (LESSONS.md 021)"],
   "performance.loudness_span": ["warn", {"min_lu": 4}, "performance.md performance.general.R7: at least 4 LU (shared)"],
   "performance.long_note_motion": ["warn", {"exempt_insts": ["organ", "bells", "handbell", "celesta", "glockenspiel", "piano"]}, "performance.md override of performance.general.R5: off for organ, handbell, celesta, glockenspiel and piano leads (they cannot change a note after its attack)"],
-  "mix.eq_extreme": ["warn", {"max_db": 3}, "mix.md R1, mix.general.R13: 3 dB per band on the parts ('gentle, broad moves of 1-3 dB'). The 'no boost below 200 Hz' limit is not a parameter of the check: read in review (the master's max_low_boost_db 0 is checked by master.settings_from_genre)"],
+  "mix.eq_extreme": ["warn", {"max_db": 3}, "mix.md R1, mix.general.R13: 3 dB per band on the parts ('gentle, broad moves of 1-3 dB'). The 'no boost below 200 Hz' limit is mix.low_boost's (the master's max_low_boost_db 0 is checked by master.settings_from_genre)"],
   "spectrum.target_dev": ["warn", {"region_db": 4, "top_deficit_db": 4}, "mix.md mix.general.R1, master.md master.general.R4: warn only, 4 dB at the top (the reference albums differ by 15-18 dB at both ends); hand-tuned"],
   "mix.lead_level": ["warn", {"range_db": [0, 3]}, "mix.md mix.general.R7: the tune 0-3 LU over the accompaniment; hand-tuned"],
   "mix.low_end_mono": ["error", {"below_hz": 120, "min_corr": 0.9}, "mix.md mix.general.R4: mono below 120 Hz"],
@@ -55,7 +55,8 @@
    "harmony.no_voicings": ["error", {"bass_voice": true}, "harmony.md R1 (replaces harmony.general.R3): exactly one monophonic bass voice, written with the chart"],
    "bass.follows_chart": ["error", {"share": 1.0}, "harmony.md R1: the bass voice's note at each chord onset is a tone of the chord (root or stated inversion); 100%"],
    "parts.range": ["error", null, "harmony.md R2: the bass voice E2-C4"],
-   "parts.parallels": ["error", null, "harmony.md R3: melody against the bass voice"],
+   "parts.parallels": ["error", null, "harmony.md R3: no parallels inside one track's chords"],
+   "parts.voice_parallels": ["error", {"outer_only": true}, "harmony.md R3: the melody against the bass voice (separate tracks)"],
    "harmony.vocabulary": ["error", {"allowed": ["maj", "min", "dim", "dom7", "dim7", "sus4", "sus2", "7sus4"], "reharmonised": ["maj7", "min7", "m7b5"]}, "harmony.md R4: triads, dominant sevenths, diminished triads and sevenths, suspensions; a section marked reharmonised adds sevenths on other degrees (tradition.md); the closed list is hand-tuned"]
   },
   "form": {
@@ -65,17 +66,20 @@
   "parts": {
    "parts.satb_texture": ["error", {"max_gap": 12}, "parts.md R1: four monophonic lines, adjacent upper parts within an octave, no crossing (chorale practice)"],
    "parts.melody_on_top": ["warn", 0.95, "parts.md R2: the tune on top 95% of its sounding time (tradition.md); share hand-tuned"],
-   "bass.follows_chart": ["off", null, "parts.md parts.general.R4: not applied here; the bass is checked in Harmony"]
+   "bass.follows_chart": ["off", null, "parts.md parts.general.R4: not applied here; the bass is checked in Harmony"],
+   "parts.voice_parallels": ["error", {"outer_only": false}, "parts.md parts.general.R9: all voice pairs on separate tracks (the bass from the harmony layer); the outer pair error, an inner pair warn (soft)"]
   },
   "performance": {
-   "performance.phrase_lift": ["error", {"gap_s": 0.15, "window_s": 0.1}, "performance.md R1: 150 ms lift after each phrase end, the parts' lift warn only; hand-tuned. The parts' 6 dB level dip is not measured"],
+   "performance.phrase_lift": ["error", {"gap_s": 0.15, "window_s": 0.1}, "performance.md R1: 150 ms lift after each phrase end, the parts' lift (a gap, or a 6 dB dip read from the render's stem envelopes) warn only; hand-tuned"],
    "performance.ensemble_spread": ["warn", {"median_ms": [5, 25], "max_ms": 40}, "performance.md R2: median 5-25 ms, maximum 40 ms (voice research; hand-tuned)"],
    "performance.voice_word_alignment": ["error", {"rest16": 2}, "performance.md R3: measured on session 012"]
   },
   "mix": {
-   "mix.dynamics_light": ["warn", {"part_max_ratio": 2, "bus_max_ratio": 2, "bus_max_gr_db": 6}, "mix.md R2: at most 2:1 per part, no multiband, clipper or ott; about 6 dB on the bus (Sound On Sound via reference). Gain reduction is not measured"],
+   "mix.dynamics_light": ["warn", {"part_max_ratio": 2, "bus_max_ratio": 2, "bus_max_gr_db": 6}, "mix.md R2: at most 2:1 per part, no multiband, clipper or ott (Sound On Sound via reference); the bus's gain reduction is mix.bus_gr's"],
+   "mix.bus_gr": ["warn", {"max_db": 6}, "mix.md R2: about 6 dB off the ensemble bus's peaks (Sound On Sound via reference); measured on a window render of the loudest section"],
+   "mix.low_boost": ["error", {"below_hz": 200, "max_db": 0, "exempt_strands": ["acappella"]}, "mix.md R1: no boost below 200 Hz on any track, bus or the mix, no sub layer ('no low-end boosts', max_low_boost_db 0); strand acappella exempt"],
    "mix.one_space": ["warn", {"max_returns": 1, "max_spread": 0.1}, "mix.md R3: one return per section, the four parts' sends within 0.1; hand-tuned"],
-   "voice.words_heard": ["warn", {"share": 0.75, "model": "small.en"}, "mix.md R4: at least 75% of the worded bars' words (session 012); voice mode only"]
+   "voice.words_heard": ["warn", {"share": 0.75, "model": "small.en"}, "mix.md R4: at least 75% of the worded lines' words heard by Whisper small.en, run by the check on the render (session 012); voice mode only"]
   },
   "master": {
    "spectrum.target_dev": ["warn", {"top_deficit_db": 4}, "master.md master.general.R4: 4 dB instead of 2 at 1-16 kHz; hand-tuned"]

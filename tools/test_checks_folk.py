@@ -21,11 +21,12 @@ from v2 import workflow as W  # noqa: E402
 CAROL = ["palette.no_voice", "palette.voice_for_words", "melody.given_source_verified", "melody.syncopation",
          "harmony.vocabulary", "form.strophic", "form.final_rit", "parts.satb_texture", "parts.melody_on_top",
          "performance.phrase_lift", "performance.ensemble_spread", "performance.voice_word_alignment",
-         "mix.dynamics_light", "mix.one_space", "voice.words_heard"]
+         "mix.dynamics_light", "mix.one_space", "voice.words_heard", "parts.voice_parallels", "mix.low_boost",
+         "mix.bus_gr"]
 JOC = ["melody.strain_bars", "melody.scale_membership", "harmony.vocabulary", "groove.afterbeat",
        "groove.low_drum_density", "parts.bass_on_beats", "parts.tiitura_constant", "performance.vibrato_placement",
        "performance.grace_placement", "performance.double_stop_playable", "performance.violin_syntax",
-       "mix.dynamics_light", "mix.one_space"]
+       "mix.dynamics_light", "mix.one_space", "form.tempo_climb", "mix.bus_gr"]
 IDS = sorted(set(CAROL) | set(JOC))
 
 
@@ -268,7 +269,7 @@ def test_words_heard():
 J = "joc_tiganesc"
 
 
-def joc(lead=None, bass=None, guitar=None, boom=None):
+def joc(lead=None, bass=None, guitar=None, boom=None, arrangement=None):
     lead = lead or " ".join(f"{b * 16}:A5:4 {b * 16 + 4}:G#5:2 {b * 16 + 6}:A5:2 {b * 16 + 8}:B5:4 "
                             f"{b * 16 + 12}:C6:4" for b in range(4))
     P = {
@@ -288,7 +289,7 @@ def joc(lead=None, bass=None, guitar=None, boom=None):
                      "boom": boom or "x...x...x...x...",
                      "cinel": "..x...x...x...x."},
         },
-        "arrangement": [{"name": "dance", "bars": 4, "play": ["strain", "band"]}],
+        "arrangement": arrangement or [{"name": "dance", "bars": 4, "play": ["strain", "band"]}],
     }
     L = LY.split(P, bass="parts", skip=[], tempo_layer="melody")[0]
     for ly in LY.LAYERS:
@@ -465,3 +466,120 @@ def test_folk_metre_helpers():
     del L["brief"]["metre"]
     L["brief"]["proposed"] = {"metre": "3/4"}
     assert F.carol_bar16(c()) == 12.0
+
+
+# ---------------------------------------------------------------- item 3 of the v2 integration: rules made measurable
+
+def _pat(L, ly, track):
+    return next(p for p in L[ly]["patterns"].values() if track in p)
+
+
+def test_voice_parallels():
+    L = carol()
+    r = run("parts.voice_parallels", L, G)
+    assert not bad(r), r                                                  # held parts: no motion, no parallels
+    tune = "0:E5:4 4:D5:4 8:C5:8 16:D5:4 20:E5:4 24:C5:6 32:E5:4 36:D5:4 40:C5:8 48:D5:4 52:B4:4 56:C5:6"
+    _pat(L, "harmony", "bas")["bas"] = ("0:A3:4 4:G3:4 8:F3:8 16:G3:4 20:A3:4 24:F3:6 32:A3:4 36:G3:4 40:F3:8 "
+                                        "48:G3:4 52:E3:4 56:F3:6")    # an octave and a fifth under the tune
+    r = run("parts.voice_parallels", L, G)
+    assert bad(r) and not r.get("soft") and "fifths" in r["items"][0], r
+    L = carol()
+    _pat(L, "parts", "alto")["alto"] = " ".join(f"{b * 16}:G4:8 {b * 16 + 8}:A4:8" for b in range(4))
+    _pat(L, "parts", "ten")["ten"] = " ".join(f"{b * 16}:C4:8 {b * 16 + 8}:D4:8" for b in range(4))
+    r = run("parts.voice_parallels", L, G)
+    assert bad(r) and r.get("soft"), r                                    # an inner pair: warn
+    assert not bad(run("parts.voice_parallels", L, G, outer_only=True))
+    L = carol()
+    _pat(L, "parts", "sop")["sop"] = tune                                 # the soprano doubles the tune: skipped
+    r = run("parts.voice_parallels", L, G)
+    assert not bad(r) and "doublings" in (r.get("note") or ""), r
+
+
+def test_tempo_climb():
+    def arr(*bpms):
+        out = [{"name": "door", "bars": 2, "play": ["strain"], "bpm": 50}]
+        return out + [{"name": f"r{i}", "bars": 4, "play": ["strain", "band"], "bpm": b} for i, b in enumerate(bpms)]
+    ok = run("form.tempo_climb", joc(arrangement=arr(120, 130, [130, 140])), J, dance_min_bpm=110)
+    assert not bad(ok) and "door" not in ok["value"], ok
+    r = run("form.tempo_climb", joc(arrangement=arr(120, 135, 128)), J, dance_min_bpm=110)
+    assert bad(r) and len(r["items"]) == 2, r                             # r2 slower, and not the fastest
+    r = run("form.tempo_climb", joc(arrangement=arr([120, 130], 125, 140)), J, dance_min_bpm=110)
+    assert bad(r) and len(r["items"]) == 1, r
+    assert run("form.tempo_climb", joc(), J, dance_min_bpm=110).get("skip")
+
+
+def test_low_boost():
+    L = carol()
+    assert not bad(run("mix.low_boost", L, G))
+    _set_track(L, "bas", "fx", [{"type": "eq", "hz": 120, "gain_db": 2}, {"type": "eq", "hz": 3000, "gain_db": 2}])
+    r = run("mix.low_boost", L, G)
+    assert bad(r) and len(r["items"]) == 1, r
+    L["brief"]["strand"] = "acappella"
+    assert run("mix.low_boost", L, G, exempt_strands=["acappella"]).get("na")
+    L = carol()
+    L["mix"]["buses"] = {"choir": {"fx": [{"type": "lowshelf", "hz": 150, "gain_db": 1.5}]}}
+    assert bad(run("mix.low_boost", L, G))
+    L = carol()
+    _set_track(L, "bas", "fx", [{"type": "lowshelf", "hz": 150, "gain_db": -2}])
+    assert not bad(run("mix.low_boost", L, G))                            # a cut is fine
+
+
+def test_phrase_dip():
+    import checks.genre_folk as GF
+    env = [0.5] * 20 + [0.2] * 4 + [0.5] * 20                            # 0.5 -> 0.2: about 8 dB at t = 1.0 s
+    assert GF._dip_db(env, 0.05, 1.0, 0.15) > 6
+    assert GF._dip_db([0.5] * 44, 0.05, 1.0, 0.15) < 1
+    assert GF._dip_db([], 0.05, 1.0, 0.15) is None
+
+
+def test_words_heard_lines():
+    import checks.genre_folk as GF
+    assert GF._norm_words("Ș-a dus, Domnu'! Glo-ri-a") == ["sa", "dus", "domnu", "gloria"]
+    L = carol()
+    L["brief"]["lead_mode"] = "voice"
+    L["palette"]["tracks"]["sing"] = {"inst": {"type": "singer", "voice": "hanami"}, "role": "vocal"}
+    L["palette"]["tracks"]["tune"]["role"] = "keys"
+    L["melody"]["patterns"]["w"] = {"bars": 4, "sing": {"notes": "2:C5:4 8:D5:4 12:E5:2", "lyrics": "Glo-ri-a"}}
+    for a in L["form"]["arrangement"]:
+        a["play"].append("w")
+    c = Ctx(None, layers=L, genre=G)
+    assert c.P, "the fixture merges"
+    lines = GF._worded_lines(c)
+    assert len(lines) == 3 and lines[0][2] == "Glo-ri-a" and lines[0][3] == "sing", lines
+    assert lines[0][0] < lines[1][0] and lines[0][1] > lines[0][0]
+
+
+def test_bus_gr(tmp_path):
+    import json as _json
+    P = {"title": "bus test", "bpm": 120, "seed": 3,
+         "tracks": {"a": {"inst": {"type": "organ"}, "role": "keys", "bus": "band", "gain_db": 0},
+                    "b": {"inst": {"type": "organ"}, "role": "bass", "bus": "band"}},
+         "buses": {"band": {"fx": [{"type": "comp", "threshold_db": -40, "ratio": 8, "attack_ms": 5}]}},
+         "patterns": {"p": {"bars": 2, "a": "0:C5:16 16:E5:16", "b": "0:C3:16 16:G2:16"}},
+         "arrangement": [{"name": "s", "bars": 2, "play": ["p"]}]}
+    pj = tmp_path / "v001.project.json"
+    pj.write_text(_json.dumps(P))
+    meta = {"sections": [{"name": "s", "start": 0.0, "end": 4.0}], "stems_rms": {"a": [0.3] * 80},
+            "rms_hop": 0.05}
+    L = LY.split(P, bass="parts", skip=[], tempo_layer="melody")[0]
+    for ly in LY.LAYERS:
+        L.setdefault(ly, {})
+
+    def go(project, **over):
+        pj.write_text(_json.dumps(project))
+        c = Ctx(None, layers=L, genre=J)
+        c.c["render"] = {"ver": "v001", "project": str(pj), "wav": "", "premaster": "", "meta": ""}
+        c.c["meta"] = meta
+        p = dict(CF.base()["checks"]["mix.bus_gr"]["params"], **over)
+        return RG.get("mix.bus_gr").fn(c, "mix", p)
+    os.environ.setdefault("SPECTRE_CHECKS_NO_WAIT", "1")
+    r = go(P, max_db=2)
+    assert bad(r) and r["value"]["band"] > 2, r                           # -40 dB threshold at 8:1: heavy
+    P2 = copy.deepcopy(P)
+    P2["buses"]["band"]["fx"] = [{"type": "comp", "threshold_db": 0, "ratio": 2}]
+    r = go(P2, max_db=2)
+    assert not bad(r) and r["value"]["band"] < 0.5, r
+    P3 = copy.deepcopy(P)
+    P3["buses"]["band"]["fx"] = [{"type": "eq", "hz": 1000, "gain_db": 1}]
+    assert go(P3).get("na")
+

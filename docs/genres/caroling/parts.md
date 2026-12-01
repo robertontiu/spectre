@@ -71,7 +71,7 @@ Everything in [reference/voice-mode.md](reference/voice-mode.md) "Voices" applie
 | `parts.satb_texture` (new) | in `four parts` sections: four monophonic lines present; soprano-alto and alto-tenor intervals; crossings | at most an octave; no crossing; error | chorale practice [B] | R1 |
 | `parts.melody_on_top` (new) | the highest sounding pitch against the tune, outside declared descants | the tune on top at least 95% of its sounding time; warn | reference; share hand-tuned | R2 |
 | `parts.range` | adds voice-register limits per part | alto G3-D5; tenor C3-G4; error | hand-tuned | R3 |
-| `parts.parallels` | all six voice pairs (the bass from the harmony layer) | none; outer `error`, inner `warn` | traditional rule | parts.general.R9 |
+| `parts.voice_parallels` (new), `parts.parallels` | all voice pairs on separate tracks (the bass from the harmony layer); inside one track's chords | none; outer `error`, inner `warn` | traditional rule | parts.general.R9 |
 | `parts.chart_fidelity` | third present; passing and neighbour notes and suspensions marked | 95% of spans; error | shared | parts.general.R3 |
 | `bass.follows_chart` | off in Parts; a bass doubling equals the harmony layer's bass at 0 or 12 semitones | 100%; error | this config | parts.general.R4 |
 | `parts.low_interval_limit`, `parts.lead_clearance`, `parts.voice_motion`, `clarity.masked_share`, `clarity.role_empty`, `clarity.lowmid_crowd`, `parts.vocal_window` | as shared | shared | shared | parts.general |
