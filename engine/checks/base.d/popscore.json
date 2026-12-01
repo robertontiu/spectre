@@ -1,0 +1,860 @@
+{
+ "_about": "Base entries of the hip hop, pop rock, Latin pop, cinematic hybrid and chamber score checks (engine/checks/genre_popscore.py; docs/genres/<genre>/<step>.md 'Checks needed'). Off here; each genre's engine/genres/<genre>/checks.json switches them on at their steps. by_strand, strands and skip_strands carry strand-dependent values (checks.json cannot key by strand).",
+ "checks": {
+  "groove.backbeat_share": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.85,
+    "tol16": 0.5,
+    "exempt_kinds": [
+     "break"
+    ]
+   },
+   "source": "hiphop reference.md B (Berklee Today; Cambridge chapter); pop_rock reference.md C 'A backbeat in 4/4'; 85% hand-tuned",
+   "rules": [
+    "groove.hiphop.R1",
+    "groove.pop_rock.R1",
+    "holistic.hiphop.R1",
+    "holistic.pop_rock.R1"
+   ],
+   "what": "share of bars (fills, breaks, break_bars exempt) with a snare, clap, rim or snap on the pocket's backbeat: 2 and 4 (boombap, backbeat), 3 (halftime, halftime_bars), every 2nd 8th (double)",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "groove.roll_target": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "min_hits": 3,
+    "tol16": 0.03,
+    "accent": 0.8
+   },
+   "source": "hiphop reference.md CRAFT 2; C (Lex Luger): 'Rolls point at something'",
+   "rules": [
+    "groove.hiphop.R4"
+   ],
+   "what": "hat rolls (runs of hits under a 16th apart) use 16th or 32nd triplets, 1/32 or 1/64 and land on a beat or an accented 8th",
+   "genre_check": true
+  },
+  "bass.in_key": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 1.0
+   },
+   "source": "hiphop reference.md CRAFT 3 ('Tune the 808 to the key')",
+   "rules": [
+    "groove.hiphop.R5"
+   ],
+   "what": "share of 808 and bass notes (glides exempt) whose pitch class is in the section's key",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "bass.glides": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "by_strand": {
+     "drill_chicago": {
+      "max": 0
+     },
+     "drill_uk": {
+      "min_per8": 1
+     }
+    }
+   },
+   "source": "hiphop reference.md D drill table; I; counts hand-tuned",
+   "rules": [
+    "groove.hiphop.R7"
+   ],
+   "what": "808 glides against the strand's rule (none, or at least one per 8 bars); free in other strands",
+   "genre_check": true
+  },
+  "bass.range": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "floor_midi": 33,
+    "skip_strands": []
+   },
+   "source": "latin_pop master.md 'The mastering decision' (a bass down to E1/F1 put 40 Hz 7.8 dB over the curve)",
+   "rules": [
+    "groove.latin_pop.R3"
+   ],
+   "what": "lowest bass or 808 note against a floor (A1 = midi 33)",
+   "genre_check": true,
+   "primary": "floor_midi"
+  },
+  "palette.bass_harmonics": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "fund": [
+     30,
+     60
+    ],
+    "harm": [
+     100,
+     300
+    ],
+    "max_under_db": 18,
+    "skip_strands": []
+   },
+   "source": "hiphop reference.md E (SOS 2019: harmonics around 100 Hz to be audible on small speakers); 18 dB hand-tuned",
+   "rules": [
+    "palette.hiphop.R1"
+   ],
+   "what": "the 808 or bass stem's 100-300 Hz level against its 30-60 Hz band (third-octave stem bands)",
+   "genre_check": true,
+   "primary": "max_under_db"
+  },
+  "palette.kick_tail": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "after_ms": 150,
+    "min_db": 20
+   },
+   "source": "hiphop reference.md 'Layer roles' (shorten the kick's decay); 150 ms and 20 dB hand-tuned from tail 0.06-0.09",
+   "rules": [
+    "palette.hiphop.R2"
+   ],
+   "what": "median drop of the kick stem's envelope 150 ms after each hit, where a kick plays over an 808 or bass",
+   "genre_check": true,
+   "primary": "min_db"
+  },
+  "palette.texture_lpf": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "lo_hz": 4000,
+    "hi_hz": 6000
+   },
+   "source": "hiphop reference.md 'EQ map', Textures; MASTERING.md 'Top end'",
+   "rules": [
+    "palette.hiphop.R5"
+   ],
+   "what": "every texture (vinyl, tape, rain, noise) carries a low-pass at 4-6 kHz unless it is palette.marks.air",
+   "genre_check": true
+  },
+  "harmony.loop_form": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "lengths": [
+     1,
+     2,
+     4,
+     8
+    ],
+    "max_forms": 3
+   },
+   "source": "hiphop reference.md B; CRAFT 4; 'at most three' hand-tuned",
+   "rules": [
+    "harmony.hiphop.R1"
+   ],
+   "what": "the main chart's repeating period in bars, and the number of distinct chord forms",
+   "genre_check": true
+  },
+  "melody.motif_length": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_bars": 4
+   },
+   "source": "hiphop reference.md CRAFT 4 ('a 2-bar motif'); 4 hand-tuned",
+   "rules": [
+    "melody.hiphop.R1"
+   ],
+   "what": "declared motif length (melody.marks.motif.bars), capped at the loop length",
+   "genre_check": true,
+   "primary": "max_bars"
+  },
+  "melody.small_changes": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "vary_share": 0.25,
+    "max_diff": 0.5
+   },
+   "source": "hiphop reference.md CRAFT 4 ('repeats with small changes'); thresholds hand-tuned",
+   "rules": [
+    "melody.hiphop.R2"
+   ],
+   "what": "statements of the motif that differ from the first, and the largest share of notes changed",
+   "genre_check": true
+  },
+  "performance.repeat_variation": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "every": 4,
+    "vel_step": 0.1
+   },
+   "source": "hiphop reference.md CRAFT 4; performance.general.R14 as a measure; hand-tuned",
+   "rules": [
+    "performance.hiphop.R2"
+   ],
+   "what": "runs of motif statements with identical velocity shape, articulation and lengths",
+   "genre_check": true,
+   "primary": "every"
+  },
+  "performance.glide_range": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "lo_ms": 40,
+    "hi_ms": 250
+   },
+   "source": "hiphop reference.md 'How to build it' (808 glide_ms 60); C (G-funk portamento); 250 ms hand-tuned",
+   "rules": [
+    "performance.hiphop.R3"
+   ],
+   "what": "glide_ms of every track that glides",
+   "genre_check": true
+  },
+  "detail.section_setup": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "kinds": [
+     "hook"
+    ]
+   },
+   "source": "hiphop reference.md CRAFT 7; 'every hook' hand-tuned",
+   "rules": [
+    "detail.hiphop.R1"
+   ],
+   "what": "each section of the kinds (after the first) has an exit device, a fill or a drop-out at the end of the section before",
+   "genre_check": true,
+   "primary": "kinds"
+  },
+  "detail.dropout_depth": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "min_db": 30,
+    "floor_db": -60
+   },
+   "source": "hiphop reference.md CRAFT 7; LESSONS.md session 007; pop_rock reference.md 'Song form'; 30 dB hand-tuned",
+   "rules": [
+    "detail.hiphop.R2",
+    "detail.pop_rock.R1"
+   ],
+   "what": "per declared drop-out (exit cut or silence, detail.marks.dropouts): each stem's level in the span against the bar before",
+   "genre_check": true,
+   "primary": "min_db"
+  },
+  "mix.drums_on_top": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "sections": [
+     "hook"
+    ],
+    "tol_db": 0
+   },
+   "source": "hiphop reference.md CRAFT 8 (craft, unsourced there)",
+   "rules": [
+    "mix.hiphop.R2"
+   ],
+   "what": "in hook sections every melodic stem (808 and vocal exempt) is under the kick and the snare or clap stems",
+   "genre_check": true
+  },
+  "detail.sweetening_level": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "min_under_db": 6
+   },
+   "source": "pop_rock reference.md 'What session 008 learned'; 6 dB hand-tuned",
+   "rules": [
+    "detail.pop_rock.R2"
+   ],
+   "what": "per section: percussion overdubs (tambourine, shaker, claps) stem level under the snare's",
+   "genre_check": true,
+   "primary": "min_under_db"
+  },
+  "form.timing_marks": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "intro_max_s": 16,
+    "chorus_by_s": 60,
+    "by_strand": {}
+   },
+   "source": "pop_rock reference.md 'Configuration', A, G 2 (intro 14 s average; first chorus 0:45); ceilings hand-tuned",
+   "rules": [
+    "form.pop_rock.R3"
+   ],
+   "what": "length of the intro and start of the first chorus in seconds",
+   "genre_check": true
+  },
+  "groove.section_patterns": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "density_ratio": 0.15
+   },
+   "source": "pop_rock reference.md 'Tempo and the kit', 'Song form'; the density step is hand-tuned",
+   "rules": [
+    "groove.pop_rock.R3"
+   ],
+   "what": "verse and chorus kit patterns differ in time-keeper (hat or ride), kick positions or density",
+   "genre_check": true
+  },
+  "groove.playable_kit": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_voices": 4
+   },
+   "source": "pop_rock reference.md opening ('a kit played by one person'); the limb count is arithmetic",
+   "rules": [
+    "groove.pop_rock.R4"
+   ],
+   "what": "kit voices starting together (overdubs exempt), and bars where hat and ride both play 8ths",
+   "genre_check": true,
+   "primary": "max_voices"
+  },
+  "groove.fill_density": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "per_bars": 4,
+    "max_bars": 1
+   },
+   "source": "pop_rock reference.md 'Tempo and the kit'; v1 fill density; values hand-tuned",
+   "rules": [
+    "groove.pop_rock.R5"
+   ],
+   "what": "fills at most one per 4 bars, each at most a bar, each landing on a downbeat with a crash or kick",
+   "genre_check": true
+  },
+  "harmony.forms_differ": {
+   "steps": [],
+   "severity": "off",
+   "params": {},
+   "source": "pop_rock reference.md 'Song form'",
+   "rules": [
+    "harmony.pop_rock.R2"
+   ],
+   "what": "verse and chorus charts are not the same progression, unless harmony.marks.one_progression gives a reason",
+   "genre_check": true
+  },
+  "master.no_inversion": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "min_lu": 0
+   },
+   "source": "iZotope 2025 'dynamic inversions' (pop_rock reference.md 'Mastering')",
+   "rules": [
+    "master.pop_rock.R4"
+   ],
+   "what": "on the master, each chorus's loudness against the verse before it",
+   "genre_check": true,
+   "primary": "min_lu"
+  },
+  "melody.syllable_rate": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_run": 4,
+    "min_bpm": 120,
+    "max_dur16": 2
+   },
+   "source": "pop_rock reference.md 'Mixing the voice' (session 009); the count is hand-tuned",
+   "rules": [
+    "melody.pop_rock.R4"
+   ],
+   "what": "voice mode, over 120 bpm: longest run of notes of an 8th or shorter",
+   "genre_check": true,
+   "primary": "max_run"
+  },
+  "mix.stage": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "centre_max": 0.1,
+    "pair_min": 0.7,
+    "no_pair": false
+   },
+   "source": "pop_rock reference.md 'Mixing and loudness'",
+   "rules": [
+    "mix.pop_rock.R2"
+   ],
+   "what": "kick, snare, bass and lead pans within ±0.1; a rhythm-guitar pair at ±0.7 or wider",
+   "genre_check": true
+  },
+  "mix.lead_slot": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "lo_hz": 1000,
+    "hi_hz": 2600,
+    "cut_db": [
+     1.5,
+     4
+    ]
+   },
+   "source": "pop_rock reference.md 'Mixing the voice' (blend study; Ken Andrews, Sound On Sound)",
+   "rules": [
+    "mix.pop_rock.R3"
+   ],
+   "what": "every guitar track or its bus carries a static EQ cut of 1.5-4 dB at 1-2.6 kHz",
+   "genre_check": true
+  },
+  "mix.wet_dry": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "range_db": [
+     12,
+     15
+    ],
+    "max_over_band_db": 10,
+    "offset_db": 1.5
+   },
+   "source": "pop_rock reference.md 'Mixing the voice', note on session 009; the 10 dB bound and the offset (calibrated on 009's sends 0.16-0.20 = 12.5-14.5 dB) hand-tuned",
+   "rules": [
+    "mix.pop_rock.R4"
+   ],
+   "what": "estimated from send level and reverb return: the lead's reverb under its dry signal, and against the band's median",
+   "genre_check": true
+  },
+  "palette.guitar_pair": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "min_pan": 0.7,
+    "skip_strands": []
+   },
+   "source": "pop_rock reference.md 'Guitars', 'What session 008 learned'; ±0.7 hand-tuned",
+   "rules": [
+    "palette.pop_rock.R1"
+   ],
+   "what": "two guitar tracks or layers panned ±0.7 or wider with different amp settings (drive, tone, pickup)",
+   "genre_check": true,
+   "primary": "min_pan"
+  },
+  "parts.pair_differs": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.5,
+    "min_pan": 0.7
+   },
+   "source": "pop_rock reference.md 'Guitars' ('Make them complement'); PRODUCTION.md 1; half hand-tuned",
+   "rules": [
+    "parts.pop_rock.R1"
+   ],
+   "what": "share of shared bars where the panned guitar pair's pitches or rhythms differ",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "parts.bass_kick_lock": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.8,
+    "tol16": 1,
+    "sections": [
+     "chorus"
+    ]
+   },
+   "source": "pop_rock reference.md 'Bass and keys', 'Mixing and loudness'; 80% hand-tuned",
+   "rules": [
+    "parts.pop_rock.R2"
+   ],
+   "what": "share of kick onsets in choruses with a bass onset within a 16th",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "song.forms_and_sketch": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "lengths": {
+     "verse": [
+      4,
+      8,
+      16
+     ],
+     "chorus": [
+      4,
+      8,
+      16
+     ],
+     "tag": [
+      2,
+      3,
+      4
+     ],
+     "pre": [
+      4,
+      8
+     ]
+    },
+    "required": [
+     "verse",
+     "chorus"
+    ]
+   },
+   "source": "pop_rock reference.md 'Configuration', Section lengths (MusicRadar)",
+   "rules": [
+    "song.pop_rock.R1"
+   ],
+   "what": "chart lengths per form (verse, chorus, pre, tag), and a form sketch whose length at the tempo lies in the brief's",
+   "genre_check": true
+  },
+  "song.first_chorus_time": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_s": 60,
+    "skip_strands": []
+   },
+   "source": "pop_rock reference.md 'Configuration', 'Song form' (0:45 average for 2024 number ones); 1:00 hand-tuned",
+   "rules": [
+    "song.pop_rock.R3"
+   ],
+   "what": "start of the first chorus in the form sketch, in seconds",
+   "genre_check": true,
+   "primary": "max_s"
+  },
+  "detail.device_kinds": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "deny": [
+     "riser",
+     "rise",
+     "impact",
+     "downlifter",
+     "subdrop",
+     "build_roll"
+    ],
+    "strands": null
+   },
+   "source": "latin_pop brief.md (the club-banger neighbour); detail.general.R19; the list hand-tuned",
+   "rules": [
+    "detail.latin_pop.R1"
+   ],
+   "what": "device kinds in the arrangement and the detail layer against the strand's deny list",
+   "genre_check": true
+  },
+  "form.section_types": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "key": "type",
+    "types": [],
+    "required": [],
+    "ordered": false,
+    "alt_ok": false
+   },
+   "source": "latin_pop reference.md 'The shared core' 3; cinematic_hybrid reference.md 'Configuration', Form",
+   "rules": [
+    "form.latin_pop.R1",
+    "form.cinematic_hybrid.R1"
+   ],
+   "what": "every section typed (form.marks.sections[sec].type or .act, else the name's leading word), the required types present, in order where asked",
+   "genre_check": true
+  },
+  "groove.cell_match": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.8,
+    "sets_by_kind": null,
+    "part": null,
+    "strands": null
+   },
+   "source": "latin_pop 'Carried from v1' templates (Ubisoft; Soundbrenner; PBS; MusicRadar; Wikipedia); 80% hand-tuned",
+   "rules": [
+    "groove.latin_pop.R1",
+    "form.latin_pop.R2",
+    "parts.latin_pop.R1"
+   ],
+   "what": "agreement of each cell instrument's onsets with its template (groove.marks.cells, or the strum template), fill and variant bars exempt",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "detail.device_rate": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "per_bars": 8,
+    "types": [
+     "braam",
+     "impact"
+    ]
+   },
+   "source": "cinematic_hybrid palette.md 'Nearest wrong sounds'; case-ode-relay.md; the count hand-tuned",
+   "rules": [
+    "detail.cinematic_hybrid.R2"
+   ],
+   "what": "a signature device track sounds at most once per 8 bars outside the climax act and not at every act boundary",
+   "genre_check": true,
+   "primary": "per_bars"
+  },
+  "form.leadin_drop": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "min_db": 10,
+    "lo_hz": 20,
+    "hi_hz": 120
+   },
+   "source": "cinematic_hybrid reference.md 'Configuration', Form ('almost no bass'); 10 dB and one bar hand-tuned",
+   "rules": [
+    "form.cinematic_hybrid.R3"
+   ],
+   "what": "20-120 Hz level of the climax's first bar over the last bar before it (premaster)",
+   "genre_check": true,
+   "primary": "min_db"
+  },
+  "master.climax_short_term": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "range": [
+     -9,
+     -6.5
+    ],
+    "strands": null,
+    "null_strand": null
+   },
+   "source": "cinematic_hybrid master.md 'The derived loudest section'; LESSONS.md session 018",
+   "rules": [
+    "master.cinematic_hybrid.R2"
+   ],
+   "what": "maximum 3 s short-term loudness of the master",
+   "genre_check": true,
+   "primary": "range"
+  },
+  "parts.register_overlap": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_semitones": 3
+   },
+   "source": "cinematic_hybrid palette.md 'Layer roles'; 3 semitones hand-tuned",
+   "rules": [
+    "parts.cinematic_hybrid.R2"
+   ],
+   "what": "per section: overlap in semitones of each ostinato part's range with the theme's range (parts.marks.functions)",
+   "genre_check": true,
+   "primary": "max_semitones"
+  },
+  "groove.stack_scatter": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "lo_ms": 10,
+    "hi_ms": 25,
+    "exempt_types": [
+     "taiko"
+    ]
+   },
+   "source": "epicomposer 2026 (cinematic_hybrid parts.md)",
+   "rules": [
+    "parts.cinematic_hybrid.R3"
+   ],
+   "what": "drum and impact tracks struck together are offset 10-25 ms (push_ms), or humanized by at least the lower bound",
+   "genre_check": true
+  },
+  "form.tempo_map": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "pocket_by_meter": {
+     "3/4": [
+      150,
+      180
+     ],
+     "4/4": [
+      72,
+      104
+     ],
+     "2/4": [
+      72,
+      104
+     ]
+    },
+    "pocket": null,
+    "close": [
+     70,
+     80
+    ]
+   },
+   "source": "chamber_score form.md 'Form, in engine terms'; reference.md 'Configuration'; V2 2.1",
+   "rules": [
+    "form.chamber_score.R2"
+   ],
+   "what": "every form section has a bpm (or a ramp); no other layer sets a tempo; values in the meter's pocket or the close range, or a tempo_reason",
+   "genre_check": true
+  },
+  "master.dynamic_complexity": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "min": 5.0
+   },
+   "source": "chamber_score master.md E (5.2-7.5 measured with Essentia); the engine's figure is an uncalibrated re-implementation",
+   "rules": [
+    "master.chamber_score.R2"
+   ],
+   "what": "dynamic complexity of the master (loudness-weighted mean absolute deviation of 0.2 s frame levels, in dB)",
+   "genre_check": true,
+   "primary": "min"
+  },
+  "melody.diatonic_share": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.9
+   },
+   "source": "chamber_score form.md 'The idiom' ('short and diatonic'); 90% hand-tuned",
+   "rules": [
+    "melody.chamber_score.R2"
+   ],
+   "what": "share of theme notes in the section key's scale (melody.marks.colour notes count as in)",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "mix.bus_compression": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_ratio": 2,
+    "max_gr_db": 2
+   },
+   "source": "Beat Kitchen (chamber_score mix.md 'Glue')",
+   "rules": [
+    "mix.chamber_score.R3"
+   ],
+   "what": "ratio of every bus and mix-bus compressor (gain reduction is not reported per bus)",
+   "genre_check": true,
+   "primary": "max_ratio"
+  },
+  "mix.fx_allowed": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "deny": [
+     "ott",
+     "clip"
+    ],
+    "deny_roles": [
+     "air"
+    ],
+    "deny_types": []
+   },
+   "source": "chamber_score mix.md 'How to build it'",
+   "rules": [
+    "mix.chamber_score.R4"
+   ],
+   "what": "no denied effect on any track or bus, and no track of a denied role or instrument",
+   "genre_check": true
+  },
+  "parts.kit_absent": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "kit_types": [
+     "kick",
+     "kitkick",
+     "jazzkick",
+     "clubkick",
+     "kick909",
+     "kicksub",
+     "kickpunch",
+     "snare",
+     "kitsnare",
+     "jazzsnare",
+     "snare909",
+     "hat",
+     "kithat",
+     "jazzhat",
+     "hat909",
+     "openhat",
+     "openhat909",
+     "metalhat"
+    ],
+    "allowed_types": [
+     "brushes",
+     "shaker",
+     "handclap"
+    ],
+    "accent_ratio": 1.2,
+    "backbeat_share": 0.5
+   },
+   "source": "chamber_score reference.md 'The shared core' 6; mix.md 'No drum kit'; the accent test hand-tuned",
+   "rules": [
+    "parts.chamber_score.R1"
+   ],
+   "what": "no kick, snare or hat instrument, and no percussion part accenting 2 and 4 in most bars",
+   "genre_check": true
+  },
+  "palette.kick_sub_tuning": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "min_semitones": 1,
+    "sections": null,
+    "min_dur16": 0,
+    "sidechain_ok": true
+   },
+   "source": "hiphop reference.md 'Aggressive hip hop' (002), CRAFT 3; pop_rock reference.md 'What session 008 learned', LESSONS.md 'Fix low end by tuning, not EQ (008)'",
+   "rules": [
+    "palette.hiphop.R3",
+    "palette.pop_rock.R2",
+    "parts.pop_rock.R3",
+    "palette.dubstep.R7"
+   ],
+   "what": "octave-folded distance in semitones between the kick's tune and each sounding 808 or bass note; n/a with a sidechain from the kick or a declared keyed notch or duck",
+   "genre_check": true,
+   "primary": "min_semitones"
+  },
+  "master.loud_section_lufs": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_over_lu": 4,
+    "sections": [
+     "hook"
+    ]
+   },
+   "source": "hiphop reference.md E (iZotope 2024: short-term maximum 2-4 LU over integrated)",
+   "rules": [
+    "master.hiphop.R5",
+    "master.dubstep.R1"
+   ],
+   "what": "relative form: the loud sections' 3 s short-term maximum minus integrated; band form (param band): median short-term over the loudest such section",
+   "genre_check": true,
+   "primary": "max_over_lu"
+  },
+  "bass.sub_fundamental": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "range_hz": [
+     30,
+     60
+    ],
+    "share": 0.9,
+    "skip_strands": []
+   },
+   "source": "hiphop reference.md 'EQ map', 808 (iZotope); dubstep sub range",
+   "rules": [
+    "palette.hiphop.R1"
+   ],
+   "what": "share of 808/sub notes (else the lowest bass) whose fundamental lies in range_hz",
+   "genre_check": true,
+   "primary": "range_hz"
+  }
+ }
+}
