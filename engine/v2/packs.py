@@ -254,8 +254,10 @@ def review_md(p, inline=False):
     L += [f"- {c['id']}: {c['result']}" + (f" ({c['severity']})" if c.get("severity") else "")
           + (f": {c['message']}" if c.get("message") else "") for c in p["checks"]] or ["- none"]
     L += ["", "## Views", ""] + ([f"- `{v}`" for v in p["views"]] or ["- none"])
-    L += ["", f"Other layers exist for context (read-only, read them only to judge a goal): "
-          f"{', '.join(p['context_layers']) or 'none'}."]
+    proj = os.path.join("sessions", p["session"], "project")
+    ctx = ", ".join(f"`{os.path.join(proj, ly + '.json')}`" for ly in p["context_layers"])
+    L += ["", f"Other layers, for context (read-only; read one when a goal depends on its marks, such as the form's "
+          f"`statement` or `lead` per section): {ctx or 'none'}."]
     return "\n".join(L) + "\n"
 
 
