@@ -59,7 +59,7 @@ What the measured curve says about the horns [R: JAZZ.md "Tonal balance"]: again
 | mix.general.R4 | mono below 80 Hz; correlation at least 0.9 | JAZZ.md (hand-tuned) [R] |
 | mix.general.R10 | return high-pass at least 200 Hz | Senior; White [R] |
 | mix.general.R11 | side minus mid between -14 and -6 LU; `warn` | no measurement (AcousticBrainz has no stereo data); MASTERING.md's pop figure (mean -8.5, half between -10.9 and -6) as the wide end [R]; hand-tuned |
-| mix.general.R12 | no genre minimum set; `warn` at the shared default | open issue |
+| mix.general.R12 | `clarity.crest`: mid-region crest at least 5 dB in the peak sections; warn | hand-tuned [I]: no big band track or recording measured; the combo's measured floor (published 021, 5.0 dB; [jazz_swing_combo mix.md](../jazz_swing_combo/mix.md)), above the 4.5 dB heard as a fault [R: LESSONS.md remix pass]; a dense tutti is not expected to read higher than a combo (catalogue dynamic complexity 5.2 against 6.1 [R: JAZZ.md]); to be replaced by the first big band track's reading |
 
 ## Ledger block, additions
 
