@@ -101,7 +101,7 @@ The control ran this step at about 50%: 4 of 4 clean masters. Two findings shape
 | `phone.top_end` | existing `listen --phone` | existing thresholds | MANUAL.md | R8 |
 | `ring.tone` | existing `listen --ring` | existing thresholds | PRODUCTION.md 4c | R8 |
 | `seams.unprepared_swap` | existing `listen --seams` flag, re-run on the premaster (as at Form and Detail) | existing thresholds; error | PRODUCTION.md 4b, calibrated on 6 tracks | R26 |
-| `mix.section_contour` | per section: loudness relative to the track, premaster minus the pre-mix arrangement render | within 1.5 LU; warn | PRODUCTION.md remix rule 4; hand-tuned | R9 |
+| `mix.section_contour` | per section: loudness relative to the track, premaster minus the pre-mix arrangement render (the latest render with the mix layer empty whose sections, bars and play lists equal the current form's; Detail's auto may differ) | within 1.5 LU; warn | PRODUCTION.md remix rule 4; hand-tuned | R9 |
 | `mix.returns_filtered` | each return's high-pass and low-pass settings read from the mix layer | high-pass at least 150 Hz; a low-pass present; warn | Houghton; White (via the repo docs) | R10 |
 | `mix.width` | side minus mid integrated loudness of the premaster | the genre's range; warn | MASTERING.md; per genre | R11 |
 | `clarity.crest` | existing clarity measure: per-region crest in the peak section | the genre's minimum; warn | PRODUCTION.md 2; per genre | R12 |

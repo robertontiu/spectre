@@ -929,23 +929,45 @@ def mix_width(ctx, step, p):
     return R(rnd(w, 1), p["range_lu"], fail=w is None or not lo <= w <= hi)
 
 
+FORM_KEYS = ("name", "bars", "play")
+
+
+def form_shape(P):
+    """The arrangement as Form wrote it: each section's name, bars and play list (Detail's auto, enter and exit
+    overlays left out)."""
+    return [{k: a.get(k) for k in FORM_KEYS} for a in (P or {}).get("arrangement") or []]
+
+
+def has_mix(P):
+    """True when the project carries anything the mix layer owns: a track's gain, pan, fx, sends, bus and the other
+    mix keys (v2/layers.py TRACK), or a `mix` or `buses` block. `genre` names the engine genre and does not count."""
+    from v2 import layers as LY
+    mk = {k for k, ly in LY.TRACK.items() if ly == "mix"}
+    if (P or {}).get("mix") or (P or {}).get("buses"):
+        return True
+    return any(k in mk for tr in ((P or {}).get("tracks") or {}).values() if isinstance(tr, dict) for k in tr)
+
+
 def _reference_render(ctx):
-    """The pre-mix arrangement render: the oldest render of this session whose arrangement and patterns equal the
-    current ones (the render Form or Detail left), when it is not the current one."""
+    """The pre-mix render: the latest render of this session made before the mix layer had content (no mix key in
+    its project) whose arrangement has the current form (name, bars and play of every section; Detail's overlays
+    may differ: a detail re-run that only changes `auto` keeps the reference). Never a render with the mix set."""
     import glob
     import json
     cur = ctx.render
-    for pj in sorted(glob.glob(os.path.join(ctx.renders_dir(), "v[0-9][0-9][0-9].project.json"))):
+    want = form_shape(ctx.P)
+    for pj in sorted(glob.glob(os.path.join(ctx.renders_dir(), "v[0-9][0-9][0-9].project.json")), reverse=True):
         try:
             Rj = json.load(open(pj))
         except Exception:
             continue
-        if Rj.get("arrangement") == (ctx.P or {}).get("arrangement") and Rj.get("patterns") == ctx.P.get("patterns"):
-            ver = os.path.basename(pj).split(".")[0]
-            if ver == cur["ver"]:
-                return None
-            pm = pj.replace(".project.json", ".premaster.wav")
-            return pm if os.path.exists(pm) else pj.replace(".project.json", ".wav")
+        ver = os.path.basename(pj).split(".")[0]
+        if ver == cur["ver"] or has_mix(Rj) or form_shape(Rj) != want:
+            continue
+        pm = pj.replace(".project.json", ".premaster.wav")
+        wav = pm if os.path.exists(pm) else pj.replace(".project.json", ".wav")
+        if os.path.exists(wav):
+            return wav
     return None
 
 
@@ -967,7 +989,8 @@ def section_contour(ctx, step, p):
         return n
     ref = _reference_render(ctx)
     if not ref:
-        return skip("no earlier render of the same arrangement to compare with")
+        return skip("no pre-mix render of the current form (a render with the mix layer empty and the same "
+                    "sections, bars and play lists) to compare with")
     import seams as SM
     spans = section_spans(ctx)
     a = _contour(audio(ctx, "premaster"), spans)

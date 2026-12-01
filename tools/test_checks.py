@@ -1052,6 +1052,53 @@ def test_carried_jump_reads_no_ride_as_0_db():
     assert r.get("fail") and r["value"]["db"] == 9, r
 
 
+def test_section_contour_reference_is_the_pre_mix_render(tmp_path):
+    """`mix.section_contour` (029, G4): the reference is the latest render made before the mix layer had content,
+    matched on the form's keys (name, bars, play), never a render with the mix set; a detail re-run that only changes
+    `auto` keeps it (029: the check skipped, then passed against the mix one round earlier)."""
+    import checks.audio as AU
+    rd = tmp_path / "renders"
+    rd.mkdir()
+    arr = [{"name": "verse", "bars": 4, "play": ["beat"]}, {"name": "chorus", "bars": 4, "play": ["beat", "tune"]}]
+
+    def proj(auto, mix=False, bars=4):
+        a = [dict(x, bars=bars if x["name"] == "verse" else x["bars"]) for x in arr]
+        a[1]["auto"] = {"snare": {"gain_db": auto}}
+        P = {"bpm": 120, "tracks": {"snare": {"inst": {"type": "snare"}}}, "patterns": {}, "arrangement": a}
+        if mix:
+            P["tracks"]["snare"]["gain_db"] = -8.5
+            P["mix"] = {"returns": {"hall": {"type": "reverb"}}}
+        return P
+
+    def write(ver, P):
+        (rd / f"{ver}.project.json").write_text(json.dumps(P))
+        (rd / f"{ver}.premaster.wav").write_bytes(b"")
+
+    write("v001", proj(-1, bars=8))        # an older form: verse 8 bars
+    write("v002", proj(-2))                # Detail's first render, before the mix
+    write("v003", proj(-3))                # Detail's second render, before the mix: the reference
+    write("v004", proj(-3, mix=True))      # the first mix
+    write("v005", proj(-4, mix=True))      # the mix after detail round 2 changed only auto, exactly as now
+    write("v006", proj(-4, mix=True))      # the current render
+
+    class C:
+        P = proj(-4, mix=True)
+        render = {"ver": "v006"}
+
+        @staticmethod
+        def renders_dir():
+            return str(rd)
+    ref = AU._reference_render(C)
+    assert ref and os.path.basename(ref) == "v003.premaster.wav", ref
+    (rd / "v003.project.json").unlink()
+    assert os.path.basename(AU._reference_render(C)) == "v002.premaster.wav"
+    for v in ("v002",):
+        (rd / f"{v}.project.json").unlink()
+    assert AU._reference_render(C) is None   # v001 has another form; v004 and v005 are mixed
+    assert AU.has_mix({"tracks": {"a": {"pan": 0.2}}}) and not AU.has_mix({"tracks": {"a": {"inst": {}}},
+                                                                            "genre": "rock"})
+
+
 def test_articulate_per_section():
     """A head pattern reused in the out-head can be played differently there (028: the out-head came out softer
     than the brief asked, articulation being per pattern): performance's articulate key "<pattern>@<section>",
