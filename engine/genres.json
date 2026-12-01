@@ -1360,7 +1360,7 @@
         "mono_below": 80.0,
         "max_low_boost_db": 0.0,
         "dynamics": "normal",
-        "note": "measured -14.1 est. LUFS (middle half -15.8 to -12.5) on reissues; 6-10 dB less below 100 Hz and 3.5-11.5 dB less from 8 kHz up than the revival curve; no low-end boosts (the low end is the leanest and most spread part: 8.7 dB middle half); narrow or mono is a mix decision"
+        "note": "measured -14.1 est. LUFS (middle half -15.8 to -12.5) on reissues; 7-11 dB less at 31.5-80 Hz and 3-11.5 dB less from 6.3 kHz up than the revival curve; no low-end boosts (the low end is the leanest and most spread part: 8.7 dB middle half); narrow or mono is a mix decision"
       }
     },
     "length": "2:45-4:15, aim 3:00-4:00 (measured: revival albums median 3:31, middle half 3:00-4:02; instrumental records 3:21, 2:48-4:04); strand classic 2:10-3:15 (median 2:46, middle half 2:22-3:09)",
