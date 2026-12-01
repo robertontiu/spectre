@@ -1,4 +1,4 @@
-"""The verified carol melodies of docs/CAROLING.md ("Verified melodies") as engine note strings, and the check
+"""The verified carol melodies of docs/genres/caroling/melody.md ("The verified tunes") as engine note strings, and the check
 project that plays them (examples/caroling/project.json). Rebuild: python3 examples/caroling/check/melodies.py
 
 Grid: a carol bar of three beats (6/8 felt as two dotted quarters, or 3/4) is 12 steps, so 4 carol bars = 3 engine bars.

@@ -19,7 +19,3 @@ The values of the two steps it merges: Harmony 50 / 50 (75 / 25 for a given tune
 ## Checks needed
 
 The check sets of [harmony.md](harmony.md) and [melody.md](melody.md); `scope.layer_ownership` configured with both layers; `ledger.tempo_key_lock` in this step's block.
-
-## Sources
-
-- [V] Mossman, step 1 (the arranger starts from a song and its lead sheet): [workflow.md](workflow.md).

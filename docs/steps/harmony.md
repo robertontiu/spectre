@@ -46,7 +46,7 @@ Conventions: [README.md](README.md). Written together with a melody, this step r
 - **harmony.general.R16** [guide] A harmonic surprise lands only if every part turns on that beat. Note it for Parts as an open item, so no pedal or ostinato is left on the old chord by accident. *Source:* LESSONS.md session 018 [R].
 - **harmony.general.R17** [guide] Give damage or colour one cause: one foreign note that travels (a drone, then the bass, then the harmony, then the melody) means more than several unrelated alterations. *Source:* LESSONS.md session 011 [R].
 - **harmony.general.R18** [guide] In modal and static harmony, keep out the chords that would turn the mode into a key (a strong dominant drags a Dorian vamp to minor). Movement then comes from the bass, the upper structure and the texture, not from the changes. *Source:* [B: Levine 1995, modal harmony]; [I].
-- **harmony.general.R19** [guide] Where the tune is given, harmonise under its strong beats, keep the roots and functions the tradition expects on their bars, and colour inside that. *Source:* JAZZ.md "Harmony: keeping the chords and re-voicing them" [R].
+- **harmony.general.R19** [guide] Where the tune is given, harmonise under its strong beats, keep the roots and functions the tradition expects on their bars, and colour inside that. *Source:* docs/genres/jazz_cool/README.md "Harmony" [R].
 
 ## Rule room
 
@@ -92,7 +92,7 @@ The control gave the whole chart, so 024-027 say nothing about writing one. They
 
 ## Sources
 
-- [R] docs/PRODUCTION.md 4 (Cheung et al. 2019), 4b (key changes and preparation), 4c (Farbood 2012; Lerdahl 2001; Lerdahl & Krumhansl 2007); docs/CRAFT.md 4; docs/JAZZ.md "Harmony"; docs/LESSONS.md sessions 011, 012, 018, 019, 021; docs/v2/producer-workflow.md 3-5.
+- [R] docs/PRODUCTION.md 4 (Cheung et al. 2019), 4b (key changes and preparation), 4c (Farbood 2012; Lerdahl 2001; Lerdahl & Krumhansl 2007); docs/CRAFT.md 4; docs/genres/jazz_cool/README.md "Harmony"; docs/LESSONS.md sessions 011, 012, 018, 019, 021; docs/v2/producer-workflow.md 3-5.
 - [B] F. Lerdahl, R. Jackendoff (1983), *A Generative Theory of Tonal Music* (harmonic rhythm among the metrical preference rules); D. Temperley (2001), *The Cognition of Basic Musical Structures*, MIT Press.
 - [B] D. Tymoczko (2011), *A Geometry of Music*, Oxford UP (efficient voice leading among five features shared by tonal styles).
 - [B] T. de Clercq, D. Temperley (2011), A corpus analysis of rock harmony, *Popular Music* 30(1): 47-70.

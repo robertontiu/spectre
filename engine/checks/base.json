@@ -468,7 +468,7 @@
     ],
     "ranges": null
    },
-   "source": "genre configs (for jazz: measured, JAZZ.md)",
+   "source": "genre configs (for jazz: measured, docs/genres/jazz_*/README.md)",
    "rules": [
     "groove.general.R1"
    ],
@@ -1577,7 +1577,7 @@
    "params": {
     "share": 1.0
    },
-   "source": "JAZZ.md; Wikipedia [V]",
+   "source": "docs/genres/jazz_*/README.md; Wikipedia [V]",
    "rules": [],
    "what": "each section between intro and tag maps to whole sections of the declared chorus form, in order",
    "genre_check": true,
@@ -1596,7 +1596,7 @@
      "play"
     ]
    },
-   "source": "JAZZ.md",
+   "source": "docs/genres/jazz_*/README.md",
    "rules": [],
    "what": "per pair of successive choruses, the number of declared fields that differ",
    "genre_check": true,
@@ -1636,7 +1636,7 @@
      32
     ]
    },
-   "source": "Wikipedia [V]; JAZZ.md",
+   "source": "Wikipedia [V]; docs/genres/jazz_*/README.md",
    "rules": [],
    "what": "a declared chorus form with section letters; its bar count against the table, or irregular with a reason",
    "genre_check": true,
@@ -1648,7 +1648,7 @@
    "params": {
     "share": 0.9
    },
-   "source": "JAZZ.md; hand-tuned",
+   "source": "docs/genres/jazz_*/README.md; hand-tuned",
    "rules": [],
    "what": "per bar, the root on beat 1 against the given source (equal, or a tritone away on a dominant)",
    "genre_check": true,
@@ -1660,7 +1660,7 @@
    "params": {
     "max": 2
    },
-   "source": "JAZZ.md; hand-tuned",
+   "source": "docs/genres/jazz_*/README.md; hand-tuned",
    "rules": [],
    "what": "chords marked tritone_sub per chorus",
    "genre_check": true,
@@ -1672,7 +1672,7 @@
    "params": {
     "share": 0.8
    },
-   "source": "JAZZ.md; hand-tuned",
+   "source": "docs/genres/jazz_*/README.md; hand-tuned",
    "rules": [],
    "what": "share of chords with a 6th, 7th or extension",
    "genre_check": true,
@@ -1802,7 +1802,7 @@
      "jazzsnare"
     ]
    },
-   "source": "JAZZ.md",
+   "source": "docs/genres/jazz_*/README.md",
    "rules": [],
    "what": "drum voices sounding per section against the form's drum_tools",
    "genre_check": true
@@ -1891,7 +1891,7 @@
     "max_leads": 2,
     "max_compers": 2
    },
-   "source": "JAZZ.md; hand-tuned",
+   "source": "docs/genres/jazz_*/README.md; hand-tuned",
    "rules": [],
    "what": "instruments by role (the kit counts as one)",
    "genre_check": true
@@ -1900,7 +1900,7 @@
    "steps": [],
    "severity": "off",
    "params": {},
-   "source": "JAZZ.md census",
+   "source": "docs/genres/jazz_swing_combo/README.md (census)",
    "rules": [],
    "what": "no track has layers or a declared double",
    "genre_check": true
@@ -1991,7 +1991,7 @@
    "params": {
     "max": 1
    },
-   "source": "JAZZ.md",
+   "source": "docs/genres/jazz_*/README.md",
    "rules": [],
    "what": "chord instruments sounding per chorus outside shout",
    "genre_check": true,
@@ -2003,7 +2003,7 @@
    "params": {
     "share": 1.0
    },
-   "source": "JAZZ.md",
+   "source": "docs/genres/jazz_*/README.md",
    "rules": [],
    "what": "comp onsets at the form's marked kicks",
    "genre_check": true,
@@ -2037,7 +2037,7 @@
     ],
     "within_ms": 12
    },
-   "source": "published measurements via JAZZ.md; edges hand-tuned",
+   "source": "published measurements via docs/genres/jazz_*/README.md; edges hand-tuned",
    "rules": [],
    "what": "the lead's push_ms against the tempo band; performed lead offbeats against the ride's",
    "genre_check": true
@@ -2093,7 +2093,7 @@
    "params": {
     "max_returns": 2
    },
-   "source": "JAZZ.md",
+   "source": "docs/genres/jazz_*/README.md",
    "rules": [],
    "what": "number of returns; every instrument but a voice sends to a space",
    "genre_check": true,

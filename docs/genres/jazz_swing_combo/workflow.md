@@ -25,15 +25,15 @@ Codes: B Brief, P Palette, H Harmony, M Melody, F Form, G Groove, A Parts, X Per
 | Position | Why it is here | Evidence |
 |---|---|---|
 | B first | the feeling and the frame come first in every workflow family | producer-workflow.md 4 [R] |
-| (P) second, light | a combo's instruments are conventional; choosing them is casting, not sound design. The brief already names the ensemble | producer-workflow.md 3 ("in acoustic genres it collapses into instrumentation") [R]; JAZZ.md census: four instruments, no overdubs [R] |
+| (P) second, light | a combo's instruments are conventional; choosing them is casting, not sound design. The brief already names the ensemble | producer-workflow.md 3 ("in acoustic genres it collapses into instrumentation") [R]; the v1 jazz brief census: four instruments, no overdubs [R] |
 | H before M | an original head is written on changes (the contrafact tradition: a new head on existing changes); a standard arrives with its changes. The **chorus form** (12, 16 or 32 bars) belongs to the changes | producer-workflow.md 6 [R, B: Berliner 1994]; "When soloing, a performer ... creates a new melodic line to fit a song's chord progression" [V: Wikipedia "Jazz improvisation"] |
-| M after H, before F | the head is the composed line; the roadmap is built from whole choruses of it | Berliner via JAZZ.md "Form and arrangement" [R] |
-| F before G and A | a head arrangement is an agreed roadmap, not a score: "a memorized (unwritten) arrangement", "worked out by the players themselves" [V: Wikipedia "Head arrangement"]. What changes per chorus (brushes or sticks, two-feel or walking, who leads) is decided as the roadmap, and the rhythm section then plays it | JAZZ.md "Form and arrangement": "something changes every chorus" [R] |
-| G before A | the ride and the hi-hat are the time every other player places against (the bass within about 2 ms of the ride) | Hofmann et al. 2017 via JAZZ.md [R] |
+| M after H, before F | the head is the composed line; the roadmap is built from whole choruses of it | Berliner via the v1 jazz brief "Form and arrangement" [R] |
+| F before G and A | a head arrangement is an agreed roadmap, not a score: "a memorized (unwritten) arrangement", "worked out by the players themselves" [V: Wikipedia "Head arrangement"]. What changes per chorus (brushes or sticks, two-feel or walking, who leads) is decided as the roadmap, and the rhythm section then plays it | the v1 jazz brief "Form and arrangement": "something changes every chorus" [R] |
+| G before A | the ride and the hi-hat are the time every other player places against (the bass within about 2 ms of the ride) | Hofmann et al. 2017 via the v1 jazz brief [R] |
 | A before X | "when one instrumentalist ... is doing a solo, the other ensemble members play accompaniment parts"; in small groups the rhythm section improvises them ("comping") [V: Wikipedia "Jazz improvisation"]. For step agents the time-keeping parts are written first, then the lead plays over them | the order is the research's inference: real players do all three at once (producer-workflow.md 9, point 2) [I] |
 | X creates the solos | improvising is composing and performing at once; the solo's notes do not belong to Melody | Berliner [B]; V2 2.1 [R] |
 | D skipped | fills and set-ups are the drummer's playing; endings belong to the roadmap; there are no risers | producer-workflow.md 6 [R, I] |
-| Mix, Master | one room, dynamics kept | JAZZ.md "Mixing", "Mastering per strand" [R] |
+| Mix, Master | one room, dynamics kept | the v1 jazz brief "Mixing", "Mastering per strand" [R] |
 
 **What sessions 022-027 add (v1 runs of this strand) [R]:**
 - The v1 DETAIL stage spent its moves on fills, ensemble kicks, the break's approach, the ending's cymbal and the ritardando (sessions 024, 026, 027). Each of those has an owner in the row above (Groove, Parts, Form, Performance), so skipping Detail loses nothing. The mapping is in [detail.md](detail.md).
@@ -45,10 +45,10 @@ Codes: B Brief, P Palette, H Harmony, M Melody, F Form, G Groove, A Parts, X Per
 | From | To | When | Evidence |
 |---|---|---|---|
 | Performance | Parts (and back) | the solo exists, and the comping written before it does not answer it: it plays through the soloist's phrases or leaves the gaps empty | soloists "rely upon rhythm section players to improvise appropriate rhythmic feels or grooves" (Monson, via producer-workflow.md 2.5) [R] |
-| Melody | Harmony | the head wants a different chord; a given tune's bar needs an approach chord or a substitute | Levine via JAZZ.md "Harmony" [R] |
+| Melody | Harmony | the head wants a different chord; a given tune's bar needs an approach chord or a substitute | Levine via the v1 jazz brief "Harmony" [R] |
 | Mix | Parts or Performance | a section's level or density is wrong and the cause is played (velocities, comp density, a busy line) | session 027 [R]; producer-workflow.md 4 (Mix → Parts is the commonest real loop-back) [R] |
 | Master | Mix | the limiter's largest gain reduction is over the limit at one place | sessions 023, 027 [R] |
-| Groove | Harmony (tempo only) | the proposed tempo makes the ride pattern rush or drag; the swing ratio depends on the tempo, so a tempo change is a groove matter but Harmony holds the lock | groove.general.R20; JAZZ.md "The swing feel in numbers" [R, I] |
+| Groove | Harmony (tempo only) | the proposed tempo makes the ride pattern rush or drag; the swing ratio depends on the tempo, so a tempo change is a groove matter but Harmony holds the lock | groove.general.R20; the v1 jazz brief "The swing feel in numbers" [R, I] |
 
 **Scheduling problem (open, for the build).** X ↔ A is not an exception in this genre; it happens on every track that has a solo. With V2 7.2's budget (4 reopenings per track, 2 per edge) one planned Parts re-run uses a quarter of it. Proposal: the manifest marks `performance → parts` as a **planned** loop-back that runs once without counting against the budget; a second one counts. Until that exists, Parts writes solo-section comping deliberately sparse ([parts.md](parts.md) R9) so that the loop-back is often not needed.
 
@@ -57,8 +57,8 @@ Codes: B Brief, P Palette, H Harmony, M Melody, F Form, G Groove, A Parts, X Per
 Highest first. A conflict between two steps is settled for the higher one unless a lock or a ruling says otherwise.
 
 1. **Melody** (the head). A given tune is never bent; an original head is the track's identity.
-2. **Performance** (the lead and the solos). "The voice carries the song" [R: JAZZ.md]; V2 7.3 names jazz: melody and lead beat mix concerns.
-3. **Groove** (the time). "Get the time wrong and nothing else will save it" [R: JAZZ.md, opening]. The per-player swing and placement are measured values, so they outrank everything that is taste.
+2. **Performance** (the lead and the solos). "The voice carries the song" [R: the v1 jazz brief]; V2 7.3 names jazz: melody and lead beat mix concerns.
+3. **Groove** (the time). "Get the time wrong and nothing else will save it" [R: the v1 jazz brief, opening]. The per-player swing and placement are measured values, so they outrank everything that is taste.
 4. **Harmony.** Roots and functions stay on their bars; colour yields to the melody (M → H).
 5. **Form.** The roadmap serves the head and the solos, not the reverse.
 6. **Parts.** Comping and bass answer the lead and the form (X ↔ A resolves for X).
@@ -66,7 +66,7 @@ Highest first. A conflict between two steps is settled for the higher one unless
 8. **Mix.**
 9. **Master.**
 
-Positions 1, 2 and 8 follow V2 7.3 and JAZZ.md [R]. The order of 3-7 is this file's inference from the loop-backs above [I]: each loop-back's requester ranks above its target, except Mix and Master, which rank last because their requests are reports of a fault, not a claim to win.
+Positions 1, 2 and 8 follow V2 7.3 and the v1 jazz brief [R]. The order of 3-7 is this file's inference from the loop-backs above [I]: each loop-back's requester ranks above its target, except Mix and Master, which rank last because their requests are reports of a fault, not a claim to win.
 
 ## Variants that do not change the order
 
@@ -88,5 +88,5 @@ Positions 1, 2 and 8 follow V2 7.3 and JAZZ.md [R]. The order of 3-7 is this fil
 ## Sources
 
 - [V] Wikipedia, "Head arrangement": https://en.wikipedia.org/wiki/Head_arrangement ; "Jazz improvisation": https://en.wikipedia.org/wiki/Jazz_improvisation (opened 2026-11-30).
-- [R] docs/v2/producer-workflow.md 2.5, 3-6, 8, 9; docs/V2.md 2.1-2.3, 7; docs/JAZZ.md; docs/LESSONS.md session 021; sessions 022-027 (journals and state files); prompts/control/.
+- [R] docs/v2/producer-workflow.md 2.5, 3-6, 8, 9; docs/V2.md 2.1-2.3, 7; the v1 jazz brief; the v1 lessons log session 021; sessions 022-027 (journals and state files); prompts/control/.
 - [B] P. Berliner (1994), *Thinking in Jazz*; I. Monson (1996), *Saying Something*; M. Levine (1995), *The Jazz Theory Book*. Not re-opened.

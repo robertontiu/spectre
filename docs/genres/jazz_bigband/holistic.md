@@ -11,8 +11,8 @@ Genre config for [docs/steps/holistic.md](../../steps/holistic.md). Read that do
 ## Rules
 
 - **holistic.jazz_bigband.R1** [tool] After the pass the high point is still the loudest section and every chair still has its rests. *Checks:* `form.high_point`, `parts.horn_rest` (both inside `holistic.no_regression`). *Source:* [form.md](form.md) R2; [parts.md](parts.md) R3.
-- **holistic.jazz_bigband.R2** [judge] No change record cites only a `warn` result of `coherence.two_songs`, `events.drought_bars` or `events.highlight_drought` as its cause. *Source:* control-run1-analysis.md 6 (measured on the combo control) [R].
-- **holistic.jazz_bigband.R3** [guide] Thin before you lower: take a chair or a background out before turning a section down. *Source:* PRODUCTION.md 2, point 7 [R]; Mossman ("simpler is better") [V].
+- **holistic.jazz_bigband.R2** [judge] No change record cites only a `warn` result of `coherence.two_songs`, `events.drought_bars` or `events.highlight_drought` as its cause. *Source:* [R S16]
+- **holistic.jazz_bigband.R3** [guide] Thin before you lower: take a chair or a background out before turning a section down. *Source:* [R S40]; [V S2]
 
 ## Rule room
 
@@ -27,7 +27,3 @@ Genre config for [docs/steps/holistic.md](../../steps/holistic.md). Read that do
 | `holistic.change_budget`, `holistic.change_has_cause`, `holistic.locks_intact`, `holistic.contour_delta`, `scope.layer_ownership` | as shared | shared defaults | shared | shared R1, R2, R4-R6 |
 
 `holistic.change_budget` note: 5% of note events in the `parts` layer of a 13-horn chart is a large number of notes; the shared share stands until a track shows otherwise.
-
-## Sources
-
-- [R] docs/v2/control-run1-analysis.md 6; docs/PRODUCTION.md 2. [V] Mossman ([workflow.md](workflow.md)).
