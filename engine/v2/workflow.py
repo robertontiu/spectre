@@ -32,6 +32,9 @@ Schema (every key but `about`, `source`, `light`, `either_order`, `tempo_key` an
     "tempo_key": "harmony",                optional: the layer that locks tempo and key. Derived when absent (the
                                            first musical layer of the first unit that owns one, V2 2.1: "proposed in
                                            Brief, then locked by the first musical step"); validated when present
+    "voice_keeps_lead": "reason",          optional (V2 9): in voice mode a sung vocal usually REPLACES the instrument
+                                           lead; a genre whose research keeps the instrument lead beside the vocal
+                                           (joc: the violin leads, the voice sings the slow opening) says so here
     "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {"master": "opus"}}
                                            the model per step (V2 section 10). A session's creative-model override
                                            (prompt time, `tools/v2.py init --creative-model`) replaces the creative
@@ -47,6 +50,7 @@ both are merges (psytrance: Loop[P+G] then [P+M]); its layer is then owned by ea
   unit_of(wf, step)      the first unit id that runs a step (None if skipped)
   units_of(wf, step)     every unit id that runs a step, in run order
   tempo_layer(wf)        the layer that holds bpm and key
+  voice_keeps_lead(wf)   the genre's reason to keep the instrument lead beside a sung vocal (None = the vocal replaces it)
   model_for(wf, unit, role="creative", override=None)
   steps_run_cap(wf)      the hard cap on steps run per track: 2 x the number of units (V2 section 12)
 """
@@ -184,7 +188,7 @@ def validate(wf, folder=None):
     lib = L.lib()
     ids = L.step_ids()
     known = {"genre", "about", "source", "steps", "merge", "light", "either_order", "skip", "loops_back",
-             "priority", "bass", "tempo_key", "models", "_note"}
+             "priority", "bass", "tempo_key", "models", "voice_keeps_lead", "_note"}
     for k in wf:
         if k not in known and not k.startswith("_"):
             errs.append(f"unknown key '{k}'")
@@ -341,3 +345,9 @@ def describe(wf):
         lines.append(f"  loop-back: {e['from']} {'<->' if e.get('mutual') else '->'} {e['to']}  ({e.get('why', '')})")
     lines.append("  priority: " + (" > ".join("/".join(t) for t in wf["priority"]) or "-"))
     return "\n".join(lines)
+
+
+def voice_keeps_lead(wf):
+    """The genre's reason to keep an instrument lead beside a sung vocal in voice mode (V2 9), or None."""
+    v = (wf or {}).get("voice_keeps_lead")
+    return v if isinstance(v, str) and v.strip() else None

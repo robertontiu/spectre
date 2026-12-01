@@ -524,7 +524,7 @@ def cmd_lead_check(a):
     sdir = _sess(a)
     wf = SS.workflow_of(SS.load_state(sdir))
     layers = LY.read_layers(SS.paths(sdir)["project"])
-    errs, warns = LM.check(layers)
+    errs, warns = LM.check(layers, keeps_lead=W.voice_keeps_lead(wf))
     print(f"lead mode: {LM.mode_of(layers)}")
     for w in warns:
         print(f"warning: {w}")

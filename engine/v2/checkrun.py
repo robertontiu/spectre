@@ -90,7 +90,8 @@ def builtin(sdir, unit, wf, layers):
     own = LIB.layers() if u["layers"] == "all" else u["layers"]
     out = []
     try:
-        errs, _ = LY.validate(layers, tempo_layer=W.tempo_layer(wf), bass=wf["bass"], complete=True)
+        errs, _ = LY.validate(layers, tempo_layer=W.tempo_layer(wf), bass=wf["bass"], complete=True,
+                             keeps_lead=W.voice_keeps_lead(wf))
     except Exception as e:
         errs = [f"layers: {e}"]
     for e in errs:

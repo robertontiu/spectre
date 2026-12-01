@@ -73,7 +73,7 @@ TOP = {"title": "brief", "about": "brief", "seed": "brief", "seeds": "brief", "v
        "bpm": TEMPO, "key": TEMPO, "swing": "groove", "arrangement": "form", "form": "form", "fx_model": "detail",
        "genre": "mix", "mix": "mix", "buses": "mix", "master": "master"}
 TRACK = {}
-for _ly, _ks in {"palette": ("inst", "layers", "preset", "role", "rumble", "choke", "choke_by"),
+for _ly, _ks in {"palette": ("inst", "layers", "preset", "role", "rumble", "choke", "choke_by", "vox"),
                  "groove": ("swing", "swing8", "dyn", "roll_pitch"),
                  "performance": ("push_ms", "humanize_ms", "humanize", "vel_jitter", "legato"),
                  "mix": ("gain_db", "pan", "width", "fx", "eq", "send_reverb", "send_delay", "reverb_predelay_ms",
@@ -361,7 +361,7 @@ def _inst_type(tr):
     return None
 
 
-def validate(layers, tempo_layer=None, bass=None, complete=False):
+def validate(layers, tempo_layer=None, bass=None, complete=False, keeps_lead=None):
     """(errors, warnings) for a whole layer set: each layer on its own, then across layers."""
     errs, warns = [], []
     tempo = _tempo_holder(layers, tempo_layer)
@@ -431,7 +431,7 @@ def validate(layers, tempo_layer=None, bass=None, complete=False):
                 errs.append(f"{ly}: pattern '{p}' plays the bass ({', '.join(t for t, _ in hit)}), which this genre "
                             f"keeps in {', '.join(sorted({h for _, h in hit}))}")
     from . import leadmode as LM  # the lead mode against palette, melody, performance (V2 9)
-    le, lw = LM.check(layers)
+    le, lw = LM.check(layers, keeps_lead=keeps_lead)
     errs += le
     warns += lw
     if tempo and not any(k in layers.get(tempo, {}) for k in ("bpm",)):
