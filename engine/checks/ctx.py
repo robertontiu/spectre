@@ -605,7 +605,7 @@ class Ctx:
         if key in self.c:
             return self.c[key]
         done = os.path.join(out, "done.json")
-        if not os.path.exists(done):
+        if not os.path.exists(done) or _cached_rc(done) != 0:   # a failed run is retried: a crash, or an engine fix since
             os.makedirs(out, exist_ok=True)
             args = [sys.executable, os.path.join(ENGINE, "studio.py"), "listen", "--wav", wav]
             args += [f"--{m}" for m in mode.split("+")] + list(extra)
@@ -627,6 +627,13 @@ class Ctx:
                     res[fn.split(".")[0]] = json.load(open(jp))
         self.c[key] = res
         return res
+
+
+def _cached_rc(done):
+    try:
+        return json.load(open(done)).get("rc")
+    except (OSError, ValueError):
+        return None
 
 
 def _same_project(P, R):

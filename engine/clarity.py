@@ -175,9 +175,11 @@ def analyse(stems, roles, mix, target, eqmap, peak, layers=None):
     """stems: {name: (28, frames) power}; roles: {name: (role, inferred)}; mix: mono premaster of the span;
     layers: {stack: {layer: (role, (28, frames) power)}} for the stack view."""
     names = list(stems)
+    tot = np.array([float(stems[n].sum()) for n in names])
+    if not names or not tot.max() > 0:   # a section where nothing sounds (a stop, or parts not written yet)
+        return dict(sounding=[], census=[], crest_db={}, stems=[], stacks=[], flags=["nothing sounds in this span"])
     P = np.stack([stems[n] for n in names])                          # (S, 28, T)
-    tot = P.sum(axis=(1, 2))
-    loud = tot.max() if len(tot) else 1.0
+    loud = tot.max()
     keep = tot > loud * 10 ** (-SOUNDING_DB / 10)
     names = [n for n, k in zip(names, keep) if k]
     P = P[keep]
@@ -399,6 +401,8 @@ def run(a, renders, latest, meta):
         if genre in gs:
             target = gs[genre]["master"]["target"]
     lv = section_levels(meta)
+    if not lv:
+        raise SystemExit("--clarity: the render's meta lists no sections (render again)")
     top = max(lv.values())
     sections = meta["sections"]
     if a.bars:

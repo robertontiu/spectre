@@ -707,3 +707,46 @@ def test_chord_fit_implied_fifth_and_bank_range():
         genre = "jazz_swing_combo"
         tracks = {"g": {"role": "lead", "inst": {"type": "bank", "role": "archtop_guitar"}}}
     assert MU._pool_range(C(), "g") is not None
+
+
+def test_chorus_grid_split_chorus():
+    """A chorus split into named parts passes when its parts cover the form in order; a lone middle part fails."""
+    def run(rows):
+        arr = [{"name": n, "bars": b, "play": []} for n, b, _ in rows]
+        sec = {n: {"chorus": c} for n, _, c in rows if c}
+        L = {"harmony": {"bpm": 116, "key": "F major", "charts": {"A": "F:128"},
+                         "marks": {"chorus_form": {"form": "AABA", "bars": 32}}},
+             "form": {"arrangement": arr, "marks": {"sections": sec}}}
+        ctx = Ctx(None, unit="form", steps=["form"], layers=L, genre="jazz_swing_combo")
+        return RG.get("form.chorus_grid").fn(ctx, "form", {"share": 1.0})
+    head = [("head_A1", 8, {"n": 1, "covers": "A"}), ("head_A2", 8, {"n": 1, "covers": "A"}),
+            ("head_B", 8, {"n": 1, "covers": "B"}), ("head_A3", 8, {"n": 1, "covers": "A"})]
+    out = [("valley", 16, {"n": 2, "covers": "AA"}), ("out_B", 8, {"n": 2, "covers": "B"}),
+           ("out_A3", 8, {"n": 2, "covers": "A"})]
+    r = run(head + out)
+    assert r["fail"] is False and not r.get("items"), r
+    r = run([("solo", 32, {"n": 1, "covers": "AABA"}), ("lone_B", 8, {"n": 2, "covers": "B"})])
+    assert r["fail"] is True and r["items"] == ["lone_B: chorus 2 covers B, not whole sections of AABA in order"], r
+
+
+def test_clarity_silent_span():
+    """A span where nothing sounds reports so instead of crashing (Form runs before most parts exist)."""
+    import clarity as CL
+    import numpy as np
+    z = np.zeros((28, 40), dtype=np.float32)
+    for stems in ({}, {"guitar": z, "bass": z}):
+        r = CL.analyse(stems, {}, np.zeros(1000, dtype=np.float32), None, None, False)
+        assert r["sounding"] == [] and r["stems"] == [] and r["flags"], r
+        CL.report(dict(r, section="x", start_s=0, end_s=1, peak=False, seconds=0))
+
+
+def test_failed_listen_is_not_trusted_from_cache():
+    import tempfile
+    import checks.ctx as CX
+    d = tempfile.mkdtemp()
+    f = os.path.join(d, "done.json")
+    json.dump({"rc": 1, "stdout": "", "stderr": "boom"}, open(f, "w"))
+    assert CX._cached_rc(f) == 1
+    json.dump({"rc": 0, "stdout": "", "stderr": ""}, open(f, "w"))
+    assert CX._cached_rc(f) == 0
+    assert CX._cached_rc(os.path.join(d, "missing.json")) is None

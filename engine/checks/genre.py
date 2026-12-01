@@ -153,7 +153,7 @@ def chorus_grid(ctx, step, p):
     if not ss:
         return skip("no arrangement yet")
     inner = [s for s in ss if not any(k in s["name"] for k in ("intro", "tag", "ending", "coda", "outro"))]
-    bad, ok = [], 0
+    bad, ok, groups = [], 0, []
     for s in inner:
         if fsec(ctx, s["name"], "break") or fsec(ctx, s["name"], "stop"):
             ok += 1
@@ -163,13 +163,22 @@ def chorus_grid(ctx, step, p):
             bad.append(f"{s['name']}: no chorus mapping")
             continue
         cov = c["covers"]
-        if cov not in letters or not letters.endswith(cov) and not letters.startswith(cov) and cov != letters:
-            bad.append(f"{s['name']}: covers {cov}, not whole sections of {letters} in order")
-            continue
         if lb and abs(s["bars"] - lb * len(cov)) > 1e-6:
             bad.append(f"{s['name']}: {s['bars']} bars for {cov} ({lb * len(cov):g} expected)")
             continue
-        ok += 1
+        if groups and c["n"] is not None and groups[-1]["n"] == c["n"]:
+            groups[-1]["secs"].append(s["name"])
+            groups[-1]["cov"] += cov
+        else:
+            groups.append({"n": c["n"], "secs": [s["name"]], "cov": cov})
+    # One chorus may be split into named parts (head_A1 head_A2 head_B head_A3): its consecutive sections together
+    # must cover whole sections of the form in order, the full chorus or a part that starts or ends it.
+    for g in groups:
+        cov = g["cov"]
+        if cov == letters or cov in letters and (letters.startswith(cov) or letters.endswith(cov)):
+            ok += len(g["secs"])
+        else:
+            bad += [f"{n}: chorus {g['n']} covers {cov}, not whole sections of {letters} in order" for n in g["secs"]]
     sh = ok / max(len(inner), 1)
     return R(rnd(sh), p["share"], fail=sh < p["share"], items=bad)
 
