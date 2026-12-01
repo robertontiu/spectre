@@ -1312,10 +1312,26 @@ def chart_fidelity(ctx, step, p):
         pas.add(str(x))
     tot = ok = 0
     miss = []
+    bt = set(ctx.bass_tracks())
+
+    def home(n):
+        """The chord a note sounds against: a push (it starts in the last beat and ties over the change, and the next
+        chord takes it) belongs to the next chord."""
+        c = ctx.chord_at(tl, n["pos16"] + 0.5)
+        if c and n["pos16"] + n["dur16"] > c["e"] + 0.5 and c["e"] - n["pos16"] <= 4:
+            nx = ctx.chord_at(tl, c["e"])
+            if nx and n["midi"] % 12 in (_allowed_pcs(nx, _tensions(p), ctx.drone_pcs(nx["sec"])) or set()):
+                return nx
+        return c
+    at = {}
+    for n in ns:
+        h = home(n)
+        if h is not None:
+            at.setdefault(id(h), []).append(n)
     for c in tl:
         if c["e"] - c["s"] < p.get("min16", 4):
             continue
-        sn = [n for n in ns if c["s"] - 0.5 <= n["pos16"] < c["e"] - 0.5]
+        sn = at.get(id(c)) or []
         if not sn:
             continue
         tot += 1
@@ -1324,6 +1340,8 @@ def chart_fidelity(ctx, step, p):
         got = {n["midi"] % 12 for n in sn}
         stray = {g for g in got - allowed if not any(str(n["track"]) + ":" + str(round(n["pos16"])) in pas for n in sn)}
         defining = {(c["root"] + iv) % 12 for iv in c["ivs"] if iv % 12 in (3, 4, 10, 11)} if not dr else set()
+        if all(n["track"] in bt for n in sn):   # the bass alone (a strolling bar): judged for strays only
+            defining = set()
         if not stray and defining <= got | ({c["bass"]} if c["bass"] is not None else set()) | \
                 {n["midi"] % 12 for n in ctx.notes("written", ctx.bass_tracks()) if n["midi"] is not None and
                  c["s"] - 0.5 <= n["pos16"] < c["e"] - 0.5}:

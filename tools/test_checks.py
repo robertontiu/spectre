@@ -777,6 +777,11 @@ def test_parts_clarity_judges_own_stems_and_waits_for_pending(monkeypatch):
     assert not r["fail"] and "pending: solo_lead" in r["items"][0], r
     L["form"]["arrangement"][0]["play"] = ["solo_bass", "solo_kit"]
     assert _fn("clarity.role_empty")(_ctx(L), "mix", {"core": None})["fail"]
+    L["form"]["marks"] = {"sections": {"solo": {"lead": "none"}}}   # declared without a lead: not empty
+    cl["sections"][0]["flags"] = ["role empty in a peak section: vocal|lead|voice"]
+    assert not _fn("clarity.role_empty")(_ctx(L), "mix", {"core": None})["fail"]
+    cl["sections"][0]["flags"] = ["role empty in a peak section: bass|808"]
+    assert _fn("clarity.role_empty")(_ctx(L), "mix", {"core": None})["fail"]
 
 
 def test_chord_timeline_from_chorus_letters():

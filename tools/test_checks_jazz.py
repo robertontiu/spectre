@@ -744,3 +744,26 @@ def test_eqmaps_cool_and_contemporary():
     assert {"ep", "pad", "perc", "lead"} <= set(con["roles"]) and con["roles"]["kick"]["own"][0] == [50, 80]
     assert con["roles"]["ep"] != con["roles"]["keys"]                  # ep has its own row, not the keys alias
     assert mixbus.role_eq("jazz_cool", "horn") and mixbus.role_eq("jazz_contemporary", "ep")
+
+
+def test_chart_fidelity_push_and_strolling_bass():
+    """A note on the last eighth tied into the next chord is a push, judged against that chord (pilot 028: the
+    piano's E into C9); bars where only the bass plays are judged for strays, not for missing thirds."""
+    L = pianoless("Cmaj7:16 C#dim7:16 Dm7:16 G7:16")
+    roots = " ".join(f"{b * 64}:C2:16 {b * 64 + 16}:C#2:16 {b * 64 + 32}:D2:16 {b * 64 + 48}:G2:16" for b in range(2))
+    line = "0:E4:4 4:G4:4 8:B4:4 12:C5:2 14:G4:4 20:Bb4:4 24:C#4:4 28:E4:4 32:F4:4 36:A4:4 40:C5:4 44:D5:4 " \
+           "48:F4:4 52:B4:4 56:D5:4 60:G4:4"
+
+    def with_guitar(g):
+        P = copy.deepcopy(L)
+        P["palette"]["tracks"]["gtr"] = {"inst": {"type": "jazzguitar"}, "role": "guitar"}
+        for pt in P["parts"]["patterns"].values():
+            if "bass" in pt:
+                pt["bass"] = roots
+                if g:
+                    pt["gtr"] = g + " " + " ".join(f"{int(x.split(':')[0]) + 64}:{x.split(':', 1)[1]}" for x in g.split())
+        return P
+    ok(run("parts.chart_fidelity", with_guitar(line)))          # the G tied from Cmaj7 into C#dim7 is not a stray
+    r = run("parts.chart_fidelity", with_guitar(line.replace("14:G4:4", "14:Ab4:2")), share=1.0)
+    assert any("Cmaj7" in i and "undeclared" in i for i in r.get("items") or []), r   # no tie: a stray
+    ok(run("parts.chart_fidelity", with_guitar(None), share=1.0))                     # the bass alone

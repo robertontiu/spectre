@@ -380,6 +380,9 @@ def masked_share(ctx, step, p):
              fail=bool(hard), soft=bool(soft), items=hard + soft)
 
 
+LEAD_ALT = __import__("re").compile(r": [^:]*\b(lead|vocal|voice|vox)\b[^:]*$")
+
+
 @check("clarity.role_empty", needs=("render", "listen", "stems"))
 def role_empty(ctx, step, p):
     cl, e = _clar(ctx)
@@ -391,8 +394,7 @@ def role_empty(ctx, step, p):
     al = CL.role_vocabulary()[1]
     for sec in peak_rows(cl):
         pend = ctx.pending_plays(sec["section"])
-        if pend:   # a later step still owes patterns here: the empty role may be theirs, so a note, not a fail
-            n0 = len(bad)
+        n0 = len(bad)
         if core:
             have = {st.get("role") for st in sec.get("stems") or []}
             have |= {ly["role"] for stck in sec.get("stacks") or [] for ly in stck["layers"]}
@@ -401,7 +403,10 @@ def role_empty(ctx, step, p):
             bad += [f"{sec['section']}: {alt}" for alt in core if not any(a in have for a in alt.split("|"))]
         else:
             bad += [f"{sec['section']}: {f}" for f in sec.get("flags") or [] if f.startswith("role empty")]
-        if pend and len(bad) > n0:
+        if str(((ctx.marks("form").get("sections") or {}).get(sec["section"]) or {}).get("lead")) == "none":
+            new = [b for b in bad[n0:] if not LEAD_ALT.search(b)]   # form declared the section without a lead
+            bad[n0:] = new
+        if pend and len(bad) > n0:   # a later step still owes patterns here: the empty role may be theirs
             wait += [f"{b} (pending: {', '.join(pend)})" for b in bad[n0:]]
             del bad[n0:]
     note = None if core or cl.get("eqmap") else "no EQ map for the genre: no core roles to check"
