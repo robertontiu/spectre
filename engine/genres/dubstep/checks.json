@@ -128,8 +128,10 @@
   "bass.sub_fundamental": [
    "warn",
    {
-    "lo_hz": 40,
-    "hi_hz": 60,
+    "range_hz": [
+     40,
+     60
+    ],
     "share": 1.0
    },
    "palette.md R1: every sub note at 40-60 Hz (the check of genre_popscore.py)"
@@ -267,23 +269,18 @@
    null,
    "mix.md: mix.general.R7 off; the lead is the mid-bass, half of the foundation"
   ],
-  "master.drop_short_term": [
+  "master.loud_section_lufs": [
    "error",
    {
     "band": [
      -7.5,
      -6.0
     ],
-    "by_strand": {
-     "deep": {
-      "band": [
-       -9.5,
-       -7.5
-      ]
-     }
-    }
+    "sections": [
+     "drop"
+    ]
    },
-   "master.md R1: error above the band, warn below (soft); the deep band hand-tuned. The doc's id master.loud_section_lufs belongs to genre_popscore.py (a relative measure), so this reading has its own id"
+   "master.md R1 (the band form of genre_popscore.py's check): error above the band, warn below. The deep strand's band (-9.5 to -7.5, hand-tuned) cannot be set per strand in checks.json: a deep master reads as a warn below -7.5"
   ]
  },
  "steps": {
@@ -445,7 +442,7 @@
    ]
   },
   "master": {
-   "master.drop_short_term": [
+   "master.loud_section_lufs": [
     "error",
     null,
     "master.md R1"

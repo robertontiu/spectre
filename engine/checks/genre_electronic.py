@@ -1884,36 +1884,3 @@ def _loud_result(v, at, p, above_error):
 def loud_section(ctx, step, p):
     va, p, r = _loud(ctx, p)
     return r if r else _loud_result(va[0], va[1], p, p.get("above_error", False))
-
-
-
-
-@check("master.drop_short_term", needs=("render", "master"))
-def drop_short_term(ctx, step, p):
-    """Median short-term (3 s) loudness over the loudest drop section of the master (dubstep R1)."""
-    p = ov(ctx, p)
-    if p.get("enforce") is False:
-        return na(f"not enforced for the strand {strand(ctx)}")
-    n = A.need(ctx)
-    if n:
-        return n
-    x = A.audio(ctx, "master")
-    if x is None:
-        return R(None, p.get("band"), fail=True, note="no master render (run the master first)")
-    rs = render_sections(ctx)
-    drops = [rs[s["name"]] for s in secs(ctx) if sec_type(ctx, s) == "drop" and s["name"] in rs]
-    if not drops:
-        return skip("no drop section in the render")
-    m = A.meter()
-    best = None
-    for s in drops:
-        a, b = int(s["start"] * SR), int(s["end"] * SR)
-        st = [A.lufs(x[:, i:i + 3 * SR], m) for i in range(a, max(a + 1, b - 3 * SR + 1), SR)]
-        st = [v for v in st if v is not None]
-        if st and (best is None or np.median(st) > best[0]):
-            best = (float(np.median(st)), s["name"])
-    if best is None:
-        return skip("the drops are too short to measure")
-    lo, hi = p.get("band", [-7.5, -6.0])
-    v = best[0]
-    return R(rnd(v, 1), [lo, hi], fail=v > hi, soft=v < lo, note=f"median short-term loudness over {best[1]}")

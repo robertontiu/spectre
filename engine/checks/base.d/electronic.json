@@ -1,5 +1,5 @@
 {
- "_about": "Base entries of the checks in engine/checks/genre_electronic.py (techno, trance, psytrance, dubstep). Off here; engine/genres/<genre>/checks.json switches them on with the doc's thresholds. Sources and rules: docs/genres/<genre>/*.md 'Checks needed'. Three ids the docs name are shared with genre_popscore.py and configured there: bass.sub_fundamental, palette.kick_sub_tuning (dubstep palette); dubstep's loudest-drop reading is master.drop_short_term (popscore holds master.loud_section_lufs, a relative measure).",
+ "_about": "Base entries of the checks in engine/checks/genre_electronic.py (techno, trance, psytrance, dubstep). Off here; engine/genres/<genre>/checks.json switches them on with the doc's thresholds. Sources and rules: docs/genres/<genre>/*.md 'Checks needed'. Three ids the dubstep docs name are registered in genre_popscore.py and only configured here: bass.sub_fundamental, palette.kick_sub_tuning and master.loud_section_lufs (its `band` form).",
  "checks": {
   "groove.tempo_constant": {
    "steps": [],
@@ -829,24 +829,6 @@
     "master.psytrance.R1"
    ],
    "what": "integrated loudness of the master's loudest 120 s window against the strand's band (warn; error above `ceiling`)"
-  },
-  "master.drop_short_term": {
-   "steps": [],
-   "severity": "off",
-   "genre_check": true,
-   "primary": null,
-   "params": {
-    "band": [
-     -7.5,
-     -6.0
-    ],
-    "enforce": true
-   },
-   "source": "dubstep Mixgraph previews; engine test; the deep band is hand-tuned",
-   "rules": [
-    "master.dubstep.R1"
-   ],
-   "what": "median short-term (3 s) loudness over the loudest drop of the master (error above the band, warn below)"
   }
  }
 }

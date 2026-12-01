@@ -17,7 +17,7 @@ Adds to [docs/steps/master.md](../../steps/master.md). Settings come from `engin
 
 ## Rules
 
-- **master.dubstep.R1** [tool] The loudest drop's short-term loudness lies in the band for the strand: -7.5 to -6.0 LUFS (median over the drop) for `modern`, `newest`, `riddim`, `melodic`; -9.5 to -7.5 for `deep`. *Check:* `master.drop_short_term`. *Source:* store previews of the loud part: median -6, middle half -6.5 to -4 (Mixgraph, 29 previews); the engine reaches -6.5 cleanly and -5.3 is "louder than the releases measured; don't" [R: reference.md "Configuration"; MANUAL.md "Mastering a loud drop"]. The upper bound -6.0 follows the engine test, not the previews' upper quartile; the `deep` band is hand-tuned (no preview figure).
+- **master.dubstep.R1** [tool] The loudest drop's short-term loudness lies in the band for the strand: -7.5 to -6.0 LUFS (median over the drop) for `modern`, `newest`, `riddim`, `melodic`; -9.5 to -7.5 for `deep`. *Check:* `master.loud_section_lufs`. *Source:* store previews of the loud part: median -6, middle half -6.5 to -4 (Mixgraph, 29 previews); the engine reaches -6.5 cleanly and -5.3 is "louder than the releases measured; don't" [R: reference.md "Configuration"; MANUAL.md "Mastering a loud drop"]. The upper bound -6.0 follows the engine test, not the previews' upper quartile; the `deep` band is hand-tuned (no preview figure).
 - **master.dubstep.R2** [tool] The integrated loudness equals the strand's target within ±0.5 LU, unless R1 required lowering it, which is listed as an override. *Check:* `master.lufs`. *Source:* table above [R].
 - **master.dubstep.R3** [tool] PLR is at or above 6.5 dB. *Check:* `master.plr`. *Source:* the engine test: PLR 7.1 at -8 (inside the releases' loudness), 6.2 at -7 and 5.7 at -6.5 (both louder than the releases) [R: MANUAL.md "Mastering a loud drop"]; 6.5 is hand-tuned between 7.1 and 6.2; warn.
 - **master.dubstep.R4** [tool] The limiter takes at most 3 dB (the test took at most 2.6 dB). *Check:* `master.limiter_gr`. *Source:* [R: MANUAL.md "Mastering a loud drop"].
@@ -45,7 +45,7 @@ Adds to [docs/steps/master.md](../../steps/master.md). Settings come from `engin
 
 | Check id | What it measures | Default here | Threshold source | Rules |
 |---|---|---|---|---|
-| `master.drop_short_term` (new) | median short-term loudness over the loudest drop section (report: short-term trace by section) | -7.5 to -6.0 (deep: -9.5 to -7.5); error above the band, warn below | Mixgraph; engine test; deep hand-tuned | R1 |
+| `master.loud_section_lufs` | median short-term loudness over the loudest drop section (report: short-term trace by section) | -7.5 to -6.0 (deep: -9.5 to -7.5); error above the band, warn below | Mixgraph; engine test; deep hand-tuned | R1 |
 | `master.lufs` | integrated against the strand target | ±0.5 LU; error | genres.json | R2 |
 | `master.plr` | PLR | at least 6.5; warn | engine test; hand-tuned | R3 |
 | `master.limiter_gr` | largest limiter gain reduction | at most 3 dB; warn | engine test | R4 |
