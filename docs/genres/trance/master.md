@@ -57,7 +57,7 @@ With the kick built as a stack and soft-clipped in the mix (B), the master reach
 
 ## Rule room
 
-Fixed: the strand's settings, the loud-section band, -1 dBTP. Free: nothing beyond listed overrides with a measured reason.
+**Fixed 100% / free 0%**, as shared (tested). Fixed: the strand's settings, the loud-section band, -1 dBTP. Free: nothing beyond listed overrides with a measured reason. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

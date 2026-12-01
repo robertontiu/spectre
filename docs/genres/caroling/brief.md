@@ -42,6 +42,10 @@ Adds to [docs/steps/brief.md](../../steps/brief.md). Background: [reference/trad
 - **brief.caroling.R7** [guide] Take `wrong_feelings` from the genre's five neighbours: greeting-card kitsch, a shopping-mall jingle, a sad Christmas ballad, a church service, a novelty song. What separates each from the real thing is in tradition.md. *Source:* [R: tradition.md "Nearest wrong feelings"].
 - **brief.caroling.R8** [guide] A brief that names no era takes current practice: instruments back in the foreground, retro orchestral colour, a descant or a lift for the last verse, quieter than the year's pop. *Source:* [R: strands-and-masters.md "Current practice (2023-2026)"].
 
+## Rule room
+
+**Fixed 75% / free 25%**, as shared (hand-tuned). Fixed: the strand and its tie to `lead_mode`, the metre and the tempo stated in its beat, an ensemble that covers the four parts, a stated and verified source for the tune. Free: the feeling, the story and its places, which ensemble, the tempo and key proposals inside the ranges. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

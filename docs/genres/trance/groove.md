@@ -47,7 +47,7 @@ Straight 16ths: swing 0.5, `humanize_ms` 0-1 on the drums. In the `progressive` 
 
 ## Rule room
 
-Fixed: four on the floor, the bass between the kicks and on the roots, one tempo. Free: offbeat or rolling, the hats, the percussion.
+**Fixed 50% / free 50%**, as shared (inferred). Fixed: four on the floor, the bass between the kicks and on the roots, one tempo. Free: offbeat or rolling, the hats, the percussion. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

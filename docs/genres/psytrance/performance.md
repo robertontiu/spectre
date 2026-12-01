@@ -34,7 +34,7 @@ Evidence: [reference.md](reference.md) is the v1 brief carried whole; sections a
 
 ## Rule room
 
-Fixed: the leads move every block, the grid stays, the notes stay, rides agree with the form. Free: which parameters, how far, how fast.
+**Fixed 25% / free 75%**, as shared (tested). Fixed: the leads move every block, the grid stays, the notes stay, rides agree with the form. Free: which parameters, how far, how fast. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Ledger block (additions)
 

@@ -14,3 +14,7 @@ Where the nearest things live:
 | preludes and interludes of the primaș | Form marks them; Performance plays them |
 | a held bar where the violin lingers | Performance requests it from Groove + Parts ([workflow.md](workflow.md), change 2) |
 | claps, snaps, shouts entering | Groove (the dancers); Parts for calls and shouts (wordless ones are instruments in every mode) |
+
+## Rule room
+
+Not applicable: the step does not run.

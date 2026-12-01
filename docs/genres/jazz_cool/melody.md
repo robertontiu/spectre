@@ -29,6 +29,10 @@ Adds to [docs/steps/melody.md](../../steps/melody.md). The melody layer holds **
 - **melody.jazz_cool.R6** [guide] Start phrases off the downbeat and end them on a held note that is a colour of the chord (a ninth, a sixth). *Source:* [B: Levine 1995]; melody.general.R16.
 - **melody.jazz_cool.R7** [guide] For a contrafact, write the head so that it does not follow the borrowed tune's contour or rhythm: new changes of direction, new phrase lengths. *Source:* brief.general.R8; [I].
 
+## Rule room
+
+**Fixed 25% / free 75%** for an original head, as shared (tested). Fixed: bounds only (the lead's middle band, a head as long as the chorus form with marked pickups, the declared kind of head). Free: the line. **Fixed 100%** for a given tune. Reason for the higher value: the notes are the parsed source's (melody.general.R7). First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

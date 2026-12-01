@@ -38,6 +38,10 @@ No single plan is standard. What the sources and the reference lists show:
 - **form.jazz_contemporary.R6** [guide] One place where the cycle breaks (a bar of 4/4, a silence of one group) is the track's surprise; name it. *Source:* form.general.R15; incomplete cycles [V: Schumann 1.2].
 - **form.jazz_contemporary.R7** [guide] Let a solo take the track to its peak and the theme come back on top of it, instead of returning to a quiet head. *Source:* [I]; form.general.R16.
 
+## Rule room
+
+**Fixed 75% / free 25%**, as shared (tested and inferred). Fixed: every section on a named section form in whole cycles, with its bars counted in the piece's meter and in engine bars, a declared trajectory and exit for every solo section, the return of the opening cell or theme or a declared through-composed form. Free: the order, number and lengths of the sections, where the solos are, the arc. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

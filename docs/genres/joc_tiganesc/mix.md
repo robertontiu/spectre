@@ -50,6 +50,10 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). Background, the full EQ map and
 - **mix.joc_tiganesc.R7** [guide] Pan like a band on a small stage: violin just off centre, guitar to one side, claps and calls off-centre "like a dancer in the room", bass and drum in the middle. *Source:* [R: Configuration; voice-mode.md]; the layout is [I].
 - **mix.joc_tiganesc.R8** [guide] A wordless call has nothing to transcribe: measure its level against the band and look at the violin's phrase peaks to see that the call sits in the gaps. *Source:* [R: voice-mode.md "How to check"].
 
+## Rule room
+
+**Fixed 50% / free 50%**, as shared (tested). Fixed: light dynamics with no clipper, multiband or added air, one space for the band, calls 3-6 LU under the violin, a space that matches the brief's sound world. Free: the balance, the EQ, the size of the room inside the chosen taste. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

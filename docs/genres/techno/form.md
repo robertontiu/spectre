@@ -54,7 +54,7 @@ By strand: `default` one clear breakdown and a big re-entry; `hard` the full fiv
 
 ## Rule room
 
-Fixed: DJ ends, the kick's presence, the rate of change, one tempo, one freeze. Free: the number and order of sections, where the peak is, whether there is a breakdown at all in the strands that allow none.
+**Fixed 75% / free 25%**, as shared (tested and inferred). Fixed: DJ ends, the kick's presence, the rate of change, one tempo, one freeze. Free: the number and order of sections, where the peak is, whether there is a breakdown at all in the strands that allow none. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

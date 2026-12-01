@@ -42,6 +42,10 @@ Adds to [docs/steps/form.md](../../steps/form.md). Form owns the **roadmap**: ho
 - **form.jazz_cool.R7** [guide] A classical device (a canon at the bar, a fugue exposition on the head's first phrase, a rondo with the head as refrain) is available once per track, as the intro, the interlude or the plan itself. *Source:* [V: Carnegie Hall; Wikipedia "Cool jazz"].
 - **form.jazz_cool.R8** [guide] Prefer a second soloist or the ensemble passage to a longer solo when the track needs length. *Source:* [R: reference.md, "use a second solo chorus or trading fours for a longer track"], adapted [I].
 
+## Rule room
+
+**Fixed 75% / free 25%**, as shared (tested and inferred). Fixed: the caps on the solos' share and length, sections that are a whole or a marked half of a declared section form, the complete head, a named arranged change in every chorus after the first, at least one written section that is neither head nor solo. Free: the number of choruses, who has each, the order of the arranged sections, the arc. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

@@ -35,6 +35,10 @@ The vocabulary of the tune family, in G minor [R: band-and-patterns.md]: i (Gm);
 - **harmony.joc_tiganesc.R8** [guide] Keep the flat II for one place, if any; keep the major tonic for the very end. *Source:* [R: band-and-patterns.md] (craft, unsourced there).
 - **harmony.joc_tiganesc.R9** [guide] Mark where the tune lingers on the dominant, so the band holds the D chord with it. *Source:* [R: violin-idiom.md].
 
+## Rule room
+
+**Fixed 50% / free 50%**, as shared (hand-tuned). Fixed: the chord vocabulary, the major dominant in minor, the tonic cadence that closes each strain, one harmonisation per strain with listed differences between rounds. Free: the chords inside the vocabulary, how fast they change, which of the listed differences a round takes. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Shared rules, overridden
 
 - harmony.general.R12 (a named harmonic surprise): not expected. Reason: the harmony is conventional; the surprises of a joc are the violin's. A chart with no surprise passes. Source: [V: Rădulescu 1993]; [I].

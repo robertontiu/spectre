@@ -72,6 +72,10 @@ Carried from v1 [R: reference.md "Nearest wrong sounds"] and extended for this g
 - **palette.jazz_cool.R7** [guide] Brushes are the default for heads and ballads; sticks on the ride for solos at medium tempo and above. Mallets on toms and cymbals are a colour of the chamber groups. *Source:* [R: reference.md "Per player"]; Chico Hamilton's "subtle rhythmic control" in a chamber-like group [V: Wikipedia "Cool jazz"]; the mallets are [B].
 - **palette.jazz_cool.R8** [guide] A harmon-muted trumpet close to the microphone is this genre's most recognisable single sound; use it for the head only if the brief's feeling is intimate. *Source:* [B: the Davis recordings of the 1950s]; [I].
 
+## Rule room
+
+**Fixed 75% / free 25%**, as shared (inferred). Fixed: at most one comper and a declared `chordal`, 3 to 9 players with an upright bass and a kit, a soft, vibrato-less sustained articulation named for every wind, the order of the line voices. Free: which instruments, which pairs, every tone setting. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Shared rules, overridden
 
 - palette.general.R12: off inside a declared horn pair. Reason: the genre's ensemble sound is fused pairs (palette.jazz_cool.R5). It stays on everywhere else. Source: "Birth of the Cool" [V].

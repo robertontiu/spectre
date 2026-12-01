@@ -56,7 +56,7 @@ By strand: `progressive` longer evolutions, smaller breaks, the drop as a return
 
 ## Rule room
 
-Fixed: DJ ends, the shape, a cliff before each drop, one piece, one tempo. Free: section counts and lengths inside the ranges; what each drop adds.
+**Fixed 75% / free 25%**, as shared (tested and inferred). Fixed: DJ ends, the shape, a cliff before each drop, one piece, one tempo. Free: section counts and lengths inside the ranges; what each drop adds. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

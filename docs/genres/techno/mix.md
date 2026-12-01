@@ -56,7 +56,7 @@ Disagreements kept: the rumble's low-pass runs from 96.6 Hz (MusicRadar) through
 
 ## Rule room
 
-Fixed: the kick leads, the low end is supplied and mono, the drive is in the mix. Free: every other balance and all space.
+**Fixed 50% / free 50%**, as shared (tested). Fixed: the kick leads, the low end is supplied and mono, the drive is in the mix. Free: every other balance and all space. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

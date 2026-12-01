@@ -27,7 +27,7 @@ It does not write the bass (Groove), the leads (Melody) or FX hits (Detail).
 
 ## Rule room
 
-Fixed: nothing under 150 Hz. Free: whether there are parts at all outside the breakdown.
+**Fixed 50% / free 50%**, as shared (tested as bounds). Fixed: nothing under 150 Hz. Free: whether there are parts at all outside the breakdown. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

@@ -29,7 +29,7 @@ The one place with chords is the **big breakdown**, where festival and full-on t
 
 ## Rule room
 
-Fixed: one root, one mode, the kick and bass on the root. Free: which mode; the breakdown's chords.
+**Fixed 50% / free 50%**, as shared (hand-tuned). Fixed: one root, one mode, the kick and bass on the root. Free: which mode; the breakdown's chords. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

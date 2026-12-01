@@ -42,6 +42,10 @@ The **strains** of the dance tune, plain: the notes a lăutar would call "the tu
 - **melody.joc_tiganesc.R9** [guide] If the brief has a subject, look for it in the voice leading: two motifs approaching one note from opposite sides can later be traded and fused as double stops. *Source:* [R: LESSONS.md, "Across genres", 010].
 - **melody.joc_tiganesc.R10** [guide] A strain may linger on the dominant before it comes home; say where, so the band can hold with it. *Source:* [R: violin-idiom.md].
 
+## Rule room
+
+**Fixed 25% / free 75%**, as shared (tested). Fixed: the key and base tempo lock, strain lengths, the declared mode at 90% of the notes, an original tune with no named source, at least two strains that contrast and share a cell. Free: the tune itself, its cells, its contour, which mode is declared. No given-tune case exists here: the tune is always original (R4). First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

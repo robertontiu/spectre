@@ -44,6 +44,10 @@ Adds to [docs/steps/master.md](../../steps/master.md). All measurements, curves,
 - **master.caroling.R5** [guide] A quiet master stays quiet on streaming: a service raises a quiet track only as far as its true peak allows, so a master of PLR *p* plays at most at about -1 - *p* LUFS. A louder target only adds limiting. *Source:* Spotify, via [R: "Low end, width and top", Playback; MASTERING.md].
 - **master.caroling.R6** [guide] If the report shows the EQ at its limit at the low end with a borrowed or mixed curve, that is the curve and not a fault; do not chase it. In voice mode read voice/MIXING.md section 4 before brightening anything. *Source:* [R: "The mastering decision"]; master.general.R17, R20.
 
+## Rule room
+
+**Fixed 100% / free 0%**, as shared (tested). Fixed: the strand's settings, strand `acappella` only in `voice` mode, no tonal boost below 200 Hz, a stated reason for the strand chosen. Free: nothing by design; an override needs a measured reason (master.general.R14). First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

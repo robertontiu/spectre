@@ -45,6 +45,10 @@ Percussion in the tradition: two-skin drums with a cymbal on top, struck with a 
 - **groove.joc_tiganesc.R7** [guide] The darbuka is the modern wedding's colour; in a plain `taraf` casting leave it out or bring it only into the hottest round. *Source:* [R: band-and-patterns.md].
 - **groove.joc_tiganesc.R8** [guide] Subtraction inside the climb: hold the percussion back for one pass of a strain so that its return lifts. *Source:* "it read best when the band was held back for the first fused pass" [R: LESSONS.md, 010].
 
+## Rule room
+
+**Fixed 50% / free 50%**, as shared (inferred). Fixed: a complete duple pulse across the groove and parts layers, the cap on the low drum's strokes, percussion that grows with the rounds. Free: every pattern, every fill, the velocities, which percussion plays. The step runs merged with Parts; each layer keeps its own value (hand-tuned for the merge). First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

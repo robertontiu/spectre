@@ -38,7 +38,7 @@ In `voice` mode the vocal docs plug in here: reference.md "Vocals" (where and ho
 
 ## Rule room
 
-Fixed: the grid, a real difference between statements. Free: all curves, gates and movement.
+**Fixed 25% / free 75%**, as shared (tested). Fixed: the grid, a real difference between statements. Free: all curves, gates and movement. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

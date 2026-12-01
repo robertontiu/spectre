@@ -67,7 +67,7 @@ A long 909 kick with a rumble (techno); a 138 offbeat bass with sidechained supe
 
 ## Rule room
 
-Fixed: the short tuned kick, the gated bass with its own sub, the low end reserved for the two. Free: the leads, the FX, all modulation.
+**Fixed 75% / free 25%**, as shared (inferred). Fixed: the short tuned kick, the gated bass with its own sub, the low end reserved for the two. Free: the leads, the FX, all modulation. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Ledger block (additions)
 

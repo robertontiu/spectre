@@ -63,7 +63,7 @@ How the form is compressed: the DJ ends go; the breakdown shrinks to 16 bars (24
 
 ## Rule room
 
-Fixed: the cut's ends, the break routine, rising breakdowns, a main drop that adds something named. Free: section counts and lengths inside the ranges, where the peak sits, how it is reached.
+**Fixed 75% / free 25%**, as shared (tested and inferred). Fixed: the cut's ends, the break routine, rising breakdowns, a main drop that adds something named. Free: section counts and lengths inside the ranges, where the peak sits, how it is reached. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

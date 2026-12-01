@@ -67,6 +67,10 @@ It turns the plain strains into a primaș playing them: ornaments, slides, bowin
 - **performance.joc_tiganesc.R12** [guide] Also perform the exposed band lines lightly: the bass's glide into a note, a ghosted sixteenth before the afterbeat. Never more detail than the violin has. *Source:* [R: band-and-patterns.md]; performance.general.R15.
 - **performance.joc_tiganesc.R13** [guide] Avoid the showpiece: no sudden presto for effect, no vibrato on everything, no quotation of a famous csárdás. The real thing is a dance for a room, with steady time and a purpose. *Source:* [R: tradition.md].
 
+## Rule room
+
+**Fixed 25% / free 75%**, as shared (tested). Fixed: floors and placements only (vibrato on long notes with a delayed onset, the placement and approach of grace notes, playable double stops, the note syntax, an ornament level that rises with the rounds, ornament kinds on the notes they belong to, pickups lighter than their downbeats). Free: which notes are ornamented and with what, the bowing, the dynamics, every timing choice. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Calls and shouts
 
 Wordless shouts are instruments in every mode (owner decision 2026-12-01); worded shouts are voice mode (opt-in). Shouts (*strigături*) follow "the cadence of the steps", usually eight syllables a line, by one person, a group in unison, or two groups in dialogue; a *comandă* is one short word from the dance leader. Short notes, `svs_vibrato` about 0.3, short fades, `push_ms` 0 when several shout words together. A wordless slow line for the opening takes natural vibrato. Outside voice mode open vowels ("ah", "hey") only; Romanian words in voice mode only through `hanami-ro`. [R: reference/voice-mode.md]

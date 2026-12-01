@@ -14,7 +14,7 @@ None. The shared rules apply unchanged.
 
 ## Rule room
 
-As the shared doc.
+**Fixed 100% / free 0%**, as shared (hand-tuned). Fixed: the scope of the pass, as shared. Free: nothing by design; the fixes inside the scope are the pass's own. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

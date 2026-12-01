@@ -39,6 +39,10 @@ History, kept so old scorecards resolve: the first release of 010 used the borro
 - **master.joc_tiganesc.R3** [guide] A top end under the curve is the dry band. Do not raise `eq` to close it. *Source:* [R: LESSONS.md, 010]; master.general.R17.
 - **master.joc_tiganesc.R4** [guide] The two lăutar worlds are 9-11 dB apart above 7.7 kHz (the acoustic taraf against a modern amplified band). If the master seems to need a much brighter target, the brief's strand is probably the question, not the EQ. *Source:* [R: "Era assessment"].
 
+## Rule room
+
+**Fixed 100% / free 0%**, as shared (tested). Fixed: the strand's settings, the loudness ceiling of strand `taraf`. Free: nothing by design; an override needs a measured reason (master.general.R14). First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

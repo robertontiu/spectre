@@ -41,6 +41,10 @@ What moves when a brief leaves the default cell (accompaniment, percussion, lead
 - **brief.joc_tiganesc.R6** [guide] A subject can live inside the violin: two motifs that reach one note from opposite sides, kept apart, traded, then fused in double stops. *Source:* [R: LESSONS.md, "Across genres", 010].
 - **brief.joc_tiganesc.R7** [guide] Name the region if the prompt names one; a region or scene other than Muntenia changes the accompaniment, the percussion, the lead and sometimes the metre. *Source:* [R: tradition.md "Where the joc sits"].
 
+## Rule room
+
+**Fixed 75% / free 25%**, as shared (hand-tuned). Fixed: the tempo plan (an opening or none, a dance that starts and ends inside 110-140 and does not slow), what the dance is for, a stated reading of a number or word that contradicts the ranges. Free: the feeling, the occasion and the room, the sound world, whether there is a slow opening. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

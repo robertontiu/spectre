@@ -48,6 +48,10 @@ Adds to [docs/steps/parts.md](../../steps/parts.md). **The main step of this gen
 - **parts.jazz_cool.R12** [guide] Let the bass leave the walk once: a pedal under the bridge, a written unison with the baritone, two bars out. *Source:* [I]; form.general.R14.
 - **parts.jazz_cool.R13** [guide] Write for the soft dynamic: close position in the middle register blends at piano; open voicings and high leads need force to balance. *Source:* [B: Adler; Rayburn Wright 1982]; parts.general.R17.
 
+## Rule room
+
+**Fixed 50% / free 50%**, as shared (tested as bounds). Fixed as bounds: the bass's placement and basic rhythm, the independence of a declared counter-line, the shared rhythm and spacing of a harmonised passage, the middle bands of the winds, a stated function for a part under every head statement, backgrounds subordinate to the solo, a chordal instrument that thins under three or more horns, a named guide-tone voice with `chordal: none`. Free: every note of every line, which function goes where, the voicings. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

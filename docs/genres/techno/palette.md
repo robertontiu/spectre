@@ -75,7 +75,7 @@ A big-room "tok" kick and white-noise riser builds (EDM); a supersaw anthem brea
 
 ## Rule room
 
-Fixed: the one-sub-source low end, the tuned mono kick, the rumble's shape, the role list. Free: which hook, how it moves, the percussion, all sound design inside the strand.
+**Fixed 75% / free 25%**, as shared (inferred). Fixed: the one-sub-source low end, the tuned mono kick, the rumble's shape, the role list. Free: which hook, how it moves, the percussion, all sound design inside the strand. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Ledger block (additions)
 

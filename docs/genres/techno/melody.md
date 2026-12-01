@@ -26,7 +26,7 @@ If the hook is unpitched (a noise hit, a percussion loop), the layer says so in 
 
 ## Rule room
 
-Fixed: the hook is a short loop. Free: its notes, its length within 8 bars, whether it is pitched at all.
+**Fixed 25% / free 75%**, as shared (tested). Fixed: the hook is a short loop. Free: its notes, its length within 8 bars, whether it is pitched at all. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

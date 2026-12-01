@@ -40,7 +40,7 @@ Other devices: an incidental to introduce a new layer (offbeat snare, reverse cr
 
 ## Rule room
 
-Fixed: approached gaps, rising breakdowns, the roll limits. Free: which means build each seam.
+**Fixed 25% / free 75%**, as shared (hand-tuned). Fixed: approached gaps, rising breakdowns, the roll limits. Free: which means build each seam. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

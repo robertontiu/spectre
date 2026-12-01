@@ -37,6 +37,10 @@ The choir is the texture of the genre. Without voices, four instruments (or one 
 - **palette.caroling.R8** [guide] Choose the room with the place: a doorstep is dry with short reflections, a parlour a small room, a church a long tail. One room for the whole ensemble. *Source:* [R: mixing-and-layering.md].
 - **palette.caroling.R9** [guide] The default `organ` is a flute-like Hammond; raise drawbars 5-12 for a reed organ, or cast the sampled pipe organ. Low strings alone read as a synth pad. *Source:* [R: LESSONS.md, 012; engine-mapping.md].
 
+## Rule room
+
+**Fixed 75% / free 25%**, as shared (inferred). Fixed: no worded voice outside `voice` mode, no drum kit, sub or 808, the voicebank for sung words, the four parts cast as one ensemble. Free: which family, which instruments double or colour it, every tone setting. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Shared rules, overridden
 
 - palette.general.R13 (movement in the sound): not used. Reason: the life of an acoustic ensemble comes from playing and from several players per part, not from modulation. Source: [R: mixing-and-layering.md "A choir is already a stack"].

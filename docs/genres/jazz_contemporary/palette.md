@@ -54,6 +54,10 @@ Not in the librarian's table for this genre: trumpet and vibraphone as leads (th
 - **palette.jazz_contemporary.R4** [guide] Choose a kit and tuning that carry a backbeat and a ride pattern alike: a 20" kick with some weight, a snare that speaks at low velocity. *Source:* the drum layer is most often a 2/4 or 4/4 backbeat [V: Schumann 2.8]; a "light, airy, ride cymbal based feel" with "a possible suggestion of a backbeat" [V: Cruise Ship Drummer 2012]; [I].
 - **palette.jazz_contemporary.R5** [guide] The piano's low register and the bass will share the ostinato: check their pair on the stack view before anything else and decide who owns 60-120 Hz. *Source:* palette.general.R15; PRODUCTION.md 2 [R].
 
+## Rule room
+
+**Fixed 75% / free 25%**, as shared (inferred). Fixed: 3 to 6 players with a bass and a kit, no electric roles in the `acoustic` strand, the ostinato's carrier named with an articulation that has a defined attack. Free: which instruments, the electric colours of the `groove` strand, every tone setting. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

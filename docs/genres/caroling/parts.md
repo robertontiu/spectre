@@ -56,6 +56,10 @@ The four-part texture is the genre's sound: "four-part hymn harmony (soprano tun
 - **parts.caroling.R11** [guide] Mud in an acoustic ensemble is usually balance or voicing: fix a crowded low mid by moving the tenor or thinning a doubling before any EQ. *Source:* Thinkspace [R: mixing-and-layering.md].
 - **parts.caroling.R12** [guide] For the unison verse, put every instrument on the tune in its own octave; for the solo verse, leave the lead alone or over a held bass. *Source:* [V: Wikipedia "Last verse harmonisation" (unison at several octaves); organistsonline.org].
 
+## Rule room
+
+**Fixed 50% / free 50%**, as shared (tested as bounds). Fixed as bounds: four monophonic lines with their spacing and no crossing, the tune on top except under a declared descant, the ranges of alto and tenor, where a descant and the colour instruments may sound, words on every voice of a worded line in `voice` mode. Free: every note of the inner parts, the voicing, whether there is a descant or bells at all. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Voice mode (opt-in)
 
 Everything in [reference/voice-mode.md](reference/voice-mode.md) "Voices" applies: female upper voices (soprano and alto, divisi, separate takes with other seeds and modes); tenor and bass on `hanami-male` (B2-E4, soft and covered, not yet tried as a choir) or on instruments; two to three voices per part are enough; write the svs voices A3-D5. The choir research (scatter, blend, a few singers per part) is in [docs/voice/MIXING.md](../../voice/MIXING.md) section 3. The sung tune replaces the instrument lead (V2 9); the instruments keep the lower parts or answer between phrases. v1's limit "never a carol sung through verse after verse by one voice" is kept as advice, not as a rule: a refrain fragment, a wordless choir, a hummed verse, a call at the door are what the voices do well.

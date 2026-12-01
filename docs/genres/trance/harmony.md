@@ -32,7 +32,7 @@ Written inside the Song step.
 
 ## Rule room
 
-Fixed: a short chord loop, a planned lift. Free: the key, the progression, the colour.
+**Fixed 50% / free 50%**, as shared (hand-tuned). Fixed: a short chord loop, a planned lift. Free: the key, the progression, the colour. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

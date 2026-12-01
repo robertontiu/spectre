@@ -48,6 +48,10 @@ Adds to [docs/steps/form.md](../../steps/form.md). Here Form is **the verse plan
 - **form.caroling.R10** [guide] Do not arrange the whole carol verse by verse just because it is strophic; with a quote as the hinge, the verses are the track's own tune and the quoted phrase arrives once. *Source:* [R: LESSONS.md, 012].
 - **form.caroling.R11** [guide] Singers slow down as the room grows (84, 79.5 and 71.7 bpm in three simulated rooms): a church section may sit a few bpm under a doorstep section. *Source:* Fischinger, Frieler & Louhivuori 2015 [R: voice-mode.md "What the research says"]; applying it to instruments is [I].
 
+## Rule room
+
+**Fixed 75% / free 25%**, as shared (tested and inferred). Fixed: two to four statements of the verse form on the harmony layer's section forms, the slowing into a held last chord, a named device for every verse after the first, an introduction and interludes drawn from the tune or a bell peal, the fullest texture in the last verse, a named place per section. Free: which devices, the in and out map, how many verses inside the range, where the story changes place. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Ledger additions
 
 - **Locked:** the verse plan (the device of each verse), the tempo map with the final ritardando, the place of each section.

@@ -34,6 +34,10 @@ Adds to [docs/steps/parts.md](../../steps/parts.md). The bass and the drums are 
 - **parts.jazz_contemporary.R7** [guide] Lay out. A piano trio is often a duo: bass and drums under a right-hand line, or piano alone over the cell. *Source:* form.general.R14; parts.general.R15.
 - **parts.jazz_contemporary.R8** [guide] In the `groove` strand a pad may hold one voicing for a whole section; give it a slow movement (a filter, a swell) and keep it mono-compatible. *Source:* palette.general.R13; mix.general.R5.
 
+## Rule room
+
+**Fixed 50% / free 50%**, as shared (tested as bounds). Fixed as bounds: a declared doubling that matches its source, nothing below C3 against the bass outside declared doublings, pedals and answers, a stated relation of each accompanying part to the cell, an accompaniment that follows the solo's trajectory. Free: every note and voicing, which parts exist, where they double. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

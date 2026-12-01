@@ -42,6 +42,10 @@ Source: [I]; v1 names the line to "jazz-hop" ("hip-hop drums or a trap hat ... a
 - **brief.jazz_contemporary.R5** [guide] Say what is written and what is improvised, in one line. *Source:* [workflow.md](workflow.md).
 - **brief.jazz_contemporary.R6** [guide] Choose the strand by the low end and the drums the feeling needs: a room and an upright (acoustic), or weight below 50 Hz and a backbeat (groove). *Source:* the measured difference between the strands [R: reference.md "Tonal balance"].
 
+## Rule room
+
+**Fixed 75% / free 25%**, as shared (hand-tuned). Fixed: the ranges, the strand, an ensemble of 3 to 6, the `feel`, a `meter_idea` tied to the feeling, the neighbouring genre named where the prompt asks for it. Free: the feeling, what the meter idea is, the players, the tempo and key proposals inside the ranges. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

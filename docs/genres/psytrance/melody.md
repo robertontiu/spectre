@@ -46,7 +46,7 @@ So: the breakdown's theme is **grown from a drive motif or foreshadowed by one**
 
 ## Rule room
 
-Fixed: short motifs, shared material across the acts, a named conversation, a theme with a stated origin. Free: every note and which voices.
+**Fixed 25% / free 75%**, as shared (tested). Fixed: short motifs, shared material across the acts, a named conversation, a theme with a stated origin. Free: every note and which voices. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Ledger block (additions)
 

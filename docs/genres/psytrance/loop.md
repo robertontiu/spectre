@@ -44,7 +44,7 @@ It locks tempo and key.
 
 ## Rule room
 
-Fixed: the 8-bar loop, the sub against the target, the checks of the merged layers. Free: the sounds and the percussion.
+The merge adds no room of its own; the values of the steps it merges apply to their layers, as shared (hand-tuned for the merge): Palette **Fixed 75% / free 25%** (inferred), Groove **Fixed 50% / free 50%** (inferred), the one-line Harmony **Fixed 50% / free 50%** (hand-tuned). Fixed: the 8-bar loop, the sub against the target, the checks of the merged layers. Free: the sounds and the percussion. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

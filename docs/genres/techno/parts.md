@@ -34,7 +34,7 @@ It does not write the bass (Groove) or the hook (Loop). A walk-through census co
 
 ## Rule room
 
-Fixed: nothing below 150 Hz, the hook's band kept clear at the peak. Free: whether there are parts at all.
+**Fixed 50% / free 50%**, as shared (tested as bounds). Fixed: nothing below 150 Hz, the hook's band kept clear at the peak. Free: whether there are parts at all. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

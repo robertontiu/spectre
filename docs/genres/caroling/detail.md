@@ -12,3 +12,7 @@ Where the nearest things live:
 | the held, slowed ending | Form (form.caroling.R2) |
 | a change of place (the door opens, coming inside) | Form names it (form.caroling.R6), Mix makes it (mix.caroling.R7) |
 | outdoor ambience (snow, footsteps, a door) | not available in the engine [R: reference/engine-mapping.md, "street and room": partial] |
+
+## Rule room
+
+Not applicable: the step does not run.

@@ -63,7 +63,7 @@ The club practice psy shares with trance (a clipper before the limiter in stages
 
 ## Rule room
 
-Fixed: kick and bass lead, the sub on the target, a mono low end, no pump on the bass. Free: the conversation's balance and all space.
+**Fixed 50% / free 50%**, as shared (tested). Fixed: kick and bass lead, the sub on the target, a mono low end, no pump on the bass. Free: the conversation's balance and all space. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

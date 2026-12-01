@@ -16,3 +16,7 @@ Where the content a Detail step would own lives here:
 | automation rides (a horn brought up for its solo) | Mix ([mix.md](mix.md)) |
 
 The checks Detail would run (`seams.unprepared_swap`, `events.*`) run at Form.
+
+## Rule room
+
+Not applicable: the step does not run.

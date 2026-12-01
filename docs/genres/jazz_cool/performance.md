@@ -57,6 +57,10 @@ Only when the prompt asks (V2 section 9). Everything v1 learned about the engine
 - **performance.jazz_cool.R9** [guide] Subtone in the low register of the saxophones, a harmon mute close to the microphone for the trumpet: both make the soft dynamic audible as a colour. *Source:* [R: LESSONS.md 021 (subtone)]; [B].
 - **performance.jazz_cool.R10** [guide] Do not perform the walking bass and the ride as leads. Their life is the declared placement and small velocity shapes; ornaments on them compete with the lines. *Source:* performance.general.R15; [I].
 
+## Rule room
+
+**Fixed 25% / free 75%**, as shared (tested). Fixed: floors only (the lead's swing derived from the ride's, the density band of a solo, the soloist's middle band, harmonised and counter passages played as one section, a stated plan per solo). Free: every note of every solo, every phrase shape, every inflection. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

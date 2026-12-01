@@ -45,6 +45,10 @@ Adds to [docs/steps/harmony.md](../../steps/harmony.md). Harmony is the **first 
 - **harmony.jazz_cool.R8** [guide] A modal or pedal passage (a vamp on one or two chords for an intro, an interlude or an ending) is in the idiom from the late 1950s on; keep the strong dominant out of it (harmony.general.R18). *Source:* [B: Levine 1995]; [R: producer-workflow.md 8, "Modal" is a Harmony config].
 - **harmony.jazz_cool.R9** [guide] Meters other than 4/4 are part of the idiom (3/4, 5/4, 9/4 "were used more often") [V: Carnegie Hall]. Declare the grouping with the meter (5/4 as 3+2) so that Groove and Parts can state it.
 
+## Rule room
+
+**Fixed 50% / free 50%** for an original tune or a contrafact, as shared (hand-tuned). Fixed: one chorus form of a standard length with its letter scheme, solo forms that are that form or a declared variant, chords that need no more than three notes with `chordal: none`, the stated case. Free: the progression, the key, the colour. **Fixed 75% / free 25%** for a given tune. Reason for the higher value: the roots and functions are the tune's and stay on their bars (harmony.jazz_cool.R1); only colour, approaches and substitutes are free. A given chart was held exactly by 4 of 4 control runs (control-run1-analysis.md 7, Harmony row) [R]. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

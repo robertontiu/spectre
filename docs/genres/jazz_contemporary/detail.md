@@ -18,3 +18,7 @@ Where the content a Detail step would own lives here:
 The checks Detail would run (`seams.unprepared_swap`, `events.*`) run at Form.
 
 **Open:** a `groove`-strand brief that asks for produced transitions (reversed sounds, filter sweeps, sampled textures) has no owner in this workflow. Until it is researched, such a brief is flagged in the [README](README.md) and answered with the means above.
+
+## Rule room
+
+Not applicable: the step does not run.

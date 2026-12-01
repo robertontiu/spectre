@@ -68,7 +68,7 @@ Ranges are starting points; "there are no specific frequencies that will always 
 
 ## Rule room
 
-Fixed: clap level, the pump, the uncarved kick and its band, a mono low end. Free: the rest of the balance and all space.
+**Fixed 50% / free 50%**, as shared (tested). Fixed: clap level, the pump, the uncarved kick and its band, a mono low end. Free: the rest of the balance and all space. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

@@ -36,6 +36,10 @@ Adds to [docs/steps/harmony.md](../../steps/harmony.md). Harmony runs **merged w
 - **harmony.jazz_contemporary.R7** [guide] When the rhythm is at its most complex, hold the harmony still; when the harmony moves fast, straighten the rhythm. One of the two is the simple one. *Source:* song.general.R7 [R]; [I].
 - **harmony.jazz_contemporary.R8** [guide] A section in a plain major key with triads is a strong colour in this idiom, after modal sections. *Source:* [I]; harmony.general.R14.
 
+## Rule room
+
+**Fixed 50% / free 50%** for an original tune, as shared (hand-tuned). Fixed: section forms in whole metric cycles, a key centre and mode per section form, no dominant seventh on the fifth degree of a modal section, what every solo runs over, vamps of at most 4 chords. Free: the chords, the modes, the colour, how the solo forms relate to the theme's. The step runs merged with Groove as `cycle`; each layer keeps its own value (hand-tuned for the merge). **Fixed 75% / free 25%** for a given tune. Reason for the higher value: the roots and functions are the tune's and stay on their bars (harmony.jazz_contemporary.R4); only colour, approaches and substitutes are free. A given chart was held exactly by 4 of 4 control runs (control-run1-analysis.md 7, Harmony row) [R]. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

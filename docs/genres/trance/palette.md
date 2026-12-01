@@ -72,7 +72,7 @@ One supersaw carrying the lead (reads 2000s); a noise-only top end (hiss, and da
 
 ## Rule room
 
-Fixed: a tuned uncarved kick, a sub of its own, movement in lead and pad, stacks or named exceptions. Free: every sound choice inside the strand.
+**Fixed 75% / free 25%**, as shared (inferred). Fixed: a tuned uncarved kick, a sub of its own, movement in lead and pad, stacks or named exceptions. Free: every sound choice inside the strand. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Ledger block (additions)
 

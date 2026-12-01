@@ -43,6 +43,10 @@ Adds to [docs/steps/performance.md](../../steps/performance.md). **Rewritten 202
 - **performance.caroling.R8** [guide] Give the phrase-final note a taper, not a cut, and let the upbeat that follows be lighter than the downbeat it leads to. *Source:* [I] from sung phrasing; performance.general.R11.
 - **performance.caroling.R9** [guide] The meeting of two parts on one pitch, the octave fall onto a held note: mark such moments by doing less (softer, straighter, later vibrato). *Source:* [R: LESSONS.md, 012].
 
+## Rule room
+
+**Fixed 25% / free 75%**, as shared (tested). Fixed: a lift at every phrase end, the onset spread band of the four parts, worded voices on the grid in `voice` mode, the parts performed under the tune, a dynamic level per verse with a real difference between verses. Free: every phrase shape, the dynamics inside the verse plan, every timing choice inside the band. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Voice mode (opt-in)
 
 The lead is the sung tune ("lead: voice", V2 9). From [reference/voice-mode.md](reference/voice-mode.md):

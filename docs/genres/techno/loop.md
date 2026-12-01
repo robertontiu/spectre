@@ -44,7 +44,7 @@ It locks tempo and key. The key is in effect set by the kick's tuning [R: docs/s
 
 ## Rule room
 
-Fixed: the loop's length, the kick as centre, the checks of the merged layers. Free: every sound and pattern inside the strand.
+The merge adds no room of its own; the values of the steps it merges apply to their layers, as shared (hand-tuned for the merge): Palette **Fixed 75% / free 25%** (inferred), Groove **Fixed 50% / free 50%** (inferred), the one-line Harmony **Fixed 50% / free 50%** (hand-tuned), and for the hook Melody **Fixed 25% / free 75%** (tested). Fixed: the loop's length, the kick as centre, the checks of the merged layers. Free: every sound and pattern inside the strand. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

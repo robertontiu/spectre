@@ -67,7 +67,7 @@ A second worked set, for a progressive brief (sad ambient, festival EDM drop, co
 
 ## Rule room
 
-Fixed: strand, cut, tempo and length ranges. Free: the feeling, the key, the hook, everything inside the strand.
+**Fixed 75% / free 25%**, as shared (hand-tuned). Fixed: strand, cut, tempo and length ranges. Free: the feeling, the key, the hook, everything inside the strand. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

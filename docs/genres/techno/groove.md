@@ -52,7 +52,7 @@ Polymetric loops in the engine: a pattern with `"free": true` keeps its phase ac
 
 ## Rule room
 
-Fixed: four on the floor, one tempo, the straight kick, the clear kick slot. Free: all percussion, the swing inside 50-54%, the bass habit.
+**Fixed 50% / free 50%**, as shared (inferred). Fixed: four on the floor, one tempo, the straight kick, the clear kick slot. Free: all percussion, the swing inside 50-54%, the bass habit. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

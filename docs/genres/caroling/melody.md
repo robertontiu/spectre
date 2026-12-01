@@ -38,6 +38,10 @@ Any other carol of the public-domain list needs the same verification first (two
 - **melody.caroling.R8** [guide] An original tune should be singable by untrained people even when an instrument plays it: steps and thirds, one climb, the top note late. *Source:* [I] from the hymnal range and the two verified tunes.
 - **melody.caroling.R9** [guide] Choose the key for the lead instrument's best register and the ensemble's ranges (brass sits well in flat keys: CAROL's hymnal keys are B♭, A♭, A, G), and say so in the ledger. *Source:* hymnal keys [R: strands-and-masters.md Keys]; the brass remark is [I].
 
+## Rule room
+
+**Fixed 25% / free 75%** for an original tune, as shared (tested). Fixed: the tempo and key lock, no syncopation, a strophic phrase plan, a named source for every quoted phrase. Free: the tune itself, its contour, its rhythm, where its top note falls. **Fixed 100%** for a given carol (and for a quoted phrase, within that phrase). Reason for the higher value: the notes are parsed from the verified source and no step changes them (melody.caroling.R2, melody.general.R7). First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Shared rules, overridden
 
 - melody.general.R5 (phrase rests): off for a given tune; for an original tune the minimum rest is zero and the limit is one verse. Reason: carol lines follow each other without written rests (CAROL runs 16 bars from upbeat to last note); the breath is made in Performance by shortening the phrase-final note. Replaced by performance.caroling.R1. Source: [R: carols.md, the note strings].

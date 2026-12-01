@@ -42,6 +42,10 @@ Source: [I], from the sources' own descriptions ("subdued", "rhythmic restraint"
 - **brief.jazz_cool.R5** [guide] Describe the dynamic as a ceiling ("never above mezzo-forte until the last eight bars"), not as "quiet". *Source:* "moderate volume" [V: Columbia Jazz Glossary]; [I].
 - **brief.jazz_cool.R6** [guide] The length comes from the roadmap: head, the solos, one written section, out head. Do not stretch solos to reach a number. *Source:* [form.md](form.md) R1.
 
+## Rule room
+
+**Fixed 75% / free 25%**, as shared (hand-tuned). Fixed: the ranges, the strand, the ensemble's size, line marks and `chordal`, an ensemble that can carry two lines, the neighbouring genre named where the prompt asks for it. Free: the feeling, the players, the tempo and key proposals inside the ranges. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

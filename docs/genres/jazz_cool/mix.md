@@ -55,6 +55,10 @@ Cross-check carried from v1: the three sources agree on a dark guitar, a high-pa
 - **mix.jazz_cool.R7** [guide] Keep early reflections off a sung lead in `voice` mode: they smeared the words in the engine's test; send the voice to the reverb only. *Source:* [R: reference.md "Mixing", from MANUAL.md].
 - **mix.jazz_cool.R8** [guide] Brushes are noise: check them on the phone view between the hits, and lower or low-pass them in the mix, never in the master. *Source:* mix.general.R24; LESSONS.md [R].
 
+## Rule room
+
+**Fixed 50% / free 50%**, as shared (tested). Fixed: no ducking from the drums and a light bus compressor, at most two reverb returns with everyone in the room, the kick under the bass below 120 Hz, the played timing left intact. Free: the balance, the pans, the EQ, the room's size and level. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

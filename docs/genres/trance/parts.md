@@ -37,7 +37,7 @@ Everything written here stays out from under about 150 Hz; chords and supersaws 
 
 ## Rule room
 
-Fixed: nothing under 150 Hz, a breakdown that carries the chart. Free: which parts, how many.
+**Fixed 50% / free 50%**, as shared (tested as bounds). Fixed: nothing under 150 Hz, a breakdown that carries the chart. Free: which parts, how many. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

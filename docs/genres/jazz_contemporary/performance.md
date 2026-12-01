@@ -39,6 +39,10 @@ Only when the prompt asks (V2 section 9). [reference.md](reference.md) "Voice mo
 - **performance.jazz_contemporary.R7** [guide] Place the lead a few milliseconds behind a driving cell to make it float, or exactly on it to make it push; decide per section and say so. *Source:* performance.general.R21; groove.general.R14.
 - **performance.jazz_contemporary.R8** [guide] A solo on a given tune stays on the tune: its pitches on the strong pulses, freedom in rhythm, register and density. *Source:* LESSONS.md session 021 [R].
 
+## Rule room
+
+**Fixed 25% / free 75%**, as shared (tested). Fixed: floors only (the lead's swing by the kind of section, the density band of a solo, a named passage for every lasting cross-grouping, unisons and doublings played as one). Free: every note of every solo, every phrase shape, every inflection. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

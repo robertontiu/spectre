@@ -30,7 +30,7 @@ The first musical step: the breakdown's chords and the lead melody, written toge
 
 ## Rule room
 
-Fixed: one theme, the plan to withhold it, both layers passing their own checks. Free: everything else.
+The merge adds no room of its own; the values of the steps it merges apply to their layers, as shared (hand-tuned for the merge): Harmony **Fixed 50% / free 50%** (hand-tuned), Melody **Fixed 25% / free 75%** (tested). Fixed: one theme, the plan to withhold it, both layers passing their own checks. Free: everything else. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

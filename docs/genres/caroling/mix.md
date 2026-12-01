@@ -56,6 +56,10 @@ In v1 the church setting was reserved for wordless lines or a closing chord beca
 - **mix.caroling.R7** [guide] A change of place is one move on the whole ensemble (the return, a low-pass on the instrument behind the door), never a different room per part. Filter the instrument behind the door, not the lead. *Source:* [R: voice-mode.md "Diagnosis" item 4, the door-bar filter].
 - **mix.caroling.R8** [guide] In `voice` mode use the starting chain and the fixes of the reference in their order: clear voices on words, aligned, a rest before the line, small sends into a small room, the short EQ chain (high-pass 110 Hz, a small 800-850 Hz dip, one 3-4 dB shelf at 8 kHz). The engine has no de-esser: every dB of shelf is paid in sibilance. *Source:* [R: voice-mode.md].
 
+## Rule room
+
+**Fixed 50% / free 50%**, as shared (tested). Fixed: no boost below 200 Hz, light dynamics on the group, one space per section, understood words in `voice` mode, a top end that is not manufactured. Free: the balance of the parts, the size and level of the space, every other EQ move. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

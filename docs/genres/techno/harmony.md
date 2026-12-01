@@ -29,7 +29,7 @@ Two strands carry more: `dub` (one chord, stated as a stab through delay and rev
 
 ## Rule room
 
-Fixed: one root, one mode, the kick on the root. Free: which mode; a turn of colour.
+**Fixed 50% / free 50%**, as shared (hand-tuned). Fixed: one root, one mode, the kick on the root. Free: which mode; a turn of colour. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

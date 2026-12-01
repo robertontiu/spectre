@@ -32,6 +32,10 @@ Adds to [docs/steps/melody.md](../../steps/melody.md). The melody layer holds **
 - **melody.jazz_contemporary.R6** [guide] A theme built from one interval or one rhythmic cell, moved through the mode, suits this idiom better than a long through-written line. *Source:* [I]; melody.general.R10.
 - **melody.jazz_contemporary.R7** [guide] Leave the lowest octave of the theme free of the ostinato's pitch range, or ask Parts for an octave doubling above. *Source:* melody.general.R19; [I].
 
+## Rule room
+
+**Fixed 25% / free 75%** for an original theme, as shared (tested). Fixed: bounds only (a length in whole metric cycles with marked pickups, a stated relation to the cycle that the notes agree with). Free: the line. **Fixed 100%** for a given tune as it stands. Reason for the higher value: the notes are the parsed source's (melody.general.R7). **Fixed 75% / free 25%** for a given tune that is re-metered (hand-tuned). Reason: every pitch, the order and the ranking of the note lengths stay the source's (R2); the new meter and the mapping onto it are the step's. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

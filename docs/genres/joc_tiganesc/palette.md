@@ -36,6 +36,10 @@ Adds to [docs/steps/palette.md](../../steps/palette.md). A **light** step: casti
 - **palette.joc_tiganesc.R9** [guide] The room is a choice of world: a short small room for the dry taraf; the long plate the lăutari themselves ask for ("opened" the sound) for a studio or wedding-band reading. *Source:* Stoichiță 2024 [R: reference/voice-mode.md "The space musicians ask for"].
 - **palette.joc_tiganesc.R10** [guide] Engine quirks of the own synths: the tobă's `rim` stroke defaults about 18 dB low; `dark` and `bow_noise` barely change the violin above 10 kHz. *Source:* [R: LESSONS.md, 010].
 
+## Rule room
+
+**Fixed 75% / free 25%**, as shared (inferred). Fixed: an all-acoustic band in strand `taraf`, exactly one bass and a low end left to it and the tobă, the țambal on the own `cimbalom` synth, second layers on the lead declared as shadows, the violin's tone stated against the brief. Free: who is in the band, the tone settings, where a shadow is used. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Shared rules, overridden
 
 - palette.general.R13 (movement in the sound): not used. Reason: the band's life is in the playing. Source: [R: mix-and-master.md].

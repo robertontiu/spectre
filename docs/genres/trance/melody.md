@@ -30,7 +30,7 @@ Written inside the Song step.
 
 ## Rule room
 
-Fixed: theme length on the block grid; a named source of change for an ostinato. Free: the line.
+**Fixed 25% / free 75%**, as shared (tested). Fixed: theme length on the block grid; a named source of change for an ostinato. Free: the line. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

@@ -35,6 +35,10 @@ Adds to [docs/steps/form.md](../../steps/form.md). Runs after the band is writte
 - **form.joc_tiganesc.R8** [guide] A slow opening can be metred (the same oom-pa at 50) and still be slow; a free doina that never leaves is the wrong feeling. *Source:* [R: band-and-patterns.md; tradition.md].
 - **form.joc_tiganesc.R9** [guide] If the subject is a union, plan where the two motifs are apart, where they trade, where they fuse; the fused pass read best with the band held back. *Source:* [R: LESSONS.md, "Across genres", 010].
 
+## Rule room
+
+**Fixed 75% / free 25%**, as shared (tested and inferred). Fixed: a tempo that climbs inside 110-140 with the last round fastest, the dance's share of at least 70% of the duration, rounds of the strains in a stated order, a named difference between rounds besides the tempo. Free: the number and order of rounds, the prelude, interludes and stops, where the climb steepens. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Ledger additions
 
 - **Locked:** the order of rounds, the tempo of each (and any ramp), the prelude and interlude sections, the ending.

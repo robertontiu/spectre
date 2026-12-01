@@ -37,6 +37,10 @@ None of these settings has been used on a track.
 - **master.jazz_cool.R3** [guide] A quieter master is as idiomatic as a louder one: the measured albums run from -22.7 to -10.5. Stay at the strand's level unless the brief asks otherwise; never raise the level to make the track "present". *Source:* measured [R: reference.md]; master.general.R16.
 - **master.jazz_cool.R4** [guide] The `classic` strand's sound is made in the mix (narrow, midrange-forward) and only confirmed here: do not let the master's EQ pull a modern mix 9 dB down at 16 kHz. *Source:* master.general.R17; [I].
 
+## Rule room
+
+**Fixed 100% / free 0%**, as shared (tested). Fixed: the strand's settings, `dynamics: keep` with no clipper or multiband stage, no tonal boost above 6.3 kHz, a declared stop-gap target. Free: nothing by design; an override needs a measured reason (master.general.R14). First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

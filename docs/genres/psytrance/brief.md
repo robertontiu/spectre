@@ -65,7 +65,7 @@ reference.md 7, "Seasoning a club track with Christmas cues", is one complete v1
 
 ## Rule room
 
-Fixed: strand, tempo and length ranges, hi-tech only on request. Free: the feeling, the key, the voices of the conversation.
+**Fixed 75% / free 25%**, as shared (hand-tuned). Fixed: strand, tempo and length ranges, hi-tech only on request. Free: the feeling, the key, the voices of the conversation. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

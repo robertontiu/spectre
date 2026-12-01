@@ -43,6 +43,10 @@ Adds to [docs/steps/groove.md](../../steps/groove.md). Here Groove runs **merged
 - **groove.jazz_contemporary.R12** [guide] Keep the hi-hat or the ride as the listener's ruler when the kick and bass are at their most irregular. *Source:* [V: Schumann 5.1 (cymbals and snare on the backbeat, kick with the ostinato)]; [I].
 - **groove.jazz_contemporary.R13** [guide] In 4/4 pieces the interest moves to displacement and cross-rhythm: a three-against-four figure in one voice, a bar-line shifted by an eighth. *Source:* "displacing things within the context of standard forms" [V: Orco, quoting a musician]; groove.general.R19.
 
+## Rule room
+
+**Fixed 50% / free 50%**, as shared (inferred). Fixed: a declared meter and grouping that sum to the bar or cycle, the grouping audible in the low voices, stated layer lengths and their realignment, straight sections straight, the drums' stated relation to the ostinato, a stated pivot where meter or tempo changes, the swing recipe in sections declared `swing`, the ostinato and the chart as one design. Free: the meter, the grouping and the cell themselves, every pattern, every fill, every velocity. The step runs merged with Harmony as `cycle`; each layer keeps its own value (hand-tuned for the merge). First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

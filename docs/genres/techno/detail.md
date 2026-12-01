@@ -31,7 +31,7 @@ FX must not "replace the groove as the build" [R: reference.md "Layer roles", FX
 
 ## Rule room
 
-Fixed: one approached freeze, few full stops, the shared seam and event checks. Free: which devices, where.
+**Fixed 25% / free 75%**, as shared (hand-tuned). Fixed: one approached freeze, few full stops, the shared seam and event checks. Free: which devices, where. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

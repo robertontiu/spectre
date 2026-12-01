@@ -67,7 +67,7 @@ reference.md "The strand for this brief: 'Fast & Furious'" is one complete v1 br
 
 ## Rule room
 
-Fixed: strand, tempo range, length range, the not-a-song frame. Free: the feeling, the hook sound, the key, everything inside the strand.
+**Fixed 75% / free 25%**, as shared (hand-tuned). Fixed: strand, tempo range, length range, the not-a-song frame. Free: the feeling, the hook sound, the key, everything inside the strand. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

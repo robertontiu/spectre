@@ -38,6 +38,10 @@ Written into `engine/genres.json` as strands of the `jazz` genre: `contemporary`
 - **master.jazz_contemporary.R4** [guide] Do not make up in the master for a thin low end: the curve's 8-10 dB at 63-100 Hz is the bass and the kick as recorded. Send it back to Mix. *Source:* master.general.R17; PRODUCTION.md section 5, item 5 [R].
 - **master.jazz_contemporary.R5** [guide] The quiet opening is part of the track: check the master's first section against the premaster's, and do not let the level solve pull it up. *Source:* master.general.R6, R18.
 
+## Rule room
+
+**Fixed 100% / free 0%**, as shared (tested). Fixed: the strand's settings and level, no clipper or multiband stage in the `acoustic` strand, a declared stop-gap target, a measured reason for leaving the `keep` path. Free: nothing by design; an override needs a measured reason (master.general.R14). First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

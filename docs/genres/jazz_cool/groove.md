@@ -53,6 +53,10 @@ Listeners reject bass-drum discrepancies over about 20-30 ms (Kilchenmann & Senn
 - **groove.jazz_cool.R7** [guide] Ballads: 2.5-3:1 on the ride or a slow brush two; the lead floats over it (Performance). Up-tempo: nearly even eighths, the short note about 100 ms. *Source:* [R: reference.md "Ballads", "Up-tempo"].
 - **groove.jazz_cool.R8** [guide] Trading fours with the drums is available but is the hot combo's device; here a written ensemble passage usually takes that place. *Source:* [R: reference.md "Fills, kicks and trading"]; [I].
 
+## Rule room
+
+**Fixed 50% / free 50%**, as shared (inferred). Fixed: the kit's swing roles in 4/4, the cap on drum accents, the drummer's tools and feel stated per section, a marked grouping where the meter is not 4/4. Free: every bar pattern, every fill and set-up, every velocity. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Shared rules, overridden
 
 - groove.general.R5: off. Reason: the syncopation band was measured on funk and rock drum breaks (Witek et al. 2014); a ride pattern with feathered kick and sparse comping has not been calibrated against it and would read as near zero. Source: [I]. `groove.syncopation_index` is `"off"` in this genre's checks.

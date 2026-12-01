@@ -62,6 +62,10 @@ Rhythm-section rows: the v1 `jazz` map (engine/eqmaps.json, tolerance 9 dB) [R: 
 - **mix.jazz_contemporary.R6** [guide] Choose reverbs per track, and keep the ostinato's carriers drier than the lead: the cell's attacks are the meter. *Source:* [V: Tape Op 91]; palette.jazz_contemporary.R2; [I].
 - **mix.jazz_contemporary.R7** [guide] In the `groove` strand a transient shaper on the drums is in the idiom; a sidechain pump on the pad is not, unless the brief asks for it. *Source:* [V: SonicScoop]; [I].
 
+## Rule room
+
+**Fixed 50% / free 50%**, as shared (tested). Fixed: bus dynamics inside the strand's limit, the bass and the part that doubles its ostinato unmasked, the played timing left intact. Free: the balance, the pans, the space, the EQ. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Checks needed
 
 | Check id | What it measures | Default here | Threshold source | Rules |

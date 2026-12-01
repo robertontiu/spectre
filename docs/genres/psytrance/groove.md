@@ -47,7 +47,7 @@ No swing: "machine-tight is the style". A swung groove reads as house [R: refere
 
 ## Rule room
 
-Fixed: four on the floor, the interlock, the softer first note, no swing, one tempo. Free: the bass variant, the percussion, the hats.
+**Fixed 50% / free 50%**, as shared (inferred). Fixed: four on the floor, the interlock, the softer first note, no swing, one tempo. Free: the bass variant, the percussion, the hats. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Checks needed
 

@@ -48,6 +48,10 @@ Steps 2-4 are the order of a university harmonisation guide [V: Oxford, "Harmoni
 - **harmony.caroling.R10** [guide] A minor carol may end on a major chord. *Source:* the tierce de Picardie [V: Oxford, step two].
 - **harmony.caroling.R11** [guide] For the last verse, bring out the bass: a stepwise descending bass under the tune's repeated descent (THE FIRST NOWELL circles D C♯ B A) gives new chords without touching the tune. *Source:* [I] from the form of the tune [R: carols.md] and the practice [V: Wikipedia].
 
+## Rule room
+
+**Fixed 50% / free 50%**, as shared (hand-tuned). Fixed: exactly one bass line on chord tones, in its range and under the tune, no consecutive fifths or octaves with the melody, the chord vocabulary, the cadence plan of a verse, a re-harmonised form that leaves the tune and differs in a quarter of its chords, a harmonisation written for this track. Free: every chord inside the vocabulary, the bass's line and the inversions, whether a verse is re-harmonised and how. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
+
 ## Shared rules, overridden
 
 - harmony.general.R3: replaced by harmony.caroling.R1. Reason: the bass is a voice of the harmony in chorale writing and is written with it. Source: V2 2.1; [V: Oxford].

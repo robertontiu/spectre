@@ -35,7 +35,7 @@ Evidence: [reference.md](reference.md) is the v1 brief carried whole; sections a
 
 ## Rule room
 
-Fixed: something moves every 16 bars, the grid stays, the hook's notes stay, rides agree with the form. Free: which sounds move, how far, how fast; all marks.
+**Fixed 25% / free 75%**, as shared (tested). Fixed: something moves every 16 bars, the grid stays, the hook's notes stay, rides agree with the form. Free: which sounds move, how far, how fast; all marks. First value; derivation of the shared values: [control-run1-analysis.md](../../v2/control-run1-analysis.md).
 
 ## Ledger block (additions)
 
