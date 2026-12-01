@@ -90,6 +90,8 @@ The queue, the caps and the resolver (V2 7; engine/v2/queue.py, resolver.py, pac
   retro-check-pack S [--json]      the creativity check's pack (prompts/v2/retro-check.md)
   retro-check S --keep P1 --drop 'P2: why' [...]   record the creativity check's verdicts
   retro-apply S                    write the kept rules into docs/steps, docs/genres and the log docs/v2/retros.md
+  retro-gaps S [--add TEXT]        the pass's engine gaps (fixed in the retro, before delivery); --add one you found
+  retro-gap S G1 --fixed <commit> --test <test> | --deferred "<the owner's consent>"   close one engine gap
   rulings [--json]                 the rulings log across tracks; rule pairs that conflict in several tracks
 
 Remix, remaster, new version (V2 7.4; engine/v2/remix.py; prompts/v2/remix.md)
@@ -535,6 +537,28 @@ def cmd_retro_check(a):
     return 0
 
 
+def cmd_retro_gaps(a):
+    if a.add:
+        g = RT.add_gap(_sess(a), a.add)
+        print(f"added {g['id']}: {g['text']}")
+    st = SS.load_state(_sess(a))
+    rec = RT.state(_sess(a), st)
+    for g in rec.get("engine_gaps", []):
+        g = g if isinstance(g, dict) else {"id": "-", "text": g, "status": "logged (before the fix stage)"}
+        extra = (f" {g.get('commit')} ({g.get('test')})" if g["status"] == "fixed" else
+                 f" ({g.get('owner_consent')})" if g["status"] == "deferred" else "")
+        print(f"  {g['id']} [{g['status']}{extra}] {g['text']}")
+    print(f"retro status: {rec.get('status')}")
+    return 0
+
+
+def cmd_retro_gap(a):
+    g = RT.close_gap(_sess(a), a.gap, fixed=a.fixed, test=a.test, deferred=a.deferred)
+    print(f"{g['id']} {g['status']}; open gaps left: "
+          f"{len(RT._open_gaps(RT.state(_sess(a), SS.load_state(_sess(a)))))}")
+    return 0
+
+
 def cmd_retro_apply(a):
     applied = RT.apply(_sess(a))
     for pid, x in applied.items():
@@ -873,6 +897,15 @@ def main(argv=None):
     p.set_defaults(fn=cmd_retro_check)
     p = sess(sub.add_parser("retro-apply", help="write the kept retro rules into the docs and the log"))
     p.set_defaults(fn=cmd_retro_apply)
+    p = sess(sub.add_parser("retro-gaps", help="list (or --add) the pass's engine gaps"))
+    p.add_argument("--add", help="an engine gap found outside the retro report, with its evidence")
+    p.set_defaults(fn=cmd_retro_gaps)
+    p = sess(sub.add_parser("retro-gap", help="close one engine gap: fixed with a test, or deferred by the owner"))
+    p.add_argument("gap")
+    p.add_argument("--fixed", help="the commit that fixes it")
+    p.add_argument("--test", help="the test that fails without the fix")
+    p.add_argument("--deferred", help="the owner's own words consenting to leave it open")
+    p.set_defaults(fn=cmd_retro_gap)
     p = sess(sub.add_parser("review", help="record a reviewer verdict"))
     p.add_argument("unit")
     p.add_argument("--verdict", required=True, choices=("pass", "fail"))

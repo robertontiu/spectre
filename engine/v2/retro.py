@@ -10,6 +10,10 @@ It runs once per pass, when the queue says the track is complete (or the hard ca
      this rule forbid a choice a good producer of the genre might make on purpose?" Yes drops it. `verdict()`.
   3. apply (a tool, no agent): kept proposals go into the docs as rules with the next free id, a [judge] rule's goal
      into the matching reviewer doc, and the whole retro into the log docs/v2/retros.md. `apply()`.
+  4. fix (owner, 2026-12-01: "The gaps should be addressed in retro not noted as known limitations"): every engine
+     gap, the retro agent's and any the orchestrator adds (`add_gap()`), is fixed in the engine before delivery, with
+     a test, and closed with `close_gap(fixed=<commit>, test=...)`; only the owner's explicit consent defers one
+     (`close_gap(deferred=<their words>)`). The retro is done when no gap is open.
 
 A pass with no proposals goes straight to apply (the log entry is still written: "nothing to learn" is a result).
 
@@ -27,7 +31,8 @@ Rules a retro may write: [guide] or [judge] only ([tool] needs a check: that is 
 (a number in checks.json is calibration, not a lesson), never a musical prescription.
 
   retro_pack(sdir) / retro_md(p); check_pack(sdir) / check_md(p); end(sdir, report, ...); verdict(sdir, keep, drop,
-  ...); apply(sdir, repo=REPO); state(sdir); pending_action(sdir, st, wf) -> next_action dict or None
+  ...); apply(sdir, repo=REPO); add_gap(sdir, text); close_gap(sdir, gid, fixed=, test=, deferred=); state(sdir);
+  pending_action(sdir, st, wf) -> next_action dict or None
 """
 import datetime
 import json
@@ -285,7 +290,9 @@ def end(sdir, rep, model=None, tokens_in=None, tokens_out=None, cost_usd=None):
     n = str(_pass_n(st))
     rec = {"status": "proposed" if rep.get("proposals") else "checked", "at": _now(),
            "model": model or models()[0], "summary": rep.get("summary", ""), "incidents": rep.get("incidents", []),
-           "proposals": rep.get("proposals", []), "engine_gaps": rep.get("engine_gaps", []), "verdicts": {},
+           "proposals": rep.get("proposals", []), "engine_gaps": [_gap(i, g, "retro") for i, g in
+                                                                     enumerate(rep.get("engine_gaps", []), 1)],
+           "verdicts": {},
            "tokens": {"in": tokens_in, "out": tokens_out, "cost_usd": cost_usd}}
     R["passes"][n] = rec
     save(sdir, R)
@@ -451,7 +458,7 @@ def _log(rec, st, n, applied, repo):
         else:
             L.append(f"- Dropped {pp['id']} (creativity check: {v.get(pp['id'], {}).get('why', '?')}): {pp['text']}")
     for g in rec.get("engine_gaps", []):
-        L.append(f"- Engine gap (follow-up, not a rule): {g}")
+        L.append(f"- Engine gap {g['id']} (fixed in the retro, before delivery): {g['text']}")
     with open(path, "a", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
 
@@ -482,11 +489,78 @@ def apply(sdir, repo=None):
         applied[pp["id"]] = a
     _log(rec, st, n, applied, repo)
     rec["applied"] = applied
-    rec["status"] = "done"
+    rec["status"] = "fixing" if _open_gaps(rec) else "done"
     rec["applied_at"] = _now()
     save(sdir, R)
     _score(sdir, "apply", None, None, None, None, f"{len(applied)} rule(s) written")
     return applied
+
+
+# ---------------------------------------------------------------- fix: engine gaps closed before delivery
+
+def _gap(i, g, by):
+    if isinstance(g, dict):
+        return g
+    return {"id": f"G{i}", "text": str(g), "by": by, "status": "open"}
+
+
+def _open_gaps(rec):
+    return [g for g in rec.get("engine_gaps", []) if g.get("status") == "open"]
+
+
+def _current(sdir):
+    st, _ = _ctx(sdir)
+    R = load(sdir)
+    n = str(_pass_n(st))
+    rec = R["passes"].get(n)
+    if not rec:
+        raise RetroError("no retro recorded for this pass yet (retro-end first)")
+    return st, R, n, rec
+
+
+def add_gap(sdir, text, by="orchestrator"):
+    """An engine gap found outside the retro report (the orchestrator's own notes of the run): fixed like the rest."""
+    if not text.strip():
+        raise RetroError("an engine gap needs its text and evidence")
+    st, R, n, rec = _current(sdir)
+    gaps = rec.setdefault("engine_gaps", [])
+    g = {"id": f"G{len(gaps) + 1}", "text": text.strip(), "by": by, "status": "open"}
+    gaps.append(g)
+    if rec.get("status") == "done":
+        rec["status"] = "fixing"
+    save(sdir, R)
+    return g
+
+
+def close_gap(sdir, gid, fixed=None, test=None, deferred=None, repo=None):
+    """Close one gap: `fixed` (the commit) with `test` (the test that fails without the fix), or `deferred` (the
+    owner's own words consenting to leave it). The last one closed finishes the retro and logs the closures."""
+    if bool(fixed) == bool(deferred):
+        raise RetroError("close a gap with --fixed <commit> --test <test> or --deferred '<the owner's consent>'")
+    if fixed and not test:
+        raise RetroError("a fixed gap names the test that covers it (--test)")
+    st, R, n, rec = _current(sdir)
+    g = next((x for x in rec.get("engine_gaps", []) if x["id"] == gid), None)
+    if not g:
+        raise RetroError(f"no engine gap {gid} (have: {', '.join(x['id'] for x in rec.get('engine_gaps', []))})")
+    if g["status"] != "open":
+        raise RetroError(f"{gid} is already {g['status']}")
+    g.update({"status": "fixed", "commit": fixed, "test": test} if fixed else
+             {"status": "deferred", "owner_consent": deferred})
+    g["closed_at"] = _now()
+    if not _open_gaps(rec) and rec.get("status") == "fixing":
+        rec["status"] = "done"
+        path = os.path.join(repo or REPO, LOG)
+        L = [f"- Engine gaps of {st['name']} pass {n}, closed:"]
+        for x in rec["engine_gaps"]:
+            L.append(f"  - {x['id']} " + (f"fixed in {x['commit']} (test {x['test']})" if x["status"] == "fixed"
+                                           else f"deferred with the owner's consent: {x['owner_consent']}")
+                     + f": {x['text']}")
+        with open(path, "a", encoding="utf-8") as f:
+            f.write("\n".join(L) + "\n")
+    save(sdir, R)
+    _score(sdir, "fix", None, None, None, None, f"{gid} {g['status']}")
+    return g
 
 
 # ---------------------------------------------------------------- the queue's view
@@ -519,6 +593,14 @@ def _pending(rec, s, sess, model, check_model, end):
                 "say": f"creativity check of {len(rec['proposals'])} retro proposal(s) (prompts/v2/retro-check.md)",
                 "command": f"python3 tools/v2.py retro-check-pack {sess}",
                 "then": f"python3 tools/v2.py retro-check {sess} --keep P1 --drop 'P2: why'"}
+    if s == "fixing":
+        op = _open_gaps(rec)
+        return {"action": "retro_fix", "model": None, "then_action": end,
+                "say": f"fix {len(op)} engine gap(s) in the engine before delivery, each with a test that fails "
+                       "without it (an engineering agent: docs/agents/engine-rules.md); only the owner's explicit "
+                       "consent defers one: " + "; ".join(f"{g['id']}: {g['text']}" for g in op),
+                "command": f"python3 tools/v2.py retro-gaps {sess}",
+                "then": f"python3 tools/v2.py retro-gap {sess} {op[0]['id']} --fixed <commit> --test <test>"}
     return {"action": "retro_apply", "model": None, "then_action": end,
             "say": "write the kept retro rules into the docs and the log (a tool, no agent); then run "
                    "tools/docs_lint.py and commit the doc changes by path",

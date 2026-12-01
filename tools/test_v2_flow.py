@@ -831,10 +831,29 @@ def test_retro_gathers_incidents_checks_creativity_and_writes_rules():
             m.index("*Retro (001-test, P3):*") > i
         log = open(os.path.join(repo, "docs/v2/retros.md")).read()
         assert "## 001-test (jazz_swing_combo), pass 1" in log and "Dropped P4 (creativity check: prescribes" in log
-        assert "Engine gap (follow-up, not a rule): role_empty" in log
+        assert "Engine gap G1 (fixed in the retro, before delivery): role_empty" in log
+        # the gaps are fixed before delivery: the retro stays open on them (owner, 2026-12-01)
+        assert RT.state(s.sdir)["status"] == "fixing"
+        assert QU.next_action(s.sdir)["action"] == "run_step"          # the track itself is not done yet here
+        assert RT._pending(RT.state(s.sdir), "fixing", "001-test", None, None, "done")["action"] == "retro_fix"
+        g2 = RT.add_gap(s.sdir, "mix.lead_level reads unweighted RMS")
+        assert g2["id"] == "G2" and g2["by"] == "orchestrator"
+        for kw in ({}, {"fixed": "abc123"}, {"fixed": "abc", "deferred": "ok"}):
+            try:
+                RT.close_gap(s.sdir, "G1", repo=repo, **kw)
+                assert False, kw
+            except RT.RetroError:
+                pass
+        RT.close_gap(s.sdir, "G1", fixed="abc123", test="test_x", repo=repo)
+        assert RT.state(s.sdir)["status"] == "fixing"
+        RT.close_gap(s.sdir, "G2", deferred="owner: leave it for now", repo=repo)
         assert RT.state(s.sdir)["status"] == "done"
+        log = open(os.path.join(repo, "docs/v2/retros.md")).read()
+        assert "  - G1 fixed in abc123 (test test_x): role_empty" in log
+        assert "  - G2 deferred with the owner's consent: owner: leave it for now" in log
         sc = json.load(open(os.path.join(s.sdir, "scorecard.json")))
-        assert [e["step"] for e in sc["entries"] if e["kind"] == "retro"] == ["retro", "retro_check", "apply"]
+        assert [e["step"] for e in sc["entries"] if e["kind"] == "retro"] == ["retro", "retro_check", "apply",
+                                                                             "fix", "fix"]
     finally:
         s.close()
 

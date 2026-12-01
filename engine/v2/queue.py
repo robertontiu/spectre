@@ -503,7 +503,7 @@ def _begin_cmd(sess, unit, it=None, model=None):
 
 def next_action(sdir):
     """What the orchestrator runs now: {"action": ..., ...}. Actions: finish_step, resolve, review, run_step, retro,
-    retro_check, retro_apply (the post-delivery retro, before done or hard_cap: engine/v2/retro.py), done, hard_cap."""
+    retro_check, retro_apply, retro_fix (the post-delivery retro and its engine fixes, before done or hard_cap: engine/v2/retro.py), done, hard_cap."""
     st, wf = _ctx(sdir)
     sess = st["name"]
     if st.get("current"):
