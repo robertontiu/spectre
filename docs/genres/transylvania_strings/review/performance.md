@@ -13,3 +13,4 @@ Derived from [../performance.md](../performance.md). Only its `[judge]` rules, a
 - `performance.transylvania_strings.R2` **The prímás leads every seam.**
   - Evidence: the ledger's line per new tune and new dance (alone for the first beats or bars, or a pick-up passage in the bar before); the performed lead and the accompaniment around each seam.
   - Fail when: a seam has no such line; or the lead neither starts before the band nor plays a pick-up into the new tune where the ledger says it does.
+

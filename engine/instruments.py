@@ -6,6 +6,8 @@ Tonal: f(params, freq, vel, dur_sec) -> array (includes release tail)
 import numpy as np
 from scipy import signal
 
+import oversample as OS
+
 SR = 44100
 RNG = np.random.default_rng(1234)
 
@@ -39,10 +41,10 @@ def noise(n):
 
 
 def soft(x, drive):
+    """tanh(k x) / tanh(k), k = 1 + 6 drive, oversampled (engine/oversample.py) so it does not alias."""
     if drive <= 0:
         return x
-    k = 1 + drive * 6
-    return (np.tanh(x * k) / np.tanh(k)).astype(np.float32)
+    return OS.tanh_norm(np.asarray(x, np.float32), 1 + drive * 6)
 
 
 def polyblep_saw(freq, n, phase0=None):
@@ -1130,9 +1132,13 @@ def guitar_amp(p, x):
     x = hp(x, 110, 2)
     x = x + bp(x, 500, 1500) * (0.25 * drive)  # overdrive mid hump before the clipping
     g = 10 ** ((6 + 40 * drive) / 20)
-    y = np.tanh(g * x + 0.08) - np.tanh(0.08)
+    # the two clipping stages run oversampled (engine/oversample.py); the filters around them stay at the engine rate.
+    # The first stage (up to 46 dB of gain, the hottest shaper in the engine) runs at 16x: at 8x with ADAA1 a half-scale
+    # 6.5 kHz sine at drive 1.0 still read +39 dB ANMR after the lp; at 16x it is under the line (MANUAL "Oversampled
+    # distortion").
+    y = OS.tanh_gain(x, g, 0.08, k=16)
     y = lp(y, 7000)
-    y = np.tanh(y * (1 + 3 * drive)) / np.tanh(1 + 3 * drive)
+    y = OS.tanh_norm(y, 1 + 3 * drive)
     y = peq(y, 750, -3 * p.get("scoop", 0.3), 0.8)
     y = _cab(y, p.get("dark", 0.4))
     return (y * 0.5).astype(np.float32)
@@ -1153,7 +1159,7 @@ def chorus_stereo(x, rate=0.8, depth_ms=2.2, base_ms=7.0, mix=0.5):
 def clean_amp(p, x):
     """Clean amp for a summed `cleanguitar` track: slight tube compression, a bright cab, stereo chorus."""
     x = hp(x, 90, 2)
-    y = np.tanh(x * (1.5 + 4 * p.get("drive", 0.1))) / np.tanh(1.5 + 4 * p.get("drive", 0.1))
+    y = OS.tanh_norm(x, 1.5 + 4 * p.get("drive", 0.1))  # oversampled (engine/oversample.py); filters at the engine rate
     y = peq(y, 3000, 2.0, 0.9)
     y = peq(y, 220, 3.0, 0.7)
     y = lp(y, 9000, 2)
@@ -1187,7 +1193,7 @@ def ebass(p, f, vel, dur):
 def bass_amp(p, x):
     y = hp(x, 35, 2)
     dr = p.get("drive", 0.2)
-    y = np.tanh(y * (1 + 4 * dr)) / np.tanh(1 + 4 * dr)
+    y = OS.tanh_norm(y, 1 + 4 * dr)  # oversampled (engine/oversample.py); filters at the engine rate
     y = peq(y, 180, 4.0, 0.7)  # the growl of the 2nd/3rd harmonics that carries a bass on small speakers
     y = lp(y, p.get("tone", 3500), 2)
     return y.astype(np.float32)
@@ -1579,7 +1585,7 @@ MONO.update({"vox2"})
 
 
 # ---------------------------------------------------------------- lăutar band: violin, acoustic guitar, tobă
-# Additive block (2026-11-24, for the joc țigănesc session; docs/JOC_TIGANESC.md). Each new sound draws from its own
+# Additive block (2026-11-24, for the joc țigănesc session; docs/genres/joc_tiganesc/README.md). Each new sound draws from its own
 # seeded generators, never from the module RNG, so projects that don't use them render exactly as before.
 _mono_voice_vox2 = mono_voice
 

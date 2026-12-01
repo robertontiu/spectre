@@ -11,3 +11,4 @@ Derived from [../palette.md](../palette.md). Only its `[judge]` rules, as goals.
 - `palette.ukrainian.R5` **Stand-ins are declared.**
   - Evidence: the palette layer's definitions against the folk instruments the ledger and brief name; the stand-in list in the genre config.
   - Fail when: an instrument from the stand-in list plays a folk instrument and the ledger does not name it as a stand-in with its limit.
+

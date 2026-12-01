@@ -339,5 +339,5 @@
  "master": {
   "lufs": -9
  },
- "_note": "Psytrance smoke test (docs/genres/psytrance/; docs/MANUAL.md 'Psytrance'): psy kick stack, rolling KBBB trancebass written as notes (first 16th after the kick softer), acid, zap, sleighbells, and the opening of THE FIRST NOWELL (verified, docs/CAROLING.md; D major moved to A major, the relative major of F# minor) on glockenspiel in the breakdown."
+ "_note": "Psytrance smoke test (docs/genres/psytrance/; docs/MANUAL.md 'Psytrance'): psy kick stack, rolling KBBB trancebass written as notes (first 16th after the kick softer), acid, zap, sleighbells, and the opening of THE FIRST NOWELL (verified, docs/genres/caroling/melody.md; D major moved to A major, the relative major of F# minor) on glockenspiel in the breakdown."
 }

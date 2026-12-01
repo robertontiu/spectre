@@ -13,3 +13,4 @@ This step runs merged with Groove: the same output is also reviewed with [groove
 - `parts.transylvania_strings.R3` **The band follows the prímás at every new tune.**
   - Evidence: the form's tune starts; the kontra and bass parts in the bars around each; the ledger's line per tune start (rests, holds the previous chord, or enters with the fiddle).
   - Fail when: a tune start has no such line; the layer does something else than the line says; or every tune of a dance starts with the whole band on the downbeat and the ledger gives no reason.
+

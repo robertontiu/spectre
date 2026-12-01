@@ -7,3 +7,4 @@ Derived from [../detail.md](../detail.md). Only its `[judge]` rules, as goals. R
 - `detail.ukrainian.R2` **Folk sounds in Detail come from cast instruments.**
   - Evidence: the detail layer's events and the instruments they use; the palette's instrument list and roles.
   - Fail when: a folk instrument sounds in the detail layer that has no musical role in the palette (it appears only as an effect or ear candy).
+

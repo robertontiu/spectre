@@ -92,7 +92,7 @@
     }
   },
   "joc": {
-    "source": "docs/JOC_TIGANESC.md 'Layering and EQ carving': general acoustic-instrument guidance (iZotope, Beat Kitchen, Thinkspace) applied to the band [H]; light moves",
+    "source": "docs/genres/joc_tiganesc/mix.md: general acoustic-instrument guidance (iZotope, Beat Kitchen, Thinkspace) applied to the band [H]; light moves",
     "tolerance_db": 9,
     "core": ["lead", "acoustic|guitar", "bass", "kick|perc"],
     "roles": {
@@ -112,7 +112,7 @@
     }
   },
   "caroling": {
-    "source": "docs/CAROLING.md 'Layering and EQ carving': iZotope EQ cheat sheet, Rossing (bells), Thinkspace (acoustic ensembles), [P] where it applies; gentle, broad moves",
+    "source": "docs/genres/caroling/README.md 'Layering and EQ carving': iZotope EQ cheat sheet, Rossing (bells), Thinkspace (acoustic ensembles), [P] where it applies; gentle, broad moves",
     "tolerance_db": 9,
     "core": ["choir|vocal", "bells|organ|brass|keys"],
     "roles": {
@@ -238,7 +238,7 @@
     }
   },
   "jazz": {
-    "source": "docs/JAZZ.md 'Layer roles and the EQ map': Senior, Sound On Sound Mix Rescue jazz trio 2008 (bass, kick, overheads, return); White, Sound On Sound Mix Rescue 2019 (voice, bass, guitar, return); the engine voice chain (MANUAL blend-d); band edges [H]; gentle, broad moves",
+    "source": "docs/genres/jazz_cool/README.md 'EQ map': Senior, Sound On Sound Mix Rescue jazz trio 2008 (bass, kick, overheads, return); White, Sound On Sound Mix Rescue 2019 (voice, bass, guitar, return); the engine voice chain (MANUAL blend-d); band edges [H]; gentle, broad moves",
     "tolerance_db": 9,
     "core": ["vocal|lead", "bass", "guitar|keys", "cymbals|hats"],
     "roles": {
@@ -282,7 +282,7 @@
     }
   },
   "caroling_crooner": {
-    "source": "docs/genres/caroling_crooner/mix.md 'The EQ map': the rhythm section, the lead and the return as the jazz map (Senior, Sound On Sound Mix Rescue 2008; White, Sound On Sound Mix Rescue 2019; via docs/JAZZ.md); bells, brass and the wordless chorus as the caroling map (iZotope EQ cheat sheet, Rossing; via docs/CAROLING.md); no sourced row for a string section; band edges [H]; gentle, broad moves",
+    "source": "docs/genres/caroling_crooner/mix.md 'The EQ map': the rhythm section, the lead and the return as the jazz map (Senior, Sound On Sound Mix Rescue 2008; White, Sound On Sound Mix Rescue 2019; via docs/genres/jazz_*/README.md); bells, brass and the wordless chorus as the caroling map (iZotope EQ cheat sheet, Rossing; via docs/genres/caroling/README.md); no sourced row for a string section; band edges [H]; gentle, broad moves",
     "tolerance_db": 9,
     "core": ["vocal|lead", "bass", "guitar|keys", "strings|brass|pad|choir"],
     "roles": {
@@ -302,7 +302,7 @@
     }
   },
   "fanfare": {
-    "source": "no source on mixing a village brass band was read (docs/genres/fanfare/mix.md): the joc map (general acoustic-instrument guidance, docs/JOC_TIGANESC.md) for the lead horn or reed, the tuba as bass and the big drum as kick; the brass row of the caroling map (iZotope EQ cheat sheet, via docs/CAROLING.md) for the afterbeat horns. All rows hand-tuned [H]; light moves",
+    "source": "no source on mixing a village brass band was read (docs/genres/fanfare/mix.md): the joc map (general acoustic-instrument guidance, docs/genres/joc_tiganesc/README.md) for the lead horn or reed, the tuba as bass and the big drum as kick; the brass row of the caroling map (iZotope EQ cheat sheet, via docs/genres/caroling/README.md) for the afterbeat horns. All rows hand-tuned [H]; light moves",
     "tolerance_db": 9,
     "inherit": "joc",
     "core": ["lead", "brass", "bass", "kick|perc"],
@@ -312,7 +312,7 @@
     }
   },
   "transylvania_strings": {
-    "source": "no source on mixing a village string band was read: the joc map (general acoustic-instrument guidance, docs/JOC_TIGANESC.md) for the fiddle and the bass; the kontra (role keys or strings) takes the joc acoustic row, its high-pass under its lowest string G3 (196 Hz, Arendas 2018). All rows hand-tuned [H]; light moves",
+    "source": "no source on mixing a village string band was read: the joc map (general acoustic-instrument guidance, docs/genres/joc_tiganesc/README.md) for the fiddle and the bass; the kontra (role keys or strings) takes the joc acoustic row, its high-pass under its lowest string G3 (196 Hz, Arendas 2018). All rows hand-tuned [H]; light moves",
     "tolerance_db": 9,
     "inherit": "joc",
     "core": ["lead", "keys|strings|pad", "bass"],

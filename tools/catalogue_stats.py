@@ -24,7 +24,7 @@ with tools/refcurve.py.
                                   (printed; with --run, executed and added)
 
 Conventions (as the research used them): MusicBrainz track or recording length; a track counted once per release;
-est. LUFS = C - ReplayGain with C = -23.7 (docs/CAROLING.md, about +-1-2 dB); "middle half" = 25th-75th percentile
+est. LUFS = C - ReplayGain with C = -23.7 (docs/genres/caroling/README.md, about +-1-2 dB); "middle half" = 25th-75th percentile
 (Python's statistics.quantiles; the method each doc table used is recorded with its list); tempo folded by doubling or halving into [lo, hi] because Essentia often reports half or double time.
 MusicBrainz search results drift, so counts can differ from the docs by a few percent.
 """

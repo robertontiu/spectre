@@ -14,3 +14,4 @@ Where the nearest things live:
 | a "cut-off" that copies the dancers' stamps at a cadence | Groove + Parts ([groove.md](groove.md)) |
 | a held pulse where the fiddle draws a note out | Performance requests it from Groove + Parts |
 | whoops and calls | Parts (wordless voices) |
+

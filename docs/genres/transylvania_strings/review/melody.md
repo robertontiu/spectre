@@ -13,3 +13,4 @@ Derived from [../melody.md](../melody.md). Only its `[judge]` rules, as goals. R
 - `melody.transylvania_strings.R3` **The layer holds tunes, not performances.**
   - Evidence: the melody layer's patterns and marks (interludes, variants); the ledger's list of tunes.
   - Fail when: a pattern writes out a repeat of a tune with added figuration and is not declared a variant; or an interlude is not marked as one.
+

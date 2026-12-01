@@ -19,6 +19,7 @@ import pyloudnorm as pyln
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import instruments as I
+import oversample as OS  # every waveshaper runs oversampled (engine/oversample.py)
 from hand import Hand, midi_to_hz
 
 SR = I.SR
@@ -189,8 +190,9 @@ def apply_fx(st, fx_list, bpm, owner=None):
             chain.append(pb.HighShelfFilter(fx.get("hz", 6000), fx.get("gain_db", 0)))
         elif k == "comp":
             chain.append(pb.Compressor(fx.get("threshold_db", -18), fx.get("ratio", 4), fx.get("attack_ms", 10), fx.get("release_ms", 120)))
-        elif k == "drive":
-            chain.append(pb.Distortion(fx.get("db", 10)))
+        elif k == "drive":  # pedalboard's Distortion is tanh(gain x); here the same curve, oversampled
+            g = 10 ** (float(fx.get("db", 10)) / 20)
+            st = OS.tanh_gain(flush(st), g)
         elif k == "bitcrush":
             chain.append(pb.Bitcrush(fx.get("bits", 10)))
         elif k == "chorus":
@@ -227,7 +229,7 @@ def apply_fx(st, fx_list, bpm, owner=None):
                 st = wow_flutter(st, a)
                 st = pb.Pedalboard([pb.LowpassFilter(14000 - 9000 * a), pb.HighpassFilter(40 + 80 * a),
                                     pb.Resample(int(32000 - 14000 * a))])(st, SR)
-                st = np.tanh(st * (1 + a)) / np.tanh(1 + a)
+                st = OS.tanh_norm(st, 1 + a)
             elif k == "tremolo":
                 t = np.arange(st.shape[1]) / SR
                 rate = fx.get("rate", 4.0)
@@ -236,7 +238,7 @@ def apply_fx(st, fx_list, bpm, owner=None):
                                     1 - dep * (0.5 + 0.5 * np.sin(2 * np.pi * rate * t + np.pi))])
             elif k == "sat":
                 a = fx.get("amount", 0.3)
-                st = np.tanh(st * (1 + 3 * a)) / np.tanh(1 + 3 * a)
+                st = OS.tanh_norm(st, 1 + 3 * a)
             elif k == "width":
                 st = widen(st, fx.get("amount", 0.5))
             st = st.astype(np.float32)
@@ -410,6 +412,17 @@ def limit(x, ceiling_db=-1.0, look=0.004, release=0.09):
     g2 = uniform_filter1d(g2, size=w)
     y = x * g2
     return np.clip(y, -c, c).astype(np.float32)
+
+
+def quick_sat(mix, ms):
+    """The quick master's tape (wow and flutter, then tanh) and saturation; both shapers oversampled (engine/oversample.py)."""
+    if ms.get("tape", 0):
+        mix = wow_flutter(mix, ms["tape"] * 0.5)
+        mix = OS.tanh_norm(mix, 1 + ms["tape"])
+    if ms.get("sat", 0.15):
+        a = ms.get("sat", 0.15)
+        mix = OS.tanh_norm(mix, 1 + 2 * a).astype(np.float32)
+    return mix
 
 
 def tapestop(mix, a, b):
@@ -1607,12 +1620,7 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
     if ms.get("glue", True):
         chain.append(pb.Compressor(ms.get("glue_threshold_db", -14), 2.0, 25, 200))
     mix = pb.Pedalboard(chain)(mix, SR)
-    if ms.get("tape", 0):
-        mix = wow_flutter(mix, ms["tape"] * 0.5)
-        mix = np.tanh(mix * (1 + ms["tape"])) / np.tanh(1 + ms["tape"])
-    if ms.get("sat", 0.15):
-        a = ms.get("sat", 0.15)
-        mix = (np.tanh(mix * (1 + 2 * a)) / np.tanh(1 + 2 * a)).astype(np.float32)
+    mix = quick_sat(mix, ms)
     # end fade
     fo = int(min(tail, 2.5) * SR)
     mix[:, -fo:] *= np.linspace(1, 0, fo) ** 2

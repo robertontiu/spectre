@@ -13,3 +13,4 @@ Derived from [../melody.md](../melody.md). Only its `[judge]` rules, as goals. R
 - `melody.fanfare.R5` **At least two strains, and the ledger says what sets them apart.**
   - Evidence: `melody.marks.strains`; the ledger's decisions.
   - Fail when: only one strain is declared and the ledger gives no reason; or two or more are declared and the ledger does not name the difference (another centre, another mode, another register); or the named difference is not in the notes (the same centre and the same range within a tone).
+

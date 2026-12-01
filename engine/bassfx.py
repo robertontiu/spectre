@@ -4,9 +4,9 @@ Nothing here draws random numbers.
 
   multiband   split at 1-3 crossovers (Linkwitz-Riley 4th order, the bands sum flat) and run an fx chain per band,
               with a gain and a width per band
-  fold        wavefolder (sine fold, 4x oversampled), with a bias for even harmonics
+  fold        wavefolder (sine fold, oversampled: engine/oversample.py), with a bias for even harmonics
   asym        asymmetric saturation and rectification (even harmonics; full-wave rectify adds the octave)
-  hardclip    hard clipper with drive, 4x oversampled
+  hardclip    hard clipper with drive, oversampled (engine/oversample.py)
   comb        a feedback comb filter tuned to a note or Hz, its delay optionally swept by a synced LFO
   flanger     a short swept delay with feedback, rate in note values or Hz
   resonator   a bank of tuned feedback combs (a chord): a growl rings at those pitches
@@ -51,9 +51,12 @@ def _lfo(fx, n, bpm, default_rate="1/4", default_shape="sine"):
     return B._wave(fx.get("shape", default_shape), ph, fx.get("steps"), np.random.default_rng(0))
 
 
-def _os(st, fn, factor=4):
-    up = signal.resample_poly(st.astype(np.float64), factor, 1, axis=-1)
-    return signal.resample_poly(fn(up), 1, factor, axis=-1)[:, :st.shape[1]]
+def _os(st, fn, F1=None):
+    """fn run oversampled (engine/oversample.py: the engine's factor and its cascade, flat to 20 kHz; F1, fn's
+    antiderivative, adds ADAA1). Until 2026-12 this was 4x with scipy's default filter: clean for moderate settings,
+    but a 3 kHz sine through fold 1.0 or hardclip 18 dB still aliased at about +75 dB ANMR."""
+    import oversample as OS
+    return OS.shape(st.astype(np.float64), fn, F1=F1)
 
 
 def _lr4(x, fc):
@@ -123,7 +126,8 @@ def apply(st, fx, bpm, run_chain):
     if k == "fold":
         g = 1 + 8 * float(np.clip(fx.get("amount", 0.5), 0, 1))
         bias = float(fx.get("bias", 0.0))
-        y = _os(x, lambda u: np.sin(np.pi / 2 * g * (u + bias)) - np.sin(np.pi / 2 * g * bias))
+        sb, w = np.sin(np.pi / 2 * g * bias), np.pi / 2 * g
+        y = _os(x, lambda u: np.sin(w * (u + bias)) - sb, F1=lambda u: -np.cos(w * (u + bias)) / w - sb * u)
     elif k == "asym":
         a = float(np.clip(fx.get("amount", 0.5), 0, 1))
         kk = 1 + 9 * a
@@ -132,12 +136,16 @@ def apply(st, fx, bpm, run_chain):
 
         def f(u):
             v = (np.tanh(kk * (u + bias)) - np.tanh(kk * bias)) / np.tanh(kk)
-            return v * (1 - rect) + (np.abs(v) - np.mean(np.abs(v), axis=-1, keepdims=True)) * rect
+            return v * (1 - rect) + np.abs(v) * rect
         y = _os(x, f)
+        if rect > 0:  # the rectified part's DC, removed over the whole signal (the shaper runs in blocks)
+            va = _os(x, lambda u: np.abs((np.tanh(kk * (u + bias)) - np.tanh(kk * bias)) / np.tanh(kk)))
+            y = y - np.mean(va, axis=-1, keepdims=True) * rect
     elif k == "hardclip":
         g = 10 ** (float(fx.get("drive_db", 6.0)) / 20)
         c = 10 ** (float(fx.get("ceiling_db", -1.0)) / 20)
-        y = _os(x, lambda u: np.clip(u * g, -c, c))
+        y = _os(x, lambda u: np.clip(u * g, -c, c),  # ADAA1 on top: a hard clip's harmonics decay too slowly for 8x alone
+                F1=lambda u: np.where(np.abs(g * u) <= c, g * u * u / 2, c * np.abs(u) - c * c / (2 * g)))
     elif k in ("comb", "flanger"):
         if k == "comb":
             base = SR / _hz(fx.get("note", fx.get("hz", 110.0)))

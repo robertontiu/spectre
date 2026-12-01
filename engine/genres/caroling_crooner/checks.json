@@ -85,14 +85,14 @@
    {
     "below_hz": 80
    },
-   "mix.md mix.general.R4: mono below 80 Hz (the acoustic genres' value, docs/JAZZ.md)"
+   "mix.md mix.general.R4: mono below 80 Hz (the acoustic genres' value, docs/genres/caroling_crooner/README.md)"
   ],
   "mix.returns_filtered": [
    "warn",
    {
     "hpf_min": 200
    },
-   "mix.md mix.general.R10 (Senior; White, via docs/JAZZ.md)"
+   "mix.md mix.general.R10 (Senior; White, via docs/genres/caroling_crooner/README.md)"
   ],
   "spectrum.target_dev": [
    "warn",
@@ -107,7 +107,7 @@
     "sd_ms": 10,
     "max_ms": 30
    },
-   "groove.md groove.general.R2; hand-tuned (Butterfield; Kilchenmann & Senn via docs/JAZZ.md)"
+   "groove.md groove.general.R2; hand-tuned (Butterfield; Kilchenmann & Senn via docs/genres/caroling_crooner/README.md)"
   ],
   "groove.velocity_levels": [
    "warn",
@@ -117,7 +117,7 @@
      0.3
     ]
    },
-   "groove.md groove.general.R4 (docs/JAZZ.md, hand-tuned there)"
+   "groove.md groove.general.R4 (docs/genres/caroling_crooner/README.md, hand-tuned there)"
   ],
   "groove.roll_rate": [
    "warn",
@@ -148,7 +148,7 @@
     ],
     "max_ms": 60
    },
-   "performance.md performance.general.R2: SD at most 8 ms around the declared placement; max 60 (docs/JAZZ.md; hand-tuned)"
+   "performance.md performance.general.R2: SD at most 8 ms around the declared placement; max 60 (docs/genres/caroling_crooner/README.md; hand-tuned)"
   ],
   "performance.ornament_density": [
    "warn",
@@ -198,7 +198,7 @@
    {
     "sub_hz": 100
    },
-   "palette.md R5: the bass is the only low source; sub line 100 Hz (docs/JAZZ.md; hand-tuned)"
+   "palette.md R5: the bass is the only low source; sub line 100 Hz (docs/genres/caroling_crooner/README.md; hand-tuned)"
   ],
   "brief.fields": [
    "error",

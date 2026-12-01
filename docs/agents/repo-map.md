@@ -42,6 +42,9 @@ engine/
                   curve and the rise of every respiro into its drop; events the loop did not predict (freezes, kick
                   stops, fills, hits) and their approach; runs of near-identical bars; persistent ringing tones named
                   by stem (docs/PRODUCTION.md 4c)
+  oversample.py   every waveshaper's oversampling (8x, 16x for the hottest stages; a cascade of 2x Kaiser FIRs) and
+                  antiderivative antialiasing (ADAA1); `shape`, `tanh_norm`, `tanh_gain`, `knee_clip`, `oversampling(k)`
+                  (docs/MANUAL.md "Oversampled distortion"; tools/test_oversample.py)
   mixbus.py       production (opt-in): stacks (`layers`), role EQ presets from eqmaps.json, group buses, named returns
                   (several reverbs/delays, filtered, ducked), fx ott / dyneq / clip / mseq, correlated humanizing
   synth.py        production sounds: `supersaw` model 2 (Szabo), `polysynth` (LFOs, envelopes, drift), `sub`, kick
@@ -184,7 +187,7 @@ sessions/
                   (.gitignore); `upload_track.py --fetch <id>` restores one
 examples/
   anthem/         the verified melody of Romania's anthem: a piano check render, the CC BY-SA score it was read
-                  from, the check scripts (transcription in docs/ROMANIAN.md, "Verified melody")
+                  from, the check scripts (transcription in docs/genres/romanian/anthem.md, "Verified melody")
   chamberscore/   chamber-score instruments A/B (old stand-ins vs celesta, glockenspiel, vibraphone, cello, viola,
                   strings_section) and spectrograms against reference recordings (build.py)
   production/     the production upgrade A/B: First Light and Half of Me excerpts as published vs rebuilt with stacks

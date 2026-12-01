@@ -1,8 +1,8 @@
 {
- "_about": "Reference lists for tools/catalogue_stats.py and the era targets in engine/targets.json (tools/refcurve.py). Chosen during the genre research of 2026-11-24 (albums: docs/CAROLING.md, docs/LATIN_POP.md, docs/CHAMBER_SCORE.md, 'Catalogue measurements'; targets: docs/MASTERING.md 'Era targets'). Identifiers only: MusicBrainz release MBIDs (MusicBrainz core data, CC0) and the query parameters. No audio and no per-track data. 'style' records how each doc table computed its middle half (statistics.quantiles method) and whether m:ss was truncated. Granularity research (2026-11-25, merged 2026-11-26): strand albums for caroling (albums.caroling_choir, caroling_acappella) and chamber score (albums.chamberscore_granularity), strand and era targets for the other genres; latinpop_granularity lists the non-target Latin selections.",
+ "_about": "Reference lists for tools/catalogue_stats.py and the era targets in engine/targets.json (tools/refcurve.py). Chosen during the genre research of 2026-11-24 (albums: docs/genres/caroling/README.md, docs/LATIN_POP.md, docs/CHAMBER_SCORE.md, 'Catalogue measurements'; targets: docs/MASTERING.md 'Era targets'). Identifiers only: MusicBrainz release MBIDs (MusicBrainz core data, CC0) and the query parameters. No audio and no per-track data. 'style' records how each doc table computed its middle half (statistics.quantiles method) and whether m:ss was truncated. Granularity research (2026-11-25, merged 2026-11-26): strand albums for caroling (albums.caroling_choir, caroling_acappella) and chamber score (albums.chamberscore_granularity), strand and era targets for the other genres; latinpop_granularity lists the non-target Latin selections.",
  "albums": {
   "transylvania_strings": {
-   "source": "docs/genres/transylvania_strings/reference.md 'Catalogue measurements' (2026-12-01); the Transylvanian village string band (violin, kontra, bass) by strand: revival = dance-house (táncház) bands from Hungary playing the village repertoire, the only recordings of this music with AcousticBrainz data; village = records of village bands and field recordings, none of which has AcousticBrainz data (ab_tracks 0: kept so the selection is visible); compilation = a mixed-region album whose four village string-band tracks (village_recordings: Taraf Hodac, Taraf Mociu) were measured as a cross-check, not as a target; year = year of first release; ab_tracks = tracks with AcousticBrainz data when the list was made",
+   "source": "docs/genres/transylvania_strings/README.md 'Catalogue measurements' (2026-12-01); the Transylvanian village string band (violin, kontra, bass) by strand: revival = dance-house (táncház) bands from Hungary playing the village repertoire, the only recordings of this music with AcousticBrainz data; village = records of village bands and field recordings, none of which has AcousticBrainz data (ab_tracks 0: kept so the selection is visible); compilation = a mixed-region album whose four village string-band tracks (village_recordings: Taraf Hodac, Taraf Mociu) were measured as a cross-check, not as a target; year = year of first release; ab_tracks = tracks with AcousticBrainz data when the list was made",
    "fold": {
     "*": [
      70,
@@ -141,7 +141,7 @@
    ]
   },
   "caroling": {
-   "source": "docs/CAROLING.md 'Catalogue measurements'",
+   "source": "docs/genres/caroling/README.md 'Catalogue measurements'",
    "releases": [
     {
      "artist": "Ray Conniff Singers",
@@ -569,7 +569,7 @@
    }
   },
   "caroling_choir": {
-   "source": "docs/CAROLING.md 'Granularity'",
+   "source": "docs/genres/caroling/README.md 'Granularity'",
    "note": "built with refcurve.py's default --min-length 90; `catalogue_stats.py targets` passes --min-length 30 for album lists, so a rebuild may take in a few more short tracks",
    "releases": [
     {
@@ -713,7 +713,7 @@
    ]
   },
   "caroling_acappella": {
-   "source": "docs/CAROLING.md 'Granularity'",
+   "source": "docs/genres/caroling/README.md 'Granularity'",
    "note": "built with refcurve.py's default --min-length 90; `catalogue_stats.py targets` passes --min-length 30 for album lists, so a rebuild may take in a few more short tracks",
    "releases": [
     {
@@ -1816,7 +1816,7 @@
    ]
   },
   "jazz": {
-   "source": "docs/JAZZ.md 'Catalogue measurements' (2026-11-28); modern vocal-jazz albums by strand (combo = small combo or trio with voice 2013-2021, bigband = big band or crooner orchestra 2011-2017, xmas = jazz Christmas albums 2003-2020, classic = two classic jazz Christmas albums in later reissues, for contrast); ab_tracks = tracks with AcousticBrainz data (0 = no data, kept so the selection is visible)",
+   "source": "docs/genres/jazz_swing_combo/README.md 'Catalogue measurements' (2026-11-28); modern vocal-jazz albums by strand (combo = small combo or trio with voice 2013-2021, bigband = big band or crooner orchestra 2011-2017, xmas = jazz Christmas albums 2003-2020, classic = two classic jazz Christmas albums in later reissues, for contrast); ab_tracks = tracks with AcousticBrainz data (0 = no data, kept so the selection is visible)",
    "fold": {
     "*": [
      80,
@@ -2047,7 +2047,7 @@
    ]
   },
   "jazz_cool": {
-   "source": "docs/genres/jazz_cool/reference.md 'Catalogue measurements' (2026-11-30); cool jazz by strand (classic = recordings of 1949-1963 in later reissues: the nonet, the pianoless quartet, the West Coast and Tristano schools, the Modern Jazz Quartet, Brubeck; modern = recordings of 1990-2018 in the same lineage: late records by the idiom's own players, tributes, and the lyrical trumpet school on ECM); year = year of first release; ab_tracks = tracks with AcousticBrainz data when the list was made",
+   "source": "docs/genres/jazz_cool/README.md 'Catalogue measurements' (2026-11-30); cool jazz by strand (classic = recordings of 1949-1963 in later reissues: the nonet, the pianoless quartet, the West Coast and Tristano schools, the Modern Jazz Quartet, Brubeck; modern = recordings of 1990-2018 in the same lineage: late records by the idiom's own players, tributes, and the lyrical trumpet school on ECM); year = year of first release; ab_tracks = tracks with AcousticBrainz data when the list was made",
    "fold": {
     "*": [
      80,
@@ -2270,7 +2270,7 @@
    ]
   },
   "jazz_contemporary": {
-   "source": "docs/genres/jazz_contemporary/reference.md 'Catalogue measurements' (2026-11-30); contemporary small-group jazz composition by strand (acoustic = piano trios and acoustic small groups 1999-2018; groove = beat-driven, electric or electronica-informed groups 2007-2020); year = year of first release; ab_tracks = tracks with AcousticBrainz data when the list was made",
+   "source": "docs/genres/jazz_contemporary/README.md 'Catalogue measurements' (2026-11-30); contemporary small-group jazz composition by strand (acoustic = piano trios and acoustic small groups 1999-2018; groove = beat-driven, electric or electronica-informed groups 2007-2020); year = year of first release; ab_tracks = tracks with AcousticBrainz data when the list was made",
    "fold": {
     "*": [
      80,
@@ -2453,7 +2453,7 @@
    ]
   },
    "fanfare": {
-    "source": "docs/genres/fanfare/reference.md 'Catalogue measurements' (2026-12-01); the Moldavian brass fanfare by strand (band = Fanfare Ciocărlia's own albums, the village band of Zece Prăjini in studio recordings; guests = the same band with guest singers, a second (Serbian) brass band or a guitarist; urban_hybrid = Mahala Raï Banda, brass players from Zece Prăjini with violins and accordion from Clejani and a drum kit, a comparison set and not a target); the other village bands in MusicBrainz (Fanfare Savale, Fanfara Zece Prăjini's Ethnophonie and Buda records, Fanfare Vagabontu, Fanfara din Cozmești) have no AcousticBrainz data; year = year of first release; ab_tracks = tracks with AcousticBrainz data when the list was made",
+    "source": "docs/genres/fanfare/README.md 'Catalogue measurements' (2026-12-01); the Moldavian brass fanfare by strand (band = Fanfare Ciocărlia's own albums, the village band of Zece Prăjini in studio recordings; guests = the same band with guest singers, a second (Serbian) brass band or a guitarist; urban_hybrid = Mahala Raï Banda, brass players from Zece Prăjini with violins and accordion from Clejani and a drum kit, a comparison set and not a target); the other village bands in MusicBrainz (Fanfare Savale, Fanfara Zece Prăjini's Ethnophonie and Buda records, Fanfare Vagabontu, Fanfara din Cozmești) have no AcousticBrainz data; year = year of first release; ab_tracks = tracks with AcousticBrainz data when the list was made",
     "fold": {
      "*": [
       90,
@@ -2548,7 +2548,7 @@
     ]
    },
   "caroling_crooner": {
-   "source": "docs/genres/caroling_crooner/reference.md 'Catalogue measurements' (2026-12-01); the crooner Christmas record by strand (classic = recordings of 1942-1968 in later reissues; revival = recordings of 1992-2020, the default; instrumental = records of the same sound with an instrument in the singer's place, 1956-2015, for comparison: no target); year = year of first release (of the compilation for Perry Como); from_caroling = one of the seven releases of docs/CAROLING.md's crooner set (strand C), kept in one edition per album; ab_tracks = tracks of at least 60 s with AcousticBrainz data when the list was made",
+   "source": "docs/genres/caroling_crooner/README.md 'Catalogue measurements' (2026-12-01); the crooner Christmas record by strand (classic = recordings of 1942-1968 in later reissues; revival = recordings of 1992-2020, the default; instrumental = records of the same sound with an instrument in the singer's place, 1956-2015, for comparison: no target); year = year of first release (of the compilation for Perry Como); from_caroling = one of the seven releases of docs/genres/caroling/README.md's crooner set (strand C), kept in one edition per album; ab_tracks = tracks of at least 60 s with AcousticBrainz data when the list was made",
    "fold": {
     "*": [
      70,
@@ -2888,7 +2888,7 @@
    ]
   },
   "caroling_instrumental": {
-   "source": "docs/genres/caroling/reference/strands-and-masters.md 'Instrumental carol records' (2026-12-01): instrumental Christmas records of the ensembles the genre caroling casts in its default (instrument) mode, by ensemble: brass (quintets, ensembles and a brass-band collection, 1981-2003), organ (church and concert organ, 1991-1993; four of six albums are one organist's), piano (solo piano, 1982-2019), ensemble (solo and small groups of guitar, harp, strings, hammered dulcimer, mandolin, cello; 1967-2018) and orchestra (three mid-century orchestral carol records in reissues, a comparison set). No handbell Christmas record has AcousticBrainz data (seven handbell ensembles and three title searches, none found). year = year of first release or recording; edition = year of the measured edition where it differs; one edition per album (the one with most tracks with data); ab_tracks = tracks of at least 60 s with AcousticBrainz loudness data when the list was made, each recording counted once across the list. Left out: records with a sung lead or a choir, a drum kit or a rhythm section (those belong to caroling_crooner), synthesizer records, and albums that are not Christmas records. Loudness only: no target in engine/targets.json is built from this list (a curve from it was compared with caroling_ref, see the doc)",
+   "source": "docs/genres/caroling/README.md 'Instrumental carol records' (2026-12-01): instrumental Christmas records of the ensembles the genre caroling casts in its default (instrument) mode, by ensemble: brass (quintets, ensembles and a brass-band collection, 1981-2003), organ (church and concert organ, 1991-1993; four of six albums are one organist's), piano (solo piano, 1982-2019), ensemble (solo and small groups of guitar, harp, strings, hammered dulcimer, mandolin, cello; 1967-2018) and orchestra (three mid-century orchestral carol records in reissues, a comparison set). No handbell Christmas record has AcousticBrainz data (seven handbell ensembles and three title searches, none found). year = year of first release or recording; edition = year of the measured edition where it differs; one edition per album (the one with most tracks with data); ab_tracks = tracks of at least 60 s with AcousticBrainz loudness data when the list was made, each recording counted once across the list. Left out: records with a sung lead or a choir, a drum kit or a rhythm section (those belong to caroling_crooner), synthesizer records, and albums that are not Christmas records. Loudness only: no target in engine/targets.json is built from this list (a curve from it was compared with caroling_ref, see the doc)",
    "style": {
     "quantiles": "inclusive",
     "floor": false
@@ -3515,7 +3515,7 @@
     "76aeaad1-d03f-4328-86a4-2666d044478e"
    ],
    "limit": 150,
-   "note": "Tautumeitas (3a3b9876) and Auļi (6dcf4734) carry the data; the other six MBIDs (queried: Iļģi, Saucējas, Raxtu Raxti, Laimas muzykanti, Alsungas Suitu Sievas, Laima Jansone) had none in 2026-11 (docs/LATVIAN.md 'Granularity')"
+   "note": "Tautumeitas (3a3b9876) and Auļi (6dcf4734) carry the data; the other six MBIDs (queried: Iļģi, Saucējas, Raxtu Raxti, Laimas muzykanti, Alsungas Suitu Sievas, Laima Jansone) had none in 2026-11 (docs/genres/latvian/README.md 'Granularity basis')"
   },
   "boombap_golden": {
    "tag": [

@@ -143,7 +143,7 @@
      }
     }
    },
-   "groove.md groove.romanian.R1: kit and 808 straight (swing 50-52%, CRAFT.md 1); folk percussion and plucked afterbeats 0-30 ms late (LESSONS.md 005, 008; ceiling hand-tuned)"
+   "groove.md groove.romanian.R1: kit and 808 straight (swing 50-52%, the v1 beat-craft notes); folk percussion and plucked afterbeats 0-30 ms late (tested tracks; ceiling hand-tuned)"
   ],
   "clarity.masked_share": [
    "warn",
@@ -151,21 +151,21 @@
     "bass_max": 0.45,
     "lead_max": 0.35
    },
-   "groove.md groove.romanian.R4, mix.md mix.romanian.R2, mix.md mix.romanian.R3: 808 against kick at most 45%, the lead at most 35% (LESSONS.md remix pass); hand-tuned"
+   "groove.md groove.romanian.R4, mix.md mix.romanian.R2, mix.md mix.romanian.R3: 808 against kick at most 45%, the lead at most 35% (a tested remix); hand-tuned"
   ],
   "loops.run_bars": [
    "error",
    {
     "max_bars": 8
    },
-   "groove.general.R10, form.general.R6: over 8 bars (PRODUCTION.md 4c)"
+   "groove.general.R10, form.general.R6: over 8 bars (the v1 production notes)"
   ],
   "form.bar_counts": [
    "error",
    {
     "unit": 4
    },
-   "form.md form.general.R1: multiples of 4 (CRAFT.md 6)"
+   "form.md form.general.R1: multiples of 4 (the v1 beat-craft notes)"
   ],
   "tension.respiro_rise": [
    "off",
@@ -175,7 +175,7 @@
   "clarity.lowmid_crowd": [
    "warn",
    4,
-   "parts.md parts.romanian.R1: at most 4 sources within 10 dB at 150-400 Hz (PRODUCTION.md 6, hand-tuned)"
+   "parts.md parts.romanian.R1: at most 4 sources within 10 dB at 150-400 Hz (the v1 production notes, hand-tuned)"
   ],
   "parts.chart_fidelity": [
    "error",
@@ -207,7 +207,7 @@
      30
     ]
    },
-   "performance.md performance.romanian.R2: SD 4-25 ms or a declared placement 5-30 ms late; max 60 ms; autocorrelation 0.2 (LESSONS.md 005, 006; shared defaults)"
+   "performance.md performance.romanian.R2: SD 4-25 ms or a declared placement 5-30 ms late; max 60 ms; autocorrelation 0.2 (tested tracks; shared defaults)"
   ],
   "performance.breath": [
    "error",
@@ -255,6 +255,15 @@
     ]
    },
    "mix.md mix.romanian.R3: -6.4 to -0.4 LU against the rest; converted from hand-tuned (-8 to -2 under the unweighted stem reading; the K-weighted gated reading is 1.6 LU higher on the same renders, median of the published folk trap sessions 004, 005 and 006, IQR 0.8-2.2); the published hooks read -6.3 to -4.6 (004's fiddle) and -5.7 to -3.9 (006's choir lead)"
+  ],
+  "clarity.crest": [
+   "warn",
+   {
+    "min_db": {
+     "mid": 5
+    }
+   },
+   "mix.md 'Shared rules, configured' mix.general.R12: mid crest at least 5 dB in the peak sections; measured [M, 2026-12-01]: the lowest peak-section mid crest of the three published folk-trap tracks (006 hook2 5.0 dB; 004 at least 7.2, 005 at least 7.4), above the 4.5 dB heard as a fault (LESSONS.md remix pass)"
   ],
   "mix.width": [
    "warn",

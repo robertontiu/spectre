@@ -105,6 +105,18 @@ Remix, remaster, new version (V2 7.4; engine/v2/remix.py; prompts/v2/remix.md)
         (the published one); --brief: the filled prompts/v2/remix.md, named in every pack of the pass
   passes S [--json]                the track's passes (the first make is pass 1)
 
+Porting a v1 track (V2 7.6; engine/v2/port.py)
+  port V1 NAME|NNN-name --mode essence|composition --genre G [--reason TEXT] [--rerun U,U] [--lead-mode M]
+       [--creative-model M] [--root]
+        a NEW v2 track from a v1 project.json or session folder (restore it first: tools/upload_track.py --fetch
+        NNN); a bare NAME takes the next free track number. The source folder and its bucket objects are only read,
+        never changed. essence: Brief starts, nothing locked, port/essence.md holds the song's essence as reference
+        (theme, feeling, key, tempo, form outline, hook motif, chord loop, where to listen); composition: the v1
+        composition is split into layers and its units pass and lock by the port, `next` starts at the first sound
+        unit (--rerun: those units keep the v1 layers but run again on them). Both: no v1 instrument, performance,
+        detail, mix or master is carried over (palette keeps track names and roles). A later step changes a ported
+        unit through `request ... --lock` naming the port lock, as for any lock.
+
 Lead modes (V2 9; engine/v2/leadmode.py)
   lead-check S [--render] [--no-wait]   the lead mode against the layers; in vocal_ready also
                                    performance.vocal_ready, fills between phrases and (--render) parts.vocal_window
@@ -132,6 +144,7 @@ from v2 import layers as LY  # noqa: E402
 from v2 import leadmode as LM  # noqa: E402
 from v2 import ledger as LG  # noqa: E402
 from v2 import packs as PK  # noqa: E402
+from v2 import port as PT  # noqa: E402
 from v2 import queue as QU  # noqa: E402
 from v2 import remix as RM  # noqa: E402
 from v2 import resolver as RS  # noqa: E402
@@ -141,7 +154,7 @@ from v2 import session as SS  # noqa: E402
 from v2 import workflow as W  # noqa: E402
 
 ERRORS = (SS.SessionError, LY.LayerError, LY.SplitError, LG.LedgerError, SC.ScorecardError, W.WorkflowError,
-          KeyError, QU.QueueError, RS.ResolverError, RM.RemixError, RT.RetroError, ValueError)
+          KeyError, QU.QueueError, RS.ResolverError, RM.RemixError, RT.RetroError, PT.PortError, ValueError)
 
 
 def _sess(a):
@@ -623,6 +636,24 @@ def cmd_rulings(a):
     return 0
 
 
+def cmd_port(a):
+    rerun = [u.strip() for u in (a.rerun or "").split(",") if u.strip()]
+    r = PT.port(a.source, a.dest, a.mode, a.genre, reason=a.reason, root=a.root, lead_mode=a.lead_mode,
+                creative_model=a.creative_model, rerun=rerun)
+    print(f"ported ({r['mode']}) into the new track {r['session']} (the source is untouched)")
+    if r["ported"]:
+        print(f"  passed and locked by the port: {', '.join(r['ported'])} (locks {', '.join(r['locks'])})")
+    if r["rerun"]:
+        print(f"  kept as the starting point, run again: {', '.join(r['rerun'])}")
+    for d in r["dropped"]:
+        print(f"  dropped: {d}")
+    for n in r["notes"]:
+        print(f"  notice: {n}")
+    print(f"  reference: {r['reference']}")
+    print(SS.status(r["session"]))
+    return 0
+
+
 def cmd_reopen(a):
     sdir = _sess(a)
     brief = a.brief
@@ -950,6 +981,20 @@ def main(argv=None):
     p.add_argument("--brief", help="the filled prompts/v2/remix.md")
     p.add_argument("--by", default="owner", help="who asked (default: owner)")
     p.set_defaults(fn=cmd_reopen)
+    p = sub.add_parser("port", help="redo a v1 track in v2: essence or composition (V2 7.6)")
+    p.add_argument("source", help="a v1 project.json or v1 session folder")
+    p.add_argument("dest", help="the NEW track's session: a bare name takes the next free number (anyway -> "
+                                "NNN-anyway), or a free NNN-name, under sessions/ (or --root), or a path")
+    p.add_argument("--mode", required=True, choices=PT.MODES)
+    p.add_argument("--genre", required=True)
+    p.add_argument("--reason", help="what the owner asked for (default: a v2 redo of the track)")
+    p.add_argument("--lead-mode", default="instrument",
+                   choices=LY.LEAD_MODES + list(LY.LIB.lib()["lead_mode_aliases"]))
+    p.add_argument("--creative-model")
+    p.add_argument("--rerun", help="composition: units to keep as written but run again on that starting point "
+                                   "instead of passing them (comma-separated, e.g. parts,form)")
+    p.add_argument("--root")
+    p.set_defaults(fn=cmd_port)
     p = sess(sub.add_parser("passes", help="the track's passes"))
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_passes)

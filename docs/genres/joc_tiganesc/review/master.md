@@ -5,3 +5,4 @@ Derived from [../master.md](../master.md). Only its `[judge]` rules, as goals. R
 ## Goals
 
 No genre goal: [../master.md](../master.md) has no `[judge]` rule. Apply the shared reviewer doc. For `master.general.R13`: a brief with no strand takes `taraf`; any other strand must be named in the brief.
+

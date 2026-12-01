@@ -5,3 +5,4 @@ Derived from [../holistic.md](../holistic.md). Only its `[judge]` rules, as goal
 ## Goals
 
 No genre goal: [../holistic.md](../holistic.md) has no `[judge]` rule. Apply the shared reviewer doc. Note for `holistic.general.R7`: an added instrument, drum, air layer or second reverb counts as new material.
+

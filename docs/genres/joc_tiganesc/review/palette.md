@@ -13,3 +13,4 @@ Derived from [../palette.md](../palette.md). Only its `[judge]` rules, as goals.
 - `palette.joc_tiganesc.R5` **The violin's tone is stated against the sound world.**
   - Evidence: the brief's strand and sound world; the violin's `cold` setting and the palette's line about vibrato.
   - Fail when: the palette gives no `cold` value or no statement of how the wide, slow vibrato on long notes is kept; or, on a `taraf` brief that does not ask for it, `cold` is 1 with vibrato off.
+

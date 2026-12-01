@@ -12,4 +12,4 @@ Derived from [../melody.md](../melody.md). Only its `[judge]` rules, as goals. R
 
 - `melody.caroling_crooner.R7` **The tune is the session's own, or its source is named and allowed.**
   - Evidence: the brief's `tune` line; the ledger block; `melody.marks.given`.
-  - Fail when: the brief says `original` and the ledger names a source tune; or the brief says `given` or `quote` and the ledger does not name the source file, or the source is neither a carol verified in docs/genres/caroling/reference/carols.md nor a file the owner supplied.
+  - Fail when: the brief says `original` and the ledger names a source tune; or the brief says `given` or `quote` and the ledger does not name the source file, or the source is neither one of the two verified carols (CAROL, THE FIRST NOWELL) nor a file the owner supplied.

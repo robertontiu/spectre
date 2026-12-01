@@ -4,7 +4,7 @@ Genre config for [docs/steps/holistic.md](../../steps/holistic.md). Read that do
 
 ## What the genre adds
 
-- **Where jazz problems usually start.** In sessions 022-027 the faults that reached the end were of four kinds, each with a home layer [R: the sessions' state files]:
+- **Where jazz problems usually start.** The faults that reach the end are usually of four kinds, each with a home layer [R S49]:
   - noise from brushes, hat or ride read as static: the palette's guard or a level (palette, mix);
   - a section too loud or too quiet for the declared order: velocities and comping density (performance, parts, groove), not a fader;
   - one peak the limiter has to take (five instruments landing together on a ramp; one piano hit): a velocity or the ramp (performance, parts, mix);
@@ -14,10 +14,10 @@ Genre config for [docs/steps/holistic.md](../../steps/holistic.md). Read that do
 
 ## Rules
 
-- **holistic.jazz_swing_combo.R1** [tool] After the pass the noise bed is still under the lead and every chorus still differs from the one before it. *Checks:* `clarity.noise_bed`, `form.chorus_change` (both inside `holistic.no_regression`). *Source:* sessions 022, 023 [R]; JAZZ.md [R].
-- **holistic.jazz_swing_combo.R2** [judge] No change record cites only a `warn` result of `coherence.two_songs`, `events.drought_bars` or `events.highlight_drought` as its cause. *Source:* control-run1-analysis.md 6 (a fixed item bent, and up to half of a run's iterations spent, to clear flags the roadmap itself raises) [R].
-- **holistic.jazz_swing_combo.R3** [guide] Fix a level problem where it is played before reaching for automation; halve before removing. *Source:* session 027 [R]; LESSONS.md, remix pass [R].
-- **holistic.jazz_swing_combo.R4** [guide] If the only open item is an ear question (does the hat read as a clock, is the top dull), leave it for the owner and say where to listen, with times. *Source:* sessions 022, 027 state.md [R].
+- **holistic.jazz_swing_combo.R1** [tool] After the pass the noise bed is still under the lead and every chorus still differs from the one before it. *Checks:* `clarity.noise_bed`, `form.chorus_change` (both inside `holistic.no_regression`). *Source:* [R S12]; [R S1]
+- **holistic.jazz_swing_combo.R2** [judge] No change record cites only a `warn` result of `coherence.two_songs`, `events.drought_bars` or `events.highlight_drought` as its cause. *Source:* [R S13]
+- **holistic.jazz_swing_combo.R3** [guide] Fix a level problem where it is played before reaching for automation; halve before removing. *Source:* [R S7]; [R S23]
+- **holistic.jazz_swing_combo.R4** [guide] If the only open item is an ear question (does the hat read as a clock, is the top dull), leave it for the owner and say where to listen, with times. *Source:* [R S12]
 
 ## Rule room
 
@@ -32,7 +32,3 @@ Genre config for [docs/steps/holistic.md](../../steps/holistic.md). Read that do
 | `holistic.change_budget`, `holistic.change_has_cause`, `holistic.locks_intact`, `holistic.contour_delta`, `scope.layer_ownership` | as shared | shared defaults | shared | shared R1, R2, R4-R6 |
 
 Run for reading, at this genre's severities: `seams.unprepared_swap` (error), `loops.run_bars` (error, over 8 bars), `ring.tone` (error), `coherence.two_songs` (warn), `events.drought_bars` and `events.highlight_drought` (warn), `tension.respiro_rise` (off).
-
-## Sources
-
-- [R] sessions 022, 023, 027 (state.md, journals); docs/v2/control-run1-analysis.md 6, 8; docs/LESSONS.md, remix pass.

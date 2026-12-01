@@ -6,9 +6,11 @@ docs/steps/mix.md R27-R30, docs/steps/palette.md R19, docs/genres/pop_rock/mix.m
                      envelopes (the drums as their drum-only bus where there is one)
     mix.shared_space the reverb returns' relative loudness against the dry mix (De Man et al. 2017), and whether
                      one reverb is shared by most of the band and by the lead
-    mix.aliasing     every non-oversampled nonlinear stage (the `drive` and `sat` fx, the guitar and bass amps'
-                     waveshapers) run on its real input in a window render, at the engine rate and oversampled; the
-                     difference is the folded energy, judged as an A-weighted noise-to-mask ratio (Kahles et al. 2019)
+    mix.aliasing     every nonlinear stage (the `drive` and `sat` fx, the guitar and bass amps' waveshapers) run on
+                     its real input in a window render, as the engine runs it (oversampled since 2026-12,
+                     engine/oversample.py) and again at a much higher reference factor; the difference is the folded
+                     energy the engine still lets through, judged as an A-weighted noise-to-mask ratio (Kahles et al.
+                     2019)
 """
 import os
 import subprocess
@@ -308,43 +310,33 @@ def _down(x, k, n):
 
 
 def chain_pair(x, fx, bpm, nl, k, owner=None):
-    """(engine rate, oversampled) outputs of a fx chain with its time-varying fx left out; only the memoryless
-    nonlinear stages (`nl` types) run oversampled, the rest at the engine rate in both."""
+    """(as the engine runs it, reference) outputs of a fx chain with its time-varying fx left out. Every waveshaper
+    in the engine runs through engine/oversample.py, so the reference is the same chain with the shapers at factor
+    `k` (OS.oversampling); its filters stay at the engine rate in both, so the runs differ only by folded energy.
+    `nl` is kept for the callers: the types that make a chain worth capturing."""
     import studio as ST
+    import oversample as OS
     fx = [f for f in fx or [] if (f or {}).get("type") not in TIME_FX]
     a = ST.apply_fx(np.asarray(x, np.float32), fx, bpm, owner=owner)
-    b, lin = np.asarray(x, np.float32), []
-    for f in fx:
-        if f.get("type") in nl:
-            if lin:
-                b = ST.apply_fx(b, lin, bpm, owner=owner)
-                lin = []
-            b = _down(ST.apply_fx(_up(b, k).astype(np.float32), [f], bpm, owner=owner), k, b.shape[-1])
-        else:
-            lin.append(f)
-    if lin:
-        b = ST.apply_fx(b, lin, bpm, owner=owner)
+    with OS.oversampling(k):
+        b = ST.apply_fx(np.asarray(x, np.float32), fx, bpm, owner=owner)
     return a, b
 
 
-def post_pair(fn, p, x, k):
-    """(engine rate, oversampled) outputs of an instrument's whole-track amp (instruments.POST), its chorus off. The
-    amps' waveshapers are numpy `tanh` calls between filters; in the oversampled run every `tanh` on a signal runs
-    `k` times faster (up, shape, down), so both runs share the same filters and differ only by the folded energy."""
+def post_pair(fn, p, x, k, engine_k=None):
+    """(as the engine runs it, reference) outputs of an instrument's whole-track amp (instruments.POST), its chorus
+    off. The amps' waveshapers run through engine/oversample.py between filters at the engine rate; the reference
+    runs them at factor `k`, so both runs share the same filters and differ only by the folded energy.
+    `engine_k` forces the engine run's factor (1 = the engine before 2026-12, no oversampling; tests)."""
+    import oversample as OS
     q = dict(p or {}, chorus=0)
-    a = fn(q, np.asarray(x, np.float32))
-    tanh = np.tanh
-
-    def os_tanh(v, *args, **kw):
-        if args or kw or np.ndim(v) == 0 or np.size(v) < 64:
-            return tanh(v, *args, **kw)
-        n = np.shape(v)[-1]
-        return _down(tanh(_up(v, k)), k, n).astype(np.asarray(v).dtype)
-    np.tanh = os_tanh
-    try:
+    if engine_k is None:
+        a = fn(q, np.asarray(x, np.float32))
+    else:
+        with OS.oversampling(engine_k):
+            a = fn(q, np.asarray(x, np.float32))
+    with OS.oversampling(k):
         b = fn(q, np.asarray(x, np.float32))
-    finally:
-        np.tanh = tanh
     return np.asarray(a, np.float32), np.asarray(b, np.float32)
 
 
@@ -403,13 +395,14 @@ def capture_nl(ctx, nl, post_types):
 
 @check("mix.aliasing", needs=("render",))
 def aliasing(ctx, step, p):
-    """max_nmr_db: every non-oversampled nonlinear stage (`nl_types` fx in a track's or bus's chain; the amps of
-    `post_types`) on its own input in a window render of the loudest section, at the engine rate against the same
-    stage run `oversample` times faster: the difference is aliasing, judged as an A-weighted noise-to-mask ratio."""
+    """max_nmr_db: every nonlinear stage (`nl_types` fx in a track's or bus's chain; the amps of `post_types`) on
+    its own input in a window render of the loudest section, as the engine runs it (oversampled, engine/oversample.py)
+    against the same stage with its shapers `oversample` times faster: the difference is the aliasing the engine still
+    lets through, judged as an A-weighted noise-to-mask ratio."""
     n = A.need(ctx)
     if n:
         return n
-    nl, posts, k = set(p.get("nl_types") or ["drive", "sat"]), p.get("post_types") or [], int(p.get("oversample", 8))
+    nl, posts, k = set(p.get("nl_types") or ["drive", "sat"]), p.get("post_types") or [], int(p.get("oversample", 32))
     lim = p.get("max_nmr_db", -10)
 
     def f():
@@ -437,7 +430,8 @@ def aliasing(ctx, step, p):
         return na("no nonlinear stage sounds in the loudest section")
     val = {o: {"nmr_db": rnd(v[0], 1), "p90_db": rnd(v[1], 1)} for o, v in out.items()}
     bad = [f"{o}: aliasing {v[0]:+.1f} dB ANMR (p90 {v[1]:+.1f}; at most {lim:+g}): run the stage on a quieter or "
-           "darker input, or ask for an oversampled stage" for o, v in sorted(out.items()) if v[0] > lim]
+           "darker input, or ask engineering for a higher oversampling factor (engine/oversample.py)"
+           for o, v in sorted(out.items()) if v[0] > lim]
     return R(val, {"max_nmr_db": lim}, fail=bool(bad), items=bad,
-             note=f"{sec}, each stage on its real input, engine rate against {k}x oversampled; A-weighted "
+             note=f"{sec}, each stage on its real input, as the engine runs it against its shapers at {k}x; A-weighted "
                   "noise-to-mask ratio (-10 dB separates audible from inaudible aliasing: Kahles et al. 2019)")

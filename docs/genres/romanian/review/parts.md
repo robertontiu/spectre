@@ -11,3 +11,4 @@ Derived from [../parts.md](../parts.md). Only its `[judge]` rules, as goals. Rea
 - `parts.romanian.R4` **Second lines are of a documented texture.**
   - Evidence: the texture the ledger names; the second lines against the lead (intervals, entries, the last note of each stanza); the brief's region.
   - Fail when: a second line is declared heterophony but is an independent counter-melody; or parallel thirds run throughout while the brief names a region the config does not give thirds to and the ledger gives no reason. If there is no second line, this goal passes.
+

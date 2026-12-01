@@ -15,3 +15,7 @@ Derived from [../song.md](../song.md). Only its `[judge]` rules, as goals. How r
 - `song.general.R5` **Each layer stands alone.**
   - Evidence: the two layer files.
   - Fail when: the chart is incomplete without the melody (bars with no chord where the melody plays), or the melody layer carries chord symbols or voicings, or the motif and phrases are not named for the melody alone.
+
+- `song.general.R9` **An essence port's hook keeps the named elements without copying.**
+  - Evidence: `brief.port` (mode, keeps); `port/essence.md` (the v1 hook, chord loop and form outline); the hook the ledger names and its notes.
+  - Fail when: in an essence port the hook has none of the elements `port.keeps` names; or it repeats the v1 hook note for note (same pitches and rhythm throughout). A track that is not an essence port passes.

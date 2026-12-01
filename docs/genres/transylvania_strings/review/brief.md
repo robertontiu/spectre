@@ -13,3 +13,4 @@ Derived from [../brief.md](../brief.md). Only its `[judge]` rules, as goals. Rea
 - `brief.transylvania_strings.R2` **What the genre does not hold is recorded, not absorbed.**
   - Evidence: the prompt; the brief's `constraints` and `wrong_feelings`.
   - Fail when: the prompt asks for a drum, a gardon, a zongoră, a horn violin, a saxophone or accordion lead, a cobza or guitar afterbeat or a trap beat, and the brief neither lists the request with the genre or region it belongs to nor says which reading it takes. If the prompt asks for none of these, this goal passes.
+

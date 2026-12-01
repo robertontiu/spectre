@@ -13,3 +13,4 @@ Where the nearest things live:
 | the tubas' walk into a new key | Parts (parts.fanfare.R7) |
 | the final held chord or stop | Form names it; Groove + Parts write it |
 | a shout or a call from the players | a wordless voice track (`vox: "instrument"`), cast in Palette, written in Parts |
+

@@ -8,7 +8,8 @@ Chain (each stage measured, every move bounded):
                   high-mid band tames harshness)
   4. Translation  harmonics generated from the bass (60-150 Hz) so the low end reads on laptop/phone speakers
   5. Glue         2:1 slow-attack bus compression, about 1-2 dB of reduction
-  6. Clip + limit soft clipper then a true-peak limiter running 4x oversampled; ceiling in dBTP
+  6. Clip + limit soft clipper (oversampled with ADAA1, engine/oversample.py) then a true-peak limiter running 4x
+                   oversampled; ceiling in dBTP
   7. Loudness     the limiter's drive is solved so integrated loudness hits the target
   8. QC           LUFS, true peak, PLR, loudness range, tonal deviation, mono-bass check, laptop simulation,
                   before/after picture
@@ -29,6 +30,8 @@ import soundfile as sf
 import pyloudnorm as pyln
 from scipy import signal
 from scipy.ndimage import minimum_filter1d, uniform_filter1d
+
+import oversample as OS
 
 SR = 44100
 THIRD = np.array([31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600,
@@ -336,21 +339,11 @@ def tp_limit(x, ceiling_db, look_ms=1.5, release_ms=80, trace=None, trace_hop_s=
 
 
 def soft_clip(x, ceiling_db=-0.5, amount=0.5):
-    """Gentle oversampled clipper that shaves the top few dB of transients (one channel at a time)."""
+    """Gentle clipper that shaves the top few dB of transients: oversampled with ADAA1 (engine/oversample.py; 4x with
+    scipy's default filter until 2026-12)."""
     c = db(ceiling_db)
     knee = c * (1 - 0.35 * amount)
-    y = np.empty_like(x)
-    for i in range(x.shape[0]):
-        up = _up4(x[i])
-        a = np.abs(up)
-        over = a > knee
-        vals = np.sign(up[over]) * (knee + (c - knee) * np.tanh((a[over] - knee) / (c - knee)))
-        del a
-        up[over] = vals
-        del vals, over
-        y[i] = signal.resample_poly(up, 1, 4)[:x.shape[1]]
-        del up
-    return y
+    return OS.knee_clip(np.asarray(x, np.float64), knee, c)
 
 
 # ---------------------------------------------------------------- master version 2 (2026-11-24)
@@ -665,7 +658,10 @@ def _dynamics(x, rep, meter, lufs, tp, translate):
         bass = lin_lowpass(x.mean(0), 150, 8193)
         bass = bass - lin_lowpass(bass, 55, 8193)
         pk = np.abs(bass).max() + 1e-9
-        harm = np.tanh(bass / pk * 4) * pk
+        # oversampled like every engine shaper (engine/oversample.py); 2x is plenty here: the input is band-limited
+        # to 55-150 Hz, so the tanh's harmonics that reach 22 kHz are of order 147 and more (measured: no aliasing
+        # above the threshold in quiet even at 1x; tools/test_oversample.py)
+        harm = OS.shape(bass / pk, lambda u: np.tanh(4 * u), k=2) * pk
         sos = signal.butter(4, [160, 700], "band", fs=SR, output="sos")
         harm = signal.sosfiltfilt(sos, harm)
         x = x + np.stack([harm, harm]) * translate * 0.35
