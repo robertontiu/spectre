@@ -249,7 +249,8 @@ def _ported(wf):
 def composition_layers(P, wf, genre, lead_mode):
     """(layers, notes, dropped): the v1 project split for the genre, sound content dropped."""
     try:
-        layers, notes = LY.split(P, bass=wf["bass"] or "parts", skip=wf["skip"], tempo_layer=W.tempo_layer(wf))
+        layers, notes = LY.split(dict(P, seeds="per-track"), bass=wf["bass"] or "parts", skip=wf["skip"],
+                                 tempo_layer=W.tempo_layer(wf))  # the port is per-track (below): no shared-seed notices
     except LY.SplitError as e:
         raise PortError(f"the v1 project does not split: {e}")
     dropped = []
@@ -257,8 +258,8 @@ def composition_layers(P, wf, genre, lead_mode):
     src_brief = layers.get("brief", {})
     br = {k: copy.deepcopy(src_brief[k]) for k in BRIEF_KEEP if k in src_brief}
     br.update(genre=genre, lead_mode=lead_mode)
-    if br.get("seeds") != "per-track":  # every sound step runs again on a port, so the v1 random streams are not kept
-        br["seeds"] = "per-track"
+    br["seeds"] = "per-track"  # every sound step runs again on a port, so the v1 random streams are not kept
+    if P.get("seeds", "shared") != "per-track":
         dropped.append("brief.seeds (shared): per-track, each track its own random streams")
     tempo = layers.get(tl, {})
     if "bpm" in tempo:
