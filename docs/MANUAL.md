@@ -500,7 +500,7 @@ Who owns what (the full map is the docstring of `engine/v2/layers.py`):
 | tempo layer | `bpm`, `key`: the first musical layer of the workflow (harmony in jazz_swing_combo, melody in the folk genres and caroling); until it sets them the merge uses brief's `proposed`. The same step locks the metre as `marks.metre` in its layer when it is not 4/4 |
 | harmony | its patterns; `charts` {name: "Sym:len ..."}, which any chord part reaches as `"chords": "@name"`; `key_plan` |
 | melody | its patterns |
-| groove | top `swing`; track `swing`, `swing8`, `dyn`, `roll_pitch`; its patterns; a section's `fill` (`"sections": {name: {"fill": ...}}`) |
+| groove | top `swing`; track `swing`, `swing8`, `dyn`, `roll_pitch`, and the feel's `push_ms`, `humanize_ms`, `humanize` for every time-keeping player (declared once here, steps/groove.md R1; performance's value overrides it for a track it places); its patterns; a section's `fill` (`"sections": {name: {"fill": ...}}`) |
 | form | `arrangement` (section `name`, `bars`, `play`, `bpm`, `seam`, `tension`, `loop`), `form` |
 | parts | its patterns |
 | performance | track `push_ms`, `humanize_ms`, `humanize`, `vel_jitter`, `legato`; its patterns (solos); `articulate`: how a note written by another layer is played (`{pattern: {track: {"<step>" or "<step>:<note>": {vel, len, accent, soft, glide, art, shift}}}}`) |

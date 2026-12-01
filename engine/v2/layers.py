@@ -15,6 +15,9 @@ The ownership map. Every key of today's project.json has exactly one owning laye
   tracks.<t>.         palette: inst, layers, preset, role, rumble, choke, choke_by
                       groove: swing, swing8, dyn, roll_pitch
                       performance: push_ms, humanize_ms, humanize, vel_jitter, legato
+                      groove may also set push_ms, humanize_ms, humanize (TRACK_ALSO): the feel is declared once,
+                      at Groove, for every time-keeping player (docs/steps/groove.md R1); performance's value, merged
+                      after it, overrides it for a track it places (the lead's placement against the ride)
                       mix: gain_db, pan, width, fx, eq, send_reverb, send_delay, reverb_predelay_ms, sends,
                            sidechain, bus, mute, hpf
   patterns.<p>        the ONE layer that defines it: harmony, melody, groove, parts, performance or detail
@@ -82,6 +85,7 @@ for _ly, _ks in {"palette": ("inst", "layers", "preset", "role", "rumble", "chok
                  "mix": ("gain_db", "pan", "width", "fx", "eq", "send_reverb", "send_delay", "reverb_predelay_ms",
                          "sends", "sidechain", "bus", "mute", "hpf")}.items():
     TRACK.update({k: _ly for k in _ks})
+TRACK_ALSO = {"groove": ("push_ms", "humanize_ms", "humanize")}   # shared feel keys: groove declares, performance may override
 SECTION = {"name": "form", "bars": "form", "play": "form", "bpm": "form", "seam": "form", "tension": "form",
            "loop": "form", "fill": "groove", "enter": "detail", "exit": "detail", "auto": "detail"}
 SECTION_OVERLAY = {"groove": ("fill",), "detail": ("enter", "exit", "auto", "play")}
@@ -255,7 +259,7 @@ def validate_layer(ly, data, tempo_layer=None):
             if _is_comment(k):
                 continue
             own = TRACK.get(k)
-            if own != ly:
+            if own != ly and k not in TRACK_ALSO.get(ly, ()):
                 errs.append(f"{ly}: tracks.{t}.{k} belongs to {own or 'no layer (add it to engine/v2/layers.py TRACK)'}")
     if ly in ("groove", "detail"):
         for s, ov in (data.get("sections") or {}).items():
