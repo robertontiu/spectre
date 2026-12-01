@@ -2192,7 +2192,7 @@
    "severity": "warn",
    "params": {
     "max_nmr_db": -10,
-    "oversample": 8,
+    "oversample": 32,
     "nl_types": [
      "drive",
      "sat"
@@ -2204,7 +2204,7 @@
     ],
     "spl": 75
    },
-   "source": "Kahles, Esqueda & Valimaki 2019, JAES 67(6) (A-weighted noise-to-mask ratio, -10 dB separates audible from inaudible aliasing; 8x oversampling); Johnston 1988 and Schroeder et al. 1979 (masking offset and spreading); the 75 dB SPL listening level hand-tuned",
+   "source": "Kahles, Esqueda & Valimaki 2019, JAES 67(6) (A-weighted noise-to-mask ratio, -10 dB separates audible from inaudible aliasing); the engine runs every shaper oversampled since 2026-12-01 (engine/oversample.py, 8x-16x with ADAA1), so the reference runs them at 32x, where nothing measured folds (tools/test_oversample.py); Johnston 1988 and Schroeder et al. 1979 (masking offset and spreading); the 75 dB SPL listening level hand-tuned",
    "rules": [
     "palette.general.R19",
     "mix.general.R29"

@@ -22,7 +22,7 @@ Session 001 ("Bleachers") sounded clunky on MacBook speakers. Analysis showed th
 | 3. Multiband | 4 linear-phase bands (120 / 600 / 4000 Hz crossovers) that sum back perfectly; each compresses only its own loudest peaks (threshold from its 95th percentile) |
 | 4. Translation | 55-150 Hz bass body to tanh saturation to a 160-700 Hz band-pass, mixed in (`--translate`) |
 | 5. Glue | 2:1, 30 ms attack, 200 ms release, about 1-2 dB of reduction |
-| 6. Clip + limit | Soft clipper (4x) into a look-ahead true-peak limiter running 4x oversampled, ceiling `--tp` |
+| 6. Clip + limit | Soft clipper (8x with ADAA since 2026-12-01; 4x before) into a look-ahead true-peak limiter running 4x oversampled, ceiling `--tp` |
 | 7. Loudness | The input drive is solved iteratively so integrated loudness lands on `--lufs` (±0.15 LU). A true-peak guard then turns the master down if the 4x down-sampling recreated inter-sample peaks above `--tp` (reported as `tp_guard_db`; it never acts on a master that already meets the ceiling) |
 | 8. QC | LUFS, true peak (WAV; `studio.py master` also measures the MP3, `mp3_true_peak`), PLR, loudness range, low-end L/R correlation, stereo width (side minus mid, LU), laptop loss (loudness change after a 180 Hz high-pass), remaining tonal deviations, `top_end` (1-16 kHz deviations with the curve at the master's level around 1 kHz) and `top_end_max_abs_dev_db`, the phone check (`phone`, premaster and master), EQ bands at their limit, warnings, `master_version`; before/after picture |
 
