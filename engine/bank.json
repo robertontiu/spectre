@@ -571,6 +571,77 @@
    "roles": ["organ"],
    "about": "A small pipe organ: `loud` and `quiet` are two manual registrations (the loud one speaks with 8' and 4' ranks), `loud_pedal` and `quiet_pedal` the pedal stops (keys C2-G3 only). No velocity: an organ's level is its registration. A pipe organ for the caroling pool; a drawbar (Hammond) organ stays the own `organ`. Preset values hand-tuned to the own synth's level (librarian, 2026-12-01)."
   },
+  "guitar.electric.fsbs.dist": {
+   "title": "Distorted electric guitar (FreePats FSBS dist1: a Fender, bridge pickups, through an overdriven amplifier)",
+   "library": "freepats-eguitar-dist1",
+   "file": "EGuitarFSBS-dist1 bridge 20220911.sfz",
+   "kind": "tonal",
+   "range": ["B1", "D6"],
+   "preset": {"gain_db": 9, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["guitar", "guitar_distorted"],
+   "about": "Every sample is already distorted, each note alone: chords do not intermodulate as through one amplifier. Rated negative against the own `eguitar`: in no pool; kept as a definition for a brief that asks for this sound. Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "guitar.electric.emily": {
+   "title": "Electric guitar recorded direct (Karoryfer Emilyguitar: 4 velocity layers x 3 round robins)",
+   "library": "emilyguitar",
+   "file": "emily_clean.sfz",
+   "files": ["emily_clean.sfz", "notes/*", "noises/*", "release/*", "LICENSE", "readme.txt"],
+   "kind": "tonal",
+   "range": ["A1", "C7"],
+   "preset": {"gain_db": 2, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["guitar", "guitar_clean", "guitar_distorted"],
+   "about": "An Epiphone with flatwound strings, both pickups, recorded direct (no amplifier, no cabinet): the `clean` mapping, without the string-muting release samples. A clean guitar as it is; the bank has no amplifier stage for a bank track, so it is not a distorted guitar (the own `eguitar` keeps that role). Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "ep.rhodes.jrhodes3d": {
+   "title": "Electric piano (jRhodes3d: a 1977 Rhodes Mark I Stage 73, 5 velocity layers, stereo)",
+   "library": "jrhodes3d",
+   "file": "jRhodes3d-st.sfz",
+   "kind": "tonal",
+   "range": ["E1", "E7"],
+   "preset": {"gain_db": 1, "velocity": {"curve": 1.0, "min": 0.25, "max": 1.0}},
+   "roles": ["electric_piano", "keys"],
+   "about": "The stereo mapping: a mild chorus baked into the samples by mid-side, so it sums to mono cleanly; CC 1 is its stereo width. Five velocity layers crossfaded, 73 keys (E1-E7; the SFZ stretches below and above). The sustain pedal is the preset key `pedal`. No tremolo or amplifier: the engine's fx do that. Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "guitar.electric.fsbs.clean": {
+   "title": "Clean electric guitar (FreePats FSBS: a Fender, bridge pickups, through a clean amplifier; 2 velocity layers x 4 round robins)",
+   "library": "freepats-eguitar-clean",
+   "file": "EGuitarFSBS-clean bridge 20260807.sfz",
+   "kind": "tonal",
+   "range": ["B1", "D6"],
+   "preset": {"gain_db": -7, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["guitar", "guitar_clean", "electric_guitar_clean"],
+   "about": "Recorded through a clean amplifier and effects rack (baked in). Rated negative against the own `cleanguitar`: in no pool; kept as a definition for a brief that asks for this sound. Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "guitar.nylon.freepats": {
+   "title": "Nylon-string guitar (FreePats Spanish Classical Guitar: one layer)",
+   "library": "freepats-nylon-guitar",
+   "file": "SpanishClassicalGuitar-20190618.sfz",
+   "kind": "tonal",
+   "range": ["F1", "E6"],
+   "preset": {"gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["guitar", "nylon_guitar"],
+   "about": "A Spanish classical guitar, one layer, no round robins. The source page says the recording conditions were far from ideal and noise filters were applied; rated positive against the Iowa MIS guitar notes all the same. Range: the SFZ's keys 29-88. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "accordion.hn": {
+   "title": "Button accordion (FreePats Button Accordion HN: a Hohner, one dynamic, looped)",
+   "library": "button-accordion-hn",
+   "file": "PRESET Button Accordion HN tuned.sfz",
+   "kind": "tonal",
+   "range": ["A2", "C6"],
+   "preset": {"gain_db": 2, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["accordion"],
+   "about": "A Hohner button accordion, one reed registration, one dynamic (velocity scales the level only), looped sustains with a release sample. Samples cover B2-G5; the keys outside are stretched. G3, C4 and G4 play 18-24 cents flat (measured). Rated weak: the own `accordion` stays first. Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "piano.upright.kw": {
+   "title": "Upright piano (FreePats Upright Piano KW: a Kawai upright in a living room, 2 velocity layers)",
+   "library": "upright-piano-kw",
+   "file": "UprightPianoKW-20220221.sfz",
+   "kind": "tonal",
+   "range": ["A0", "C8"],
+   "preset": {"gain_db": 10, "velocity": {"curve": 1.0, "min": 0.25, "max": 1.0}},
+   "roles": ["piano", "piano_upright"],
+   "about": "A Kawai upright recorded with a handheld recorder where the player's head would be, in a living room: two velocity layers (switched at velocity 80), looped bass notes, room and all. The lo-fi upright of a hip hop loop or a dubstep intro, not a studio grand (that is piano.grand.headroom or piano.grand.salamander). Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
   "perc.congas.vcsl": {
    "title": "Congas: conga, quinto and tumba, open and muted strokes (VCSL; 2-4 dynamics x 2 round robins)",
    "library": "vcsl-percussion",
