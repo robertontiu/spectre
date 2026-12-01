@@ -81,7 +81,7 @@ For a sung hook or line in a pop rock track (the wordless `vox` lead follows the
 "guitars": {"fx": ["...", {"type": "eq", "hz": 2500, "gain_db": -2.5, "q": 0.7}]}
 ```
 - **Reverb:** a plate-length space (`size` 0.5-0.6 = 1.15-1.4 s), send 0.16-0.20 in choruses, 0.10-0.14 in verses (drier and closer when the band is small), pre-delay 60-80 ms. The slap (`beats` 0.25 is 110 ms at 136 bpm) gives depth without a tail.
-- **Level:** -3 to +1 LU against the rest in a chorus, -4 to +2 in a verse, as `mix.lead_level` reads it (K-weighted, gated; the sources are in docs/genres/pop_rock/reference.md "A lead instrument: level and space"); the published session 009 reads -0.4 to +0.1 in its choruses.
+- **Level:** -1 to +0.5 LU against the band in a chorus (the measured rock figure; session 009's candidate sits at -0.2 to +0.3), up to +2 in a sparse verse.
 - **Room in the band:** 2.5 dB out of the guitars at 2.5 kHz (measured in the blend study); more voice level beyond that only puts it on top (session 009, v031).
 - **Density instead of level:** `sat` 0.1-0.2 after the compressor, a little more in the last chorus (Andrews' move); `double` 0.2 panned 0.7, up to 0.35 for the final chorus.
 - **Words that got lost in session 009** ("round and round" heard as "running down") are short syllables on 8th notes with soft consonants: that is a writing and note-length problem (MANUAL "Voices", syllable rate), not a mix problem; no chain will bring them back.

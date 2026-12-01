@@ -150,7 +150,7 @@
      ]
     }
    },
-   "mix.md R1: choruses -3 to +1 LU (Ward et al. 2017, BS.1770 on 62 pop/rock multitracks: the voice -1.1 LU against the rest, -3.2 to +1.6 within one SD; Gerdes & Siedenburg's rock +0.2 dB A-weighted reads about -2.8 LU K; the published session 009 -0.4 to +0.1), verses -4 to +2 (009's verses -3.7 to -1.4; the top Ward's +1 SD); a voice or an instrument lead alike (no measured source for a lead guitar; Nail The Mix: treat it like a lead vocal); other kinds not judged; the solo strands in the strands block"
+   "mix.md R1: the instrument lead (no measured source for a lead guitar; Nail The Mix: treat it like a lead vocal, so the measured vocal figures): choruses -3 to +1 LU (Ward et al. 2017, BS.1770 on 62 pop/rock multitracks: the voice -1.1 LU against the rest, -3.2 to +1.6 within one SD; Gerdes & Siedenburg's rock +0.2 dB A-weighted reads about -2.8 LU K; the published session 009 -0.4 to +0.1), verses -4 to +2 (009's verses -3.7 to -1.4; the top Ward's +1 SD); other kinds not judged; the solo strands in the strands block"
   ],
   "mix.width": [
    "warn",
@@ -464,7 +464,7 @@
       ],
       "range_by_kind": null
      },
-     "mix.md R1: a solo-artist strand -1 to +2 LU in every section (Gerdes & Siedenburg 2023: pop +2.7 dB, solo artists 1.5-3.5 dB over bands, A-weighted; about 2.8 dB lower read K-weighted, measured on sessions 009 and 014; 014's voice -0.3 to +1.9)"
+     "mix.md R1: a solo-artist strand's instrument lead -1 to +2 LU in every section (the vocal figures, as for R1's main range: Gerdes & Siedenburg 2023: pop +2.7 dB, solo artists 1.5-3.5 dB over bands, A-weighted; about 2.8 dB lower read K-weighted, measured on sessions 009 and 014; 014's voice -0.3 to +1.9)"
     ]
    }
   },
@@ -491,7 +491,7 @@
       ],
       "range_by_kind": null
      },
-     "mix.md R1: a solo-artist strand -1 to +2 LU in every section (Gerdes & Siedenburg 2023: pop +2.7 dB, solo artists 1.5-3.5 dB over bands, A-weighted; about 2.8 dB lower read K-weighted, measured on sessions 009 and 014; 014's voice -0.3 to +1.9)"
+     "mix.md R1: a solo-artist strand's instrument lead -1 to +2 LU in every section (the vocal figures, as for R1's main range: Gerdes & Siedenburg 2023: pop +2.7 dB, solo artists 1.5-3.5 dB over bands, A-weighted; about 2.8 dB lower read K-weighted, measured on sessions 009 and 014; 014's voice -0.3 to +1.9)"
     ],
     "master.lra": [
      "warn",
