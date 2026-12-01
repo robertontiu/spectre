@@ -90,7 +90,7 @@ From JAZZ.md "Mixing" [R; Senior for the drums and bass, the rest hand-tuned]: d
 | mix.general.R9 | section contour within 1.5 LU (default) | shared |
 | mix.general.R10 | return high-pass at least 200 Hz | Senior; White [R] |
 | mix.general.R11 | side minus mid between -16 and -8 LU; `warn`. The four control mixes sat at -16.7 to -17.8 with fixed narrow pans and their agents called them narrow; no catalogue figure exists (AcousticBrainz has no stereo data), and no ear verdict | control-run1-analysis.md 6 [R]; MASTERING.md "Stereo width" for the upper bound [R]; both ends hand-tuned |
-| mix.general.R12 | crest: the genre minimum is not set (no measurement); `warn` with the shared default | open issue |
+| mix.general.R12 | `clarity.crest`: mid-region crest at least 5 dB in the peak sections; warn | measured [M, 2026-12-01]: `listen --clarity` on the published 021 (this genre's strand, owner-approved), peak sections s1-s4 (the tenor solo) 5.0-6.2 dB; the floor is its lowest reading, above the 4.5 dB heard as a fault [R: LESSONS.md remix pass]; the unpublished combo sessions 022-028 read 5.8-16.3 (context only); one published track: low confidence |
 | mix.general.R13 | at most 6 dB per band (default); the guard's filters are not EQ bands | shared |
 | mix.general.R17 | the lead's phrase span after the mix is at least half of what Performance recorded (default) | shared |
 
@@ -117,7 +117,8 @@ From JAZZ.md "Mixing" [R; Senior for the drums and bass, the rest hand-tuned]: d
 | `clarity.masked_share` | lead; any stem except room return and sweep | at most 35% (warn); over 90% (error) | shared; sessions 024-027 | shared R2 |
 | `mix.low_end_mono` | correlation below 80 Hz | at least 0.9; error | JAZZ.md | shared R4 |
 | `mix.width` | side minus mid | -16 to -8 LU; warn | control runs; hand-tuned | shared R11 |
-| `clarity.lowmid_crowd`, `clarity.role_empty`, `mix.mono_fold`, `mix.headroom`, `phone.top_end`, `ring.tone`, `mix.section_contour`, `clarity.crest`, `mix.eq_extreme`, `performance.loudness_span` | as shared | shared defaults | shared | shared R3, R5, R6, R8, R9, R12, R13, R17 |
+| `clarity.lowmid_crowd`, `clarity.role_empty`, `mix.mono_fold`, `mix.headroom`, `phone.top_end`, `ring.tone`, `mix.section_contour`, `mix.eq_extreme`, `performance.loudness_span` | as shared | shared defaults | shared | shared R3, R5, R6, R8, R9, R13, R17 |
+| `clarity.crest` | mid-region crest in the peak sections | at least 5 dB; warn | published 021 (measured) | shared R12 |
 
 ## Sources
 

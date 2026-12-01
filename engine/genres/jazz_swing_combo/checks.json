@@ -17,6 +17,7 @@
   "master.width": ["warn", {"range_lu": [-16, -8]}, "master.md master.general.R9; hand-tuned"],
   "master.eq_at_limit": ["error", {"min_hz": 40}, "master.md master.general.R4: counted from 40 Hz up"],
   "mix.width": ["warn", {"range_lu": [-16, -8]}, "mix.md mix.general.R11; hand-tuned"],
+  "clarity.crest": ["warn", {"min_db": {"mid": 5}}, "mix.md 'Shared rules, configured' mix.general.R12: mid crest at least 5 dB in the peak sections; measured [M, 2026-12-01]: the published 021's peak sections (the tenor solo) read 5.0-6.2 dB; above the 4.5 dB heard as a fault (LESSONS.md remix pass)"],
   "mix.low_end_mono": ["error", {"below_hz": 80}, "mix.md mix.general.R4: mono below 80 Hz (JAZZ.md)"],
   "mix.returns_filtered": ["warn", {"hpf_min": 200}, "mix.md mix.general.R10 (Senior; White)"],
   "spectrum.target_dev": ["warn", {"min_hz": 40}, "mix.md mix.general.R1: regions under 40 Hz not counted"],
