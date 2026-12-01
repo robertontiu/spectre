@@ -1,0 +1,79 @@
+{
+ "genre": "pop_rock",
+ "_about": "The pop rock pool (docs/genres/pop_rock/palette.md; librarian: docs/v2/instrument-research.md, pop_rock row). Own synths fill every role today; the librarian's sampled first choices (kit, bass, guitars, piano) are under `wanted`.",
+ "instruments": [
+  {
+   "role": "kit",
+   "def": "synth.kit"
+  },
+  {
+   "role": "bass",
+   "def": "synth.ebass"
+  },
+  {
+   "role": "guitar_clean",
+   "def": "synth.cleanguitar"
+  },
+  {
+   "role": "piano",
+   "def": "synth.piano"
+  },
+  {
+   "role": "strings_pad",
+   "def": "synth.strings"
+  },
+  {
+   "role": "pad",
+   "def": "synth.pad"
+  },
+  {
+   "role": "keys",
+   "def": "synth.ep"
+  },
+  {
+   "role": "organ",
+   "def": "synth.organ"
+  },
+  {
+   "role": "acoustic_guitar",
+   "def": "synth.acguitar"
+  }
+ ],
+ "wanted": [
+  {
+   "role": "kit",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): naked_drums > drskit > muldjordkit > big_rusty > salamander_drumkit > own synth; none is a bank definition yet"
+  },
+  {
+   "role": "bass",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): growlybass > freepats_ebass > black_blue_basses > own synth; none is a bank definition yet"
+  },
+  {
+   "role": "guitar_clean",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): freepats_eguitar > black_green_guitars > emilyguitar > own synth; none is a bank definition yet"
+  },
+  {
+   "role": "guitar_distorted",
+   "why": "missing",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): emilyguitar > freepats_eguitar > own synth; no distorted guitar definition (the own guitar through the engine's amp is played as an inst type, not a bank definition)"
+  },
+  {
+   "role": "piano",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): salamander_grand > headroom_piano > own synth; none is a bank definition yet"
+  },
+  {
+   "role": "tambourine_shaker",
+   "why": "missing",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): vcsl > freepats_world_perc > own synth; no definition"
+  },
+  {
+   "role": "guitar_cab_ir",
+   "why": "missing",
+   "note": "cabinet impulse responses: own synth only; the bank has no impulse-response definitions"
+  }
+ ]
+}

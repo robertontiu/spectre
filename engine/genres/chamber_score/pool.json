@@ -1,0 +1,130 @@
+{
+ "genre": "chamber_score",
+ "_about": "The chamber score pool (docs/genres/chamber_score/palette.md; librarian: docs/v2/instrument-research.md, chamber_score row). Own synths fill the roles the bank defines, the solo strings, celesta and glockenspiel included. Sampled first choices are under `wanted`. No kit: parts.kit_absent.",
+ "instruments": [
+  {
+   "role": "piano",
+   "def": "synth.piano"
+  },
+  {
+   "role": "strings_section",
+   "def": "synth.strings"
+  },
+  {
+   "role": "flute",
+   "def": "synth.woodwind",
+   "override": {
+    "synth": {
+     "instrument": "flute"
+    }
+   }
+  },
+  {
+   "role": "clarinet",
+   "def": "synth.woodwind",
+   "override": {
+    "synth": {
+     "instrument": "clarinet"
+    }
+   }
+  },
+  {
+   "role": "oboe",
+   "def": "synth.woodwind",
+   "override": {
+    "synth": {
+     "instrument": "oboe"
+    }
+   }
+  },
+  {
+   "role": "bassoon",
+   "def": "synth.woodwind",
+   "override": {
+    "synth": {
+     "instrument": "bassoon"
+    }
+   }
+  },
+  {
+   "role": "horn",
+   "def": "synth.brass",
+   "override": {
+    "synth": {
+     "section": "horns",
+     "players": 1
+    }
+   }
+  },
+  {
+   "role": "vibraphone",
+   "def": "synth.vibraphone"
+  },
+  {
+   "role": "contrabass",
+   "def": "synth.upright"
+  },
+  {
+   "role": "solo_violin",
+   "def": "synth.violin"
+  },
+  {
+   "role": "solo_viola",
+   "def": "synth.viola"
+  },
+  {
+   "role": "solo_cello",
+   "def": "synth.cello"
+  },
+  {
+   "role": "celesta",
+   "def": "synth.celesta"
+  },
+  {
+   "role": "glockenspiel",
+   "def": "synth.glockenspiel"
+  }
+ ],
+ "wanted": [
+  {
+   "role": "piano",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): felt piano: headroom_piano > salamander_grand > vcsl > own synth; none is a bank definition yet"
+  },
+  {
+   "role": "solo_cello",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): bigcat_cello > own synth > iowa_mis; the own cello stands in"
+  },
+  {
+   "role": "contrabass",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): meatbass > vsco2ce > iowa_mis; the own upright is a jazz pizzicato bass, no arco"
+  },
+  {
+   "role": "strings_section",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > own synth; none is a bank definition yet"
+  },
+  {
+   "role": "harp",
+   "why": "missing",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): vcsl > vsco2ce > etherealwinds_harp; no definition"
+  },
+  {
+   "role": "glockenspiel",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): vcsl > vsco2ce > own synth; the own glockenspiel stands in"
+  },
+  {
+   "role": "woodwinds",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): flute, clarinet, oboe, bassoon: vsco2ce > iowa_mis; the own woodwind is fitted at one dynamic"
+  },
+  {
+   "role": "hall_reverb",
+   "why": "missing",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): voxengo_ir > aachen_air > own; the bank has no impulse-response definitions"
+  }
+ ]
+}

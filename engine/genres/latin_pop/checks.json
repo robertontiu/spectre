@@ -1,0 +1,217 @@
+{
+ "extends": "base",
+ "engine_genre": "latinpop",
+ "_about": "Check settings of docs/genres/latin_pop/*.md (tool rules, 'Checks needed', overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. checks.json cannot key a setting by strand or lead mode: strand values live in a check's by_strand / strands / skip_strands params where it has them, otherwise the default strand's value is set and the reason says so.",
+ "checks": {
+  "brief.fields": [
+   "error",
+   {
+    "strands": [
+     "bachata",
+     "bolero",
+     "ballad",
+     "acoustic",
+     "urbano"
+    ]
+   },
+   "brief.md R1 (mexicano and tropical need a deviation: read in review)"
+  ],
+  "brief.in_genre_range": [
+   "error",
+   {
+    "tempo_classes": [
+     [
+      120,
+      135
+     ],
+     [
+      72,
+      92
+     ],
+     [
+      68,
+      96
+     ],
+     [
+      88,
+      100
+     ]
+    ],
+    "length_by_strand": {
+     "bachata": "3:30-4:20",
+     "bolero": "3:15-4:00",
+     "ballad": "3:15-4:45",
+     "acoustic": "3:40-4:20",
+     "urbano": "2:55-3:45",
+     "mexicano": "2:35-3:20",
+     "tropical": "3:55-4:25"
+    }
+   },
+   "brief.md R2: the strand table"
+  ],
+  "form.energy_curve": [
+   "warn",
+   {
+    "span_lu": 3
+   },
+   "form.md R3: at least 3 LU (bolero and ballad 5: read in review); hand-tuned"
+  ],
+  "master.plr": [
+   "warn",
+   {
+    "min": 9
+   },
+   "master.md R2 (urbano 8: read in review); hand-tuned"
+  ],
+  "melody.phrase_rests": [
+   "error",
+   {
+    "max_bars": 4,
+    "rest16": 4
+   },
+   "melody.md R1; hand-tuned"
+  ],
+  "mix.lead_level": [
+   "warn",
+   {
+    "range_db": [
+     1,
+     3
+    ]
+   },
+   "mix.md R2; hand-tuned"
+  ],
+  "mix.returns_filtered": [
+   "warn",
+   {
+    "hpf_min": 200
+   },
+   "mix.md R3 (and a low-pass at or below 12 kHz)"
+  ],
+  "mix.eq_extreme": [
+   "warn",
+   {
+    "max_db": 4
+   },
+   "mix.md R4: 4 dB (stated for guitar roles; applied to all tracks); hand-tuned"
+  ],
+  "mix.width": [
+   "warn",
+   {
+    "range_lu": [
+     -14,
+     -7
+    ]
+   },
+   "mix.md R5; hand-tuned"
+  ],
+  "performance.loudness_span": [
+   "warn",
+   {
+    "min_lu": 3
+   },
+   "performance.md R1 (bolero and ballad 5: read in review); hand-tuned"
+  ]
+ },
+ "steps": {
+  "groove": {
+   "groove.cell_match": [
+    "warn",
+    null,
+    "groove.md R1; 80% hand-tuned"
+   ],
+   "bass.range": [
+    "error",
+    {
+     "skip_strands": [
+      "urbano"
+     ]
+    },
+    "groove.md R3: floor A1; urbano exempt"
+   ]
+  },
+  "melody": {
+   "song.section_contrast": [
+    "warn",
+    null,
+    "melody.md R2; shared defaults"
+   ]
+  },
+  "form": {
+   "form.section_types": [
+    "error",
+    {
+     "key": "type",
+     "types": [
+      "intro",
+      "verse",
+      "chorus",
+      "bridge",
+      "break",
+      "outro"
+     ],
+     "required": [
+      "verse",
+      "chorus"
+     ]
+    },
+    "form.md R1"
+   ],
+   "groove.cell_match": [
+    "warn",
+    {
+     "strands": [
+      "bachata"
+     ],
+     "sets_by_kind": {
+      "verse": "derecho",
+      "chorus": "majao",
+      "bridge": "mambo",
+      "break": "mambo"
+     }
+    },
+    "form.md R2: the bachata section mapping"
+   ]
+  },
+  "palette": {
+   "clarity.low_end_owner": [
+    "warn",
+    {
+     "sub_hz": 90
+    },
+    "palette.md R2: 90 Hz hand-tuned"
+   ]
+  },
+  "parts": {
+   "groove.cell_match": [
+    "warn",
+    {
+     "part": "strum",
+     "strands": [
+      "bachata"
+     ]
+    },
+    "parts.md R1: the segunda against the strum template; 80% hand-tuned"
+   ],
+   "bass.follows_chart": [
+    "off",
+    null,
+    "parts.md: parts.general.R4 off; the bass is written in Groove, where groove.latin_pop.R4 runs it"
+   ]
+  },
+  "detail": {
+   "detail.device_kinds": [
+    "warn",
+    {
+     "strands": [
+      "bachata",
+      "bolero",
+      "ballad",
+      "acoustic"
+     ]
+    },
+    "detail.md R1; hand-tuned"
+   ]
+  }
+ }
+}

@@ -1,0 +1,377 @@
+{
+ "extends": "base",
+ "engine_genre": "hiphop",
+ "_about": "Check settings of docs/genres/hiphop/*.md (tool rules, 'Checks needed', overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. checks.json cannot key a setting by strand or lead mode: strand values live in a check's by_strand / strands / skip_strands params where it has them, otherwise the default strand's value is set and the reason says so.",
+ "checks": {
+  "brief.in_genre_range": [
+   "error",
+   {
+    "tempo_classes": [
+     [
+      130,
+      160
+     ],
+     [
+      138,
+      151
+     ],
+     [
+      80,
+      95
+     ],
+     [
+      85,
+      104
+     ],
+     [
+      90,
+      100
+     ],
+     [
+      70,
+      90
+     ]
+    ],
+    "length_by_strand": {
+     "trap": "2:00-3:30",
+     "rage": "2:00-3:00",
+     "pluggnb": "2:00-3:00",
+     "jerk": "2:00-3:00",
+     "drill_uk": "2:00-3:30",
+     "drill_chicago": "2:00-3:30",
+     "boombap": "2:30-3:45",
+     "golden": "3:30-4:30",
+     "gfunk": "3:30-4:30",
+     "lofi": "2:30-3:30"
+    }
+   },
+   "brief.md R1: the strand table (any strand's tempo band passes: tempo is not keyed by strand)"
+  ],
+  "form.bar_counts": [
+   "error",
+   {
+    "unit": 4
+   },
+   "form.md R1: multiples of 4 bars; the felt_bar factor of 2 in the halftime pocket is not a parameter, so halftime sections are counted in written bars"
+  ],
+  "loops.run_bars": [
+   "error",
+   {
+    "max_bars": 8
+   },
+   "form.md R3"
+  ],
+  "events.drought_bars": [
+   "error",
+   {
+    "max_bars": 16
+   },
+   "form.md R3"
+  ],
+  "groove.velocity_levels": [
+   "warn",
+   {
+    "levels": 3,
+    "ghost": [
+     0.3,
+     0.45
+    ]
+   },
+   "groove.md R3: ghost snares 0.3-0.45, hats three levels"
+  ],
+  "groove.feel_declared": [
+   "error",
+   {
+    "ranges": {
+     "snare": {
+      "push_ms": [
+       0,
+       15
+      ]
+     },
+     "kick": {
+      "push_ms": [
+       -30,
+       5
+      ]
+     }
+    }
+   },
+   "groove.md R2: snare 0 to +15 ms, kick -30 to +5 ms (swing by strand is read in review: not keyable)"
+  ],
+  "clarity.low_end_owner": [
+   "warn",
+   {
+    "sub_hz": 100
+   },
+   "loop.md R2, parts.md R2, mix.md R5: everything but kick and bass high-passed at 100 Hz"
+  ],
+  "master.plr": [
+   "warn",
+   {
+    "min": 8.5
+   },
+   "master.md R2: 8.5 dB (golden 11 dB is not keyable by strand: read in review)"
+  ],
+  "master.lra": [
+   "warn",
+   {
+    "range": [
+     3,
+     8
+    ]
+   },
+   "master.md R3: 3-8 LU (golden 4-10: read in review)"
+  ],
+  "master.limiter_gr": [
+   "warn",
+   {
+    "normal_db": 4
+   },
+   "master.md R4: at most 4 dB; hand-tuned"
+  ],
+  "mix.lead_level": [
+   "warn",
+   {
+    "range_db": [
+     0,
+     3
+    ]
+   },
+   "mix.md R3: an instrument lead 0 to +3 LU; hand-tuned"
+  ],
+  "mix.low_end_mono": [
+   "error",
+   {
+    "below_hz": 120,
+    "min_corr": 0.9
+   },
+   "mix.md R4 (golden 150 Hz: read in review)"
+  ],
+  "mix.width": [
+   "warn",
+   {
+    "range_lu": [
+     -40,
+     -8.5
+    ]
+   },
+   "mix.md R4: side minus mid at or under -8.5 LU; hand-tuned"
+  ],
+  "melody.phrase_rests": [
+   "error",
+   {
+    "max_bars": 4,
+    "rest16": 4
+   },
+   "melody.md R3: 4 bars (2 bars and one beat in vocal_ready: read in review, a setting cannot be keyed by lead mode)"
+  ],
+  "performance.timing_feel": [
+   "warn",
+   null,
+   "performance.md: warn (swing and grid bands by strand are read in review)"
+  ]
+ },
+ "steps": {
+  "loop": {
+   "loop.render_and_balance": [
+    "error",
+    {
+     "bars": [
+      1,
+      2,
+      4,
+      8
+     ]
+    },
+    "loop.md R1"
+   ],
+   "clarity.low_end_owner": [
+    "warn",
+    {
+     "sub_hz": 100
+    },
+    "loop.md R2"
+   ],
+   "clarity.masked_share": [
+    "off",
+    null,
+    "loop.md: loop.general.R4 off at this step, on at Groove (kick and 808 do not exist together yet)"
+   ],
+   "spectrum.target_dev": [
+    "off",
+    null,
+    "loop.md: loop.general.R4 off at this step, on at Groove"
+   ]
+  },
+  "palette": {
+   "bass.sub_fundamental": [
+    "warn",
+    {
+     "range_hz": [
+      30,
+      60
+     ],
+     "share": 0.9,
+     "skip_strands": [
+      "golden",
+      "boombap",
+      "gfunk"
+     ]
+    },
+    "palette.md R1: 30-60 Hz, off for the record-style bass strands; 90% hand-tuned"
+   ],
+   "palette.bass_harmonics": [
+    "warn",
+    {
+     "skip_strands": [
+      "golden",
+      "boombap",
+      "gfunk"
+     ]
+    },
+    "palette.md R1: 18 dB hand-tuned"
+   ],
+   "palette.kick_tail": [
+    "warn",
+    null,
+    "palette.md R2: 150 ms, 20 dB hand-tuned"
+   ],
+   "palette.kick_sub_tuning": [
+    "warn",
+    {
+     "min_semitones": 1
+    },
+    "palette.md R3: more than 1 semitone apart, or a keyed notch or duck declared"
+   ],
+   "palette.texture_lpf": [
+    "warn",
+    null,
+    "palette.md R5"
+   ]
+  },
+  "harmony": {
+   "harmony.loop_form": [
+    "warn",
+    null,
+    "harmony.md R1; 'at most three' hand-tuned"
+   ]
+  },
+  "melody": {
+   "melody.motif_length": [
+    "warn",
+    null,
+    "melody.md R1; 4 bars hand-tuned"
+   ],
+   "melody.small_changes": [
+    "warn",
+    null,
+    "melody.md R2; hand-tuned"
+   ]
+  },
+  "groove": {
+   "groove.backbeat_share": [
+    "error",
+    null,
+    "groove.md R1: 85% hand-tuned"
+   ],
+   "groove.roll_target": [
+    "warn",
+    null,
+    "groove.md R4"
+   ],
+   "bass.in_key": [
+    "error",
+    null,
+    "groove.md R5"
+   ],
+   "bass.glides": [
+    "warn",
+    null,
+    "groove.md R7; hand-tuned"
+   ],
+   "spectrum.target_dev": [
+    "warn",
+    {
+     "regions": [
+      "sub",
+      "bass"
+     ],
+     "region_db": 4
+    },
+    "groove.md R6: the loop's 30-100 Hz within ±4 dB"
+   ]
+  },
+  "parts": {
+   "bass.follows_chart": [
+    "off",
+    null,
+    "parts.md: parts.general.R4 off; the bass is in Groove"
+   ],
+   "clarity.low_end_owner": [
+    "warn",
+    {
+     "sub_hz": 100
+    },
+    "parts.md R2"
+   ],
+   "parts.voice_motion": [
+    "warn",
+    null,
+    "parts.md: parts.general.R7 applies only in golden, boombap, lofi, pluggnb; waived in review for the other strands"
+   ]
+  },
+  "performance": {
+   "performance.repeat_variation": [
+    "warn",
+    null,
+    "performance.md R2; hand-tuned"
+   ],
+   "performance.glide_range": [
+    "warn",
+    null,
+    "performance.md R3; hand-tuned"
+   ]
+  },
+  "detail": {
+   "detail.section_setup": [
+    "warn",
+    null,
+    "detail.md R1; hand-tuned"
+   ],
+   "detail.dropout_depth": [
+    "warn",
+    null,
+    "detail.md R2; 30 dB hand-tuned"
+   ]
+  },
+  "mix": {
+   "mix.drums_on_top": [
+    "warn",
+    null,
+    "mix.md R2"
+   ],
+   "clarity.masked_share": [
+    "warn",
+    {
+     "bass_max": 0.45
+    },
+    "mix.md R1: the 808 at most 45% masked by the kick; hand-tuned"
+   ],
+   "clarity.low_end_owner": [
+    "warn",
+    {
+     "sub_hz": 100
+    },
+    "mix.md R5"
+   ]
+  },
+  "master": {
+   "master.loud_section_lufs": [
+    "warn",
+    null,
+    "master.md R5: relative form, at most +4 LU (iZotope 2024)"
+   ]
+  }
+ }
+}

@@ -1,0 +1,94 @@
+{
+ "genre": "hiphop",
+ "_about": "The hip hop pool (docs/genres/hiphop/palette.md; librarian: docs/v2/instrument-research.md, hiphop row). The bank holds only own-synth definitions today; the 808, the drum machine and the textures are own synth types played directly (`inst` type `808`, kit pieces), which the librarian ranks first for those roles. Sampled first choices are under `wanted`.",
+ "instruments": [
+  {
+   "role": "kit",
+   "def": "synth.kit"
+  },
+  {
+   "role": "piano",
+   "def": "synth.piano"
+  },
+  {
+   "role": "electric_piano",
+   "def": "synth.ep"
+  },
+  {
+   "role": "bass",
+   "def": "synth.ebass"
+  },
+  {
+   "role": "upright_bass",
+   "def": "synth.upright"
+  },
+  {
+   "role": "strings",
+   "def": "synth.strings"
+  },
+  {
+   "role": "pad",
+   "def": "synth.pad"
+  },
+  {
+   "role": "brass_stabs",
+   "def": "synth.brass",
+   "override": {
+    "synth": {
+     "section": "trumpets",
+     "players": 2
+    }
+   }
+  },
+  {
+   "role": "vibraphone",
+   "def": "synth.vibraphone"
+  },
+  {
+   "role": "pluck",
+   "def": "synth.pluck"
+  }
+ ],
+ "wanted": [
+  {
+   "role": "808",
+   "why": "missing",
+   "note": "the own `808` synth type (engine/instruments.py) is the librarian's only choice for the 808 and drum machine; it is not a bank definition, so tracks use the type directly"
+  },
+  {
+   "role": "kit",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): boombap breaks gogodze2 > naked_drums > big_rusty > own synth; the own kit is a rock/pop kit, not a drum machine; none is a bank definition yet"
+  },
+  {
+   "role": "piano",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): upright_kw > salamander_grand > headroom_piano > own synth; none is a bank definition yet"
+  },
+  {
+   "role": "electric_piano",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): jrhodes3d > greg_sullivan_ep > own synth; none is a bank definition yet"
+  },
+  {
+   "role": "bass",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): freepats_ebass > growlybass > own synth; upright: meatbass; none is a bank definition yet"
+  },
+  {
+   "role": "strings",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > own synth; none is a bank definition yet"
+  },
+  {
+   "role": "brass_stabs",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > musescore_general > own synth; none is a bank definition yet"
+  },
+  {
+   "role": "vinyl_texture",
+   "why": "missing",
+   "note": "vinyl and tape noise: own synth only (librarian), not a bank definition"
+  }
+ ]
+}

@@ -1,0 +1,126 @@
+{
+ "genre": "cinematic_hybrid",
+ "_about": "The cinematic hybrid pool (docs/genres/cinematic_hybrid/palette.md; librarian: docs/v2/instrument-research.md, cinematic_hybrid row). Own synths fill the orchestral roles the bank defines; taiko, timpani and the sub, braams and risers are own synth types played directly. The choir is a wordless voice (`vox: \"instrument\"`), not a pool instrument. Sampled first choices are under `wanted`.",
+ "instruments": [
+  {
+   "role": "strings_high",
+   "def": "synth.strings"
+  },
+  {
+   "role": "strings_low",
+   "def": "synth.strings"
+  },
+  {
+   "role": "horns",
+   "def": "synth.brass",
+   "override": {
+    "synth": {
+     "section": "horns",
+     "players": 4
+    }
+   }
+  },
+  {
+   "role": "trombones",
+   "def": "synth.brass",
+   "override": {
+    "synth": {
+     "section": "trombones",
+     "players": 3
+    }
+   }
+  },
+  {
+   "role": "tuba",
+   "def": "synth.brass",
+   "override": {
+    "synth": {
+     "section": "tuba"
+    }
+   }
+  },
+  {
+   "role": "trumpets",
+   "def": "synth.brass",
+   "override": {
+    "synth": {
+     "section": "trumpets",
+     "players": 3
+    }
+   }
+  },
+  {
+   "role": "piano",
+   "def": "synth.piano"
+  },
+  {
+   "role": "pad",
+   "def": "synth.pad"
+  },
+  {
+   "role": "pulse",
+   "def": "synth.pluck"
+  },
+  {
+   "role": "bass",
+   "def": "synth.bass"
+  }
+ ],
+ "wanted": [
+  {
+   "role": "strings_high",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > own synth; none is a bank definition yet"
+  },
+  {
+   "role": "strings_low",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > meatbass > bigcat_cello > own synth; none is a bank definition yet"
+  },
+  {
+   "role": "strings_spiccato",
+   "why": "missing",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > own synth; the own strings have no spiccato ostinato articulation"
+  },
+  {
+   "role": "horns",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > iowa_mis > own synth; none is a bank definition yet"
+  },
+  {
+   "role": "trombones",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > war_tuba > iowa_mis > own synth; none is a bank definition yet"
+  },
+  {
+   "role": "taiko",
+   "why": "missing",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): own synth > vcsl > gogodze1; the own `taiko` type is played directly, not a definition"
+  },
+  {
+   "role": "timpani",
+   "why": "missing",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): vcsl > vsco2ce > freepats_misc; the own `timpani` type is played directly"
+  },
+  {
+   "role": "cymbals_gong",
+   "why": "missing",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): vcsl > vsco2ce; no definition"
+  },
+  {
+   "role": "piano",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): salamander_grand > headroom_piano; none is a bank definition yet"
+  },
+  {
+   "role": "harp",
+   "why": "missing",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): vcsl > vsco2ce > etherealwinds_harp; no definition and no own harp"
+  },
+  {
+   "role": "hall_reverb",
+   "why": "missing",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): voxengo_ir > aachen_air > own; the bank has no impulse-response definitions, the engine reverb stands in"
+  }
+ ]
+}

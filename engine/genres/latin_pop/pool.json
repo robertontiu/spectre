@@ -1,0 +1,114 @@
+{
+ "genre": "latin_pop",
+ "_about": "The Latin pop pool (docs/genres/latin_pop/palette.md; librarian: docs/v2/instrument-research.md, latin_pop row). Own synths fill the roles the bank defines; the nylon and requinto guitars, the bongó, güira and the dembow machine are own synth types played directly (not bank definitions). Sampled first choices are under `wanted`.",
+ "instruments": [
+  {
+   "role": "piano_montuno",
+   "def": "synth.piano"
+  },
+  {
+   "role": "bass",
+   "def": "synth.ebass"
+  },
+  {
+   "role": "baby_bass",
+   "def": "synth.upright"
+  },
+  {
+   "role": "trumpets",
+   "def": "synth.brass",
+   "override": {
+    "synth": {
+     "section": "trumpets",
+     "players": 2
+    }
+   }
+  },
+  {
+   "role": "trombones",
+   "def": "synth.brass",
+   "override": {
+    "synth": {
+     "section": "trombones",
+     "players": 2
+    }
+   }
+  },
+  {
+   "role": "flute",
+   "def": "synth.woodwind",
+   "override": {
+    "synth": {
+     "instrument": "flute"
+    }
+   }
+  },
+  {
+   "role": "strings",
+   "def": "synth.strings"
+  },
+  {
+   "role": "pad",
+   "def": "synth.pad"
+  },
+  {
+   "role": "pluck",
+   "def": "synth.pluck"
+  },
+  {
+   "role": "kit",
+   "def": "synth.kit"
+  },
+  {
+   "role": "accordion",
+   "def": "synth.accordion"
+  }
+ ],
+ "wanted": [
+  {
+   "role": "nylon_guitar",
+   "why": "missing",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): own synth > freepats_nylon; the own `nylon` type is played directly, not a bank definition (requinto and segunda too)"
+  },
+  {
+   "role": "hand_percussion",
+   "why": "missing",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): congas, bongós, timbales: vcsl > virtuosity_drums > freepats_world_perc > vsco2ce; the own `bongo` and `conga` types are played directly"
+  },
+  {
+   "role": "small_percussion",
+   "why": "missing",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): güira, güiro, claves, cowbell, maracas: vcsl > freepats_world_perc > vsco2ce; none is a definition"
+  },
+  {
+   "role": "dembow_machine",
+   "why": "missing",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): own synth only (the `808` type and kit pieces, played directly)"
+  },
+  {
+   "role": "baby_bass",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): ergo_eub > meatbass; none is a bank definition yet"
+  },
+  {
+   "role": "bass",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): freepats_ebass > growlybass; none is a bank definition yet"
+  },
+  {
+   "role": "piano_montuno",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): salamander_grand > headroom_piano > own synth; none is a bank definition yet"
+  },
+  {
+   "role": "trumpets",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > iowa_mis > musescore_general > own synth; none is a bank definition yet"
+  },
+  {
+   "role": "accordion",
+   "why": "weak",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): freepats_accordion > musescore_general (mexicano strand); the own accordion stands in"
+  }
+ ]
+}

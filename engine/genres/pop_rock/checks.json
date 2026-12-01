@@ -1,0 +1,314 @@
+{
+ "extends": "base",
+ "engine_genre": "rock",
+ "_about": "Check settings of docs/genres/pop_rock/*.md (tool rules, 'Checks needed', overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. checks.json cannot key a setting by strand or lead mode: strand values live in a check's by_strand / strands / skip_strands params where it has them, otherwise the default strand's value is set and the reason says so.",
+ "checks": {
+  "brief.in_genre_range": [
+   "error",
+   {
+    "tempo_classes": [
+     [
+      95,
+      135
+     ],
+     [
+      123,
+      185
+     ],
+     [
+      60,
+      100
+     ]
+    ],
+    "length_by_strand": {
+     "arena": "3:00-4:00",
+     "punk": "2:35-3:55",
+     "indie": "2:56-4:01",
+     "folkpop": "3:00-4:00",
+     "ballad": "3:00-4:00"
+    }
+   },
+   "brief.md R1: the strand table; ballad hand-tuned; altpop not measured"
+  ],
+  "form.bar_counts": [
+   "error",
+   {
+    "unit": 4
+   },
+   "form.md R1: 4, 8 or 16 bars (a marked tag 1-4 is read in review)"
+  ],
+  "form.energy_curve": [
+   "warn",
+   {
+    "span_lu": 5
+   },
+   "form.md R2: span at least 5 LU (ballad 8: read in review); hand-tuned"
+  ],
+  "groove.feel_declared": [
+   "warn",
+   {
+    "ranges": {
+     "snare": {
+      "push_ms": [
+       0,
+       30
+      ]
+     }
+    }
+   },
+   "groove.md R2: snare 0 to +15 ms, +30 in a section declared behind"
+  ],
+  "groove.microtiming_range": [
+   "error",
+   {
+    "sd_ms": 8
+   },
+   "groove.md R2: 3-8 ms SD"
+  ],
+  "master.plr": [
+   "warn",
+   {
+    "min": 7.0
+   },
+   "master.md R2 (1990s 10 dB: read in review)"
+  ],
+  "master.lra": [
+   "warn",
+   {
+    "range": [
+     4,
+     8
+    ]
+   },
+   "master.md R3 (ballad 6-17: read in review)"
+  ],
+  "melody.range": [
+   "warn",
+   {
+    "span": 16
+   },
+   "melody.md R1: the whole melody at most a tenth (the verse's 9 is read in review)"
+  ],
+  "melody.phrase_rests": [
+   "error",
+   {
+    "max_bars": 4,
+    "rest16": 4
+   },
+   "melody.md R2; 4 bars hand-tuned"
+  ],
+  "mix.lead_level": [
+   "warn",
+   {
+    "range_db": [
+     -1,
+     0.5
+    ]
+   },
+   "mix.md R1: -1 to +0.5 LU in choruses (Gerdes & Siedenburg 2023); solo strands +1 to +3.5 read in review"
+  ],
+  "mix.width": [
+   "warn",
+   {
+    "range_lu": [
+     -11,
+     -7
+    ]
+   },
+   "mix.md R2"
+  ],
+  "parts.lead_clearance": [
+   "warn",
+   {
+    "share": 0.1,
+    "semitones": 2
+   },
+   "parts.md R5"
+  ],
+  "performance.breath": [
+   "error",
+   {
+    "max_s": 8
+   },
+   "performance.md R1: 8 s, hand-tuned"
+  ],
+  "performance.loudness_span": [
+   "warn",
+   {
+    "min_lu": 5
+   },
+   "performance.md R3; hand-tuned"
+  ],
+  "song.section_contrast": [
+   "warn",
+   {
+    "semitones": 3,
+    "length_ratio": 0.5
+   },
+   "song.md R2: a third up, phrase ends 1.5 times; hand-tuned"
+  ],
+  "performance.timing_feel": [
+   "warn",
+   null,
+   "performance.md: -10 to +30 ms, behind sections +20 to +30 (read in review); warn"
+  ]
+ },
+ "steps": {
+  "song": {
+   "song.forms_and_sketch": [
+    "error",
+    null,
+    "song.md R1"
+   ],
+   "song.first_chorus_time": [
+    "warn",
+    {
+     "skip_strands": [
+      "ballad"
+     ]
+    },
+    "song.md R3; hand-tuned; off for ballad"
+   ]
+  },
+  "harmony": {
+   "harmony.forms_differ": [
+    "warn",
+    null,
+    "harmony.md R2"
+   ]
+  },
+  "melody": {
+   "melody.syllable_rate": [
+    "warn",
+    null,
+    "melody.md R4; hand-tuned"
+   ]
+  },
+  "palette": {
+   "palette.guitar_pair": [
+    "warn",
+    {
+     "skip_strands": [
+      "ballad"
+     ]
+    },
+    "palette.md R1; ±0.7 hand-tuned; off for ballad"
+   ],
+   "palette.kick_sub_tuning": [
+    "warn",
+    {
+     "min_semitones": 3,
+     "min_dur16": 4
+    },
+    "palette.md R2: at least a minor third from the bass's sustained notes"
+   ]
+  },
+  "groove": {
+   "groove.backbeat_share": [
+    "error",
+    null,
+    "groove.md R1; 85% hand-tuned"
+   ],
+   "groove.section_patterns": [
+    "warn",
+    null,
+    "groove.md R3"
+   ],
+   "groove.playable_kit": [
+    "error",
+    null,
+    "groove.md R4"
+   ],
+   "groove.fill_density": [
+    "warn",
+    null,
+    "groove.md R5; hand-tuned"
+   ],
+   "ledger.tempo_key_lock": [
+    "off",
+    null,
+    "groove.md: groove.general.R11 off; Song locks tempo and key"
+   ]
+  },
+  "parts": {
+   "parts.pair_differs": [
+    "warn",
+    null,
+    "parts.md R1; half hand-tuned"
+   ],
+   "parts.bass_kick_lock": [
+    "warn",
+    null,
+    "parts.md R2; 80% hand-tuned"
+   ],
+   "clarity.masked_share": [
+    "error",
+    {
+     "bass_max": 0.45,
+     "any_max": 0.9
+    },
+    "parts.md R3, R4; 45% hand-tuned"
+   ],
+   "palette.kick_sub_tuning": [
+    "warn",
+    {
+     "min_semitones": 1,
+     "min_dur16": 4,
+     "sections": [
+      "verse"
+     ]
+    },
+    "parts.md R3: no sustained verse bass note within a semitone of the kick"
+   ]
+  },
+  "form": {
+   "form.timing_marks": [
+    "warn",
+    {
+     "by_strand": {
+      "ballad": {
+       "intro_max_s": 30
+      }
+     }
+    },
+    "form.md R3; hand-tuned"
+   ]
+  },
+  "detail": {
+   "detail.dropout_depth": [
+    "warn",
+    null,
+    "detail.md R1; 30 dB hand-tuned"
+   ],
+   "detail.sweetening_level": [
+    "warn",
+    null,
+    "detail.md R2; 6 dB hand-tuned"
+   ]
+  },
+  "mix": {
+   "mix.stage": [
+    "warn",
+    null,
+    "mix.md R2"
+   ],
+   "mix.lead_slot": [
+    "warn",
+    null,
+    "mix.md R3"
+   ],
+   "mix.wet_dry": [
+    "warn",
+    null,
+    "mix.md R4; warn because the engine estimates the ratio from sends (calibrated on session 009), not measures it"
+   ]
+  },
+  "master": {
+   "master.no_inversion": [
+    "error",
+    null,
+    "master.md R4 (iZotope 2025)"
+   ]
+  }
+ }
+}

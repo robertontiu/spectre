@@ -1,0 +1,255 @@
+{
+ "extends": "base",
+ "engine_genre": "cinematic",
+ "_about": "Check settings of docs/genres/cinematic_hybrid/*.md (tool rules, 'Checks needed', overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. checks.json cannot key a setting by strand or lead mode: strand values live in a check's by_strand / strands / skip_strands params where it has them, otherwise the default strand's value is set and the reason says so.",
+ "checks": {
+  "brief.fields": [
+   "error",
+   {
+    "strands": [
+     "default",
+     "newest",
+     "choir",
+     "score",
+     "sounddesign",
+     "pop",
+     "anthem",
+     null
+    ]
+   },
+   "brief.md R1: null reads as default"
+  ],
+  "brief.in_genre_range": [
+   "error",
+   {
+    "tempo_classes": [
+     [
+      90,
+      130
+     ],
+     [
+      100,
+      130
+     ],
+     [
+      85,
+      110
+     ],
+     [
+      80,
+      110
+     ],
+     [
+      60,
+      120
+     ],
+     [
+      100,
+      125
+     ]
+    ],
+    "length_by_strand": {
+     "default": "3:00-4:30",
+     "newest": "3:00-4:30",
+     "choir": "2:30-3:45",
+     "score": "3:00-5:30",
+     "sounddesign": "2:00-2:40",
+     "pop": "3:30-4:30",
+     "anthem": "3:00-4:30"
+    },
+    "length": "3:00-4:30"
+   },
+   "brief.md R2: the strand table"
+  ],
+  "harmony.rhythm": [
+   "warn",
+   {
+    "max_changes_per_bar": 1
+   },
+   "harmony.md R1 (two in a cadence bar: read in review); hand-tuned"
+  ],
+  "form.energy_curve": [
+   "warn",
+   {
+    "span_lu": 8
+   },
+   "form.md R2 (choir 6, pop 5: read in review); hand-tuned"
+  ],
+  "events.drought_bars": [
+   "warn",
+   {
+    "max_bars": 16
+   },
+   "form.md R4: 16 elsewhere (8 in build acts: read in review); hand-tuned"
+  ],
+  "master.plr": [
+   "warn",
+   {
+    "min": 8
+   },
+   "master.md R4: trailer strands (score 12: read in review); hand-tuned"
+  ],
+  "melody.range": [
+   "warn",
+   {
+    "span": 14
+   },
+   "melody.md R1; hand-tuned"
+  ],
+  "mix.low_end_mono": [
+   "error",
+   {
+    "below_hz": 120
+   },
+   "mix.md R2 (score 80 Hz: read in review)"
+  ],
+  "mix.lead_level": [
+   "warn",
+   {
+    "range_db": [
+     -6,
+     3
+    ]
+   },
+   "mix.md R4; hand-tuned"
+  ],
+  "mix.width": [
+   "warn",
+   {
+    "range_lu": [
+     -12,
+     -5
+    ]
+   },
+   "mix.md R5; hand-tuned"
+  ],
+  "performance.loudness_span": [
+   "warn",
+   {
+    "min_lu": 8
+   },
+   "performance.md R1 (choir 6, pop 5: read in review); hand-tuned"
+  ],
+  "performance.long_note_motion": [
+   "warn",
+   {
+    "share": 0.7
+   },
+   "performance.md R3; hand-tuned"
+  ],
+  "groove.syncopation_index": [
+   "off",
+   null,
+   "groove.md: groove.general.R5 off; no kit (the pop strand's syncopation is read in review)"
+  ],
+  "song.section_contrast": [
+   "off",
+   null,
+   "song.md: song.general.R3 off; one theme in several sizes (the pop strand's contrast is read in review)"
+  ]
+ },
+ "steps": {
+  "palette": {
+   "clarity.low_end_owner": [
+    "warn",
+    {
+     "sub_hz": 60,
+     "low_roles": [
+      "sub",
+      "kick",
+      "low-strings"
+     ]
+    },
+    "palette.md R1"
+   ]
+  },
+  "form": {
+   "form.section_types": [
+    "error",
+    {
+     "key": "act",
+     "types": [
+      "setup",
+      "build",
+      "climax",
+      "coda"
+     ],
+     "required": [
+      "setup",
+      "build",
+      "climax"
+     ],
+     "ordered": true,
+     "alt_ok": true
+    },
+    "form.md R1"
+   ],
+   "form.leadin_drop": [
+    "warn",
+    null,
+    "form.md R3; hand-tuned"
+   ]
+  },
+  "parts": {
+   "parts.register_overlap": [
+    "warn",
+    null,
+    "parts.md R2; hand-tuned"
+   ],
+   "groove.stack_scatter": [
+    "warn",
+    null,
+    "parts.md R3 (epicomposer 2026)"
+   ],
+   "clarity.lowmid_crowd": [
+    "warn",
+    {
+     "max_sources": 6
+    },
+    "parts.md R4; hand-tuned"
+   ],
+   "groove.feel_declared": [
+    "error",
+    null,
+    "parts.md R6"
+   ]
+  },
+  "performance": {
+   "groove.velocity_levels": [
+    "warn",
+    {
+     "levels": 3
+    },
+    "performance.md R2"
+   ],
+   "groove.feel_declared": [
+    "warn",
+    null,
+    "performance.md R2"
+   ]
+  },
+  "detail": {
+   "detail.device_rate": [
+    "warn",
+    null,
+    "detail.md R2; hand-tuned"
+   ]
+  },
+  "master": {
+   "master.climax_short_term": [
+    "warn",
+    {
+     "strands": [
+      "default",
+      "newest",
+      "choir",
+      "anthem",
+      "sounddesign"
+     ],
+     "null_strand": "default"
+    },
+    "master.md R2; derived"
+   ]
+  }
+ }
+}

@@ -1,0 +1,214 @@
+{
+ "extends": "base",
+ "engine_genre": "chamberscore",
+ "_about": "Check settings of docs/genres/chamber_score/*.md (tool rules, 'Checks needed', overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. checks.json cannot key a setting by strand or lead mode: strand values live in a check's by_strand / strands / skip_strands params where it has them, otherwise the default strand's value is set and the reason says so.",
+ "checks": {
+  "brief.fields": [
+   "error",
+   {
+    "strands": [
+     "default",
+     "score",
+     "piano",
+     null
+    ]
+   },
+   "brief.md R1: null reads as default"
+  ],
+  "brief.in_genre_range": [
+   "error",
+   {
+    "tempo_classes": [
+     [
+      150,
+      180
+     ],
+     [
+      72,
+      104
+     ]
+    ],
+    "length": "3:00-4:30",
+    "length_by_strand": {
+     "piano": "3:00-4:45"
+    }
+   },
+   "brief.md R2: the two pockets (the pocket of the brief's meter is checked by form.tempo_map)"
+  ],
+  "form.energy_curve": [
+   "warn",
+   {
+    "span_lu": 8
+   },
+   "form.md R3; hand-tuned"
+  ],
+  "master.plr": [
+   "warn",
+   {
+    "min": 13
+   },
+   "master.md R2; hand-tuned"
+  ],
+  "master.lra": [
+   "warn",
+   {
+    "range": [
+     9,
+     30
+    ]
+   },
+   "master.md R2: at least 9 LU; hand-tuned"
+  ],
+  "melody.range": [
+   "warn",
+   {
+    "span": 14
+   },
+   "melody.md R1; hand-tuned"
+  ],
+  "mix.eq_extreme": [
+   "warn",
+   {
+    "max_db": 3
+   },
+   "mix.md R1; hand-tuned"
+  ],
+  "mix.returns_filtered": [
+   "warn",
+   {
+    "hpf_min": 200
+   },
+   "mix.md R5 (and a low-pass at or below 10 kHz)"
+  ],
+  "mix.low_end_mono": [
+   "warn",
+   {
+    "below_hz": 80
+   },
+   "mix.md R6 (off in piano: read in review)"
+  ],
+  "parts.voice_motion": [
+   "warn",
+   {
+    "max_mean": 2.5
+   },
+   "parts.md R3"
+  ],
+  "parts.parallels": [
+   "warn",
+   null,
+   "parts.md R3: [I], warn only"
+  ],
+  "performance.loudness_span": [
+   "warn",
+   {
+    "min_lu": 8
+   },
+   "performance.md R1; hand-tuned"
+  ],
+  "performance.articulation_variety": [
+   "warn",
+   {
+    "share": 0.15
+   },
+   "performance.md R2; hand-tuned"
+  ],
+  "performance.timing_feel": [
+   "error",
+   {
+    "sd_ms": [
+     4,
+     30
+    ],
+    "max_ms": 60
+   },
+   "performance.md R3; hand-tuned"
+  ],
+  "phone.top_end": [
+   "warn",
+   null,
+   "palette.md: palette.general.R8 warn only; struck leads misread by register"
+  ],
+  "mix.lead_level": [
+   "off",
+   null,
+   "mix.md: mix.general.R7 off; no measured level for an instrumental narrator"
+  ],
+  "mix.width": [
+   "off",
+   null,
+   "mix.md: mix.general.R11 off; no width data, a natural stage"
+  ],
+  "clarity.crest": [
+   "off",
+   null,
+   "mix.md: mix.general.R12 off; no crest minimum measured"
+  ]
+ },
+ "steps": {
+  "form": {
+   "form.tempo_map": [
+    "error",
+    null,
+    "form.md R2"
+   ]
+  },
+  "melody": {
+   "melody.diatonic_share": [
+    "warn",
+    null,
+    "melody.md R2; hand-tuned"
+   ]
+  },
+  "palette": {
+   "parts.range": [
+    "error",
+    null,
+    "palette.md R3: re-run against the chosen definitions"
+   ],
+   "clarity.low_end_owner": [
+    "off",
+    null,
+    "palette.md: palette.general.R5 off; an acoustic genre, the low side image kept"
+   ],
+   "palette.lead_bite": [
+    "warn",
+    null,
+    "palette.md: palette.general.R6 applies except for bells leads, waived in review (a setting cannot be keyed by role)"
+   ]
+  },
+  "parts": {
+   "parts.kit_absent": [
+    "error",
+    null,
+    "parts.md R1"
+   ]
+  },
+  "mix": {
+   "mix.bus_compression": [
+    "warn",
+    null,
+    "mix.md R3 (Beat Kitchen)"
+   ],
+   "mix.fx_allowed": [
+    "error",
+    null,
+    "mix.md R4"
+   ]
+  },
+  "master": {
+   "master.dynamic_complexity": [
+    "warn",
+    null,
+    "master.md R2: 5.0 measured (Essentia); the engine's figure is uncalibrated"
+   ],
+   "master.low_end_mono": [
+    "warn",
+    {
+     "below_hz": 80
+    },
+    "master.md: 0.9 below 80 Hz (60 in piano: read in review); warn"
+   ]
+  }
+ }
+}
