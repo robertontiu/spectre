@@ -52,7 +52,7 @@
   {
    "role": "perc",
    "why": "weak",
-   "note": "hard-groove congas and bongos: the engine types `conga` and `bongo` (engine/techno.py) have no bank definition yet; tracks use the types directly"
+   "note": "hard-groove congas and bongos: vcsl congas (perc.congas.vcsl) rated weak: 9.17 dB from the conga references against the own conga's 7.57, the blind phrase went to the own synth (5.54 against 7.18); vcsl bongos (perc.bongos.vcsl) weak: closer on single hits (6.42 dB, own bongo 13.14) but the blind phrase went to the own synth (5.38 against 6.79). The references are the recordings the own `conga` and `bongo` were fitted to, which favours them (librarian, 2026-12-01). The engine types `conga` and `bongo` (engine/techno.py) stay, played directly"
   },
   {
    "role": "vocal",

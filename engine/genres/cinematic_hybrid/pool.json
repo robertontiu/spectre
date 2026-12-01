@@ -64,6 +64,10 @@
   {
    "role": "bass",
    "def": "synth.bass"
+  },
+  {
+   "role": "suspended_cymbal",
+   "def": "cymbal.suspended.vcsl"
   }
  ],
  "wanted": [
@@ -95,17 +99,17 @@
   {
    "role": "taiko",
    "why": "missing",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): own synth > vcsl > gogodze1; the own `taiko` type is played directly, not a definition"
+   "note": "librarian: own synth > vcsl > gogodze1. vcsl has no taiko (its concert bass drum, perc.bassdrum.vcsl, is rated positive as a bass drum, not a taiko); the own `taiko` type is the first choice and is played directly, not a definition"
   },
   {
    "role": "timpani",
-   "why": "missing",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): vcsl > vsco2ce > freepats_misc; the own `timpani` type is played directly"
+   "why": "weak",
+   "note": "vcsl timpani (timpani.vcsl: five drums, hits and rolls by keyswitch) is defined and plays, but could not be measured: no independent legal reference recording (VSCO 2 CE's timpani are the same recordings, Iowa MIS and Philharmonia have none), so it is not rated positive and the own `timpani` type stays, played directly. freepats_misc not tried (librarian, 2026-12-01)"
   },
   {
    "role": "cymbals_gong",
-   "why": "missing",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): vcsl > vsco2ce; no definition"
+   "why": "weak",
+   "note": "the suspended cymbal is now a pool role (vcsl, rated positive: 5.39 dB from the Iowa MIS and Philharmonia references, attack and decay inside the band; its recorded swells and rolls are pieces). Clash cymbals (cymbal.clash.vcsl) weak: 1.7 dB in spectrum but the attack measure fails (15 ms against the references' 65 ms). Tam-tam (gong.vcsl) weak: 14.3 dB from the Iowa and Philharmonia tam-tams (a smaller, brighter instrument). No own instrument to A/B with; vsco2ce not tried (librarian, 2026-12-01)"
   },
   {
    "role": "piano",

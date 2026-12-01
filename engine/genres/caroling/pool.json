@@ -79,7 +79,8 @@
   },
   {
    "role": "sleigh_bells",
-   "def": "synth.sleighbells"
+   "def": "perc.sleighbells.vcsl",
+   "fallback": "synth.sleighbellskit"
   },
   {
    "role": "piano",
@@ -158,11 +159,6 @@
    "role": "glockenspiel",
    "why": "weak",
    "note": "librarian: vcsl > vsco2ce > own synth"
-  },
-  {
-   "role": "sleigh_bells",
-   "why": "weak",
-   "note": "librarian: vcsl > vsco2ce"
   },
   {
    "role": "piano",

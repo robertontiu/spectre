@@ -571,6 +571,682 @@
    "roles": ["organ"],
    "about": "A small pipe organ: `loud` and `quiet` are two manual registrations (the loud one speaks with 8' and 4' ranks), `loud_pedal` and `quiet_pedal` the pedal stops (keys C2-G3 only). No velocity: an organ's level is its registration. A pipe organ for the caroling pool; a drawbar (Hammond) organ stays the own `organ`. Preset values hand-tuned to the own synth's level (librarian, 2026-12-01)."
   },
+  "perc.congas.vcsl": {
+   "title": "Congas: conga, quinto and tumba, open and muted strokes (VCSL; 2-4 dynamics x 2 round robins)",
+   "library": "vcsl-percussion",
+   "file": "Membranophones/Struck Membranophones/Conga.sfz",
+   "files": [
+    "Membranophones/Struck Membranophones/Conga.sfz",
+    "Membranophones/Struck Membranophones/Conga/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "conga": {
+     "note": "C#4",
+     "articulations": {
+      "mute": "C4"
+     }
+    },
+    "quinto": {
+     "note": "D#4",
+     "articulations": {
+      "mute": "D4"
+     }
+    },
+    "tumba": {
+     "note": "F4",
+     "articulations": {
+      "mute": "E4"
+     }
+    }
+   },
+   "preset": {
+    "gain_db": 4,
+    "hold_s": 1.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "congas",
+    "hand_percussion",
+    "perc",
+    "aux_percussion"
+   ],
+   "about": "Three drums, each an open tone and a muted stroke (the library's HitN and HitFM). No slaps, heel-toe or bass tones: a tumbao written with those takes the own `conga`. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.bongos.vcsl": {
+   "title": "Bongos: high and low drum, open, muted and roll (VCSL; 3 dynamics x 2 round robins)",
+   "library": "vcsl-percussion",
+   "file": "Membranophones/Struck Membranophones/Bongos.sfz",
+   "files": [
+    "Membranophones/Struck Membranophones/Bongos.sfz",
+    "Membranophones/Struck Membranophones/Bongos/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "high": {
+     "note": "C4",
+     "articulations": {
+      "mute": "C#4",
+      "roll": "D4"
+     }
+    },
+    "low": {
+     "note": "D#4",
+     "articulations": {
+      "mute": "E4",
+      "roll": "F4"
+     }
+    }
+   },
+   "preset": {
+    "gain_db": 6,
+    "hold_s": 1.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "bongos",
+    "hand_percussion",
+    "perc"
+   ],
+   "about": "The macho (`high`) and hembra (`low`), each open, muted and as a recorded roll. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.darbuka.vcsl": {
+   "title": "Darbuka: five strokes (VCSL; 2 dynamics x 2 round robins)",
+   "library": "vcsl-percussion",
+   "file": "Membranophones/Struck Membranophones/Darbuka.sfz",
+   "files": [
+    "Membranophones/Struck Membranophones/Darbuka.sfz",
+    "Membranophones/Struck Membranophones/Darbuka/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "doum": {
+     "note": "C4"
+    },
+    "tek": {
+     "note": "C#4",
+     "articulations": {
+      "soft": "D4"
+     }
+    },
+    "slap": {
+     "note": "D#4"
+    },
+    "tap": {
+     "note": "E4"
+    }
+   },
+   "preset": {
+    "gain_db": 8,
+    "hold_s": 1.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "darbuka",
+    "perc"
+   ],
+   "about": "The library numbers its five strokes without naming them; the piece names are read from the measurement: `doum` the low open stroke (0.75 s, centroid 0.9 kHz), `tek` and `tek`/`soft` the short rim strokes (0.2 s, 1.7-2.2 kHz), `slap` and `tap` the brighter, quieter ones. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.framedrum.vcsl": {
+   "title": "Frame drums, large and small: stick hit, muted hit and hand stroke (VCSL)",
+   "library": "vcsl-percussion",
+   "file": "Membranophones/Struck Membranophones/Frame Drum.sfz",
+   "files": [
+    "Membranophones/Struck Membranophones/Frame Drum.sfz",
+    "Membranophones/Struck Membranophones/Frame Drum/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "large": {
+     "note": "C#4",
+     "articulations": {
+      "mute": "D4",
+      "hand": "C4"
+     }
+    },
+    "small": {
+     "note": "E4",
+     "articulations": {
+      "mute": "F4",
+      "hand": "D#4"
+     }
+    }
+   },
+   "preset": {
+    "gain_db": 3,
+    "hold_s": 1.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "frame_drum",
+    "perc"
+   ],
+   "about": "Two frame drums without jingles. The hand strokes have one sample each. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.bassdrum.vcsl": {
+   "title": "Concert bass drum (VCSL Bass Drum 1; 4 dynamics x 2 round robins)",
+   "library": "vcsl-percussion",
+   "file": "Membranophones/Struck Membranophones/Bass Drum 1.sfz",
+   "files": [
+    "Membranophones/Struck Membranophones/Bass Drum 1.sfz",
+    "Membranophones/Struck Membranophones/Bass Drum 1/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "hit": {
+     "note": "C4"
+    }
+   },
+   "preset": {
+    "gain_db": 4,
+    "hold_s": 3.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "bass_drum",
+    "toba",
+    "drum"
+   ],
+   "about": "An orchestral bass drum struck with a soft beater. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.snare.vcsl": {
+   "title": "Concert snare drum: snares on and off, rolls, stick click and taps (VCSL Snare Drum, Modern 1)",
+   "library": "vcsl-percussion",
+   "file": "Membranophones/Struck Membranophones/Snare Drum, Modern 1.sfz",
+   "files": [
+    "Membranophones/Struck Membranophones/Snare Drum, Modern 1.sfz",
+    "Membranophones/Struck Membranophones/Snare Drum, Modern 1/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "snare": {
+     "note": "C#4",
+     "articulations": {
+      "off": "C4",
+      "roll": "D#4",
+      "roll_off": "D4",
+      "taps": "F4"
+     }
+    },
+    "stick": {
+     "note": "E4"
+    }
+   },
+   "preset": {
+    "gain_db": 6,
+    "hold_s": 1.5,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "snare",
+    "concert_snare"
+   ],
+   "about": "A concert snare, not a kit snare: `snare` is the hit with the snares on (`off`: snares off; `roll`, `roll_off`: recorded rolls; `taps`), `stick` the stick click. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.sleighbells.vcsl": {
+   "title": "Sleigh bells: hit and shake, two sets (VCSL)",
+   "library": "vcsl-percussion",
+   "file": "Idiophones/Struck Idiophones/Sleigh Bells.sfz",
+   "files": [
+    "Idiophones/Struck Idiophones/Sleigh Bells.sfz",
+    "Idiophones/Struck Idiophones/Sleigh Bells/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "hit": {
+     "note": "C4",
+     "articulations": {
+      "loud": "D4",
+      "second": "D#4"
+     }
+    },
+    "shake": {
+     "note": "C#4",
+     "articulations": {
+      "second": "E4"
+     }
+    }
+   },
+   "preset": {
+    "gain_db": 10,
+    "hold_s": 3.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "sleigh_bells"
+   ],
+   "about": "`hit` is one stroke of the strap (two round robins; `loud` and `second` are the second set's), `shake` a recorded shake (one sample; `second` the other set's). Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.tambourine.vcsl": {
+   "title": "Tambourine: hit, roll and shake (VCSL Tambourine 1)",
+   "library": "vcsl-percussion",
+   "file": "Idiophones/Struck Idiophones/Tambourine 1.sfz",
+   "files": [
+    "Idiophones/Struck Idiophones/Tambourine 1.sfz",
+    "Idiophones/Struck Idiophones/Tambourine 1/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "hit": {
+     "note": "C4"
+    },
+    "roll": {
+     "note": "C#4"
+    },
+    "shake": {
+     "note": "D4"
+    }
+   },
+   "preset": {
+    "gain_db": 6,
+    "hold_s": 2.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "tambourine",
+    "tambourine_shaker"
+   ],
+   "about": "A headed tambourine: `hit` (2 dynamics), `roll` (a recorded thumb roll, 3 dynamics), `shake` (2 round robins). Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.shaker.vcsl": {
+   "title": "Shaker: down and up strokes at two speeds, slap and roll (VCSL Shaker, Small)",
+   "library": "vcsl-percussion",
+   "file": "Idiophones/Struck Idiophones/Shaker, Small.sfz",
+   "files": [
+    "Idiophones/Struck Idiophones/Shaker, Small.sfz",
+    "Idiophones/Struck Idiophones/Shaker, Small/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "down": {
+     "note": "E4",
+     "articulations": {
+      "low": "F#4",
+      "double": "D4"
+     }
+    },
+    "up": {
+     "note": "F4",
+     "articulations": {
+      "low": "G4",
+      "double": "D#4"
+     }
+    },
+    "slap": {
+     "note": "C#4"
+    },
+    "roll": {
+     "note": "C4"
+    }
+   },
+   "preset": {
+    "gain_db": 6,
+    "hold_s": 1.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "shaker",
+    "tambourine_shaker",
+    "small_percussion"
+   ],
+   "about": "A sixteenth line alternates `down` and `up`. One sample per stroke and channel layout as the library has it. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.cabasa.vcsl": {
+   "title": "Cabasa: hit and rub (VCSL)",
+   "library": "vcsl-percussion",
+   "file": "Idiophones/Struck Idiophones/Cabasa.sfz",
+   "files": [
+    "Idiophones/Struck Idiophones/Cabasa.sfz",
+    "Idiophones/Struck Idiophones/Cabasa/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "hit": {
+     "note": "C4"
+    },
+    "rub": {
+     "note": "C#4"
+    }
+   },
+   "preset": {
+    "gain_db": 6,
+    "hold_s": 1.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "cabasa",
+    "small_percussion"
+   ],
+   "about": "`rub` has two dynamics. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.claves.vcsl": {
+   "title": "Claves, two pairs (VCSL; 3 dynamics)",
+   "library": "vcsl-percussion",
+   "file": "Idiophones/Struck Idiophones/Claves.sfz",
+   "files": [
+    "Idiophones/Struck Idiophones/Claves.sfz",
+    "Idiophones/Struck Idiophones/Claves/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "clave": {
+     "note": "C4",
+     "articulations": {
+      "second": "C#4"
+     }
+    }
+   },
+   "preset": {
+    "gain_db": 8,
+    "hold_s": 1.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "claves",
+    "small_percussion"
+   ],
+   "about": "`second` is the other pair. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.cowbells.vcsl": {
+   "title": "Cowbells, two bells: open, muted and on the mouth (VCSL; 2-3 dynamics)",
+   "library": "vcsl-percussion",
+   "file": "Idiophones/Struck Idiophones/Cowbells.sfz",
+   "files": [
+    "Idiophones/Struck Idiophones/Cowbells.sfz",
+    "Idiophones/Struck Idiophones/Cowbells/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "cowbell": {
+     "note": "D4",
+     "articulations": {
+      "mute": "C#4",
+      "hit": "C4"
+     }
+    },
+    "cowbell2": {
+     "note": "F4",
+     "articulations": {
+      "mute": "E4",
+      "double": "D#4"
+     }
+    }
+   },
+   "preset": {
+    "gain_db": 10,
+    "hold_s": 1.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "cowbell",
+    "small_percussion"
+   ],
+   "about": "`cowbell` and `cowbell2` are the library's Normal strokes of each bell; `hit` and `double` are its other open strokes. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.guiro.vcsl": {
+   "title": "Güiro: tap and scrapes at three speeds (VCSL)",
+   "library": "vcsl-percussion",
+   "file": "Idiophones/Struck Idiophones/Guiro.sfz",
+   "files": [
+    "Idiophones/Struck Idiophones/Guiro.sfz",
+    "Idiophones/Struck Idiophones/Guiro/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "scrape": {
+     "note": "D4",
+     "articulations": {
+      "fast": "C4",
+      "slow": "D#4"
+     }
+    },
+    "tap": {
+     "note": "C#4"
+    }
+   },
+   "preset": {
+    "gain_db": 18,
+    "hold_s": 1.5,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "guiro",
+    "small_percussion"
+   ],
+   "about": "One sample per scrape. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "cymbal.suspended.vcsl": {
+   "title": "Suspended cymbal: mallet hits, bell, stick, rolls and swells (VCSL Suspended Cymbal 1)",
+   "library": "vcsl-percussion",
+   "file": "Idiophones/Struck Idiophones/Suspended Cymbal 1.sfz",
+   "files": [
+    "Idiophones/Struck Idiophones/Suspended Cymbal 1.sfz",
+    "Idiophones/Struck Idiophones/Suspended Cymbal 1/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "hit": {
+     "note": "G#4",
+     "articulations": {
+      "bell": "A4",
+      "stick": "A#4",
+      "scrape": "C5"
+     }
+    },
+    "roll": {
+     "note": "B4"
+    },
+    "swell": {
+     "note": "F#4",
+     "articulations": {
+      "short": "E4",
+      "medium": "F4",
+      "long": "G4"
+     }
+    },
+    "bow": {
+     "note": "C4"
+    }
+   },
+   "preset": {
+    "gain_db": 0,
+    "hold_s": 8.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "cymbals",
+    "cymbals_gong",
+    "suspended_cymbal"
+   ],
+   "about": "`hit` has four dynamics; `swell` is a recorded crescendo roll of 4 s (`short` 1.5 s, `medium` 2 s, `long` 7.5 s): place it so that it ends on the downbeat. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "cymbal.clash.vcsl": {
+   "title": "Clash cymbals (a pair): crash and short crash (VCSL Clash Cymbals 1; 4 dynamics)",
+   "library": "vcsl-percussion",
+   "file": "Idiophones/Struck Idiophones/Clash Cymbals 1.sfz",
+   "files": [
+    "Idiophones/Struck Idiophones/Clash Cymbals 1.sfz",
+    "Idiophones/Struck Idiophones/Clash Cymbals 1/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "crash": {
+     "note": "C4",
+     "articulations": {
+      "short": "C#4"
+     }
+    }
+   },
+   "preset": {
+    "gain_db": 8,
+    "hold_s": 8.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "clash_cymbals",
+    "cymbals_gong"
+   ],
+   "about": "Orchestral piatti. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "gong.vcsl": {
+   "title": "Tam-tam: hits and a scrape (VCSL Gong 1; 4 dynamics)",
+   "library": "vcsl-percussion",
+   "file": "Idiophones/Struck Idiophones/Gong 1.sfz",
+   "files": [
+    "Idiophones/Struck Idiophones/Gong 1.sfz",
+    "Idiophones/Struck Idiophones/Gong 1/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "hit": {
+     "note": "C4",
+     "articulations": {
+      "second": "C#4",
+      "scrape": "D4"
+     }
+    }
+   },
+   "preset": {
+    "gain_db": 6,
+    "hold_s": 12.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "gong",
+    "tam_tam",
+    "cymbals_gong"
+   ],
+   "about": "The library calls it a gong; it is unpitched. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "timpani.vcsl": {
+   "title": "Timpani: hits and rolls by keyswitch (VCSL Timpani 1; five drums, 3 dynamics x 2 round robins)",
+   "library": "vcsl-percussion",
+   "file": "Membranophones/Struck Membranophones/Timpani 1 - Keyswitch.sfz",
+   "files": [
+    "Membranophones/Struck Membranophones/Timpani 1 - Keyswitch.sfz",
+    "Membranophones/Struck Membranophones/Timpani 1/*",
+    "README.md"
+   ],
+   "kind": "tonal",
+   "range": [
+    "F2",
+    "G3"
+   ],
+   "articulations": {
+    "hit": {
+     "keyswitch": "C2"
+    },
+    "roll": {
+     "keyswitch": "C#2"
+    }
+   },
+   "preset": {
+    "articulation": "hit",
+    "gain_db": 0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "timpani"
+   ],
+   "about": "Five drums stretched over F2-G3 (the SFZ's keys 41-55). Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "synth.sleighbellskit": {"title": "Own synth: sleigh bells as a kit (the fallback of perc.sleighbells.vcsl: the same piece names)", "kind": "kit", "synth": {"pieces": {"hit": {"type": "sleighbells"}, "shake": {"type": "sleighbells"}}}, "roles": ["sleigh_bells"]},
+  "synth.darbukakit": {"title": "Own synth: darbuka as a kit, one piece per stroke (the fallback of perc.darbuka.vcsl: the same piece names)", "kind": "kit", "synth": {"pieces": {"doum": {"type": "darbuka", "stroke": "doum"}, "tek": {"type": "darbuka", "stroke": "tek"}, "slap": {"type": "darbuka", "stroke": "slap"}, "tap": {"type": "darbuka", "stroke": "ka"}}}, "roles": ["darbuka"]},
+  "synth.shakerkit": {"title": "Own synth: shaker as a kit (the fallback of perc.shaker.vcsl: the same piece names)", "kind": "kit", "synth": {"pieces": {"down": {"type": "shaker"}, "up": {"type": "shaker"}, "slap": {"type": "shaker"}, "roll": {"type": "shaker"}}}, "roles": ["shaker"]},
+  "synth.cowbellkit": {"title": "Own synth: cowbell as a kit (the fallback of perc.cowbells.vcsl: the same piece names)", "kind": "kit", "synth": {"pieces": {"cowbell": {"type": "cowbell"}, "cowbell2": {"type": "cowbell"}}}, "roles": ["cowbell"]},
+  "synth.piano": {
+   "title": "Own synth: piano (engine/instruments.py)",
+   "synth": {
+    "type": "piano"
+   },
+   "roles": [
+    "piano"
+   ]
+  },
   "synth.piano": {
    "title": "Own synth: piano (engine/instruments.py)",
    "synth": {

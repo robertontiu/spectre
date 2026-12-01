@@ -59,13 +59,18 @@
   {
    "role": "seasoning",
    "def": "synth.bell"
+  },
+  {
+   "role": "darbuka",
+   "def": "perc.darbuka.vcsl",
+   "fallback": "synth.darbukakit"
   }
  ],
  "wanted": [
   {
    "role": "perc",
    "why": "weak",
-   "note": "librarian (docs/v2/instrument-research.json `pools` `ethnic_percussion_accents`): vcsl > freepats_world_perc > gogodze1 > own synth; not yet bank definitions"
+   "note": "ethnic percussion accents: the darbuka is now a pool role (vcsl, rated positive against FreePats' darbuka recordings: doum 5.69 dB against the own 17.62, tek 6.95 against 21.63; blind phrases picked it). Congas and bongos: vcsl congas (perc.congas.vcsl) rated weak: 9.17 dB from the conga references against the own conga's 7.57, the blind phrase went to the own synth (5.54 against 7.18); vcsl bongos (perc.bongos.vcsl) weak: closer on single hits (6.42 dB, own bongo 13.14) but the blind phrase went to the own synth (5.38 against 6.79). The references are the recordings the own `conga` and `bongo` were fitted to, which favours them (librarian, 2026-12-01). freepats_world_perc and gogodze1 not tried"
   },
   {
    "role": "jaw_harp",

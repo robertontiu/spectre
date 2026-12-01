@@ -59,7 +59,8 @@
   },
   {
    "role": "darbuka",
-   "def": "synth.darbuka"
+   "def": "perc.darbuka.vcsl",
+   "fallback": "synth.darbukakit"
   },
   {
    "role": "kit",
@@ -132,7 +133,7 @@
   {
    "role": "toba",
    "why": "weak",
-   "note": "librarian: own_synth > vcsl > freepats_world_perc > swirly_drums (toba and darbuka); the own tobă has no recording it was fitted to"
+   "note": "librarian: own_synth > vcsl > freepats_world_perc > swirly_drums; the own tobă has no recording it was fitted to. vcsl's concert bass drum (perc.bassdrum.vcsl) is rated positive as a bass drum (4.35 dB from the Philharmonia bass-drum references, own `bassdrum` 4.40; blind phrase the same), but it is not a tobă: a soft beater on a concert drum, no mounted cymbal, no stick on the rim. freepats_world_perc has no bass drum. The own tobă stays (librarian, 2026-12-01). The darbuka is now sampled (vcsl, positive)"
   },
   {
    "role": "cimpoi",

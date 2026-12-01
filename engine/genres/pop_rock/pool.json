@@ -37,6 +37,11 @@
   {
    "role": "acoustic_guitar",
    "def": "synth.acguitar"
+  },
+  {
+   "role": "shaker",
+   "def": "perc.shaker.vcsl",
+   "fallback": "synth.shakerkit"
   }
  ],
  "wanted": [
@@ -66,14 +71,14 @@
    "note": "librarian (docs/v2/instrument-research.json `pools`): salamander_grand > headroom_piano > own synth; none is a bank definition yet"
   },
   {
-   "role": "tambourine_shaker",
-   "why": "missing",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): vcsl > freepats_world_perc > own synth; no definition"
-  },
-  {
    "role": "guitar_cab_ir",
    "why": "missing",
    "note": "cabinet impulse responses: own synth only; the bank has no impulse-response definitions"
+  },
+  {
+   "role": "tambourine",
+   "why": "weak",
+   "note": "the shaker is now a pool role (vcsl, positive). Tambourine: vcsl (perc.tambourine.vcsl) rated weak, 10.7 dB from the Iowa MIS and Philharmonia tambourine references with no own instrument to A/B with; freepats_world_perc not tried (librarian, 2026-12-01)"
   }
  ]
 }

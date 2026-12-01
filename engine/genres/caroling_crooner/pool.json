@@ -18,7 +18,7 @@
   {"role": "celesta", "def": "synth.celesta"},
   {"role": "glockenspiel", "def": "synth.glockenspiel"},
   {"role": "chimes", "def": "synth.bell"},
-  {"role": "sleigh_bells", "def": "synth.sleighbells"}
+  {"role": "sleigh_bells", "def": "perc.sleighbells.vcsl", "fallback": "synth.sleighbellskit"}
  ],
  "wanted": [
   {"role": "trumpet_muted", "why": "missing", "note": "the idiom's first-choice lead (a muted or soft trumpet or cornet over strings: docs/genres/caroling_crooner/reference.md 'The instrumental record'). Librarian (jazz_bigband row): vsco2ce (straight and harmon mute samples) > own synth; the own `brass` has no mute. Not a bank definition yet"},
@@ -33,7 +33,6 @@
   {"role": "lead_vibraphone", "why": "weak", "note": "librarian (jazz_swing_combo row): vcsl > iowa_mis > own synth; not yet bank definitions"},
   {"role": "glockenspiel", "why": "weak", "note": "librarian (caroling row): vcsl > vsco2ce > own synth; not yet bank definitions"},
   {"role": "chimes", "why": "weak", "note": "librarian (caroling row, tubular bells): vcsl > freepats_misc > vsco2ce; the own `bell` is an FM approximation"},
-  {"role": "sleigh_bells", "why": "weak", "note": "librarian (caroling row): vcsl > vsco2ce; the own `sleighbells` is a synthesized shake"},
   {"role": "room_reverb", "why": "missing", "note": "librarian (jazz_swing_combo row): aachen_air > voxengo_ir; a mix return, not a pool instrument: the bank has no impulse-response definitions, the engine reverb stands in for the room and the chamber"}
  ]
 }

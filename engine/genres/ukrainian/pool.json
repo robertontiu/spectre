@@ -108,8 +108,8 @@
   },
   {
    "role": "frame_drum",
-   "why": "missing",
-   "note": "buben with jingles: librarian vcsl; no own model"
+   "why": "weak",
+   "note": "buben with jingles: vcsl's frame drums (perc.framedrum.vcsl: two drums, stick, muted and hand strokes) are defined and play, but could not be measured: no legal reference recording of a frame drum was found and there is no own instrument, so they are not rated positive (librarian, 2026-12-01). vcsl's tambourine (perc.tambourine.vcsl, a headed tambourine with jingles, the nearer instrument) rated weak: 10.7 dB from the tambourine references"
   }
  ]
 }

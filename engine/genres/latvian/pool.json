@@ -84,12 +84,12 @@
   {
    "role": "tridekšnis",
    "why": "weak",
-   "note": "librarian: own_synth (`tridksnis`) > vcsl; not a bank definition yet, tracks use the type"
+   "note": "librarian: own_synth (`tridksnis`) > vcsl. vcsl has no trideksnis (its sleigh bells and bell tree are other instruments); no clean-licence samples of one were found, so the own type stays, played directly"
   },
   {
    "role": "frame_drum",
-   "why": "missing",
-   "note": "librarian: vcsl; bungas and tree-trunk drums have no model"
+   "why": "weak",
+   "note": "bungas and tree-trunk drums have no model. vcsl's frame drums (perc.framedrum.vcsl: two drums, stick, muted and hand strokes) are defined and play, but could not be measured: no legal reference recording of a frame drum was found and there is no own instrument, so they are not rated positive (librarian, 2026-12-01)"
   },
   {
    "role": "vargans",

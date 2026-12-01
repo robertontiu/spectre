@@ -62,6 +62,16 @@
   {
    "role": "accordion",
    "def": "synth.accordion"
+  },
+  {
+   "role": "cowbell",
+   "def": "perc.cowbells.vcsl",
+   "fallback": "synth.cowbellkit"
+  },
+  {
+   "role": "shaker",
+   "def": "perc.shaker.vcsl",
+   "fallback": "synth.shakerkit"
   }
  ],
  "wanted": [
@@ -72,13 +82,13 @@
   },
   {
    "role": "hand_percussion",
-   "why": "missing",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): congas, bongós, timbales: vcsl > virtuosity_drums > freepats_world_perc > vsco2ce; the own `bongo` and `conga` types are played directly"
+   "why": "weak",
+   "note": "congas, bongós, timbales: vcsl congas (perc.congas.vcsl) rated weak: 9.17 dB from the conga references against the own conga's 7.57, the blind phrase went to the own synth (5.54 against 7.18); vcsl bongos (perc.bongos.vcsl) weak: closer on single hits (6.42 dB, own bongo 13.14) but the blind phrase went to the own synth (5.38 against 6.79). The references are the recordings the own `conga` and `bongo` were fitted to, which favours them (librarian, 2026-12-01). The own `bongo` and `conga` types are played directly. Timbales: no candidate (vcsl has none; virtuosity_drums, freepats_world_perc not tried for them)"
   },
   {
    "role": "small_percussion",
-   "why": "missing",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): güira, güiro, claves, cowbell, maracas: vcsl > freepats_world_perc > vsco2ce; none is a definition"
+   "why": "weak",
+   "note": "güira, güiro, claves, cowbell, maracas: cowbell and shaker are now pool roles (vcsl, rated positive: cowbell 3.94 dB against the own 11.34, shaker 9.87 against 15.82). measured 2026-12-01 (vcsl, no own instrument to A/B with; Iowa MIS and Philharmonia references): claves weak (perc.claves.vcsl, 6.91 dB, decay -57 dB/s against the references' -10), güiro weak (perc.guiro.vcsl, 5.43 dB, the scrape's rise 0.43 s against 0.13 s), cabasa weak (perc.cabasa.vcsl, 14.9 dB against two Philharmonia phrases), tambourine weak (perc.tambourine.vcsl, 10.7 dB). The definitions exist and play; none is rated positive. Güira and maracas: no vcsl samples; freepats_world_perc (maracas) not tried"
   },
   {
    "role": "dembow_machine",

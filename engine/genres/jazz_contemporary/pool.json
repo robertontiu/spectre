@@ -10,7 +10,9 @@
   {"role": "electric_piano", "def": "synth.ep"},
   {"role": "electric_bass", "def": "synth.ebass"},
   {"role": "electric_guitar_clean", "def": "synth.cleanguitar"},
-  {"role": "synth_pad", "def": "synth.pad"}
+  {"role": "synth_pad", "def": "synth.pad"},
+  {"role": "shaker", "def": "perc.shaker.vcsl", "fallback": "synth.shakerkit"},
+  {"role": "cowbell", "def": "perc.cowbells.vcsl", "fallback": "synth.cowbellkit"}
  ],
  "wanted": [
   {"role": "piano", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): salamander_grand > headroom_piano > vcsl > iowa_mis > own synth; none is a bank definition yet. The own jazzpiano stays until the A/B (V2 8.4)"},
@@ -21,6 +23,6 @@
   {"role": "electric_piano", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): jrhodes3d > greg_sullivan_ep > own synth; not yet bank definitions"},
   {"role": "electric_bass", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): freepats_ebass > growlybass > black_blue_basses > own synth"},
   {"role": "electric_guitar_clean", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): black_green_guitars > freepats_eguitar > emilyguitar > own synth"},
-  {"role": "aux_percussion", "why": "missing", "note": "librarian (docs/v2/instrument-research.json `pools`): vcsl > freepats_world_perc; not yet bank definitions, and the bank has no own-synth percussion kit"}
+  {"role": "aux_percussion", "why": "weak", "note": "shaker and cowbell are now pool roles (vcsl, rated positive). Congas and bongos: vcsl congas (perc.congas.vcsl) rated weak: 9.17 dB from the conga references against the own conga's 7.57, the blind phrase went to the own synth (5.54 against 7.18); vcsl bongos (perc.bongos.vcsl) weak: closer on single hits (6.42 dB, own bongo 13.14) but the blind phrase went to the own synth (5.38 against 6.79). The references are the recordings the own `conga` and `bongo` were fitted to, which favours them (librarian, 2026-12-01); the own `conga` and `bongo` types are played directly"}
  ]
 }
