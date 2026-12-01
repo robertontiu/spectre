@@ -1241,5 +1241,43 @@
       "Senior, Sound On Sound Mix Rescue jazz trio (2008); White, Sound On Sound Mix Rescue (May 2019, vocal jazz at about -13 LUFS); iZotope, 9 tips for mixing jazz",
       "catalogue: MusicBrainz + AcousticBrainz, tools/catalogue_stats.py albums jazz and tools/refcurve.py (data/catalogue_references.json albums.jazz), 2026-11-28"
     ]
+  },
+  "fanfare": {
+    "name": "Fanfare: the Romanian village brass band (Moldavian fanfară: trumpets, clarinet and saxophones over tenor and baritone horns, tubas and the big drum)",
+    "doc": "docs/genres/fanfare/README.md",
+    "status": "researched 2026-12-01 as a v2 genre (split from the `fanfare` strand of `joc`/romanian by the owner's decision); length, loudness, dynamic complexity, keys and the tonal target measured on Fanfare Ciocarlia's five own albums 1998-2016 (77 tracks with data; MusicBrainz + AcousticBrainz); one band stands for the genre: the other village bands have no open data; not yet run in the engine",
+    "master": {
+      "target": "fanfare_band",
+      "lufs": -12.0,
+      "tp": -1.0,
+      "eq": 0.5,
+      "translate": 0.3,
+      "mono_below": 120.0
+    },
+    "target_source": "5 MusicBrainz releases (data/catalogue_references.json albums.fanfare, strand band); AcousticBrainz low-level Bark bands (CC0)",
+    "target_era": "1998-2016",
+    "target_tracks": 77,
+    "target_method": "catalogue (tools/refcurve.py; docs/MASTERING.md 'Era targets')",
+    "target_date": "2026-12-01",
+    "target_change": "2026-12-01: ro_fanfare (105 recordings credited to the band, collaborations included) -> fanfare_band (the band's own albums only): the two agree within 1.5 dB from 32 Hz to 15.5 kHz read through the Bark analysis; the collaborations with guests measure 2-3.5 dB brighter above 4 kHz and are left out",
+    "length": "2:00-4:00, aim about 3:00 (measured: median 3:00, middle half 2:12-3:54 on 90 album tracks; 21 of 90 under 2:00)",
+    "form": "a chain of strains (periods of an antecedent and a consequent, 4 or 8 bars of 2/4, sometimes 6), each repeated; strains follow one another by key (tonic, dominant, relative minor, subdominant); a cue phrase leads to an improvisation section over a held groove; the opening strain returns; several tunes may be strung into one medley",
+    "tempo": "dance tempo quarter = 100-200 in 2/4 (hand-tuned range: the AcousticBrainz estimates of the 77 tracks have a median of 115, middle half 109-137, range 75-185, with a second cluster at 140-180, and are prone to half-time readings; concert listings claim up to 200)",
+    "meter": "2/4 with a clear, fixed duple pulse in the accompaniment (hora, sarba, batuta); the sarba's melody runs in triplets; a manea carries a syncopated oriental rhythm; one engine pattern bar = two bars of 2/4",
+    "change_rate": "something changes every strain (4-8 bars of 2/4 = 2-4 pattern bars): the lead instrument, the key, the ornaments or the band's density",
+    "role": "clarinet, saxophones and trumpets carry the tune, alone, in unison or in turn; tenor and baritone horns hold the afterbeat chords; tubas the bass; the big drum with its cymbal the beat; trumpet players sing in some pieces, the music is primarily instrumental",
+    "hand_tuned": [
+      "tempo range 100-200 (the estimates are unreliable; see `tempo`)",
+      "eq 0.5 (carried over from the joc strand: one band's records stand for the genre)",
+      "translate 0.3 and mono_below 120 (carried over from joc: no scene-specific source; AcousticBrainz has no width data)",
+      "lufs -12: the measured median is -12.2 (middle half -13.7 to -11.2), rounded",
+      "change_rate (derived from the form)"
+    ],
+    "sources": [
+      "instrumentation, repertoire, learning by ear, ornaments, tonguing, modes, periods, the improvisation section: A. Toledo, 'World Music, Creative Reinterpretation, and the East Moldavian Roma Tradition', PhD thesis, Goldsmiths, University of London, 2013 (fieldwork in Zece Prajini, 2006): https://research.gold.ac.uk/id/eprint/9691/",
+      "history, regions, roles: https://eliznik.org.uk/traditions-in-romania/traditional-music/brass-and-fanfare/",
+      "the band: https://en.wikipedia.org/wiki/Fanfare_Cioc%C4%83rlia ; a second village band (13 players, hora, sarba, batuta): https://songlines.co.uk/review/collection-of-traditional-musics-31-peasant-brass-bands-from-moldavia",
+      "catalogue: MusicBrainz + AcousticBrainz, tools/catalogue_stats.py albums fanfare and tools/refcurve.py (data/catalogue_references.json albums.fanfare, target fanfare_band), 2026-12-01; docs/genres/fanfare/reference.md 'Catalogue measurements'"
+    ]
   }
 }
