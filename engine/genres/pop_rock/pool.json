@@ -1,6 +1,6 @@
 {
  "genre": "pop_rock",
- "_about": "The pop rock pool (docs/genres/pop_rock/palette.md; librarian: docs/v2/instrument-research.md, pop_rock row). Own synths fill every role today; the librarian's sampled first choices (kit, bass, guitars, piano) are under `wanted`.",
+ "_about": "The pop rock pool (docs/genres/pop_rock/palette.md; librarian: docs/v2/instrument-research.md, pop_rock row). Sampled where the librarian rated the candidate positive (V2 8.4: by measurement, or by hand with the reason; the numbers are each library's `bank.ratings` in engine/third_party.json, 2026-12-01), with the own synth as `fallback`: bass (bass.electric.growlybass), guitar_clean (guitar.electric.emily), piano (piano.grand.headroom), strings_pad (strings.ensemble.vsco), shaker (perc.shaker.vcsl). Own synths: kit, pad, keys, organ, acoustic_guitar (the sampled kit, naked_drums, is rated weak as a kit; the FreePats distorted guitar was rated negative and a sampled distorted guitar would need an amp stage and a cabinet response the bank does not have). The weak, unmeasured and missing candidates are under `wanted` with the measured reason or the search.",
  "instruments": [
   {
    "role": "kit",

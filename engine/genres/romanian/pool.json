@@ -1,6 +1,6 @@
 {
  "genre": "romanian",
- "_about": "The Romanian folk-trap pool (docs/genres/romanian/palette.md; librarian: docs/v2/instrument-research.md, romanian row). The trap side uses the own kit and the `808` type directly (Groove); the folk side is own synths today, several of them declared stand-ins (palette.romanian.R5). Sampled first choices are under `wanted` until they are bank definitions and the A/B of V2 8.4 has run.",
+ "_about": "The Romanian folk-trap pool (docs/genres/romanian/palette.md; librarian: docs/v2/instrument-research.md, romanian row). The trap side uses the own kit and the `808` type directly (Groove). Sampled where the librarian rated the candidate positive (V2 8.4: by measurement, or by hand with the reason; the numbers are each library's `bank.ratings` in engine/third_party.json, 2026-12-01), with the own synth as `fallback`: brass (trumpet.vsco.open), double_bass (bass.upright.meatbass.pizz), darbuka (perc.darbuka.vcsl). Own synths: violin_lead, cimbalom, accordion, nai, fluier, cimpoi, cobza, clarinet, toba, kit, pluck, keys, pad, 808 (the folk side, several of them declared stand-ins, palette.romanian.R5: no clean-licence cimbalom, cobza or nai exists, the sampled solo violin and the recorders were rated negative, accordion, clarinet and bagpipe weak). The weak, unmeasured and missing candidates are under `wanted` with the measured reason or the search.",
  "instruments": [
   {
    "role": "violin_lead",

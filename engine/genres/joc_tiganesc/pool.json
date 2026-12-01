@@ -1,6 +1,6 @@
 {
  "genre": "joc_tiganesc",
- "_about": "The joc țigănesc pool (docs/genres/joc_tiganesc/palette.md; librarian: docs/v2/instrument-research.md 3-5, joc_tiganesc row). palette.in_pool is on: every instrument of a joc must resolve to one of these entries. The țambal role resolves only to the own `cimbalom` (palette.joc_tiganesc.R3). Every role is an own synth today; sampled first choices are under `wanted`.",
+ "_about": "The joc țigănesc pool (docs/genres/joc_tiganesc/palette.md; librarian: docs/v2/instrument-research.md 3-5, joc_tiganesc row). palette.in_pool is on: every instrument of a joc must resolve to one of these entries. The țambal role resolves only to the own `cimbalom` (palette.joc_tiganesc.R3). Sampled where the librarian rated the candidate positive (V2 8.4: by measurement, or by hand with the reason; the numbers are each library's `bank.ratings` in engine/third_party.json, 2026-12-01), with the own synth as `fallback`: bass (bass.upright.meatbass.pizz), darbuka (perc.darbuka.vcsl). Own synths: lead, afterbeat, accordion, cimbalom, drum, toba, snare, dancers, snaps, clarinet, contra, calls (no clean-licence cimbalom exists; the sampled solo violin was rated negative as a lăutar lead, accordion and clarinet weak). The weak, unmeasured and missing candidates are under `wanted` with the measured reason or the search.",
  "instruments": [
   {
    "role": "lead",

@@ -1,6 +1,6 @@
 {
  "genre": "latin_pop",
- "_about": "The Latin pop pool (docs/genres/latin_pop/palette.md; librarian: docs/v2/instrument-research.md, latin_pop row). Own synths fill the roles the bank defines; the nylon and requinto guitars, the bongó, güira and the dembow machine are own synth types played directly (not bank definitions). Sampled first choices are under `wanted`.",
+ "_about": "The Latin pop pool (docs/genres/latin_pop/palette.md; librarian: docs/v2/instrument-research.md, latin_pop row). Sampled where the librarian rated the candidate positive (V2 8.4: by measurement, or by hand with the reason; the numbers are each library's `bank.ratings` in engine/third_party.json, 2026-12-01), with the own synth as `fallback`: piano_montuno (piano.grand.headroom), bass (bass.electric.growlybass), trombones (trombone.vsco.sus), flute (flute.vsco), strings (strings.ensemble.vsco), cowbell (perc.cowbells.vcsl), shaker (perc.shaker.vcsl), nylon_guitar (guitar.nylon.freepats). Own synths: baby_bass, trumpets, pad, pluck, kit, accordion, congas, bongos (the requinto, the güira and the dembow machine are own synth types played directly; the vcsl congas and bongos and the sampled trumpet section rated weak). The weak, unmeasured and missing candidates are under `wanted` with the measured reason or the search.",
  "instruments": [
   {"role": "piano_montuno", "def": "piano.grand.headroom", "fallback": "synth.piano"},
   {"role": "bass", "def": "bass.electric.growlybass", "fallback": "synth.ebass"},

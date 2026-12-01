@@ -1,6 +1,6 @@
 {
  "genre": "latvian",
- "_about": "The Latvian folk-trap pool (docs/genres/latvian/palette.md; librarian: docs/v2/instrument-research.md, latvian row). The trap side uses the own kit and the `808` type directly (Groove); the folk side is own synths today, several declared stand-ins (palette.latvian.R5). Wordless `choir` and `vox2` for the drone and the group are instruments (owner decision 2026-12-01), played through the singer types, not bank definitions.",
+ "_about": "The Latvian folk-trap pool (docs/genres/latvian/palette.md; librarian: docs/v2/instrument-research.md, latvian row). The trap side uses the own kit and the `808` type directly (Groove); the folk side is own synths, several declared stand-ins (palette.latvian.R5): the librarian's search (2026-12-01) found no clean-licence kokle, and the candidates that exist (FreePats bagpipe, VCSL recorders, the button accordion, the FreePats jaw harp, VCSL frame drums) were rated weak or negative or could not be measured; the reasons are under `wanted`. Wordless `choir` and `vox2` for the drone and the group are instruments (owner decision 2026-12-01), played through the singer types, not bank definitions.",
  "instruments": [
   {
    "role": "kokle",

@@ -1,6 +1,6 @@
 {
  "genre": "transylvania_strings",
- "_about": "The Transylvanian string band's pool (docs/genres/transylvania_strings/palette.md; librarian: docs/v2/instrument-research.md section 3, the joc_tiganesc rows 'violin primas lead', 'viola contra' and 'double bass'). Every role is an own synth today. The lead has a real model (`violin`); the kontra and the bowed bass are declared stand-ins (palette.transylvania_strings.R2) and are listed under `wanted`.",
+ "_about": "The Transylvanian string band's pool (docs/genres/transylvania_strings/palette.md; librarian: docs/v2/instrument-research.md section 3, the joc_tiganesc rows 'violin primas lead', 'viola contra' and 'double bass'). Sampled where the librarian rated the candidate positive (V2 8.4: by measurement, or by hand with the reason; the numbers are each library's `bank.ratings` in engine/third_party.json, 2026-12-01), with the own synth as `fallback`: bass (contrabass.vsco). Own synths: lead, second_violin, comp, bass_plucked, cimbalom, calls (the sampled solo violin was rated negative as a folk lead). The weak, unmeasured and missing candidates are under `wanted` with the measured reason or the search. The lead has a real model (`violin`); the kontra is a declared stand-in (palette.transylvania_strings.R2), and the bowed bass is an orchestral contrabass, not a village bass (both under `wanted`).",
  "instruments": [
   {"role": "lead", "def": "synth.violin"},
   {"role": "second_violin", "def": "synth.violin"},

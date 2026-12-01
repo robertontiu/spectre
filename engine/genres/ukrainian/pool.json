@@ -1,6 +1,6 @@
 {
  "genre": "ukrainian",
- "_about": "The Ukrainian folk-trap pool (docs/genres/ukrainian/palette.md; librarian: docs/v2/instrument-research.md, ukrainian row). The trap side uses the own kit and the `808` type directly (Groove); the folk side is own synths today, most of them declared stand-ins (palette.ukrainian.R5). Wordless voices (`vox2`, `choir`) are instruments (owner decision 2026-12-01) played through the singer types, not bank definitions.",
+ "_about": "The Ukrainian folk-trap pool (docs/genres/ukrainian/palette.md; librarian: docs/v2/instrument-research.md, ukrainian row). The trap side uses the own kit and the `808` type directly (Groove); the folk side is own synths, most of them declared stand-ins (palette.ukrainian.R5): the librarian's search (2026-12-01) found no clean-licence tsymbaly, bandura, trembita or lira, and the candidates that exist (VCSL soprano recorder, the button accordion, FreePats bagpipe and jaw harp, VCSL frame drums, the VSCO solo violin) were rated weak or negative or could not be measured; the reasons are under `wanted`. Wordless voices (`vox2`, `choir`) are instruments (owner decision 2026-12-01) played through the singer types, not bank definitions.",
  "instruments": [
   {
    "role": "sopilka",

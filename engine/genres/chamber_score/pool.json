@@ -1,6 +1,6 @@
 {
  "genre": "chamber_score",
- "_about": "The chamber score pool (docs/genres/chamber_score/palette.md; librarian: docs/v2/instrument-research.md, chamber_score row). Own synths fill the roles the bank defines, the solo strings, celesta and glockenspiel included. Sampled first choices are under `wanted`. No kit: parts.kit_absent.",
+ "_about": "The chamber score pool (docs/genres/chamber_score/palette.md; librarian: docs/v2/instrument-research.md, chamber_score row). Sampled where the librarian rated the candidate positive (V2 8.4: by measurement, or by hand with the reason; the numbers are each library's `bank.ratings` in engine/third_party.json, 2026-12-01), with the own synth as `fallback`: piano (piano.grand.headroom), strings_section (strings.ensemble.vsco), flute (flute.vsco), oboe (oboe.vsco), horn (horn.vsco.sus), contrabass (contrabass.vsco), solo_cello (cello.solo.bigcat), glockenspiel (glockenspiel.vcsl), harp (harp.vcsl). Own synths: clarinet, bassoon, vibraphone, solo_violin, solo_viola, celesta. The weak, unmeasured and missing candidates are under `wanted` with the measured reason or the search. The hall keeps the engine reverb: the Aachen AIR database has no concert hall. No kit: parts.kit_absent.",
  "instruments": [
   {"role": "piano", "def": "piano.grand.headroom", "fallback": "synth.piano"},
   {"role": "strings_section", "def": "strings.ensemble.vsco", "fallback": "synth.strings"},
