@@ -24,7 +24,7 @@ Adds to [docs/steps/parts.md](../../steps/parts.md). A **light** step after Groo
 ## Shared rules, overridden
 
 - parts.general.R4: off. Reason: the bass is in Groove.
-- parts.general.R7: applies only in `golden`, `boombap`, `lofi`, `pluggnb`; `parts.voice_motion` runs as a warning in every strand and the other strands' result is waived in review. Reason: loop chords in trap and drill are block triads or a sample-like stab; voice motion is not the idiom. Source: [I].
+- parts.general.R7: applies only in `golden`, `boombap`, `lofi`, `pluggnb`; `parts.voice_motion` runs as a warning there and is off in the other strands (checks.json `strands`). Reason: loop chords in trap and drill are block triads or a sample-like stab; voice motion is not the idiom. Source: [I].
 
 ## Checks needed
 

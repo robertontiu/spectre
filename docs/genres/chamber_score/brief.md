@@ -33,7 +33,7 @@ The catalogue's tempo estimates (medians 108-114) are unreliable on rubato and t
 
 | Rule | Value here | Source |
 |---|---|---|
-| brief.general.R1 (`strand`) | the list of R1; plus a `meter` entry in `constraints` | [R] |
+| brief.general.R1 (`strand`) | the list of R1; plus `metre` (the shared `brief.metre`: 3/4, 4/4 or 2/4) | [R] |
 | brief.general.R4 (ranges) | R2's pockets | [R] |
 
 ## Carried from v1: nearest wrong feelings
@@ -50,5 +50,5 @@ The catalogue's tempo estimates (medians 108-114) are unreliable on rubato and t
 
 | Check id | What it measures | Value here | Threshold source | Rules |
 |---|---|---|---|---|
-| `brief.fields` | shared | strand list; a meter stated; error | [R] | R1, R2 |
+| `brief.fields` | shared | strand list; `metre` required, one of 3/4, 4/4, 2/4; error | [R] | R1, R2 |
 | `brief.in_genre_range` | shared, with a tempo range per meter | 3/4: 150-180; 4/4, 2/4: 72-104; length 3:00-4:30 (`piano` to 4:45); error | analysed cues [R]; hand-tuned as limits | R2 |

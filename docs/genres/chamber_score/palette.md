@@ -22,7 +22,7 @@ Adds to [docs/steps/palette.md](../../steps/palette.md). **A light step, after P
 ## Shared rules, overridden
 
 - palette.general.R5: off. Reason: an acoustic genre; the piano's low octave and the celli are the bass, and the low side image is kept ("Don't mono the low end of the side image as you might on other genres", Sage Audio [R: reference.md "Configuration"]). `clarity.low_end_owner` is `"off"`.
-- palette.general.R6: applies except for leads whose role is `bells` (glockenspiel, celesta, music box), whose result is waived in review (`palette.lead_bite` runs as a warning). Reason: their fundamentals lie above the 700 Hz-4 kHz band by register; a glockenspiel tune "reads dull by register alone" on the phone view [R: LESSONS.md session 015].
+- palette.general.R6: applies except for leads whose role is `bells` (glockenspiel, celesta, music box), for which `palette.lead_bite` is n/a (its `skip_roles` param; a warning for every other lead). Reason: their fundamentals lie above the 700 Hz-4 kHz band by register; a glockenspiel tune "reads dull by register alone" on the phone view [R: LESSONS.md session 015].
 - palette.general.R8: warn only. Reason: the same register effect misreads struck leads on `phone.top_end`; there are no noise instruments here. `phone.top_end` is `"warn"`.
 
 ## Rule room
