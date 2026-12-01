@@ -257,6 +257,9 @@ def composition_layers(P, wf, genre, lead_mode):
     src_brief = layers.get("brief", {})
     br = {k: copy.deepcopy(src_brief[k]) for k in BRIEF_KEEP if k in src_brief}
     br.update(genre=genre, lead_mode=lead_mode)
+    if br.get("seeds") != "per-track":  # every sound step runs again on a port, so the v1 random streams are not kept
+        br["seeds"] = "per-track"
+        dropped.append("brief.seeds (shared): per-track, each track its own random streams")
     tempo = layers.get(tl, {})
     if "bpm" in tempo:
         br["tempo_proposed"] = tempo["bpm"]

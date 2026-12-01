@@ -119,7 +119,7 @@ def init(name, genre, lead_mode="instrument", creative_model=None, root=None, ti
         raise SessionError(f"{sdir} already exists")
     P = paths(sdir)
     os.makedirs(P["project"])
-    brief = {"genre": genre, "lead_mode": lead_mode}
+    brief = {"genre": genre, "lead_mode": lead_mode, "seeds": "per-track"}  # each track its own random streams (MANUAL "Render cache")
     if title:
         brief["title"] = title
     LY.write_layers(P["project"], {"brief": brief})

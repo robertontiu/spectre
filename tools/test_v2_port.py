@@ -70,6 +70,7 @@ def test_composition_locks_the_composition_and_starts_at_palette(root):
     assert lay["harmony"]["bpm"] == v1["bpm"] and "verse" in lay["parts"]["patterns"]
     assert [s["name"] for s in lay["form"]["arrangement"]] == [s["name"] for s in v1["arrangement"]]
     # the port block
+    assert lay["brief"]["seeds"] == "per-track"                   # each track its own random streams (render cache)
     pb = lay["brief"]["port"]
     assert pb["mode"] == "composition" and pb["locked"] == r["ported"] and pb["source"]["title"] == v1["title"]
     assert any("palette" in d for d in pb["dropped"]) and any(d.startswith("mix") for d in pb["dropped"])
@@ -172,6 +173,7 @@ def test_essence_starts_at_brief_with_nothing_locked(root):
     assert QU.next_action(sdir)["unit"] == "brief"
     lay = _layers(sdir)
     assert set(lay) == {"brief"}                                   # nothing of the v1 project is a layer
+    assert lay["brief"]["seeds"] == "per-track"                   # each track its own random streams (render cache)
     pb = lay["brief"]["port"]
     assert pb["mode"] == "essence" and pb["keeps"] == [] and pb["locked"] == []
     L = _ledger(sdir)

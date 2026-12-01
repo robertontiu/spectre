@@ -4,7 +4,7 @@
 It proves four things, in a temporary folder it deletes at the end (--keep keeps it):
 
   1. v1 unchanged: examples/engine-test.json renders through today's studio.py exactly as through the engine before
-     v2 (`git archive <base> engine`; base = the parent of the commit that taught studio.py to load a v2 session, or
+     v2 (`git archive <base> engine`; base = the newest commit in SOUND_CHANGES, else the parent of the commit that taught studio.py to load a v2 session, or
      --base REV).
      The premasters must be bit-identical (or within float noise, --tol, default 1e-6 peak difference).
   2. v2 = v1: a layered project renders the same audio as the equivalent single project.json. Three cases:
@@ -64,9 +64,19 @@ def sha(p):
 def base_rev(given):
     if given:
         return given
+    for rev in reversed(SOUND_CHANGES):  # the newest intentional sound change wins: older engines sound different on purpose
+        if subprocess.run(["git", "-C", REPO, "merge-base", "--is-ancestor", rev, "HEAD"]).returncode == 0:
+            return rev
     first = subprocess.run(["git", "-C", REPO, "log", "--reverse", "--format=%H", "-S", "def load_project(path):",
                             "HEAD", "--", "engine/studio.py"], capture_output=True, text=True).stdout.split()
     return f"{first[0]}^" if first else "HEAD"
+
+
+# Commits that changed the engine's sound on purpose, oldest first. Check 1 compares against the newest one in HEAD's
+# history, so it catches unintended changes since then. Add a commit here only when the change is meant.
+SOUND_CHANGES = [
+    "c91c8462a2e0d9d7b653e841a6f8bee900c9d035",  # oversample every waveshaper (8x/16x cascade + ADAA1)
+]
 
 
 def render(studio, project, workdir):
