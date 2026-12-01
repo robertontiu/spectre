@@ -2340,5 +2340,921 @@
    "host": "shop.karoryfer.com, rytmenpinne.wordpress.com, creativecommons.org",
    "use": "licence pages only (shop.karoryfer.com refuses curl; readable through WebFetch)"
   }
+ ],
+ "measured_about": "Librarian outcomes per library and role (2026-12-01), from engine/third_party.json bank.ratings; supersede the 'pools' rankings where they differ. Markdown twin: section 9.",
+ "measured": [
+  {
+   "library": "meatbass",
+   "resource": "meatbass",
+   "positive": [
+    "upright_bass",
+    "double_bass",
+    "bass"
+   ],
+   "weak": [],
+   "negative": [],
+   "pooled": {
+    "bass.upright.meatbass.pizz": [
+     "caroling_crooner",
+     "hiphop",
+     "jazz_bigband",
+     "jazz_contemporary",
+     "jazz_cool",
+     "jazz_swing_combo",
+     "joc_tiganesc",
+     "romanian"
+    ]
+   },
+   "how": {
+    "upright_bass": "measure pass, blind A/B: sample",
+    "double_bass": "same measurement as another role",
+    "bass": "same measurement as another role"
+   }
+  },
+  {
+   "library": "shinyguitar",
+   "resource": "shinyguitar",
+   "positive": [
+    "archtop_guitar"
+   ],
+   "weak": [],
+   "negative": [],
+   "pooled": {
+    "guitar.archtop.shinyguitar": [
+     "caroling_crooner",
+     "jazz_bigband",
+     "jazz_contemporary",
+     "jazz_cool",
+     "jazz_swing_combo"
+    ]
+   },
+   "how": {
+    "archtop_guitar": "measure pass, blind A/B: sample"
+   }
+  },
+  {
+   "library": "salamander_grand",
+   "resource": "salamander-grand",
+   "positive": [
+    "piano/against_own_piano"
+   ],
+   "weak": [
+    "piano"
+   ],
+   "negative": [],
+   "pooled": {},
+   "how": {
+    "piano": "measure pass, blind A/B: own synth",
+    "piano/against_own_piano": "measure pass, blind A/B: sample"
+   }
+  },
+  {
+   "library": "headroom_piano",
+   "resource": "headroom-piano",
+   "positive": [
+    "piano",
+    "piano/against_own_piano",
+    "piano_montuno"
+   ],
+   "weak": [],
+   "negative": [],
+   "pooled": {
+    "piano.grand.headroom": [
+     "caroling",
+     "caroling_crooner",
+     "chamber_score",
+     "cinematic_hybrid",
+     "dubstep",
+     "jazz_bigband",
+     "jazz_contemporary",
+     "jazz_cool",
+     "jazz_swing_combo",
+     "latin_pop",
+     "pop_rock",
+     "trance"
+    ]
+   },
+   "how": {
+    "piano": "measure pass, blind A/B: same",
+    "piano/against_own_piano": "measure pass, blind A/B: sample",
+    "piano_montuno": "same measurement as another role"
+   }
+  },
+  {
+   "library": "swirly_drums",
+   "resource": "swirly-drums",
+   "positive": [
+    "kit_brushes/tap"
+   ],
+   "weak": [
+    "kit_brushes/sweep",
+    "kit_brushes/sweep.fast",
+    "kit_brushes"
+   ],
+   "negative": [],
+   "pooled": {},
+   "how": {
+    "kit_brushes/sweep": "measure fail, blind A/B: sample",
+    "kit_brushes/tap": "measure pass, blind A/B: same",
+    "kit_brushes/sweep.fast": "measure fail, blind A/B: sample",
+    "kit_brushes": "blind A/B: sample"
+   }
+  },
+  {
+   "library": "virtuosity_drums",
+   "resource": "virtuosity-drums",
+   "positive": [
+    "kit/ride",
+    "kit/hat",
+    "kit/hatstick",
+    "kit"
+   ],
+   "weak": [],
+   "negative": [],
+   "pooled": {
+    "kit.jazz.virtuosity": [
+     "caroling_crooner",
+     "jazz_bigband",
+     "jazz_contemporary",
+     "jazz_cool",
+     "jazz_swing_combo"
+    ]
+   },
+   "how": {
+    "kit/ride": "measure pass, blind A/B: sample",
+    "kit/hat": "measure pass, blind A/B: same",
+    "kit/hatstick": "measure pass, blind A/B: same",
+    "kit": "not measured"
+   }
+  },
+  {
+   "library": "vcsl",
+   "resource": "vcsl-vibraphone",
+   "positive": [],
+   "weak": [
+    "vibraphone"
+   ],
+   "negative": [],
+   "pooled": {},
+   "how": {
+    "vibraphone": "measure fail, blind A/B: same"
+   }
+  },
+  {
+   "library": "vsco2ce",
+   "resource": "vsco2ce-trumpet",
+   "positive": [
+    "trumpet",
+    "brass"
+   ],
+   "weak": [
+    "lead_trumpet",
+    "trumpets",
+    "brass_stabs",
+    "trumpet_muted",
+    "trumpet_harmon_mute"
+   ],
+   "negative": [],
+   "pooled": {
+    "trumpet.vsco.open": [
+     "caroling",
+     "jazz_bigband",
+     "jazz_cool",
+     "romanian"
+    ]
+   },
+   "how": {
+    "lead_trumpet": "measure pass, blind A/B: own synth",
+    "trumpet": "measure pass, blind A/B: same",
+    "brass": "measure pass, blind A/B: same",
+    "trumpets": "measure fail, blind A/B: same",
+    "brass_stabs": "measure fail, blind A/B: sample",
+    "trumpet_muted": "not measured",
+    "trumpet_harmon_mute": "not measured"
+   }
+  },
+  {
+   "library": "vcsl",
+   "resource": "vcsl-harp",
+   "positive": [
+    "harp"
+   ],
+   "weak": [],
+   "negative": [],
+   "pooled": {
+    "harp.vcsl": [
+     "caroling",
+     "caroling_crooner",
+     "chamber_score",
+     "cinematic_hybrid"
+    ]
+   },
+   "how": {
+    "harp": "measure pass, blind A/B: sample"
+   }
+  },
+  {
+   "library": "vcsl",
+   "resource": "vcsl-glockenspiel",
+   "positive": [
+    "glockenspiel"
+   ],
+   "weak": [],
+   "negative": [],
+   "pooled": {
+    "glockenspiel.vcsl": [
+     "caroling",
+     "caroling_crooner",
+     "chamber_score"
+    ]
+   },
+   "how": {
+    "glockenspiel": "measure pass, blind A/B: sample"
+   }
+  },
+  {
+   "library": "vcsl",
+   "resource": "vcsl-hand-chimes",
+   "positive": [],
+   "weak": [
+    "handbells"
+   ],
+   "negative": [],
+   "pooled": {},
+   "how": {
+    "handbells": "not measured"
+   }
+  },
+  {
+   "library": "vcsl",
+   "resource": "vcsl-tubular-bells",
+   "positive": [
+    "chimes"
+   ],
+   "weak": [],
+   "negative": [],
+   "pooled": {
+    "chimes.vcsl": [
+     "caroling_crooner"
+    ]
+   },
+   "how": {
+    "chimes": "measure pass, blind A/B: sample"
+   }
+  },
+  {
+   "library": "vcsl",
+   "resource": "vcsl-pipe-organ",
+   "positive": [
+    "organ"
+   ],
+   "weak": [],
+   "negative": [],
+   "pooled": {
+    "organ.pipe.vcsl": [
+     "caroling"
+    ]
+   },
+   "how": {
+    "organ": "measure pass, blind A/B: sample"
+   }
+  },
+  {
+   "library": "vsco2ce",
+   "resource": "vsco2ce-strings",
+   "positive": [
+    "strings_high",
+    "strings",
+    "strings_low",
+    "contrabass",
+    "bass",
+    "strings_section",
+    "strings_pad",
+    "strings_spiccato"
+   ],
+   "weak": [],
+   "negative": [
+    "solo_violin",
+    "violin",
+    "lead",
+    "violin_lead",
+    "lead_violin"
+   ],
+   "pooled": {
+    "contrabass.vsco": [
+     "chamber_score",
+     "transylvania_strings"
+    ],
+    "strings.cellos.vsco": [
+     "cinematic_hybrid"
+    ],
+    "strings.ensemble.vsco": [
+     "caroling",
+     "caroling_crooner",
+     "chamber_score",
+     "cinematic_hybrid",
+     "dubstep",
+     "hiphop",
+     "jazz_bigband",
+     "latin_pop",
+     "pop_rock",
+     "trance"
+    ],
+    "strings.violins.vsco": [
+     "cinematic_hybrid"
+    ]
+   },
+   "how": {
+    "solo_violin": "measure fail, blind A/B: own synth",
+    "strings_high": "measure pass, blind A/B: sample",
+    "strings": "set by hand",
+    "strings_low": "measure pass, blind A/B: same",
+    "contrabass": "measure pass, blind A/B: sample",
+    "bass": "measure pass, blind A/B: sample",
+    "strings_section": "set by hand",
+    "strings_pad": "set by hand",
+    "strings_spiccato": "set by hand",
+    "violin": "same measurement as another role",
+    "lead": "same measurement as another role",
+    "violin_lead": "same measurement as another role",
+    "lead_violin": "same measurement as another role"
+   }
+  },
+  {
+   "library": "vsco2ce",
+   "resource": "vsco2ce-horn",
+   "positive": [
+    "horn",
+    "french_horn",
+    "tenor_horn",
+    "horns"
+   ],
+   "weak": [],
+   "negative": [],
+   "pooled": {
+    "horn.vsco.sus": [
+     "caroling",
+     "chamber_score",
+     "cinematic_hybrid",
+     "fanfare",
+     "jazz_cool"
+    ]
+   },
+   "how": {
+    "horn": "measure pass, blind A/B: same",
+    "french_horn": "measure pass, blind A/B: same",
+    "tenor_horn": "measure pass, blind A/B: same",
+    "horns": "measure pass, blind A/B: same"
+   }
+  },
+  {
+   "library": "vsco2ce",
+   "resource": "vsco2ce-trombone",
+   "positive": [
+    "trombones",
+    "bass_trombone"
+   ],
+   "weak": [
+    "trombone",
+    "baritone_horn"
+   ],
+   "negative": [],
+   "pooled": {
+    "trombone.vsco.sus": [
+     "caroling_crooner",
+     "cinematic_hybrid",
+     "jazz_bigband",
+     "latin_pop"
+    ]
+   },
+   "how": {
+    "trombone": "measure fail, blind A/B: sample",
+    "baritone_horn": "measure fail, blind A/B: sample",
+    "trombones": "measure pass, blind A/B: sample",
+    "bass_trombone": "measure pass, blind A/B: same"
+   }
+  },
+  {
+   "library": "vsco2ce",
+   "resource": "vsco2ce-tuba",
+   "positive": [],
+   "weak": [
+    "tuba"
+   ],
+   "negative": [],
+   "pooled": {},
+   "how": {
+    "tuba": "measure fail, blind A/B: same"
+   }
+  },
+  {
+   "library": "vsco2ce",
+   "resource": "vsco2ce-flute",
+   "positive": [
+    "flute",
+    "lead_flute"
+   ],
+   "weak": [],
+   "negative": [],
+   "pooled": {
+    "flute.vsco": [
+     "caroling",
+     "caroling_crooner",
+     "chamber_score",
+     "jazz_cool",
+     "latin_pop"
+    ]
+   },
+   "how": {
+    "flute": "measure pass, blind A/B: sample",
+    "lead_flute": "measure pass, blind A/B: sample"
+   }
+  },
+  {
+   "library": "vsco2ce",
+   "resource": "vsco2ce-clarinet",
+   "positive": [],
+   "weak": [
+    "clarinet"
+   ],
+   "negative": [],
+   "pooled": {},
+   "how": {
+    "clarinet": "measure fail, blind A/B: sample"
+   }
+  },
+  {
+   "library": "vsco2ce",
+   "resource": "vsco2ce-oboe",
+   "positive": [
+    "oboe",
+    "lead_oboe"
+   ],
+   "weak": [],
+   "negative": [],
+   "pooled": {
+    "oboe.vsco": [
+     "caroling",
+     "chamber_score"
+    ]
+   },
+   "how": {
+    "oboe": "measure pass, blind A/B: sample",
+    "lead_oboe": "measure pass, blind A/B: sample"
+   }
+  },
+  {
+   "library": "vsco2ce",
+   "resource": "vsco2ce-bassoon",
+   "positive": [],
+   "weak": [
+    "bassoon"
+   ],
+   "negative": [],
+   "pooled": {},
+   "how": {
+    "bassoon": "measure pass, blind A/B: own synth"
+   }
+  },
+  {
+   "library": "aachen_air",
+   "resource": "aachen-air",
+   "positive": [
+    "church_reverb"
+   ],
+   "weak": [
+    "hall_reverb",
+    "room_reverb",
+    "reverb"
+   ],
+   "negative": [],
+   "pooled": {
+    "ir.church.air.aula": [
+     "caroling"
+    ]
+   },
+   "how": {
+    "church_reverb": "measured response (T20)",
+    "hall_reverb": "measured responses (T20)",
+    "room_reverb": "measured responses (T20)",
+    "reverb": "see note"
+   }
+  },
+  {
+   "library": "vcsl",
+   "resource": "vcsl-percussion",
+   "positive": [
+    "bass_drum",
+    "sleigh_bells",
+    "shaker",
+    "cowbell",
+    "suspended_cymbal",
+    "darbuka",
+    "darbuka/tek"
+   ],
+   "weak": [
+    "congas",
+    "bongos",
+    "concert_snare",
+    "tambourine",
+    "claves",
+    "guiro",
+    "cabasa",
+    "clash_cymbals",
+    "gong",
+    "timpani",
+    "frame_drum"
+   ],
+   "negative": [],
+   "pooled": {
+    "cymbal.suspended.vcsl": [
+     "cinematic_hybrid"
+    ],
+    "perc.cowbells.vcsl": [
+     "jazz_contemporary",
+     "latin_pop"
+    ],
+    "perc.darbuka.vcsl": [
+     "joc_tiganesc",
+     "psytrance",
+     "romanian"
+    ],
+    "perc.shaker.vcsl": [
+     "jazz_contemporary",
+     "latin_pop",
+     "pop_rock"
+    ],
+    "perc.sleighbells.vcsl": [
+     "caroling",
+     "caroling_crooner"
+    ]
+   },
+   "how": {
+    "congas": "measure pass, blind A/B: own synth",
+    "bongos": "measure pass, blind A/B: own synth",
+    "bass_drum": "measure pass, blind A/B: same",
+    "sleigh_bells": "measure pass, blind A/B: sample",
+    "shaker": "measure pass, blind A/B: sample",
+    "cowbell": "measure pass, blind A/B: sample",
+    "concert_snare": "measure fail, blind A/B: sample",
+    "tambourine": "measure fail",
+    "claves": "measure pass",
+    "guiro": "measure fail",
+    "cabasa": "measure fail",
+    "suspended_cymbal": "measure pass",
+    "clash_cymbals": "measure fail",
+    "gong": "measure fail",
+    "darbuka": "measure pass, blind A/B: sample",
+    "darbuka/tek": "measure pass, blind A/B: sample",
+    "timpani": "not measured",
+    "frame_drum": "not measured"
+   }
+  },
+  {
+   "library": "bigcat_cello",
+   "resource": "bigcat-cello",
+   "positive": [
+    "solo_cello"
+   ],
+   "weak": [],
+   "negative": [],
+   "pooled": {
+    "cello.solo.bigcat": [
+     "chamber_score"
+    ]
+   },
+   "how": {
+    "solo_cello": "measure pass, blind A/B: same"
+   }
+  },
+  {
+   "library": "meatbass",
+   "resource": "meatbass-arco",
+   "positive": [],
+   "weak": [
+    "double_bass"
+   ],
+   "negative": [],
+   "pooled": {},
+   "how": {
+    "double_bass": "measure fail, blind A/B: sample"
+   }
+  },
+  {
+   "library": "war_tuba",
+   "resource": "war-tuba",
+   "positive": [
+    "tuba"
+   ],
+   "weak": [],
+   "negative": [],
+   "pooled": {
+    "tuba.wartuba": [
+     "caroling",
+     "cinematic_hybrid",
+     "fanfare",
+     "jazz_cool"
+    ]
+   },
+   "how": {
+    "tuba": "measure pass, blind A/B: same"
+   }
+  },
+  {
+   "library": "bear_sax",
+   "resource": "bear-sax",
+   "positive": [
+    "baritone_sax"
+   ],
+   "weak": [],
+   "negative": [],
+   "pooled": {
+    "sax.baritone.bear": [
+     "jazz_bigband",
+     "jazz_cool"
+    ]
+   },
+   "how": {
+    "baritone_sax": "measure pass, blind A/B: same"
+   }
+  },
+  {
+   "library": "mtg_solo_sax",
+   "resource": "mtg-solo-sax",
+   "positive": [
+    "tenor_sax",
+    "baritone_sax"
+   ],
+   "weak": [
+    "alto_sax"
+   ],
+   "negative": [],
+   "pooled": {
+    "sax.tenor.mtg": [
+     "jazz_bigband"
+    ]
+   },
+   "how": {
+    "alto_sax": "measure pass, blind A/B: own synth",
+    "tenor_sax": "measure pass, blind A/B: same",
+    "baritone_sax": "measure pass, blind A/B: sample"
+   }
+  },
+  {
+   "library": "freepats_misc",
+   "resource": "freepats-bagpipe",
+   "positive": [],
+   "weak": [
+    "dudas",
+    "duda",
+    "cimpoi"
+   ],
+   "negative": [],
+   "pooled": {},
+   "how": {
+    "dudas": "not measured",
+    "duda": "not measured",
+    "cimpoi": "not measured"
+   }
+  },
+  {
+   "library": "vcsl",
+   "resource": "vcsl-recorder",
+   "positive": [],
+   "weak": [
+    "sopilka"
+   ],
+   "negative": [
+    "fluier",
+    "stabule"
+   ],
+   "pooled": {},
+   "how": {
+    "sopilka": "measure fail, blind A/B: same",
+    "fluier": "measure fail, blind A/B: own synth",
+    "stabule": "measure fail, blind A/B: own synth"
+   }
+  },
+  {
+   "library": "upright_kw",
+   "resource": "upright-piano-kw",
+   "positive": [
+    "piano"
+   ],
+   "weak": [],
+   "negative": [],
+   "pooled": {
+    "piano.upright.kw": [
+     "hiphop"
+    ]
+   },
+   "how": {
+    "piano": "measure pass, blind A/B: sample"
+   }
+  },
+  {
+   "library": "freepats_accordion",
+   "resource": "button-accordion-hn",
+   "positive": [],
+   "weak": [
+    "accordion"
+   ],
+   "negative": [],
+   "pooled": {},
+   "how": {
+    "accordion": "measure fail, blind A/B: sample"
+   }
+  },
+  {
+   "library": "freepats_nylon",
+   "resource": "freepats-nylon-guitar",
+   "positive": [
+    "nylon_guitar"
+   ],
+   "weak": [],
+   "negative": [],
+   "pooled": {
+    "guitar.nylon.freepats": [
+     "latin_pop"
+    ]
+   },
+   "how": {
+    "nylon_guitar": "measure pass, blind A/B: sample"
+   }
+  },
+  {
+   "library": "freepats_eguitar",
+   "resource": "freepats-eguitar-clean",
+   "positive": [],
+   "weak": [],
+   "negative": [
+    "guitar_clean"
+   ],
+   "pooled": {},
+   "how": {
+    "guitar_clean": "measure fail, blind A/B: own synth"
+   }
+  },
+  {
+   "library": "jrhodes3d",
+   "resource": "jrhodes3d",
+   "positive": [
+    "electric_piano"
+   ],
+   "weak": [],
+   "negative": [],
+   "pooled": {
+    "ep.rhodes.jrhodes3d": [
+     "hiphop",
+     "jazz_contemporary"
+    ]
+   },
+   "how": {
+    "electric_piano": "measure pass, blind A/B: sample"
+   }
+  },
+  {
+   "library": "emilyguitar",
+   "resource": "emilyguitar",
+   "positive": [
+    "guitar_clean",
+    "electric_guitar_clean"
+   ],
+   "weak": [],
+   "negative": [],
+   "pooled": {
+    "guitar.electric.emily": [
+     "jazz_contemporary",
+     "pop_rock"
+    ]
+   },
+   "how": {
+    "guitar_clean": "measure pass, blind A/B: same",
+    "electric_guitar_clean": "same measurement as another role"
+   }
+  },
+  {
+   "library": "musescore_general",
+   "resource": "musescore-general",
+   "positive": [],
+   "weak": [
+    "choir",
+    "wordless_chorus"
+   ],
+   "negative": [],
+   "pooled": {},
+   "how": {
+    "choir": "set by hand",
+    "wordless_chorus": "set by hand"
+   }
+  },
+  {
+   "library": "growlybass",
+   "resource": "growlybass",
+   "positive": [
+    "bass",
+    "electric_bass"
+   ],
+   "weak": [],
+   "negative": [],
+   "pooled": {
+    "bass.electric.growlybass": [
+     "hiphop",
+     "jazz_contemporary",
+     "latin_pop",
+     "pop_rock"
+    ]
+   },
+   "how": {
+    "bass": "measure pass, blind A/B: sample",
+    "electric_bass": "same measurement as another role"
+   }
+  },
+  {
+   "library": "ergo_eub",
+   "resource": "ergo-eub",
+   "positive": [],
+   "weak": [
+    "baby_bass"
+   ],
+   "negative": [],
+   "pooled": {},
+   "how": {
+    "baby_bass": "measure pass, blind A/B: own synth"
+   }
+  },
+  {
+   "library": "freepats_ebass",
+   "resource": "freepats-electric-bass",
+   "positive": [],
+   "weak": [],
+   "negative": [
+    "bass"
+   ],
+   "pooled": {},
+   "how": {
+    "bass": "not measured"
+   }
+  },
+  {
+   "library": "freepats_eguitar",
+   "resource": "freepats-eguitar-dist1",
+   "positive": [],
+   "weak": [],
+   "negative": [
+    "guitar_distorted"
+   ],
+   "pooled": {},
+   "how": {
+    "guitar_distorted": "measure fail, blind A/B: own synth"
+   }
+  },
+  {
+   "library": "naked_drums",
+   "resource": "naked-drums",
+   "positive": [
+    "kit/snare",
+    "kit/ride",
+    "kit/crash",
+    "acoustic_snare"
+   ],
+   "weak": [
+    "kit/kick",
+    "kit/hat",
+    "kit"
+   ],
+   "negative": [],
+   "pooled": {
+    "kit.rock.naked": [
+     "dubstep"
+    ]
+   },
+   "how": {
+    "kit/kick": "measure fail, blind A/B: sample",
+    "kit/snare": "measure pass, blind A/B: sample",
+    "kit/hat": "measure fail, blind A/B: sample",
+    "kit/ride": "measure pass, blind A/B: sample",
+    "kit/crash": "measure pass, blind A/B: sample",
+    "kit": "from the pieces",
+    "acoustic_snare": "same measurement as another role"
+   }
+  },
+  {
+   "library": "freepats_misc",
+   "resource": "freepats-jaw-harp",
+   "positive": [],
+   "weak": [
+    "jaw_harp",
+    "drymba",
+    "vargans"
+   ],
+   "negative": [],
+   "pooled": {},
+   "how": {
+    "jaw_harp": "not measured",
+    "drymba": "not measured",
+    "vargans": "not measured"
+   }
+  }
  ]
 }

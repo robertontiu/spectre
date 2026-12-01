@@ -1,6 +1,6 @@
 # v2 librarian: third-party instruments for every genre role
 
-Research for docs/V2.md section 8, 2026-11-30. Nothing was downloaded into the repo; only licence pages, READMEs, file listings and HTTP headers were read. Machine-readable twin: `instruments.json` in this folder.
+Research for docs/V2.md section 8, 2026-11-30. Nothing was downloaded into the repo; only licence pages, READMEs, file listings and HTTP headers were read. Machine-readable twin: `instrument-research.json` in this folder. Section 9 adds the librarians' measured outcomes (2026-12-01), which supersede the rankings of section 3 where they disagree.
 
 **Rule applied** (V2 8.2 and 12): CC0, public domain, CC BY and permissive licences that allow released music are allowed. NC, ND and unclear terms are rejected. Each licence below is quoted from the source page or from the licence file inside the official repository; where only an index stated it, the library is marked unverified or rejected.
 
@@ -569,7 +569,7 @@ Research for docs/V2.md section 8, 2026-11-30. Nothing was downloaded into the r
 
 ## 3. Ranked pools per genre and role
 
-First entry = first choice to evaluate. `own_synth` marks where today's engine instrument sits in the ranking; first place means "expected to stay". Rankings are from licence, content and reviews only: the measurement and blind A/B of V2 8.4 have not been run.
+First entry = first choice to evaluate. `own_synth` marks where today's engine instrument sits in the ranking; first place means "expected to stay". Rankings are from licence, content and reviews only, written before the measurement and blind A/B of V2 8.4. Those have since been run for the staged libraries: section 9 has the outcomes and the libraries the pools now play, which overrule these rankings where they differ.
 
 ### jazz_swing_combo
 
@@ -871,9 +871,9 @@ First entry = first choice to evaluate. `own_synth` marks where today's engine i
 
 ## 5. Roles where the existing synth is likely better
 
-- **jazz lead tenor/alto sax**: Samples exist and are clean (MTG Solo Sax CC BY 4.0, VCSL tenor CC0, Weresax CC0) but have 2 velocity layers, no legato, no scoops/falls/subtone/growl at tenor. `sax` is fitted to the same MTG and Iowa recordings and models slurs and subtone. Keep the synth for leads; A/B the samples for sections.
-- **folk and chamber lead violin (primas, solo)**: VSCO 2 CE solo violin has one vibrato sustain, spiccato, pizz, tremolo: no legato, portamento or ornaments. `violin` is controllable. Keep the synth for leads; samples for pizz and section work.
-- **nylon guitar**: The only free one admits poor recording conditions.
+- **jazz lead tenor/alto sax** (measured since, section 9: MTG alto weak, the blind A/B picked the own `sax`; MTG tenor positive, a tie): Samples exist and are clean (MTG Solo Sax CC BY 4.0, VCSL tenor CC0, Weresax CC0) but have 2 velocity layers, no legato, no scoops/falls/subtone/growl at tenor. `sax` is fitted to the same MTG and Iowa recordings and models slurs and subtone. Keep the synth for leads; A/B the samples for sections.
+- **folk and chamber lead violin (primas, solo)** (measured since, section 9: VSCO solo violin negative, as expected): VSCO 2 CE solo violin has one vibrato sustain, spiccato, pizz, tremolo: no legato, portamento or ornaments. `violin` is controllable. Keep the synth for leads; samples for pizz and section work.
+- **nylon guitar**: The only free one admits poor recording conditions. Measured since (section 9): the FreePats nylon guitar was rated positive and latin_pop plays it, against this expectation.
 - **Hammond organ**: Free banks are sampled emulations; additive synthesis is the instrument.
 - **all electronic roles**: Synthesis is the genre.
 
@@ -923,3 +923,65 @@ First entry = first choice to evaluate. `own_synth` marks where today's engine i
 - Jeux d'orgues, MSLP Vibes, Terkelsen marimba and the Discord SFZ GM bank were seen but their licence could not be read at the source, so they are left out.
 - Content details that are not in quotation marks were not all read at the source this session. From memory and to be checked when the library is staged: the full Iowa MIS and Philharmonia instrument lists beyond the instruments named on the pages read, the jRhodes3d instrument model, the Aachen AIR and Voxengo room lists, and the layer counts of Shinyguitar, Ergo, Big Rusty Drums and Black And Blue Basses.
 - The AVL Drumkits music exception is reported by the Hilbricht list; the licence PDF itself was not opened.
+
+## 9. Measured outcomes (librarian, 2026-12-01)
+
+The staged libraries were rated per role by the rule of V2 8.4 (`tools/librarian.py`: a 1/3-octave measure against reference recordings, then a blind A/B by measurement against the own synth). Verdicts and notes live in `engine/third_party.json` (`bank.ratings`); this table summarises them. Only positive definitions are pooled, each with an own-synth `fallback` (`engine/genres/<genre>/pool.json`); a weak or negative role stays on the own synth, and the pool's `wanted` entry says why. Roles written `role/piece` are kit pieces or variants rated separately. Some verdicts were not reached by the tool's rule: "set by hand" (VSCO strings ensemble roles, MuseScore choir), "not measured" (FreePats bagpipe and jaw harp, VCSL timpani, frame drum and hand chimes, the muted trumpets, the FreePats electric bass), and the Aachen rooms, measured from the responses with no A/B (a measured room has no own-synth counterpart). The per-role method is in `measured[].how` of the JSON twin.
+
+| Library (resource) | Positive | Weak | Negative | Pooled definitions (genres) |
+|---|---|---|---|---|
+| `meatbass` (meatbass) | upright_bass, double_bass, bass | - | - | `bass.upright.meatbass.pizz` (caroling_crooner, hiphop, jazz_bigband, jazz_contemporary, jazz_cool, jazz_swing_combo, joc_tiganesc, romanian) |
+| `shinyguitar` (shinyguitar) | archtop_guitar | - | - | `guitar.archtop.shinyguitar` (caroling_crooner, jazz_bigband, jazz_contemporary, jazz_cool, jazz_swing_combo) |
+| `salamander_grand` (salamander-grand) | piano/against_own_piano | piano | - | none |
+| `headroom_piano` (headroom-piano) | piano, piano/against_own_piano, piano_montuno | - | - | `piano.grand.headroom` (caroling, caroling_crooner, chamber_score, cinematic_hybrid, dubstep, jazz_bigband, jazz_contemporary, jazz_cool, jazz_swing_combo, latin_pop, pop_rock, trance) |
+| `swirly_drums` (swirly-drums) | kit_brushes/tap | kit_brushes/sweep, kit_brushes/sweep.fast, kit_brushes | - | none |
+| `virtuosity_drums` (virtuosity-drums) | kit/ride, kit/hat, kit/hatstick, kit | - | - | `kit.jazz.virtuosity` (caroling_crooner, jazz_bigband, jazz_contemporary, jazz_cool, jazz_swing_combo) |
+| `vcsl` (vcsl-vibraphone) | - | vibraphone | - | none |
+| `vsco2ce` (vsco2ce-trumpet) | trumpet, brass | lead_trumpet, trumpets, brass_stabs, trumpet_muted, trumpet_harmon_mute | - | `trumpet.vsco.open` (caroling, jazz_bigband, jazz_cool, romanian) |
+| `vcsl` (vcsl-harp) | harp | - | - | `harp.vcsl` (caroling, caroling_crooner, chamber_score, cinematic_hybrid) |
+| `vcsl` (vcsl-glockenspiel) | glockenspiel | - | - | `glockenspiel.vcsl` (caroling, caroling_crooner, chamber_score) |
+| `vcsl` (vcsl-hand-chimes) | - | handbells | - | none |
+| `vcsl` (vcsl-tubular-bells) | chimes | - | - | `chimes.vcsl` (caroling_crooner) |
+| `vcsl` (vcsl-pipe-organ) | organ | - | - | `organ.pipe.vcsl` (caroling) |
+| `vsco2ce` (vsco2ce-strings) | strings_high, strings, strings_low, contrabass, bass, strings_section, strings_pad, strings_spiccato | - | solo_violin, violin, lead, violin_lead, lead_violin | `contrabass.vsco` (chamber_score, transylvania_strings); `strings.cellos.vsco` (cinematic_hybrid); `strings.ensemble.vsco` (caroling, caroling_crooner, chamber_score, cinematic_hybrid, dubstep, hiphop, jazz_bigband, latin_pop, pop_rock, trance); `strings.violins.vsco` (cinematic_hybrid) |
+| `vsco2ce` (vsco2ce-horn) | horn, french_horn, tenor_horn, horns | - | - | `horn.vsco.sus` (caroling, chamber_score, cinematic_hybrid, fanfare, jazz_cool) |
+| `vsco2ce` (vsco2ce-trombone) | trombones, bass_trombone | trombone, baritone_horn | - | `trombone.vsco.sus` (caroling_crooner, cinematic_hybrid, jazz_bigband, latin_pop) |
+| `vsco2ce` (vsco2ce-tuba) | - | tuba | - | none |
+| `vsco2ce` (vsco2ce-flute) | flute, lead_flute | - | - | `flute.vsco` (caroling, caroling_crooner, chamber_score, jazz_cool, latin_pop) |
+| `vsco2ce` (vsco2ce-clarinet) | - | clarinet | - | none |
+| `vsco2ce` (vsco2ce-oboe) | oboe, lead_oboe | - | - | `oboe.vsco` (caroling, chamber_score) |
+| `vsco2ce` (vsco2ce-bassoon) | - | bassoon | - | none |
+| `aachen_air` (aachen-air) | church_reverb | hall_reverb, room_reverb, reverb | - | `ir.church.air.aula` (caroling) |
+| `vcsl` (vcsl-percussion) | bass_drum, sleigh_bells, shaker, cowbell, suspended_cymbal, darbuka, darbuka/tek | congas, bongos, concert_snare, tambourine, claves, guiro, cabasa, clash_cymbals, gong, timpani, frame_drum | - | `cymbal.suspended.vcsl` (cinematic_hybrid); `perc.cowbells.vcsl` (jazz_contemporary, latin_pop); `perc.darbuka.vcsl` (joc_tiganesc, psytrance, romanian); `perc.shaker.vcsl` (jazz_contemporary, latin_pop, pop_rock); `perc.sleighbells.vcsl` (caroling, caroling_crooner) |
+| `bigcat_cello` (bigcat-cello) | solo_cello | - | - | `cello.solo.bigcat` (chamber_score) |
+| `meatbass` (meatbass-arco) | - | double_bass | - | none |
+| `war_tuba` (war-tuba) | tuba | - | - | `tuba.wartuba` (caroling, cinematic_hybrid, fanfare, jazz_cool) |
+| `bear_sax` (bear-sax) | baritone_sax | - | - | `sax.baritone.bear` (jazz_bigband, jazz_cool) |
+| `mtg_solo_sax` (mtg-solo-sax) | tenor_sax, baritone_sax | alto_sax | - | `sax.tenor.mtg` (jazz_bigband) |
+| `freepats_misc` (freepats-bagpipe) | - | dudas, duda, cimpoi | - | none |
+| `vcsl` (vcsl-recorder) | - | sopilka | fluier, stabule | none |
+| `upright_kw` (upright-piano-kw) | piano | - | - | `piano.upright.kw` (hiphop) |
+| `freepats_accordion` (button-accordion-hn) | - | accordion | - | none |
+| `freepats_nylon` (freepats-nylon-guitar) | nylon_guitar | - | - | `guitar.nylon.freepats` (latin_pop) |
+| `freepats_eguitar` (freepats-eguitar-clean) | - | - | guitar_clean | none |
+| `jrhodes3d` (jrhodes3d) | electric_piano | - | - | `ep.rhodes.jrhodes3d` (hiphop, jazz_contemporary) |
+| `emilyguitar` (emilyguitar) | guitar_clean, electric_guitar_clean | - | - | `guitar.electric.emily` (jazz_contemporary, pop_rock) |
+| `musescore_general` (musescore-general) | - | choir, wordless_chorus | - | none |
+| `growlybass` (growlybass) | bass, electric_bass | - | - | `bass.electric.growlybass` (hiphop, jazz_contemporary, latin_pop, pop_rock) |
+| `ergo_eub` (ergo-eub) | - | baby_bass | - | none |
+| `freepats_ebass` (freepats-electric-bass) | - | - | bass | none |
+| `freepats_eguitar` (freepats-eguitar-dist1) | - | - | guitar_distorted | none |
+| `naked_drums` (naked-drums) | kit/snare, kit/ride, kit/crash, acoustic_snare | kit/kick, kit/hat, kit | - | `kit.rock.naked` (dubstep) |
+| `freepats_misc` (freepats-jaw-harp) | - | jaw_harp, drymba, vargans | - | none |
+
+Where the measurement went against the ranking of section 3:
+
+- **Piano**: Salamander was ranked first, but against the jazz synth `jazzpiano` it was weak (measure pass, the blind A/B picked the own synth); the Headroom piano was positive (a tie in the A/B, and the closer of the two to the own `piano` references, 4.72 dB against 6.04). Every pooled grand is `piano.grand.headroom`; Salamander is not pooled.
+- **Nylon guitar**: ranked `own_synth` > `freepats_nylon` (and section 5 expected the synth to be better); the FreePats guitar was positive (6.9 dB against the own `acguitar`'s 16.2, blind A/B picked the sample). latin_pop plays it.
+- **Electric bass**: `freepats_ebass` was ranked first (jazz_contemporary, latin_pop) but is negative (nothing above A2); `growlybass` is positive and pooled.
+- **Clean electric guitar**: `freepats_eguitar` was ranked first for pop_rock and negative by measurement; `emilyguitar` (ranked third) is positive and pooled. The FreePats distorted guitar is negative as well; distorted guitar stays on the own synth.
+- **Contrabass / double bass**: `meatbass` was ranked first; its pizzicato is positive (the pooled upright bass), but its arco is weak (the bow speaks in about 0.58 s). The bowed contrabass is VSCO 2 CE (`contrabass.vsco`, chamber_score and transylvania_strings).
+- **String sections**: VSCO 2 CE matched its rank, but the ensemble role was set positive by hand over the tool's "weak" (closer to the Iowa references, 2.76 dB against the own strings' 7.84; the fail is in the tool's rule, see the rating note).
+- **Brushes, vibraphone, accordion, baby bass, clarinet, bassoon, recorders**: the first-ranked library (`swirly_drums`, `vcsl`, `freepats_accordion`, `ergo_eub`, `vsco2ce`, `vcsl`) was weak or negative; these roles stay on the own synth.
+- **Rock kit**: `naked_drums` (ranked first for pop_rock) is weak as a kit (kick and hi-hat fail; snare, ride and crash positive) and costs about 2.4 GB of RAM and 20-30 s per kit track; only its snare is pooled (dubstep `acoustic_snare`).
+- **Reverb**: Aachen AIR fills the church only (`ir.church.air.aula`, T20 3.37 s, the caroling `church_reverb` return). It has no concert hall, and its small rooms (0.24-0.84 s) are not the rooms the genre docs describe, so hall and room roles keep the engine reverb.
