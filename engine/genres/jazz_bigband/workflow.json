@@ -12,7 +12,7 @@
   {"from": "parts", "to": "form", "why": "the plan changes while writing: an interlude, a send-off, a longer or shorter shout (scoredchanges.com; Mossman)"},
   {"from": "groove", "to": "parts", "why": "a figure the drums cannot set up, or two figures collide"},
   {"from": "performance", "to": "parts", "why": "backgrounds too busy under a solo (Mossman)"},
-  {"from": "mix", "to": "parts", "why": "balance by orchestration: who plays, how many, in which register (PRODUCTION.md 2)"},
+  {"from": "mix", "to": "parts", "why": "balance by orchestration: who plays, how many, in which register [R S40]"},
   {"from": "master", "to": "mix", "why": "one peak the limiter has to take"}
  ],
  "priority": [["melody"], ["form"], ["parts"], ["harmony"], ["performance"], ["groove"], ["palette"], ["mix"], ["master"]],

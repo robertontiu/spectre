@@ -263,7 +263,7 @@
      "mid": 5
     }
    },
-   "mix.md 'Shared rules, configured' mix.general.R12: mid crest at least 5 dB in the peak sections; measured [M, 2026-12-01]: the lowest peak-section mid crest of the three published folk-trap tracks (006 hook2 5.0 dB; 004 at least 7.2, 005 at least 7.4), above the 4.5 dB heard as a fault (LESSONS.md remix pass)"
+   "mix.md 'Shared rules, configured' mix.general.R12: mid crest at least 5 dB in the peak sections; measured [M, 2026-12-01]: the lowest peak-section mid crest of the three published folk-trap tracks (006 hook2 5.0 dB; 004 at least 7.2, 005 at least 7.4), above the 4.5 dB heard as a fault [M S151]"
   ],
   "mix.width": [
    "warn",
@@ -273,7 +273,7 @@
      -8.5
     ]
    },
-   "mix.md mix.romanian.R4: -16 to -8.5 LU (MASTERING.md; lower bound hand-tuned)"
+   "mix.md mix.romanian.R4: -16 to -8.5 LU [R S136, S137]; lower bound hand-tuned"
   ],
   "mix.low_end_mono": [
    "error",
@@ -307,7 +307,7 @@
    {
     "ceiling": -1.0
    },
-   "master.md master.romanian.R2: at most -1 dBTP (MASTERING.md)"
+   "master.md master.romanian.R2: at most -1 dBTP [R S145]"
   ],
   "master.plr": [
    "warn",

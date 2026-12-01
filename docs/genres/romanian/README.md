@@ -159,6 +159,8 @@ The keys behind the v1 research (regions, scenes, current practice, mastering), 
 
 The ids that the step and review docs cite (`[R S3]`: the evidence tag, then the id). Tags as in [docs/steps/README.md](../../steps/README.md) "Evidence labels". The v1 documents named here were retired on 2026-12-01 when their knowledge was folded into this folder; they are in git history.
 
+Where a row below names one of the retired shared v1 docs, its content now lives here: "the v1 lessons" (log, sessions, remix pass) in [docs/steps/SOURCES.md](../../steps/SOURCES.md) S3 ("Lessons across genres", "v1 session lessons") and S4 ("Remix pass"); "the v1 production" guide or notes in [docs/steps/SOURCES.md](../../steps/SOURCES.md) "Production research" (S9, S10, S17, S22, S23; its section 3 and checklist in [docs/agents/genre-research.md](../../agents/genre-research.md)); "the v1 mastering" guide or notes in [docs/agents/mastering.md](../../agents/mastering.md) (era targets in [docs/agents/genre-research.md](../../agents/genre-research.md)). The full v1 texts are in git history.
+
 - **S1** [R] the v1 research "The two dimensions", "Regions", "Scenes and eras". Notes: "a brief names its region and its scene"
 - **S2** [R] the v1 research "The shared core"
 - **S3** [R] the v1 research, the modern reference section. Notes: "the folk material is the foundation, never decoration"; "the folk material is treated as the foundation, never as decoration"

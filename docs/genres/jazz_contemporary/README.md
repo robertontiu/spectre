@@ -400,6 +400,8 @@ From the v1 jazz brief "Engine mapping" (2026-11-28), brought up to docs/MANUAL.
 
 The step configs and reviewer docs cite sources by evidence label and id (for example `[V S3]`); this table resolves the ids for this genre. Labels as in docs/steps/README.md.
 
+Where a row below names one of the retired shared v1 docs, its content now lives here: "the v1 lessons" (log, sessions, remix pass) in [docs/steps/SOURCES.md](../../steps/SOURCES.md) S3 ("Lessons across genres", "v1 session lessons") and S4 ("Remix pass"); "the v1 production" guide or notes in [docs/steps/SOURCES.md](../../steps/SOURCES.md) "Production research" (S9, S10, S17, S22, S23; its section 3 and checklist in [docs/agents/genre-research.md](../../agents/genre-research.md)); "the v1 mastering" guide or notes in [docs/agents/mastering.md](../../agents/mastering.md) (era targets in [docs/agents/genre-research.md](../../agents/genre-research.md)). The full v1 texts are in git history.
+
 | Id | Label | What it stands for (as cited in the step configs) |
 |---|---|---|
 | S1 | V | Schumann, fn. 25 / the catalogue estimates (123 and 130, middle halves 102-144 and 114-143) are Essentia's beat estimates folded into 80-240 and are unreliable on odd meters: a rough range only. A marking of 200 is documented for one piece / Schumann / Schumann 1.2 / Schumann 2.5-2.7 / Schumann, fn. 24 / Schumann 2.3 / Schumann 2.7 / Schumann 2.8, 3.1, 3.2, 5.1 / Schumann, abstract, 1.2, 2.3 / Schumann 5.1 / Schumann 1.2, 2.3 / Schumann 2.8 / Schumann 3.1 / Schumann 5.1 (cymbals and snare on the backbeat, kick with the ostinato) / Schumann 2.2, Armenian folk music |

@@ -397,6 +397,8 @@ From the v1 jazz brief "Engine mapping" (2026-11-28), brought up to docs/MANUAL.
 
 The step configs and reviewer docs cite sources by evidence label and id (for example `[V S3]`); this table resolves the ids for this genre. Labels as in docs/steps/README.md.
 
+Where a row below names one of the retired shared v1 docs, its content now lives here: "the v1 lessons" (log, sessions, remix pass) in [docs/steps/SOURCES.md](../../steps/SOURCES.md) S3 ("Lessons across genres", "v1 session lessons") and S4 ("Remix pass"); "the v1 production" guide or notes in [docs/steps/SOURCES.md](../../steps/SOURCES.md) "Production research" (S9, S10, S17, S22, S23; its section 3 and checklist in [docs/agents/genre-research.md](../../agents/genre-research.md)); "the v1 mastering" guide or notes in [docs/agents/mastering.md](../../agents/mastering.md) (era targets in [docs/agents/genre-research.md](../../agents/genre-research.md)). The full v1 texts are in git history.
+
 | Id | Label | What it stands for (as cited in the step configs) |
 |---|---|---|
 | S1 | R | catalogue estimates 126-129 (middle half 108-153, unreliable on swing) |
@@ -418,7 +420,7 @@ The step configs and reviewer docs cite sources by evidence label and id (for ex
 | S17 | V | "Birth of the Cool" / "Budo" bookends its solos / horns blended "like a choir" / Gioia's description of the nonet blending horn voices "like a choir" rather than pitting them against each other / "Birth of the Cool" (unison harmonies) |
 | S18 | B | Berliner / Berliner 1994 |
 | S19 | V | "moderate volume" |
-| S20 | R | the v1 production guide 4c / the v1 production guide section 5, item 4 (a borrowed curve is labelled a stop-gap) / the v1 production guide 2, point 7 |
+| S20 | R | the v1 production guide 4c ([docs/steps/SOURCES.md](../../steps/SOURCES.md) S23, "Production research" 4c) / the v1 production guide section 5, item 4 (a borrowed curve is labelled a stop-gap) / the v1 production guide 2, point 7 |
 | S21 | B | Owsinski |
 | S22 | V | "West Coast jazz" |
 | S23 | V | Wikipedia "Gerry Mulligan" |
