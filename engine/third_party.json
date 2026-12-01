@@ -72736,6 +72736,3250 @@
      }
     }
    }
+  },
+  {
+   "id": "growlybass",
+   "kind": "files",
+   "required": false,
+   "for": "instrument bank: electric bass, a Squier Jazz Bass recorded direct (definition bass.electric.growlybass; the Dirty program: sustains with release samples)",
+   "licence": {
+    "name": "Creative Commons 0 (CC0 1.0)",
+    "spdx": "CC0-1.0",
+    "checked_on": "https://shop.karoryfer.com/pages/free-samples",
+    "checked": "2026-12-01",
+    "terms": "'All our free sample libraries are under a Creative Commons Zero license. Older downloads may include a less permissive license, but we changed that and now they are all CC0.' (the publisher's free-samples page, which lists Growlybass); the repository's LICENSE file is CC0 1.0 Universal"
+   },
+   "author": "Karoryfer Samples",
+   "page": "https://shop.karoryfer.com/pages/free-samples",
+   "root": "bank",
+   "path": "growlybass",
+   "size": "186.2 MB",
+   "search_hint": "Karoryfer Growlybass sfzinstruments github karoryfer.growlybass",
+   "files": [
+    {
+     "path": "growlybass/LICENSE",
+     "size": 7048,
+     "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/LICENSE"
+    },
+    {
+     "path": "growlybass/growlybass_dirty.sfz",
+     "size": 33111,
+     "sha256": "b0625fa9e2504f1b4551309322e32418655b6b77d90e03cef3907cf8bf954d17",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/growlybass_dirty.sfz"
+    },
+    {
+     "path": "growlybass/readme.txt",
+     "size": 1095,
+     "sha256": "0a8a0a6bf9b38a65234f17cc3689c24ca9bfc135b719cdbffd786b5e63995bfa",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/readme.txt"
+    },
+    {
+     "path": "growlybass/release/a2_rel_rr1.wav",
+     "size": 44146,
+     "sha256": "8acde823a446b0cc5976ccd2bef93056228c22d21c797281df9c8761f3cf2a1b",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/a2_rel_rr1.wav"
+    },
+    {
+     "path": "growlybass/release/a2_rel_rr2.wav",
+     "size": 41014,
+     "sha256": "0e752a2d2e1803f2604064845ee2c5ad7f098ab1774a14441258bcf91346ab2f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/a2_rel_rr2.wav"
+    },
+    {
+     "path": "growlybass/release/a2_rel_rr3.wav",
+     "size": 31298,
+     "sha256": "72a399550476be2d1e7f7df58af5479c83cb4d762a41105ed1aa666b11f514e2",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/a2_rel_rr3.wav"
+    },
+    {
+     "path": "growlybass/release/a2_rel_rr4.wav",
+     "size": 24134,
+     "sha256": "b8e7dd04249fca7a410f29792fc95a8924cb9d2d891310b656caf221a1a7f2a5",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/a2_rel_rr4.wav"
+    },
+    {
+     "path": "growlybass/release/a2_rel_rr5.wav",
+     "size": 30434,
+     "sha256": "e26e38b89c01e02d33f0e2a7779a682397e51c6edbdd82a5df4b820b7250b4e5",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/a2_rel_rr5.wav"
+    },
+    {
+     "path": "growlybass/release/a3_rel_rr1.wav",
+     "size": 44212,
+     "sha256": "f6c2dda6a7ddc5c6c463dafba427cf4faab7d1bc15c37f833b6d7920b364c3bb",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/a3_rel_rr1.wav"
+    },
+    {
+     "path": "growlybass/release/a3_rel_rr2.wav",
+     "size": 39898,
+     "sha256": "d22d66d269d46faffad7574dc206cf3ead87177ee93927e4ea54b9e3f5a81dd5",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/a3_rel_rr2.wav"
+    },
+    {
+     "path": "growlybass/release/a3_rel_rr3.wav",
+     "size": 47758,
+     "sha256": "524e744079c29e0dafc9e8cbac003fd081b34231a7fb015465f131b980465e6f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/a3_rel_rr3.wav"
+    },
+    {
+     "path": "growlybass/release/a3_rel_rr4.wav",
+     "size": 39828,
+     "sha256": "b7f914a43ce55af27911da9f6fb25a449fa0a9a7d10ff7717360d462bd8afc56",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/a3_rel_rr4.wav"
+    },
+    {
+     "path": "growlybass/release/a3_rel_rr5.wav",
+     "size": 42526,
+     "sha256": "9ebaae5e937ce7995180440465bec15759073659f58bcca9ab1a3b90679571ac",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/a3_rel_rr5.wav"
+    },
+    {
+     "path": "growlybass/release/a4_rel_rr1.wav",
+     "size": 36118,
+     "sha256": "f9723e0aa8b0473056c13241e35d7cf567d46fbd2c55a04914bb01c7e6ee0d04",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/a4_rel_rr1.wav"
+    },
+    {
+     "path": "growlybass/release/a4_rel_rr2.wav",
+     "size": 38938,
+     "sha256": "1ef46588ebcfd80e7e8ed93345855f05c824c5e1bdf5679df731c43450eaa612",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/a4_rel_rr2.wav"
+    },
+    {
+     "path": "growlybass/release/a4_rel_rr3.wav",
+     "size": 39184,
+     "sha256": "39b4b7332b72d0b5369d711b388bfdf48f0e9b024e4f39923788350a19feda22",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/a4_rel_rr3.wav"
+    },
+    {
+     "path": "growlybass/release/a4_rel_rr4.wav",
+     "size": 27766,
+     "sha256": "51bd88338784e5289af185d84a46c35121984df6d0da0c0937fcf198cc2e54ae",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/a4_rel_rr4.wav"
+    },
+    {
+     "path": "growlybass/release/a4_rel_rr5.wav",
+     "size": 35298,
+     "sha256": "0a06ccd791e35aa5749acce250201e4ae1b7cb208a7b7c1051dee9377e0910b9",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/a4_rel_rr5.wav"
+    },
+    {
+     "path": "growlybass/release/c3_rel_rr1.wav",
+     "size": 32330,
+     "sha256": "ffea6f1ee8678d59686e20ee961d9f0cd6775d018815565ae63425d45d03f21b",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/c3_rel_rr1.wav"
+    },
+    {
+     "path": "growlybass/release/c3_rel_rr2.wav",
+     "size": 30112,
+     "sha256": "65a0c39643a73420f29aa578aa115ac801a6cc15a217d7f358df2a5e310cf2b2",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/c3_rel_rr2.wav"
+    },
+    {
+     "path": "growlybass/release/c3_rel_rr3.wav",
+     "size": 18914,
+     "sha256": "101bbfe231f0831a94fe55c45d6d5a909646abffcfc8c83e24202b92d9013b9f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/c3_rel_rr3.wav"
+    },
+    {
+     "path": "growlybass/release/c3_rel_rr4.wav",
+     "size": 24134,
+     "sha256": "db045662f8d84e3a93ca43ebd294c325fa2dfd06ef1683a4e2cbd17d7c475cb2",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/c3_rel_rr4.wav"
+    },
+    {
+     "path": "growlybass/release/c3_rel_rr5.wav",
+     "size": 33296,
+     "sha256": "2199cb6048a36c107b3b5dd8e6929029b713290a0db39fa4949695b1bc2a7970",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/c3_rel_rr5.wav"
+    },
+    {
+     "path": "growlybass/release/c4_rel_rr1.wav",
+     "size": 45004,
+     "sha256": "afed3285891d0856d1583ef396d655082ba3274c147f921487b4f43da6f5c09f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/c4_rel_rr1.wav"
+    },
+    {
+     "path": "growlybass/release/c4_rel_rr2.wav",
+     "size": 42082,
+     "sha256": "9024e1bb6f35fa3640ef897382777f4c10d84dd1a78c6601c74370482e02a3e4",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/c4_rel_rr2.wav"
+    },
+    {
+     "path": "growlybass/release/c4_rel_rr3.wav",
+     "size": 31956,
+     "sha256": "ede19e2be20792303a8345c7b7cae20391a583b92becef699a7e5a326a3b689a",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/c4_rel_rr3.wav"
+    },
+    {
+     "path": "growlybass/release/c4_rel_rr4.wav",
+     "size": 29806,
+     "sha256": "316fc0995eadf1565facb03b5dad8dd18f84ba0964487dead0197073123dd021",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/c4_rel_rr4.wav"
+    },
+    {
+     "path": "growlybass/release/c4_rel_rr5.wav",
+     "size": 38232,
+     "sha256": "932471556d88e41cef882c59e1c191d80cff9f95f8507ee3ec79b4018ab6fc5e",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/c4_rel_rr5.wav"
+    },
+    {
+     "path": "growlybass/release/c5_rel_rr1.wav",
+     "size": 41824,
+     "sha256": "15762d3fed1d0d22360ba76854020802d28570ea4d69b62eaeed3a5d5a3d8944",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/c5_rel_rr1.wav"
+    },
+    {
+     "path": "growlybass/release/c5_rel_rr2.wav",
+     "size": 41496,
+     "sha256": "06cdd8c08e4c53ad9f3e3be4c18830f1f0ea34ed6a277b430a810666b58c4151",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/c5_rel_rr2.wav"
+    },
+    {
+     "path": "growlybass/release/c5_rel_rr3.wav",
+     "size": 39696,
+     "sha256": "dd0b69627f01ffdecb20043ec303fcf2ce78c7f5d6aadd26e0695c47f4d47eed",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/c5_rel_rr3.wav"
+    },
+    {
+     "path": "growlybass/release/c5_rel_rr4.wav",
+     "size": 35412,
+     "sha256": "9c384d4bb7aa7f7627239c717a882f93ccdb22b0d9cc4b8a5fd20f0d79ab0722",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/c5_rel_rr4.wav"
+    },
+    {
+     "path": "growlybass/release/c5_rel_rr5.wav",
+     "size": 38646,
+     "sha256": "a4841e44e96f45b18962bf6d37c586bef67bc9c2295c63fda31e2cd78ef53679",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/c5_rel_rr5.wav"
+    },
+    {
+     "path": "growlybass/release/db2_rel_rr1.wav",
+     "size": 46622,
+     "sha256": "53aea70c3e5ee2ad3929dbc2b23ac30cb06c50d093b9be858193b521aad775cf",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/db2_rel_rr1.wav"
+    },
+    {
+     "path": "growlybass/release/db2_rel_rr2.wav",
+     "size": 42316,
+     "sha256": "6c9c933cc8c74449b7b60455dcfd847ad2c5591878ee59a020cd9ec134d01c0a",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/db2_rel_rr2.wav"
+    },
+    {
+     "path": "growlybass/release/db2_rel_rr3.wav",
+     "size": 39062,
+     "sha256": "db880bc181c39dc969591dcb0634b61aa54dfc03071aa214281423ec12d49f1c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/db2_rel_rr3.wav"
+    },
+    {
+     "path": "growlybass/release/db2_rel_rr4.wav",
+     "size": 41594,
+     "sha256": "fe477a8d52391dc90dcc9b45771cf6c4d1cc4420c1be3a3984c71f9e07defae4",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/db2_rel_rr4.wav"
+    },
+    {
+     "path": "growlybass/release/db2_rel_rr5.wav",
+     "size": 43114,
+     "sha256": "2e619ba4783bfd0204da4ce7773014dbc0c23902b06d3591289070a123d7d515",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/db2_rel_rr5.wav"
+    },
+    {
+     "path": "growlybass/release/e2_rel_rr1.wav",
+     "size": 23688,
+     "sha256": "979fec14c7be7788c5b16c6f00ea572754ae3420ca2fb637af1a7bc37fe06ab2",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/e2_rel_rr1.wav"
+    },
+    {
+     "path": "growlybass/release/e2_rel_rr2.wav",
+     "size": 31684,
+     "sha256": "71b5a4c8a989e28763ca645c22d1c9fd83ee1d64be7c7fd842f6bd4eee8e0efb",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/e2_rel_rr2.wav"
+    },
+    {
+     "path": "growlybass/release/e2_rel_rr3.wav",
+     "size": 28254,
+     "sha256": "f5538b94f3a8d8867dafe4b446d7ff6dba9bc3e6d53b7fe34219f7e246f53557",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/e2_rel_rr3.wav"
+    },
+    {
+     "path": "growlybass/release/e2_rel_rr4.wav",
+     "size": 29674,
+     "sha256": "a999a0c1aa349ff19e962f975a66b21d46cbdb83a8d272c034f1a0bad769e140",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/e2_rel_rr4.wav"
+    },
+    {
+     "path": "growlybass/release/e2_rel_rr5.wav",
+     "size": 29044,
+     "sha256": "e6db7d3d283bd96151bbe4d973d5abe5bd8acf1ee8502d94b52ede14343da4b3",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/e2_rel_rr5.wav"
+    },
+    {
+     "path": "growlybass/release/eb3_rel_rr1.wav",
+     "size": 43384,
+     "sha256": "dfbd91fb53c9481764d7c4504a8f47ea0ac7cbc880d0bd9ac259aae8833f4907",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/eb3_rel_rr1.wav"
+    },
+    {
+     "path": "growlybass/release/eb3_rel_rr2.wav",
+     "size": 31272,
+     "sha256": "17b437a7567d41afe34dd8fe7c560fbf52e94b67f6eba31c66a8727fab3a48a6",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/eb3_rel_rr2.wav"
+    },
+    {
+     "path": "growlybass/release/eb3_rel_rr3.wav",
+     "size": 29190,
+     "sha256": "77ef65ce2acc9dac717fed826d454449e4a9b5bc01e4c39e6d50a50283e17cc4",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/eb3_rel_rr3.wav"
+    },
+    {
+     "path": "growlybass/release/eb3_rel_rr4.wav",
+     "size": 33780,
+     "sha256": "7eeb1ca5c709643028fb5e2adb34ec21514e0a208f06470c929c21e4578eac7b",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/eb3_rel_rr4.wav"
+    },
+    {
+     "path": "growlybass/release/eb3_rel_rr5.wav",
+     "size": 32064,
+     "sha256": "e10827860ed301927f3e71b1f28ce060e613e5ad4675037c63cd2911e704d8e3",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/eb3_rel_rr5.wav"
+    },
+    {
+     "path": "growlybass/release/eb4_rel_rr1.wav",
+     "size": 42172,
+     "sha256": "f66da6520789158d5755e36fa80e3a2a1a4dbba1d0d05a2e8e332f06d2945e1d",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/eb4_rel_rr1.wav"
+    },
+    {
+     "path": "growlybass/release/eb4_rel_rr2.wav",
+     "size": 40664,
+     "sha256": "d91b8172c9f27e56a097418e5e4dbef6157bf927f2ef7b2efca4cbbda5120124",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/eb4_rel_rr2.wav"
+    },
+    {
+     "path": "growlybass/release/eb4_rel_rr3.wav",
+     "size": 39926,
+     "sha256": "f56e8262da7147542592861a816cb39dd99bcbad4e261c5f076714888e291d1a",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/eb4_rel_rr3.wav"
+    },
+    {
+     "path": "growlybass/release/eb4_rel_rr4.wav",
+     "size": 33238,
+     "sha256": "680da509a6a7f0e64157fec56480af6545e937489965f479e8e03ac73d1bb282",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/eb4_rel_rr4.wav"
+    },
+    {
+     "path": "growlybass/release/eb4_rel_rr5.wav",
+     "size": 35720,
+     "sha256": "2c3c3b117478547424233d55e4794b21232142346dc464fa640df84f2fc53d2e",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/eb4_rel_rr5.wav"
+    },
+    {
+     "path": "growlybass/release/eb5_rel_rr1.wav",
+     "size": 41406,
+     "sha256": "e603a4db62af2520924006608312378195f647db7f0253b6ea3dfc5a980292b4",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/eb5_rel_rr1.wav"
+    },
+    {
+     "path": "growlybass/release/eb5_rel_rr2.wav",
+     "size": 45318,
+     "sha256": "f872ec570a05cfbfeb722ae2c6601a1aeeba2f01b69f0b005a1eb1eb454e42ea",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/eb5_rel_rr2.wav"
+    },
+    {
+     "path": "growlybass/release/eb5_rel_rr3.wav",
+     "size": 33954,
+     "sha256": "a4653492f0e398c68c14e44b99e73bb00c6844a61f4ab02926eee183753b1bea",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/eb5_rel_rr3.wav"
+    },
+    {
+     "path": "growlybass/release/eb5_rel_rr4.wav",
+     "size": 38356,
+     "sha256": "e20848b0b9d897439e4cc060088cba8545a7b8c1483d074110b88f0be0fa27cd",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/eb5_rel_rr4.wav"
+    },
+    {
+     "path": "growlybass/release/eb5_rel_rr5.wav",
+     "size": 40540,
+     "sha256": "992268f1ae99d01c8aa1d83060c7784123bd2171d80af747706126ee16b50d82",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/eb5_rel_rr5.wav"
+    },
+    {
+     "path": "growlybass/release/gb2_rel_rr1.wav",
+     "size": 32914,
+     "sha256": "00c91aa5ec769588056ed4f524610dad83eeefb454fca9d06ef1cce0f29c0cf6",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/gb2_rel_rr1.wav"
+    },
+    {
+     "path": "growlybass/release/gb2_rel_rr2.wav",
+     "size": 42142,
+     "sha256": "77173f5f7e081cb1880e3b97a20efbaf73bf496f61c913fe0f2687fb4597eab8",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/gb2_rel_rr2.wav"
+    },
+    {
+     "path": "growlybass/release/gb2_rel_rr3.wav",
+     "size": 44350,
+     "sha256": "fa1e81dd5ee77d15a43620261eb0198b6c8b212e206eb0f6b6d185e524d80fa6",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/gb2_rel_rr3.wav"
+    },
+    {
+     "path": "growlybass/release/gb2_rel_rr4.wav",
+     "size": 39338,
+     "sha256": "89de1c18a1eb9e8c7cd83b5513285560163136bcd1ce597bd6ee896c4793259e",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/gb2_rel_rr4.wav"
+    },
+    {
+     "path": "growlybass/release/gb2_rel_rr5.wav",
+     "size": 34832,
+     "sha256": "9725867d197a22cdcb514b70c97a27695d82ee3176400741076d2b2055564072",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/gb2_rel_rr5.wav"
+    },
+    {
+     "path": "growlybass/release/gb3_rel_rr1.wav",
+     "size": 45112,
+     "sha256": "63a3c71f5408eef99c4682f455d2c95f3698086a34d0e5b8c8614041fad7b74a",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/gb3_rel_rr1.wav"
+    },
+    {
+     "path": "growlybass/release/gb3_rel_rr2.wav",
+     "size": 43650,
+     "sha256": "84f1494c17687765442e60fc79e7c861a19d86752e3d15dd0e7d7400ab320202",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/gb3_rel_rr2.wav"
+    },
+    {
+     "path": "growlybass/release/gb3_rel_rr3.wav",
+     "size": 41610,
+     "sha256": "12e7e522185426df883230d737485124636d2f79ce4b8f411b52d7bf1c1e9cde",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/gb3_rel_rr3.wav"
+    },
+    {
+     "path": "growlybass/release/gb3_rel_rr4.wav",
+     "size": 40234,
+     "sha256": "32a995a6017372a21334115ca3d82ab4094459cd1798cff4d4ae0296aea21b5b",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/gb3_rel_rr4.wav"
+    },
+    {
+     "path": "growlybass/release/gb3_rel_rr5.wav",
+     "size": 36084,
+     "sha256": "f75ccf54b0564e3db2f5d86a4d74999a48a803755df39c20a149d163c9590d75",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/gb3_rel_rr5.wav"
+    },
+    {
+     "path": "growlybass/release/gb4_rel_rr1.wav",
+     "size": 43206,
+     "sha256": "3ad171d7f1f5d1a45a579d0b62384f88c2d8f6410c6ee107e96ce0f73fcbe713",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/gb4_rel_rr1.wav"
+    },
+    {
+     "path": "growlybass/release/gb4_rel_rr2.wav",
+     "size": 35022,
+     "sha256": "18c46fbd3c4c037a41ad3c47d4d4a2a77ef35713b46a419f8e71c2c48e0b1237",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/gb4_rel_rr2.wav"
+    },
+    {
+     "path": "growlybass/release/gb4_rel_rr3.wav",
+     "size": 37884,
+     "sha256": "452e7bcdac3c837e888d9c4870991ac2b23136ec5bd7ffb61b46b20f47379ad2",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/gb4_rel_rr3.wav"
+    },
+    {
+     "path": "growlybass/release/gb4_rel_rr4.wav",
+     "size": 35332,
+     "sha256": "d3d522fd82ca6319f6b9a694a43ceb4e885cdf45a36b570f606324d5aa2a4e35",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/gb4_rel_rr4.wav"
+    },
+    {
+     "path": "growlybass/release/gb4_rel_rr5.wav",
+     "size": 36024,
+     "sha256": "23a23ead40f2b2ebafca61f66647d5c4bf71ffb873ddb09d04d49715bb2988a5",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/release/gb4_rel_rr5.wav"
+    },
+    {
+     "path": "growlybass/scrape/scrape_1_rr1.wav",
+     "size": 344962,
+     "sha256": "98e76bafe8f06c5ed3b2abd1dffd6e79ab5aa28816ec561449605c5bf4eea053",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/scrape/scrape_1_rr1.wav"
+    },
+    {
+     "path": "growlybass/scrape/scrape_1_rr2.wav",
+     "size": 367770,
+     "sha256": "891c44a4f689e3e9b9425df55786985991586fad794aa7ebd370357821de306c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/scrape/scrape_1_rr2.wav"
+    },
+    {
+     "path": "growlybass/scrape/scrape_1_rr3.wav",
+     "size": 367770,
+     "sha256": "80f52785e17616920c828c2ccd3251428cc9e041e7166aac187c3a66391cf125",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/scrape/scrape_1_rr3.wav"
+    },
+    {
+     "path": "growlybass/scrape/scrape_1_rr4.wav",
+     "size": 344962,
+     "sha256": "bad6c9221ff76db40537e19e627e9f0b3076c42659d252a66a60bd57142d6b1b",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/scrape/scrape_1_rr4.wav"
+    },
+    {
+     "path": "growlybass/scrape/scrape_2_rr1.wav",
+     "size": 322150,
+     "sha256": "7930a445945a1f3728af0250dfa2563efe288c55a9e17c713df2a2688c0cc894",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/scrape/scrape_2_rr1.wav"
+    },
+    {
+     "path": "growlybass/scrape/scrape_2_rr2.wav",
+     "size": 322150,
+     "sha256": "05e7f7a6647739944647fdc9f1a3ffd8a29dd8cf5d60398a455440de1977935c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/scrape/scrape_2_rr2.wav"
+    },
+    {
+     "path": "growlybass/scrape/scrape_2_rr3.wav",
+     "size": 299340,
+     "sha256": "fe0f6f0edabc0397aa16d83e39319a228d0c6c1f2f6561dcad9fdd1361829ee0",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/scrape/scrape_2_rr3.wav"
+    },
+    {
+     "path": "growlybass/scrape/scrape_2_rr4.wav",
+     "size": 322150,
+     "sha256": "833f063808f54372e59a15e7364e6026465ff8848fa67a0ae966e9e5ac1a0c45",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/scrape/scrape_2_rr4.wav"
+    },
+    {
+     "path": "growlybass/scrape/scrape_3_rr1.wav",
+     "size": 310744,
+     "sha256": "5153b93cac40ef534e9f4ea60ba0b35c2adfe0bd0933275ca4c076478c570317",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/scrape/scrape_3_rr1.wav"
+    },
+    {
+     "path": "growlybass/scrape/scrape_3_rr2.wav",
+     "size": 310744,
+     "sha256": "1a845a54e9a726f24e283390878dd9b93d938b206c88953d32886d82ef3f60d1",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/scrape/scrape_3_rr2.wav"
+    },
+    {
+     "path": "growlybass/scrape/scrape_3_rr3.wav",
+     "size": 310744,
+     "sha256": "bbd9438830cdb354b554ee401e16bcb51c711d18b23f59e969826ee4107b7071",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/scrape/scrape_3_rr3.wav"
+    },
+    {
+     "path": "growlybass/scrape/scrape_3_rr4.wav",
+     "size": 299340,
+     "sha256": "e371fe151fa11d85bcb1ff0dc7fc4cd1dafbb6cb40dc94342dbcd4fa45d3140b",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/scrape/scrape_3_rr4.wav"
+    },
+    {
+     "path": "growlybass/scrape/scrape_4_rr1.wav",
+     "size": 299340,
+     "sha256": "647e316a9e330facea84554eca0091b3f07f4b36e6fc91c66e63b1cbbbdbd237",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/scrape/scrape_4_rr1.wav"
+    },
+    {
+     "path": "growlybass/scrape/scrape_4_rr2.wav",
+     "size": 310744,
+     "sha256": "2a6f137e9323ad00e2a77a5eefc136a798db11d949f3bf248b5c19ffe51033fb",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/scrape/scrape_4_rr2.wav"
+    },
+    {
+     "path": "growlybass/scrape/scrape_4_rr3.wav",
+     "size": 322150,
+     "sha256": "457bd6c7ba4cc0d5c87ba9d852d2ce1f3301a02db6db6bfead9c570902090936",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/scrape/scrape_4_rr3.wav"
+    },
+    {
+     "path": "growlybass/scrape/scrape_4_rr4.wav",
+     "size": 322150,
+     "sha256": "2f6366627e70c22c316c34ea83e6bf32e18072fd3f58c89403c28f656650c3ca",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/scrape/scrape_4_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/a2_f_rr1.wav",
+     "size": 796606,
+     "sha256": "a82372dfddf56c39ea5879adec1bde79d2f40902fa8fcb75ad2d6f5d90db3bf3",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a2_f_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/a2_f_rr2.wav",
+     "size": 796606,
+     "sha256": "c2acdaee792a99df5076df43b81f45b8de110aa95e27aed7ca99a7d447439440",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a2_f_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/a2_f_rr3.wav",
+     "size": 796606,
+     "sha256": "d7261055d6e43b2f8ce79ba46e2053dbe6279277ee055a0cafd8e2400784981b",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a2_f_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/a2_f_rr4.wav",
+     "size": 796606,
+     "sha256": "683b7c1466db49ce88d6dded6ac5ddf187ae5025250212fa320598e5fded2564",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a2_f_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/a2_ff_rr1.wav",
+     "size": 796606,
+     "sha256": "da948b5432378d683dc89d4a877884998c0b38fd7d352fcc85f24900a09d6284",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a2_ff_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/a2_ff_rr2.wav",
+     "size": 796606,
+     "sha256": "35cdb56987bbafc137662e09c41dc8ec59eed3d29178d7c4a756fcbe26aa3487",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a2_ff_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/a2_ff_rr3.wav",
+     "size": 796606,
+     "sha256": "595a6969bd22540d2190cf484b935e78e6f72fcc38183a74648f15042910662a",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a2_ff_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/a2_ff_rr4.wav",
+     "size": 796606,
+     "sha256": "a43896b78897e7ae3a279fa9a836eb53758b40ea192bfb116f715431e67c72a1",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a2_ff_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/a2_p_rr1.wav",
+     "size": 796606,
+     "sha256": "090a7c3ad84997af92d41b9176d35ab45db0a663e6087ce7966b9649df1e62f1",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a2_p_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/a2_p_rr2.wav",
+     "size": 796606,
+     "sha256": "c6e02ac73fd17cc054295920f1428ed11b51d833d2c585b473907543e8e6c401",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a2_p_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/a2_p_rr3.wav",
+     "size": 796606,
+     "sha256": "0882f67b495f2cd484dea1ab288b5e5e60555ab7fa2f6a1796737badc501edd4",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a2_p_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/a2_p_rr4.wav",
+     "size": 796606,
+     "sha256": "1e7f0a9a54e2a29e3c5f5f1901b4924278d351bf24e225fd07f1a05d581aaa71",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a2_p_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/a2_pp_rr1.wav",
+     "size": 796606,
+     "sha256": "64cd024cbef4721719350fac019cd9d438e0594571d9278cc9dde359e259b299",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a2_pp_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/a2_pp_rr2.wav",
+     "size": 796606,
+     "sha256": "465fe84e764b39ae5c35d78747a1f2df6e9623f8551c0cd97ed4bfcb13b4de32",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a2_pp_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/a2_pp_rr3.wav",
+     "size": 796606,
+     "sha256": "f26d194b778d2ebbb1f9f1148b3495ffe5db62a04c32cc4c2c07bb3fd60c28bc",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a2_pp_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/a2_pp_rr4.wav",
+     "size": 796606,
+     "sha256": "9906632a818bd46c762df0558525b2b915f4a34ef9201ff00a6bae582a92bdfd",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a2_pp_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/a3_f_rr1.wav",
+     "size": 796608,
+     "sha256": "990d071388e30c550391c245957c89109437c8bdc1c6fdc94e3d1cf3ce99443d",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a3_f_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/a3_f_rr2.wav",
+     "size": 796608,
+     "sha256": "4c4487ebe094efa2fe4a1545c4de8f0e9f5e1458da4b78ae059884ea718e7d69",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a3_f_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/a3_f_rr3.wav",
+     "size": 796608,
+     "sha256": "c94c10b4fa216502de32b0bb9ee9672f47c9d40821097999fafa81d810b220c7",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a3_f_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/a3_f_rr4.wav",
+     "size": 796608,
+     "sha256": "9ccb28f56779c668309811d25fca9e2f7859a9684af50c9186d05beee198ceaa",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a3_f_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/a3_ff_rr1.wav",
+     "size": 796608,
+     "sha256": "c1b9741db3827a433ac742f8f16a0dca0c079a39528e75d61592dc1643523ef7",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a3_ff_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/a3_ff_rr2.wav",
+     "size": 796608,
+     "sha256": "ad1926380d8b282a3ba5d031956d542c7a6f410fe9ad5d6f1bab1ce57760054f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a3_ff_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/a3_ff_rr3.wav",
+     "size": 796608,
+     "sha256": "4f3950d82f71850f18d0f5e399e55f7f53ae5fa4206070506ff50702659fd22c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a3_ff_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/a3_ff_rr4.wav",
+     "size": 796608,
+     "sha256": "0b9460cd510412f8029db446739efaac578438fc166a8e8a5a4884a583df3d21",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a3_ff_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/a3_p_rr1.wav",
+     "size": 796608,
+     "sha256": "dcc8e08275c55d4ec3cdd9ed2aed4ce3a64f53d815384f968c1f1cf8657b5350",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a3_p_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/a3_p_rr2.wav",
+     "size": 796608,
+     "sha256": "3f127d3ab2758d5c6ced1b2a546881c036bd8bd180b63df1dd0d8ddf115055dc",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a3_p_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/a3_p_rr3.wav",
+     "size": 796608,
+     "sha256": "fd8c1770fbfc029739e7f1e20fa21c03fe4dc634c33b00e5de88a4f91f955b1f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a3_p_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/a3_p_rr4.wav",
+     "size": 796608,
+     "sha256": "2421ff2e46c06754eea071b32af371c14d17efc2687a1dde94929799a2f5d9b0",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a3_p_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/a3_pp_rr1.wav",
+     "size": 796608,
+     "sha256": "84b1e165a9e15af7ff6c27d53dd1c8a19ded8ecdaff592256bcade830c24ef36",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a3_pp_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/a3_pp_rr2.wav",
+     "size": 796608,
+     "sha256": "05cf5cc8704e9a6f9a1f138c201e9ef03732410d517e441fc25b6f42c50c50c0",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a3_pp_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/a3_pp_rr3.wav",
+     "size": 796608,
+     "sha256": "9c0abb3d20289126eec256d2e5d7086a03c41e8954e7e78eb0866c29cf67a26a",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a3_pp_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/a3_pp_rr4.wav",
+     "size": 796608,
+     "sha256": "43bedcb5f76a88c09621fbdcf7560f1cb6e15e2411b2fb51ecfd7616b8392bd4",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a3_pp_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/a4_f_rr1.wav",
+     "size": 796608,
+     "sha256": "4b4898bb072ca44eb65ebe76dbb3a1e416919d97a69699711d3a8c2e1d65399c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a4_f_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/a4_f_rr2.wav",
+     "size": 796608,
+     "sha256": "be5b4117d8cd76db24447ed9315db7c7f3f6dd9ff058fe9e2c8942e330e28372",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a4_f_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/a4_f_rr3.wav",
+     "size": 796608,
+     "sha256": "7042108be47b7989c3366b844e74117a8e538852925773f170fa45da78b64ddc",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a4_f_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/a4_f_rr4.wav",
+     "size": 796608,
+     "sha256": "caac70f48c1905074c56fc2434af621a53ffe24c9df08b3968b6b76264b2f454",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a4_f_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/a4_ff_rr1.wav",
+     "size": 796608,
+     "sha256": "e9f14e8dbb2d731c9b9da7bd6b84154267ea8d9f1dba486629d4ef622abac8d1",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a4_ff_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/a4_ff_rr2.wav",
+     "size": 796608,
+     "sha256": "12a9fd3db17127def5ce0ab618cc6919829d9f8319529649f7c3782345b3e62e",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a4_ff_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/a4_ff_rr3.wav",
+     "size": 796608,
+     "sha256": "c12fe24b3345e52f28199e9503f84657064c18bb700659d74fbf91d72fa0cb23",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a4_ff_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/a4_ff_rr4.wav",
+     "size": 796608,
+     "sha256": "4ddd5c064af8eba6ba1dc1ff8fc5f9c40a8dcd66391c5d65ef9ceb1656a59342",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a4_ff_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/a4_p_rr1.wav",
+     "size": 796608,
+     "sha256": "e3575876019acdf6f9eab992cea47bfa411fae59ee0c6e7f8818a91d3e5c888d",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a4_p_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/a4_p_rr2.wav",
+     "size": 796608,
+     "sha256": "7b3437c21d36c7d6af6a5af9c1cbc14d87678ceea7e2d4de4e821d4e7d7e13e0",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a4_p_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/a4_p_rr3.wav",
+     "size": 796608,
+     "sha256": "5485f35ab89db1c96869a1dd3bdab848ccd4e12eeccbbfae9377e6d645001a8c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a4_p_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/a4_p_rr4.wav",
+     "size": 796608,
+     "sha256": "cdf23717c749afe87da0889333e8e23dffc2fb051c87146636fab1cd3f226192",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a4_p_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/a4_pp_rr1.wav",
+     "size": 796608,
+     "sha256": "cfcb3856c875855ab8fc2fee666bb32e0b01b93326bd78bb1e4866c527814e87",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a4_pp_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/a4_pp_rr2.wav",
+     "size": 796608,
+     "sha256": "548ab0df8c80f5f9a365c912dd5786e3d06eb2f3904390a0d0fbbb29da3ed438",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a4_pp_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/a4_pp_rr3.wav",
+     "size": 796608,
+     "sha256": "a6a07c480dfccc9a56589c0653bb6475d9e9f77f71332cdc4daae0c0da6d72d2",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a4_pp_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/a4_pp_rr4.wav",
+     "size": 796608,
+     "sha256": "d30f0254822eaf8c9d51944c36171d0ce27637a6239f72bc69c7f5859c0f76dd",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/a4_pp_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/c3_f_rr1.wav",
+     "size": 796606,
+     "sha256": "aecf86a56cca457c330e04fab89f1008be44d3d31e48912943ace153089009fb",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c3_f_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/c3_f_rr2.wav",
+     "size": 796606,
+     "sha256": "031ca0f31e42974332aff6ec13318aae37460fdefa3a6cb065de5e9e1cee3d59",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c3_f_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/c3_f_rr3.wav",
+     "size": 796606,
+     "sha256": "107f2d6f54d7b929785d04280716440ef355db93867bf8aaecc169b874ff54de",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c3_f_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/c3_f_rr4.wav",
+     "size": 796606,
+     "sha256": "f78c909980245b7df74f43a2523a36e128e70c0f71b8ec56f10865939565b616",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c3_f_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/c3_ff_rr1.wav",
+     "size": 796606,
+     "sha256": "7414814bab850dd25e7e282e10f021827a87a0acbdacfe35c06e47581eaa04a7",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c3_ff_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/c3_ff_rr2.wav",
+     "size": 796606,
+     "sha256": "353bc408718a15c3ed99812b5ae20a12a802daeee783a4a31145e4d679e92a17",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c3_ff_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/c3_ff_rr3.wav",
+     "size": 796606,
+     "sha256": "95f34d3170a3e51394f67affc28dc8dfa39c8aa3d9462f4aa61bd3005f6a7916",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c3_ff_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/c3_ff_rr4.wav",
+     "size": 796606,
+     "sha256": "7f4b19e447b1552d382ac82f28bc04c7e2749aaac0149187362398daf8695797",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c3_ff_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/c3_p_rr1.wav",
+     "size": 796606,
+     "sha256": "c9d7757254ab3587a76e0e3da2791b13784a93611fd7713158cda817c5ae3baf",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c3_p_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/c3_p_rr2.wav",
+     "size": 796606,
+     "sha256": "b603fddd4be5918a668931fb29de65431236bbb0402e4f1d62c4c243a5179e02",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c3_p_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/c3_p_rr3.wav",
+     "size": 796606,
+     "sha256": "5e113c3a99a853bcd76bbaf935eba642eb08d24d010f69bc46740087b1362805",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c3_p_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/c3_p_rr4.wav",
+     "size": 796606,
+     "sha256": "18e56c5cdad2cfd1349bcabe9b8c843ae5cbc401c95aa94becbbafa12de862d8",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c3_p_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/c3_pp_rr1.wav",
+     "size": 796608,
+     "sha256": "df90d2bc8a70c1bf3804ea41e68a21f2535ba2e463fdf975b9f971034d121a1a",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c3_pp_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/c3_pp_rr2.wav",
+     "size": 796606,
+     "sha256": "31d3d208fc2988ddc06addc0ea44ca947273e2ce2a00f450ad65f386ae698b59",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c3_pp_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/c3_pp_rr3.wav",
+     "size": 796606,
+     "sha256": "9699efd04dcff0ff5d696eff2ff2ca213eb4056095801d195a8d8455d53385b5",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c3_pp_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/c3_pp_rr4.wav",
+     "size": 796606,
+     "sha256": "87ea42d478ff977e1af5649d3c43808a1bc42ddf1368b4cff6b437c305961f9d",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c3_pp_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/c4_f_rr1.wav",
+     "size": 796608,
+     "sha256": "80659acdf74f7d6fc39ff3d6d864a5aa3367f5ed25b966093e369367c3f8311b",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c4_f_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/c4_f_rr2.wav",
+     "size": 796608,
+     "sha256": "1a7c5a459607c4918d2108837d11b30dc74639478529ce59475fea68c7123bec",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c4_f_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/c4_f_rr3.wav",
+     "size": 796608,
+     "sha256": "5de7289c5c8d5085a47e687b89bcdf19c0ec00e05f5d266e3af7a3fddc93371b",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c4_f_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/c4_f_rr4.wav",
+     "size": 796608,
+     "sha256": "1282c794b9abb2fc8ca69046c96d44c518656e25679534e42b57f9539eb19988",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c4_f_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/c4_ff_rr1.wav",
+     "size": 796608,
+     "sha256": "2db2db872e184940a1cbfb3ebc5c97784788be84f3344c704b4cf995e89724e1",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c4_ff_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/c4_ff_rr2.wav",
+     "size": 796608,
+     "sha256": "9a5ae5ae6969db9777c8c7977e6cca8f0725df24366db111c3674b6adb1b1c23",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c4_ff_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/c4_ff_rr3.wav",
+     "size": 796608,
+     "sha256": "2e24608ad5a1872d74322f31047951244afc890cfb9c3a6e2dc506da3a0e6082",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c4_ff_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/c4_ff_rr4.wav",
+     "size": 796608,
+     "sha256": "51ce6f147b99ab27ead66581aabb9520ed7fd056ce4906908a059ddc4d72e803",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c4_ff_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/c4_p_rr1.wav",
+     "size": 796608,
+     "sha256": "780976fab1a39299733f4a264c2a08a538bfdb77b35812e275e71c60ecff76fd",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c4_p_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/c4_p_rr2.wav",
+     "size": 796608,
+     "sha256": "31a5b620677da8310a0db0f2900a2ec986066c2314023097d47953c895d2d75a",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c4_p_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/c4_p_rr3.wav",
+     "size": 796608,
+     "sha256": "bcbfece8adb4afc26081d8bba2c9cff1e78b248b087df3bf2226f679fba12af8",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c4_p_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/c4_p_rr4.wav",
+     "size": 796608,
+     "sha256": "0752945604a51e328c23dc9f7801560f78abbf6ec0d07023602488c39cf97fa0",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c4_p_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/c4_pp_rr1.wav",
+     "size": 796606,
+     "sha256": "9975bf28b9255da5afbd8d1038b5c0b0352fd17050db19b779efd22925842114",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c4_pp_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/c4_pp_rr2.wav",
+     "size": 796608,
+     "sha256": "27e1052a95bfc319e2cf026a3e5bda27d72c6dad787ee24cb7b7320a1f09ee0b",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c4_pp_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/c4_pp_rr3.wav",
+     "size": 796608,
+     "sha256": "4d3dd8e5bfa53028a3586c2d9e0e09c2c891fbefb53e14bafccb1684e87d731f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c4_pp_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/c4_pp_rr4.wav",
+     "size": 796608,
+     "sha256": "226793b7c5a97032665904ab46cd8d4df2ff9f5af9d50cca899bc74638b6fcf6",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c4_pp_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/c5_f_rr1.wav",
+     "size": 796608,
+     "sha256": "849929b198c9e5ab92d3c2772167a8f18ae0daa7ebae6926b08fef0d551afc8b",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c5_f_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/c5_f_rr2.wav",
+     "size": 796608,
+     "sha256": "af5222ccca55dcecae62dc1ac5550420e41283e098c7f8f931f65e296612dc1f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c5_f_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/c5_f_rr3.wav",
+     "size": 796608,
+     "sha256": "a53c584f2c656f4c46157670e5a85e5a72fc4fdcb01315192d7b8c82fc6794da",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c5_f_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/c5_f_rr4.wav",
+     "size": 796608,
+     "sha256": "0e2228b0dd39825d835f27f54ce57a29dda55263190abd8de4d909b81f8d7b90",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c5_f_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/c5_ff_rr1.wav",
+     "size": 796608,
+     "sha256": "80155a75c3cf1764574a3178eeb804842f6a5cc1b91787320103a3eb8270e0f4",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c5_ff_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/c5_ff_rr2.wav",
+     "size": 796608,
+     "sha256": "78eb9a041088d415c8cc9e02ae789bf64338a60db11081cdc489b6149edfb017",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c5_ff_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/c5_ff_rr3.wav",
+     "size": 796608,
+     "sha256": "6a864498ee6680a4403ed0ba71b51d074cba76ed09f4a853d9eda4dcfee9a1f9",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c5_ff_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/c5_ff_rr4.wav",
+     "size": 796608,
+     "sha256": "76d6bd859bb73dfb044f524a706120c600ece3dd21975dedabab86c69feb8046",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c5_ff_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/c5_p_rr1.wav",
+     "size": 796608,
+     "sha256": "584af78d1f6eb61a48b119ad7d75c41a0c940dd4f76e85074b94a90e5b3895f6",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c5_p_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/c5_p_rr2.wav",
+     "size": 796608,
+     "sha256": "0ed1f723c5a06d5333ee824c80b3203c3c662ad30910fdb4f0f13eccedeb642a",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c5_p_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/c5_p_rr3.wav",
+     "size": 796608,
+     "sha256": "8730f993e990cf5479450e032d2e9966c7e7686a03c8af26aa43e1c32b1fd05f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c5_p_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/c5_p_rr4.wav",
+     "size": 796608,
+     "sha256": "6ce1366f65c80cd16003d6cd85431bec233240f3872b684b762727c21e596f1d",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c5_p_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/c5_pp_rr1.wav",
+     "size": 796608,
+     "sha256": "118c1133895a4858fe9a8ba388c0a2a770681eb1f79f5f2d6411c45b1ac97c74",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c5_pp_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/c5_pp_rr2.wav",
+     "size": 796608,
+     "sha256": "3a0de7d7ce005665eefb00a443b6fffafb664c034c424552c0b1b36a70a8e6ba",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c5_pp_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/c5_pp_rr3.wav",
+     "size": 796608,
+     "sha256": "48310ea0c86f8a0af807eb8fa6d59d4f820567daaecbb7026bbcff96aa69932c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c5_pp_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/c5_pp_rr4.wav",
+     "size": 796608,
+     "sha256": "7fac327ae440750527d72e3f804342d39e17e084126ea126bbe36d2086d5c62c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/c5_pp_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/db2_f_rr1.wav",
+     "size": 796606,
+     "sha256": "6a51d063354b0cdc1a6f36d97b6110a6aafb5a88bd97646999997080e0d8bb49",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/db2_f_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/db2_f_rr2.wav",
+     "size": 796606,
+     "sha256": "733f77f2acb8da9aeec5829e03429c14a651df1e8ab554d58cd34e6e0162b052",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/db2_f_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/db2_f_rr3.wav",
+     "size": 796606,
+     "sha256": "c9f44d6275e150d6769aff0f7a916e040580c183700f436b0a78639504d5d6ba",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/db2_f_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/db2_f_rr4.wav",
+     "size": 796606,
+     "sha256": "1902ef9b3f29513ffe29dc16db52c7ce78b9f25c2984fb839b309da05a19032e",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/db2_f_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/db2_ff_rr1.wav",
+     "size": 796606,
+     "sha256": "f0ec51ed1352a444ba24f8f9a7c4d489bcbe092c8784277ad978db61f7ece679",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/db2_ff_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/db2_ff_rr2.wav",
+     "size": 796606,
+     "sha256": "2c2972d436e1f6ebd3bcfe481e29123049587c3316959a9788f5088a5727388d",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/db2_ff_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/db2_ff_rr3.wav",
+     "size": 796606,
+     "sha256": "40b315c9263467f34df285b2eefa5c3fbb669d57b1e415858483cf6e285e05c2",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/db2_ff_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/db2_ff_rr4.wav",
+     "size": 796606,
+     "sha256": "6c8ee9bc162df01e1668eb60d86dd6598966b591056d6df7ce468ff28931c13c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/db2_ff_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/db2_p_rr1.wav",
+     "size": 796606,
+     "sha256": "11ec8c37d9510d1b23416a611e34c4c6212afa5d51edc51e02768b5b2350f120",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/db2_p_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/db2_p_rr2.wav",
+     "size": 796606,
+     "sha256": "d08cb139e3c21874210cfded463e42d434576cccf353dc7f18b2db312a37f7a4",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/db2_p_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/db2_p_rr3.wav",
+     "size": 796606,
+     "sha256": "44226046b4c145fcca1fb5d5901c78659c68c6726b21b691e9326a842e0f5167",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/db2_p_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/db2_p_rr4.wav",
+     "size": 796606,
+     "sha256": "2f27a6a932162821219f263bd8fdbda57d6560d885d10774314b409be93e411f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/db2_p_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/db2_pp_rr1.wav",
+     "size": 796606,
+     "sha256": "a0b622090a8fc07c369b81ed80d4bea1fb1d4e60ba9721b17a700d6d2da51ef4",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/db2_pp_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/db2_pp_rr2.wav",
+     "size": 796606,
+     "sha256": "489d19549c77d0729fa5b5fa5c25b6c4033fa144bfa858f136e859dbbd70f6c4",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/db2_pp_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/db2_pp_rr3.wav",
+     "size": 796606,
+     "sha256": "baa86ed38abdb10d28317d0ed3d47cff544b772e09c40b82cf2c3dad0f84daea",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/db2_pp_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/db2_pp_rr4.wav",
+     "size": 796606,
+     "sha256": "2c3170dcc8b191840792e2adbe7e9e6773f54535526e17b88b134141e9bf4e66",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/db2_pp_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/e2_f_rr1.wav",
+     "size": 796608,
+     "sha256": "ab8ea422e3a4210390977d750e7e441bb5d9d3fabcbed5e6702c058ca106e058",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/e2_f_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/e2_f_rr2.wav",
+     "size": 796608,
+     "sha256": "fd6a79ccccebda2b80f7b9dfabb6f953a6a060062fba484590784aa066d473f8",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/e2_f_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/e2_f_rr3.wav",
+     "size": 796608,
+     "sha256": "1a49a7dfe3c43763c5bf830bc3adb35470e93b93bfd3fd5a0d22c238df7f7fc3",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/e2_f_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/e2_f_rr4.wav",
+     "size": 796608,
+     "sha256": "a767b45fc4b0067b0dee8438269fcdf9fc69b0d8a9f6a937f8d0de5d4604b225",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/e2_f_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/e2_ff_rr1.wav",
+     "size": 796608,
+     "sha256": "139e7fa0c1f1e2263996d8664daaafaf926bff47cabf63e0c76a42b70441b2c2",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/e2_ff_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/e2_ff_rr2.wav",
+     "size": 796608,
+     "sha256": "b2d4474a427ae8a196a9d05d498f00b42277fe38ffac2c611baa4644dd7cbaf1",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/e2_ff_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/e2_ff_rr3.wav",
+     "size": 796608,
+     "sha256": "f9a03dc958f02ebd34d06cf1aeafee79b9967776979e3393fd71c5a21dc26f3c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/e2_ff_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/e2_ff_rr4.wav",
+     "size": 796608,
+     "sha256": "0e96ce6b92c4d3d99739610d3d7809e9ceb20a1cf578828b677a41c6553ae141",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/e2_ff_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/e2_p_rr1.wav",
+     "size": 796608,
+     "sha256": "f70a409ffe1c217faf793366063f5bd62f562d6add7da1a023867dd862436299",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/e2_p_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/e2_p_rr2.wav",
+     "size": 796608,
+     "sha256": "a48cab9526f7684d495e856c2afa2a30c595ab647073acce2f0ff35b7f0b696e",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/e2_p_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/e2_p_rr3.wav",
+     "size": 796608,
+     "sha256": "931527bc34035ba24d6dae54912b20598dc7b22f18e3ed9fe872a67b23edb586",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/e2_p_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/e2_p_rr4.wav",
+     "size": 796608,
+     "sha256": "eef203039344b526d4aa3c54efba50f413f6d7cee6ac691e349d6820c93e6594",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/e2_p_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/e2_pp_rr1.wav",
+     "size": 796608,
+     "sha256": "2c8d85c57e6c817cc8843592b7dddb6910fa042797e7d5fc5d498207008315cf",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/e2_pp_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/e2_pp_rr2.wav",
+     "size": 796608,
+     "sha256": "1de987dff871c3de0a767ea7607b670d5e6807f6c9edb5b6a2474453d8c43f05",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/e2_pp_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/e2_pp_rr3.wav",
+     "size": 796608,
+     "sha256": "c954ebd47ba7dcd972280f41412170ab77d3340ccb90e2387fb3125f90d0e0b8",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/e2_pp_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/e2_pp_rr4.wav",
+     "size": 796608,
+     "sha256": "f79fe80376a6a2ee9e1fa6b98b8c4008e76e08fc5a463d14823731b91606fa77",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/e2_pp_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb3_f_rr1.wav",
+     "size": 796608,
+     "sha256": "3271914e197edf34a1c366b22be633e0aaac24cb83f653afdb246ffff48ff178",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb3_f_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb3_f_rr2.wav",
+     "size": 796608,
+     "sha256": "43fc7e28552e256f094fae3fe7cac260c0cb5a6145a25515915cc11d58abfcdd",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb3_f_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb3_f_rr3.wav",
+     "size": 796608,
+     "sha256": "177019b8db61d5101b2acec691f2a4d12f6f5f20599503169d9f6a2317bd7a08",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb3_f_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb3_f_rr4.wav",
+     "size": 796608,
+     "sha256": "f090196e0c290580e51c43b5f827ffd13975345dd0cb7e14bb92ff641fe05571",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb3_f_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb3_ff_rr1.wav",
+     "size": 796608,
+     "sha256": "5dfb3de4f868be9315b6e1d024eec0c257300b5940feb4a982374dcb638f8ba2",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb3_ff_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb3_ff_rr2.wav",
+     "size": 796608,
+     "sha256": "543e1d2ebc1d8c7bce62fde1999f78ba96c8016a811d6471246bcf622b2ff289",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb3_ff_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb3_ff_rr3.wav",
+     "size": 796608,
+     "sha256": "19aa3957a32d4590c4e11940b68aac0ca55e3713f7b15c3c5101db538f5b4360",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb3_ff_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb3_ff_rr4.wav",
+     "size": 796608,
+     "sha256": "0f7c207b340091cbfe628175bee9144161249f3f96424ab37b13674af9247da8",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb3_ff_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb3_p_rr1.wav",
+     "size": 796608,
+     "sha256": "d687b3b29d292bc68a46ebecc5fd783b2636cfb3195bf8e871da82a806ec8d35",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb3_p_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb3_p_rr2.wav",
+     "size": 796608,
+     "sha256": "0342fc152b2215ad657bcd2617d634ad338095c88cc11dec328ca4ab0d1d98ea",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb3_p_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb3_p_rr3.wav",
+     "size": 796608,
+     "sha256": "a99c3445811f4a5e02e602d23e299b4dc755756fb9a38a16886f6538f633f37e",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb3_p_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb3_p_rr4.wav",
+     "size": 796608,
+     "sha256": "68f56a26d7512ddc2d306f995b448359cebd9743c81a68a26c990d0a7b8a0192",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb3_p_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb3_pp_rr1.wav",
+     "size": 796606,
+     "sha256": "6427bd5488746da6443c324807a419a83d770134fbc3cdaf0ada43aea945dbf2",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb3_pp_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb3_pp_rr2.wav",
+     "size": 796608,
+     "sha256": "4ecf1c9f793008ce3313cd4c0d042e30c3c1968074eb9b13eb0fbedffc52d90a",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb3_pp_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb3_pp_rr3.wav",
+     "size": 796608,
+     "sha256": "9a0bb819500ccb5c8cb2414914491c16bb0e16430ff737dbc2c5c1388761a12c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb3_pp_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb3_pp_rr4.wav",
+     "size": 796608,
+     "sha256": "d1674fc0e4b2af7381b4b65c11fa1b58e4d5fad1977ad2317eecd5828f4e2d4d",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb3_pp_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb4_f_rr1.wav",
+     "size": 796606,
+     "sha256": "3435959e638aadf6b9e0af6bdbad5f11b32a4cfa00d86267bdcaf8a06883ee1d",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb4_f_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb4_f_rr2.wav",
+     "size": 796606,
+     "sha256": "acd7612a8e368c36f9465046c318c2b81784bef16ee4862cd04c45b018d3262c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb4_f_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb4_f_rr3.wav",
+     "size": 796606,
+     "sha256": "dcfdf252b52fae8af90d4888ee67f57c0e99457e6982da3483c85b92392ca2ba",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb4_f_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb4_f_rr4.wav",
+     "size": 796606,
+     "sha256": "be2dad93bbff21102d0823ae6c9c999b13a69c7d5dd76a5424f8ed97593383ba",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb4_f_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb4_ff_rr1.wav",
+     "size": 796606,
+     "sha256": "f191dc384b25c6dc5dc442fde66b042dceb8d413bdb8212ac6b12bde6b5d6b69",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb4_ff_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb4_ff_rr2.wav",
+     "size": 796606,
+     "sha256": "aba7600ce2981e70951a54b7f3ce2415011803bd2710b6c4324b8c692f21c844",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb4_ff_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb4_ff_rr3.wav",
+     "size": 796606,
+     "sha256": "d116b93a06daae388dd76c399ff51bedef0ee579822db497d8b0b1ba9eabd09c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb4_ff_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb4_ff_rr4.wav",
+     "size": 796606,
+     "sha256": "cb6b1184bcaca9997d04c9545f0ed7c93100066cb65602f027bb587fa66c7576",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb4_ff_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb4_p_rr1.wav",
+     "size": 796606,
+     "sha256": "b5351c47618ef30833fd379937c78365a427c88482454dfe005ba41a350011ad",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb4_p_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb4_p_rr2.wav",
+     "size": 796606,
+     "sha256": "f40e23eb2bc397de0d6db3bd7ae6327a50bf813cecead0726b562a7f250f9cce",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb4_p_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb4_p_rr3.wav",
+     "size": 796606,
+     "sha256": "faec50141521295cc10fa6c790e53aee2b4eb87f0db87a527e6bed92b0d56786",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb4_p_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb4_p_rr4.wav",
+     "size": 796606,
+     "sha256": "f974a10f46bf203976642986509ac623f901f25abb79a7a0c374010846543d67",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb4_p_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb4_pp_rr1.wav",
+     "size": 796608,
+     "sha256": "e33ce0a4de5583e188f8ac408c8cdb86c7c889011d7d63d19a394b99fd916e2c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb4_pp_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb4_pp_rr2.wav",
+     "size": 796606,
+     "sha256": "ef7835975370c81a5c744ae254b4b5c63e49fd2c8451ba5f99149dbf7d29252e",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb4_pp_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb4_pp_rr3.wav",
+     "size": 796606,
+     "sha256": "443afda7b4bb17e7937d516a04bee5aefecc7e1e510560d7ea0a8f78f006b737",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb4_pp_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb4_pp_rr4.wav",
+     "size": 796606,
+     "sha256": "667cbef7f0bb5f379890941cb863cde9b0206c58f878f37e25ace4c580e49f80",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb4_pp_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb5_f_rr1.wav",
+     "size": 796608,
+     "sha256": "f5f3582a416bacb5536d111ebcfba80aa133cc4a956e573e4c197dc41e2de2a2",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb5_f_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb5_f_rr2.wav",
+     "size": 796608,
+     "sha256": "0f1e5e15ad49fecc0d3cadf286b38e39f60e19423ff43cb8143bc4bb7743eaaf",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb5_f_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb5_f_rr3.wav",
+     "size": 796608,
+     "sha256": "354626e9dbc126ef503ca427e0274fec7ac7bd8c44abdee5bd5e0219c0761b1f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb5_f_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb5_f_rr4.wav",
+     "size": 796608,
+     "sha256": "25a44ee76dd721f49d896404d4df42f5e2319d47dd4310a81be902192845690f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb5_f_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb5_ff_rr1.wav",
+     "size": 796608,
+     "sha256": "bedd6e334df8d64f688c8cb9e619f0151abf98239a58bf7cb7ed3f0e89050a61",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb5_ff_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb5_ff_rr2.wav",
+     "size": 796608,
+     "sha256": "54b03e6770c2f534b50196b8d6b467be6870303b6f9e279411f5287fc7c84463",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb5_ff_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb5_ff_rr3.wav",
+     "size": 796608,
+     "sha256": "ef3c170b7741684ff8f7baae5410f2d2019f2cb294fe122924af0bc45b05fce1",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb5_ff_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb5_ff_rr4.wav",
+     "size": 796608,
+     "sha256": "6ee14bea118b95ec47927e225533124b2de6d42159866757932914e676a6f435",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb5_ff_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb5_p_rr1.wav",
+     "size": 796608,
+     "sha256": "77847a5ed4ea3d8976a5c4fb44293c0b4928e41f1149ee623652e35324c8de09",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb5_p_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb5_p_rr2.wav",
+     "size": 796608,
+     "sha256": "5185cb1ecbbe02ba680ca391477d658e6e2b6ed0a15b8470556cbc253090240f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb5_p_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb5_p_rr3.wav",
+     "size": 796608,
+     "sha256": "6b3c593b09167381613540f1dcf5dcc53145f3c4c16c924db7973cba1ecc0f1a",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb5_p_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb5_p_rr4.wav",
+     "size": 796608,
+     "sha256": "b4370453f9cf09e21c31a4e7a9a52abd2b066eafca70922287300330ddf1e6f0",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb5_p_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb5_pp_rr1.wav",
+     "size": 796606,
+     "sha256": "c7995439afc4b5c2e13ebb945475cd75e1c3ed1ebe146ed3695fc0575ac62194",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb5_pp_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb5_pp_rr2.wav",
+     "size": 796608,
+     "sha256": "54599ec68c124711da2b42db34512d9915c161380944d1d256cb1f3caf1e154d",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb5_pp_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb5_pp_rr3.wav",
+     "size": 796608,
+     "sha256": "6b68d4eb6bd2a2597bd979ceae3a9f379b9127f4aea01b35e4aa09d6a796f38f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb5_pp_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/eb5_pp_rr4.wav",
+     "size": 796608,
+     "sha256": "9d73eb46926211e7e0908bb19ba455399141802bc8a073c7a3059263be50450f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/eb5_pp_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb2_f_rr1.wav",
+     "size": 796608,
+     "sha256": "ae7199b00fad32a084d3195031fbd8be10713ba9de4b03a27f5c99aaee6eb260",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb2_f_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb2_f_rr2.wav",
+     "size": 796608,
+     "sha256": "e4e86c63e4da9e695b077e22fba2b4611c0f27d308d75db05a37796ada5aab82",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb2_f_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb2_f_rr3.wav",
+     "size": 796608,
+     "sha256": "20a19ba103613fb1922dee6f3487afadb2a47428544a1a85a582fca2bd3f72b3",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb2_f_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb2_f_rr4.wav",
+     "size": 796608,
+     "sha256": "40e2e782b1a524b1963e8f10e23dbf6d9e47d694cd4ed066098b0f3476f8f029",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb2_f_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb2_ff_rr1.wav",
+     "size": 796606,
+     "sha256": "83f66f8a4146d23bbfaae2db48ba917951d0d36ffabf35e35c9e2e794f96ab58",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb2_ff_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb2_ff_rr2.wav",
+     "size": 796608,
+     "sha256": "2ae3e174a4fcb4c05d82626a848f83a361c67bfe9f4ae57a05a4703853516bac",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb2_ff_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb2_ff_rr3.wav",
+     "size": 796608,
+     "sha256": "44103df05c223964cd223730fe3b0375e90ccc5a2797d365f436d78db7daf9d7",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb2_ff_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb2_ff_rr4.wav",
+     "size": 796608,
+     "sha256": "ef9f7a10e71b73d3dc17f98be1b09297a2545ce3e316160e38373c265cc77dd6",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb2_ff_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb2_p_rr1.wav",
+     "size": 796608,
+     "sha256": "28c2e486a3899ec650c7d59780acccd3ae37b322b9b4ff6190a93e6bff141ee9",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb2_p_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb2_p_rr2.wav",
+     "size": 796608,
+     "sha256": "67c102fe311f1b84f0075fdbeb8a6e747cbf208a9fa1aa7069865ea69a2b6b3f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb2_p_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb2_p_rr3.wav",
+     "size": 796608,
+     "sha256": "b572901a2f8242555b6fd551bf2201df6eea5ec1b9a2a3b9793a0643b3422b9e",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb2_p_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb2_p_rr4.wav",
+     "size": 796608,
+     "sha256": "941694eee583f2a2fa8d6bf256daf2e7ea25d9b5f4c0126463c8a8c23a54ed38",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb2_p_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb2_pp_rr1.wav",
+     "size": 796608,
+     "sha256": "5813fbcfe3a54da388e3c72d7b3067a00d9bfdb961644d08f5274d89e139afc7",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb2_pp_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb2_pp_rr2.wav",
+     "size": 796606,
+     "sha256": "7a2e0e2010e591d36637278402b68c71963eac59062548096d3cf6ef456c1cc0",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb2_pp_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb2_pp_rr3.wav",
+     "size": 796606,
+     "sha256": "ea3c9a9cc0fe7d9e12188d71f83e1754fd382f268fcaceb52c1694aa4f81eebc",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb2_pp_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb2_pp_rr4.wav",
+     "size": 796608,
+     "sha256": "79b04cb476b0eeae68e22a305026f94ef1eb015a5efd441ea34fcac2ddca2964",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb2_pp_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb3_f_rr1.wav",
+     "size": 796608,
+     "sha256": "595b0f1c18147c72e1cf3e894afdcdd09a5a21922f09d17072eab95bbbf15a09",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb3_f_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb3_f_rr2.wav",
+     "size": 796608,
+     "sha256": "b956020319e370356af5a9efd789072dcd3869b84ea622d6dc884054d25dc70c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb3_f_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb3_f_rr3.wav",
+     "size": 796608,
+     "sha256": "de3e18e1888ed597f961eb861451980cd9156ec1e4fa8f9704989ef4073d3335",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb3_f_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb3_f_rr4.wav",
+     "size": 796608,
+     "sha256": "baf82040f9f9e5b676721186eb222f0ebecf596b1cfed1788a67a1b1244b7af6",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb3_f_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb3_ff_rr1.wav",
+     "size": 796608,
+     "sha256": "2bdcb9be08d75177a8d220591e6fd37430d9f13d72563e5a83d0b7721f4054f3",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb3_ff_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb3_ff_rr2.wav",
+     "size": 796608,
+     "sha256": "7565673fd60d9aeea4f6c6b783b18fcb0599a38e4221fbff7b38f087fe3aa817",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb3_ff_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb3_ff_rr3.wav",
+     "size": 796608,
+     "sha256": "32f78c22f1f15652e92e5141c568f060ac3e09dfc4019bb6d7c6154796b5bbd5",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb3_ff_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb3_ff_rr4.wav",
+     "size": 796608,
+     "sha256": "6b597727d71c1a7172e7406778bbab5af48fba9b045732801edc37b4a8905a50",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb3_ff_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb3_p_rr1.wav",
+     "size": 796608,
+     "sha256": "4c605f3229d4f43c9ca178c6284741e957f2732886df78aeccf8d862d001b77b",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb3_p_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb3_p_rr2.wav",
+     "size": 796608,
+     "sha256": "5d41331bd0a9dda83d32c3ed4bea0024576e4db7b234ebf05896cc90ba34b610",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb3_p_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb3_p_rr3.wav",
+     "size": 796608,
+     "sha256": "f08490536c08fe83745d8f08e2666de58e0b22110354827cebce676587e63a99",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb3_p_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb3_p_rr4.wav",
+     "size": 796608,
+     "sha256": "0cea229426a7e76172c7e77b4cf52ebc0408f76c59c2f50d3ae1d16009f6d169",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb3_p_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb3_pp_rr1.wav",
+     "size": 796608,
+     "sha256": "4922d0bbf351d42ffe13a0053096a899911a41643aeee74626c20ce397d24f1f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb3_pp_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb3_pp_rr2.wav",
+     "size": 796608,
+     "sha256": "c39805e7f994d9641860e825c7b302441b3990ff6088b893bf37d0cc8a97905e",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb3_pp_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb3_pp_rr3.wav",
+     "size": 796608,
+     "sha256": "f75ab5f4fb262fdb16f94736a4f1466dcf343ff4398441cd9ace3ab8cf3f4464",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb3_pp_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb3_pp_rr4.wav",
+     "size": 796608,
+     "sha256": "12e244684beb8ca9ff87096eb2a92863dfd99cff701978cc33aa2c7a7b79eac5",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb3_pp_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb4_f_rr1.wav",
+     "size": 796608,
+     "sha256": "20d23297773af684643e205527dca55807edfbe62c2550900c26c05cbfd076ad",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb4_f_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb4_f_rr2.wav",
+     "size": 796608,
+     "sha256": "1d8bb141ce20bbea05fbd7b7cc0f38f2f941dd958ba1722cd40de003b570c12c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb4_f_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb4_f_rr3.wav",
+     "size": 796608,
+     "sha256": "05edc6bec13b91e75c26182763c764226a5748dd7f9c38667595c6f2890d32d9",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb4_f_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb4_f_rr4.wav",
+     "size": 796608,
+     "sha256": "7ce0d5bcd71be3a98f4b06258e3274b8d1fcd71c37a59cf39728ada3f9db4b22",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb4_f_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb4_ff_rr1.wav",
+     "size": 796608,
+     "sha256": "cd40ac87265bc6847a24852e7bace11a49ba31ab35fe12090fa1f41110420784",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb4_ff_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb4_ff_rr2.wav",
+     "size": 796608,
+     "sha256": "ad18a14ef6096185abb99cdc821a2d1dc3b0b69f13a7ecf84231442fb53bf5eb",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb4_ff_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb4_ff_rr3.wav",
+     "size": 796608,
+     "sha256": "202f28cae0a3afc0612d1592e55f6e7c9fc941080fbe7225694232faefe320bb",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb4_ff_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb4_ff_rr4.wav",
+     "size": 796608,
+     "sha256": "46248082a91fbdd55437a6d2b1fd9434d627857495109baa8cbee2497e5d41a0",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb4_ff_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb4_p_rr1.wav",
+     "size": 796608,
+     "sha256": "efb3c05ed932e3ae68af8d82bbad70fa4e82792dbe4a7d35b285ef7405afb0b7",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb4_p_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb4_p_rr2.wav",
+     "size": 796608,
+     "sha256": "111a16d302af6056a8aa74fae35c4c554cda50e25490539fc6b07f8cefc2d065",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb4_p_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb4_p_rr3.wav",
+     "size": 796608,
+     "sha256": "0a1691f43357170a53d4bbec66e708e7fd65609759be2897d12397b998830af5",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb4_p_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb4_p_rr4.wav",
+     "size": 796608,
+     "sha256": "fffec0c5b2611705599f03ef6a451c0b222f5757f1c8d42683cd036819d2b776",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb4_p_rr4.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb4_pp_rr1.wav",
+     "size": 796608,
+     "sha256": "7d96497846f15bd7aac95cdd08174e3454f66a48799a9519a8996a70f3d77ad0",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb4_pp_rr1.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb4_pp_rr2.wav",
+     "size": 796608,
+     "sha256": "270c73abd34ddeffb4e23a29d734e85a0b9a277c944ce099eaf9cbadcab61ace",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb4_pp_rr2.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb4_pp_rr3.wav",
+     "size": 796608,
+     "sha256": "e62ac7c09c1ec0db2d471a2cf15de4f70ab8f2c68bc41fd7cd936a27521f82a4",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb4_pp_rr3.wav"
+    },
+    {
+     "path": "growlybass/sustain/gb4_pp_rr4.wav",
+     "size": 796608,
+     "sha256": "b94d16b129f53e0d24312df4d4e285cd1fd67ec30a87464c6330c92587164ac4",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.growlybass/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6/sustain/gb4_pp_rr4.wav"
+    }
+   ],
+   "bank": {
+    "format": "sfz",
+    "title": "Karoryfer Growlybass",
+    "ratings": {
+     "bass": {
+      "measure": {
+       "refs": "ebass-freepats",
+       "notes": [
+        "E1",
+        "G1",
+        "A1",
+        "B1",
+        "D2",
+        "E2"
+       ],
+       "when": "2026-12-01",
+       "candidate": {
+        "spectrum_db": 14.55,
+        "attack_s": 0.02,
+        "decay_db_s": -12.1
+       },
+       "current": {
+        "spectrum_db": 20.76,
+        "attack_s": 0.01,
+        "decay_db_s": -19.5
+       },
+       "ref": {
+        "attack_s": 0.015,
+        "decay_db_s": -1.8
+       },
+       "pass": true
+      },
+      "ab": {
+       "picked": "candidate",
+       "by": "measurement, no ear: blind LTAS distance of the mastered phrase to the ebass-freepats references, A 13.56 dB, B 18.90 dB (closer wins, same inside 1 dB)",
+       "when": "2026-12-01",
+       "against": {
+        "type": "ebass"
+       },
+       "phrase": "0:C#1:4 4:D#1:3 8:F#1:4 12:G#1:3 16:B1:4 20:C#2:3 24:B1:4 28:G#1:3 32:F#1:4 36:D#1:3 40:C#1:4"
+      },
+      "verdict": "positive",
+      "note": "measure pass, blind A/B picked candidate",
+      "rated": "2026-12-01"
+     },
+     "electric_bass": {
+      "measure": {
+       "refs": "ebass-freepats",
+       "notes": [
+        "E1",
+        "G1",
+        "A1",
+        "B1",
+        "D2",
+        "E2"
+       ],
+       "when": "2026-12-01",
+       "candidate": {
+        "spectrum_db": 14.55,
+        "attack_s": 0.02,
+        "decay_db_s": -12.1
+       },
+       "current": {
+        "spectrum_db": 20.76,
+        "attack_s": 0.01,
+        "decay_db_s": -19.5
+       },
+       "ref": {
+        "attack_s": 0.015,
+        "decay_db_s": -1.8
+       },
+       "pass": true
+      },
+      "ab": {
+       "picked": "candidate",
+       "by": "measurement, no ear: blind LTAS distance of the mastered phrase to the ebass-freepats references, A 13.56 dB, B 18.90 dB (closer wins, same inside 1 dB)",
+       "when": "2026-12-01",
+       "against": {
+        "type": "ebass"
+       },
+       "phrase": "0:C#1:4 4:D#1:3 8:F#1:4 12:G#1:3 16:B1:4 20:C#2:3 24:B1:4 28:G#1:3 32:F#1:4 36:D#1:3 40:C#1:4"
+      },
+      "verdict": "positive",
+      "note": "the rating of role `bass` (the same definition, the same measurement): measure pass, blind A/B picked candidate",
+      "rated": "2026-12-01"
+     }
+    }
+   }
+  },
+  {
+   "id": "ergo-eub",
+   "kind": "files",
+   "required": false,
+   "for": "instrument bank: electric upright bass, pizzicato (definition bass.eub.ergo.pizz), the baby bass of the Latin genres",
+   "licence": {
+    "name": "Creative Commons 0 (CC0 1.0)",
+    "spdx": "CC0-1.0",
+    "checked_on": "https://shop.karoryfer.com/pages/free-samples",
+    "checked": "2026-12-01",
+    "terms": "'All our free sample libraries are under a Creative Commons Zero license. Older downloads may include a less permissive license, but we changed that and now they are all CC0.' (the publisher's free-samples page, which lists Ergo EUB); the repository's LICENSE file is CC0 1.0 Universal"
+   },
+   "author": "Karoryfer Samples",
+   "page": "https://shop.karoryfer.com/pages/free-samples",
+   "root": "bank",
+   "path": "ergo-eub",
+   "size": "127.3 MB",
+   "search_hint": "Karoryfer Ergo EUB sfzinstruments github karoryfer.ergo",
+   "files": [
+    {
+     "path": "ergo-eub/LICENSE",
+     "size": 7048,
+     "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/LICENSE"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A0_1_f.wav",
+     "size": 1143648,
+     "sha256": "10d7d2ef17016758b37344a07c841660c5b4807c7dc14bf627570b7d7f749857",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A0_1_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A0_1_mf.wav",
+     "size": 1097024,
+     "sha256": "092162cc5ac069dd913f7a5f22a67e9b751f4b33778169c61dd39efe08f34359",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A0_1_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A0_1_p.wav",
+     "size": 1299808,
+     "sha256": "84abdbf5402294e720cd356033e56696c875d24a9c54601e91d65ac4b39d8bd4",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A0_1_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A0_2_f.wav",
+     "size": 1279560,
+     "sha256": "d828e3131b3d4a672f85f7f72cb0f26ee83518d039ebfcf4e8a21a56abf1e04d",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A0_2_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A0_2_mf.wav",
+     "size": 1127804,
+     "sha256": "8b5e9146910766058efdc549e0558a73ba95fb74568c33fdbd0a243b56074a77",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A0_2_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A0_2_p.wav",
+     "size": 1284036,
+     "sha256": "96aeffb7a2fe99d64515ac749a69ee344b6eb8b1706287ef1bdbaa065107cf8c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A0_2_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A0_3_f.wav",
+     "size": 1226596,
+     "sha256": "ba32afc6491c8874fb0b05f7603e1245e4de7f20124f5c8cdbe5c231aef7d8dc",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A0_3_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A0_3_mf.wav",
+     "size": 1035516,
+     "sha256": "8dad3e573e30654d869300dbeb01d268fc4f42c27a4b32fcbb4c9e42badae575",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A0_3_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A0_3_p.wav",
+     "size": 1537176,
+     "sha256": "413853915a15fcc73471ab52bfafd85d75168c1f565d639e12649ddce96a94dd",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A0_3_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A0_4_f.wav",
+     "size": 1340248,
+     "sha256": "ed2a8e7123c529994107d5bfcbb1879efa75433e55188b3ff948b14d21ecf9b3",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A0_4_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A0_4_p.wav",
+     "size": 1131428,
+     "sha256": "e0a9238690c32520e8aa99bcf666e23e3929ea6b05feb0207d4216e5a6c2f0fe",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A0_4_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A1_1_f.wav",
+     "size": 684440,
+     "sha256": "8af83868763b527d84bed7b2c48eadbd2cdbe33d7a3e3284e7a8428791368c46",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A1_1_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A1_1_mf.wav",
+     "size": 700816,
+     "sha256": "8e763daa3f8a46c43e6df22e96baa8ed1ce9079d5c17e9ac02cb867c491bc591",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A1_1_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A1_1_p.wav",
+     "size": 716644,
+     "sha256": "687b2e8577c1949e45b3c0def736bd06fb8faddd8d67719ba62cc8b188c06dcb",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A1_1_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A1_2_f.wav",
+     "size": 688672,
+     "sha256": "377a7da9639487bddf37af836c59efa20decee7e3ae1702402e13d56ea8cf3af",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A1_2_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A1_2_mf.wav",
+     "size": 779780,
+     "sha256": "f4371592ff3a61d3cdeede45dc6d9681cd024148423dccfb1438b7c6aa94e55f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A1_2_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A1_2_p.wav",
+     "size": 745348,
+     "sha256": "c09a97becd68084bd0c54aa612002257a3cdc6fd0ea01991f9c5807aa83fae82",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A1_2_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A1_3_f.wav",
+     "size": 671500,
+     "sha256": "c8b701bbe809688faa97b8acf0f066a7dd383a56e6850794939fc254bba3b572",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A1_3_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A1_3_mf.wav",
+     "size": 743944,
+     "sha256": "5322b8f054e00d839ff74e7f7d04016efced21d986c22a381cef8027d6162a41",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A1_3_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A1_3_p.wav",
+     "size": 760848,
+     "sha256": "1b73b4c1e27d491f3448ef5b9c09883a5eeb8ca12dbd875746689cf25172b284",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A1_3_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A1_4_f.wav",
+     "size": 841356,
+     "sha256": "eb93486ba8849d680e3f3b30d0bac0ea17ab7bf31edaff9f56f1fdcb516a9643",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A1_4_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A1_4_mf.wav",
+     "size": 715312,
+     "sha256": "2c937b8b3aa3d0db68c6318b5e5c01afd9c5b7b2dbda824eb62c651742877e2f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A1_4_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A1_4_p.wav",
+     "size": 782608,
+     "sha256": "6d34262b04756bbb5543ec58bf5663667723026a6821efbc5f8e294bcdf5b0de",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A1_4_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A2_1_f.wav",
+     "size": 658932,
+     "sha256": "7920ee17e8d84415ec14189f1dc6ecb1749f7d03348ec273884f35fc7d406fbc",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A2_1_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A2_1_mf.wav",
+     "size": 530464,
+     "sha256": "cbb479d4b38cad9e0c9b93c25fe9732ebbfa6819912a7a23a41f95451d19f6e9",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A2_1_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A2_1_p.wav",
+     "size": 546504,
+     "sha256": "ff262f8fe7ecc6a630f51eeae04156c7d96daa103c938a5f87d4c1e10197cf2c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A2_1_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A2_2_f.wav",
+     "size": 590012,
+     "sha256": "37c2c9a83a470275848b69a2946aa3796299609e3d19c54c41a73dcd8a6863ce",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A2_2_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A2_2_mf.wav",
+     "size": 530640,
+     "sha256": "78242576b902f15f8245969b6827065c4bc2bc45fa14cdea2268c9bd0f5ffc22",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A2_2_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A2_2_p.wav",
+     "size": 465556,
+     "sha256": "eb1cbd313d6a5c2473b1396f16edaccc01d0ba9246e05ed6e659c98b89674cbd",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A2_2_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A2_3_f.wav",
+     "size": 576332,
+     "sha256": "8e488bcaead40e746372bba5b04c08483e3697cdc0220d6279e48c1818ad805f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A2_3_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A2_3_mf.wav",
+     "size": 510796,
+     "sha256": "5787766992551028905f31ca616f1899207608580a0be0ac18bb2cb9fc8dd3ab",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A2_3_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A2_3_p.wav",
+     "size": 551464,
+     "sha256": "d5105ecaeee05e6b4065760d1e7cb75929d8f9138f4486cd422673c0b6c1bd7c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A2_3_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A2_4_f.wav",
+     "size": 560088,
+     "sha256": "1779fb4434aff48fea8fed9089012c6d3bd9ae1847e34ace80cfdeaf8c9d0336",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A2_4_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A2_4_mf.wav",
+     "size": 497140,
+     "sha256": "01eae17e8b5b416e8cf2d78dd002e4b212f3f284f6f7947b9564a4a846087508",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A2_4_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/A2_4_p.wav",
+     "size": 540636,
+     "sha256": "a02a061359ecc47958765a0e893b2b728385b6688afc7b4978b8194b308fb8e6",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/A2_4_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C1_1_f.wav",
+     "size": 777920,
+     "sha256": "477b26137d69a08c16d23a492ebe270bcd4312841b28fdbcedb2230e04fa692e",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C1_1_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C1_1_mf.wav",
+     "size": 1085596,
+     "sha256": "7204a188bab8395e3d13e1a1ab10a38fb08ea0d42fdce6cc5ef8bfa8eb776e8c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C1_1_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C1_1_p.wav",
+     "size": 1246772,
+     "sha256": "9eb72347f20f8453209962958d2bec53472936227c3ef4169516b53db54c8ed5",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C1_1_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C1_2_f.wav",
+     "size": 967868,
+     "sha256": "3aab36e7826745e710ac7f50d83472ccb2dc67e231a9f746be8f4a15af72ea27",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C1_2_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C1_2_mf.wav",
+     "size": 1143852,
+     "sha256": "014f341615dea20938918ce83e4d2db8a8cecf9eadf8df3ca5f088a92534e944",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C1_2_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C1_2_p.wav",
+     "size": 1289160,
+     "sha256": "04c10eef208050f16c1aae2af6617313626c03867ab4791b8918ca8b07843518",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C1_2_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C1_3_f.wav",
+     "size": 1050968,
+     "sha256": "07a9c637f8af02c145ab7d16b545f72093f6c583131ac7470cf0dc4bbc1f2bfd",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C1_3_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C1_3_mf.wav",
+     "size": 1105132,
+     "sha256": "1c97fdab9cbb765fcb5894c5a40e011f2bd38ef104852e9bc5330acae1e544a6",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C1_3_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C1_3_p.wav",
+     "size": 1528904,
+     "sha256": "7edbd049c5ddd9f0863f5bee8c313ec1f24cfb97a66096217e2288949ea78542",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C1_3_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C1_4_f.wav",
+     "size": 1302312,
+     "sha256": "441734a7af8f0427b59e040cf3d3180c4b622d473c50412da253f13d4127b775",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C1_4_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C1_4_mf.wav",
+     "size": 1018792,
+     "sha256": "c0dc90197de502a32170bb63bf5e0f2fe12280c6e44467c2872c5264f95c59a1",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C1_4_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C1_4_p.wav",
+     "size": 1074140,
+     "sha256": "721bb4efca022f1e66ff6e6f4f15228b40f41251e0834d37af45c71ddc761fe2",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C1_4_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C2_1_f.wav",
+     "size": 536868,
+     "sha256": "1b98fc44317008187f2866529aec93ad5313fc180fe78ecaaae9b1e62a2eab2b",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C2_1_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C2_1_mf.wav",
+     "size": 613660,
+     "sha256": "a2f1bb3c89e81355bbdfe9732378339c8c4635f5165372d423a2db0fce70273a",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C2_1_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C2_1_p.wav",
+     "size": 655848,
+     "sha256": "4a5959857065e4afd1d48a8cf6fcc8feac0f6376a6e855e289416f4372261631",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C2_1_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C2_2_f.wav",
+     "size": 605820,
+     "sha256": "06c1d63bf9f6c4126ccf96944153be5eaeaaa512dead8b4f1b6e05f20dbe8d89",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C2_2_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C2_2_mf.wav",
+     "size": 637272,
+     "sha256": "83c9715b20287e079fdb1ef858351981c43232a5627bf6f02dbd33e795ba8822",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C2_2_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C2_2_p.wav",
+     "size": 665024,
+     "sha256": "171b081da9044ed9a0d5d338a712aa31a0b3303577b739b4140ff3b0ebb6549f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C2_2_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C2_3_f.wav",
+     "size": 566848,
+     "sha256": "774317df2b07ebce21479f4ba70b21f87e2d3aed3b071a83da843ab2a491eb4d",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C2_3_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C2_3_mf.wav",
+     "size": 698908,
+     "sha256": "e3fd699949866af1b01f9d7e205cdc3b86a3bec87c33fc16392fd75df77ef199",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C2_3_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C2_3_p.wav",
+     "size": 713904,
+     "sha256": "df473be8701526923592b0c8c9165edcdf0a86fadd2c405ce2434996623d6a40",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C2_3_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C2_4_f.wav",
+     "size": 561584,
+     "sha256": "f55e0e439e74edd124c82c82f383ee7aba8a2cd00e50068784aeac6c6421fc6b",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C2_4_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C2_4_mf.wav",
+     "size": 707692,
+     "sha256": "5c11f509d84b8c170ba2d21397bd9cc502e74d7c86e06f41d6756508f6969df5",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C2_4_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C2_4_p.wav",
+     "size": 666764,
+     "sha256": "47cfe6d4160ccceefc208f3b736bd2653f98c957b6356646610329d1aecfb46c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C2_4_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C3_1_f.wav",
+     "size": 407848,
+     "sha256": "b00c5251536585e87b9ce82235c446c9385e8a19fbee9a51a10897d365783b68",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C3_1_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C3_1_mf.wav",
+     "size": 371912,
+     "sha256": "56b6357c8443c86a3c464b05eda7b7361d8a36fe9dffe1ffd6673234330bc4e1",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C3_1_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C3_1_p.wav",
+     "size": 346480,
+     "sha256": "e22f8dd35c8f5cc17943f2018a1ec730ba7ce200fd023a11f43632ef7d5ab5e9",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C3_1_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C3_2_f.wav",
+     "size": 374632,
+     "sha256": "d2fd629d86199d0802ff43c1b1c7b2526b77596a9e8c197b9fa28b0ceda6b459",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C3_2_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C3_2_mf.wav",
+     "size": 417416,
+     "sha256": "e60830a2974ed24baead55f7af540300ff16ea069493ecd4b7f6a3dc460f12ee",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C3_2_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C3_2_p.wav",
+     "size": 448552,
+     "sha256": "5f325a400219fd5cdb7dc3fde92df4e0caaf6234edcc26b752c422d226c71703",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C3_2_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C3_3_f.wav",
+     "size": 413280,
+     "sha256": "503c5d22c21398c6a42637ebedb560dcc8b4b699b840840ae18de06cf3d7232c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C3_3_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C3_3_mf.wav",
+     "size": 398356,
+     "sha256": "a23f6f3bab61a9af8b1f9a4e12af26b1328f838eabfce1530b588ac88943f302",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C3_3_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C3_3_p.wav",
+     "size": 486596,
+     "sha256": "7a010b749aacc599ed0e5393aa3bc1cb780c551e5bbac2788d6fd7f0dc13db18",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C3_3_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/C3_4_p.wav",
+     "size": 410672,
+     "sha256": "1770b68ef11f2c2d7f2d11e4fed978ea9afa997667525bbd81075dd845491a66",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/C3_4_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb1_1_f.wav",
+     "size": 733676,
+     "sha256": "5bf695ba0af94a9dbab273403b7c69b047e650f4261a9b6b43dbf72a39729dd5",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb1_1_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb1_1_mf.wav",
+     "size": 800216,
+     "sha256": "018ed244bdb0b0f0e392154107d32e6b72243f0340c6096dbd3be49313244f0d",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb1_1_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb1_1_p.wav",
+     "size": 842160,
+     "sha256": "96a0361264d2dee9fe3063904859e68c6ccc1ea870a6a4c8a177fac0104369ca",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb1_1_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb1_2_f.wav",
+     "size": 778228,
+     "sha256": "82b026d2b5ded7986bf6abf2b313ac04f4459662cd3450a08cccf2fa4f6b97cb",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb1_2_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb1_2_mf.wav",
+     "size": 812560,
+     "sha256": "3b4ea07f1d7913c373723396de4b87a659cbe92d325b9d5f1a92b450730c2aef",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb1_2_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb1_2_p.wav",
+     "size": 893332,
+     "sha256": "01fb01adf509e55bd839049fc86a49c97747dfe9f89463f2b34095efa2561023",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb1_2_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb1_3_f.wav",
+     "size": 872132,
+     "sha256": "8ebfe512089d10cc2ead82c0f39fe2eebbe62231a09d35b5d3f847d7decf5226",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb1_3_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb1_3_mf.wav",
+     "size": 852364,
+     "sha256": "42fa42ccedbd7546cf012a18e54b0d2efa5184d69a52668cd5494f152e6c263d",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb1_3_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb1_3_p.wav",
+     "size": 781500,
+     "sha256": "24d0d321b7b6304c96618e8115044171c1ffc7583133651cf733f2d2eea3122b",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb1_3_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb1_4_f.wav",
+     "size": 687256,
+     "sha256": "60a44c6c614994cc0f3e89dcf871aaed65bf96f7417d40e07d8c8f374b5f9497",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb1_4_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb1_4_mf.wav",
+     "size": 872104,
+     "sha256": "4172d8af565d82f6e06a27f91d64e0937cd5b138c78406908c235908e03a5b0b",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb1_4_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb1_4_p.wav",
+     "size": 813884,
+     "sha256": "4eed65eab2ad0dc8c746ec7c6bbc4c8e0659eec5fd71be738f6c19106620c3b5",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb1_4_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb2_1_f.wav",
+     "size": 553736,
+     "sha256": "0d616cacf0ea1a861277a58d2051a5b669ac4c80f8614e0b4e35cbcde48c1934",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb2_1_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb2_1_mf.wav",
+     "size": 600944,
+     "sha256": "5733cfe3e4679e64cac75f4f07d765cb4aeb55a249721466ea4ea54b7e812be6",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb2_1_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb2_1_p.wav",
+     "size": 655704,
+     "sha256": "4b50e339ddd25ab3ab92871063a7332350db76e04cef820ce4c776af606154f1",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb2_1_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb2_2_f.wav",
+     "size": 639300,
+     "sha256": "5b10d281793341474f5d9f0a969cc5c22b347568b0ed32e311255755c3e9ba2a",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb2_2_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb2_2_mf.wav",
+     "size": 693900,
+     "sha256": "cab3185bb639cdbc27aef81f7d4ddb38410427b6a90068f5364ea074c247833b",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb2_2_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb2_2_p.wav",
+     "size": 603088,
+     "sha256": "6b8cbc9752bac8a042388ed5c1de20e44c11b9bce97f3dd3ea3b261f7692ffb5",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb2_2_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb2_3_f.wav",
+     "size": 626740,
+     "sha256": "9e11e804d8c97f351df2bc37a5114a8ae53005b84918ae293de05a0cad2004e0",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb2_3_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb2_3_mf.wav",
+     "size": 640324,
+     "sha256": "cbe3f7c3c0b37579cd9b7fe54e7d5ebf80f087a4a7e893940ebf959a73e12739",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb2_3_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb2_3_p.wav",
+     "size": 628404,
+     "sha256": "9ae569f5edace0669cfacdf6d2463e66f6d36a9fb3e0c32408bf8b84b6c03d0f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb2_3_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb2_4_f.wav",
+     "size": 905208,
+     "sha256": "fd4c5825d85c8b8bd21c603c066bc8997b2ce3a58abff34cc6abb164ba9e91ff",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb2_4_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb2_4_mf.wav",
+     "size": 557468,
+     "sha256": "d15c6e50b2a32151758e57c7b0069ae1c78fa6c9f079ff05d9f6549f4519d3be",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb2_4_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb2_4_p.wav",
+     "size": 580520,
+     "sha256": "51fcd1e3aba4ced166425365f71bad8c75d76a2c8683a209c58b775ca9a70838",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb2_4_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb3_1_f.wav",
+     "size": 410576,
+     "sha256": "f932b957d118ad912d8006514e48f2674ff5eebbdf617ec89ef85c8bfdea8f3f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb3_1_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb3_1_mf.wav",
+     "size": 385060,
+     "sha256": "f53a62853b9edf8ab6458fb166fedb8750f71e9e1e8abe45796381d131f0c129",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb3_1_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb3_1_p.wav",
+     "size": 281112,
+     "sha256": "8768799f902410a2761de63da5f55e0cbe34a55fe5446bb456106c7d0440cec3",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb3_1_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb3_2_f.wav",
+     "size": 374812,
+     "sha256": "1889a6efe9a5272e18785c2d1609c8758e9b5a2f5a7bfc2fc0d11b9ba7470495",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb3_2_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb3_2_mf.wav",
+     "size": 331060,
+     "sha256": "c802c0f3f0b2bd2993d18bac7497dd398737b92a06729e455b4a7b5d2c243da8",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb3_2_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb3_2_p.wav",
+     "size": 291908,
+     "sha256": "92527a2091685d963abb660595ae66f36e17e8df685a9bbac0a218c09e3306a5",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb3_2_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb3_3_mf.wav",
+     "size": 416432,
+     "sha256": "44471b940ea500a1ca8b23a6e991f68fd2614cae0a2b04e113f35aff7150cc61",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb3_3_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb3_3_p.wav",
+     "size": 331240,
+     "sha256": "a30e654ebbed7a04160158fa9ca5a9874d2c9abb2bd2d0ff5de40cbd09a97cd7",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb3_3_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb3_4_mf.wav",
+     "size": 331016,
+     "sha256": "e68972130b71fb1217c41da2549cea48c693b198be78f95871dac8e486dc418a",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb3_4_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Eb3_4_p.wav",
+     "size": 295156,
+     "sha256": "f64c964ad1b85b139b15f0dd2f0d9630760a9ee95a7e0de57a721d74f5137f7c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Eb3_4_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb0_1_f.wav",
+     "size": 1350592,
+     "sha256": "8e4adabe5cce1ff45337bbd8d94b660acfaf10fe5a7e3c8a41c5a03ea1833963",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb0_1_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb0_1_mf.wav",
+     "size": 1014024,
+     "sha256": "4310fa2710aefe6745873c86ad4fc2e2838fa13abcef822bec9e4aa92165b339",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb0_1_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb0_1_p.wav",
+     "size": 1258284,
+     "sha256": "a411429fa88e10bde49eb5c424e3b2ad1a11d73b1fd91ab2af3a7ef5c92390f7",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb0_1_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb0_2_f.wav",
+     "size": 1517480,
+     "sha256": "2b6bd5a0318ba4f4899ccd571f61d9fb67c9a5a04e8b41057347174b4981d28e",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb0_2_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb0_2_mf.wav",
+     "size": 1219984,
+     "sha256": "eec87ed30c9b53cafda71ba8e98653b3a19021ea62371a43cb1a24cf367e9703",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb0_2_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb0_2_p.wav",
+     "size": 1101316,
+     "sha256": "8a0f95a21b4c054333d27381ac9f6ad0bad2896512b1190f776766f02e366f1e",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb0_2_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb0_3_f.wav",
+     "size": 1629868,
+     "sha256": "7f448b7dc115fc688dc0edd3a04168d478d68149c65a698d576206eea9bcc82d",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb0_3_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb0_3_mf.wav",
+     "size": 1231620,
+     "sha256": "76d4a372b9a8453f1357c554c67c5d9d836db5c64de9e73a91db7c971686fb32",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb0_3_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb0_3_p.wav",
+     "size": 1093752,
+     "sha256": "e292d490068394a54763f1dc94b55385d3f29f3d2242a09da4fc4fc05c54195a",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb0_3_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb0_4_f.wav",
+     "size": 1323376,
+     "sha256": "283cc4f6e01faaa8d0fca962bf9d0157ae5554417052c848b584735925c4b6c4",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb0_4_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb0_4_mf.wav",
+     "size": 1201808,
+     "sha256": "7e55af12032774ef3fed007812adabd1101886c29b403b0421a9e4348ecfc9a0",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb0_4_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb0_4_p.wav",
+     "size": 1134392,
+     "sha256": "4791e669a0fea8468cc5d1730bac3d49ccd495efe41d2782df7b22fc46e8fde0",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb0_4_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb1_1_f.wav",
+     "size": 710328,
+     "sha256": "b3261d8393c90cec98628e836c65d654e3c4c4a462c855a38890f7ab266217ce",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb1_1_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb1_1_mf.wav",
+     "size": 812872,
+     "sha256": "d60d1b6d6c0c30bd34b561fbd7fce17441467e3cc682baba2f9ee8fd1db5897b",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb1_1_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb1_1_p.wav",
+     "size": 788620,
+     "sha256": "7d96fd962e1d78f17d3dfc678c7426391589221171106c1b13d6edb677a29de7",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb1_1_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb1_2_f.wav",
+     "size": 778828,
+     "sha256": "c75870249b947c480fe024c53ce7045e964a11169e81fa4984916fc5184a633f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb1_2_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb1_2_mf.wav",
+     "size": 755396,
+     "sha256": "2b59046d8f4b3d65f87adcdaa95d4ff676a7da745c49c2f1ef8ba73eb2eee6aa",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb1_2_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb1_2_p.wav",
+     "size": 808124,
+     "sha256": "a1f71c7e168b409593dc055310c47fb0c44f9c6b551fe48678622ae92976fd0f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb1_2_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb1_3_f.wav",
+     "size": 763128,
+     "sha256": "7e337a7131d71cc42212d0039ca81d245f4f6a43368a8a37b325f572140f8ae0",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb1_3_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb1_3_mf.wav",
+     "size": 721320,
+     "sha256": "75eb8028a61cd7291bc540a7beee0b05e6c54ccfe31914b211a9cbfaa4120d41",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb1_3_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb1_3_p.wav",
+     "size": 798572,
+     "sha256": "47f38c26d9192713a31c2f760e96539f9f3aec297f05829bd11f4c331459fdc7",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb1_3_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb1_4_f.wav",
+     "size": 709840,
+     "sha256": "623fe789251dc9f39a8e86a02e9c0ca9e7ae066c3fcd9c6a9bb87adcfe0cc629",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb1_4_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb1_4_mf.wav",
+     "size": 690260,
+     "sha256": "8e075f9c0ab73cafd9b18339edcc9bea9f6dbb5163744a5ac4434512a8a643a5",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb1_4_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb1_4_p.wav",
+     "size": 748664,
+     "sha256": "e234ab19eda6ed1e00e4f37eb635eaea4a4b8cc04fd57c2dcddb56baa31543d9",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb1_4_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb2_1_f.wav",
+     "size": 472740,
+     "sha256": "682a1e13bdc39326cc76bdd57661b847c07ff51ff1fbaf3e1d4b89e76ef4a3d2",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb2_1_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb2_1_mf.wav",
+     "size": 525344,
+     "sha256": "6a79714491e48d074caab3f6171f386631e5a10f703871a228ae710c31f5fafc",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb2_1_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb2_1_p.wav",
+     "size": 531676,
+     "sha256": "d9b4ae9d65eb505a1c68fc572403aef075513252051d9ec08997d029e6cf3d56",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb2_1_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb2_2_f.wav",
+     "size": 468580,
+     "sha256": "bdaed1775237363221ab0b4a16b796b58e5eda25cd851f5847f1d137d124f9ed",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb2_2_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb2_2_mf.wav",
+     "size": 489228,
+     "sha256": "f60492c6c6fd9c5882e99ba6c8c703145800599a68b528be1389833781bbf0a6",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb2_2_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb2_2_p.wav",
+     "size": 547944,
+     "sha256": "02655005675f4b8c8c2557031b2728ff330aa42971e06740bfffecf0a97faaeb",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb2_2_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb2_3_f.wav",
+     "size": 425544,
+     "sha256": "cd00308fcec5c4c10d1afb672607eb91f0dee8123aabbfae8b61cd3e4d13fc58",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb2_3_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb2_3_mf.wav",
+     "size": 529388,
+     "sha256": "71c918ddfb9ad761b023f0da378362feec4a5c07a093c9278f604b58dbc34953",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb2_3_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb2_3_p.wav",
+     "size": 493692,
+     "sha256": "ba0ef19b02aff0ebaee63d5a75271ef026c9bc7c22765ad75145ff1a3b6868f8",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb2_3_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb2_4_f.wav",
+     "size": 513440,
+     "sha256": "8cd06c75735a329bb6ed17e3cb0e4d00f10496932596e2a2c154f3aa8d9a46ca",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb2_4_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb2_4_mf.wav",
+     "size": 498488,
+     "sha256": "e278687c77d0baea78b9cebc11fb5925418d6b043b91e39eb796fb42135803f1",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb2_4_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb2_4_p.wav",
+     "size": 606236,
+     "sha256": "09e7cc2802bc892f510180cf4ab7ad0c5f628b69555af7657ce6284c91669bd3",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb2_4_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb3_1_f.wav",
+     "size": 324532,
+     "sha256": "f31a5edbc714ed1ff2bc6c9ff1e6c001e6653bb54970fb93bbb7243636655a5e",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb3_1_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb3_1_mf.wav",
+     "size": 373984,
+     "sha256": "7686b37340b5e38dfc2fc4ffac39b97322cba07c5bb9f56d188776f1edc5c195",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb3_1_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb3_1_p.wav",
+     "size": 367780,
+     "sha256": "0dea9878285518fcd960c662227cbab7248e15dc711bc7cb16928b8e7ccdc642",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb3_1_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb3_2_f.wav",
+     "size": 333404,
+     "sha256": "6f88154c5abb47e766aebc7e4507d039ef4a8f45698730ec14213b364742ead7",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb3_2_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb3_2_mf.wav",
+     "size": 392512,
+     "sha256": "a9771856e0bc24241c4f8d1c58fdee181357119e94925f3c004139a47c88f690",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb3_2_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb3_2_p.wav",
+     "size": 444936,
+     "sha256": "d8a35a8e48dafad7d4e44a6cf7c7249a81590489b4e3e279d02eb34012cd1bb2",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb3_2_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb3_3_f.wav",
+     "size": 331920,
+     "sha256": "efd37f221fa16a76ec23376fb63dc99a8bfa19b3e2c7ba51867cdc8079617b51",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb3_3_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb3_3_mf.wav",
+     "size": 358308,
+     "sha256": "bf1265da7665be704c6abd8b1e819abf570fbdc75aa5c4e92a7a9239c646daae",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb3_3_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb3_3_p.wav",
+     "size": 444244,
+     "sha256": "9ae339968c2b24bcd4a1506ea693e0a448f40e35d76ebc75bdfb1457d29b4b0c",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb3_3_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/Gb3_4_f.wav",
+     "size": 366380,
+     "sha256": "bafcda8468798fba743be1e7507f94d3b302aaa6745224db1d0db4ec2ee1d7ae",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/Gb3_4_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/e0_1_f.wav",
+     "size": 1133930,
+     "sha256": "aac1ffa340a5073b7da9b755aa8ca526bdb183e77f3cf46f2d081f812e01ae35",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/e0_1_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/e0_1_mf.wav",
+     "size": 1346266,
+     "sha256": "600d94f13ded3c1559750efc736553f2ddc15bd616538db9b7da9fd293c3a709",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/e0_1_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/e0_1_p.wav",
+     "size": 2160682,
+     "sha256": "66f31780c41ecdcd3bb540e9a1f225e2e886e1f9ed69b886b016a698480eb8c1",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/e0_1_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/e0_2_f.wav",
+     "size": 1087258,
+     "sha256": "1a3cab4c394f0ad7908b9d63306cbe34f75b0c864f34c8e0cadf0ffadb681d2e",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/e0_2_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/e0_2_mf.wav",
+     "size": 1183094,
+     "sha256": "c96fe4314dd64ed328558054dfaf524818f3a9b7d62ad1a5702fb9c8cb627285",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/e0_2_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/e0_2_p.wav",
+     "size": 1858318,
+     "sha256": "8d5cff005c495789ec17197145fd7a3ff7ba9bbfeb776ae740a9e5e510a6a803",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/e0_2_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/e0_3_f.wav",
+     "size": 1192406,
+     "sha256": "a304ff5bff59c34ba2c33172eb28683a4c96804a885c290a94bd296290a0fa76",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/e0_3_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/e0_3_mf.wav",
+     "size": 1530430,
+     "sha256": "88a646fef4b4ef4afc6f6a70ed6908d538bede4041de06bc85cd8a669a751175",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/e0_3_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/e0_3_p.wav",
+     "size": 1820290,
+     "sha256": "ff6b7c95bc3aa574593afa2a2e4b1747996ab55ee9bce75b9d7d87ab2923ce92",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/e0_3_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/e0_4_f.wav",
+     "size": 1404954,
+     "sha256": "37688982c944d2edb5e4978cc9264568da37beec6d88e9c0d6bb348ac2e177ff",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/e0_4_f.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/e0_4_mf.wav",
+     "size": 1653598,
+     "sha256": "b8ef2852b1627645d1b102cf85a7c246a1a6411269e78fe724e2b0af7e6343c8",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/e0_4_mf.wav"
+    },
+    {
+     "path": "ergo-eub/ergo/pizz/e0_4_p.wav",
+     "size": 1814634,
+     "sha256": "d8730501acda9b656e4ac60f390f5010b3f5b3a997d56e90e1ce221f6b2b7c84",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo/pizz/e0_4_p.wav"
+    },
+    {
+     "path": "ergo-eub/ergo_pizz.sfz",
+     "size": 16279,
+     "sha256": "3441fd00a25c415dc00cfd6387abb4157ff3d1bc6f7f4dc77021705eaac72a88",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/ergo_pizz.sfz"
+    },
+    {
+     "path": "ergo-eub/readme.txt",
+     "size": 151,
+     "sha256": "f8a0af1c5e8f95cde26a875d71d33cae7ed1f25b2401010d81ded3023bd7395f",
+     "url": "https://raw.githubusercontent.com/sfzinstruments/karoryfer.ergo/c3232f03608e07e4e274c8ad9a1a4c32885f75c4/readme.txt"
+    }
+   ],
+   "bank": {
+    "format": "sfz",
+    "title": "Karoryfer Ergo EUB",
+    "ratings": {
+     "baby_bass": {
+      "measure": {
+       "refs": "upright-iowa",
+       "notes": [
+        "E1",
+        "A1",
+        "D2",
+        "G2",
+        "C3"
+       ],
+       "when": "2026-12-01",
+       "candidate": {
+        "spectrum_db": 11.61,
+        "attack_s": 0.0,
+        "decay_db_s": -9.7
+       },
+       "current": {
+        "spectrum_db": 10.66,
+        "attack_s": 0.035,
+        "decay_db_s": -43.8
+       },
+       "ref": {
+        "attack_s": 0.03,
+        "decay_db_s": -19.2
+       },
+       "pass": true
+      },
+      "ab": {
+       "picked": "current",
+       "by": "measurement, no ear: blind LTAS distance of the mastered phrase to the upright-iowa references, A 10.68 dB, B 5.27 dB (closer wins, same inside 1 dB)",
+       "when": "2026-12-01",
+       "against": {
+        "type": "upright"
+       },
+       "phrase": "0:E1:4 4:F#1:3 8:A1:4 12:B1:3 16:D2:4 20:E2:3 24:D2:4 28:B1:3 32:A1:4 36:F#1:3 40:E1:4"
+      },
+      "verdict": "weak",
+      "note": "measure pass, blind A/B picked current",
+      "rated": "2026-12-01"
+     }
+    }
+   }
+  },
+  {
+   "id": "freepats-electric-bass",
+   "kind": "files",
+   "required": false,
+   "for": "instrument bank: electric bass, a Yamaha RBX played with fingers and with a pick (definitions bass.electric.freepats.finger, bass.electric.freepats.picked)",
+   "licence": {
+    "name": "Creative Commons 0 (CC0 1.0)",
+    "spdx": "CC0-1.0",
+    "checked_on": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/README.txt",
+    "checked": "2026-12-01",
+    "terms": "'Published under the terms of Creative Commons CC0 public domain dedication' (the repository's README at the pinned commit); LICENSE.txt is CC0 1.0 Universal"
+   },
+   "author": "Andrea Biasior (samples), FreePats project (sound banks, roberto@zenvoid.org)",
+   "page": "https://freepats.zenvoid.org/ElectricGuitar/clean-electric-bass.html",
+   "root": "bank",
+   "path": "freepats-electric-bass",
+   "size": "6.3 MB",
+   "search_hint": "FreePats clean electric bass YR FingerBassYR PickedBassYR github freepats electric-bass-YR",
+   "files": [
+    {
+     "path": "freepats-electric-bass/FingerBassYR 20190930.sfz",
+     "size": 790,
+     "sha256": "ba8c6ad0cd3c26f908382fa6331debedc578c4fc210d6e6bfd65d99775c70d90",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/FingerBassYR%2020190930.sfz"
+    },
+    {
+     "path": "freepats-electric-bass/LICENSE.txt",
+     "size": 7048,
+     "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/LICENSE.txt"
+    },
+    {
+     "path": "freepats-electric-bass/PickedBassYR 20190930.sfz",
+     "size": 827,
+     "sha256": "08e69035ccd7fc6b47ab79f216614858e14a408a900801b89fc517d404a54626",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/PickedBassYR%2020190930.sfz"
+    },
+    {
+     "path": "freepats-electric-bass/README.txt",
+     "size": 571,
+     "sha256": "5a5cba6c7c44bdebd3ca195e4e3077c477bbfbee7947a6a37da52b2249649c2f",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/README.txt"
+    },
+    {
+     "path": "freepats-electric-bass/samples/finger/A#.flac",
+     "size": 272245,
+     "sha256": "561c1c7dacf11e30ad0170cf8dd2027deb81d90b8043fc7fa8935f6be371f0b8",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/finger/A%23.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/finger/A.flac",
+     "size": 277239,
+     "sha256": "c7efb91b6f7a668939b3237e8ca82955697cc7c6c59736768d02c535169dd7e2",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/finger/A.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/finger/B.flac",
+     "size": 254935,
+     "sha256": "a06bf84c78e0e001280c540561ff973756753eed2fc82edb8cf2f29efc69f286",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/finger/B.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/finger/C#.flac",
+     "size": 210744,
+     "sha256": "be3b898339dea26b5e7627e87dd353401d66273827599a0e7404017ff6b057fc",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/finger/C%23.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/finger/C.flac",
+     "size": 231013,
+     "sha256": "e612eaeec3e502fa6a90382c698b2c4fa41d9ca5ed8f775a9a207beb9609a6f9",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/finger/C.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/finger/D#.flac",
+     "size": 369743,
+     "sha256": "f0ed805d30d9db76b59152162ea8d33cf43866b41b270ee9049243b501dcbc22",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/finger/D%23.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/finger/D.flac",
+     "size": 191602,
+     "sha256": "bd93958974c455a09d9b887479285535374729a45fb544c8a4bff8206d8158ac",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/finger/D.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/finger/E.flac",
+     "size": 396688,
+     "sha256": "1e6ccfc378443626e2d581ea8ff7c8c455e55467fccdb85d8321344a43e26d46",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/finger/E.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/finger/F#.flac",
+     "size": 290291,
+     "sha256": "a314889f2f58f87c5db479b88fb19448d83fab6aa7023094d8ddfeb0a4dc3b36",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/finger/F%23.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/finger/F.flac",
+     "size": 241497,
+     "sha256": "1ae547465673989bc6d99a4a109fc39a06bad130f6bfb9e1142cb5cb7e1fbcbf",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/finger/F.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/finger/G#.flac",
+     "size": 284893,
+     "sha256": "0e3093804ce12bfeff996aa3dd5a304aa18e29e22bfd3dfa1b7b7edc4874910d",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/finger/G%23.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/finger/G.flac",
+     "size": 325304,
+     "sha256": "48c14de530c005366b51a534fd7d3179a8765a4fa3c12dd3194c0eab4f87bb51",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/finger/G.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/pick/A#.flac",
+     "size": 224803,
+     "sha256": "73687cb604b3f689f2556700b818f30f88008439c4183dd320229b99c411eedc",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/pick/A%23.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/pick/A.flac",
+     "size": 270047,
+     "sha256": "2addffa45abc40373e2e878d1385b4a06673b99c61e845f82d74571e4f77eb35",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/pick/A.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/pick/B.flac",
+     "size": 207027,
+     "sha256": "921526901e3a377ce20e05b391995788a09ea97100d00bbc79ed4626a0b4d31d",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/pick/B.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/pick/C#.flac",
+     "size": 195625,
+     "sha256": "6ac9dfefcda934527bf835c2436c3e9cef26a4ca5c8032514a35c35951065f1b",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/pick/C%23.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/pick/C.flac",
+     "size": 195990,
+     "sha256": "82401893346e48108ae217deead6cd228da1e305e74227ade91c1e7c2e0c0d95",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/pick/C.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/pick/D#.flac",
+     "size": 167989,
+     "sha256": "4a1ad4995f0a3b79c28355dde89a997b4564937d478045aab9bb31c9603ca2a1",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/pick/D%23.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/pick/D.flac",
+     "size": 184792,
+     "sha256": "2778406fe171395f4d44095dff80ed7a3cc2e85f4c8c6181e665cc4810d8ff18",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/pick/D.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/pick/E.flac",
+     "size": 334354,
+     "sha256": "64759164edef31bafe90920831ee40bb2d1c4ca3e5196ad6efa917ddcd5b5ed1",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/pick/E.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/pick/E2.flac",
+     "size": 134436,
+     "sha256": "7fc53bd65409dad7c18e8c6141a37f77f2cff744516d42e51768e3fafee59ae5",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/pick/E2.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/pick/F#.flac",
+     "size": 276452,
+     "sha256": "cbf8ed46549ab215c3348d9ada87405df8b343b20973b04bf93e801bd31e518e",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/pick/F%23.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/pick/F.flac",
+     "size": 278721,
+     "sha256": "cbfc49150e357e79e0ffe7197979bf773de628cf495e38db468e243f8a9d1b13",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/pick/F.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/pick/G#.flac",
+     "size": 223344,
+     "sha256": "52a6c5963e0bd9b368a2ff1081809f792766d8e949ab7c73506dc627479f1b82",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/pick/G%23.flac"
+    },
+    {
+     "path": "freepats-electric-bass/samples/pick/G.flac",
+     "size": 228251,
+     "sha256": "6839132e55073e6d69dee7c193dc80e2b453050748b799be4e5c22e98a750513",
+     "url": "https://raw.githubusercontent.com/freepats/electric-bass-YR/8dcb7ea9116f417273ef8c030d15e7b3aa654301/samples/pick/G.flac"
+    }
+   ],
+   "bank": {
+    "format": "sfz",
+    "title": "FreePats Finger Bass YR and Picked Bass YR",
+    "ratings": {
+     "bass": {
+      "verdict": "negative",
+      "note": "not measured further: the bank is twelve samples (E1-E2, one dynamic, no round robins) mapped D1-A2; no note sounds above A2 (rendered E3 and G3: silence), so it cannot carry a bass line",
+      "rated": "2026-12-01"
+     }
+    }
+   }
   }
  ]
 }
