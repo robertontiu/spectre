@@ -138,12 +138,19 @@
   "mix.lead_level": [
    "warn",
    {
-    "range_db": [
-     -1,
-     0.5
-    ]
+    "range_db": null,
+    "range_by_kind": {
+     "chorus": [
+      -1,
+      0.5
+     ],
+     "verse": [
+      -1,
+      2
+     ]
+    }
    },
-   "mix.md R1: -1 to +0.5 LU in choruses (Gerdes & Siedenburg 2023); the solo strands' +1 to +3.5 in the strands block"
+   "mix.md R1: -1 to +0.5 LU in choruses (Gerdes & Siedenburg 2023), verses up to +2 LU (the -1 floor carried from the chorus, hand-tuned); other kinds not judged; the solo strands' +1 to +3.5 in the strands block"
   ],
   "mix.width": [
    "warn",
@@ -454,9 +461,10 @@
       "range_db": [
        1,
        3.5
-      ]
+      ],
+      "range_by_kind": null
      },
-     "mix.md R1: a solo-artist strand +1 to +3.5 LU (Gerdes & Siedenburg 2023)"
+     "mix.md R1: a solo-artist strand +1 to +3.5 LU in every section (Gerdes & Siedenburg 2023)"
     ]
    }
   },
@@ -480,9 +488,10 @@
       "range_db": [
        1,
        3.5
-      ]
+      ],
+      "range_by_kind": null
      },
-     "mix.md R1: a solo-artist strand +1 to +3.5 LU (Gerdes & Siedenburg 2023)"
+     "mix.md R1: a solo-artist strand +1 to +3.5 LU in every section (Gerdes & Siedenburg 2023)"
     ],
     "master.lra": [
      "warn",

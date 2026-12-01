@@ -676,20 +676,98 @@ def _is_voice(ctx, t):
     return ctx.inst_type(t) == "singer" or ctx.role(t) in ("vocal", "vox", "voice")
 
 
+def gated_lufs(z, hop, a, b):
+    """BS.1770 gated loudness (LUFS) of a span from a K-weighted power envelope (the meta's `k_rms` squared: the
+    channels' summed mean square per hop): 400 ms blocks overlapping 75%, the -70 LUFS absolute and -10 LU relative
+    gates. None when nothing in the span passes the absolute gate."""
+    i, j = int(round(a / hop)), max(int(round(b / hop)), int(round(a / hop)) + 1)
+    seg = np.asarray(z[i:j], float)
+    if not len(seg):
+        return None
+    w, st = max(int(round(0.4 / hop)), 1), max(int(round(0.1 / hop)), 1)
+    zb = np.array([seg[k:k + w].mean() for k in range(0, max(len(seg) - w, 0) + 1, st)])
+    lb = -0.691 + 10 * np.log10(zb + 1e-30)
+    zb = zb[lb > -70]
+    if not len(zb):
+        return None
+    rel = -0.691 + 10 * np.log10(zb.mean()) - 10
+    zb = zb[-0.691 + 10 * np.log10(zb) > rel]
+    return float(-0.691 + 10 * np.log10(zb.mean()))
+
+
+def k_power(ctx, lead):
+    """(lead, rest, hop) K-weighted power envelopes from the render's `k_rms`: the lead tracks, and everything else
+    that reaches the mix (the tracks on no bus, the top-level buses, every return); a bus that carries the lead has
+    the lead's power taken out. Returns are in the rest, the lead's own reverb included (it cannot be told apart in
+    a shared return). None when the meta has no `k_rms` (a render made before 2026-12-01)."""
+    meta = ctx.meta() or {}
+    kr = meta.get("k_rms")
+    if not kr:
+        return None
+    P = ctx.P or {}
+    tracks, buses = P.get("tracks") or {}, P.get("buses") or {}
+    sq = {k: {n: np.asarray(v, float) ** 2 for n, v in (kr.get(k) or {}).items()} for k in ("tracks", "buses", "returns")}
+    allv = [v for d in sq.values() for v in d.values() if len(v)]
+    if not allv:
+        return None
+    m = min(len(v) for v in allv)
+    le = np.zeros(m)
+    for t in lead:
+        if t in sq["tracks"]:
+            le += sq["tracks"][t][:m]
+    rest = np.zeros(m)
+    for t, v in sq["tracks"].items():
+        if t not in lead and not (tracks.get(t) or {}).get("bus"):
+            rest += v[:m]
+    for b, v in sq["buses"].items():
+        if (buses.get(b) or {}).get("bus"):
+            continue
+        lin = np.zeros(m)
+        for t in lead:
+            if t in sq["tracks"] and _reaches(P, t, b):
+                lin += sq["tracks"][t][:m]
+        rest += np.maximum(v[:m] - lin, 0.0)
+    for v in sq["returns"].values():
+        rest += v[:m]
+    return (le if lead and any(t in sq["tracks"] for t in lead) else None), rest, meta.get("rms_hop", 0.05)
+
+
+def _reaches(P, t, bus):
+    b, seen = ((P.get("tracks") or {}).get(t) or {}).get("bus"), set()
+    while b and b not in seen:
+        if b == bus:
+            return True
+        seen.add(b)
+        b = ((P.get("buses") or {}).get(b) or {}).get("bus")
+    return False
+
+
+def lead_range(p, kind):
+    """The rest range for a section kind: `range_by_kind` (the first key the kind equals or starts with), else
+    `range_db`."""
+    for k, v in (p.get("range_by_kind") or {}).items():
+        if kind == k or kind.startswith(k):
+            return v
+    return p.get("range_db")
+
+
 @check("mix.lead_level", needs=("render",))
 def lead_level(ctx, step, p):
-    """range_db: the lead stem against the sum of the rest, per section (`range_for: "voice"`: only when the lead is
-    a voice). comp_range_db: the lead against the comper (the chord tracks that are not the lead), in the sections
-    where both sound and the form does not give the section to a soloist."""
-    rng, crng = p.get("range_db"), p.get("comp_range_db")
-    if rng is None and crng is None:
-        return skip("needs a genre threshold (checks.json mix.lead_level range_db or comp_range_db)")
+    """range_db / range_by_kind: the lead against the rest of the mix, per section, as BS.1770 gated loudness of the
+    render's K-weighted envelopes (`range_by_kind` {kind: [lo, hi]} by the section's form kind, `range_db` for the
+    kinds it does not name; `range_for: "voice"`: only when the lead is a voice). comp_range_db: the lead against
+    the comper (the chord tracks that are not the lead), RMS of the stems, in the sections where both sound and the
+    form does not give the section to a soloist."""
+    rng, crng, byk = p.get("range_db"), p.get("comp_range_db"), p.get("range_by_kind")
+    if rng is None and crng is None and not byk:
+        return skip("needs a genre threshold (checks.json mix.lead_level range_db, range_by_kind or comp_range_db)")
     n = need(ctx)
     if n:
         return n
     lt = [t for t in ctx.lead_tracks()]
-    if rng is not None and p.get("range_for") == "voice" and not any(_is_voice(ctx, t) for t in lt):
-        rng = None
+    rest_on = rng is not None or bool(byk)
+    if rest_on and p.get("range_for") == "voice" and not any(_is_voice(ctx, t) for t in lt):
+        rest_on = False
         if crng is None:
             return na("the lead is not a voice (range_for: voice)")
     stems = ctx.meta().get("stems_rms") or {}
@@ -698,19 +776,34 @@ def lead_level(ctx, step, p):
     le, hop = stem_env(ctx, lt)
     oe, _ = stem_env(ctx, others)
     ce, _ = stem_env(ctx, comp)
-    if le is None or (rng is not None and oe is None) or (crng is not None and rng is None and ce is None):
+    kp = k_power(ctx, lt) if rest_on else None
+    if le is None or (rest_on and oe is None and kp is None) or (crng is not None and not rest_on and ce is None):
         return skip("no lead or no other stem in the render's envelopes")
-    bad, val, thr = [], {}, {}
+    if kp is not None and kp[0] is None:
+        kp = None
+    from .genre_popscore import sec_kind
+    bad, val, thr, judged = [], {}, {}, set()
     for name, a, b in section_spans(ctx):
         x = env_db(le, hop, a, b)
         if x is None or x < -90:
             continue
-        if rng is not None:
+        r = lead_range(p, sec_kind(ctx, name)) if rest_on else None
+        if r is not None and kp is not None:
+            xl, yl = gated_lufs(kp[0], kp[2], a, b), gated_lufs(kp[1], kp[2], a, b)
+            if xl is not None and yl is not None:
+                d = xl - yl
+                val[name] = rnd(d, 1)
+                judged.add(tuple(r))
+                if not r[0] <= d <= r[1]:
+                    bad.append(f"{name} ({sec_kind(ctx, name)}): {d:+.1f} LU over the rest (range {r[0]:+g} to "
+                               f"{r[1]:+g})")
+        elif r is not None:
             y = env_db(oe, hop, a, b)
             if y is not None:
                 d = x - y
                 val[name] = rnd(d, 1)
-                if not rng[0] <= d <= rng[1]:
+                judged.add(tuple(r))
+                if not r[0] <= d <= r[1]:
                     bad.append(f"{name}: {d:+.1f} dB over the rest")
         if crng is not None and ce is not None and section_soloists(ctx, name) is None:
             y = env_db(ce, hop, a, b)
@@ -719,12 +812,24 @@ def lead_level(ctx, step, p):
                 val[f"{name} vs comp"] = rnd(d, 1)
                 if not crng[0] <= d <= crng[1]:
                     bad.append(f"{name}: {d:+.1f} dB over the comp ({', '.join(comp)})")
-    if rng is not None:
-        thr["range_db"] = rng
+    if rest_on:
+        if byk:
+            thr["range_by_kind"] = byk
+        if rng is not None:
+            thr["range_db"] = rng
     if crng is not None:
         thr["comp_range_db"] = crng
-    return R(val, thr if len(thr) > 1 else next(iter(thr.values())), fail=bool(bad), items=bad,
-             note="RMS of the stems' envelopes (not K-weighted)")
+    if not thr:
+        thr = {"range_db": rng}
+    if rest_on and kp is not None:
+        note = "lead against the rest: BS.1770 gated loudness of the render's K-weighted envelopes (rest = tracks on " \
+               "no bus, top-level buses less the lead, every return)"
+    elif rest_on:
+        note = "lead against the rest: RMS of the stems' envelopes, not K-weighted (this render's meta has no k_rms: " \
+               "render again)"
+    else:
+        note = "RMS of the stems' envelopes"
+    return R(val, thr if len(thr) > 1 else next(iter(thr.values())), fail=bool(bad), items=bad, note=note)
 
 
 def _phrase_spans(ctx):

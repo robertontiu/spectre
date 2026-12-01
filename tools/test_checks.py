@@ -1032,6 +1032,41 @@ def test_lead_level_reads_the_comper(monkeypatch):
     assert _fn("mix.lead_level")(c, "mix", {"range_db": [1, 3], "range_for": "voice"}).get("na")
 
 
+def test_lead_level_is_k_weighted_per_section_kind(monkeypatch):
+    """`mix.lead_level` (029, G5): the lead against the rest as BS.1770 gated loudness of the render's K-weighted
+    envelopes (`k_rms`: tracks on no bus, top-level buses, returns), with pop_rock's ranges per section kind (chorus
+    -1 to +0.5 LU, verse up to +2). 029 read -3.6 to -2.9 dB of unweighted RMS with the chorus range everywhere."""
+    import checks.audio as AU
+    pats = {"beat": {"bars": 1, "snare": "....x.......x..."}}
+    arr = [{"name": "verse1", "bars": 2, "play": ["beat"]}, {"name": "chorus1", "bars": 2, "play": ["beat"]}]
+    L = _layers(groove={"patterns": pats}, form={"arrangement": arr},
+                mix={"tracks": {"snare": {"bus": "kit"}, "clap": {"bus": "kit"}}, "buses": {"kit": {}}})
+    c = _ctx(L)
+    hop, n = 0.05, 160                           # 120 bpm: 4 s a section, 80 hops each
+    lead = [0.1] * n                             # z = 0.01 (-20.7 LUFS)
+    third = (0.01 / 10 ** 0.15 / 3) ** 0.5       # the rest in three equal parts, together 1.5 LU under the lead
+
+    def meta(chorus_lead_lu):   # the lead this many LU over the rest in the chorus
+        ch = (0.01 / 10 ** (chorus_lead_lu / 10) / 3) ** 0.5
+        part = [third] * 80 + [ch] * 80
+        return {"sections": [{"name": "verse1", "start": 0.0, "end": 4.0}, {"name": "chorus1", "start": 4.0, "end": 8.0}],
+                "rms_hop": hop,
+                "stems_rms": {t: [0.1] * n for t in ("lead", "bass", "snare", "clap")},   # unweighted: -4.8 dB
+                "k_rms": {"tracks": {"lead": lead, "bass": part, "snare": [0.5] * n, "clap": [0.5] * n},
+                          "buses": {"kit": part}, "returns": {"(plate)": part}}}
+    monkeypatch.setattr(AU, "need", lambda ctx: None)
+    p = CF.effective("mix.lead_level", "mix", "pop_rock")["params"]
+    m = meta(1.5)
+    monkeypatch.setattr(c, "meta", lambda: m)
+    r = _fn("mix.lead_level")(c, "mix", p)
+    assert r["value"] == {"verse1": 1.5, "chorus1": 1.5}, r      # the snare and clap count once, in the kit bus
+    assert r.get("fail") and r["items"] == ["chorus1 (chorus): +1.5 LU over the rest (range -1 to +0.5)"], r
+    m = meta(0.0)
+    r = _fn("mix.lead_level")(c, "mix", p)
+    assert not r.get("fail") and r["value"] == {"verse1": 1.5, "chorus1": 0.0}, r
+    assert "K-weighted" in r["note"], r
+
+
 def test_carried_jump_reads_no_ride_as_0_db():
     """`seams.carried_jump` (029, G3): a section gain_db ride multiplies on top of the track's gain, so the side of a
     boundary with no ride is 0 dB, not the track's static gain_db (-8.5 read a 0 dB ride end as an 8.5 dB step)."""
