@@ -1863,6 +1863,9 @@ def main():
     l.add_argument("--mono", action="store_true")
     l.add_argument("--lowpass", action="store_true")
     l.add_argument("--wav")
+    l.add_argument("--terse", action="store_true",
+                   help="overview: the sections as one line of LUFS instead of the full table (the header, the "
+                   "warnings and ear.png as always)")
     l.add_argument("--phone", action="store_true",
                    help="phone-speaker check: top end vs the genre curve, noise-likeness, worst moments per section")
     l.add_argument("--genre", help="with --phone: the genre whose target curve to compare with (default hiphop); with "
