@@ -55,10 +55,6 @@
    "why": "weak",
    "note": "the suspended cymbal is now a pool role (vcsl, rated positive: 5.39 dB from the Iowa MIS and Philharmonia references, attack and decay inside the band; its recorded swells and rolls are pieces). Clash cymbals (cymbal.clash.vcsl) weak: 1.7 dB in spectrum but the attack measure fails (15 ms against the references' 65 ms). Tam-tam (gong.vcsl) weak: 14.3 dB from the Iowa and Philharmonia tam-tams (a smaller, brighter instrument). No own instrument to A/B with; vsco2ce not tried (librarian, 2026-12-01)"
   },
-  {
-   "role": "hall_reverb",
-   "why": "missing",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): voxengo_ir > aachen_air > own; the bank has no impulse-response definitions, the engine reverb stands in"
-  }
+  {"role": "hall_reverb", "why": "weak", "note": "The engine now has convolution (a return or fx of `\"type\": \"ir\"`, docs/MANUAL.md \"Bank instruments\") and the Aachen AIR database (MIT) is in the bank, but it has no concert hall: a lecture room (0.84 s) and a former church (ir.church.air.aula, T20 3.37 s) are its largest rooms, so the hall role is rated weak and the engine's `hall` return stays. voxengo_ir cannot be a bank library: its terms are a custom licence (royalty-free, redistribution only complete and unaltered), not an SPDX licence on engine/bank.json's allowed list (the owner's decision). openair was not reachable from this session (www.openair.hosted.york.ac.uk and openairlib.net: no connection), so its per-response licences were not verified (librarian, 2026-12-01)"}
  ]
 }

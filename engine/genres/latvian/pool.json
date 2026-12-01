@@ -75,11 +75,7 @@
    "why": "weak",
    "note": "bungas and tree-trunk drums have no model. vcsl's frame drums (perc.framedrum.vcsl: two drums, stick, muted and hand strokes) are defined and play, but could not be measured: no legal reference recording of a frame drum was found and there is no own instrument, so they are not rated positive (librarian, 2026-12-01)"
   },
-  {
-   "role": "vargans",
-   "why": "missing",
-   "note": "no jaw harp model"
-  },
+  {"role": "vargans", "why": "weak", "note": "freepats_misc's jaw harp (jawharp.freepats, CC0) is in the bank and plays: one Nivkh jaw harp, 48 recorded strokes on 48 keys (the key picks the stroke, not a pitch), one dynamic, a field recording. Not rated positive: no legal reference recording of a jaw harp was found and there is no own model to A/B with, so it could not be measured. It is the only clean-licence jaw harp found (librarian, 2026-12-01)"},
   {"role": "half_part_voice", "why": "missing", "note": "no hard, penetrating high folk voice; no voicebank sings Latvian. Librarian search 2026-12-01: no sampled folk voice of this kind under an allowed licence."}
  ]
 }

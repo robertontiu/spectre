@@ -72,11 +72,7 @@
    "why": "weak",
    "note": "ethnic percussion accents: the darbuka is now a pool role (vcsl, rated positive against FreePats' darbuka recordings: doum 5.69 dB against the own 17.62, tek 6.95 against 21.63; blind phrases picked it). Congas and bongos: vcsl congas (perc.congas.vcsl) rated weak: 9.17 dB from the conga references against the own conga's 7.57, the blind phrase went to the own synth (5.54 against 7.18); vcsl bongos (perc.bongos.vcsl) weak: closer on single hits (6.42 dB, own bongo 13.14) but the blind phrase went to the own synth (5.38 against 6.79). The references are the recordings the own `conga` and `bongo` were fitted to, which favours them (librarian, 2026-12-01). freepats_world_perc and gogodze1 not tried"
   },
-  {
-   "role": "jaw_harp",
-   "why": "missing",
-   "note": "librarian (docs/v2/instrument-research.json `pools` `jaw_harp`): freepats_misc, the only candidate; not a bank definition, and there is no own synth"
-  },
+  {"role": "jaw_harp", "why": "weak", "note": "freepats_misc's jaw harp (jawharp.freepats, CC0) is in the bank and plays: one Nivkh jaw harp, 48 recorded strokes on 48 keys (the key picks the stroke, not a pitch), one dynamic, a field recording. Not rated positive: no legal reference recording of a jaw harp was found and there is no own model to A/B with, so it could not be measured. It is the only clean-licence jaw harp found (librarian, 2026-12-01)"},
   {
    "role": "vocal",
    "why": "missing",

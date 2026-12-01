@@ -54,17 +54,13 @@
   },
   {"role": "lead_flute", "def": "flute.vsco", "fallback": "synth.woodwind", "override": {"synth": {"instrument": "flute"}}},
   {"role": "lead_oboe", "def": "oboe.vsco", "fallback": "synth.woodwind", "override": {"synth": {"instrument": "oboe"}}},
-  {"role": "harp", "def": "harp.vcsl", "fallback": "synth.pluck"}
+  {"role": "harp", "def": "harp.vcsl", "fallback": "synth.pluck"},
+  {"role": "church_reverb", "def": "ir.church.air.aula"}
  ],
  "wanted": [
   {"role": "trombone", "why": "weak", "note": "vsco2ce (definition trombone.vsco.sus; trombone.vsco.stac for short notes) rated weak as a solo trombone: far closer in spectrum than the own brass on single notes against the Iowa MIS and Philharmonia references (5.57 dB, own 12.52) and the blind phrase picked it, but its sustains speak slowly (rise 0.32 s against the references' 0.06 s), which fails the envelope measure; no legato, slides, falls or plunger. iowa_mis cannot be a bank library: its terms are not an SPDX licence on engine/bank.json's allowed list (the owner's decision)"},
   {"role": "euphonium", "why": "missing", "note": "no cornet, euphonium or flugelhorn library under an allowed licence (searched: the vsco2ce and vcsl trees and the FreePats catalogue; the librarian research lists none elsewhere): the sampled trumpet and the trombone stand in (palette.caroling.R5)"},
   {"role": "violin", "why": "weak", "note": "the SATB string lines. vsco2ce (definition violin.solo.vsco) rated negative: closer than the own violin on single notes against the Iowa MIS violin references (4.17 dB, own 5.41), but it fails the attack measure and the blind phrase went to the own synth (5.22 against 6.30 dB); a classical solo violin with no legato, slides, graces or trills. The sampled sections are rated positive and can be named by definition for a section line (strings.violins.vsco, strings.cellos.vsco; strings.violas.vsco failed the attack measure); the role `strings` plays the sampled ensemble (ratings: engine/third_party.json bank.ratings, 2026-12-01)"},
-  {"role": "handbells", "why": "weak", "note": "vcsl (definition handchimes.vcsl, CC0) rated weak: hand chimes (tuned tubes), not cast handbells, one dynamic, and no legal reference recording of either was found to measure against (Iowa MIS and VSCO 2 CE have none). The own `bell` stays: a generic bell, no hand-chime model"},
-  {
-   "role": "church_reverb",
-   "why": "missing",
-   "note": "librarian: voxengo_ir > aachen_air > own synth; a mix return, not a pool instrument: the bank has no impulse-response definitions"
-  }
+  {"role": "handbells", "why": "weak", "note": "vcsl (definition handchimes.vcsl, CC0) rated weak: hand chimes (tuned tubes), not cast handbells, one dynamic, and no legal reference recording of either was found to measure against (Iowa MIS and VSCO 2 CE have none). The own `bell` stays: a generic bell, no hand-chime model"}
  ]
 }

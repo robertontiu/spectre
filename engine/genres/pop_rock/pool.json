@@ -40,11 +40,7 @@
   },
   {"role": "bass", "why": "weak", "note": "growlybass (bass.electric.growlybass, a Jazz Bass recorded direct) fills the role, rated positive by measurement: 14.55 dB from the reference against the own ebass's 20.76, blind phrase 13.56 against 18.90. The only legal reference found is the other candidate's raw samples (FreePats Finger Bass YR, a second DI'd electric bass, E1-E2), so both numbers are large and the rating says only that the sampled bass is the nearer of the two to a recorded electric bass. freepats_ebass rated negative: twelve samples, nothing above A2. black_blue_basses not tried (librarian, 2026-12-01)"},
   {"role": "guitar_distorted", "why": "missing", "note": "freepats_eguitar dist1 (definition guitar.electric.fsbs.dist) rated negative: the own `eguitar` is closer to a GM distortion-guitar preset's notes in the blind phrase (4.72 dB against 8.80) and the attack fails the measure; its distortion is baked into each note. emilyguitar (definition guitar.electric.emily) is recorded direct, and the bank has no amplifier or cabinet stage for a bank track, so it cannot be the distorted guitar yet. The own `eguitar` through the engine's amp stays (an inst type, not a bank definition)"},
-  {
-   "role": "guitar_cab_ir",
-   "why": "missing",
-   "note": "cabinet impulse responses: own synth only; the bank has no impulse-response definitions"
-  },
+  {"role": "guitar_cab_ir", "why": "missing", "note": "the engine can now convolve with a cabinet response (an fx `{\"type\": \"ir\"}` on the guitar track, docs/MANUAL.md \"Bank instruments\"), but no cabinet impulse-response library with a licence on the allowed list was found (the librarian's research lists none; the free packs that circulate carry custom or unstated terms). The own amp's cabinet filter stays (librarian, 2026-12-01)"},
   {
    "role": "tambourine",
    "why": "weak",

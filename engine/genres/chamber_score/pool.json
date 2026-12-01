@@ -48,11 +48,7 @@
  ],
  "wanted": [
   {"role": "woodwinds", "why": "weak", "note": "flute and oboe now play vsco2ce (flute.vsco 5.19 dB against the Iowa MIS and Philharmonia references, own woodwind 9.83; oboe.vsco 4.11 against 9.81; both blind phrases picked the samples). Clarinet: vsco2ce (definition clarinet.vsco, sustain and staccato by keyswitch) rated weak: closer in spectrum than the own woodwind on single notes against the Iowa MIS and Philharmonia references (4.16 dB, own 6.42) and the blind phrase picked it, but its sustains speak slowly (rise 0.21 s against 0.07 s), which fails the envelope measure; an orchestral clarinet with no legato, graces, trills or glissando. Not tried: freepats clarinet (CC0; 9 samples, one dynamic, published only as a tar.xz archive, which the bank's per-file download cannot record). Bassoon: vsco2ce (bassoon.vsco) rated weak: 3.91 dB, own 2.76, and the blind phrase went to the own synth"},
-  {
-   "role": "hall_reverb",
-   "why": "missing",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): voxengo_ir > aachen_air > own; the bank has no impulse-response definitions"
-  },
+  {"role": "hall_reverb", "why": "weak", "note": "The engine now has convolution (a return or fx of `\"type\": \"ir\"`, docs/MANUAL.md \"Bank instruments\") and the Aachen AIR database (MIT) is in the bank, but it has no concert hall: a lecture room (0.84 s) and a former church (ir.church.air.aula, T20 3.37 s) are its largest rooms, so the hall role is rated weak and the engine's `hall` return stays. voxengo_ir cannot be a bank library: its terms are a custom licence (royalty-free, redistribution only complete and unaltered), not an SPDX licence on engine/bank.json's allowed list (the owner's decision). openair was not reachable from this session (www.openair.hosted.york.ac.uk and openairlib.net: no connection), so its per-response licences were not verified (librarian, 2026-12-01)"},
   {"role": "solo_violin", "why": "weak", "note": "vsco2ce (definition violin.solo.vsco) rated negative: closer than the own violin on single notes against the Iowa MIS violin references (4.17 dB, own 5.41), but it fails the attack measure and the blind phrase went to the own synth (5.22 against 6.30 dB); a classical solo violin with no legato, slides, graces or trills. The own violin stays (ratings: engine/third_party.json bank.ratings, 2026-12-01)"}
  ]
 }

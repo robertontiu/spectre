@@ -60672,7 +60672,28 @@
    "bank": {
     "format": "mat",
     "title": "Aachen Impulse Response (AIR) Database",
-    "ratings": {}
+    "ratings": {
+     "church_reverb": {
+      "verdict": "positive",
+      "note": "ir.church.air.aula, by measurement of the response itself (no blind A/B: a measured room has no own-synth counterpart to pick against): T20 3.37 s, direct sound and reflections about level at 3 m; the genre's church setting is the engine reverb at 3 s and its documented choir mix a 2.66 s hall tail (docs/genres/caroling/mix.md), so a real stone nave at 3.4 s is inside 30% of both (rule hand-tuned); ir.church.air.aula.far is 5.0 s",
+      "rated": "2026-12-01"
+     },
+     "hall_reverb": {
+      "verdict": "weak",
+      "note": "the database has no concert hall: its largest rooms are a lecture room (ir.room.air.lecture, T20 0.84 s) and a former church (ir.church.air.aula, 3.37 s), so a hall role would be a church or a classroom; measured from the responses, no A/B",
+      "rated": "2026-12-01"
+     },
+     "room_reverb": {
+      "verdict": "weak",
+      "note": "real small rooms, measured from the responses: meeting room T20 0.24 s, office 0.53 s, lecture room 0.84 s (the engine's own reverb cannot go under about 0.7 s), but none is the room the jazz docs describe (an 'empty club' convolution of about 3 s, docs/genres/jazz_swing_combo/mix.md), so the role is not rated positive; no A/B",
+      "rated": "2026-12-01"
+     },
+     "reverb": {
+      "verdict": "weak",
+      "note": "the librarian's ranking keeps the own reverb first for the electronic genres; the measured rooms (0.24-0.84 s) and the church (3.4-5 s) are available as definitions; not A/B'd",
+      "rated": "2026-12-01"
+     }
+    }
    }
   },
   {
@@ -95066,6 +95087,51 @@
       },
       "verdict": "negative",
       "note": "measure fail (1/3-octave distance to the MuseScore General distortion guitar preset's notes (MIT, FluidR3 samples rendered dry, analysis only) 5.69 dB, own eguitar 8.24; attack 20 ms against the references' 170, own 25; decay -4.6 dB/s against -24.1, own -141.1); blind A/B by measurement picked the own synth (8.80 and 4.72 dB, the closer wins). Negative by the rule: a fixed amount of distortion baked into every sample, and each note distorted alone (a chord does not intermodulate as it does through one amplifier, which the own `eguitar` models).",
+      "rated": "2026-12-01"
+     }
+    }
+   }
+  },
+  {
+   "id": "freepats-jaw-harp",
+   "kind": "tar",
+   "required": false,
+   "for": "instrument bank: a jaw harp (definition jawharp.freepats: 48 recorded strokes of one Nivkh jaw harp, one per key), for the psytrance jaw harp, the Ukrainian drymba and the Latvian vargāns",
+   "licence": {
+    "name": "Creative Commons 0 (CC0 1.0)",
+    "spdx": "CC0-1.0",
+    "checked_on": "https://freepats.zenvoid.org/Ethnic/jaw-harp.html",
+    "checked": "2026-12-01",
+    "terms": "'Published under the terms of the Creative Commons CC0 1.0 public domain dedication.' (the FreePats page; the archive's readme.txt says the same)"
+   },
+   "author": "Eugene Vlaskin (recording; played by Michail Chayka), FreePats project (sound bank, roberto@zenvoid.org)",
+   "page": "https://freepats.zenvoid.org/Ethnic/jaw-harp.html",
+   "url": "https://freepats.zenvoid.org/Ethnic/JawHarp/JawHarp-SFZ-20200606.tar.bz2",
+   "size": 1913467,
+   "sha256": "8f635c9bf279774cd34dd5a336b63a6e652015f3514253f7be53467d67e5b90c",
+   "root": "bank",
+   "path": "freepats-jaw-harp",
+   "unpack": {
+    "top": "JawHarp-SFZ"
+   },
+   "search_hint": "FreePats Jaw Harp JawHarp-SFZ-20200606.tar.bz2 freepats.zenvoid.org Ethnic",
+   "bank": {
+    "format": "sfz",
+    "title": "FreePats Jaw Harp",
+    "ratings": {
+     "jaw_harp": {
+      "verdict": "weak",
+      "note": "not measured: no legal reference recording of a jaw harp was found and there is no own instrument to compare or A/B with, so by the rule it is not rated positive. It is the only clean-licence jaw harp found (one instrument, one pitch, 48 strokes, one dynamic, a field recording)",
+      "rated": "2026-12-01"
+     },
+     "drymba": {
+      "verdict": "weak",
+      "note": "the rating of role `jaw_harp` (the same definition, the same measurement): not measured: no legal reference recording of a jaw harp was found and there is no own instrument to compare or A/B with, so by the rule it is not rated positive. It is the only clean-licence jaw harp found (one instrument, one pitch, 48 strokes, one dynamic, a field recording)",
+      "rated": "2026-12-01"
+     },
+     "vargans": {
+      "verdict": "weak",
+      "note": "the rating of role `jaw_harp` (the same definition, the same measurement): not measured: no legal reference recording of a jaw harp was found and there is no own instrument to compare or A/B with, so by the rule it is not rated positive. It is the only clean-licence jaw harp found (one instrument, one pitch, 48 strokes, one dynamic, a field recording)",
       "rated": "2026-12-01"
      }
     }

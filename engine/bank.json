@@ -1509,6 +1509,16 @@
    ],
    "about": "An electric upright (a stick bass with a piezo pickup), plucked: the sustaining, woody-electric tone that salsa's baby bass has. Range: the open E string to the top of the SFZ's mapping (the SFZ stretches its lowest samples further down). Preset values hand-tuned to the own `upright` level (librarian, 2026-12-01)."
   },
+  "jawharp.freepats": {
+   "title": "Jaw harp (FreePats Jaw Harp: 48 recorded strokes of one instrument, one per key)",
+   "library": "freepats-jaw-harp",
+   "file": "JawHarp-20200606.sfz",
+   "kind": "tonal",
+   "range": ["C2", "B5"],
+   "preset": {"gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["jaw_harp", "drymba", "vargans"],
+   "about": "A jaw harp has one pitch: the 48 keys C2-B5 are 48 different recorded strokes (mouth shapes, single and repeated twangs, 0.1-2 s long), not 48 pitches, so the written note picks the stroke and the line's key is the instrument's own (tune with `cents` or `transpose` to taste: the samples are not retuned). One dynamic, a field recording made with school equipment (the author's note). Preset values hand-tuned (librarian, 2026-12-01)."
+  },
   "synth.sleighbellskit": {"title": "Own synth: sleigh bells as a kit (the fallback of perc.sleighbells.vcsl: the same piece names)", "kind": "kit", "synth": {"pieces": {"hit": {"type": "sleighbells"}, "shake": {"type": "sleighbells"}}}, "roles": ["sleigh_bells"]},
   "synth.darbukakit": {"title": "Own synth: darbuka as a kit, one piece per stroke (the fallback of perc.darbuka.vcsl: the same piece names)", "kind": "kit", "synth": {"pieces": {"doum": {"type": "darbuka", "stroke": "doum"}, "tek": {"type": "darbuka", "stroke": "tek"}, "slap": {"type": "darbuka", "stroke": "slap"}, "tap": {"type": "darbuka", "stroke": "ka"}}}, "roles": ["darbuka"]},
   "synth.shakerkit": {"title": "Own synth: shaker as a kit (the fallback of perc.shaker.vcsl: the same piece names)", "kind": "kit", "synth": {"pieces": {"down": {"type": "shaker"}, "up": {"type": "shaker"}, "slap": {"type": "shaker"}, "roll": {"type": "shaker"}}}, "roles": ["shaker"]},

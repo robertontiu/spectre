@@ -126,7 +126,8 @@ def needed_files(dids):
 
 def players_needed(dids):
     libs, defs = B.libraries(), B.definitions()
-    return sorted({defs[d].get("player") or B.FORMATS[libs[defs[d]["library"]]["bank"]["format"]] for d in dids})
+    return sorted({defs[d].get("player") or B.FORMATS[libs[defs[d]["library"]]["bank"]["format"]] for d in dids
+                   if defs[d].get("kind") != "ir"})  # an impulse response needs no player
 
 
 # ------------------------------------------------------------------ flags for the librarian

@@ -63,10 +63,6 @@
  ],
  "wanted": [
   {"role": "choir", "why": "weak", "note": "the classic third pad colour (palette.md 'Pad'): the engine `choir` type has no bank definition; tracks use it directly. Librarian 2026-12-01: musescore_general (MIT; definitions choir.aahs.msgeneral, choir.oohs.msgeneral) rated weak, a General MIDI pad of one looped layer, not measured (no legal choir recording at hand). A better candidate is not installable yet: epic-choir (github.com/thepok/epic-choir, CC BY 4.0 verified on its page and on VocalSet's Zenodo record; SATB vowels of real singers) ships its samples as four release zips with no top folder, which the bank's archive install cannot express (one url, one top folder); not evaluated. "},
-  {
-   "role": "reverb",
-   "why": "missing",
-   "note": "librarian (docs/v2/instrument-research.json `pools`): own_synth > voxengo_ir > aachen_air; a mix return, not a pool instrument: the bank has no impulse-response definitions, the engine reverb stands in"
-  }
+  {"role": "reverb", "why": "weak", "note": "librarian: own_synth > voxengo_ir > aachen_air: the own reverb stays first. The engine now has convolution (a return or fx of `\"type\": \"ir\"`, docs/MANUAL.md \"Bank instruments\") and the Aachen AIR database (MIT) is in the bank (rooms of 0.24-0.84 s, a church of 3.4-5 s) for a track that wants a real space. voxengo_ir cannot be a bank library: its terms are a custom licence (royalty-free, redistribution only complete and unaltered), not an SPDX licence on engine/bank.json's allowed list (the owner's decision). openair was not reachable from this session (www.openair.hosted.york.ac.uk and openairlib.net: no connection), so its per-response licences were not verified"}
  ]
 }
