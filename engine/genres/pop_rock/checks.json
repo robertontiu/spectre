@@ -379,7 +379,7 @@
    "mix.wet_dry": [
     "warn",
     null,
-    "mix.md R4; measured (window renders with and without sends); warn because the 12-15 dB range was measured on a sung lead (session 009) and is not confirmed for an instrument lead"
+    "mix.md R4; measured (window renders with and without sends); the 12-15 dB range from a sung lead (session 009), held for an instrument lead by De Man, McNally & Reiss 2017 (-9 LU too reverberant, -14 preferred, for any source); warn: a listening preference, and the 10 dB bound is hand-tuned"
    ],
    "mix.bus_compression": [
     "warn",

@@ -102,6 +102,15 @@ For a sung hook or line in a pop rock track (the wordless `vox` lead follows the
 
 **How to check:** MIXING.md "Checking a voice": Whisper on each sung line on the master and on the voice alone; the vocal-versus-band loudness and the wet-to-dry ratio from the muted and returns-off renders (`examples/vocals/svs/blend.py` does exactly this for session 009's chorus). Expect 50-60% of words on a dense guitar chorus at best; compare versions.
 
+## A lead instrument: level and space (researched 2026-12-01)
+For a lead guitar (or another instrument) that carries the melody in place of a singer, as in session 029.
+
+**Space** [R, S, M]
+- **Research, any source:** in a listening test of 80 mixes of 10 songs by 24 trained engineers, the reverb's loudness against the dry mix (momentary loudness, K-weighted) decided whether a mix was heard as too wet: every mix at -9 LU or higher was judged too reverberant, about -14 LU was preferred, and the just-noticeable difference of the direct-to-reverberant ratio is 5-6 dB ([De Man, McNally & Reiss 2017, JAES 65(1/2) 108-116, doi:10.17743/jaes.2016.0062](https://doi.org/10.17743/jaes.2016.0062)). These are whole-mix figures, not a voice's: they hold for a guitar lead as much as for a sung one.
+- **Practice for guitar solos** [S]: the reverb set where it sounds right and then backed off 3-4 dB ([Sound On Sound, "Mixing Essentials"](https://www.soundonsound.com/techniques/mixing-essentials)); a solo's delay bus 10-16 dB under the dry guitar (a forum thread, [sevenstring.org](https://sevenstring.org/threads/reverb-delay-for-tasty-solos.269936/)); leads "20-30% wet" ([audiospectra](https://audiospectra.net/reverb-on-guitar/), no level given). None measures a guitar's wet level on records.
+- **Measured** [M] (the `mix.wet_dry` check's own reading, window renders of the peak chorus, 2026-12-01): the published session 009's sung lead 13.8 dB under its dry signal (unweighted 13.3-13.7; the blend study's 13.2), its band 21.2; session 029's guitar lead 27.1 dB under (unweighted 27.3), its band 25.5. K-weighting moves the reading by under 0.5 dB for either lead, so the 12-15 dB measured unweighted on 009 needs no conversion.
+- **For Spectre:** one range for both kinds of lead: where the lead is wetter than its band, its returns 12-15 dB under its dry signal. The range sits around the preferred -14 LU and 3 dB or more under the -9 LU at which every mix was too wet. The 10 dB bound against the band stays hand-tuned.
+
 ## Getting through depression: how songs do it
 - **The arc starts inside the weight.** "Fix You" opens on a church-organ drone at 68 bpm. The drums come in like a heartbeat returning, then an electric guitar breaks through and the production turns from inward reflection to a communal, anthem-like sound. The emotional path runs from quiet desperation through flickering hope and relapse to an earned, hollow-but-standing acceptance.
 - **The relapse belongs in the arc.** The second verse goes back down; the song doesn't climb in a straight line.

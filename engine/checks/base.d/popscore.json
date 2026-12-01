@@ -416,7 +416,7 @@
     ],
     "max_over_band_db": 10
    },
-   "source": "pop_rock reference.md 'Mixing the voice', note on session 009 (a sung lead: sends 0.16-0.20 measured 12.5-14.5 dB under the dry voice); the 10 dB bound hand-tuned from those; the range is not confirmed for an instrument lead (029)",
+   "source": "pop_rock reference.md 'Mixing the voice', note on session 009 (a sung lead: sends 0.16-0.20 measured 12.5-14.5 dB under the dry voice; this check reads the published 009 chorus 13.8 dB under, unweighted 13.3-13.7) and 'A lead instrument: level and space' (De Man, McNally & Reiss 2017, JAES 65(1/2): every mix whose reverb sat at -9 LU or more against the dry mix was judged too reverberant, -14 LU preferred; measured on whole mixes, any source; so one range for a voice and an instrument lead); the 10 dB bound hand-tuned from the 009 figures",
    "rules": [
     "mix.pop_rock.R4"
    ],
