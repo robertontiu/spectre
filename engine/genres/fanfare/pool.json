@@ -1,0 +1,27 @@
+{
+ "genre": "fanfare",
+ "_about": "The fanfare pool (docs/genres/fanfare/palette.md; librarian: docs/v2/instrument-research.md, the `fanfare_brass` and `clarinet_taragot` rows of the romanian pool and the big band's trumpet rows). Every role is filled by an own synth today: the bank holds no sampled brass, clarinet or saxophone definition yet, so the librarian's first choices (vsco2ce, war_tuba, iowa_mis) are listed under `wanted` as weak roles. Sections are built from the single-player synths (`players` in the override), not from section recordings.",
+ "instruments": [
+  {"role": "alto_sax", "def": "synth.sax", "override": {"synth": {"voice": "alto"}}},
+  {"role": "tenor_sax", "def": "synth.sax", "override": {"synth": {"voice": "tenor"}}},
+  {"role": "clarinet", "def": "synth.woodwind", "override": {"synth": {"instrument": "clarinet"}}},
+  {"role": "trumpet", "def": "synth.brass", "override": {"synth": {"section": "trumpets", "players": 1}}},
+  {"role": "trumpets", "def": "synth.brass", "override": {"synth": {"section": "trumpets", "players": 3}}},
+  {"role": "tenor_horn", "def": "synth.brass", "override": {"synth": {"section": "horns", "players": 1}}},
+  {"role": "baritone_horn", "def": "synth.brass", "override": {"synth": {"section": "trombones", "players": 1}}},
+  {"role": "tuba", "def": "synth.brass", "override": {"synth": {"section": "tuba"}}},
+  {"role": "toba", "def": "synth.toba"},
+  {"role": "percussion", "def": "synth.kit"}
+ ],
+ "wanted": [
+  {"role": "trumpet", "why": "weak", "note": "the own `brass` synth is fitted to orchestral ff samples as a section; a solo lăutar trumpet (fast double-tongued runs, graces, trills, a bright thin tone) has no model and no articulation marks beyond stab, sfz, swell, rip and fall. Librarian: vsco2ce > iowa_mis (solo samples, no legato); neither is a bank definition yet"},
+  {"role": "tenor_horn", "why": "missing", "note": "no tenor horn (alto horn), flugelhorn or bugle anywhere (instrument-research: 'flugelhorn, cornet, euphonium: none; trumpet and trombone/tuba stand in'); the French horn section synth at one player stands in for the afterbeat"},
+  {"role": "baritone_horn", "why": "missing", "note": "no baritone horn or euphonium sample or synth; a single trombone stands in"},
+  {"role": "tuba", "why": "weak", "note": "the own tuba is the worst-fitted of the brass models (6.3 dB third-octave distance, MANUAL.md); librarian: war_tuba (CC0, Karoryfer) > vsco2ce > iowa_mis, not yet a bank definition; a helicon or sousaphone does not exist"},
+  {"role": "clarinet", "why": "weak", "note": "the own `woodwind` clarinet is fitted at one dynamic (Iowa ff) and has no graces, trills or tonguing marks; librarian: vsco2ce > iowa_mis > freepats_misc, not yet bank definitions. The Moldavian sound is a loud, thin, bright reed, not an orchestral one"},
+  {"role": "alto_sax", "why": "weak", "note": "the own `sax` is a jazz saxophone (subtone, late vibrato) with graces and tongued notes; no trill or mordent mark, and no altissimo. The Zece Prăjini sound (soft reeds, a metal mouthpiece: 'loud, thin, bright') is approached with its tone parameters only"},
+  {"role": "brass_section", "why": "missing", "note": "no true section recordings exist under an allowed licence (instrument-research: 'section brass ... build from solo samples (unison layering with detune and timing spread) or keep the own section synth'); two or three trumpets in unison are `players` of the synth"},
+  {"role": "toba", "why": "weak", "note": "an own synth with no recording to fit (third-octave distance 17.3 dB against the concert bass drum it is not); no sampled tobă with a mounted cymbal exists; vcsl and freepats_world_perc have other drums"},
+  {"role": "voice_calls", "why": "missing", "note": "shouts and calls of the players (wordless or a single word): the wordless voice of engine/singer.py (`vox: instrument`) is a sung voice, not a shout"}
+ ]
+}
