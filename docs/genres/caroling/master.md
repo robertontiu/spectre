@@ -11,7 +11,7 @@ Adds to [docs/steps/master.md](../../steps/master.md). All measurements, curves,
 | `handbells` | `caroling_ref` | -16 | -1 | 0.3 | none | keep | thin data (18 tracks); hand-tuned |
 | `choir` | `caroling_choir` (23 albums, 106 tracks) | -18 | -1 | 0.3 | none | keep | measured median -22.3; classical guidance -16 to -20; -18 hand-tuned |
 | `brass` | `caroling_choir` | -18 | -1 | 0.3 | none | keep | measured brass carols -18.1 (8 albums, 44 tracks, one ensemble dominant): as dark as the choirs, no own curve |
-| `crooner` | `caroling_ref` | -14 | -1 | 0.3 | none | normal | reissues' median -14.1; curve within 4.5 dB of the crooner curve |
+| `crooner` | `caroling_ref` | -14 | -1 | 0.3 | none | normal | reissues' median -14.1; curve within 4.5 dB of the crooner curve. The record with a rhythm section is mastered by [`caroling_crooner`](../caroling_crooner/master.md) to its own targets (`caroling_crooner`, and `caroling_crooner_classic` for the mid-century sound, measured 2026-12-01) |
 | `midcentury_era` | `caroling_ref` | -16 | -1 | 0.3 | none | normal | hand-tuned between -10.5 and -23.3 |
 | `acappella` (voice mode only) | `caroling_acappella` (8 albums, 87 tracks) | -12 | -1 | 0.5 | allowed | normal | measured median -12.5 |
 

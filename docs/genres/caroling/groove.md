@@ -15,4 +15,4 @@ Where the content a Groove step would own lives here:
 | the final ritardando | Form (form.caroling.R2) |
 | the 12-step grid of a three-beat carol bar | every step; reference/carols.md "The grid" |
 
-Exception, not built: the `crooner` strand (and `acappella` in voice mode) "may swing or add a beat (vocal percussion, a rhythm section)" [R: "The shared core"]. No pattern, swing ratio or session exists for it. A brief that asks for a rhythm section is flagged as an open issue in the [README](README.md); until it is researched, Groove stays skipped and such a brief is answered with sleigh bells and a plucked bass in Parts.
+The `crooner` strand (and `acappella` in voice mode) "may swing or add a beat (vocal percussion, a rhythm section)" [R: "The shared core"]. Since 2026-12-01 the crooner record with a rhythm section is its own genre with a Groove config: [`caroling_crooner`](../caroling_crooner/groove.md). A brief that asks for a rhythm section goes there. In this genre Groove stays skipped; a light pulse on strand `crooner` is sleigh bells and a plucked bass in Parts.

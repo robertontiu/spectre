@@ -16,7 +16,7 @@ Adds to [docs/steps/brief.md](../../steps/brief.md). Background: [reference/trad
 | `null` | current practice | a lead instrument over a four-part ensemble, bells | default master |
 | `street` | A street and door | a brass quartet, or handbells, outdoors; dry | v1's strand A is a vocal quartet; its instrumental side is the kettle quartet and the Beacon Hill handbells [R: tradition.md]. The mapping is [I] |
 | `choir` | B choir | organ, or strings, or organ with brass, in a long room | the church and concert sound without the choir: [I] |
-| `crooner` | C choral pop, crooner | a lead instrument with orchestra, celesta, glockenspiel, harp, sleigh bells | may want a rhythm section: open issue (README) |
+| `crooner` | C choral pop, crooner | a lead instrument with orchestra, celesta, glockenspiel, harp, sleigh bells | no rhythm section here: a brief that wants one (brushes, bass, piano or guitar under a crooning lead) is the genre [`caroling_crooner`](../caroling_crooner/README.md), split out 2026-12-01 |
 | `handbells` | E | a handbell choir (chords and melody, ringing on) | already instrumental |
 | `brass` | F | brass quartet, quintet, trombone choir or band | already instrumental; the only strand with measured instrumental records |
 | `midcentury_era` | the mid-century era | as `crooner`, in mono or narrow stereo | |
