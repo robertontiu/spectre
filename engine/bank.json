@@ -234,6 +234,108 @@
    "roles": ["kit", "kit_brushes"],
    "about": "Everything is played with brushes. Piece names follow the own jazz kit's brush pieces: sweep (a stir on the snare head, slow; `fast`, `flutter`), tap (a brush hit; `edge`), slap (the library's dig, the brush pressed into the head), plus kick, hat (the pedal), hatstick (tight), ride, crash, tom. The stirs are as quiet as they were played, about 30 dB under a tap: raise the sweep track's gain_db. sfizz holds the kit in memory, about 2.5 GB while a kit track renders. Preset values hand-tuned (librarian, 2026-12-01)."
   },
+  "horn.vsco.sus": {
+   "title": "Solo French horn, sustained (VSCO 2 CE; up to 3 dynamics, sampled in minor thirds)",
+   "library": "vsco2ce-horn",
+   "file": "FHornSus.sfz",
+   "files": ["FHornSus.sfz", "Brass/F Horn/sus/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["A1", "F5"],
+   "preset": {"gain_db": 3, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "fx": [{"type": "eq", "hz": 320, "gain_db": -6, "q": 0.7}, {"type": "highshelf", "hz": 4500, "gain_db": 4}]},
+   "roles": ["horn", "french_horn"],
+   "about": "An orchestral solo horn in a small room: no legato, no rips. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01). The preset EQ answers the measured 1/3-octave residual against the Iowa MIS and Philharmonia references (capped at 6 dB, hand-tuned)."
+  },
+  "horn.vsco.stac": {
+   "title": "Solo French horn, staccato (VSCO 2 CE)",
+   "library": "vsco2ce-horn",
+   "file": "FHornStac.sfz",
+   "files": ["FHornStac.sfz", "Brass/F Horn/stac/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["A1", "F5"],
+   "preset": {"gain_db": 3, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "fx": [{"type": "eq", "hz": 320, "gain_db": -6, "q": 0.7}, {"type": "highshelf", "hz": 4500, "gain_db": 4}]},
+   "roles": ["horn", "french_horn"],
+   "about": "The short notes of horn.vsco.sus, for afterbeats and stabs. Not rated on its own. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01). The preset EQ answers the measured 1/3-octave residual against the Iowa MIS and Philharmonia references (capped at 6 dB, hand-tuned)."
+  },
+  "trombone.vsco.sus": {
+   "title": "Solo tenor trombone, sustained (VSCO 2 CE; 3 dynamics)",
+   "library": "vsco2ce-trombone",
+   "file": "TromboneSus.sfz",
+   "files": ["TromboneSus.sfz", "Brass/Tenor Trombone/sus/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["A#1", "F4"],
+   "preset": {"gain_db": 16, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "fx": [{"type": "lowshelf", "hz": 300, "gain_db": -6}, {"type": "highshelf", "hz": 2500, "gain_db": 6}]},
+   "roles": ["trombone"],
+   "about": "An orchestral solo tenor trombone: no legato, slides, falls or plunger. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01). The preset EQ answers the measured 1/3-octave residual against the Iowa MIS and Philharmonia references (capped at 6 dB, hand-tuned)."
+  },
+  "trombone.vsco.stac": {
+   "title": "Solo tenor trombone, staccato (VSCO 2 CE)",
+   "library": "vsco2ce-trombone",
+   "file": "TromboneStac.sfz",
+   "files": ["TromboneStac.sfz", "Brass/Tenor Trombone/stac/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["A#1", "A#4"],
+   "preset": {"gain_db": 8, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "fx": [{"type": "lowshelf", "hz": 300, "gain_db": -6}, {"type": "highshelf", "hz": 2500, "gain_db": 6}]},
+   "roles": ["trombone"],
+   "about": "The short notes of trombone.vsco.sus, for stabs and afterbeats. Not rated on its own. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01). The preset EQ answers the measured 1/3-octave residual against the Iowa MIS and Philharmonia references (capped at 6 dB, hand-tuned)."
+  },
+  "tuba.vsco": {
+   "title": "Tuba (VSCO 2 CE: sustain and staccato by keyswitch; the staccato has 4 round robins)",
+   "library": "vsco2ce-tuba",
+   "file": "Tuba-KS.sfz",
+   "files": ["Tuba-KS.sfz", "Brass/Tuba/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["F1", "D4"],
+   "articulations": {"sustain": {"keyswitch": "C6"}, "stac": {"keyswitch": "C#6"}},
+   "preset": {"articulation": "sustain", "gain_db": 13, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["tuba"],
+   "about": "An orchestral tuba. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "flute.vsco": {
+   "title": "Flute (VSCO 2 CE: vibrato, non-vibrato, expressive vibrato and staccato by keyswitch)",
+   "library": "vsco2ce-flute",
+   "file": "Flute-KS.sfz",
+   "files": ["Flute-KS.sfz", "Woodwinds/Flute/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["C4", "C7"],
+   "articulations": {"nv": {"keyswitch": "C2"}, "vib": {"keyswitch": "C#2"}, "expvib": {"keyswitch": "D2"}, "stac": {"keyswitch": "D#2"}},
+   "preset": {"articulation": "vib", "gain_db": 9, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["flute", "lead_flute"],
+   "about": "A concert flute, two dynamics on the sustains; the staccato starts at F4. No legato, flutter or jazz inflections. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "clarinet.vsco": {
+   "title": "Clarinet (VSCO 2 CE: sustain and staccato by keyswitch)",
+   "library": "vsco2ce-clarinet",
+   "file": "Clarinet-KS.sfz",
+   "files": ["Clarinet-KS.sfz", "Woodwinds/Clarinet/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["D3", "F6"],
+   "articulations": {"sustain": {"keyswitch": "C2"}, "stac": {"keyswitch": "C#2"}},
+   "preset": {"articulation": "sustain", "gain_db": 6, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "fx": [{"type": "lowshelf", "hz": 250, "gain_db": -5}]},
+   "roles": ["clarinet"],
+   "about": "An orchestral B-flat clarinet, three dynamics: no legato, graces, trills or glissando; a round classical tone, not the loud thin reed of the Moldavian and Balkan players. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01). The preset EQ answers the measured 1/3-octave residual against the Iowa MIS and Philharmonia references (capped at 6 dB, hand-tuned)."
+  },
+  "oboe.vsco": {
+   "title": "Oboe, sustained with vibrato (VSCO 2 CE)",
+   "library": "vsco2ce-oboe",
+   "file": "OboeSusVib.sfz",
+   "files": ["OboeSusVib.sfz", "Woodwinds/Oboe/Vib/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["A#3", "F6"],
+   "preset": {"gain_db": 13, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "fx": [{"type": "hpf", "hz": 200}, {"type": "highshelf", "hz": 2000, "gain_db": 5}]},
+   "roles": ["oboe", "lead_oboe"],
+   "about": "An orchestral oboe, two dynamics, no legato. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01). The preset EQ answers the measured 1/3-octave residual against the Iowa MIS and Philharmonia references (capped at 6 dB, hand-tuned)."
+  },
+  "bassoon.vsco": {
+   "title": "Bassoon, sustained (VSCO 2 CE)",
+   "library": "vsco2ce-bassoon",
+   "file": "BassoonSus.sfz",
+   "files": ["BassoonSus.sfz", "Woodwinds/Bassoon/sus/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["A#1", "D#5"],
+   "preset": {"gain_db": 9, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["bassoon"],
+   "about": "An orchestral bassoon, two dynamics, no legato. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
   "ir.room.air.meeting": {
    "title": "Meeting room, 1.9 m from the source (Aachen AIR database: dummy-head pair, T20 0.24 s)",
    "library": "aachen-air",
