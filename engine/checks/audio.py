@@ -905,9 +905,25 @@ def headroom(ctx, step, p):
         bad.append(f"premaster sample peak {pk:.2f} dBFS")
     if tp > p["tp_dbtp"]:
         bad.append(f"premaster true peak {tp:.2f} dBTP")
-    return R({"peak_dbfs": rnd(pk, 2), "tp_dbtp": rnd(tp, 2)}, {"peak_dbfs": p["peak_dbfs"], "tp_dbtp": p["tp_dbtp"]},
-             fail=bool(bad), items=bad, note="per track, bus and return peaks are not in the render's meta: the "
-             "premaster only")
+    peaks = (ctx.meta() or {}).get("peaks_db")
+    val = {"peak_dbfs": rnd(pk, 2), "tp_dbtp": rnd(tp, 2)}
+    if peaks:  # the render's unclipped peak of every track, bus and return (studio.StemMeter)
+        top = None
+        for kind, lab in (("tracks", "track"), ("buses", "bus"), ("returns", "return")):
+            for name, v in (peaks.get(kind) or {}).items():
+                if v is None:
+                    continue
+                if top is None or v > top[0]:
+                    top = (v, f"{lab} {name}")
+                if v >= p["peak_dbfs"]:
+                    bad.append(f"{lab} {name}: unclipped peak {v:+.2f} dBFS")
+        if top:
+            val["loudest"] = f"{top[1]} {top[0]:+.2f} dBFS"
+        note = "unclipped peaks of every track, bus and return from the render's meta; the premaster's true peak"
+    else:
+        note = "this render's meta has no per-signal peaks (rendered before they were kept): the premaster only; " \
+               "render again"
+    return R(val, {"peak_dbfs": p["peak_dbfs"], "tp_dbtp": p["tp_dbtp"]}, fail=bool(bad), items=bad, note=note)
 
 
 def width_lu(x):

@@ -373,6 +373,20 @@
     "warn",
     null,
     "mix.md R4; warn because the engine estimates the ratio from sends (calibrated on session 009), not measures it"
+   ],
+   "mix.bus_compression": [
+    "warn",
+    {
+     "max_ratio": 2,
+     "max_gr_db": 3,
+     "by_kind": {
+      "drums": {
+       "max_ratio": 4,
+       "max_gr_db": 5
+      }
+     }
+    },
+    "mix.md R6, R10: bus and mix-bus compression 2:1 taking 2-3 dB (reference.md 'Glue', 'How to build'); a drum bus up to 4:1 moving 4-5 dB (reference.md D table: CLA, SOS 2007)"
    ]
   },
   "master": {

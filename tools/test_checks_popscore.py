@@ -665,6 +665,26 @@ def test_dropout_depth():
     assert run("detail.dropout_depth", P, step="detail", meta=shallow)["fail"]
 
 
+def test_dropout_depth_hears_returns_and_silence_exits():
+    # a full drop-out at the end of the verse: the kick drops 50 dB, but a return's tail plays through it
+    P = project()
+    P["arrangement"][1]["exit"] = {"cut": {"beats": 1, "tracks": "all"}}
+    v_end = secs_meta(P)["sections"][1]["end"]
+    beat = 60.0 / P["bpm"]
+    meta = secs_meta(P, rms={"kick": lambda t: 1e-3 if v_end - beat <= t < v_end else 0.3})
+    n = len(meta["stems_rms"]["kick"])
+    meta["k_rms"] = {"tracks": {"kick": meta["stems_rms"]["kick"]}, "buses": {},
+                     "returns": {"(plate)": [0.05] * n}}
+    r = run("detail.dropout_depth", P, step="detail", meta=meta)
+    assert r["fail"] and any("return (plate)" in i for i in r["items"]), r
+    meta["k_rms"]["returns"]["(plate)"] = [0.0 if v_end - beat <= i * 0.05 < v_end else 0.05 for i in range(n)]
+    assert not run("detail.dropout_depth", P, step="detail", meta=meta)["fail"]
+    # a silence exit gates the mix, not the track: the track's stem still sounds, k_rms (after the gate) does not
+    P["arrangement"][1]["exit"] = {"silence": 1}
+    meta["stems_rms"]["kick"] = [0.3] * n
+    assert not run("detail.dropout_depth", P, step="detail", meta=meta)["fail"]
+
+
 def test_sweetening_level():
     P = project()
     P["tracks"]["tamb"] = {"inst": {"type": "shaker"}, "role": "perc"}
@@ -752,6 +772,26 @@ def test_bus_compression():
     assert not run("mix.bus_compression", P, step="mix", genre="chamber_score")["fail"]
     P["mix"]["fx"][0]["ratio"] = 4
     assert run("mix.bus_compression", P, step="mix", genre="chamber_score")["fail"]
+
+
+def test_bus_compression_pop_rock():
+    # pop_rock runs it (mix.md R10): 2:1 and 3 dB on a band bus, a drum-only bus up to 4:1 and 5 dB
+    eff = CF.effective("mix.bus_compression", "mix", "pop_rock")
+    assert eff["severity"] == "warn", eff
+    assert "mix.bus_compression" in CF.ids_for(["mix"], "pop_rock")
+    P = project()
+    P["tracks"]["kick"]["bus"] = P["tracks"]["snare"]["bus"] = "kit"
+    P["tracks"]["pad"]["bus"] = "band"
+    P["buses"] = {"kit": {"fx": [{"type": "comp", "ratio": 4}]}, "band": {"fx": [{"type": "comp", "ratio": 2}]}}
+    p = eff["params"]
+    r = RG.get("mix.bus_compression").fn(ctx_of(P, step="mix", genre="pop_rock"), "mix", p)
+    assert not r["fail"], r
+    P["buses"]["band"]["fx"][0]["ratio"] = 4
+    r = RG.get("mix.bus_compression").fn(ctx_of(P, step="mix", genre="pop_rock"), "mix", p)
+    assert r["fail"] and r["items"] == ["bus band: ratio 4:1 (at most 2:1)"], r
+    P["buses"]["band"]["fx"][0]["ratio"] = 2
+    P["tracks"]["pad"]["bus"] = "kit"   # a pad on the kit bus: no longer a drum bus
+    assert RG.get("mix.bus_compression").fn(ctx_of(P, step="mix", genre="pop_rock"), "mix", p)["fail"]
 
 
 def test_fx_allowed():

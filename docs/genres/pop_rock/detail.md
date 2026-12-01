@@ -29,7 +29,7 @@ A tambourine or clap layered on the chorus backbeat; a shaker; a cymbal swell or
 
 | Check id | What it measures | Default here | Threshold source | Rules |
 |---|---|---|---|---|
-| `detail.dropout_depth` | level of band stems in a declared drop-out against the bar before | at least 30 dB under; warn | LESSONS.md 007; hand-tuned | R1 |
+| `detail.dropout_depth` | level of band stems in a declared drop-out against the bar before, after the `silence` exits; in a drop-out of all tracks with nothing kept, every bus and return too (the render's `k_rms`) | at least 30 dB under; warn | LESSONS.md 007; hand-tuned | R1 |
 | `detail.sweetening_level` (new) | percussion overdub stems against the snare stem | at least 6 dB under; warn | hand-tuned | R2 |
 | `phone.top_end`, `seams.unprepared_swap`, `seams.carried_jump`, `events.bare_freeze`, `events.highlight_drought`, `events.drought_bars`, `groove.roll_rate`, `detail.lead_mask_delta`, `detail.in_key` | as shared | shared | shared | R2; detail.general |
 | `tension.respiro_rise` | off | | | |
