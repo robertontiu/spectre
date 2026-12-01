@@ -1825,17 +1825,48 @@ def melody_intact(ctx, step, p):
     solo = set(ctx.marks("performance").get("solo") or [])
     lt = ctx.lead_tracks()
     a = [(n["sec"], n["midi"]) for n in c0.notes("written", lt) if n["midi"] is not None and n["sec"] not in para]
-    b = [(n["sec"], n["midi"]) for n in ctx.notes("written", lt) if n["midi"] is not None and n["sec"] not in para]
-    solo_secs = {n["sec"] for n in ctx.notes("written", lt)} - {s for s, _ in a}
+    def snapped_sec(n):
+        """A performed note's section by its onset snapped to the nearest 16th: a downbeat note shifted a little
+        early (an anticipation) stays in its own section."""
+        s = ctx.section_of16(round(n["pos16"]))
+        return s["name"] if s else n["sec"]
+    perf = [dict(n, sec=snapped_sec(n)) for n in ctx.notes("written", lt)]
+    b = [(n["sec"], n["midi"]) for n in perf if n["midi"] is not None and n["sec"] not in para]
+    solo_secs = {n["sec"] for n in perf} - {s for s, _ in a}
     b = [x for x in b if x[0] not in solo_secs]
     if not a:
         return skip("no composed lead sections")
-    import difflib
-    sm = difflib.SequenceMatcher(a=[m for _, m in a], b=[m for _, m in b], autojunk=False)
-    sh = sum(x.size for x in sm.get_matching_blocks()) / len(a)
+    # per section: the melody's pitches as a subsequence of the performed line (a true LCS), so added notes (an
+    # octave double, a written grace, a scoop) cost nothing and cannot shift the alignment into the next repeat
+    by_a, by_b = {}, {}
+    for sec, m in a:
+        by_a.setdefault(sec, []).append(m)
+    for sec, m in b:
+        by_b.setdefault(sec, []).append(m)
+    kept, per = 0, {}
+    for sec, ma in by_a.items():
+        k = _lcs_len(ma, by_b.get(sec, []))
+        kept += k
+        per[sec] = k / len(ma)
+    sh = kept / len(a)
     thr = p["given_share"] if _given(ctx) else p["share"]
     _ = solo
-    return R(rnd(sh), thr, fail=sh < thr, note=f"paraphrase sections exempt: {sorted(para)}" if para else None)
+    items = [f"{sec}: {v:.0%} of the melody's notes kept in order" for sec, v in per.items() if v < 1]
+    return R(rnd(sh), thr, fail=sh < thr, items=items[:12] or None,
+             note=f"paraphrase sections exempt: {sorted(para)}" if para else None)
+
+
+def _lcs_len(x, y):
+    """Length of the longest common subsequence of two pitch lists."""
+    if not x or not y:
+        return 0
+    prev = [0] * (len(y) + 1)
+    for xi in x:
+        cur = [0]
+        for j, yj in enumerate(y):
+            cur.append(prev[j] + 1 if xi == yj else max(prev[j + 1], cur[j]))
+        prev = cur
+    return prev[-1]
 
 
 @check("performance.vocal_ready")

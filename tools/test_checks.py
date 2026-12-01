@@ -1096,3 +1096,43 @@ def test_parts_checks_read_only_parts_patterns():
     Q = _params("parts.low_interval_limit")
     assert li(_ctx(_parts_dbl(dbl)), "parts", Q)["value"] == li(_ctx(_parts_dbl()), "parts", Q)["value"]
     assert pa(_ctx(_parts_dbl(dbl)), "parts", _params("parts.parallels"))["value"] == 0
+
+
+def test_melody_intact_per_section_subsequence():
+    """G12: performance.melody_intact tests per section that the melody's pitches are a subsequence of the performed
+    line. A repeat of the A tune performed with an octave double and a grace before its first note read 0.78 with
+    the old whole-track greedy match (029: a scoop beside an octave double read 0.946); now 1.0. One changed pitch
+    lowers it."""
+    ta = "1:C5:2 3:E5:2 5:G5:2 7:E5:2 9:D5:2 11:C5:2"
+    tb = "1:C5:2 3:D5:2 5:E5:2 7:C5:2 9:G5:2 11:F5:2"
+    up =" ".join(f"{s}:{n[:-1]}{int(n[-1]) + 1}:{d}" for s, n, d in (x.split(":") for x in ta.split()))
+    over = "0.5:D5:0.5 " + up
+    L = _layers(melody={"patterns": {"ta": {"bars": 1, "lead": ta}, "tb": {"bars": 1, "lead": tb}}},
+                performance={"patterns": {"orn": {"bars": 1, "lead": over}}},
+                form={"arrangement": [{"name": "a1", "bars": 1, "play": ["ta"]},
+                                      {"name": "b", "bars": 1, "play": ["tb"]},
+                                      {"name": "a2", "bars": 1, "play": ["ta", "orn"]}]})
+    mi, P = _fn("performance.melody_intact"), _params("performance.melody_intact")
+    c = _ctx(L)
+    assert len([n for n in c.notes("written", ["lead"]) if n["sec"] == "a2"]) == 13   # 6 + 6 octaves + the grace
+    r = mi(c, "performance", P)
+    assert r["value"] == 1.0 and not r["fail"], r
+    # an anticipated downbeat (shifted a little before its section starts) stays in its section
+    L["performance"]["articulate"] = {"tb": {"lead": {"1": {"shift": -1.2}}}}
+    c = _ctx(L)
+    assert min(n["pos16"] for n in c.notes("written", ["lead"]) if n["midi"] == 72 and 15 < n["pos16"] < 17) < 16
+    assert mi(c, "performance", P)["value"] == 1.0
+    del L["performance"]["articulate"]
+    c = _ctx(L)
+    real = c.notes
+
+    def changed(kind="written", tracks=None):
+        ns = [dict(n) for n in real(kind, tracks)]
+        for n in ns:
+            if n["sec"] == "a2" and n["midi"] == 76:   # the second note of the repeat, E5 -> F5
+                n["midi"] = 77
+                break
+        return ns
+    c.notes = changed
+    r = mi(c, "performance", P)
+    assert r["value"] < 1.0 and r["items"] == ["a2: 83% of the melody's notes kept in order"], r
