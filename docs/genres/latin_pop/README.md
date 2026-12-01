@@ -48,7 +48,9 @@ The v1 doc holds several strands. **No split was made here** (the brief for this
 
 ## Instrument roles and the librarian's ranked candidates
 
-From [docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3, `latin_pop` (licences verified there; the measurement and blind A/B of V2 8.4 have not been run). `own_synth` marks where today's engine instrument sits. The `pool.json` is written later.
+From [docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3, `latin_pop` (licences verified there; the ranking from before the measurement of V2 8.4). `own_synth` marks where today's engine instrument sits.
+
+**What the pool plays** (`engine/genres/latin_pop/pool.json`, librarian 2026-12-01). Sampled where the candidate was rated positive (V2 8.4, by measurement or by hand with the reason; the numbers are each library's `bank.ratings` in `engine/third_party.json`), with the own synth as the fallback: `piano_montuno` (`piano.grand.headroom`), `bass` (`bass.electric.growlybass`), `trombones` (`trombone.vsco.sus`), `flute` (`flute.vsco`), `strings` (`strings.ensemble.vsco`), `cowbell` (`perc.cowbells.vcsl`), `shaker` (`perc.shaker.vcsl`), `nylon_guitar` (`guitar.nylon.freepats`). Own synths: `baby_bass`, `trumpets`, `pad`, `pluck`, `kit`, `accordion`, `congas`, `bongos`. Every weak, unmeasured or missing candidate is under the pool's `wanted` with its measured reason or the search. Against the ranking: the FreePats nylon guitar plays (rated positive, 6.9 dB from the Iowa guitar notes against the own `acguitar`'s 16.2), though the research put the own synth first; Growlybass, not FreePats' electric bass (rated negative: nothing above A2); the VCSL congas and bongos and the Ergo EUB baby bass were rated weak (the blind phrases went to the own synths); the trumpet section stays the own `brass` (one solo trumpet against a section).
 
 | Role | Ranked candidates | Note |
 |---|---|---|

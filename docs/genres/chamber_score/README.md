@@ -52,7 +52,9 @@ Strands inside it that the rule could separate (not split here; reported):
 
 ## Instrument roles and the librarian's ranked candidates
 
-From [docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3, `chamber_score` (licences verified there; no measurement or blind A/B run yet). The `pool.json` is written later.
+From [docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3, `chamber_score` (licences verified there; the ranking from before the measurement).
+
+**What the pool plays** (`engine/genres/chamber_score/pool.json`, librarian 2026-12-01). Sampled where the candidate was rated positive (V2 8.4, by measurement or by hand with the reason; the numbers are each library's `bank.ratings` in `engine/third_party.json`), with the own synth as the fallback: `piano` (`piano.grand.headroom`), `strings_section` (`strings.ensemble.vsco`), `flute` (`flute.vsco`), `oboe` (`oboe.vsco`), `horn` (`horn.vsco.sus`), `contrabass` (`contrabass.vsco`), `solo_cello` (`cello.solo.bigcat`), `glockenspiel` (`glockenspiel.vcsl`), `harp` (`harp.vcsl`). Own synths: `clarinet`, `bassoon`, `vibraphone`, `solo_violin`, `solo_viola`, `celesta`. Every weak, unmeasured or missing candidate is under the pool's `wanted` with its measured reason or the search. Against the ranking: the VSCO contrabass plays, not Meatbass (its bowed bass rated weak: the bow speaks in 0.58 s); the VSCO solo violin was rated negative (the own `violin` keeps the solo), the VSCO clarinet weak and the bassoon weak (the blind phrase went to the own synth), the VCSL vibraphone weak (its soft-mallet attack); the hall keeps the engine reverb (the Aachen AIR database has no concert hall).
 
 | Role | Ranked candidates | Engine instrument today |
 |---|---|---|

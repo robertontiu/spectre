@@ -35,7 +35,7 @@ The candidates were measured against reference recordings and compared blind by 
 | `kit` (sticks) | `kit.jazz.virtuosity` (Virtuosity Drums, CC0): kick, snare, xstick (a stickshot, not a cross-stick), rimshot, ride (`art` bell, flat), hat, hatstick, tom, crash | `jazzkick`, `jazzsnare`, `jazzride`, `jazzhat`, `jazztom`. Rated on the ride and the hi-hat only (the pieces with reference recordings) |
 | `kit_brushes` | own `brushes` (sweep, tap, slap) | Swirly Drums (`kit.brushes.swirly`) rated weak: taps positive, stirs closer in spectrum but failing the rise-time measure against two reference stirs |
 | `archtop_guitar` | `guitar.archtop.shinyguitar` (Shinyguitar, CC0; articulations pickup, blend, mic) | `archtop`. The reference was an acoustic guitar, so this rating is the least certain |
-| room reverb | engine `room` | no impulse-response definitions in the bank (`aachen_air` > `voxengo_ir` stay wanted) |
+| room reverb | engine `room` | the Aachen AIR rooms are bank `ir` definitions (a return of type `ir`, docs/MANUAL.md "Bank instruments"), rated weak for the role: measured T20 0.24-0.84 s, none the "empty club" of about 3 s in [mix.md](mix.md); `voxengo_ir` is a custom licence, not on the bank's allowed list |
 | `lead_tenor_sax` | own `sax` (`voice` tenor or alto) | the librarian's ranking, below |
 | `lead_trumpet` | own `brass` (`trumpets`), a section sound | VSCO 2 CE trumpet rated weak (the blind phrase went to the own synth; no jazz articulations) |
 | `vibraphone` | own `vibraphone` | VCSL vibraphone rated weak (attack; F3-G#3 dead) |

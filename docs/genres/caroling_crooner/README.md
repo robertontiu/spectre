@@ -51,28 +51,28 @@ V2 2.3: a style becomes its own genre "when the research shows a different workf
 
 ## Instrument roles and the librarian's candidates
 
-`engine/genres/caroling_crooner/pool.json`. The librarian has no row for this genre yet; the candidates below are from its caroling, swing-combo and big-band rows ([docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3). Every filled role is an own synth today.
+`engine/genres/caroling_crooner/pool.json`. The librarian has no row for this genre yet; the candidates below are from its caroling, swing-combo and big-band rows ([docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3). Sampled roles were rated positive by measurement (librarian 2026-12-01, the numbers in each library's `bank.ratings`), with the own synth as fallback; the rest stay own synths, the measured reasons under the pool's `wanted`.
 
 | Role | Pool definition today | Librarian's ranked candidates (wanted) | Note |
 |---|---|---|---|
 | lead: tenor sax | `synth.sax` (tenor) | `own_synth` > `mtg_solo_sax` > `vcsl` | the working default lead |
 | lead: trumpet | `synth.brass` (trumpets, 1 player) | `vsco2ce` > `iowa_mis` > `own_synth` | an orchestral trumpet; no jazz inflections |
-| lead: muted trumpet | none | `vsco2ce` > `own_synth` | **the idiom's first choice; missing** |
+| lead: muted trumpet | none (`trumpet.vsco.straight`, `.harmon` exist, unmeasured: no legal reference) | `vsco2ce` > `own_synth` | **the idiom's first choice; missing** |
 | lead: vibraphone, violin | `synth.vibraphone`, `synth.violin` | `vcsl` > `iowa_mis` > `own_synth`; `own_synth` for a solo violin | |
-| piano | `synth.jazzpiano` | `salamander_grand` > `headroom_piano` | |
-| archtop guitar | `synth.archtop` | `shinyguitar` > `black_green_guitars` | |
-| upright bass | `synth.upright` | `meatbass` > `sneakybass` > `vsco2ce` | `sneakybass` is "a soft layer ... for ballads" |
-| drum kit, brushes and sticks | `synth.jazzkit` | brushes `swirly_drums` > `drskit`; sticks `virtuosity_drums` > `drskit` | the own sweep is synthesized noise: static guard |
-| string section | `synth.strings` | `vsco2ce` > `own_synth` | no legato samples; the A/B that matters most here |
-| trombones, trumpets | `synth.brass` | `vsco2ce` > `iowa_mis` > `own_synth` | section sounds built from solo samples |
-| flute, clarinet | `synth.woodwind` | `vsco2ce` > `iowa_mis` | |
+| piano | `piano.grand.headroom` (fallback `synth.jazzpiano`; the Salamander rated weak) | `salamander_grand` > `headroom_piano` | |
+| archtop guitar | `guitar.archtop.shinyguitar` (fallback `synth.archtop`) | `shinyguitar` > `black_green_guitars` | |
+| upright bass | `bass.upright.meatbass.pizz` (fallback `synth.upright`) | `meatbass` > `sneakybass` > `vsco2ce` | `sneakybass` is "a soft layer ... for ballads" |
+| drum kit, brushes and sticks | sticks `kit.jazz.virtuosity`; brushes `synth.jazzkit` (Swirly Drums rated weak) | brushes `swirly_drums` > `drskit`; sticks `virtuosity_drums` > `drskit` | the own sweep is synthesized noise: static guard |
+| string section | `strings.ensemble.vsco` (fallback `synth.strings`) | `vsco2ce` > `own_synth` | no legato samples; the A/B that matters most here |
+| trombones, trumpets | trombones `trombone.vsco.sus` (one solo trombone); trumpets `synth.brass` | `vsco2ce` > `iowa_mis` > `own_synth` | section sounds built from solo samples |
+| flute, clarinet | flute `flute.vsco`; clarinet `synth.woodwind` (VSCO clarinet rated weak) | `vsco2ce` > `iowa_mis` | |
 | celesta | `synth.celesta` | `own_synth` > `musescore_general` | the own synth is the librarian's first choice |
-| glockenspiel | `synth.glockenspiel` | `vcsl` > `vsco2ce` > `own_synth` | |
-| chimes (tubular bells) | `synth.bell` | `vcsl` > `freepats_misc` > `vsco2ce` | the own `bell` is an FM approximation |
-| sleigh bells | `synth.sleighbells` | `vcsl` > `vsco2ce` | |
-| harp | none | `vcsl` > `vsco2ce` > `etherealwinds_harp` (CC BY 4.0, credit) | **missing** |
-| wordless chorus | none (the engine's `choir`, `vox2choir`, or a singer track with `vox: "instrument"`, named directly) | no acceptable third-party choir | **no bank definition** |
-| room and chamber | the engine's reverb | `aachen_air` > `voxengo_ir` | a mix return |
+| glockenspiel | `glockenspiel.vcsl` (fallback `synth.glockenspiel`) | `vcsl` > `vsco2ce` > `own_synth` | |
+| chimes (tubular bells) | `chimes.vcsl` (fallback `synth.bell`) | `vcsl` > `freepats_misc` > `vsco2ce` | the own `bell` is an FM approximation |
+| sleigh bells | `perc.sleighbells.vcsl` (fallback `synth.sleighbellskit`) | `vcsl` > `vsco2ce` | |
+| harp | `harp.vcsl` (fallback `synth.pluck`) | `vcsl` > `vsco2ce` > `etherealwinds_harp` (CC BY 4.0, credit) | rated positive |
+| wordless chorus | none (the engine's `choir`, `vox2choir`, or a singer track with `vox: "instrument"`, named directly) | no acceptable third-party choir (MuseScore General's choir rated weak; epic-choir cannot be installed by the bank yet) | **no positive bank definition** |
+| room and chamber | the engine's reverb | `aachen_air` > `voxengo_ir` | a mix return; the Aachen rooms (0.24-0.84 s) are bank `ir` definitions, rated weak for this room |
 
 ## Lead modes (V2 section 9)
 

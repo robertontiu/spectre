@@ -19,16 +19,16 @@ Adds to [docs/steps/palette.md](../../steps/palette.md). **A full step here, not
 
 ## The pool today, and what it lacks
 
-Every role is filled by an own synth, because the bank holds no sampled brass, clarinet or saxophone definition yet. The librarian's ranking for the fanfare's brass is `vsco2ce` > `war_tuba` > `iowa_mis`, for the clarinet `vsco2ce` > `iowa_mis` > `freepats_misc`, with the note "no true section recordings: build from solo samples" [R: docs/v2/instrument-research.md; docs/genres/romanian/README.md]. None of the measurement and blind A/B of V2 8.4 has been run for this genre.
+Two roles are sampled, rated positive by measurement (librarian 2026-12-01; the numbers in each library's `bank.ratings`), with the own `brass` as fallback: `tuba` plays War Tuba (`tuba.wartuba`, CC0) and `tenor_horn` the VSCO 2 CE French horn (`horn.vsco.sus`), still a stand-in. The rest stay own synths, each with its measured reason under `wanted`: the VSCO trumpet measures positive on single notes but its sustains rise in 0.33 s with no tonguing, graces or trills, so the own `brass` keeps the lăutar trumpet; the VSCO clarinet and the MTG alto sax were rated weak; no tenor horn, baritone horn, euphonium or section library exists under an allowed licence. The librarian's ranking for the fanfare's brass is `vsco2ce` > `war_tuba` > `iowa_mis`, for the clarinet `vsco2ce` > `iowa_mis` > `freepats_misc`, with the note "no true section recordings: build from solo samples" [R: docs/v2/instrument-research.md; docs/genres/romanian/README.md].
 
 | Pool role | Definition today | Engine instrument | Known weakness (pool `wanted`) |
 |---|---|---|---|
 | `alto_sax`, `tenor_sax` | `synth.sax` | `sax` (`voice` alto or tenor) | a jazz saxophone (subtone, late vibrato); graces, slurs and tongued notes exist, trills and mordents do not; no altissimo; alto sounding D♭3-A♭5 |
 | `clarinet` | `synth.woodwind` | `woodwind` (`instrument` clarinet) | fitted at one dynamic; no ornament or tonguing marks |
 | `trumpet`, `trumpets` | `synth.brass` | `brass` (`section` trumpets, `players` 1 or 3) | a section model fitted to orchestral samples; articulations stab, sfz, swell, rip, fall only; range E3-C6 |
-| `tenor_horn` | `synth.brass` | `brass` (`section` horns, `players` 1) | **a stand-in**: no tenor horn, flugelhorn or bugle exists; the horn's measured attack is about 79 ms |
+| `tenor_horn` | `horn.vsco.sus` (fallback `synth.brass`) | sampled French horn (`horn.vsco.stac` for afterbeat short notes) | **a stand-in**: no tenor horn, flugelhorn or bugle exists |
 | `baritone_horn` | `synth.brass` | `brass` (`section` trombones, `players` 1) | **a stand-in**: no baritone horn or euphonium exists |
-| `tuba` | `synth.brass` | `brass` (`section` tuba) | the weakest fit of the brass models (6.3 dB); range D1-G3; attack about 85 ms |
+| `tuba` | `tuba.wartuba` (fallback `synth.brass`) | War Tuba samples | rated positive; the own `brass` tuba (fallback) is the weakest fit of the brass models (6.3 dB) |
 | `toba` | `synth.toba` | `toba` (strokes boom, both, cinel, rim) | an own synth with no recording to fit |
 | `percussion` | `synth.kit` | `kitsnare`, `rim`, `clap` | the kit's kick, hats and ride are not band instruments (R1) |
 

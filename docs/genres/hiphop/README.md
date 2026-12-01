@@ -49,7 +49,9 @@ Also carried: [LESSONS.md](../../LESSONS.md) sessions 001-006, 008 and 011 as ci
 
 ## Instrument roles and pool candidates
 
-From [docs/v2/instrument-research.md](../../v2/instrument-research.md) "hiphop" (rankings by licence and content; the measurement and blind A/B of V2 8.4 have not been run). The pool JSON is written later.
+From [docs/v2/instrument-research.md](../../v2/instrument-research.md) "hiphop" (rankings by licence and content; the ranking from before the measurement of V2 8.4).
+
+**What the pool plays** (`engine/genres/hiphop/pool.json`, librarian 2026-12-01). Sampled where the candidate was rated positive (V2 8.4, by measurement or by hand with the reason; the numbers are each library's `bank.ratings` in `engine/third_party.json`), with the own synth as the fallback: `piano` (`piano.upright.kw`), `electric_piano` (`ep.rhodes.jrhodes3d`), `bass` (`bass.electric.growlybass`), `upright_bass` (`bass.upright.meatbass.pizz`), `strings` (`strings.ensemble.vsco`). Own synths: `kit`, `pad`, `brass_stabs`, `vibraphone`, `pluck`, `808`. Every weak, unmeasured or missing candidate is under the pool's `wanted` with its measured reason or the search. Against the ranking: Growlybass, not FreePats' electric bass (rated negative: nothing above A2); the VSCO staccato trumpet was rated weak for the brass stabs; Naked Drums is rated weak as a kit and `gogodze2` was not tried, so the kit stays own.
 
 | Role (EQ-map role) | Ranked candidates | Notes |
 |---|---|---|

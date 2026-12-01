@@ -31,7 +31,7 @@ Per source [R: JAZZ.md "Mixing", sourced]: a voice 3:1-4:1 with up to about 4 dB
 
 ## Space
 
-- **One shared room.** Every instrument sends a little to it; the return is high-passed at 200 Hz (Senior used one "empty club" convolution of about 3 s as a mono send) [R: JAZZ.md].
+- **One shared room.** Every instrument sends a little to it; the return is high-passed at 200 Hz (Senior used one "empty club" convolution of about 3 s as a mono send) [R: JAZZ.md]. The room stays the engine `room`: the bank's measured rooms (Aachen AIR, a return of type `ir`) are 0.24-0.84 s, none the club, so the pool's `room_reverb` is rated weak (librarian, 2026-12-01).
 - **A plate for a voice** (voice mode): 2.8 s decay, 50 ms pre-delay, lows rolled off under 200 Hz (White), close to the engine's standing voice chain (pre-delay 60 ms). Early reflections on the voice smeared the words in the engine's test: keep the voice out of `room` and send it only to the reverb [R: JAZZ.md; MANUAL.md].
 - **A room return is masked by its own source at any sane level.** The control runs measured it 93-98% masked and stopped there: "a louder room is the lounge" [R: sessions 026 entry 27, 027 entry 31]. That reading is not a fault ("Shared rules, configured").
 - Microphone bleed in one room makes the instruments one sound; a little shared room on everything stands in for it [R: JAZZ.md "Characteristic imperfection"].

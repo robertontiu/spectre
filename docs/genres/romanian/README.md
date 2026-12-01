@@ -72,7 +72,9 @@ Everything in the v1 brief is in [reference.md](reference.md) (and [anthem.md](a
 
 ## Instrument roles and pool candidates
 
-The ranking is the librarian's ([docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3; licences verified there). `engine/genres/romanian/pool.json` is written later. Folk instruments with no acceptable third-party samples stay on own synthesis or declared stand-ins (the same report, section 4).
+The ranking is the librarian's ([docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3; licences verified there). `engine/genres/romanian/pool.json` (librarian, 2026-12-01). Folk instruments with no acceptable third-party samples stay on own synthesis or declared stand-ins (the same report, section 4).
+
+**What the pool plays** (`engine/genres/romanian/pool.json`, librarian 2026-12-01). Sampled where the candidate was rated positive (V2 8.4, by measurement or by hand with the reason; the numbers are each library's `bank.ratings` in `engine/third_party.json`), with the own synth as the fallback: `brass` (`trumpet.vsco.open`), `double_bass` (`bass.upright.meatbass.pizz`), `darbuka` (`perc.darbuka.vcsl`). Own synths: `violin_lead`, `cimbalom`, `accordion`, `nai`, `fluier`, `cimpoi`, `cobza`, `clarinet`, `toba`, `kit`, `pluck`, `keys`, `pad`, `808`. Every weak, unmeasured or missing candidate is under the pool's `wanted` with its measured reason or the search. Against the ranking: the brass colour plays the VSCO 2 CE trumpet (`trumpet.vsco.open`, rated positive); the VSCO solo violin and the VCSL recorders (fluier) were rated negative, the button accordion, the VSCO clarinet and the FreePats bagpipe (cimpoi) weak; no clean-licence cimbalom or cobza exists. The table is the librarian's research ranking, from before the measurement.
 
 | Role | Ranked candidates (librarian) | v1 engine name | Note |
 |---|---|---|---|

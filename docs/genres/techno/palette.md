@@ -38,7 +38,7 @@ Numbers for each sound (kick layers and tuning, the rumble chain and its dispute
 
 [R: reference.md "Strands of the modern era"; "Tonal balance" reading 3] [S, M].
 
-## Engine instruments by role (the pool is written later)
+## Engine instruments by role (the pool: `engine/genres/techno/pool.json`)
 
 kick: `kicksub` + `kickpunch` + `kickclick` as a stack, `kick909`, `hardkick`, `clubkick` · rumble: return `"type": "rumble"` or a kick track's `"rumble": true`, `tone` sub 96.6 / deep 150 / warm 250 / grit 800 Hz · offbeat sub, rolling bass: `sub`, `trancebass`, `polysynth` · acid: `acid` · hats, ride: `hat909`, `openhat909`, `ride909`, `metalhat` · clap, snare: `clap909`, `snare909` · percussion: `conga`, `bongo`, `tom909`, `rim909`, `tom`, `kittom`, `rim`, `cowbell`, `shaker` · stabs and leads: `polysynth`, `supersaw` model 2, `hoover`, `fmgrowl`, `wavetable` · textures: `granular`, `shimmer`, `comb`, `resonator`, noise via `polysynth`. Fit numbers and what each was measured against: reference.md "Engine mapping", "Built 2026-11-26". Honest limit carried over: the 909 kick and hats match the one recorded machine they were fitted to and are no better than the older stand-ins on other 909 recordings [M].
 

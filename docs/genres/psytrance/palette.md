@@ -33,7 +33,7 @@ All sound-design roles are Spectre's own synthesis ([README.md](README.md) "Inst
 
 [R: reference.md 2] [S].
 
-## Engine instruments by role (the pool is written later)
+## Engine instruments by role (the pool: `engine/genres/psytrance/pool.json`)
 
 kick: `kicksub` (`note` = the root, `length` 0.18-0.22, `tail` 0.03-0.04, `punch` 14-16) + `kickpunch` + `kickclick` · bass: `trancebass` played as notes, `fdecay` 0.04-0.05, `decay` 0.08-0.1, `sustain_level` 0, `release` 0.015, `sub` 0.8-0.9 (recipe: examples/psytrance-test.json) · leads: `acid`, `fmgrowl`, `polysynth`, `supersaw` model 2 in breakdowns · FX: `zap`, section `riser` and `rise`, `whoosh`, filtered noise, delay throws · hats, percussion: `metalhat`, `ride909`, a 909 snare with clap and a stereo snare · seasoning: `sleighbells`, `celesta`, `glockenspiel`, `bell`. Modern psy filters are 6 and 12 dB; `trancebass` is 2-pole [R: reference.md 8, 9] [S: Gearspace]. Deferred in v1 and still open: a dedicated psy kick model, a 1/32 roll bass for hi-tech.
 

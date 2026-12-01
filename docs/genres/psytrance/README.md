@@ -57,7 +57,9 @@ Could not place: nothing.
 
 ## Instrument roles and pool candidates
 
-From [docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3 (psytrance). The pool JSON is written later.
+From [docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3 (psytrance).
+
+**What the pool plays** (`engine/genres/psytrance/pool.json`, librarian 2026-12-01). Sampled where the candidate was rated positive (V2 8.4, by measurement or by hand with the reason; the numbers are each library's `bank.ratings` in `engine/third_party.json`), with the own synth as the fallback: `darbuka` (`perc.darbuka.vcsl`). Own synths: `kick`, `bass`, `lead`, `acid`, `fm`, `stab`, `pad`, `hats`, `drum_machine`, `fx`, `riser`, `seasoning`. Every weak, unmeasured or missing candidate is under the pool's `wanted` with its measured reason or the search. The jaw harp (FreePats, CC0) plays but could not be measured (no legal reference, no own instrument), so it stays under `wanted`; the VCSL congas and bongos were rated weak.
 
 | Role | Ranked candidates | Note |
 |---|---|---|

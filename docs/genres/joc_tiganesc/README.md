@@ -83,7 +83,9 @@ Every line of JOC_TIGANESC.md is in one of the reference files (checked mechanic
 
 ## Instrument roles and the librarian's candidates
 
-From [docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3 ("joc_tiganesc"), 4 and 5. The pool JSON is written later.
+From [docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3 ("joc_tiganesc"), 4 and 5.
+
+**What the pool plays** (`engine/genres/joc_tiganesc/pool.json`, librarian 2026-12-01). Sampled where the candidate was rated positive (V2 8.4, by measurement or by hand with the reason; the numbers are each library's `bank.ratings` in `engine/third_party.json`), with the own synth as the fallback: `bass` (`bass.upright.meatbass.pizz`), `darbuka` (`perc.darbuka.vcsl`). Own synths: `lead`, `afterbeat`, `accordion`, `cimbalom`, `drum`, `toba`, `snare`, `dancers`, `snaps`, `clarinet`, `contra`, `calls`. Every weak, unmeasured or missing candidate is under the pool's `wanted` with its measured reason or the search. The VSCO solo violin was rated negative as the primaș lead, the button accordion and the VSCO clarinet weak; no clean-licence cimbalom exists; the nylon guitar is rated positive in latin_pop but the afterbeat keeps the own `acguitar` by the librarian's ranking.
 
 | Role | Ranked candidates | Note |
 |---|---|---|

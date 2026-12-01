@@ -9,10 +9,10 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). Background and the full EQ map:
 
 | Place | Reverb (engine `mix.reverb` / returns) | Source |
 |---|---|---|
-| doorstep, street in snow | dry and close, short reflections, no long tail: `send_reverb` 0.08-0.15 into `size` 0.25-0.35 (0.8-0.9 s; the engine's reverb cannot go under about 0.7 s) | fresh snow absorbs like acoustic panels (NRC 0.89) [R: Acentech]; settings hand-tuned |
+| doorstep, street in snow | dry and close, short reflections, no long tail: `send_reverb` 0.08-0.15 into `size` 0.25-0.35 (0.8-0.9 s; the engine's reverb cannot go under about 0.7 s) | fresh snow absorbs like acoustic panels (NRC 0.89) [R: Acentech]; settings hand-tuned. The bank's measured small rooms (`ir.room.air.meeting` 0.24 s, `ir.room.air.office` 0.53 s) go under the engine's limit, but no doorstep or street response exists and none is rated for this role |
 | parlour | as the doorstep; `room` on wordless or instrumental lines only | hand-tuned |
 | hall | sends 0.2-0.3 into `size` 0.6-0.75 (1.4-2.1 s), pre-delay 60-80 ms | singers preferred 1.77 s over 4.79 s and over dry [R: Fischinger et al.]; hand-tuned |
-| church | `size` 0.85 (3 s); one `hall` return with `predelay_ms` 20-30, `hpf` 250, `lpf` 7000 | a documented choir mix used a hall tail of 2.66 s [R: Sound On Sound]; brass and organ carols are recorded in churches [R: strands-and-masters.md, room row] |
+| church | `size` 0.85 (3 s); one `hall` return with `predelay_ms` 20-30, `hpf` 250, `lpf` 7000. Or the measured nave: a return `{"type": "ir", "role": "church_reverb"}` convolving the pool's `ir.church.air.aula` (Aula Carolina, Aachen AIR, T20 3.37 s; `ir.church.air.aula.far` 5 s), with the same `predelay_ms`, `hpf` and `lpf` set (an `ir` return has no filters by default; docs/MANUAL.md "Bank instruments") | a documented choir mix used a hall tail of 2.66 s [R: Sound On Sound]; brass and organ carols are recorded in churches [R: strands-and-masters.md, room row] |
 
 In v1 the church setting was reserved for wordless lines or a closing chord because a long tail fills the gaps consonants make. **With no words in the default mode that limit falls away**: an instrumental `choir` or `brass` strand may sit in the church throughout. (Changed 2026-11-30; reason: the limit was about intelligibility [R: voice-mode.md].)
 

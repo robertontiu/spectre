@@ -66,7 +66,9 @@ Everything in the v1 brief is in [reference.md](reference.md) unchanged, so noth
 
 ## Instrument roles and pool candidates
 
-The ranking is the librarian's ([docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3; licences verified there). `engine/genres/ukrainian/pool.json` is written later. Folk instruments with no acceptable third-party samples stay on own synthesis or declared stand-ins (the same report, section 4).
+The ranking is the librarian's ([docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3; licences verified there). `engine/genres/ukrainian/pool.json` (librarian, 2026-12-01). Folk instruments with no acceptable third-party samples stay on own synthesis or declared stand-ins (the same report, section 4).
+
+**What the pool plays** (`engine/genres/ukrainian/pool.json`, librarian 2026-12-01). Sampled where the candidate was rated positive (V2 8.4, by measurement or by hand with the reason; the numbers are each library's `bank.ratings` in `engine/third_party.json`), with the own synth as the fallback: . Own synths: `sopilka`, `violin`, `tsymbaly`, `bandura`, `kobza`, `trembita`, `lira`, `duda`, `accordion`, `kit`, `pluck`, `keys`, `pad`, `808`. Every weak, unmeasured or missing candidate is under the pool's `wanted` with its measured reason or the search. No role is sampled: the VCSL soprano recorder (sopilka), the button accordion, the FreePats bagpipe (duda) and jaw harp (drymba) and the VCSL frame drums were rated weak or could not be measured, and the VSCO solo violin negative; no clean-licence tsymbaly, bandura, trembita or lira exists. The table is the librarian's research ranking, from before the measurement.
 
 | Role | Ranked candidates (librarian) | v1 engine name | Note |
 |---|---|---|---|

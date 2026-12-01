@@ -58,7 +58,9 @@ Could not place: nothing.
 
 ## Instrument roles and pool candidates
 
-From [docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3 (techno) and section 4. The pool JSON is written later.
+From [docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3 (techno) and section 4.
+
+**What the pool plays** (`engine/genres/techno/pool.json`, librarian 2026-12-01). Sampled where the candidate was rated positive (V2 8.4, by measurement or by hand with the reason; the numbers are each library's `bank.ratings` in `engine/third_party.json`), with the own synth as the fallback: . Own synths: `kick`, `drum_machine`, `sub`, `bass`, `acid`, `lead`, `hats`, `pad`, `fx`, `impact`, `congas`, `bongos`. Every weak, unmeasured or missing candidate is under the pool's `wanted` with its measured reason or the search. The reverb stays the engine's own (the research ranking; the Aachen AIR rooms are bank `ir` definitions, not A/B'd); the VCSL congas and bongos were rated weak, so the hard-groove percussion stays own.
 
 | Role | Ranked candidates | Note |
 |---|---|---|

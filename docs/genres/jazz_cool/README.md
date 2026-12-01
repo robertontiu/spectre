@@ -57,7 +57,7 @@ Also carried: LESSONS.md session 021 (the guide-tone support line; a solo stays 
 
 ## Instruments
 
-Roles, the librarian's ranked candidates and the gaps are in [palette.md](palette.md) "Roles and the pool" (from [instrument-research.md](../../v2/instrument-research.md) section 3, `jazz_cool`). The JSON pool is written later. In short: sampled piano, upright bass, sticks kit and low brass are expected to come from the bank; the saxophone leads and the flugelhorn stay on the engine's own synths; brushes need an A/B.
+Roles, the librarian's ranked candidates and the gaps are in [palette.md](palette.md) "Roles and the pool" (from [instrument-research.md](../../v2/instrument-research.md) section 3, `jazz_cool`). The JSON pool is `pool.json` (librarian, 2026-12-01). In short: piano, upright bass, sticks kit, archtop, open trumpet, French horn, tuba, flute and baritone sax play sampled bank instruments rated positive, with the own synths as fallback; the lead saxophones, trombone, vibraphone and brushes stay on the engine's own synths (brushes and vibraphone rated weak); the flugelhorn has no library.
 
 ## Lead modes (V2 section 9)
 
@@ -71,7 +71,7 @@ Roles, the librarian's ranked candidates and the gaps are in [palette.md](palett
 
 ## Engine wiring (2026-12-01)
 
-`engine/genres/jazz_cool/` holds `workflow.json`, `checks.json` (every rule's check at the threshold of its step config; `engine_genre: jazz`) and `pool.json` (own synths; the sampled candidates under `wanted`). The new check ids live in `engine/checks/genre_jazz.py` (tests: `tools/test_checks_jazz.py`). The master is the `jazz` genre's strands `cool` and `cool_classic` in `engine/genres.json`.
+`engine/genres/jazz_cool/` holds `workflow.json`, `checks.json` (every rule's check at the threshold of its step config; `engine_genre: jazz`) and `pool.json` (sampled definitions rated positive with own-synth fallbacks; the rest own synths, the measured reasons under `wanted`). The new check ids live in `engine/checks/genre_jazz.py` (tests: `tools/test_checks_jazz.py`). The master is the `jazz` genre's strands `cool` and `cool_classic` in `engine/genres.json`.
 
 **Rules the integration pass (2026-12-01) wired to their own checks**, where the shared check named first did not measure them: `brief.ensemble` (brief R1), `harmony.tension_limit` (harmony R3), `form.head_statements` (form R2), `parts.chart_fidelity_by_chordal` and `bass.chart_by_chordal` in place of `parts.chart_fidelity` and `bass.follows_chart` (the 70% and 75% shares with `chordal: none`), `performance.ornament_kinds` (performance.general.R6 kinds), `mix.space_count` (mix R2), `clarity.kick_under_bass` (mix R3), `spectrum.strand_target_dev` in place of `spectrum.target_dev` (the strand's own curve), `master.locked_settings` (master R1) and `holistic.genre_locks` (holistic R1).
 

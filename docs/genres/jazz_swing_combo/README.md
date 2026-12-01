@@ -138,7 +138,7 @@ Reading [R: JAZZ.md]:
 
 ## Instrument roles and the pool
 
-Roles, the librarian's ranked candidates and today's engine instruments are in [palette.md](palette.md). In short: lead (tenor sax by default, own synth first), comper (piano or archtop), upright bass, kit with brushes and ride, one room. The JSON pool (`engine/genres/jazz_swing_combo/pool.json`) is written later from that table.
+Roles, the librarian's ranked candidates and today's engine instruments are in [palette.md](palette.md). In short: lead (tenor sax by default, own synth first), comper (piano or archtop), upright bass, kit with brushes and ride, one room. The JSON pool (`engine/genres/jazz_swing_combo/pool.json`, librarian 2026-12-01): piano, upright bass, sticks kit and archtop are sampled, rated positive, with the own synths as fallback; the lead horns, the vibraphone and the brushes stay own, the measured reasons under `wanted`.
 
 ## Lead modes (V2 section 9)
 

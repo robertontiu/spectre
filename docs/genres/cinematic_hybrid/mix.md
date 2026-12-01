@@ -12,7 +12,7 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). Orchestration and balance first
 | Mono | below 120 Hz (80 Hz in `score`) | hand-tuned [R: master.md] |
 | Width | wider than an orchestra: supporting strings, pulses, textures and hybrid percussion panned well beyond their seats. No measurement exists | epicomposer 2026 [R: below] |
 | Width (side minus mid) | -12 to -5 LU | hand-tuned from that advice and the 2024 top-10 range (MASTERING.md "Stereo width") |
-| Hall return | high-pass 200-300 Hz, low-pass 6-10 kHz. The engine's `hall` defaults to 80 Hz: set it | EQ map [R: below]; MANUAL.md |
+| Hall return | high-pass 200-300 Hz, low-pass 6-10 kHz. The engine's `hall` defaults to 80 Hz: set it. The hall stays the engine's: the bank's measured responses (a return of type `ir`) hold no concert hall, so `hall_reverb` is rated weak (librarian, 2026-12-01) | EQ map [R: below]; MANUAL.md |
 | EQ map tolerance | 8 dB | hand-tuned [R: below] |
 
 ## Rules

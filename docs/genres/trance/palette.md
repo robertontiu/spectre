@@ -42,7 +42,7 @@ Runs after Song: the sounds are chosen to carry a theme that exists. The loop-ba
 
 [R: reference.md E, F, G] [S].
 
-## Engine instruments by role (the pool is written later)
+## Engine instruments by role (the pool: `engine/genres/trance/pool.json`)
 
 kick: `kicksub` (tuned 48-55 Hz) + `kickpunch` + `kickclick`, `clip` on the bus; `clubkick` for a single layer · bass: `sub`, `trancebass` (`"sub": 0`), an upper `polysynth` layer · lead, chords, plucks, pads: `supersaw` `"model": 2`, `polysynth`, `air`, `acid` · hats: `metalhat` (tonal: flatness 0.31 against 0.57 for the noise `hat`), `ride909` · clap, snare: `handclap` (model 2, fitted to recorded claps), `snare`, `clap909`, `snare909` · breakdown: `pad`, `strings`, `choir`, `piano` · spaces: a short room, a long hall, a ping-pong delay, `granular`, `shimmer`. Recipes: reference.md B "How to build it in Spectre"; I; "Engine mapping". Third-party candidates exist for two acoustic roles only (breakdown piano and strings: [README.md](README.md)).
 

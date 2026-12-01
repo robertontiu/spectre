@@ -50,7 +50,9 @@ Strands inside it that the rule could separate (not split here; reported):
 
 ## Instrument roles and the librarian's ranked candidates
 
-From [docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3, `cinematic_hybrid` (licences verified there; no measurement or blind A/B run yet). The `pool.json` is written later.
+From [docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3, `cinematic_hybrid` (licences verified there; the ranking from before the measurement).
+
+**What the pool plays** (`engine/genres/cinematic_hybrid/pool.json`, librarian 2026-12-01). Sampled where the candidate was rated positive (V2 8.4, by measurement or by hand with the reason; the numbers are each library's `bank.ratings` in `engine/third_party.json`), with the own synth as the fallback: `strings_high` (`strings.violins.vsco`), `strings_low` (`strings.cellos.vsco`), `horns` (`horn.vsco.sus`), `trombones` (`trombone.vsco.sus`), `tuba` (`tuba.wartuba`), `piano` (`piano.grand.headroom`), `suspended_cymbal` (`cymbal.suspended.vcsl`), `strings_spiccato` (`strings.ensemble.vsco`), `harp` (`harp.vcsl`). Own synths: `trumpets`, `pad`, `pulse`, `bass`, `taiko`, `timpani`. Every weak, unmeasured or missing candidate is under the pool's `wanted` with its measured reason or the search. The `horns` and `trombones` roles play ONE sampled solo instrument (no section recordings under an allowed licence; under `wanted`); the VCSL timpani play but could not be measured (no independent reference); the hall keeps the engine reverb (the Aachen AIR database has no concert hall).
 
 | Role | Ranked candidates | Engine instrument today |
 |---|---|---|

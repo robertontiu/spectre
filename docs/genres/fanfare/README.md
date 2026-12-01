@@ -60,7 +60,7 @@ Two measured sets were looked at and **not** made strands ([reference.md](refere
 
 ## Instrument roles and the pool
 
-`engine/genres/fanfare/pool.json`; ranking and gaps in [palette.md](palette.md). In short: every role is an own synth today (`sax`, `woodwind`, `brass`, `toba`), the tenor and baritone horns are stand-ins, the brass section is built from single players, and nine roles are recorded as `wanted` (weak or missing).
+`engine/genres/fanfare/pool.json`; ranking and gaps in [palette.md](palette.md). In short: tuba (War Tuba) and tenor horn (the VSCO French horn, a stand-in) are sampled, rated positive; every other role is an own synth (`sax`, `woodwind`, `brass`, `toba`), the baritone horn is a stand-in, the brass section is built from single players, and nine roles are recorded as `wanted` (weak or missing).
 
 ## Open issues
 
@@ -70,7 +70,7 @@ Two measured sets were looked at and **not** made strands ([reference.md](refere
 4. **No mixing source; a hand-tuned EQ map.** engine/eqmaps.json `fanfare` (2026-12-01) borrows the `joc` map for the lead, the tuba and the big drum and the `caroling` brass row for the afterbeat horns, every row hand-tuned [H]: no source on mixing a village brass band was read. [mix.md](mix.md) fixes only what the measurements support.
 5. **Voice mode is thinly sourced.** Singers exist in the tradition's records; whether a horn keeps the tune under a sung verse is not described in anything read. `voice_keeps_lead` is unset; the owner's ear or a source should confirm.
 6. **The engine cannot mark trills and mordents on winds**, and has no grace or tonguing marks on `brass` and `woodwind`. Ornaments there are written out as notes and listed in `performance.marks.ornaments`; **no check reads that list yet**, so `performance.melody_intact` may count written-out ornaments as changes to the melody, and `performance.ornament_on_long` sees only marked ornaments. Either the wind synths get the marks, or the checks learn the list.
-7. **The brass section is built from single-player synths**; tenor horn, baritone horn, euphonium, flugelhorn and a village tuba do not exist as samples or models (pool `wanted`). No blind A/B of V2 8.4 has been run for any role.
+7. **The brass section is built from single-player synths**; tenor horn, baritone horn, euphonium, flugelhorn and a village tuba do not exist as samples or models (pool `wanted`). The measurement and blind A/B of V2 8.4 ran on 2026-12-01 (librarian): the numbers are in the pool's `wanted` and each library's `bank.ratings`.
 8. **New thresholds have not been run on a track**: the 15% leap share, the 90% and 60% pulse shares, the ornament and tonguing shares, the chord counts. `melody.wide_leaps` and `performance.detached_runs` are `warn` until a track calibrates them.
 9. **Asymmetric dances** of the region (the *ostropăț* in 2+2+3, the *șchioapa*) and the Banat and Transylvanian fanfares are outside what was researched.
 10. **No Groove + Parts merge doc** exists in the shared library (also reported by `joc_tiganesc`); the merge is described in [workflow.md](workflow.md).

@@ -115,7 +115,7 @@ Shared checks changed: `coherence.two_songs`, `events.drought_bars`, `events.hig
 
 ## Engine wiring (2026-12-01)
 
-`engine/genres/jazz_bigband/` holds `workflow.json`, `checks.json` (every rule's check at the threshold of its step config; `engine_genre: jazz`) and `pool.json` (own synths; the sampled candidates under `wanted`). The new check ids live in `engine/checks/genre_jazz.py` (tests: `tools/test_checks_jazz.py`). The master is the `jazz` genre's strand `bigband` (or `xmas`) in `engine/genres.json`.
+`engine/genres/jazz_bigband/` holds `workflow.json`, `checks.json` (every rule's check at the threshold of its step config; `engine_genre: jazz`) and `pool.json` (sampled definitions rated positive with own-synth fallbacks; the rest own synths, the measured reasons under `wanted`). The new check ids live in `engine/checks/genre_jazz.py` (tests: `tools/test_checks_jazz.py`). The master is the `jazz` genre's strand `bigband` (or `xmas`) in `engine/genres.json`.
 
 **Rules the integration pass (2026-12-01) wired to their own checks**, where the shared check named first did not measure them: `brief.ensemble` (the constraints lines, the four sections, 10-18 players; brief R2), `palette.section_chairs` (3 chairs per horn section, one voice per track; palette R1), `clarity.kick_under_bass` (palette R4), `mix.solo_backgrounds` (the soloist 6 dB over the backgrounds; mix R4), `master.locked_settings` (the strand's row, -16 to -10, dynamics not overridable; master R1) and `spectrum.strand_target_dev` in place of `spectrum.target_dev` (the `jazz_bigband` curve rather than the swing combo's).
 

@@ -35,7 +35,7 @@ No `loop.md`: the genre does not use the Loop merge.
 | The "vocal" role (instrumental) | melody.md (writing the sung line), performance.md (singing it on an instrument), palette.pop_rock.R5 | **changed:** v1's carrier was the wordless `vox`; v2's default is an instrument lead, and `vox` is a voice (opt-in). v1 itself found the `vox` buried and suggested a lead guitar or piano |
 | Mixing the voice | mix.md (R1, R3, R4, R12), performance.md "Lead modes", melody.pop_rock.R4; chain and measurements whole in reference.md | applies in `voice` mode; the measured levels and wet-to-dry figures are also used for an instrument lead, marked [I] |
 | Getting through depression; nearest wrong feelings | brief.pop_rock.R6; groove.pop_rock.R6, form.pop_rock.R5, R9, song.pop_rock.R8 use its tools; whole in reference.md | no longer a default: one brief's worked example |
-| Engine mapping | the pool table below; reference.md | replaced by the v2 pool when written |
+| Engine mapping | the pool table below; reference.md | the v2 pool (`engine/genres/pop_rock/pool.json`) holds the instruments |
 | Mastering (industry practice) | master.md; reference.md | unchanged; the `rock_modern` proposal stays superseded, as v1 says |
 | What session 008 learned | palette.pop_rock.R2, R7; parts.pop_rock.R3; performance.pop_rock.R4; mix.md | unchanged |
 | Layering and EQ carving | palette.md (band table), parts.md, mix.md (general moves, glue, slots); tables whole in reference.md; the map stays `engine/eqmaps.json` `rock` | "the engine has no buses yet" is out of date and marked in reference.md |
@@ -47,7 +47,9 @@ Also carried: [LESSONS.md](../../LESSONS.md) sessions 008 and 009, "Time feel as
 
 ## Instrument roles and pool candidates
 
-From [docs/v2/instrument-research.md](../../v2/instrument-research.md) "pop_rock" (rankings by licence and content; the measurement and blind A/B of V2 8.4 have not been run). The pool JSON is written later.
+From [docs/v2/instrument-research.md](../../v2/instrument-research.md) "pop_rock" (rankings by licence and content; the ranking from before the measurement of V2 8.4).
+
+**What the pool plays** (`engine/genres/pop_rock/pool.json`, librarian 2026-12-01). Sampled where the candidate was rated positive (V2 8.4, by measurement or by hand with the reason; the numbers are each library's `bank.ratings` in `engine/third_party.json`), with the own synth as the fallback: `bass` (`bass.electric.growlybass`), `guitar_clean` (`guitar.electric.emily`), `piano` (`piano.grand.headroom`), `strings_pad` (`strings.ensemble.vsco`), `shaker` (`perc.shaker.vcsl`). Own synths: `kit`, `pad`, `keys`, `organ`, `acoustic_guitar`. Every weak, unmeasured or missing candidate is under the pool's `wanted` with its measured reason or the search. Against the ranking: Emilyguitar, not FreePats' clean guitar (rated negative); Naked Drums plays but is rated weak as a kit (kick and hat fail the rise time; 2.4 GB of memory per kit track), so the kit stays own; the FreePats distorted guitar was rated negative (a sampled distorted guitar needs an amp stage and a cabinet response, and no cabinet IR library with an allowed licence was found).
 
 | Role (EQ-map role) | Ranked candidates | Notes |
 |---|---|---|

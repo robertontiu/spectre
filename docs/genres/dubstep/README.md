@@ -39,14 +39,16 @@ Both tests of V2 2.3 are met.
 | Bleeding edge (2024-2026) | brief.dubstep.R6 points to reference.md | unchanged |
 | The strand for this brief (session 017) | reference.md as a worked example; its lessons feed brief.dubstep.R3-R5, form.dubstep.R8, R10, palette.dubstep.R13 | no longer a default |
 | Nearest wrong feelings, nearest wrong sounds | brief.dubstep.R4, palette.md "Nearest wrong sounds", melody.dubstep.R4 | unchanged |
-| Engine mapping | reference.md; the pool table below | the v2 pool replaces the instrument list when the JSON is written |
+| Engine mapping | reference.md; the pool table below | the v2 pool (`engine/genres/dubstep/pool.json`) holds the instruments |
 | Sources | reference.md | unchanged |
 
 Also carried: [LESSONS.md](../../LESSONS.md) session 017 and its revision (palette R7, R11-R13; detail R1, R6, R7, R9; mix R8, R9; master R7; holistic R2, R3), "Unison and feedback blur rhythm in FM", "Put roughness only in the voice that panics"; [MANUAL.md](../../MANUAL.md) "Mastering a loud drop" and "Bass music, fitted" (palette R4, R5; mix R4, R5; master R1, R3, R4); [MASTERING.md](../../MASTERING.md) genre table and era targets (master.md).
 
 ## Instrument roles and pool candidates
 
-From [docs/v2/instrument-research.md](../../v2/instrument-research.md) "dubstep" (rankings by licence and content only; the measurement and blind A/B of V2 8.4 have not been run). The pool JSON is written later.
+From [docs/v2/instrument-research.md](../../v2/instrument-research.md) "dubstep" (rankings by licence and content only, from before the measurement of V2 8.4).
+
+**What the pool plays** (`engine/genres/dubstep/pool.json`, librarian 2026-12-01). Sampled where the candidate was rated positive (V2 8.4, by measurement or by hand with the reason; the numbers are each library's `bank.ratings` in `engine/third_party.json`), with the own synth as the fallback: `piano` (`piano.grand.headroom`), `strings` (`strings.ensemble.vsco`), `acoustic_snare` (`kit.rock.naked`). Own synths: `sub`, `upper-bass`, `midbass`, `kick`, `drum_machine`, `snare`, `hats`, `lead`, `pad`, `fx`, `riser`, `808`. Every weak, unmeasured or missing candidate is under the pool's `wanted` with its measured reason or the search. The intro piano is the Headroom piano, not the Salamander; the acoustic snare layer is Naked Drums' snare (rated positive; the kit as a whole weak).
 
 | Role (EQ-map role) | Ranked candidates | Notes |
 |---|---|---|

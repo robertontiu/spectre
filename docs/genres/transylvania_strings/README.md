@@ -78,15 +78,15 @@ Default: the violin. Wordless whoops and calls are instruments in every mode. `v
 
 | Role | In the pool | Ranked candidates (librarian) | State |
 |---|---|---|---|
-| `lead`, `second_violin` | own `violin` | `own_synth` > `vsco2ce` > `iowa_mis` | a real model; never compared with a village fiddle |
+| `lead`, `second_violin` | own `violin` | `own_synth` > `vsco2ce` > `iowa_mis` | a real model; never compared with a village fiddle; the VSCO solo violin was rated negative (2026-12-01) |
 | `comp` (kontra) | own `strings`, a stand-in | "viola contra": `own_synth` > `iowa_mis` (single notes only) | **missing**: nothing plays three bowed strings as a chord with a stroke |
-| `bass` | own `cello` played low, a stand-in; `bass_plucked`: own `upright` | `meatbass` > `vsco2ce` > `iowa_mis` | **missing** as a bank definition; no bowed village bass |
+| `bass` | `contrabass.vsco` (VSCO 2 CE bowed solo contrabass, rated positive; fallback own `cello`); `bass_plucked`: own `upright` | `meatbass` > `vsco2ce` > `iowa_mis` | an orchestral bass on steel strings, not a village bass (pool `wanted`); Meatbass bowed rated weak (its bow speaks in 0.58 s) |
 | `cimbalom` | own `cimbalom` | `own_synth` > `musescore_general` | only where the brief's village has one |
 | `calls` | the wordless voice of engine/singer.py | none | **missing**: a sung voice, not a shout |
 
 ## Open issues
 
-1. **The kontra and the bowed bass do not exist as instruments.** Both are declared stand-ins. This is the largest gap: the kontra is the genre's signature sound. A track made before a kontra model exists is a test of the workflow more than of the sound.
+1. **The kontra and the bowed village bass do not exist as instruments.** The kontra is a declared stand-in; the bass plays an orchestral contrabass (sampled, rated positive as a bass, not as a village bass). This is the largest gap: the kontra is the genre's signature sound. A track made before a kontra model exists is a test of the workflow more than of the sound.
 2. **The target is a proxy in kind.** No village-band recording has open data; the curve stands on four albums of two revival bands (38 tracks, 1986-1997, no lossless file). Four village tracks point darker and fuller in the low mids. A real target needs bought village records measured locally (`tools/refcurve.py measure`), for example the Fonó "Új Pátria" series or the Ethnophonie records.
 3. **Loudness: decided.** -16.5 LUFS, the revival albums' median (owner, 2026-12-01; it was -15 from v1). The four village tracks measure -13.3. True peak, loudness range, PLR and width are unmeasured for this music; their thresholds are hand-tuned.
 4. **The limping pulse** is written through a section `metre` or a ten-step chord grid; melodic notes still sit on sixteenths of an even bar (the engine's known limit for asymmetric metres). No track has tried it. Pávai's point that the limp is not a ten-eighth metre is recorded in [groove.md](groove.md).

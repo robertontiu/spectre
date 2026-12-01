@@ -62,7 +62,9 @@ Could not place: nothing.
 
 ## Instrument roles and pool candidates
 
-From [docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3 (trance). The pool JSON is written later.
+From [docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3 (trance).
+
+**What the pool plays** (`engine/genres/trance/pool.json`, librarian 2026-12-01). Sampled where the candidate was rated positive (V2 8.4, by measurement or by hand with the reason; the numbers are each library's `bank.ratings` in `engine/third_party.json`), with the own synth as the fallback: `piano` (`piano.grand.headroom`), `strings` (`strings.ensemble.vsco`). Own synths: `kick`, `sub`, `bass`, `upper-bass`, `lead`, `support`, `pluck`, `arp`, `pad`, `air`, `clap`, `hats`, `drum_machine`, `fx`. Every weak, unmeasured or missing candidate is under the pool's `wanted` with its measured reason or the search. The breakdown piano is the Headroom piano, not the research's first choice, the Salamander: both were rated positive against the own `piano`, the Headroom closer to the Iowa MIS references (4.72 dB against 6.04).
 
 | Role | Ranked candidates | Note |
 |---|---|---|

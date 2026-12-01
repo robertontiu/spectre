@@ -52,7 +52,7 @@ Also carried: LESSONS.md session 021 (a given tune is parsed, never retyped; a s
 
 ## Instruments
 
-Roles, the librarian's ranked candidates and the gaps are in [palette.md](palette.md) "Roles and the pool" (from [instrument-research.md](../../v2/instrument-research.md) section 3, `jazz_contemporary`). The JSON pool is written later. In short: piano, basses, kit, electric piano and guitars are expected to come from the bank; the saxophone lead and the synth pad stay on the engine's own synths; trumpet and vibraphone leads are not in the librarian's table for this genre.
+Roles, the librarian's ranked candidates and the gaps are in [palette.md](palette.md) "Roles and the pool" (from [instrument-research.md](../../v2/instrument-research.md) section 3, `jazz_contemporary`). The JSON pool is `pool.json` (librarian, 2026-12-01). In short: piano, basses, sticks kit, electric piano, guitars, shaker and cowbell play sampled bank instruments rated positive, with the own synths as fallback; the saxophone lead, the synth pad and the brushes stay on the engine's own synths; trumpet and vibraphone leads are not in the librarian's table for this genre.
 
 ## Lead modes (V2 section 9)
 
@@ -66,7 +66,7 @@ Roles, the librarian's ranked candidates and the gaps are in [palette.md](palett
 
 ## Engine wiring (2026-12-01)
 
-`engine/genres/jazz_contemporary/` holds `workflow.json`, `checks.json` (every rule's check at the threshold of its step config; `engine_genre: jazz`) and `pool.json` (own synths; the sampled candidates under `wanted`). The new check ids live in `engine/checks/genre_jazz.py` (tests: `tools/test_checks_jazz.py`). The master is the `jazz` genre's strands `contemporary` and `contemporary_groove` in `engine/genres.json`.
+`engine/genres/jazz_contemporary/` holds `workflow.json`, `checks.json` (every rule's check at the threshold of its step config; `engine_genre: jazz`) and `pool.json` (sampled definitions rated positive with own-synth fallbacks; the rest own synths, the measured reasons under `wanted`). The new check ids live in `engine/checks/genre_jazz.py` (tests: `tools/test_checks_jazz.py`). The master is the `jazz` genre's strands `contemporary` and `contemporary_groove` in `engine/genres.json`.
 
 **Strands and the integration pass (2026-12-01).** The genre-level values in `checks.json` are the `acoustic` strand's (the default); a `strands.groove` block carries the `groove` strand's values for the low-end mono line, width, crest, EQ moves, PLR, the low-end owner and the master's dynamics lock. `feel` and `meter_idea` are workflow.json `brief_keys`. Rules wired to their own checks: `brief.ensemble` (brief R1), `performance.ornament_kinds` (performance.general.R6 kinds), `mix.return_count` (mix.general.R10), `spectrum.strand_target_dev` in place of `spectrum.target_dev`, `master.locked_settings` (master R1) and `holistic.genre_locks` (holistic R1).
 
