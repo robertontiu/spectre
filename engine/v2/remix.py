@@ -112,7 +112,7 @@ def reopen(sdir, unit, reason, new_version=False, render=None, brief=None, by="o
                                        "review": Q["review"], "invalidation": Q["invalidation"],
                                        "barred": Q["barred"], "at": _now()})
     Q.update(requests=[], items=[], review={}, invalidation=[], barred=[], resolver=None,
-             synced=len(st["steps_run"]))
+             gate={"run": None, "seen": []}, synced=len(st["steps_run"]))
     QU.save(sdir, Q)
     rec = {"n": n, "kind": kind, "unit": unit, "units": units, "reason": reason, "base": len(st["steps_run"]),
            "cap": LIB.lib()["steps_run_cap_factor"] * len(units), "render": render, "released": rel,

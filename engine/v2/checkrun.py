@@ -3,7 +3,8 @@ reviewer's and resolver's input packs (3.3, 7.3).
 
 A thin interface over the check registry (engine/checks/, V2 section 6). When a unit re-runs, the queue
 (engine/v2/queue.py) calls `unit_checks` for every LATER unit that has already passed: only the units whose checks now
-fail are queued, the rest keep their work.
+fail are queued, the rest keep their work. After Form passes it does the same for the EARLIER passed units, and before
+the track is complete for every passed unit (queue.complete_gate).
 
 The registry is looked up at call time, so this module works before and after it exists. The registry entry points
 tried, in order (the first that exists is used):

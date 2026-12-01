@@ -12,7 +12,9 @@ State: sessions/NNN/queue.json (next to v2.json; v2.json stays the session modul
    "barred":   [units],              units without enqueue rights for the rest of the track's run (V2 7.3)
    "open_items": [{"unit", "text", "source": "review"|"ruling"|"refused"|"hard_cap", "ref"}],
    "rulings":  [RULING, ...],        (engine/v2/resolver.py)
-   "invalidation": [{"after": unit, "run": n, "checked": {unit: [failed ids]}, "queued": [units]}]}
+   "invalidation": [{"after": unit | "complete", "run": n, "checked": {unit: [failed ids]}, "queued": [units],
+                     "earlier": true (Form's re-check of earlier units) | "gate": true (the completion gate)}],
+   "gate":     {"run": n, "seen": [[unit, check id], ...]}   the completion gate: last run, failures it queued}
 
 A REQUEST (V2 7.1) holds the target, a short spec, the reason and the lock it breaks:
   {"id": "Q3", "from": "melody", "to": "harmony", "spec": "...", "reason": "...", "lock": "L4" | null,
@@ -45,12 +47,15 @@ Serving the queue (`next_action`), in this order:
   1. an open step: finish it (step-end);
   2. sync: new steps_run entries close their items, open a review, and, after a re-run that a request, a ruling or
      an invalidation caused, run smart invalidation: every LATER unit that has passed runs its mechanical checks
-     against the new layers (engine/v2/checkrun.py) and only the units that now fail are queued;
+     against the new layers (engine/v2/checkrun.py) and only the units that now fail are queued; after a passing
+     run of the unit that holds Form, the EARLIER passed units run theirs too (checks that read an arrangement
+     skipped at their own step-end: 029's Parts masking);
   3. a pending resolver;
   4. a pending review (every pass of a step is reviewed: "the re-run step is reviewed again");
   5. queue items: a review fix first, then the item earliest in the workflow order whose `after` items are done;
   6. the next unit that has never passed (first runs, in order);
-  7. done (master passed), or the hard cap (anything still owed becomes an open item).
+  7. done (master passed) once the completion gate (`complete_gate`) finds no error check of any passed unit failing
+     unqueued, or the hard cap (anything still owed becomes an open item).
 
 Passes (V2 7.4; engine/v2/remix.py): a remaster, remix or new version reopens a unit of a finished track. The
 reopening archives this queue's requests, items, reviews and invalidation records under `passes` and starts them
@@ -426,32 +431,101 @@ def next_review_round(Q, unit):
     return 1
 
 
-def invalidate(sdir, Q, st, wf, unit, run_idx):
-    """Smart invalidation (V2 7.1) after `unit` re-ran: later passed units run their checks; failures are queued."""
+def invalidate(sdir, Q, st, wf, unit, run_idx, earlier=False):
+    """Smart invalidation (V2 7.1) after `unit` re-ran: later passed units run their checks; failures are queued.
+    earlier=True (after a passing run of the unit that holds Form) checks the EARLIER passed units instead: their
+    checks that read an arrangement (masking, a chorus section, a chord timeline) skipped at their own step-end and
+    run now for the first time (029: Parts' clarity.masked_share failed from v027 on and nothing queued Parts)."""
     from . import checkrun as CR
     order = W.unit_ids(wf)
     p = set(passed(st))
-    later = [u for u in order[order.index(unit) + 1:] if u in p]
-    owed = {i["unit"] for i in Q["items"] if i["status"] in ("pending", "held")}
+    i = order.index(unit)
+    targets = [u for u in (order[:i] if earlier else order[i + 1:]) if u in p]
+    owed = {i["unit"] for i in Q["items"] if i["status"] in ("pending", "held", "running")}
     rec = {"after": unit, "run": run_idx, "checked": {}, "queued": [], "registry": None, "at": _now()}
-    for u in later:
+    if earlier:
+        rec["earlier"] = True
+    verb = "passed" if earlier else "re-ran"
+    why = (f"{unit} gave the track its arrangement: checks that skipped at this unit's step-end now run" if earlier
+           else f"{unit} changed under this unit's work")
+    for u in targets:
         res = CR.unit_checks(sdir, u, wf, invalidation=True)
         rec["registry"] = res["registry"]
         rec["checked"][u] = res["failed"]
         for r in res["results"]:
             if r["result"] in ("fail", "error"):
                 _sc(sdir, kind="check", id=r["id"], unit=u, step=u, role="tool", result="fail",
-                    note=f"invalidation after {unit} re-ran: {r.get('message', '')}"[:300],
+                    note=f"invalidation after {unit} {verb}: {r.get('message', '')}"[:300],
                     value=r.get("value"), threshold=r.get("threshold"))
-        if res["failed"] and u not in owed and room(Q, st, wf) >= 1:
-            msg = "; ".join(f"{r['id']}: {r.get('message', '')}".strip(": ") for r in res["results"]
-                            if r["id"] in res["failed"])
-            _item(Q, u, "invalidation", f"run{run_idx}", f"re-check after {unit} re-ran: {msg}"[:400],
-                  f"{unit} changed under this unit's work")
+        if not res["failed"] or u in owed:
+            continue
+        msg = "; ".join(f"{r['id']}: {r.get('message', '')}".strip(": ") for r in res["results"]
+                        if r["id"] in res["failed"])
+        if room(Q, st, wf) >= 1:
+            _item(Q, u, "invalidation", f"run{run_idx}", f"re-check after {unit} {verb}: {msg}"[:400], why)
             rec["queued"].append(u)
             owed.add(u)
+        else:
+            add_open_item(Q, u, f"failing checks, no room to re-run (hard cap): {msg}"[:400], "hard_cap",
+                          f"run{run_idx}")
     Q["invalidation"].append(rec)
     return rec
+
+
+def complete_gate(sdir, Q, st, wf):
+    """Before the track is complete: every passed unit's enabled checks run against the final layers (the
+    snapshot-diff checks excepted, checkrun.OWN_DIFF). A unit whose error check fails is queued (an `invalidation`
+    item, ref `complete`); a failure the gate already queued once and that still fails, a unit a reopening pass froze,
+    or no room under the hard cap becomes an open item (source `check`), so no error check fails unqueued and
+    unreported (029 reached 'complete' with Parts' clarity.masked_share failing). Runs once per steps_run length.
+    Returns the units queued."""
+    from . import checkrun as CR
+    n = len(st["steps_run"])
+    G = Q.setdefault("gate", {"run": None, "seen": []})
+    if G.get("run") == n:
+        return []
+    G["run"] = n
+    seen = {tuple(x) for x in G.get("seen") or []}
+    pss = _SS().current_pass(st)
+    owed = {i["unit"] for i in Q["items"] if i["status"] in ("pending", "held", "running")}
+    have = {(o["unit"], o["text"]) for o in Q["open_items"]}
+    p = set(passed(st))
+    queued = []
+    rec = {"after": "complete", "run": n, "checked": {}, "queued": [], "registry": None, "at": _now(), "gate": True}
+    for u in [x for x in W.unit_ids(wf) if x in p]:
+        res = CR.unit_checks(sdir, u, wf, invalidation=True)
+        rec["registry"] = res["registry"]
+        rec["checked"][u] = res["failed"]
+        if not res["failed"]:
+            continue
+        for r in res["results"]:
+            if r["id"] in res["failed"]:
+                _sc(sdir, kind="check", id=r["id"], unit=u, step=u, role="tool", result="fail",
+                    note=f"completion gate: {r.get('message', '')}"[:300], value=r.get("value"),
+                    threshold=r.get("threshold"))
+        msg = "; ".join(f"{r['id']}: {r.get('message', '')}".strip(": ") for r in res["results"]
+                        if r["id"] in res["failed"])
+        new = [c for c in res["failed"] if (u, c) not in seen]
+        frozen = bool(pss) and u not in pss["units"]
+        if u in owed:
+            continue
+        if new and not frozen and room(Q, st, wf) >= 1:
+            _item(Q, u, "invalidation", "complete", f"checks fail on the finished layers: {msg}"[:400],
+                  "the track is not complete while an error check of this unit fails")
+            seen |= {(u, c) for c in res["failed"]}
+            queued.append(u)
+            rec["queued"].append(u)
+            continue
+        why = ("the pass froze this unit" if frozen else "still failing after the gate re-ran it" if not new
+               else "no room under the hard cap")
+        text = f"checks fail on the finished layers ({why}): {msg}"[:400]
+        if (u, text) not in have:
+            add_open_item(Q, u, text, "check", "complete")
+            have.add((u, text))
+    G["seen"] = sorted([list(x) for x in seen])
+    Q["invalidation"].append(rec)
+    save(sdir, Q)
+    return queued
 
 
 def sync(sdir):
@@ -488,6 +562,8 @@ def sync(sdir):
             Q["review"][u] = rv
         if r.get("reopen") and kind in ("request", "ruling", "invalidation", "self", "manual", "owner"):
             invalidate(sdir, Q, st, wf, u, idx)
+        if u in W.unit_ids(wf) and "form" in W.unit(wf, u)["steps"]:
+            invalidate(sdir, Q, st, wf, u, idx, earlier=True)
     Q["synced"] = len(runs)
     if changed:
         save(sdir, Q)
@@ -592,6 +668,8 @@ def next_action(sdir):
         pick = sorted(pend, key=lambda i: (order.index(i["unit"]), int(i["id"][1:])))[0]
     p = passed(st)
     first = next((u for u in order if u not in p), None)
+    if pick is None and first is None and complete_gate(sdir, Q, st, wf):
+        return next_action(sdir)
     if pick is None and first is None:
         say = "every unit has passed and the queue is empty: the track is complete"
         if pss:

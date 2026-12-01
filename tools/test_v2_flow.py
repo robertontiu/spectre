@@ -168,14 +168,29 @@ JAZZ_LAYERS = {
 }
 
 
-class _Sess:
-    """A jazz_swing_combo session in a temporary root; the rulings log in the same folder."""
+from v2 import checkrun as CR  # noqa: E402
 
-    def __init__(self, lead_mode="instrument", layers=JAZZ_LAYERS):
+_REGISTRY = CR._registry_results
+
+
+class _Sess:
+    """A jazz_swing_combo session in a temporary root; the rulings log in the same folder.
+
+    The check registry is stubbed (no registry checks: the synthetic layers would fail the real ones, a brief with no
+    feeling, no render) unless `registry` is given: a function (sdir, unit, steps, layers) -> [result dicts], or
+    "real" for the registry itself. The built-in checks (checkrun.builtin) always run."""
+
+    def __init__(self, lead_mode="instrument", layers=JAZZ_LAYERS, genre="jazz_swing_combo", registry=None):
         self.tmp = tempfile.TemporaryDirectory()
+        if registry == "real":
+            CR._registry_results = _REGISTRY
+        else:
+            fn = registry or (lambda sdir, unit, steps, layers: [])
+            CR._registry_results = lambda sdir, unit, steps, layers: ("stub", [CR._norm(r) for r in
+                                                                               fn(sdir, unit, steps, layers)])
         os.environ["SPECTRE_RULINGS_LOG"] = os.path.join(self.tmp.name, "rulings.jsonl")
-        self.sdir = SS.init("001-test", "jazz_swing_combo", lead_mode=lead_mode, root=self.tmp.name)
-        self.wf = W.load("jazz_swing_combo")
+        self.sdir = SS.init("001-test", genre, lead_mode=lead_mode, root=self.tmp.name)
+        self.wf = W.load(genre)
         for ly, d in layers.items():
             with open(os.path.join(self.sdir, "project", f"{ly}.json"), "w") as f:
                 json.dump(d, f)
@@ -215,6 +230,7 @@ class _Sess:
         RT.apply(self.sdir, repo=self.tmp.name)
 
     def close(self):
+        CR._registry_results = _REGISTRY
         os.environ.pop("SPECTRE_RULINGS_LOG", None)
         self.tmp.cleanup()
 
@@ -649,10 +665,10 @@ def test_reopen_refused_until_the_track_is_finished():
 def test_remix_pass_reopens_mix_and_runs_the_tail_again():
     s = _Sess()
     try:
-        mix = {"master_gain": 0.8}
+        mix = {"marks": {"master_gain": 0.8}}   # a valid layer: the completion gate checks every unit (G1)
         json.dump(mix, open(os.path.join(s.sdir, "project", "mix.json"), "w"))
         hl = _lock(s, "harmony", "tempo 120", "harmony", "/bpm", {"harmony": {"bpm": 120}})
-        ml = _lock(s, "mix", "bus gain", "mix", "/master_gain", {"mix": mix})
+        ml = _lock(s, "mix", "bus gain", "mix", "/marks/master_gain", {"mix": mix})
         s.through("master")
         s.retro_done()
         assert QU.next_action(s.sdir)["action"] == "done"
@@ -668,10 +684,10 @@ def test_remix_pass_reopens_mix_and_runs_the_tail_again():
         assert L["blocks"][-1]["unit"] == "pass:2" and L["blocks"][-1]["released"] == [ml]
         assert LG.check_block(L["blocks"][-1]) == []
         m, _ = LG.effective_locks(L)
-        assert m[("harmony", "/bpm")]["id"] == hl and ("mix", "/master_gain") not in m
-        bad, _ = LG.check_locks(L, {"harmony": {"bpm": 120}, "mix": {"master_gain": 0.5}})
+        assert m[("harmony", "/bpm")]["id"] == hl and ("mix", "/marks/master_gain") not in m
+        bad, _ = LG.check_locks(L, {"harmony": {"bpm": 120}, "mix": {"marks": {"master_gain": 0.5}}})
         assert bad == []                                   # the mix may change; the tempo lock holds
-        bad, _ = LG.check_locks(L, {"harmony": {"bpm": 110}, "mix": {"master_gain": 0.5}})
+        bad, _ = LG.check_locks(L, {"harmony": {"bpm": 110}, "mix": {"marks": {"master_gain": 0.5}}})
         assert [v["lock"]["id"] for v in bad] == [hl]
         Q = s.Q()
         assert Q["passes"][0]["pass"] == 1 and Q["items"] == [] and Q["review"] == {}
@@ -1033,5 +1049,86 @@ def test_owner_request_runs_units_in_order_then_holistic():
         assert QU.next_action(s.sdir)["unit"] == "groove"           # the chain, not the workflow order
         sc = json.load(open(os.path.join(s.sdir, "scorecard.json")))
         assert sum(1 for e in sc["entries"] if e["kind"] == "reopen" and e.get("from") == "owner") == 3
+    finally:
+        s.close()
+
+
+# ---------------------------------------------------------------- G1 (029): earlier units re-checked; the completion gate
+
+POP_LAYERS = {
+    "brief": {"genre": "pop_rock"},
+    "palette": {"tracks": {"gtr": {"inst": {"type": "piano"}, "role": "lead"},
+                           "bs": {"inst": {"type": "upright"}, "role": "bass"},
+                           "dr": {"inst": {"type": "kick"}, "role": "kick"}}},
+    "harmony": {"bpm": 120, "key": "C"},
+    "melody": {"patterns": {"hook": {"gtr": "0:C5:2 4:D5:2 8:E5:2 12:G5:2"}}},
+    "groove": {"patterns": {"beat": {"dr": "x..."}}},
+    "parts": {"patterns": {"line": {"bs": "0:C2:16"}}},
+}
+
+
+def _masked_once_arranged(sdir, unit, steps, layers):
+    """Parts' clarity.masked_share as 029 read it: it skips without an arrangement, fails once one exists."""
+    if "parts" not in steps:
+        return []
+    if not (layers.get("form") or {}).get("arrangement"):
+        return [{"id": "clarity.masked_share", "result": "skip", "message": "no arrangement"}]
+    return [{"id": "clarity.masked_share", "result": "fail", "message": "bass 0.62 masked (max 0.45)"},
+            {"id": "parts.some_warn", "result": "fail", "severity": "warn", "message": "a warning never queues"}]
+
+
+def test_form_pass_rechecks_earlier_units():
+    """029: palette, groove and parts checks skipped at their step-ends ('no arrangement'); parts'
+    clarity.masked_share then failed on every render and nothing queued Parts. After Form's step-end the earlier
+    passed units run their checks and the failing one is queued."""
+    s = _Sess(layers=POP_LAYERS, genre="pop_rock", registry=_masked_once_arranged)
+    try:
+        s.through("parts")
+        assert not any(i["unit"] == "parts" for i in s.Q()["items"])        # no arrangement yet: skipped
+        with open(os.path.join(s.sdir, "project", "form.json"), "w") as f:
+            json.dump({"arrangement": [{"name": "verse", "bars": 4, "play": ["hook", "beat", "line"]}]}, f)
+        s.passes("form")
+        Q = QU.sync(s.sdir)
+        it = [i for i in Q["items"] if i["unit"] == "parts" and i["status"] == "pending"]
+        assert len(it) == 1 and it[0]["kind"] == "invalidation" and "clarity.masked_share" in it[0]["spec"], Q["items"]
+        assert "parts.some_warn" not in it[0]["spec"]
+        rec = Q["invalidation"][-1]
+        assert rec["earlier"] and rec["after"] == "form" and "parts" in rec["queued"]
+        assert not any(i["unit"] in ("song", "palette", "groove") for i in Q["items"]), Q["items"]
+        nx = QU.next_action(s.sdir)
+        assert nx["action"] == "review" and nx["unit"] == "form"
+    finally:
+        s.close()
+
+
+def test_track_is_not_complete_while_an_error_check_fails():
+    """A track is never complete with an enabled error check of any unit failing unqueued: the completion gate
+    queues the unit once; a failure that persists after that run becomes an open item, then the track ends."""
+    state = {"fail": True}
+
+    def reg(sdir, unit, steps, layers):
+        if unit != "parts":
+            return []
+        return [{"id": "clarity.masked_share", "result": "fail" if state["fail"] else "pass", "message": "0.54"}]
+
+    s = _Sess(registry=reg)
+    try:
+        s.through("master")
+        nx = QU.next_action(s.sdir)
+        assert nx["action"] == "run_step" and nx["unit"] == "parts" and nx["kind"] == "invalidation", nx
+        assert "clarity.masked_share" in nx["spec"]
+        s.passes("parts", by="invalidation")
+        s.reviewed()
+        nx = QU.next_action(s.sdir)                       # still failing: reported, not looped
+        assert nx["action"] == "retro", nx
+        assert any(o["unit"] == "parts" and o["source"] == "check" and "clarity.masked_share" in o["text"]
+                   for o in s.Q()["open_items"])
+    finally:
+        s.close()
+    state["fail"] = False
+    s = _Sess(registry=reg)
+    try:
+        s.through("master")
+        assert QU.next_action(s.sdir)["action"] == "retro"   # nothing fails: complete as before
     finally:
         s.close()
