@@ -1238,3 +1238,134 @@ def test_melody_intact_per_section_subsequence():
     c.notes = changed
     r = mi(c, "performance", P)
     assert r["value"] < 1.0 and r["items"] == ["a2: 83% of the melody's notes kept in order"], r
+
+
+# ---------------------------------------------------------------- depth, shared space, aliasing (029 feedback)
+
+def _space_layers(lead_sends=None, kokle_sends=None, kit_sends=None):
+    """_layers with snare and clap on a `kit` bus and three returns: a room, a plate, a slap delay."""
+    rets = {"room": {"type": "ir"}, "plate": {"type": "reverb"}, "slap": {"type": "slap"}}
+    return _layers(mix={"mix": {"returns": rets},
+                        "buses": {"kit": {"sends": kit_sends or {}}},
+                        "tracks": {"snare": {"bus": "kit"}, "clap": {"bus": "kit"},
+                                   "lead": {"sends": lead_sends or {}}, "kokle": {"sends": kokle_sends or {}}}})
+
+
+def _space_meta(n=160, lead=0.1, kit=0.1, kit_chorus=None, room=0.0, plate=0.0):
+    """Two 4 s sections at a 0.05 s hop; k_rms amplitudes (power = amplitude squared)."""
+    kc = kit if kit_chorus is None else kit_chorus
+    return {"sections": [{"name": "verse1", "start": 0.0, "end": 4.0}, {"name": "chorus1", "start": 4.0, "end": 8.0}],
+            "rms_hop": 0.05,
+            "k_rms": {"tracks": {"lead": [lead] * n, "kokle": [0.05] * n, "bass": [0.1] * n,
+                                 "snare": [kit / 2 ** 0.5] * n, "clap": [kit / 2 ** 0.5] * n},
+                      "buses": {"kit": [kit] * (n // 2) + [kc] * (n // 2)},
+                      "returns": {"room": [room] * n, "plate": [plate] * n, "slap": [0.05] * n}}}
+
+
+def test_front_back_lead_over_the_drums(monkeypatch):
+    """`mix.front_back` (a listener's feedback on 029: the drums compete with the lead guitar): the lead's K-weighted
+    gated loudness over the drums' bus per section, pop_rock at least 3 LU (De Man et al. 2014). The base sets no
+    margin and skips."""
+    import checks.audio as AU
+    monkeypatch.setattr(AU, "need", lambda ctx: None)
+    c = _ctx(_space_layers())
+    # verse: the kit 6 dB (amplitude 0.5) under the lead; chorus: 1 dB under
+    m = _space_meta(kit=0.05, kit_chorus=0.1 * 10 ** (-1 / 20))
+    monkeypatch.setattr(c, "meta", lambda: m)
+    assert "skip" in _fn("mix.front_back")(c, "mix", _params("mix.front_back")), "the base has no margin: skip"
+    p = CF.effective("mix.front_back", "mix", "pop_rock")["params"]
+    assert p["min_lu"] == 3, p
+    r = _fn("mix.front_back")(c, "mix", p)
+    assert r["value"] == {"verse1": 6.0, "chorus1": 1.0}, r
+    assert r.get("fail") and r["items"] == ["chorus1: the lead +1.0 LU over the drums (at least +3)"], r
+    assert "bus kit" in r["note"], r          # the drums are read as their bus, the snare and clap not again
+    m2 = _space_meta(kit=0.05)
+    monkeypatch.setattr(c, "meta", lambda: m2)
+    assert not _fn("mix.front_back")(c, "mix", p).get("fail")
+
+
+def test_shared_space_reverb_loudness_and_common_room(monkeypatch):
+    """`mix.shared_space` (a listener's feedback on 029: instruments from different spaces): the reverb returns'
+    loudness against the dry mix (RRL, De Man et al. 2017: -20 to -9 LU), the band's share in one reverb (delays are
+    not spaces) and, in pop_rock, the lead in it too. 029 read -28.5 LU with its lead outside the room."""
+    import checks.audio as AU
+    monkeypatch.setattr(AU, "need", lambda ctx: None)
+    fn = _fn("mix.shared_space")
+    # dry power: lead 0.01 + kokle 0.0025 + bass 0.01 + kit 0.01 = 0.0325; a room 14 dB under it
+    room = (0.0325 * 10 ** -1.4) ** 0.5
+    L = _space_layers(lead_sends={"plate": 0.1, "slap": 0.1}, kokle_sends={"room": 0.1}, kit_sends={"room": 0.1})
+    c = _ctx(L)
+    m = _space_meta(room=room)
+    monkeypatch.setattr(c, "meta", lambda: m)
+    r = fn(c, "mix", _params("mix.shared_space"))
+    assert r["value"] == {"rrl_lu": -14.0, "common": "room", "band_share": 1.0} and not r.get("fail"), r
+    p = CF.effective("mix.shared_space", "mix", "pop_rock")["params"]
+    r = fn(c, "mix", p)
+    assert r.get("fail") and r["items"] == ["the lead does not feed the band's shared space (room); its returns: "
+                                            "plate, slap"], r
+    c = _ctx(_space_layers(lead_sends={"room": 0.05, "plate": 0.1}, kokle_sends={"room": 0.1},
+                           kit_sends={"room": 0.1}))
+    monkeypatch.setattr(c, "meta", lambda: m)
+    assert not fn(c, "mix", p).get("fail")
+    # 029: far too dry
+    m2 = _space_meta(room=(0.0325 * 10 ** -2.85) ** 0.5)
+    monkeypatch.setattr(c, "meta", lambda: m2)
+    r = fn(c, "mix", p)
+    assert r.get("fail") and r["value"]["rrl_lu"] == -28.5 and "too little shared ambience" in r["items"][0], r
+    # a room for the kokle only, the kit in a plate of its own: no reverb carries 60% of the band
+    c = _ctx(_space_layers(lead_sends={"room": 0.05}, kokle_sends={"room": 0.1}, kit_sends={"plate": 0.1}))
+    monkeypatch.setattr(c, "meta", lambda: m)
+    r = fn(c, "mix", p)
+    assert r["value"]["common"] == "plate" and r["value"]["band_share"] == 0.8, r     # the kit is 80% of the band
+    assert r.get("fail") and r["items"] == ["the lead does not feed the band's shared space (plate); its returns: "
+                                            "room"], r
+    c = _ctx(_space_layers(lead_sends={"room": 0.05}, kokle_sends={"room": 0.1}, kit_sends={"slap": 0.1}))
+    monkeypatch.setattr(c, "meta", lambda: m)
+    r = fn(c, "mix", p)
+    assert r["value"]["common"] == "room" and r["value"]["band_share"] == 0.2, r
+    assert "no reverb carries 60% of the band (best: room 20%); dry: clap, snare" in r["items"], r
+
+
+def test_aliasing_anmr_hears_a_naive_clip():
+    """`mix.aliasing`'s measure (Kahles, Esqueda & Välimäki 2019): the A-weighted noise-to-mask ratio of a stage at
+    the engine rate against the same stage oversampled. A naive hard clip of a full-scale sine is audible (over
+    -10 dB) at 880 Hz and not at 220 Hz (their threshold lies near 554 Hz); the resampling round trip alone reads far
+    under the line."""
+    import numpy as np
+    from checks import mix_space as MS
+    sr = 44100
+    t = np.arange(int(1.5 * sr)) / sr
+
+    def clip(x):
+        return np.clip(4 * x, -1, 1) * 0.25
+
+    def pair(f0):
+        x = np.sin(2 * np.pi * f0 * t) * 0.9
+        naive = clip(x)
+        over = MS._down(clip(MS._up(x, 8)), 8, len(x))
+        return MS.nmr(over, naive)[0]
+    assert pair(880) > -10, pair(880)
+    assert pair(220) < -10, pair(220)
+    x = np.sin(2 * np.pi * 880 * t) * 0.9
+    assert MS.nmr(x, MS._down(MS._up(x, 8), 8, len(x)))[0] < -30
+
+
+def test_aliasing_post_pair_changes_only_the_waveshaper():
+    """`mix.aliasing` on an amp (029: gtrL's `cleanguitar` amp, -6.8 dB): the oversampled run must differ from the
+    engine-rate run only by the folded energy. A first version ran the whole amp at 8x the sample rate, which moved
+    its filters (bilinear warping) and read a near-linear amp at about +0.5 dB; oversampling only the `tanh` calls
+    reads it far under the line, and a hard-driven bright input still over it."""
+    import numpy as np
+    import instruments as I
+    from checks import mix_space as MS
+    sr = 44100
+    t = np.arange(int(1.5 * sr)) / sr
+    x = ((np.sin(2 * np.pi * 1500 * t) + np.sin(2 * np.pi * 2200 * t)) * 0.25).astype(np.float32)   # a bright input
+    p = {"drive": 3.0}
+    a, b = MS.post_pair(I.clean_amp, p, x * 0.01, 8)
+    quiet = MS.nmr(b, a)[0]
+    assert quiet < -20, quiet
+    a, b = MS.post_pair(I.clean_amp, p, x, 8)
+    loud = MS.nmr(b, a)[0]
+    assert loud > -10, (loud, quiet)
+    assert np.tanh is not None and np.tanh(np.ones(100)).shape == (100,)   # restored

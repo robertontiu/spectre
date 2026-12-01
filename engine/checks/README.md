@@ -14,6 +14,7 @@ docs/MANUAL.md "Checks"; the rules each check serves are in docs/steps/*.md and 
 | `__init__.py` | the runner: `run_one`, `run_unit` (= `run`), `run_step`, `summary` |
 | `music.py` | checks on the written layers (no audio); the v1 writing rules wrapped |
 | `audio.py` | checks on a render of the current layers; the listen modes wrapped |
+| `mix_space.py` | depth, shared space and aliasing at the mix: `mix.front_back`, `mix.shared_space`, `mix.aliasing` (docs/steps/mix.md R27-R29) |
 | `master_checks.py` | checks on the master report and the master WAV |
 | `holistic.py` | the holistic pass: change budget and change causes against the step-begin snapshot |
 | `genre.py` | the ids genre docs add (off in base, switched on by the genre's checks.json) |

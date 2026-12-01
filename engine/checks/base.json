@@ -2143,6 +2143,74 @@
    "what": "sweep stem level under the lead per section; the tap never the loudest stem (mix)",
    "genre_check": true,
    "primary": "min_db_under"
+  },
+  "mix.front_back": {
+   "steps": [
+    "mix"
+   ],
+   "severity": "warn",
+   "params": {
+    "min_lu": null
+   },
+   "source": "De Man, Leonard, King & Reiss 2014, ISMIR (64 mixes of 8 songs: lead vocal -2.65 LU, kick -13.2, snare -16.8, other drums -12.7 against the mix, so the vocal about 6.4 LU over the drums' sum); Kolarik et al. 2016 (level is the most accurate single distance cue); thresholds per genre",
+   "rules": [
+    "mix.general.R27"
+   ],
+   "what": "per section the lead plays: the lead's K-weighted gated loudness minus the drums' (their drum-only bus where there is one)",
+   "primary": "min_lu"
+  },
+  "mix.shared_space": {
+   "steps": [
+    "mix"
+   ],
+   "severity": "warn",
+   "params": {
+    "rrl_lu": [
+     -20,
+     -9
+    ],
+    "min_share": 0.6,
+    "lead_in_common": false,
+    "exempt_roles": [
+     "bass",
+     "sub",
+     "808"
+    ]
+   },
+   "source": "De Man, McNally & Reiss 2017, JAES 65(1/2) (relative reverb loudness: every mix at -9 LU or over judged too reverberant, -14 LU desirable; DRR JND 5-6 dB, so -20 is -14 less one JND); Senior, SOS 2008 (a shared send 'to reconnect tracks that have no inherent connection'); Heimer, SOS 2025 (the whole kit in one room); the 0.6 share hand-tuned",
+   "rules": [
+    "mix.general.R28"
+   ],
+   "what": "the reverb returns' relative loudness against the dry mix; the band's power share in the most shared reverb; optionally the lead in it",
+   "primary": "rrl_lu"
+  },
+  "mix.aliasing": {
+   "steps": [
+    "palette",
+    "mix"
+   ],
+   "severity": "warn",
+   "params": {
+    "max_nmr_db": -10,
+    "oversample": 8,
+    "nl_types": [
+     "drive",
+     "sat"
+    ],
+    "post_types": [
+     "eguitar",
+     "cleanguitar",
+     "ebass"
+    ],
+    "spl": 75
+   },
+   "source": "Kahles, Esqueda & Valimaki 2019, JAES 67(6) (A-weighted noise-to-mask ratio, -10 dB separates audible from inaudible aliasing; 8x oversampling); Johnston 1988 and Schroeder et al. 1979 (masking offset and spreading); the 75 dB SPL listening level hand-tuned",
+   "rules": [
+    "palette.general.R19",
+    "mix.general.R29"
+   ],
+   "what": "each non-oversampled nonlinear stage (drive, sat, the guitar and bass amps) on its real input in the loudest section: engine rate against 8x oversampled, as an A-weighted noise-to-mask ratio",
+   "primary": "max_nmr_db"
   }
  },
  "steps": {
