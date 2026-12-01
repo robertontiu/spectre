@@ -14,7 +14,8 @@ makes the declaration the rule):
   harmony.marks.sections[chart]: drone, functional (a reason); harmony.marks.chords["chart:i"]: ["tritone_sub",
       "borrowed", "anticipation"]
   groove.marks.cell: {"accents": [step, ...], "grid": 16} or "plain trap"; groove.marks.fills: [{"sec", "bar"}]
-  mix.marks.level_budget: {track: reason} (named exceptions)
+  mix.marks.level_budget: {track: reason} (named exceptions); mix.marks.start_balance: a render version or
+      {track: gain_db} (the balance the budget counts from; default: the mix's first balanced render)
   idiom: brief.proposed.idiom or any layer's marks.idiom ("bebop")
 """
 from collections import Counter
@@ -840,7 +841,7 @@ def walking(ctx, step, p):
             bad.append(f"{s['name']}: {cs:.0%} chord tones on 1 and 3")
     for s in two:
         sn = [n for n in ns if n["sec"] == s["name"]]
-        per = Counter(n["bar"] for n in sn if round(n["pos16"] % 8, 2) not in (0.0,))
+        per = Counter(n["bar"] for n in sn if min(n["pos16"] % 8, 8 - n["pos16"] % 8) >= 0.05)  # 7.9999 is beat 3
         w = [b for b, c in per.items() if c > p["skips"]]
         if w:
             bad.append(f"{s['name']}: {len(w)} bars with more than {p['skips']} skip")
@@ -1111,29 +1112,98 @@ def space_count(ctx, step, p):
     return R(len(rets), p["max_returns"], fail=bool(bad), items=bad)
 
 
+def _gain_levels(P, t):
+    """Per section of P's arrangement, the track's gain levels: its static gain_db plus each value of the section's
+    `auto` gain_db (the static gain alone where the section automates none)."""
+    g = ((P.get("tracks") or {}).get(t) or {}).get("gain_db", 0) or 0
+    out = []
+    for a in P.get("arrangement") or []:
+        v = ((a.get("auto") or {}).get(t) or {}).get("gain_db")
+        vs = [x for x in (v if isinstance(v, list) else [v]) if isinstance(x, (int, float))]
+        out.append([g + x for x in vs] or [g])
+    return out or [[g]]
+
+
+def _when(s):
+    import datetime
+    try:
+        return datetime.datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ").replace(
+            tzinfo=datetime.timezone.utc).timestamp()
+    except Exception:
+        return None
+
+
+def start_balance(ctx, pre):
+    """The mix's starting balance, as (merged project, label): `mix.marks.start_balance` (a render version, "v014",
+    or {track: gain_db}); else the first render made since Mix began in this pass whose track gains differ from the
+    layers before mix (the balance the Mix agent first rendered); else None (the current balance is the start)."""
+    import glob
+    import json
+    import os
+    sb = ctx.marks("mix").get("start_balance")
+    rd = ctx.renders_dir()
+    if isinstance(sb, dict):
+        P = {"tracks": {t: {"gain_db": float(g)} for t, g in sb.items() if isinstance(g, (int, float))},
+             "arrangement": [{} for _ in (ctx.P or {}).get("arrangement") or []]}
+        return P, "mix.marks.start_balance"
+    if isinstance(sb, str):
+        pj = os.path.join(rd, f"{sb}.project.json")
+        if os.path.exists(pj):
+            return json.load(open(pj)), f"{sb} (mix.marks.start_balance)"
+    st = ctx.state or {}
+    try:
+        from v2 import session as SS
+        base = SS.pass_base(st) if st.get("steps_run") is not None else 0
+    except Exception:
+        base = 0
+    runs = (st.get("steps_run") or [])[base:] + ([st["current"]] if st.get("current") else [])
+    began = [_when(r.get("began", "")) for r in runs if "mix" in (r.get("steps") or [r.get("unit")])]
+    began = [b for b in began if b is not None]
+    if not began or not ctx.sdir:
+        return None
+    t0 = min(began) - 1
+    pre_g = {t: ((pre.get("tracks") or {}).get(t) or {}).get("gain_db", 0) or 0 for t in ctx.tracks}
+    for pj in sorted(glob.glob(os.path.join(rd, "v[0-9][0-9][0-9].project.json"))):
+        if os.path.getmtime(pj) < t0:
+            continue
+        try:
+            R0 = json.load(open(pj))
+        except Exception:
+            continue
+        tr0 = R0.get("tracks") or {}
+        if any((((tr0.get(t) or {}).get("gain_db", 0) or 0) != g) for t, g in pre_g.items()) or \
+                any((a.get("auto") or {}) != (b.get("auto") or {}) for a, b in
+                    zip(R0.get("arrangement") or [], pre.get("arrangement") or [])):
+            return R0, os.path.basename(pj).split(".")[0]
+    return None
+
+
 @check("mix.level_budget")
 def level_budget(ctx, step, p):
+    """Every track reaches Mix at the gains the earlier steps left (in 028 all 0 dB), so the budget counts from the
+    mix's starting balance (start_balance), not from those: the moves made after the balance is first set."""
     from v2 import layers as LY
     pre_layers = {k: v for k, v in (ctx.layers or {}).items() if k != "mix"}
     try:
         pre = LY.merge(pre_layers)[0]
     except Exception as e:
         return skip(f"the layers before mix do not merge: {e}")
+    sb = start_balance(ctx, pre)
+    if sb is None:
+        return R({}, p["max_db"], note="no render of a mix balance since Mix began: the current balance is the "
+                 "starting balance the budget counts from")
+    P0, label = sb
     named = ctx.marks("mix").get("level_budget") or {}
     bad, val = [], {}
-    for t, tr in ctx.tracks.items():
-        g0 = ((pre.get("tracks") or {}).get(t) or {}).get("gain_db", 0) or 0
-        g1 = tr.get("gain_db", 0) or 0
-        autos = []
-        for a in ctx.P.get("arrangement") or []:
-            v = ((a.get("auto") or {}).get(t) or {}).get("gain_db")
-            if v is not None:
-                autos += v if isinstance(v, list) else [v]
-        worst = max([abs(g1 - g0)] + [abs(g1 - g0 + x) for x in autos if isinstance(x, (int, float))])
+    for t in ctx.tracks:
+        now, then = _gain_levels(ctx.P, t), _gain_levels(P0, t)
+        if len(now) != len(then):                       # the form changed: compare the track's whole range
+            now, then = [sum(now, [])], [sum(then, [])]
+        worst = max(max(abs(max(a) - max(b)), abs(min(a) - min(b))) for a, b in zip(now, then))
         val[t] = rnd(worst, 1)
         if worst > p["max_db"] and t not in named:
             bad.append(f"{t}: {worst:.1f} dB")
-    return R(val, p["max_db"], fail=bool(bad), items=bad)
+    return R(val, p["max_db"], fail=bool(bad), items=bad, note=f"against the starting balance {label}")
 
 
 @check("mix.peak_outlier", needs=("render",))

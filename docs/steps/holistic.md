@@ -26,7 +26,7 @@ It must stay small for three reasons:
 3. **For each item, find the smallest change that closes it**, and the layer where the cause is. Order of preference: a parameter over a note; one note over a phrase; an existing part altered over a part added; a section's automation over the section's content.
 4. **If the smallest change is not small, do not make it.** Leave the item open for the owner, with the measurement and the options. The pass has no enqueue privilege for rework: by this point the track's reopen budget is the queue's business (V2 7.2), and an open item in the handoff is the honest result (AGENTS.md rule 10).
 5. **Change one thing, render, re-run every check that passed before.** A cross-layer fix can push the problem elsewhere: a seam fix moved the hard edge two bars earlier in one session [R: LESSONS.md, "How the two seams were fixed"].
-6. **Record each change**: layer, what, why (the item), the number before and after.
+6. **Record each change**: layer, what, why (the item), the number before and after. The record goes in the changed layer's `marks.changes` as `{"layer", "item", "what", "before", "after", "lock"?}`; `layer` names the file it sits in, so the reviewer's pack, which lists every record together, shows what each changed.
 
 **What typically belongs here** (cross-layer by nature):
 - kick and bass colliding where the cause is a chart root plus a kick tuning (Harmony or Groove, Palette, Mix);
@@ -91,7 +91,7 @@ All views of V2 6.1 are available to this pass, on demand. In practice: the inst
 | Check id | What it measures | Default | Threshold source | Rules |
 |---|---|---|---|---|
 | `holistic.change_budget` | layers changed; share of note events changed per layer; share of parameters changed per layer (from the layer diff) | at most 3 layers; 5% of events; 10% of parameters; error | hand-tuned | R1 |
-| `holistic.change_has_cause` | every changed layer has change records; each record's item id resolves to a pre-pass ledger open item, check result, review item or ruling | error | V2 4, 7.3 | R2 |
+| `holistic.change_has_cause` | every changed layer has change records; each names its `layer` (the file it sits in); each record's item id resolves to a pre-pass ledger open item, check result, review item or ruling | error | V2 4, 7.3 | R2 |
 | `holistic.no_regression` | the union of every step's enabled checks, before against after the pass | no pass turns into a fail; error | V2 7.1 | R3 |
 | `holistic.locks_intact` | locked values in all ledger blocks against the layers after the pass, minus recorded exceptions | error | V2 4 | R4 |
 | `holistic.contour_delta` | per section: loudness relative to the track, after minus before | within 1 LU; warn | PRODUCTION.md remix rule 4 | R5 |

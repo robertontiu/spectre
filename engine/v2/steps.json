@@ -32,7 +32,7 @@
    "views": [], "checks": ["phone.top_end", "groove.roll_rate", "seams.unprepared_swap", "events.drought_bars", "events.highlight_drought", "tension.respiro_rise", "seams.carried_jump", "events.bare_freeze", "detail.lead_mask_delta", "detail.in_key"]},
   {"id": "mix", "n": 10, "layers": ["mix"], "skippable": false,
    "scope": "balance, space, EQ, dynamics",
-   "views": ["spectrum_vs_target", "masking", "stereo"], "checks": ["clarity.role_empty", "ring.tone", "phone.top_end", "clarity.masked_share", "clarity.lowmid_crowd", "performance.loudness_span", "spectrum.target_dev", "mix.low_end_mono", "mix.mono_fold", "mix.headroom", "mix.lead_level", "mix.section_contour", "mix.returns_filtered", "mix.width", "clarity.crest", "mix.eq_extreme"]},
+   "views": ["spectrum_vs_target", "masking", "stereo"], "checks": ["clarity.role_empty", "ring.tone", "phone.top_end", "seams.unprepared_swap", "clarity.masked_share", "clarity.lowmid_crowd", "performance.loudness_span", "spectrum.target_dev", "mix.low_end_mono", "mix.mono_fold", "mix.headroom", "mix.lead_level", "mix.section_contour", "mix.returns_filtered", "mix.width", "clarity.crest", "mix.eq_extreme", "mix.trial_master"]},
   {"id": "holistic", "n": 11, "layers": "all", "skippable": false, "rare": true,
    "scope": "the one rare pass with write access everywhere, a separate pass before master",
    "views": [], "checks": ["holistic.change_budget", "holistic.change_has_cause", "holistic.no_regression", "holistic.locks_intact", "holistic.contour_delta"]},

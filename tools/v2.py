@@ -186,7 +186,8 @@ def cmd_step_begin(a):
     it = QU.mark_running(sdir, r["unit"])
     if it:
         print(f"serves queue item {it['id']} ({it['kind']}): {it.get('spec') or ''}")
-    print(f"step {r['unit']} open (run {r['run']} of at most {r['cap']}, round {r['round']}"
+    print(f"step {r['unit']} open (run {r['run']} of at most {r['cap']}, review round {r['round']} of "
+          f"{LY.LIB.lib()['review_rounds']}, attempt {r['attempt']} of this unit in this pass"
           f"{', a reopening' if r['reopen'] else ''}): writes {'every layer' if r['layers'] == 'all' else ', '.join(r['layers'])}; "
           f"model {r['model']}")
     for n in r["notes"]:

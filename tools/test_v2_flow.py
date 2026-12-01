@@ -429,6 +429,32 @@ def test_review_rounds():
         s.close()
 
 
+def test_step_and_review_rounds_agree():
+    """A step's round (step-begin, its pack) is the review round its run leads to, as the review pack numbers it
+    (028: a Mix re-run requested by Master was "round 2" in its pack and "round 1 of 2" in its review). The unit's
+    run count is kept apart, as `attempt`."""
+    s = _Sess()
+    try:
+        s.passes("brief")
+        s.reviewed()                                            # round 1 passed
+        st = SS.load_state(s.sdir)
+        st["steps_run"].append({"unit": "brief", "result": "fail", "reopen": True})   # a re-run whose checks failed
+        SS.save_state(s.sdir, st)
+        assert PK.step_pack(s.sdir, "brief")["round"] == 1
+        r = SS.step_begin(s.sdir, "brief", requested_by="palette", reason="test")
+        assert r["round"] == 1 and r["attempt"] == 3, r
+        assert "Review round 1 of 2" in PK.step_md(PK.step_pack(s.sdir, "brief"))
+        SS.step_end(s.sdir, abort=True)
+        s.passes("brief", by="palette")
+        assert QU.next_action(s.sdir)["round"] == 1 == PK.review_pack(s.sdir, "brief")["round"]
+        QU.record_review(s.sdir, "brief", "fail", ["brief.general.R1: no feeling"])
+        assert PK.step_pack(s.sdir, "brief")["round"] == 2
+        r = SS.step_begin(s.sdir, "brief", requested_by="review", reason="fix")
+        assert r["round"] == 2 and r["attempt"] == 4, r
+    finally:
+        s.close()
+
+
 def test_smart_invalidation_queues_only_failing_units():
     s = _Sess()
     try:
@@ -489,6 +515,41 @@ def test_review_pack_has_no_reasoning():
             f.write("PROMPT-WORDS: a quiet tram ride")
         p = PK.review_pack(s.sdir, "harmony")
         assert "PROMPT-WORDS" in PK.review_md(p)   # goals cite the prompt as evidence (brief R3, R6)
+    finally:
+        s.close()
+
+
+def test_review_packs_carry_statements_and_change_records():
+    """028's review notes: the performance reviewer judged R8 without the sections' statements, and the holistic
+    change records carried no layer. The performance pack lists each section's statement, lead and soloist; the
+    holistic pack lists every change record with the layer it names and the file it sits in."""
+    s = _Sess()
+    try:
+        s.through("mix")
+        pj = os.path.join(s.sdir, "project")
+        f = json.load(open(os.path.join(pj, "form.json")))
+        f.setdefault("marks", {})["sections"] = {"head": {"statement": "plain", "lead": "lead"},
+                                                 "solo": {"lead": "comp", "soloist": "piano"}}
+        json.dump(f, open(os.path.join(pj, "form.json"), "w"))
+        pp = os.path.join(pj, "performance.json")
+        pf = json.load(open(pp)) if os.path.exists(pp) else {}
+        pf.setdefault("marks", {})["paraphrase"] = ["out_head"]
+        json.dump(pf, open(os.path.join(pj, "performance.json"), "w"))
+        p = PK.review_pack(s.sdir, "performance")
+        assert p["statements"]["sections"]["head"] == {"statement": "plain", "lead": "lead"}, p["statements"]
+        md = PK.review_md(p)
+        assert '- head: statement "plain", lead "lead"' in md and 'soloist "piano"' in md, md
+        assert 'performance.marks.paraphrase: ["out_head"]' in md
+        assert "change_records" not in p
+        mp = os.path.join(pj, "mix.json")
+        m = json.load(open(mp)) if os.path.exists(mp) else {}
+        m.setdefault("marks", {})["changes"] = [{"layer": "mix", "item": "mix.lead_level", "what": "lead +1 dB",
+                                                 "before": -3.1, "after": -2.1}]
+        json.dump(m, open(os.path.join(pj, "mix.json"), "w"))
+        p = PK.review_pack(s.sdir, "holistic")
+        assert p["change_records"] == [{"layer": "mix", "in": "mix", "item": "mix.lead_level", "what": "lead +1 dB",
+                                        "before": -3.1, "after": -2.1}], p["change_records"]
+        assert '"layer": "mix", "in": "mix", "item": "mix.lead_level"' in PK.review_md(p)
     finally:
         s.close()
 

@@ -34,8 +34,23 @@ def seams_out(ctx):
     return (r or {}).get("seams"), (r or {}).get("coherence"), r
 
 
+def declared_peaks(ctx):
+    """The sections at the form's highest declared energy (form.marks.sections.<s>.energy, or the arrangement entry's),
+    when at least three sections declare one (as form.energy_curve); else None, and the peaks are chosen by level
+    (within 3 dB of the loudest section), which in a flat mix counts nearly every section (028)."""
+    names = [a.get("name") for a in ctx.layer("form").get("arrangement") or [] if a.get("name")]
+    names += [s for s in (ctx.marks("form").get("sections") or {}) if s not in names]
+    decl = {s: marks_sec(ctx, s, "energy") for s in names}
+    decl = {s: float(e) for s, e in decl.items() if isinstance(e, (int, float)) and not isinstance(e, bool)}
+    if len(decl) < 3:
+        return None
+    top = max(decl.values())
+    return [s for s in names if decl.get(s) == top]
+
+
 def clarity(ctx):
-    r = ctx.listen("clarity", extra=("--section", "all"))
+    pk = declared_peaks(ctx)
+    r = ctx.listen("clarity", extra=("--section", "all") + (("--peaks", ",".join(pk)) if pk else ()))
     return (r or {}).get("clarity"), r
 
 
@@ -383,6 +398,23 @@ def masked_share(ctx, step, p):
 LEAD_ALT = __import__("re").compile(r": [^:]*\b(lead|vocal|voice|vox)\b[^:]*$")
 
 
+def section_soloists(ctx, sec):
+    """The tracks the form gives a section's lead voice to when it is not the head's lead: `soloist` (a track or a
+    list), else `lead` naming `comp`, `bass` or a track. None when the section keeps the head's lead (`lead` absent,
+    "lead", "solo" or "none")."""
+    s = marks_sec(ctx, sec, "soloist")
+    if s:
+        return [s] if isinstance(s, str) else list(s)
+    ld = marks_sec(ctx, sec, "lead")
+    if ld == "comp":
+        return [t for t in ctx.chord_tracks() if t not in ctx.lead_tracks()]
+    if ld == "bass":
+        return ctx.bass_tracks()
+    if isinstance(ld, str) and ld in ctx.tracks:
+        return [ld]
+    return None
+
+
 @check("clarity.role_empty", needs=("render", "listen", "stems"))
 def role_empty(ctx, step, p):
     cl, e = _clar(ctx)
@@ -403,9 +435,18 @@ def role_empty(ctx, step, p):
             bad += [f"{sec['section']}: {alt}" for alt in core if not any(a in have for a in alt.split("|"))]
         else:
             bad += [f"{sec['section']}: {f}" for f in sec.get("flags") or [] if f.startswith("role empty")]
-        if str(((ctx.marks("form").get("sections") or {}).get(sec["section"]) or {}).get("lead")) == "none":
+        if str(marks_sec(ctx, sec["section"], "lead")) == "none":
             new = [b for b in bad[n0:] if not LEAD_ALT.search(b)]   # form declared the section without a lead
             bad[n0:] = new
+        else:
+            solo = section_soloists(ctx, sec["section"])
+            if solo is not None:   # the form gave the lead to a soloist: it fills the lead role, and only it does
+                new = [b for b in bad[n0:] if not LEAD_ALT.search(b)]
+                sounding = {st["name"] for st in sec.get("stems") or []}
+                if not sounding & set(solo):
+                    new.append(f"{sec['section']}: soloist {', '.join(solo) or '(none found)'} does not sound "
+                               "(form.marks.sections lead/soloist)")
+                bad[n0:] = new
         if pend and len(bad) > n0:   # a later step still owes patterns here: the empty role may be theirs
             wait += [f"{b} (pending: {', '.join(pend)})" for b in bad[n0:]]
             del bad[n0:]
@@ -623,30 +664,59 @@ def env_db(e, hop, a, b):
     return float(10 * np.log10(seg.mean() + 1e-20)) if len(seg) else None
 
 
+def _is_voice(ctx, t):
+    return ctx.inst_type(t) == "singer" or ctx.role(t) in ("vocal", "vox", "voice")
+
+
 @check("mix.lead_level", needs=("render",))
 def lead_level(ctx, step, p):
-    rng = p.get("range_db")
-    if rng is None:
-        return skip("needs a genre threshold (checks.json mix.lead_level range_db)")
+    """range_db: the lead stem against the sum of the rest, per section (`range_for: "voice"`: only when the lead is
+    a voice). comp_range_db: the lead against the comper (the chord tracks that are not the lead), in the sections
+    where both sound and the form does not give the section to a soloist."""
+    rng, crng = p.get("range_db"), p.get("comp_range_db")
+    if rng is None and crng is None:
+        return skip("needs a genre threshold (checks.json mix.lead_level range_db or comp_range_db)")
     n = need(ctx)
     if n:
         return n
     lt = [t for t in ctx.lead_tracks()]
-    others = [t for t in (ctx.meta().get("stems_rms") or {}) if t not in lt]
+    if rng is not None and p.get("range_for") == "voice" and not any(_is_voice(ctx, t) for t in lt):
+        rng = None
+        if crng is None:
+            return na("the lead is not a voice (range_for: voice)")
+    stems = ctx.meta().get("stems_rms") or {}
+    others = [t for t in stems if t not in lt]
+    comp = [t for t in ctx.chord_tracks() if t not in lt and t in stems]
     le, hop = stem_env(ctx, lt)
     oe, _ = stem_env(ctx, others)
-    if le is None or oe is None:
+    ce, _ = stem_env(ctx, comp)
+    if le is None or (rng is not None and oe is None) or (crng is not None and rng is None and ce is None):
         return skip("no lead or no other stem in the render's envelopes")
-    bad, val = [], {}
+    bad, val, thr = [], {}, {}
     for name, a, b in section_spans(ctx):
-        x, y = env_db(le, hop, a, b), env_db(oe, hop, a, b)
-        if x is None or y is None or x < -90:
+        x = env_db(le, hop, a, b)
+        if x is None or x < -90:
             continue
-        d = x - y
-        val[name] = rnd(d, 1)
-        if not rng[0] <= d <= rng[1]:
-            bad.append(f"{name}: {d:+.1f} dB")
-    return R(val, rng, fail=bool(bad), items=bad, note="RMS of the stems' envelopes (not K-weighted)")
+        if rng is not None:
+            y = env_db(oe, hop, a, b)
+            if y is not None:
+                d = x - y
+                val[name] = rnd(d, 1)
+                if not rng[0] <= d <= rng[1]:
+                    bad.append(f"{name}: {d:+.1f} dB over the rest")
+        if crng is not None and ce is not None and section_soloists(ctx, name) is None:
+            y = env_db(ce, hop, a, b)
+            if y is not None and y > -90:
+                d = x - y
+                val[f"{name} vs comp"] = rnd(d, 1)
+                if not crng[0] <= d <= crng[1]:
+                    bad.append(f"{name}: {d:+.1f} dB over the comp ({', '.join(comp)})")
+    if rng is not None:
+        thr["range_db"] = rng
+    if crng is not None:
+        thr["comp_range_db"] = crng
+    return R(val, thr if len(thr) > 1 else next(iter(thr.values())), fail=bool(bad), items=bad,
+             note="RMS of the stems' envelopes (not K-weighted)")
 
 
 def _phrase_spans(ctx):

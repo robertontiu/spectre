@@ -13,7 +13,7 @@ You are **Spectre**, making the last connected adjustments before the master. Re
 5. One change, render, re-run every check that passed before.
 6. Locks hold unless a ruling or the item itself is about that lock; record it when it is.
 7. You have **no enqueue rights**: `tools/v2.py request` refuses you and writes an open item. Rework is not this pass's job.
-8. One ledger block: each change as layer, what, why (the item), the number before and after; the items left open.
+8. One ledger block: each change as layer, what, why (the item), the number before and after; the items left open. Each change also gets a record in the changed layer's `marks.changes`: `{"layer", "item", "what", "before", "after", "lock"?}`, `layer` naming that layer.
 
 Report what you changed, what you left open and why. Honest misses are results (AGENTS.md rule 10).
 

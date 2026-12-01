@@ -281,6 +281,43 @@ def messages_keyswitches_legato():
     assert ped and ped[-1][3] == 0
 
 
+@test
+def pitch_articulations_on_the_wheel():
+    """A sampled line can bend (session 028: the sampled archtop had no grace notes, bends or vibrato): `g-2`,
+    `bend`, `scoop`, `fall`, `doit` and `vib` play on the pitch wheel, scaled to the program's bend_down / bend_up."""
+    needs("sfizz")
+    lib = os.path.join(TMP, "sfzbend")
+    os.makedirs(lib, exist_ok=True)
+    sine_wav(os.path.join(lib, "sine.wav"), 440.0, secs=3.0)
+    open(os.path.join(lib, "inc.sfz"), "w").write("<global> bend_up=1200 bend_down=-1200\n")
+    open(os.path.join(lib, "b.sfz"), "w").write('#include "inc.sfz"\n<region> sample=sine.wav pitch_keycenter=69 '
+                                                "ampeg_release=0.05\n")
+    open(os.path.join(lib, "plain.sfz"), "w").write("<region> sample=sine.wav pitch_keycenter=69\n")
+    assert B.sfz_bend_cents(os.path.join(lib, "b.sfz")) == (-1200.0, 1200.0)
+    assert B.sfz_bend_cents(os.path.join(lib, "plain.sfz")) == (-200.0, 200.0)
+    d = {"kind": "tonal", "range": ["A0", "C8"]}
+    inst = {"type": "bank", "def": "t", "_preset": {}}
+    evs = [dict(t=0.0, midi=69, dur=1.0, vel=0.8, art=["g-2"]), dict(t=1.2, midi=69, dur=1.2, vel=0.8, art=["vib+50"]),
+           dict(t=2.6, midi=69, dur=0.3, vel=0.8)]
+    ms = B.messages("x", inst, d, evs, 120, SR * 4)
+    assert [m for m in ms if m[1] == "pw"], "no pitch-wheel messages"
+    assert B.pitch_arts(["stac", "g=C5", "fall-3"]) == {"g": "=C5", "fall": "-3"}
+    y = B.run_player(dict(player="sfizz", path=os.path.join(lib, "b.sfz"), sr=SR, total_n=SR * 4, msgs=ms,
+                          tune_hz=440.0, bank=0, program=0, channel=0))[0]
+
+    def at(t0, t1):
+        return f0(y[int(t0 * SR):int(t1 * SR)], 200, 1000)
+    assert abs(cents(at(0.005, 0.055), 392.0)) < 30, at(0.005, 0.055)       # the grace: G4 on the same pluck
+    assert abs(cents(at(0.2, 0.9), 440.0)) < 5, at(0.2, 0.9)                 # then the note
+    vib = [cents(at(t, t + 0.04), 440.0) for t in np.arange(1.45, 2.3, 0.02)]
+    assert max(vib) - min(vib) > 50 and abs(np.mean(vib)) < 15, [round(v) for v in vib]
+    assert abs(cents(at(2.62, 2.88), 440.0)) < 5                              # the wheel is back at 0
+    ms2 = B.messages("x", inst, d, [dict(t=0.0, midi=69, dur=1.0, vel=0.8, art=["fall-3"])], 120, SR * 2)
+    y2 = B.run_player(dict(player="sfizz", path=os.path.join(lib, "b.sfz"), sr=SR, total_n=SR * 2, msgs=ms2,
+                           tune_hz=440.0, bank=0, program=0, channel=0))[0]
+    assert abs(cents(f0(y2[int(0.97 * SR):int(1.0 * SR)], 200, 1000), 440.0) + 300) < 40   # fallen 3 semitones
+
+
 
 @test
 def parts_split_by_key():
@@ -611,6 +648,47 @@ def impulse_responses():
     except ValueError:
         pass
     real_catalogue()
+
+
+@test
+def velocity_levels_monotone():
+    """A definition's `velocity.levels` (the velocities where the library's level reaches a new maximum) makes level
+    follow velocity where the library's layers overlap: Meatbass pizzicato fell 3 dB from MIDI 96 to 97 (vl3 to vl4),
+    so 0.55-0.72 gave no level control (session 028)."""
+    lv = {"velocity": {"levels": [[1, -40.0], [50, -30.0], [96, -20.0], [116, -19.5], [127, -18.0]]}}
+    # the target runs linear in dB from the level at `min` (-40) to the level at `max` (-18)
+    assert B.velocity(0.6, lv) == 50 / 127            # wants -26.8 dB: the loudest point at or under it is 50
+    assert B.velocity(0.95, lv) == 116 / 127          # wants -19.1 dB: 116
+    assert B.velocity(1.0, lv) == 1.0 and B.velocity(0.0, lv) == 1 / 127
+    real_catalogue()
+    d = B.definitions()["bass.upright.meatbass.pizz"]
+    lib = B.libraries()[d["library"]]
+    test_bank = os.environ["SPECTRE_BANK"]
+    os.environ["SPECTRE_BANK"] = os.path.join(B.cache_root(), "bank")   # the machine's bank, read only
+    try:
+        if not B.installed(d, lib):
+            raise Skip("Meatbass is not installed (engine_assets.py bank install meatbass)")
+        needs("sfizz")
+        path = os.path.join(B.library_dir(lib), d["file"])
+    finally:
+        os.environ["SPECTRE_BANK"] = test_bank
+    vs = [0.55, 0.6, 0.65, 0.72, 0.85]
+    hd = [B.velocity(v, d["preset"]) for v in vs]
+    assert hd == sorted(hd), hd
+    step, rr = int(0.7 * SR), 4
+    msgs, t, at = [], 0, []
+    for h in hd:
+        for _ in range(rr):                       # every round robin of the layer, so the mean is the layer's level
+            msgs += [[t, "on", 43, h], [t + int(0.6 * SR), "off", 43, 0.0]]
+            at.append(t)
+            t += step
+    msgs.sort(key=lambda m: (m[0], m[1] == "on"))
+    y = B.run_player(dict(player="sfizz", path=path, sr=SR, total_n=t + SR,
+                          msgs=msgs, tune_hz=440.0, bank=0, program=0, defines={}, channel=0)).mean(0)
+    db = [20 * np.log10(np.sqrt((y[a:a + int(0.3 * SR)] ** 2).mean()) + 1e-12) for a in at]
+    lev = [float(np.mean(db[i * rr:(i + 1) * rr])) for i in range(len(vs))]
+    assert all(b >= a - 0.3 for a, b in zip(lev, lev[1:])), [round(x, 1) for x in lev]
+    assert lev[3] - lev[0] > 0.5 and lev[4] - lev[0] > 1.0, [round(x, 1) for x in lev]
 
 
 @test

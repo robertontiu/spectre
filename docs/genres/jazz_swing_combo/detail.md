@@ -30,7 +30,7 @@ Not applicable: the step does not run.
 
 ## Checks needed
 
-None at this step. `seams.unprepared_swap` runs at Form and in the Holistic pass; `phone.top_end` and `ring.tone` at Palette, Groove and Mix; `groove.roll_rate` at Groove.
+None at this step. `seams.unprepared_swap` runs at Form, at Mix and in the Holistic pass; `phone.top_end` and `ring.tone` at Palette, Groove and Mix; `groove.roll_rate` at Groove.
 
 ## Sources
 

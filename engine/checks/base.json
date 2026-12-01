@@ -671,14 +671,16 @@
   "seams.unprepared_swap": {
    "steps": [
     "form",
-    "detail"
+    "detail",
+    "mix"
    ],
    "severity": "error",
    "params": {},
    "source": "PRODUCTION.md 4b, calibrated on 6 tracks (listen --seams)",
    "rules": [
     "form.general.R4",
-    "detail.general.R1"
+    "detail.general.R1",
+    "mix.general.R26"
    ],
    "what": "a broad swap at a boundary with no preparation"
   },
@@ -1187,7 +1189,7 @@
    "rules": [
     "mix.general.R7"
    ],
-   "what": "lead stem loudness minus the rest, per section",
+   "what": "lead stem loudness minus the rest, per section (range_for voice: only a voice lead); comp_range_db: the lead minus the comper where both sound and no soloist is declared",
    "primary": "range_db"
   },
   "mix.section_contour": {
@@ -1265,6 +1267,18 @@
    ],
    "what": "largest static EQ gain or cut per band per track",
    "primary": "max_db"
+  },
+  "mix.trial_master": {
+   "steps": [
+    "mix"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "the master step's own limits: master.eq_at_limit and master.limiter_gr as the genre sets them (MASTERING.md); the trial runs the master chain with its closed EQ loop capped at one run (MASTERING.md 'Trial master', measured on 028)",
+   "rules": [
+    "mix.general.R1"
+   ],
+   "what": "a trial master of the premaster with the genre's (release's) settings: EQ bands at their limit and limiter gain reduction, judged by the master checks' thresholds and severities"
   },
   "holistic.change_budget": {
    "steps": [
@@ -2091,7 +2105,7 @@
    },
    "source": "the control brief; control-run1-analysis.md",
    "rules": [],
-   "what": "per track: gain plus section automation against the pre-mix values, unless named",
+   "what": "per track and section: gain plus section automation against the mix's starting balance (its first balanced render, or mix.marks.start_balance), unless named",
    "genre_check": true,
    "primary": "max_db"
   },

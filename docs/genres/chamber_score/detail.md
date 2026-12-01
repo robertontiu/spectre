@@ -8,7 +8,7 @@ Where the step's usual content lives:
 - the swelling bow and phrase dynamics: [performance.md](performance.md);
 - a change of room between sections, and silences: [mix.md](mix.md).
 
-The `detail` layer stays empty. Of the checks Detail usually runs, Form keeps `seams.unprepared_swap` and `events.drought_bars`; `events.highlight_drought`, `events.bare_freeze`, `tension.respiro_rise` and `detail.*` are `"off"`.
+The `detail` layer stays empty. Of the checks Detail usually runs, Form keeps `seams.unprepared_swap` (Mix runs it again) and `events.drought_bars`; `events.highlight_drought`, `events.bare_freeze`, `tension.respiro_rise` and `detail.*` are `"off"`.
 
 ## Rule room
 

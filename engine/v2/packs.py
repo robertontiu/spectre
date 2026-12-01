@@ -10,7 +10,9 @@ Every pack is a dict (JSON for the orchestrator) and a markdown rendering (the a
                               In voice mode Performance and Mix also get the vocal docs (docs/voice/).
   review_pack(sdir, unit)     the reviewer (prompts/v2/reviewer.md, Sonnet): the reviewer docs ([judge] goals) of the
                               unit, the OUTPUT (its layers, its ledger block, the mechanical check results with warns
-                              as context, the latest views), the brief and the original prompt (the brief's and
+                              as context, the latest views; for performance and melody each section's statement,
+                              lead and soloist; for the holistic pass every change record with its layer), the brief
+                              and the original prompt (the brief's and
                               other goals cite it as evidence; the reviewer judges compliance, never the mood). NEVER the producer's reasoning: no journal,
                               no knowledge docs, no request text, no earlier verdict's discussion.
   resolver_pack(sdir)         the resolver (prompts/v2/resolver.md): the full step docs and genre configs of ONLY the
@@ -157,6 +159,7 @@ def step_pack(sdir, unit, inline=False):
             "ledger": ledger_text(sdir), "locks": locks_in_force(sdir),
             "open_items": [o for o in Q["open_items"]],
             "why": _why(Q, unit, st), "may_enqueue": ok, "enqueue_note": why_not,
+            "round": QU.next_review_round(Q, unit), "rounds": LIB.lib()["review_rounds"],
             "journal": os.path.join(_rel(sdir), "journal.md"),
             "layer_files": [os.path.join(_rel(sdir), "project", f"{ly}.json") for ly in
                             (LIB.layers() if u["layers"] == "all" else u["layers"])]}
@@ -169,6 +172,7 @@ def step_md(pack, inline=False):
          "", f"Session `{p['session']}`, genre `{p['genre']}`, model {p['model']}. "
          f"You own: {', '.join(p['layers']) if p['layers'] != 'all' else 'every layer'}"
          + (f" (light pass: {', '.join(p['light'])})" if p["light"] else "") + ".",
+         f"Review round {p['round']} of {p['rounds']}: the reviewer's pack for this run says the same round.",
          "", "## Why this run", ""]
     w = p["why"]
     if w["kind"] == "first":
@@ -227,7 +231,12 @@ def review_pack(sdir, unit, inline=False):
     rv = Q["review"].get(unit) or {}
     views = sorted(f for f in os.listdir(os.path.join(sdir, "views"))) if os.path.isdir(os.path.join(sdir, "views")) \
         else []
-    return {"role": "reviewer", "session": st["name"], "genre": st["genre"], "unit": unit, "steps": u["steps"],
+    extra = {}
+    if "holistic" in u["steps"]:
+        extra["change_records"] = change_records(layers)
+    if set(u["steps"]) & {"performance", "melody"}:
+        extra["statements"] = statements(layers)
+    return {**extra, "role": "reviewer", "session": st["name"], "genre": st["genre"], "unit": unit, "steps": u["steps"],
             "model": W.model_for(wf, unit, role="reviewer"), "round": rv.get("round", 1),
             "rounds": LIB.lib()["review_rounds"],
             "docs": unit_docs(wf, unit, ("review", "genre_review")),
@@ -238,6 +247,35 @@ def review_pack(sdir, unit, inline=False):
             "context_layers": sorted(ly for ly in layers if ly not in own)}
 
 
+STATEMENT_KEYS = ("statement", "lead", "soloist", "solo_peak", "chorus", "theme")
+
+
+def change_records(layers):
+    """Every holistic change record, each with its layer: the `layer` it names, and `in` the file it sits in."""
+    out = []
+    for ly, data in layers.items():
+        for r in ((data or {}).get("marks") or {}).get("changes") or []:
+            if isinstance(r, dict):
+                out.append({"layer": r.get("layer"), "in": ly, **{k: v for k, v in r.items() if k != "layer"}})
+    return out
+
+
+def statements(layers):
+    """What each section states, for the performance (and melody) reviewer: the form's per-section `statement`
+    (plain | paraphrase), `lead`, `soloist`, `solo_peak`, chorus and theme, and the performance layer's own `solo` and
+    `paraphrase` section lists and its `marks.statements` notes (028: R8 was judged without them)."""
+    fm = ((layers.get("form") or {}).get("marks") or {}).get("sections") or {}
+    arr = {a.get("name"): a for a in (layers.get("form") or {}).get("arrangement") or [] if isinstance(a, dict)}
+    secs = {}
+    for name in list(arr) + [s for s in fm if s not in arr]:
+        d = {k: (fm.get(name) or {}).get(k, (arr.get(name) or {}).get(k)) for k in STATEMENT_KEYS}
+        d = {k: v for k, v in d.items() if v is not None}
+        if d:
+            secs[name] = d
+    pm = (layers.get("performance") or {}).get("marks") or {}
+    return {"sections": secs, "performance": {k: pm[k] for k in ("solo", "paraphrase", "statements") if k in pm}}
+
+
 def review_md(p, inline=False):
     L = [f"# Review: {p['unit']} (round {p['round']} of {p['rounds']})", "",
          f"Genre `{p['genre']}`, lead mode {p['lead_mode']}. You check compliance with the [judge] goals below, "
@@ -245,8 +283,18 @@ def review_md(p, inline=False):
          "## Your goals (the reviewer docs)", ""]
     L += _doc_block(p["docs"], inline) or ["- (no reviewer doc found: report that, verdict pass with a note)"]
     L += ["", "## The original prompt (evidence for goals that cite it)", "", p.get("prompt") or "(none recorded)"]
-    L += ["", "## The brief", "", "```json", json.dumps(p["brief"], indent=1, ensure_ascii=False), "```",
-          "", "## The output: the unit's layers", ""]
+    L += ["", "## The brief", "", "```json", json.dumps(p["brief"], indent=1, ensure_ascii=False), "```"]
+    if "statements" in p:
+        st = p["statements"]
+        L += ["", "## What each section states (form.marks.sections; performance marks)", ""]
+        L += [f"- {s}: " + ", ".join(f"{k} {json.dumps(v, ensure_ascii=False)}" for k, v in d.items())
+              for s, d in st["sections"].items()] or ["- no section declares a statement, lead or soloist"]
+        L += [f"- performance.marks.{k}: {json.dumps(v, ensure_ascii=False)}" for k, v in st["performance"].items()]
+    if "change_records" in p:
+        L += ["", "## The change records (every layer's marks.changes; `layer` as the record names it, `in` its file)",
+              ""]
+        L += [f"- {json.dumps(r, ensure_ascii=False)}" for r in p["change_records"]] or ["- none"]
+    L += ["", "## The output: the unit's layers", ""]
     for ly, data in p["output"].items():
         L += [f"### {ly}.json", "", "```json", json.dumps(data, indent=1, ensure_ascii=False)[:20000], "```", ""]
     L += ["## Its ledger block", "", "```json", json.dumps(p["ledger_block"], indent=1, ensure_ascii=False), "```", "",

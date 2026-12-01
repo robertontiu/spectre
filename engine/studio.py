@@ -445,9 +445,14 @@ def schedule(P, hand):
         fills = sec.get("fill") or {}
         fill_pat = patterns.get(fills["pattern"]) if isinstance(fills, dict) and fills.get("pattern") else None
         fill_bars = (fill_pat or {}).get("bars", 1)
+        play_as = sec.get("play_as") or {}   # pattern -> the copy this section plays (v2 section-scoped articulation)
         for pname in sec.get("play", []):
             if pname not in patterns:
                 raise ValueError(f"section '{sec['name']}' plays unknown pattern '{pname}'")
+            if play_as.get(pname) not in (None, pname):
+                if play_as[pname] not in patterns:
+                    raise ValueError(f"section '{sec['name']}': play_as {pname} -> unknown pattern '{play_as[pname]}'")
+                pname = play_as[pname]
             pat = patterns[pname]
             pb_ = pat.get("bars", 1)
             reps = int(np.ceil(bars / pb_))
@@ -1711,6 +1716,8 @@ def main():
                    help="stem analysis of a section (default: the loudest; --section NAME, --section all, --bars): "
                    "layer census, masked and own share per stem, occupancy, low-mid build-up, crest per region, "
                    "flags against the genre's EQ map (engine/eqmaps.json); writes clarity.json")
+    l.add_argument("--peaks", help="with --clarity: the peak sections, comma-separated (default: within 3 dB of the "
+                   "loudest; the v2 checks pass the form's highest declared energy, form.marks.sections.<s>.energy)")
     l.add_argument("--seams", action="store_true",
                    help="every section boundary: the step in ten dimensions (level, low end, balance, brightness, "
                    "pulse, density, groove, timbre, harmony, width) and in carried sounds, how much of it was "
@@ -1780,22 +1787,13 @@ def main():
         out = pre.replace(".premaster.wav", ".master.wav")
         mp3 = out.replace(".wav", ".mp3")
         # the MP3 encoder adds inter-sample overshoot (0.2-0.7 dB, MASTERING.md "MP3 true peak"): measure the file
-        # that ships; if it is over the master's ceiling, trim the encoder's input by the overshoot and encode again
-        # (at most twice). The trim is in the report (mp3_trim_db); the WAV is untouched.
+        # that ships; while it is not 0.05 dB under the master's ceiling (unrounded), trim the encoder's input by the
+        # excess and encode again (master.encode_mp3). The trim is in the report (mp3_trim_db); the WAV is untouched.
         import master as _m
         rp = out.replace(".wav", ".report.json")
         rep = json.load(open(rp))
         ceiling = float((rep.get("settings") or {}).get("tp", -1.0))
-        trim = 0.0
-        for _ in range(3):
-            af = ["-af", f"volume={-trim:.2f}dB"] if trim else []
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", out] + af + ["-b:a", "320k", mp3], check=True)
-            dec = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", mp3, "-f", "f32le", "-ac", "2", "-"],
-                                 capture_output=True, check=True).stdout
-            tp_mp3 = round(_m.true_peak_db(np.frombuffer(dec, dtype=np.float32).reshape(-1, 2).T.astype(np.float64)), 2)
-            if tp_mp3 <= ceiling or trim >= 1.0:
-                break
-            trim = round(min(1.0, trim + tp_mp3 - ceiling + 0.05), 2)
+        tp_mp3, trim = _m.encode_mp3(out, mp3, ceiling)
         rep["out"]["mp3_true_peak"] = tp_mp3
         rep["out"]["mp3_trim_db"] = trim
         json.dump(rep, open(rp, "w"), indent=1)

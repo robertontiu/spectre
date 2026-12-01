@@ -349,6 +349,23 @@ def test_bass_style_two_feel():
     ok(run("parts.bass_style", layers(P, form=two)))
 
 
+def test_bass_walking_float_positions(monkeypatch):
+    """Carried from the 028 ledger: pos16 is a float (575.9999 is on the beat), and beats with no chord timeline
+    are not scored as 0 % chord tones."""
+    P = combo()
+    P["patterns"]["time"]["bass"] = bars(lambda b: " ".join(f"{b * 16 + q - 1e-5}:{n}:4" if b else f"{q}:{n}:4"
+                                                            for q, n in zip((0, 4, 8, 12), ("C2", "D2", "E2", "G2"))), 8)
+    r = ok(run("bass.walking", layers(P)))
+    assert all(v["quarters"] == 1.0 for v in r["value"].values()), r
+    monkeypatch.setattr(Ctx, "chord_timeline", lambda self: [])
+    r = ok(run("bass.walking", layers(P)))
+    assert all(v["chord_tones_1_3"] is None for v in r["value"].values()), r
+    P["patterns"]["time"]["bass"] = bars(lambda b: ("0:C2:8 " if not b else "") + f"{b * 16 + 8 - 1e-5}:G2:8 "
+                                                             f"{b * 16 + 16 - 1e-5}:C2:8", 8)
+    two = {s: {"bass_feel": "two"} for s in ("head1", "solo", "head2")}
+    ok(run("bass.walking", layers(P, form=two)))                 # 7.99999 is beat 3 of a two-feel bar, not a skip
+
+
 def with_counter(line):
     P = combo()
     P["tracks"]["tbn"] = {"inst": {"type": "brass"}, "role": "brass"}

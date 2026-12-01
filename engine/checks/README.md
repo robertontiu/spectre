@@ -70,7 +70,7 @@ skips, or fails where the doc makes the declaration the rule.
 | `melody.marks.given` | the given tune (or `brief.given`): `{"source", "pattern" (a name or a list), "track", "notes", "transpose", "quote": true}`, a list of those, or a source name | given-tune checks; melody.phrase_rests and melody.climax leave the given patterns out (not a `quote`) |
 | `groove.marks.cell` | `{"accents": [step, ...], "grid": 16}` or `"plain trap"` | groove.cell_present |
 | `groove.marks.fills` | `[{"sec": name, "bar": n}]` | fill checks |
-| `form.marks.sections[sec]` | `chorus` (`{"n": 2, "covers": "AABA"}`), `lead`, `drum_tools` (brushes, sticks), `bass_feel` (two, walk, pedal, tacet), `statement` (plain, paraphrase), `comp`, `kicks` (bars or true), `shout`, `valley`, `break`, `stop`, `solo_peak` (letters or `[first, last]`), `role` ("hook"), `drone` (key, note or true), `theme`, `chart`, `energy`, `loop`, `seam` | form and genre checks; a key may also sit on the arrangement entry |
+| `form.marks.sections[sec]` | `chorus` (`{"n": 2, "covers": "AABA"}`), `lead` (`none`, `comp`, `bass` or a track), `soloist` (a track or a list: the section's lead voice for `clarity.role_empty` and the jazz solo checks), `drum_tools` (brushes, sticks), `bass_feel` (two, walk, pedal, tacet), `statement` (plain, paraphrase), `comp`, `kicks` (bars or true), `shout`, `valley`, `break`, `stop`, `solo_peak` (letters or `[first, last]`), `role` ("hook"), `drone` (key, note or true), `theme`, `chart`, `energy`, `loop`, `seam` | form and genre checks; a key may also sit on the arrangement entry |
 | `form.marks.sections[sec]` (electronic: techno, trance, psytrance, dubstep) | `type` (intro, build, breakdown, drop, drive, main, outro), `widening`, `cut_in`, `sub_only`, `loop` ("long"), `halftime`, `new_block` (a section that starts a new block although the one before has its type), `freeze` (beats), `exit.cut` | genre_electronic.py (its docstring lists them) |
 | `form.marks.tempo_plan` | a declared tempo plan (exempts form.tempo_plan from the genre range); the brief's proposal is `brief.tempo_plan` | form.tempo_plan |
 | `form.marks.sections[sec].metre`, `.irregular` | a section in its own metre; a section length off the phrase unit on purpose (a reason) | form.bar_counts, melody.chord_fit, melody.phrase_rests |
@@ -80,9 +80,10 @@ skips, or fails where the doc makes the declaration the rule.
 | `performance.marks.solo`, `.paraphrase` | `[section, ...]` | lead fidelity, chord fit |
 | `detail.marks.clash` | `["track:bar", ...]`: detail notes outside the chord on purpose | detail pitch fit |
 | `mix.marks.level_budget` | `{track: reason}`: named exceptions | mix.level_budget |
+| `mix.marks.start_balance` | a render version (`"v014"`) or `{track: gain_db}`: the starting balance the budget counts from (default: the first render since Mix began whose gains differ from the layers before mix) | mix.level_budget |
 | `master.marks.overrides` | `{setting: reason}`: a release setting that departs from the genre | master.settings_from_genre |
 | `<layer>.marks.idiom` | `"bebop"` (or `brief.proposed.idiom`) | eighth-run and idiom checks |
-| `<layer>.marks.changes` | `[{"item", "what", "before", "after", "lock"?}]`: the holistic pass's change records | holistic.change_has_cause |
+| `<layer>.marks.changes` | `[{"layer", "item", "what", "before", "after", "lock"?}]`: the holistic pass's change records (`layer` = the file the record sits in) | holistic.change_has_cause |
 
 ## Metre, roles and families
 

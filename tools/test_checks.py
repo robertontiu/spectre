@@ -524,6 +524,19 @@ def test_holistic_budget_and_cause():
         ctx._once("scorecard", lambda: None)
         c = RG.get("holistic.change_has_cause").fn(ctx, "holistic", {})
         assert c["fail"]  # the item was not open before the pass
+
+        def cause(rec):
+            L2["mix"]["marks"]["changes"] = [rec]
+            ctx = Ctx(tmp, unit="holistic", steps=["holistic"], layers=L2, genre="jazz_swing_combo")
+            ctx._once("sc", lambda: {"entries": [{"kind": "check", "id": "mix.level_budget", "result": "fail",
+                                                         "at": "2026-11-29T00:00:00Z"}]})
+            return RG.get("holistic.change_has_cause").fn(ctx, "holistic", {})
+        rec = {"layer": "mix", "item": "mix.level_budget", "what": "gain", "before": 0, "after": -7.5}
+        assert not cause(rec)["fail"], cause(rec)
+        r = cause({k: v for k, v in rec.items() if k != "layer"})   # 028 review: the record must name its layer
+        assert r["fail"] and "names no layer" in r["items"][0], r
+        r = cause(dict(rec, layer="melody"))
+        assert r["fail"] and "names layer 'melody'" in r["items"][0], r
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -826,6 +839,31 @@ def test_parts_clarity_judges_own_stems_and_waits_for_pending(monkeypatch):
     assert _fn("clarity.role_empty")(_ctx(L), "mix", {"core": None})["fail"]
 
 
+def test_role_empty_reads_the_form_soloist(monkeypatch):
+    """A section the form gives to a soloist (028's valley: `lead: comp`, `soloist: piano`, the guitar lead resting)
+    has its lead role filled by the soloist; with the soloist silent it fails even if the head's lead sounds."""
+    import checks.audio as AU
+    L = _layers(form={"arrangement": [{"name": "valley", "bars": 4, "play": []}],
+                      "marks": {"sections": {"valley": {"lead": "comp", "soloist": "kokle"}}}})
+    L["palette"]["tracks"]["kokle"]["role"] = "keys"   # the comper
+    stems = [{"name": "kokle", "role": "keys"}, {"name": "bass", "role": "bass"}]
+    cl = {"sections": [{"section": "valley", "peak": True, "stems": stems,
+                        "flags": ["role empty in a peak section: lead"]}]}
+    monkeypatch.setattr(AU, "clarity", lambda ctx: (cl, {}))
+    monkeypatch.setattr(AU, "need", lambda ctx: None)
+    for core in (None, ["lead", "bass"]):
+        r = _fn("clarity.role_empty")(_ctx(L), "mix", {"core": core})
+        assert not r["fail"], (core, r)
+    cl["sections"][0]["stems"] = [{"name": "lead", "role": "lead"}, {"name": "bass", "role": "bass"}]
+    cl["sections"][0]["flags"] = []
+    r = _fn("clarity.role_empty")(_ctx(L), "mix", {"core": ["lead", "bass"]})
+    assert r["fail"] and "soloist kokle does not sound" in r["items"][0], r
+    del L["form"]["marks"]["sections"]["valley"]["soloist"]   # `lead: comp` alone names the comper
+    cl["sections"][0]["stems"] = stems
+    assert AU.section_soloists(_ctx(L), "valley") == ["kokle"]
+    assert not _fn("clarity.role_empty")(_ctx(L), "mix", {"core": ["lead", "bass"]})["fail"]
+
+
 def test_chord_timeline_from_chorus_letters():
     """A section mapped only by chorus letters plays harmony's chorus_form charts; a split chorus picks its place."""
     ch = {"A1": "C:64", "A2": "F:64", "B": "G:64", "A3": "Am:64", "intro": "Dm:32 G:32"}
@@ -843,3 +881,178 @@ def test_chord_timeline_from_chorus_letters():
     assert by["intro"] == ["Dm", "G"] and by["solo"] == ["C", "F", "G", "Am"]
     assert by["valley"] == ["C", "F"] and by["out_B"] == ["G"] and by["out_A3"] == ["Am"]
     assert "end" not in by
+
+
+def test_mix_trial_master_reads_the_master_limits(monkeypatch, tmp_path):
+    """mix.trial_master runs the genre's master chain on the premaster (engine/master.py --trial) and judges it with
+    the master step's thresholds: a premaster with no low end and sparse loud spikes puts the master EQ at its limit
+    below 100 Hz (master.eq_at_limit is an error: fail) and makes the limiter work far past jazz's 6 dB."""
+    import numpy as np
+    import soundfile as sf
+    from scipy import signal
+    monkeypatch.setenv("SPECTRE_CHECKS_NO_WAIT", "1")   # a 12 s trial: a light job
+    sr, n = 44100, 12 * 44100
+    rng = np.random.default_rng(3)
+    x = signal.sosfilt(signal.butter(4, 400, "high", fs=sr, output="sos"), rng.standard_normal(n)) * 0.01
+    x[::sr // 2] += 0.9                                  # a spike every half second
+    pm = tmp_path / "v001.premaster.wav"
+    sf.write(str(pm), np.stack([x, x]).T.astype(np.float32), sr)
+    L = jazz_layers()
+    c = Ctx(str(tmp_path), layers=L, genre="jazz_swing_combo")
+    c.c["render"] = {"ver": "v001", "wav": str(pm), "premaster": str(pm), "meta": "", "project": ""}
+    assert "mix.trial_master" in CF.ids_for(["mix"], "jazz_swing_combo")
+    p = CF.effective("mix.trial_master", "mix", "jazz_swing_combo")["params"]
+    r = RG.get("mix.trial_master").fn(c, "mix", p)
+    assert r["fail"], r
+    assert any(float(b) < 100 for b in r["value"]["eq_at_limit"]), r
+    assert r["value"]["limiter_gr_db"] > 6 and r["threshold"]["limiter_max_db"] == 6, r
+    assert "jazz" in r["note"] and os.path.isdir(tmp_path / ".v2" / "checks" / "v001" / "trial_master")
+    # the release's overrides reach the trial: the master layer's -20 LUFS is quieter, so the limiter works less
+    L2 = copy.deepcopy(L)
+    L2["master"] = {"release": {"genre": "jazz", "lufs": -20.0}}
+    c2 = Ctx(str(tmp_path), layers=L2, genre="jazz_swing_combo")
+    c2.c["render"] = c.c["render"]
+    r2 = RG.get("mix.trial_master").fn(c2, "mix", p)
+    assert "lufs" in r2["note"] and abs(r2["value"]["lufs"] + 20) < 0.5, r2
+    assert r2["value"]["limiter_gr_db"] < r["value"]["limiter_gr_db"] - 3, (r, r2)
+
+
+def test_mp3_lands_a_margin_under_the_ceiling(tmp_path):
+    """The shipped MP3 is re-measured after encoding and trimmed again until it sits MP3_MARGIN_DB under the master's
+    ceiling, compared unrounded (028 shipped at -1.005 dBTP against -1.0: rounded to -1.0, it passed untrimmed)."""
+    import numpy as np
+    import soundfile as sf
+    import master as MA
+    assert MA.mp3_next_trim(-1.005, 0.0, -1.0) is not None           # the 028 case: inside the margin, trimmed
+    assert MA.mp3_next_trim(-1.06, 0.0, -1.0) is None
+    assert MA.mp3_next_trim(-0.5, 1.0, -1.0) is None                 # the trim is at its maximum
+    sr = 44100
+    t = np.arange(4 * sr) / sr
+    x = np.clip(np.sin(2 * np.pi * 1000 * t), -0.5, 0.5)   # a clipped sine: its MP3 lands about 0.003 dB under -1.0
+    x *= 10 ** ((-1.0 - MA.true_peak_db(np.stack([x, x]))) / 20)                         # the WAV at -1.0 dBTP
+    w = tmp_path / "m.wav"
+    sf.write(str(w), np.stack([x, x]).T.astype(np.float32), sr, subtype="FLOAT")
+    tp, trim = MA.encode_mp3(str(w), str(tmp_path / "m.mp3"), -1.0)
+    assert trim > 0 and tp <= -1.0 - MA.MP3_MARGIN_DB + 1e-3, (tp, trim)
+
+
+def test_seams_rechecked_at_mix():
+    """`seams.unprepared_swap` runs at Mix as well as Form and Detail: a seam a later step breaks (028: solo into
+    valley, bar 69, in a genre that skips Detail) is heard before the holistic pass, at the check's own severity."""
+    from v2 import library as LB
+    for g in ("jazz_swing_combo", "pop_rock", None):
+        assert "seams.unprepared_swap" in CF.ids_for(["mix"], g), g
+        assert CF.effective("seams.unprepared_swap", "mix", g)["severity"] == "error", g
+    assert "seams.unprepared_swap" in LB.step("mix")["checks"]
+    assert "mix.general.R26" in CF.effective("seams.unprepared_swap", "mix")["rules"]
+
+
+def test_level_budget_counts_from_the_starting_balance(tmp_path):
+    """Every track reaches Mix at 0 dB (028), so `mix.level_budget` counts from the mix's starting balance: the first
+    render since Mix began whose gains differ from the layers before mix, or `mix.marks.start_balance`."""
+    import datetime
+    import time
+    from v2 import layers as LY
+    began = datetime.datetime.fromtimestamp(time.time() - 60, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    json.dump({"steps_run": [], "current": {"unit": "mix", "steps": ["mix"], "began": began}},
+              open(tmp_path / "v2.json", "w"))
+    L = _layers(form={"arrangement": [{"name": "a", "bars": 2, "play": []}, {"name": "b", "bars": 2, "play": []}]})
+
+    def ctx(mix):
+        L["mix"] = mix
+        c = Ctx(str(tmp_path), layers=L, genre=None, wf=None)
+        c.c["wf"] = None
+        return c
+
+    def run(mix):
+        return _fn("mix.level_budget")(ctx(mix), "mix", {"max_db": 3})
+    now = {"tracks": {"lead": {"gain_db": -5}, "bass": {"gain_db": 2}}}
+    r = run(now)                                   # no render of a balance yet: the current one is the start
+    assert not r.get("fail") and "starting balance" in r["note"], r
+    os.makedirs(tmp_path / "renders")
+    pre = LY.merge({k: v for k, v in L.items() if k != "mix"})[0]
+    json.dump(pre, open(tmp_path / "renders" / "v001.project.json", "w"))          # the arrangement render
+    L["mix"] = {"tracks": {"lead": {"gain_db": -4}, "bass": {"gain_db": 2}}}
+    json.dump(LY.merge(L)[0], open(tmp_path / "renders" / "v002.project.json", "w"))  # the first balance
+    r = run(now)
+    assert not r.get("fail") and r["value"]["lead"] == 1.0 and "v002" in r["note"], r   # 5 dB from 0, 1 from the start
+    L["detail"] = {"sections": {"b": {"auto": {"lead": {"gain_db": [0, -4]}}}}}      # a 4 dB ride down in b
+    r = run(dict(now, marks={"start_balance": "v002"}))
+    assert r.get("fail") and r["items"] == ["lead: 5.0 dB"], r                     # -9 against -4
+    L["detail"] = {}
+    r = run({"tracks": {"lead": {"gain_db": -9}}, "marks": {"start_balance": {"lead": -8, "bass": 0}}})
+    assert not r.get("fail") and r["value"] == {"lead": 1.0, "kokle": 0, "bass": 0, "clap": 0, "snare": 0}, r
+
+
+def test_peak_sections_from_declared_energy(monkeypatch):
+    """Where the form declares energy for three or more sections, the clarity run's peak sections are the ones at
+    the highest declared energy (`listen --clarity --peaks`), not every section within 3 dB of the loudest (028's
+    flat combo counted nearly every section)."""
+    import checks.audio as AU
+    arr = [{"name": n, "bars": 4, "play": []} for n in ("head", "solo", "valley", "shout", "out")]
+    en = {"head": 3, "solo": 4, "valley": 2, "shout": 5, "out": 3}
+    L = _layers(form={"arrangement": arr, "marks": {"sections": {k: {"energy": v} for k, v in en.items()}}})
+    assert AU.declared_peaks(_ctx(L)) == ["shout"]
+    L["form"]["marks"]["sections"]["solo"]["energy"] = 5
+    assert AU.declared_peaks(_ctx(L)) == ["solo", "shout"]
+    seen = []
+    c = _ctx(L)
+    monkeypatch.setattr(c, "listen", lambda mode, wav=None, extra=(): seen.append(extra) or {"clarity": {}})
+    AU.clarity(c)
+    assert seen == [("--section", "all", "--peaks", "solo,shout")], seen
+    L["form"]["marks"] = {"sections": {"head": {"energy": 3}, "solo": {"energy": 4}}}   # two: chosen by level
+    assert AU.declared_peaks(_ctx(L)) is None
+
+
+def test_lead_level_reads_the_comper(monkeypatch):
+    """`mix.lead_level` takes the jazz combo's range (028: `range_db` null, measured by hand): the lead against the
+    comper (`comp_range_db`) where both sound and no soloist is declared, and the rest range only for a voice lead
+    (`range_for: "voice"`)."""
+    import checks.audio as AU
+    lv = {("lead",): {0: -10, 1: -10}, ("kokle",): {0: -14, 1: -30},
+          ("kokle", "bass", "clap", "snare"): {0: -20, 1: -20}}
+    monkeypatch.setattr(AU, "need", lambda ctx: None)
+    monkeypatch.setattr(AU, "stem_env", lambda ctx, names: (tuple(names), 1) if names else (None, 1))
+    monkeypatch.setattr(AU, "env_db", lambda e, hop, a, b: lv.get(e, {}).get(a))
+    monkeypatch.setattr(AU, "section_spans", lambda ctx: [("head", 0, 1), ("solo", 1, 2)])
+    monkeypatch.setattr(AU, "section_soloists", lambda ctx, s: ["lead"] if s == "solo" else None)
+    c = _ctx(_layers())
+    monkeypatch.setattr(c, "meta", lambda: {"stems_rms": {t: 0.1 for t in ("lead", "kokle", "bass", "clap", "snare")}})
+    monkeypatch.setattr(c, "chord_tracks", lambda: ["kokle"])
+    p = {"range_db": [1, 3], "range_for": "voice", "comp_range_db": [6, 10]}
+    r = _fn("mix.lead_level")(c, "mix", p)
+    assert r.get("fail") and r["items"] == ["head: +4.0 dB over the comp (kokle)"], r   # solo: given to the soloist
+    assert r["value"] == {"head vs comp": 4.0}, r                                     # a sax: no rest range
+    lv[("kokle",)][0] = -18
+    assert not _fn("mix.lead_level")(c, "mix", p).get("fail")
+    monkeypatch.setattr(c, "role", lambda t: "vocal" if t == "lead" else "x")
+    r = _fn("mix.lead_level")(c, "mix", p)
+    assert r.get("fail") and r["items"] == ["head: +10.0 dB over the rest", "solo: +10.0 dB over the rest"], r
+    monkeypatch.setattr(c, "role", lambda t: "lead")
+    assert _fn("mix.lead_level")(c, "mix", {"range_db": [1, 3], "range_for": "voice"}).get("na")
+
+
+def test_articulate_per_section():
+    """A head pattern reused in the out-head can be played differently there (028: the out-head came out softer
+    than the brief asked, articulation being per pattern): performance's articulate key "<pattern>@<section>",
+    and the step key "*" for every note."""
+    from v2 import layers as LY
+    L = _layers(melody={"patterns": {"head": {"bars": 1, "lead": "0:C5:4:0.5 4:D5:4:0.5 8:E5:8:0.5"}}},
+                form={"arrangement": [{"name": "in", "bars": 1, "play": ["head"]},
+                                      {"name": "out", "bars": 1, "play": ["head"]}]},
+                performance={"articulate": {"head@out": {"lead": {"*": {"vel": 0.9}, "8": {"accent": True}}}}})
+    P, _ = LY.merge(L)
+    assert P["patterns"]["head"]["lead"] == "0:C5:4:0.5 4:D5:4:0.5 8:E5:8:0.5"
+    assert P["patterns"]["head@out"]["lead"] == "0:C5:4:0.9 4:D5:4:0.9 8:E5:8!:0.9"
+    assert [s["play"] for s in P["arrangement"]] == [["head"], ["head"]]          # play lists keep the name
+    assert "play_as" not in P["arrangement"][0] and P["arrangement"][1]["play_as"] == {"head": "head@out"}
+    vel = {}
+    for n in _ctx(L).notes("written", ["lead"]):
+        vel.setdefault(n["sec"], []).append(n["vel"])
+    assert max(vel["in"]) < min(vel["out"]), vel                                   # the renderer plays the copy
+    L["performance"]["articulate"] = {"head@valley": {"lead": {"0": {"vel": 1}}}}
+    errs, _ = LY.validate(L)
+    assert any("'valley' is not a form section" in e for e in errs), errs
+    L["form"]["arrangement"].append({"name": "valley", "bars": 1, "play": []})
+    errs, warns = LY.validate(L)
+    assert not errs and any("section 'valley' does not play pattern 'head'" in w for w in warns), (errs, warns)

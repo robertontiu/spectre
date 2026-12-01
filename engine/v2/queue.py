@@ -414,6 +414,18 @@ def _serving(Q, unit):
     return None
 
 
+def next_review_round(Q, unit):
+    """The review round a run of `unit` leads to, as `sync` will count it when the run passes: a run that serves a
+    review_fix item is the next round of the unit's review (capped at review_rounds); any other run starts round 1.
+    The step's begin record, its pack and the review pack all use this number (028: a Mix run requested by Master
+    was "round 2" in its pack and "round 1 of 2" in its review)."""
+    it = _serving(Q, unit)
+    if it and it["kind"] == "review_fix":
+        rv = Q["review"].get(unit) or {"round": 0}
+        return min(rv.get("round", 0) + 1, LIB.lib()["review_rounds"])
+    return 1
+
+
 def invalidate(sdir, Q, st, wf, unit, run_idx):
     """Smart invalidation (V2 7.1) after `unit` re-ran: later passed units run their checks; failures are queued."""
     from . import checkrun as CR
