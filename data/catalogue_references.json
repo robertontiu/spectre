@@ -2886,6 +2886,418 @@
      "ab_tracks": 11
     }
    ]
+  },
+  "caroling_instrumental": {
+   "source": "docs/genres/caroling/reference/strands-and-masters.md 'Instrumental carol records' (2026-12-01): instrumental Christmas records of the ensembles the genre caroling casts in its default (instrument) mode, by ensemble: brass (quintets, ensembles and a brass-band collection, 1981-2003), organ (church and concert organ, 1991-1993; four of six albums are one organist's), piano (solo piano, 1982-2019), ensemble (solo and small groups of guitar, harp, strings, hammered dulcimer, mandolin, cello; 1967-2018) and orchestra (three mid-century orchestral carol records in reissues, a comparison set). No handbell Christmas record has AcousticBrainz data (seven handbell ensembles and three title searches, none found). year = year of first release or recording; edition = year of the measured edition where it differs; one edition per album (the one with most tracks with data); ab_tracks = tracks of at least 60 s with AcousticBrainz loudness data when the list was made, each recording counted once across the list. Left out: records with a sung lead or a choir, a drum kit or a rhythm section (those belong to caroling_crooner), synthesizer records, and albums that are not Christmas records. Loudness only: no target in engine/targets.json is built from this list (a curve from it was compared with caroling_ref, see the doc)",
+   "style": {
+    "quantiles": "inclusive",
+    "floor": false
+   },
+   "min_length": {
+    "tables": 60
+   },
+   "releases": [
+    {
+     "strand": "brass",
+     "artist": "Canadian Brass",
+     "album": "Christmas With the Canadian Brass and the Great Organ of St. Patrick's Cathedral",
+     "year": 1981,
+     "edition": 1991,
+     "release": "49645ef9-810e-4d01-9245-81b9ed9a849f",
+     "ab_tracks": 15
+    },
+    {
+     "strand": "brass",
+     "artist": "Canadian Brass",
+     "album": "Noël",
+     "year": 1994,
+     "release": "5c95c951-fd24-46fb-b859-c256db96b505",
+     "ab_tracks": 18
+    },
+    {
+     "strand": "brass",
+     "artist": "Canadian Brass",
+     "album": "A Christmas Experiment",
+     "year": 1997,
+     "release": "23efafc8-17f9-49ac-b750-3bb53ac200fe",
+     "ab_tracks": 20
+    },
+    {
+     "strand": "brass",
+     "artist": "Empire Brass",
+     "album": "Joy to the World",
+     "year": 1988,
+     "release": "97d70fa0-6119-485c-9192-d937f998574f",
+     "ab_tracks": 17
+    },
+    {
+     "strand": "brass",
+     "artist": "Dallas Brass",
+     "album": "Christmas Brass",
+     "year": 1994,
+     "release": "6f3e2d35-bf88-4c63-991f-629c7be6d175",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "brass",
+     "artist": "Solid Brass",
+     "album": "Solid Brass: Christmas With Solid Brass",
+     "year": 1988,
+     "release": "fa8a25ae-c535-4d64-a0a9-c9f5b9625433",
+     "ab_tracks": 13
+    },
+    {
+     "strand": "brass",
+     "artist": "Various Artists",
+     "album": "A Brass Band Christmas",
+     "year": 2002,
+     "release": "38bfdece-b263-494b-a60b-978b2756195e",
+     "ab_tracks": 16
+    },
+    {
+     "strand": "brass",
+     "artist": "The Cathedral Brass",
+     "album": "Christmas Brass",
+     "year": 2003,
+     "release": "e76bc043-d5c4-4c77-b005-1545b064bbac",
+     "ab_tracks": 5
+    },
+    {
+     "strand": "brass",
+     "artist": "London Brass",
+     "album": "Christmas with London Brass",
+     "year": 1990,
+     "release": "b425318f-5aed-4c8a-aca0-52b801d3c436",
+     "ab_tracks": 4
+    },
+    {
+     "strand": "organ",
+     "artist": "Kenneth Abbott",
+     "album": "The Christmas Organ Vol 1",
+     "year": 1993,
+     "release": "32f92601-8f58-41c8-bbf8-95f1070631c9",
+     "ab_tracks": 13
+    },
+    {
+     "strand": "organ",
+     "artist": "Kenneth Abbott",
+     "album": "The Christmas Organ Vol 2",
+     "year": 1993,
+     "release": "f3638365-a66e-4927-a0e6-c758bb536320",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "organ",
+     "artist": "Kenneth Abbott",
+     "album": "The Christmas Organ, Vol. 3",
+     "year": 1993,
+     "release": "0514a815-a6ff-4a4e-a150-6692d29cb789",
+     "ab_tracks": 13
+    },
+    {
+     "strand": "organ",
+     "artist": "Kenneth Abbott",
+     "album": "The Christmas Organ Vol 4",
+     "year": 1993,
+     "edition": 2002,
+     "release": "be5edb00-91bd-476c-b606-cda71a7a4b4c",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "organ",
+     "artist": "Herbert M. Hoffmann",
+     "album": "Christmas Carols for the Organ",
+     "year": 1991,
+     "release": "6b410f89-e54a-4136-b05c-df459b364d85",
+     "ab_tracks": 15
+    },
+    {
+     "strand": "organ",
+     "artist": "Kevin R. Blandford & Jeffrey H. Rickard",
+     "album": "The Pipes of Christmas",
+     "year": 1991,
+     "release": "c0c12733-0ec2-4336-8b7b-5581a51e364c",
+     "ab_tracks": 5
+    },
+    {
+     "strand": "piano",
+     "artist": "George Winston",
+     "album": "December",
+     "year": 1982,
+     "edition": 2001,
+     "release": "817db1fb-c7d4-4e20-9297-ebb49dbe13eb",
+     "ab_tracks": 14
+    },
+    {
+     "strand": "piano",
+     "artist": "David Lanz",
+     "album": "Christmas Eve (Piano Solos)",
+     "year": 1994,
+     "release": "a3679b31-e764-4151-8ab9-1c86534d054e",
+     "ab_tracks": 14
+    },
+    {
+     "strand": "piano",
+     "artist": "Liz Story",
+     "album": "The Gift",
+     "year": 1994,
+     "release": "c5a9b9f7-a81b-4c7e-afe8-8971a49f9a77",
+     "ab_tracks": 14
+    },
+    {
+     "strand": "piano",
+     "artist": "David Nevue",
+     "album": "O Come Emmanuel",
+     "year": 2003,
+     "release": "02eee7be-1cfc-42af-82a3-5511c49260dd",
+     "ab_tracks": 14
+    },
+    {
+     "strand": "piano",
+     "artist": "Jon Schmidt",
+     "album": "Jon Schmidt Christmas",
+     "year": 1997,
+     "release": "14f0c53e-2eff-44e0-875d-dd97f1caf532",
+     "ab_tracks": 14
+    },
+    {
+     "strand": "piano",
+     "artist": "Danny Wright",
+     "album": "An Intimate Christmas",
+     "year": 2004,
+     "release": "bea9618c-e8e4-4f0f-8a3a-6cd425c61694",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "piano",
+     "artist": "Michael Allen Harrison",
+     "album": "Enchanted Christmas",
+     "year": 1993,
+     "release": "a1ee2abe-04d7-415c-92cb-73ac6c185a84",
+     "ab_tracks": 13
+    },
+    {
+     "strand": "piano",
+     "artist": "Brian Crain",
+     "album": "A Traditional Christmas",
+     "year": 1998,
+     "release": "f6d94c93-9123-462c-a34d-b19a9ee8a47a",
+     "ab_tracks": 7
+    },
+    {
+     "strand": "piano",
+     "artist": "John Tesh",
+     "album": "A Romantic Christmas",
+     "year": 1992,
+     "release": "d52b4819-c0d5-42ac-9d73-2c007d457f18",
+     "ab_tracks": 15
+    },
+    {
+     "strand": "piano",
+     "artist": "Rick Wakeman",
+     "album": "Christmas Portraits",
+     "year": 2019,
+     "release": "2c306fd7-24ee-448c-902e-9fc79685dbab",
+     "ab_tracks": 14
+    },
+    {
+     "strand": "ensemble",
+     "artist": "John Fahey",
+     "album": "The New Possibility: John Fahey’s Guitar Soli Christmas Album / Christmas With John Fahey, Volume II",
+     "year": 1968,
+     "edition": 1993,
+     "release": "d9e81bd3-df23-4f51-8098-68819e5b07c0",
+     "ab_tracks": 19
+    },
+    {
+     "strand": "ensemble",
+     "artist": "John Fahey",
+     "album": "Christmas Guitar",
+     "year": 1982,
+     "edition": 1986,
+     "release": "93a6fe66-9867-43bb-a220-8bc4aade2090",
+     "ab_tracks": 26
+    },
+    {
+     "strand": "ensemble",
+     "artist": "Various Artists",
+     "album": "A Winter’s Solstice",
+     "year": 1985,
+     "release": "f0ff1ea7-0831-3c3a-9236-3b99defdb0af",
+     "ab_tracks": 10
+    },
+    {
+     "strand": "ensemble",
+     "artist": "Liona Boyd",
+     "album": "A Guitar for Christmas",
+     "year": 1981,
+     "release": "895f741f-2e81-43ee-a630-7c3b3eb9c48a",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "ensemble",
+     "artist": "Charlie Byrd",
+     "album": "Christmas Carols for Solo Guitar",
+     "year": 1967,
+     "release": "e6ffc4ed-7258-3e8e-ae6a-9ab2665d1cad",
+     "ab_tracks": 13
+    },
+    {
+     "strand": "ensemble",
+     "artist": "Charlie Byrd",
+     "album": "The Charlie Byrd Christmas Album",
+     "year": 1982,
+     "release": "d75369b6-b97f-42b6-8eec-9aebdd897626",
+     "ab_tracks": 18
+    },
+    {
+     "strand": "ensemble",
+     "artist": "Tommy Emmanuel",
+     "album": "All I Want for Christmas",
+     "year": 2011,
+     "release": "55fc0e96-a3e3-4c5d-b528-37cb050eca0c",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "ensemble",
+     "artist": "Bonnie Rideout & Maggie Sansone & Al Petteway",
+     "album": "A Scottish Christmas",
+     "year": 1996,
+     "release": "5a986b4a-5031-416c-98b8-c5dee1e2f0b4",
+     "ab_tracks": 16
+    },
+    {
+     "strand": "ensemble",
+     "artist": "Paul Winter Consort",
+     "album": "Wintersong",
+     "year": 1986,
+     "release": "5716f168-13c7-4f13-b1fa-be6056e550da",
+     "ab_tracks": 9
+    },
+    {
+     "strand": "ensemble",
+     "artist": "David Grisman",
+     "album": "David Grisman's Acoustic Christmas",
+     "year": 1983,
+     "edition": 1986,
+     "release": "d640c83a-5ace-47ef-a525-40c8d853f33e",
+     "ab_tracks": 10
+    },
+    {
+     "strand": "ensemble",
+     "artist": "Maggie Sansone & Ensemble Galilei",
+     "album": "Ancient Noëls",
+     "year": 1993,
+     "release": "672e52a3-b294-4036-8772-f20a1160366a",
+     "ab_tracks": 13
+    },
+    {
+     "strand": "ensemble",
+     "artist": "Tingstad & Rumbel",
+     "album": "Star of Wonder",
+     "year": 1994,
+     "release": "5856613b-42c7-44e5-b21b-47598cc7bf72",
+     "ab_tracks": 9
+    },
+    {
+     "strand": "ensemble",
+     "artist": "The Saint James Harp Quartet",
+     "album": "Christmas With the Saint James Harp Quartet",
+     "year": 2005,
+     "release": "19366065-6835-4500-ada0-afaf225ae846",
+     "ab_tracks": 10
+    },
+    {
+     "strand": "ensemble",
+     "artist": "Boccherini Guitar Quartet",
+     "album": "Christmas Guitar",
+     "year": 2001,
+     "release": "f815c204-4603-4ba9-a681-3fffc2d660b6",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "ensemble",
+     "artist": "Michelle Beauchesne",
+     "album": "Cello Christmas",
+     "year": 2009,
+     "release": "0bdf0686-7feb-4d45-9584-1f4cb75d19e8",
+     "ab_tracks": 16
+    },
+    {
+     "strand": "ensemble",
+     "artist": "Steven Sharp Nelson",
+     "album": "Christmas Cello",
+     "year": 2011,
+     "release": "5ed3bc31-0c17-43f6-b397-ca0ae57f49cb",
+     "ab_tracks": 11
+    },
+    {
+     "strand": "ensemble",
+     "artist": "Luke Brindley",
+     "album": "Christmas Guitar",
+     "year": 2017,
+     "release": "67433467-8a02-493d-9f65-1c477ed5a728",
+     "ab_tracks": 10
+    },
+    {
+     "strand": "ensemble",
+     "artist": "Cherry Pill",
+     "album": "Gloria Volume II Christmas Carols for Violin and Guitar",
+     "year": 2018,
+     "release": "ebc60118-d403-478f-9c14-3a41b4fe8bf1",
+     "ab_tracks": 10
+    },
+    {
+     "strand": "ensemble",
+     "artist": "Adragante",
+     "album": "Christmas Celtic Harp",
+     "year": 2013,
+     "release": "b632f063-1060-405c-a7e0-8d23aede13e2",
+     "ab_tracks": 6
+    },
+    {
+     "strand": "ensemble",
+     "artist": "Little Kitty Williams",
+     "album": "Little Kitty's Christmas Harp",
+     "year": 2018,
+     "release": "a2ad28c1-164b-485a-ac8d-169827e1a28a",
+     "ab_tracks": 7
+    },
+    {
+     "strand": "ensemble",
+     "artist": "The Piano Guys",
+     "album": "A Family Christmas",
+     "year": 2013,
+     "release": "fc97f142-b983-4d2a-9de0-3d362d89b3dc",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "orchestra",
+     "artist": "Mantovani",
+     "album": "Favorite Christmas Carols",
+     "year": 1958,
+     "edition": 1996,
+     "release": "7ce7ad9f-5c0e-4a37-a326-bcc6a38601a8",
+     "ab_tracks": 13
+    },
+    {
+     "strand": "orchestra",
+     "artist": "Leroy Anderson",
+     "album": "A Leroy Anderson Christmas",
+     "year": 1959,
+     "edition": 2004,
+     "release": "67940b7b-5fec-43e9-9e56-b0444ace7619",
+     "ab_tracks": 21
+    },
+    {
+     "strand": "orchestra",
+     "artist": "101 Strings",
+     "album": "The Glory of Christmas",
+     "year": 1958,
+     "release": "09edb5bc-5a01-4b5d-b7d5-d17e61e9f06a",
+     "ab_tracks": 6
+    }
+   ]
   }
  },
  "targets": {
