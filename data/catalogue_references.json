@@ -1,6 +1,145 @@
 {
  "_about": "Reference lists for tools/catalogue_stats.py and the era targets in engine/targets.json (tools/refcurve.py). Chosen during the genre research of 2026-11-24 (albums: docs/CAROLING.md, docs/LATIN_POP.md, docs/CHAMBER_SCORE.md, 'Catalogue measurements'; targets: docs/MASTERING.md 'Era targets'). Identifiers only: MusicBrainz release MBIDs (MusicBrainz core data, CC0) and the query parameters. No audio and no per-track data. 'style' records how each doc table computed its middle half (statistics.quantiles method) and whether m:ss was truncated. Granularity research (2026-11-25, merged 2026-11-26): strand albums for caroling (albums.caroling_choir, caroling_acappella) and chamber score (albums.chamberscore_granularity), strand and era targets for the other genres; latinpop_granularity lists the non-target Latin selections.",
  "albums": {
+  "transylvania_strings": {
+   "source": "docs/genres/transylvania_strings/reference.md 'Catalogue measurements' (2026-12-01); the Transylvanian village string band (violin, kontra, bass) by strand: revival = dance-house (táncház) bands from Hungary playing the village repertoire, the only recordings of this music with AcousticBrainz data; village = records of village bands and field recordings, none of which has AcousticBrainz data (ab_tracks 0: kept so the selection is visible); compilation = a mixed-region album whose four village string-band tracks (village_recordings: Taraf Hodac, Taraf Mociu) were measured as a cross-check, not as a target; year = year of first release; ab_tracks = tracks with AcousticBrainz data when the list was made",
+   "fold": {
+    "*": [
+     70,
+     180
+    ]
+   },
+   "min_length": {
+    "curves": 30,
+    "tables": 90
+   },
+   "village_recordings": [
+    "2b913558-eb39-47d9-b885-4b61c9af32cf",
+    "3686efe7-757a-47f4-bc6c-2545316baa92",
+    "7164861b-0c1f-4ef6-bd24-9d24f055d29f",
+    "801cd3c3-5c05-46ac-a0ae-b152b9fe7183"
+   ],
+   "releases": [
+    {
+     "strand": "revival",
+     "artist": "Muzsikás",
+     "album": "The Prisoner's Song (Nem arról hajnallik, amerről hajnallott)",
+     "year": 1986,
+     "release": "6b8acd15-821e-45a7-84b6-34e22fac619b",
+     "ab_tracks": 10
+    },
+    {
+     "strand": "revival",
+     "artist": "Muzsikás",
+     "album": "Blues for Transylvania (Ősz az idő)",
+     "year": 1990,
+     "release": "ac1c0ed2-e024-447f-8aac-145694996069",
+     "ab_tracks": 11
+    },
+    {
+     "strand": "revival",
+     "artist": "Muzsikás & Márta Sebestyén",
+     "album": "Morning Star",
+     "year": 1997,
+     "release": "fb7e7fb3-edd8-4431-ad22-a510223e6fd8",
+     "ab_tracks": 9
+    },
+    {
+     "strand": "revival",
+     "artist": "Ökrös Band",
+     "album": "Koszorú",
+     "year": 1994,
+     "release": "f973a077-1c0e-49bb-bba7-442554efd5c1",
+     "ab_tracks": 8
+    },
+    {
+     "strand": "compilation",
+     "artist": "Various Artists",
+     "album": "Romania: Wild Sounds from Transylvania, Wallachia & Moldavia",
+     "year": 1997,
+     "release": "e24d9dcc-0c33-462e-bd08-41c77a71bc3b",
+     "ab_tracks": 22
+    },
+    {
+     "strand": "village",
+     "artist": "Szászcsávás Band",
+     "album": "Transylvanian Folk Music",
+     "release": "0f309f03-f0b3-4db5-87c3-e4170fc112b0",
+     "ab_tracks": 0
+    },
+    {
+     "strand": "village",
+     "artist": "Szászcsávás Band",
+     "album": "3",
+     "year": 1998,
+     "release": "52b5002d-2dd6-4d30-8ea5-c797e4d283d9",
+     "ab_tracks": 0
+    },
+    {
+     "strand": "village",
+     "artist": "A Mácsingók (Magyarpalatka)",
+     "album": "Új Pátria 03: Mezőségi népzene",
+     "release": "e13be7d1-4675-4f80-82bc-12f3509b5488",
+     "ab_tracks": 0
+    },
+    {
+     "strand": "village",
+     "artist": "Csiszár Aladár, Panci Gyula, Buta József",
+     "album": "Új Pátria 12: Felső-Marosmenti népzene",
+     "year": 2000,
+     "release": "62821335-34f8-4ac0-8f90-b0975a057782",
+     "ab_tracks": 0
+    },
+    {
+     "strand": "village",
+     "artist": "Utolsó Óra",
+     "album": "Szilágysági népzene: Szilágynagyfalu - Szilágybagos",
+     "year": 1999,
+     "release": "7abd01e6-3d87-4680-a60a-c72c48eaf9e0",
+     "ab_tracks": 0
+    },
+    {
+     "strand": "village",
+     "artist": "Taraf de Soporul de Cîmpie",
+     "album": "Roumanie: Quatuor à cordes de Transylvanie",
+     "year": 1993,
+     "release": "a097d5ae-0d75-4ff2-b311-dc8789d3d046",
+     "ab_tracks": 0
+    },
+    {
+     "strand": "village",
+     "artist": "Various Artists",
+     "album": "Musiques de Transylvanie",
+     "year": 1989,
+     "release": "2f2d66f7-608d-4035-924d-24369cea244e",
+     "ab_tracks": 0
+    },
+    {
+     "strand": "village",
+     "artist": "Various Artists",
+     "album": "Musiques hongroises de Transylvanie",
+     "year": 2001,
+     "release": "fce0324a-9121-4c8a-8e8a-c243d82439c6",
+     "ab_tracks": 0
+    },
+    {
+     "strand": "village",
+     "artist": "Ferenc Sebő (village band of Lőrincréve)",
+     "album": "Lőrincréve népzenéje - Maros menti táncmuzsika",
+     "year": 1986,
+     "release": "b4ecdcfc-8c41-4241-8d8e-a8894a13eb23",
+     "ab_tracks": 0
+    },
+    {
+     "strand": "village",
+     "artist": "Various Artists",
+     "album": "Roumanie: La vraie tradition de Transylvanie",
+     "year": 1981,
+     "release": "4a366830-8a8f-4d88-9614-3a4ed1c7d454",
+     "ab_tracks": 0
+    }
+   ]
+  },
   "caroling": {
    "source": "docs/CAROLING.md 'Catalogue measurements'",
    "releases": [
@@ -2595,6 +2734,12 @@
    "names": [
     "Muzsikás",
     "Kálmán Balogh"
+   ]
+  },
+  "transylvania_strings": {
+   "albums": "transylvania_strings",
+   "strands": [
+    "revival"
    ]
   },
   "ua_dakhabrakha": {
