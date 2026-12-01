@@ -61,6 +61,7 @@ skips, or fails where the doc makes the declaration the rule.
 | `form.marks.tempo_plan` | a declared tempo plan (exempts form.tempo_plan from the genre range); the brief's proposal is `brief.tempo_plan` | form.tempo_plan |
 | `form.marks.sections[sec].metre`, `.irregular` | a section in its own metre; a section length off the phrase unit on purpose (a reason) | form.bar_counts, melody.chord_fit, melody.phrase_rests |
 | `form.marks.acts` | `"intended"`: a split between acts is meant | the coherence check |
+| `form.marks.sections[sec].dance`, `.rhythm`, `.ending`; `form.marks.cycle_order`; `harmony.marks.harmonisation`; `palette.marks.kontra` | a dance's local name (or `{"name", "rhythm"}`), its kontra rhythm (`rubato`, `limping_duvo`, `slow_duvo`, `fast_duvo`, `esztam`), a closing section that may slow; a reason for a cycle not ordered slow to fast; `mixture` or `functional`; `three_string` or `four_string` | the `transylvania_strings` checks (genre_transylvania_strings.py) |
 | `parts.marks.passing` | `["track:pos16", ...]`: notes outside the chord on purpose | chart fidelity |
 | `performance.marks.solo`, `.paraphrase` | `[section, ...]` | lead fidelity, chord fit |
 | `detail.marks.clash` | `["track:bar", ...]`: detail notes outside the chord on purpose | detail pitch fit |
