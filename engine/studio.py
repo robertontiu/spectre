@@ -1658,6 +1658,8 @@ def main():
                    help="stem analysis of a section (default: the loudest; --section NAME, --section all, --bars): "
                    "layer census, masked and own share per stem, occupancy, low-mid build-up, crest per region, "
                    "flags against the genre's EQ map (engine/eqmaps.json); writes clarity.json")
+    l.add_argument("--peaks", help="with --clarity: the peak sections, comma-separated (default: within 3 dB of the "
+                   "loudest; the v2 checks pass the form's highest declared energy, form.marks.sections.<s>.energy)")
     l.add_argument("--seams", action="store_true",
                    help="every section boundary: the step in ten dimensions (level, low end, balance, brightness, "
                    "pulse, density, groove, timbre, harmony, width) and in carried sounds, how much of it was "

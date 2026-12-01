@@ -90,7 +90,7 @@ The control fixed about 70% of this step, almost all as bounds; all four runs he
 | `bass.follows_chart` | share of chord onsets where the bass plays the root or the chart's bass note | at least 80%; warn | hand-tuned | R4 |
 | `parts.lead_clearance` | share of the lead's sounding time with a sustained accompaniment note within 2 semitones in the same octave | at most 20%; warn | sessions 024-027 (the best runs 13-15%); hand-tuned above that | R5 |
 | `clarity.masked_share` | existing `listen --clarity`: masked share per stem in the peak section | over 90% fails | PRODUCTION.md 2 (Aichinger et al.) | R6 |
-| `clarity.role_empty` | existing clarity warning | a core role empty in a peak section; a section the form gives to a soloist (`soloist`, or `lead` naming `comp`, `bass` or a track) has the soloist as its lead | PRODUCTION.md 2; core roles per genre | R6 |
+| `clarity.role_empty` | existing clarity warning | a core role empty in a peak section (the sections at the form's highest declared energy where three or more declare one; else within 3 dB of the loudest); a section the form gives to a soloist (`soloist`, or `lead` naming `comp`, `bass` or a track) has the soloist as its lead | PRODUCTION.md 2; core roles per genre | R6 |
 | `clarity.lowmid_crowd` | existing clarity warning: sources within 10 dB at 150-400 Hz | more than 4; warn | PRODUCTION.md section 6 (hand-tuned there) | R6 |
 | `parts.voice_motion` | mean semitones moved per voice between consecutive chords in sustained harmony parts | at most 3.5; warn | sessions 016-027 (the best control run 3.1); hand-tuned above that | R7 |
 | `parts.vocal_window` | clarity occupancy at 300 Hz-3 kHz in guide-melody sections (`vocal_ready` only) | at most 1.5; warn | hand-tuned | R8 |

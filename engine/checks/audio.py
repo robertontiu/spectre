@@ -34,8 +34,23 @@ def seams_out(ctx):
     return (r or {}).get("seams"), (r or {}).get("coherence"), r
 
 
+def declared_peaks(ctx):
+    """The sections at the form's highest declared energy (form.marks.sections.<s>.energy, or the arrangement entry's),
+    when at least three sections declare one (as form.energy_curve); else None, and the peaks are chosen by level
+    (within 3 dB of the loudest section), which in a flat mix counts nearly every section (028)."""
+    names = [a.get("name") for a in ctx.layer("form").get("arrangement") or [] if a.get("name")]
+    names += [s for s in (ctx.marks("form").get("sections") or {}) if s not in names]
+    decl = {s: marks_sec(ctx, s, "energy") for s in names}
+    decl = {s: float(e) for s, e in decl.items() if isinstance(e, (int, float)) and not isinstance(e, bool)}
+    if len(decl) < 3:
+        return None
+    top = max(decl.values())
+    return [s for s in names if decl.get(s) == top]
+
+
 def clarity(ctx):
-    r = ctx.listen("clarity", extra=("--section", "all"))
+    pk = declared_peaks(ctx)
+    r = ctx.listen("clarity", extra=("--section", "all") + (("--peaks", ",".join(pk)) if pk else ()))
     return (r or {}).get("clarity"), r
 
 

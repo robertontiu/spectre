@@ -982,3 +982,23 @@ def test_level_budget_counts_from_the_starting_balance(tmp_path):
     L["detail"] = {}
     r = run({"tracks": {"lead": {"gain_db": -9}}, "marks": {"start_balance": {"lead": -8, "bass": 0}}})
     assert not r.get("fail") and r["value"] == {"lead": 1.0, "kokle": 0, "bass": 0, "clap": 0, "snare": 0}, r
+
+
+def test_peak_sections_from_declared_energy(monkeypatch):
+    """Where the form declares energy for three or more sections, the clarity run's peak sections are the ones at
+    the highest declared energy (`listen --clarity --peaks`), not every section within 3 dB of the loudest (028's
+    flat combo counted nearly every section)."""
+    import checks.audio as AU
+    arr = [{"name": n, "bars": 4, "play": []} for n in ("head", "solo", "valley", "shout", "out")]
+    en = {"head": 3, "solo": 4, "valley": 2, "shout": 5, "out": 3}
+    L = _layers(form={"arrangement": arr, "marks": {"sections": {k: {"energy": v} for k, v in en.items()}}})
+    assert AU.declared_peaks(_ctx(L)) == ["shout"]
+    L["form"]["marks"]["sections"]["solo"]["energy"] = 5
+    assert AU.declared_peaks(_ctx(L)) == ["solo", "shout"]
+    seen = []
+    c = _ctx(L)
+    monkeypatch.setattr(c, "listen", lambda mode, wav=None, extra=(): seen.append(extra) or {"clarity": {}})
+    AU.clarity(c)
+    assert seen == [("--section", "all", "--peaks", "solo,shout")], seen
+    L["form"]["marks"] = {"sections": {"head": {"energy": 3}, "solo": {"energy": 4}}}   # two: chosen by level
+    assert AU.declared_peaks(_ctx(L)) is None

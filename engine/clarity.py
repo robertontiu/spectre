@@ -451,7 +451,10 @@ def run(a, renders, latest, meta):
         _, m = ST.render(P, window=(t0, t1), stem_hook=hook, pre_roll=pre, layer_hook=lhook)
         mix = m["_premaster"]
         mix = ((mix[0, span["a0"]:span["a1"]] + mix[1, span["a0"]:span["a1"]]) * 0.5).astype(np.float32)
-        is_peak = lv.get(label, top) >= top - 3.0 if label in lv else True
+        if getattr(a, "peaks", None):   # declared peaks (the form's highest energy) over the level rule
+            is_peak = label in a.peaks.split(",")
+        else:
+            is_peak = lv.get(label, top) >= top - 3.0 if label in lv else True
         r = analyse(stems, roles, mix, target, eqmap, is_peak, layers)
         r.update(section=label, start_s=round(t0, 1), end_s=round(t1, 1), peak=is_peak,
                  seconds=round(time.time() - t_s, 1))
