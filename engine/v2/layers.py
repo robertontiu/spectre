@@ -57,7 +57,9 @@ only set its own keys on palette's tracks. A chord part's @name must be a chart.
 must name a form section; form section names are unique. Patterns a section plays that no layer defines yet are
 PENDING (in jazz, form runs before groove and parts): the merge drops them with a notice; a track a pattern plays
 before palette has run at all (genres whose Song or Melody comes first) is a STAND-IN, played on a plain piano with
-a notice until palette casts it; `validate(...,
+a notice until palette casts it. A send ride (`auto.<track>.sends.<return>`, MANUAL "Send rides") into a return
+mix.returns does not define yet is PENDING too (Detail runs before Mix in most genres and writes a throw's windows
+first; Mix builds the return): the merge drops the ride with a notice. `validate(...,
 complete=True)` makes them errors. The bass (tracks with role bass/sub/upper-bass/808, or without a role an
 instrument of type bass/808/upright/ebass/trancebass/sub) is played only from patterns of the genre's bass home (one layer, or per bass kind:
 `bass_home`, e.g. the 808 in groove and the double bass in parts),
@@ -449,6 +451,10 @@ def validate(layers, tempo_layer=None, bass=None, complete=False, keeps_lead=Non
     pending = sorted({(s, p) for s, p in plays if p not in owner}, key=str)
     for s, p in pending:
         (errs if complete else warns).append(f"section '{s}' plays pattern '{p}', which no layer defines yet (pending)")
+    for ly, s, t, rn in pending_rides(layers):
+        (errs if complete else warns).append(
+            f"{ly}: section '{s}' auto.{t}.sends.{rn}: return '{rn}' is not in mix.returns yet (pending: the ride is "
+            f"left out of the render until Mix builds the return) (mix)")
     art = layers.get("performance", {}).get("articulate") or {}
     if art:  # stale articulation (the line was rewritten under it): a notice while working, an error when complete
         pats = {p: layers[ly]["patterns"][p] for p, ly in owner.items()}
@@ -623,6 +629,53 @@ def _expand_chords(part, charts):
 STANDIN = {"type": "piano"}  # the instrument a track plays before palette casts it (genres with Song or Melody first)
 
 
+def _returns(layers):
+    return set(((layers.get("mix") or {}).get("mix") or {}).get("returns") or {})
+
+
+def pending_rides(layers):
+    """[(layer, section, track or bus, return)]: send rides of the sections' effective `auto` (form's own, then
+    groove's and detail's overlays, as the merge applies them) into a return mix.returns does not define."""
+    have = _returns(layers)
+    gs = (layers.get("groove") or {}).get("sections") or {}
+    ds = (layers.get("detail") or {}).get("sections") or {}
+    out = []
+    for sec in (layers.get("form") or {}).get("arrangement") or []:
+        if not isinstance(sec, dict):
+            continue
+        nm = sec.get("name")
+        src, auto = "form", sec.get("auto")
+        for ly, ov in (("groove", gs.get(nm)), ("detail", ds.get(nm))):
+            if isinstance(ov, dict) and "auto" in ov:
+                src, auto = ly, ov["auto"]
+        for t, a in (auto or {}).items() if isinstance(auto, dict) else ():
+            sends = a.get("sends") if isinstance(a, dict) else None
+            for rn in (sends or {}) if isinstance(sends, dict) else ():
+                if rn not in have:
+                    out.append((src, nm, t, rn))
+    return out
+
+
+def _drop_pending_rides(arr, have):
+    """Remove send rides into returns not in `have` from merged sections (validate reported them as pending)."""
+    for s in arr:
+        auto = s.get("auto")
+        if not isinstance(auto, dict):
+            continue
+        for t in list(auto):
+            a = auto[t]
+            if not (isinstance(a, dict) and isinstance(a.get("sends"), dict)):
+                continue
+            for rn in [r for r in a["sends"] if r not in have]:
+                del a["sends"][rn]
+            if not a["sends"]:
+                del a["sends"]
+            if not a:
+                del auto[t]
+        if not auto:
+            del s["auto"]
+
+
 def merge(layers, tempo_layer=None, bass=None, strict=False, guide=False):
     """(project, notices): the single project dict studio.py renders, built from the layers in the fixed order
     brief, palette, harmony, melody, groove, form, parts, performance, detail, mix, master. Raises LayerError when
@@ -722,6 +775,7 @@ def merge(layers, tempo_layer=None, bass=None, strict=False, guide=False):
             P[k] = copy.deepcopy(g("mix")[k])
     if "mix" not in P:
         P["mix"] = {}
+    _drop_pending_rides(P["arrangement"], set(P["mix"].get("returns") or {}))
     if "master" in g("master"):
         P["master"] = copy.deepcopy(g("master")["master"])
     for k, v in br.items():

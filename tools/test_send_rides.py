@@ -61,6 +61,43 @@ def test_bad_rides_are_refused():
             pass
 
 
+def _layers(returns=None):
+    """A layered project (engine/v2/layers.py): Detail writes a throw into 'echo' before Mix built it (029, I6)."""
+    mix = {"reverb": {"amount": 0}}
+    if returns:
+        mix["returns"] = returns
+    return {"palette": {"tracks": {"k": {"inst": {"type": "kitsnare"}}}},
+            "harmony": {"bpm": 120, "key": "C"},
+            "groove": {"patterns": {"p": {"bars": 1, "k": "x...x...x...x..."}}},
+            "performance": {"tracks": {"k": {"humanize_ms": 0}}},
+            "form": {"arrangement": [{"name": "a", "bars": 1, "play": ["p"]}, {"name": "b", "bars": 1, "play": ["p"]}]},
+            "detail": {"sections": {"b": {"auto": {"k": {"sends": {"echo": [[2, 3, 1.0]]}}}}}},
+            "mix": {"mix": mix},
+            "master": {"master": {"glue": False, "sat": 0}}}
+
+
+def test_a_ride_into_a_return_mix_has_not_built_is_pending():
+    """G2 (029): a send ride into a return no layer defines yet merges and renders with a notice (the ride left out),
+    is an error only at validate(complete=True), and sounds once Mix adds the return."""
+    from v2 import layers as LY
+    lay = _layers()
+    errs, warns = LY.validate(lay, tempo_layer="harmony")
+    assert not errs and any("auto.k.sends.echo" in w and "pending" in w for w in warns), (errs, warns)
+    P, notices = LY.merge(lay, tempo_layer="harmony")
+    assert any("auto.k.sends.echo" in n for n in notices)
+    assert "auto" not in P["arrangement"][1], P["arrangement"][1]
+    w = wet(P)                                    # renders: no return, nothing sent
+    assert rms(w, 0.0, 4.0) < 1e-6
+    errs, _ = LY.validate(lay, tempo_layer="harmony", complete=True)
+    assert any(e.startswith("detail:") and "auto.k.sends.echo" in e and "(mix)" in e for e in errs), errs
+    lay = _layers(returns=project()["mix"]["returns"])
+    assert LY.validate(lay, tempo_layer="harmony", complete=True)[0] == []
+    P, notices = LY.merge(lay, tempo_layer="harmony")
+    assert P["arrangement"][1]["auto"] == {"k": {"sends": {"echo": [[2, 3, 1.0]]}}}
+    w = wet(P)
+    assert rms(w, 0.0, 3.2) < 1e-5 and rms(w, 3.25, 3.75) > 1e-3, "the ride does not sound once the return exists"
+
+
 if __name__ == "__main__":
     for n, f in list(globals().items()):
         if n.startswith("test_"):

@@ -6,7 +6,7 @@ Conventions: [README.md](README.md). Background this doc condenses: [PRODUCTION.
 
 ## What the step owns
 
-- **Writes:** the `detail` layer: transition devices (risers, downlifters, impacts, reverse cymbals, sweeps, stops, tape stops, drop-outs of a beat or a bar), section automation of existing sounds (filter, level, send and effect rides across sections), effect fills (rolls as build devices, stutters, throws: `auto.<track>.sends` windows that open a send into a return Mix built, MANUAL "Send rides"), one-shots and ear candy.
+- **Writes:** the `detail` layer: transition devices (risers, downlifters, impacts, reverse cymbals, sweeps, stops, tape stops, drop-outs of a beat or a bar), section automation of existing sounds (filter, level, send and effect rides across sections), effect fills (rolls as build devices, stutters, throws: `auto.<track>.sends` windows that open a send into a named return, MANUAL "Send rides"; a return Mix has not built yet is pending: the ride is left out of the render with a notice until Mix adds it to `mix.returns`, so name the return and what it should be (a tempo-synced delay, its time) in an open item for Mix), one-shots and ear candy.
 - **Reads:** everything, above all the form's seam declarations and its open items.
 - **Does not:** add a theme, a chord or a section (queue the owner); rewrite a drum pattern (Groove) or a part (Parts); set static levels and EQ (Mix). If a transition needs an extra bar or a cut point, queue Form (the Detail to Form loop-back: producer-workflow.md 4).
 
