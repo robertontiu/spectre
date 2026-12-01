@@ -1,0 +1,20 @@
+{
+ "genre": "hiphop",
+ "about": "Loop-first hip hop, two schools (docs/genres/hiphop/workflow.md): the melodic loop (sounds, chords, motif) as one act, Groove beside it in either order, a light Parts step, then Form by muting, the instrumental lead, Detail.",
+ "source": "docs/genres/hiphop/workflow.md 'The verified order' and 'Manifest': B -> Loop[P+H+M] <-> G -> (A) -> F -> X -> D -> Mix -> Holistic -> Master. Differs from docs/V2.md 2.2 ('A minimal', no step) by keeping Parts as a light step (a counter-melody is a named step in a trap tutorial; the hook's fullest version needs written layers). Loop-backs groove<->loop, form->parts, performance->melody, mix->palette; priority from the doc's tie-breaker section.",
+ "_visits": "Either order (workflow.md 'Either order: the two schools'). Loop first (default): loop(all; tempo and key lock) -> groove(drums, then the 808). Drums first: loop(palette: kit and 808 sound) -> groove(drums; tempo lock) -> loop(harmony, melody; key lock) -> groove(the 808 line). In both the 808 line is written after the key exists. The schema has no visit plan; the planned second visits are the mutual groove<->loop edge.",
+ "steps": ["brief", "loop", "groove", "parts", "form", "performance", "detail", "mix", "holistic", "master"],
+ "merge": [{"id": "loop", "steps": ["palette", "harmony", "melody"]}],
+ "light": ["parts"],
+ "either_order": [["loop", "groove"]],
+ "skip": [],
+ "loops_back": [
+  {"from": "groove", "to": "loop", "mutual": true, "why": "either may start; a kick or 808 sound that does not sit is replaced in the palette; a motif is re-cut to the drums' pocket"},
+  {"from": "form", "to": "parts", "why": "thinning the music in the verse for the lead"},
+  {"from": "performance", "to": "melody", "why": "a phrase leaves no breath or no room for a slide"},
+  {"from": "mix", "to": "palette", "why": "retune the kick away from the 808 instead of notching"}
+ ],
+ "priority": [["groove"], ["loop"], ["performance"], ["form", "detail"], ["mix"], ["parts"]],
+ "bass": "groove",
+ "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
+}
