@@ -78,7 +78,7 @@ V2 2.2 row: `B → Loop[P+H+M] ⇄ G → F → X → D`, A minimal, G ↔ Loop (
 - The reviewer cannot hear a pocket. Groove's review checks declared feel against numbers.
 - A `vocal_ready` beat (for a rapper) is the genre's most natural product: the workflow is the same with Performance reduced.
 
-## Manifest (for `engine/genres/hiphop/workflow.json`, written later)
+## Manifest (as built in `engine/genres/hiphop/workflow.json`)
 
 ```
 steps: brief, loop, groove, parts, form, performance, detail, mix, holistic, master

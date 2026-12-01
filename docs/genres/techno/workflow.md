@@ -18,7 +18,7 @@ Genre id `techno` (the v1 master configuration `--genre techno` in `engine/genre
 | 8 | master | full | `master` | by strand; the loudest two minutes are the number read |
 
 **Merges:** Loop = Palette + Groove, plus the one-line `harmony` layer and the hook's notes in `melody`. Detail + Performance run as one agent (V2 2.2 row; [docs/steps/performance.md](../../steps/performance.md): "techno merges this step with Detail").
-**Skipped as separate steps:** Harmony and Melody (both written inside Loop; their genre configs are short).
+**Skipped as separate steps:** Melody (the hook is written inside Loop). **As built:** a merge holds at most three steps (V2 2.1, `engine/v2/steps.json`), so the one-line `harmony` layer (root and mode, tied to the kick's tuning, harmony.techno.R2) runs as a light unit right after Loop; Loop still locks tempo and key.
 **Light:** Parts.
 
 ## Loop-backs
@@ -70,11 +70,11 @@ V2 2.2 row: `B → Loop[P+G+(H)] → F → [D+X]`; M and A minimal; loop-backs F
 - The merged Detail + Performance step is long-form and numeric (rides per section); it needs the form's energy table more than taste.
 - The reviewer cannot hear a kick. Loop's review works on declared structure and the measured loop (tuning, sub sources, roles), never on whether the groove is good.
 
-## Manifest (for `engine/genres/techno/workflow.json`, written later)
+## Manifest (as built in `engine/genres/techno/workflow.json`)
 
 ```
-steps: brief, loop, parts, form, detail, mix, holistic, master
-merge: loop = [palette, groove, harmony, melody]; detail = [detail, performance]
+steps: brief, loop, harmony, parts, form, dx, mix, holistic, master
+merge: loop = [palette, groove, melody (the hook)]; dx = [detail, performance]
 light: parts
 skip: (none as layers; harmony and melody have no step of their own)
 either_order: []

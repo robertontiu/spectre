@@ -85,7 +85,7 @@ The `folkpop_band` strand of [master.md](master.md) has no 808; its workflow is 
 - Melody carries the cultural risk (a generic "folk-like" tune, a mode from the wrong region): its two `[judge]` goals are the ones to watch in the scorecard.
 - Harmony, Detail and Holistic are small enough for the default model at low effort.
 
-## Manifest (for `engine/genres/latvian/workflow.json`, written later)
+## Manifest (as built in `engine/genres/latvian/workflow.json`)
 
 ```
 steps: brief, melody, palette, harmony, groove, form, parts, performance, detail, mix, holistic, master

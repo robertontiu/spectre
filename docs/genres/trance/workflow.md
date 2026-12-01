@@ -76,7 +76,7 @@ V2 2.2 row: `B → Song[H+M] → P → G → A → F → D → (X)`; none skippe
 - Performance is small; the default model at low effort.
 - The reviewer cannot hear euphoria. Its goals ask whether a lift, a withheld hook and a further second wave are named and present.
 
-## Manifest (for `engine/genres/trance/workflow.json`, written later)
+## Manifest (as built in `engine/genres/trance/workflow.json`)
 
 ```
 steps: brief, song, palette, groove, parts, form, detail, performance, mix, holistic, master

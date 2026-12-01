@@ -69,7 +69,7 @@ V2 2.2 row: `B → P → Loop[G+M] → (H) → F → D`, A minimal, X inside P, 
 - Harmony and Parts are small enough for the default model at low effort.
 - The reviewer cannot hear a growl. Palette's review works on declared structure (layers, modulation, measured bands of the audition loop), never on whether the bass is good.
 
-## Manifest (for `engine/genres/dubstep/workflow.json`, written later)
+## Manifest (as built in `engine/genres/dubstep/workflow.json`)
 
 ```
 steps: brief, palette, loop, harmony, parts, form, detail, mix, holistic, master

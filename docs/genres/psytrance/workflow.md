@@ -76,11 +76,12 @@ V2 2.2 row: `B → Loop[P+G] → [P+M] → F → D`; H nearly skipped, A minimal
 - Detail + Performance is long and numeric.
 - The reviewer cannot hear a squelch. Its goals ask whether a conversation, an origin for the theme and a direction for each ride are named and present.
 
-## Manifest (for `engine/genres/psytrance/workflow.json`, written later)
+## Manifest (as built in `engine/genres/psytrance/workflow.json`)
 
 ```
-steps: brief, loop, melody, parts, form, detail, mix, holistic, master
-merge: loop = [palette, groove, harmony]; melody = [melody, palette (additions only)]; detail = [detail, performance]
+steps: brief, loop, melody_palette, parts, form, dx, mix, holistic, master
+merge: loop = [palette, groove, harmony]; melody_palette = [melody, palette (additions only)]; dx = [detail, performance]
+(unit ids: a merge id may not be a library step id, so the docs' Melody and [D+X] run as `melody_palette` and `dx`)
 light: parts
 skip: (none as layers; harmony has no step of its own)
 either_order: []

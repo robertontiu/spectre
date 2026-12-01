@@ -67,7 +67,7 @@ V2 2.2 row: `B → Song[H+M] → (P) → G → A → F → X → D`, nothing ski
 - Groove here writes a **played kit**: the feel is structured humanizing and placement, not a grid.
 - `vocal_ready` is a natural mode for this genre (a song for a singer): Performance then exports the guide and performs only exposed band lines.
 
-## Manifest (for `engine/genres/pop_rock/workflow.json`, written later)
+## Manifest (as built in `engine/genres/pop_rock/workflow.json`)
 
 ```
 steps: brief, song, palette, groove, parts, form, performance, detail, mix, holistic, master
