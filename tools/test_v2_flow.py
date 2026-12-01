@@ -202,6 +202,18 @@ class _Sess:
     def Q(self):
         return QU.load(self.sdir)
 
+    def retro_done(self):
+        """This pass's retro: an empty report, applied to a log in the temporary root."""
+        from v2 import retro as RT
+        assert QU.next_action(self.sdir)["action"] == "retro"
+        os.makedirs(os.path.join(self.tmp.name, "docs", "v2"), exist_ok=True)
+        log = os.path.join(self.tmp.name, RT.LOG)
+        if not os.path.exists(log):
+            open(log, "w").write("# Retro log\n")
+        RT.end(self.sdir, {"summary": "clean", "incidents": [], "proposals": []})
+        assert QU.next_action(self.sdir)["action"] == "retro_apply"
+        RT.apply(self.sdir, repo=self.tmp.name)
+
     def close(self):
         os.environ.pop("SPECTRE_RULINGS_LOG", None)
         self.tmp.cleanup()
@@ -370,6 +382,9 @@ def test_hard_cap():
         st = SS.load_state(s.sdir)                   # fill the runs to the cap: next drops what is left
         st["steps_run"] += [{"unit": "brief", "result": "fail"}] * (cap - len(st["steps_run"]))
         SS.save_state(s.sdir, st)
+        nx = QU.next_action(s.sdir)
+        assert nx["action"] == "retro" and nx["terminal"]["not_run"] == ["mix"]   # the retro comes first
+        s.retro_done()
         nx = QU.next_action(s.sdir)
         assert nx["action"] == "hard_cap" and nx["not_run"] == ["mix"]
         assert all(i["status"] in ("dropped", "done") for i in s.Q()["items"])
@@ -578,6 +593,7 @@ def test_remix_pass_reopens_mix_and_runs_the_tail_again():
         hl = _lock(s, "harmony", "tempo 120", "harmony", "/bpm", {"harmony": {"bpm": 120}})
         ml = _lock(s, "mix", "bus gain", "mix", "/master_gain", {"mix": mix})
         s.through("master")
+        s.retro_done()
         assert QU.next_action(s.sdir)["action"] == "done"
         try:
             RM.reopen(s.sdir, "harmony", "new chords")
@@ -617,6 +633,7 @@ def test_remix_pass_reopens_mix_and_runs_the_tail_again():
         assert QU.next_action(s.sdir)["unit"] == "holistic"    # the holistic pass runs again
         s.passes("holistic", "master")
         s.reviewed()
+        s.retro_done()                                     # every pass gets its own retro
         nx = QU.next_action(s.sdir)
         assert nx["action"] == "done" and nx["pass"] == 2 and "approval by ear" in nx["say"]
         st = SS.load_state(s.sdir)
@@ -633,11 +650,13 @@ def test_remaster_and_new_version():
     s = _Sess()
     try:
         s.through("master")
+        s.retro_done()
         r = RM.reopen(s.sdir, "master", "the owner hears it too loud", render="v009")
         assert (r["kind"], r["units"], r["cap"]) == ("remaster", ["master"], 2)
         assert QU.next_action(s.sdir)["unit"] == "master"
         s.passes("master")
         s.reviewed()
+        s.retro_done()
         assert QU.next_action(s.sdir)["action"] == "done"
         r = RM.reopen(s.sdir, "harmony", "the owner asked for a darker bridge", new_version=True)
         assert r["n"] == 3 and r["kind"] == "new_version" and r["units"][0] == "harmony"
@@ -727,3 +746,86 @@ def test_open_step_replaces_its_own_ledger_block():
         assert len(L["blocks"]) == n and L["blocks"][-1]["open"] == [] and L["blocks"][-1]["locked"][0]["id"] == lid
     finally:
         s.close()
+
+
+def test_retro_gathers_incidents_checks_creativity_and_writes_rules():
+    import shutil
+    from v2 import retro as RT
+    s = _Sess()
+    try:
+        s.through("parts")
+        r = QU.request(s.sdir, "mix", "parts", "drop the pad an octave", "masks the lead",
+                       rules=["mix.general.R2"])
+        assert r["status"] == "queued"
+        inc = RT.incidents(s.sdir)
+        assert any(i["kind"] == "request" and i["to"] == "parts" for i in inc)
+        p = RT.retro_pack(s.sdir)
+        assert p["model"] == "fable" and p["check_model"] == "sonnet"
+        assert "docs/steps/mix.md" in p["involved_docs"] and "docs/genres/jazz_swing_combo/parts.md" in p["involved_docs"]
+        assert "Incidents in this pass" in RT.retro_md(p)
+        rep = {"summary": "one avoidable loop-back",
+               "incidents": [{"id": "I1", "unit": "mix", "what": "pad masked the lead", "cost": "1 re-run",
+                              "cause": "missing_rule"}],
+               "proposals": [
+                   {"id": "P1", "incident": "I1", "action": "add", "scope": "general", "step": "parts", "tag": "guide",
+                    "text": "Run clarity.masked_share on the parts render before handing on.", "why": "a re-run"},
+                   {"id": "P2", "incident": "I1", "action": "add", "scope": "jazz_swing_combo", "step": "parts",
+                    "tag": "judge", "text": "Name the comper's register in the ledger.", "why": "a re-run",
+                    "goal": {"title": "The comper's register is named.", "evidence": "the ledger",
+                             "fail_when": "no register is named"}},
+                   {"id": "P3", "incident": "I1", "action": "amend", "scope": "general", "step": "mix",
+                    "tag": "guide", "rule": "mix.general.R2", "text": "Name the masker when you queue it.",
+                    "why": "a re-run"},
+                   {"id": "P4", "incident": "I1", "action": "add", "scope": "general", "step": "parts", "tag": "guide",
+                    "text": "Keep pads an octave under the lead.", "why": "taste"}],
+               "engine_gaps": ["role_empty ignores a form soloist"]}
+        bad = dict(rep, proposals=[dict(rep["proposals"][0], tag="tool", scope="pop_rock")])
+        try:
+            RT.end(s.sdir, bad)
+            assert False, "a [tool] rule and a foreign genre are refused"
+        except RT.RetroError as e:
+            assert "tag must be" in str(e) and "scope must be" in str(e)
+        # the retro waits for the track to be done: the queue still has work
+        assert QU.next_action(s.sdir)["action"] == "run_step"
+        RT.end(s.sdir, rep, tokens_in=1000, tokens_out=200, cost_usd=0.5)
+        assert RT.state(s.sdir)["status"] == "proposed"
+        cp = RT.check_pack(s.sdir)
+        assert "would it forbid or steer" in RT.check_md(cp) and "docs/steps/parts.md" in cp["rule_room_in"]
+        try:
+            RT.verdict(s.sdir, keep=["P1"], drop=["P4: a voicing"])
+            assert False, "every proposal needs a verdict"
+        except RT.RetroError as e:
+            assert "missing" in str(e)
+        try:
+            RT.verdict(s.sdir, keep=["P1", "P2", "P3"], drop=["P4"])
+            assert False, "a drop needs a reason"
+        except RT.RetroError as e:
+            assert "say why" in str(e)
+        RT.verdict(s.sdir, keep=["P1", "P2", "P3"], drop=["P4: prescribes a voicing"])
+        repo = os.path.join(s.tmp.name, "repo")
+        for rel in ("docs/steps/parts.md", "docs/steps/mix.md", "docs/genres/jazz_swing_combo/parts.md",
+                    "docs/genres/jazz_swing_combo/review/parts.md", "docs/v2/retros.md"):
+            os.makedirs(os.path.dirname(os.path.join(repo, rel)), exist_ok=True)
+            shutil.copy(os.path.join(ROOT, rel), os.path.join(repo, rel))
+        n_gen = sum(1 for ln in open(os.path.join(ROOT, "docs/steps/parts.md")) if "**parts.general.R" in ln)
+        applied = RT.apply(s.sdir, repo=repo)
+        assert set(applied) == {"P1", "P2", "P3"}
+        assert applied["P1"]["rule"] == f"parts.general.R{n_gen + 1}"
+        txt = open(os.path.join(repo, "docs/steps/parts.md")).read()
+        assert f"- **parts.general.R{n_gen + 1}** [guide] Run clarity.masked_share" in txt
+        assert txt.index(f"parts.general.R{n_gen + 1}**") < txt.index("## Rule room")   # inside the Rules section
+        g = open(os.path.join(repo, "docs/genres/jazz_swing_combo/review/parts.md")).read()
+        assert f"- `{applied['P2']['rule']}` **The comper's register is named.**" in g
+        m = open(os.path.join(repo, "docs/steps/mix.md")).read()
+        i = m.index("**mix.general.R2**")
+        assert m.index("*Retro (001-test, P3):* Name the masker") < m.index("**mix.general.R3**") and \
+            m.index("*Retro (001-test, P3):*") > i
+        log = open(os.path.join(repo, "docs/v2/retros.md")).read()
+        assert "## 001-test (jazz_swing_combo), pass 1" in log and "Dropped P4 (creativity check: prescribes" in log
+        assert "Engine gap (follow-up, not a rule): role_empty" in log
+        assert RT.state(s.sdir)["status"] == "done"
+        sc = json.load(open(os.path.join(s.sdir, "scorecard.json")))
+        assert [e["step"] for e in sc["entries"] if e["kind"] == "retro"] == ["retro", "retro_check", "apply"]
+    finally:
+        s.close()
+

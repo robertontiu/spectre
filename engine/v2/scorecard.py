@@ -12,6 +12,7 @@ An entry (only `kind` and `at` are always present):
             reopen   a step reopened (from: the requesting unit, reason, lock: the lock it breaks)
             ruling   a resolver ruling (id, note; its locks are in the ledger)
             ownership, ledger   the two checks common to every step (scope.layer_ownership, ledger.block_shape)
+            retro    the post-delivery retro (step: retro | retro_check | apply; note: what it found or kept)
   step, unit, model, role (creative | reviewer | resolver | tool), round
   id, result, value, threshold, items, note, from, reason, lock
   tokens_in, tokens_out, cost_usd   when the orchestrator supplies them
@@ -22,7 +23,7 @@ import datetime
 import json
 import os
 
-KINDS = ("step", "check", "review", "reopen", "ruling", "ownership", "ledger")
+KINDS = ("step", "check", "review", "reopen", "ruling", "ownership", "ledger", "retro")
 FIELDS = ("kind", "at", "step", "unit", "model", "role", "round", "id", "result", "value", "threshold", "items",
           "note", "from", "reason", "lock", "tokens_in", "tokens_out", "cost_usd")
 ROLES = ("creative", "reviewer", "resolver", "tool")

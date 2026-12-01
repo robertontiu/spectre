@@ -40,6 +40,7 @@ This file holds only what every request needs. Read the rules, then the route fo
 - **Reviewer:** [prompts/v2/reviewer.md](prompts/v2/reviewer.md); only the `[judge]` goals in `docs/steps/review/<step>.md` and `docs/genres/<genre>/review/<step>.md`, and the output.
 - **Resolver:** [prompts/v2/resolver.md](prompts/v2/resolver.md); the full docs of the involved steps only.
 - **Holistic pass:** [prompts/v2/holistic.md](prompts/v2/holistic.md); `docs/steps/holistic.md` and the genre's `holistic.md`.
+- **Retro** (after every delivery, Fable) and its **creativity check** (Sonnet): [prompts/v2/retro.md](prompts/v2/retro.md) / [prompts/v2/retro-check.md](prompts/v2/retro-check.md); [docs/steps/retro.md](docs/steps/retro.md); the log [docs/v2/retros.md](docs/v2/retros.md).
 
 **Remix agent:** a v2 track (a session with `v2.json`) is remixed as a new pass of its step workflow ([docs/V2.md](docs/V2.md) 7.4: `tools/v2.py reopen`, `prompts/v2/remix.md` on top of the step template); a v1 track: the filled `prompts/remix.md`; [docs/PRODUCTION.md](docs/PRODUCTION.md) "Remixing and remastering"; `tools/remix/README.md`; `upload_track.py --fetch` if the session folder is missing ([track-storage.md](docs/agents/track-storage.md)).
 

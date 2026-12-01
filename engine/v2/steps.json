@@ -55,7 +55,7 @@
  "common_checks": ["scope.layer_ownership", "ledger.block_shape"],
  "lead_modes": ["instrument", "vocal_ready", "voice"],
  "lead_mode_aliases": {"vocal-ready": "vocal_ready"},
- "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus"},
+ "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "retro": "fable", "retro_check": "sonnet"},
  "docs": {
   "knowledge": "docs/steps/{step}.md",
   "genre": "docs/genres/{genre}/{step}.md",

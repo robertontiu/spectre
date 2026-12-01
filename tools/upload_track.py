@@ -39,7 +39,7 @@ route uses RENDITION too: site/src/lib/s3.ts, TRACK_OBJECTS):
     <uuid>/ear-overview.png         ear-overview.png
     <uuid>/tools/<path>             build and helper scripts, path in the folder kept
     <uuid>/v2/<path>                a v2 session's state (v2.json, project/<layer>.json, ledger.json,
-                                    scorecard.json, queue.json, original_prompt.md), so --fetch
+                                    scorecard.json, queue.json, retro.json, original_prompt.md), so --fetch
                                     restores a layered project that can be reopened (docs/V2.md 7.4)
 
 What is publishable (only what belongs in the showcase, as the repo used to hold it):
@@ -91,7 +91,7 @@ NAMED = {  # session file -> object name under <uuid>/
 }
 TOOLS = "tools/"
 V2 = "v2/"
-V2_STATE = ("v2.json", "ledger.json", "scorecard.json", "queue.json", "original_prompt.md")
+V2_STATE = ("v2.json", "ledger.json", "scorecard.json", "queue.json", "retro.json", "original_prompt.md")
 REQUIRED = (RENDITION, "journal.md", "readme.md", "project.json")
 HELPERS = (".py", ".sh")
 NEVER = re.compile(r"(^|/)(renders|__pycache__)/|\.wav$", re.I)

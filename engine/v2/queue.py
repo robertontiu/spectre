@@ -502,8 +502,8 @@ def _begin_cmd(sess, unit, it=None, model=None):
 
 
 def next_action(sdir):
-    """What the orchestrator runs now: {"action": ..., ...}. Actions: finish_step, resolve, review, run_step, done,
-    hard_cap."""
+    """What the orchestrator runs now: {"action": ..., ...}. Actions: finish_step, resolve, review, run_step, retro,
+    retro_check, retro_apply (the post-delivery retro, before done or hard_cap: engine/v2/retro.py), done, hard_cap."""
     st, wf = _ctx(sdir)
     sess = st["name"]
     if st.get("current"):
@@ -548,16 +548,18 @@ def next_action(sdir):
         if pss:
             say = (f"pass {pss['n']} ({pss['kind']} from {pss['unit']}) is complete: deliver the candidate with the "
                    "A/B to the owner; nothing is published before their approval by ear (AGENTS.md rule 11)")
-        return {"action": "done", "say": say, "open_items": Q["open_items"], "pass": pss["n"] if pss else 1}
+        term = {"action": "done", "say": say, "open_items": Q["open_items"], "pass": pss["n"] if pss else 1}
+        return _retro_first(sdir, st, wf, term)
     if _SS().runs_used(st) >= cap:
         left = [i for i in Q["items"] if i["status"] in ("pending", "held")]
         for i in left:
             i["status"] = "dropped"
             add_open_item(Q, i["unit"], f"not run (hard cap): {i.get('spec')}", "hard_cap", i["id"])
         save(sdir, Q)
-        return {"action": "hard_cap", "say": f"hard cap reached ({cap} steps run"
+        term = {"action": "hard_cap", "say": f"hard cap reached ({cap} steps run"
                 + (f" in pass {pss['n']}" if pss else "") + "): the track ends here",
                 "open_items": Q["open_items"], "not_run": [first] if first else []}
+        return _retro_first(sdir, st, wf, term)
     if pick:
         u = pick["unit"]
         frm = None
@@ -595,6 +597,12 @@ def running_allow(sdir, unit):
     Q = load(sdir)
     it = next((i for i in Q["items"] if i["status"] == "running" and i["unit"] == unit), None)
     return list((it or {}).get("allow", []))
+
+
+def _retro_first(sdir, st, wf, term):
+    """Before done or hard_cap: this pass's retro (engine/v2/retro.py), unless it has run."""
+    from . import retro as RT
+    return RT.pending_action(sdir, st, wf, term) or term
 
 
 def resolver_model(wf):

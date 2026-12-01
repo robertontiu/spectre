@@ -23,6 +23,7 @@ Status: written 2026-11-30 for the v2 build. Research basis: [docs/v2/producer-w
 | merge | Song = Harmony + Melody | [song.md](song.md) | [review/song.md](review/song.md) | `harmony`, `melody` |
 | merge | Loop = Palette + Groove + the hook | [loop.md](loop.md) | [review/loop.md](review/loop.md) | `palette`, `groove` (and `melody` for the hook where the genre's workflow says so) |
 | merge | any other 2-3 step merge in a genre's row (`[D+X]`, `[G+H]`, `[P+A]`, ...) | [merge.md](merge.md) | the reviewer docs of the merged steps | the layers of the merged steps |
+| after | The retro (lessons after delivery, not a step) | [retro.md](retro.md) | none (the creativity check, prompts/v2/retro-check.md) | none: writes rules into these docs |
 
 A merged step reads [merge.md](merge.md) (how any merge works: ownership, checks, the one ledger block, the review), its own merge doc where it has one (Song, Loop), **and** the docs of every step it merges. A merge doc holds only what the merge adds; merge.md holds no rules of its own.
 
