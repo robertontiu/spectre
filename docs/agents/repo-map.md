@@ -175,6 +175,8 @@ tools/
   test_checks.py  the check registry tests on synthetic fixtures: config forms and resolution, statuses, base and
                   genre configs against the registry, views, step-end wiring, docs_lint; test_checks_<group>.py: a
                   genre group's checks on their own fixtures
+  agent_usage.py  tokens, minutes and list-price cost of one sub-agent run from its transcript; --fill writes them into
+                  a v2 scorecard entry (V2 7.5, 10)
   docs_lint.py    lints docs/steps and docs/genres against the registry and reviewer goals (rule ids and tags, goals,
                   drift against docs/review-goals.lock.json, [tool] checks, overrides, workflows, pools); CI
                   .github/workflows/checks.yml
