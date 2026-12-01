@@ -438,7 +438,7 @@ def test_folk_strands_resolve():
         assert set(CF.genre_config(g)["checks"]["brief.fields"][1]["strands"]) == set(names)
     # the v1 joc strands of the split genres master as those genres
     assert MA.resolve_settings("joc", strand="fanfare")[1]["target"] == "fanfare_band"
-    assert MA.resolve_settings("joc", strand="transylvania_strings")[1]["lufs"] == -15.0
+    assert MA.resolve_settings("joc", strand="transylvania_strings")[1]["lufs"] == -16.5  # owner, 2026-12-01
 
 
 def test_settings_from_genre_strand():

@@ -20,7 +20,7 @@ The owner decided on 2026-12-01 ("Split now") that this scene, until then a mast
 | Detail | [detail.md](detail.md) (skipped) | | |
 | 10 Mix | [mix.md](mix.md) | [review/mix.md](review/mix.md) | one room |
 | 11 Holistic | [holistic.md](holistic.md) | [review/holistic.md](review/holistic.md) | nothing genre-specific |
-| 12 Master | [master.md](master.md) | [review/master.md](review/master.md) | target `transylvania_strings`, -15 LUFS |
+| 12 Master | [master.md](master.md) | [review/master.md](review/master.md) | target `transylvania_strings`, -16.5 LUFS |
 | Reference | [reference.md](reference.md) | | sources, catalogue measurements, the Romanian research carried over |
 
 ## Rules per step
@@ -43,7 +43,7 @@ The owner decided on 2026-12-01 ("Split now") that this scene, until then a mast
 
 Both tests of V2 2.3 hold against its two nearest neighbours.
 - **Workflow.** Against `joc_tiganesc` (`B → (P) → M → H → [G+A] → F → X`): here Form comes before Harmony and before the band, because every dance of the cycle has its own accompaniment rhythm and tempo and the chords thin as the tempo rises; the accompaniment has three sourced rhythms fixed by the dance, not one țiitură for the piece; there is no drum, no plucked afterbeat. Against `romanian` (folk material in a trap beat): no beat grid, no kit, no 808, no Detail step.
-- **Measured targets.** Its own curve (`transylvania_strings`, 38 tracks) at -15 LUFS, against `joc_taraf` at -13 and `ro_fusion` at -11: the scene's records read 2-3.5 dB lighter at 50-183 Hz and 2.5-3.5 dB brighter at 5-10 kHz than the taraf's ([reference.md](reference.md)).
+- **Measured targets.** Its own curve (`transylvania_strings`, 38 tracks) at -16.5 LUFS, against `joc_taraf` at -13 and `ro_fusion` at -11: the scene's records read 2-3.5 dB lighter at 50-183 Hz and 2.5-3.5 dB brighter at 5-10 kHz than the taraf's ([reference.md](reference.md)).
 - **Idiom.** The kontra's major-chord mixtures under modal tunes, the limping slow dances and the three kontra rhythms exist in no other genre of the repo.
 
 ## Strands
@@ -88,7 +88,7 @@ Default: the violin. Wordless whoops and calls are instruments in every mode. `v
 
 1. **The kontra and the bowed bass do not exist as instruments.** Both are declared stand-ins. This is the largest gap: the kontra is the genre's signature sound. A track made before a kontra model exists is a test of the workflow more than of the sound.
 2. **The target is a proxy in kind.** No village-band recording has open data; the curve stands on four albums of two revival bands (38 tracks, 1986-1997, no lossless file). Four village tracks point darker and fuller in the low mids. A real target needs bought village records measured locally (`tools/refcurve.py measure`), for example the Fonó "Új Pátria" series or the Ethnophonie records.
-3. **Loudness for the owner.** -15 LUFS is kept from v1; the measurements split (-16.5 revival albums, -13.3 four village tracks). True peak, loudness range, PLR and width are unmeasured for this music; their thresholds are hand-tuned.
+3. **Loudness: decided.** -16.5 LUFS, the revival albums' median (owner, 2026-12-01; it was -15 from v1). The four village tracks measure -13.3. True peak, loudness range, PLR and width are unmeasured for this music; their thresholds are hand-tuned.
 4. **The limping pulse** is written through a section `metre` or a ten-step chord grid; melodic notes still sit on sixteenths of an even bar (the engine's known limit for asymmetric metres). No track has tried it. Pávai's point that the limp is not a ten-eighth metre is recorded in [groove.md](groove.md).
 5. **Form before Harmony is inferred** from two sourced facts ([workflow.md](workflow.md)); no source describes a "workflow" for an oral dance band.
 6. **No Groove + Parts merge doc** in the shared library (as `joc_tiganesc` reports).
@@ -97,7 +97,7 @@ Default: the violin. Wordless whoops and calls are instruments in every mode. `v
 9. **The Romanian side is thinner than the Hungarian.** The rhythm and tempo data come from Hungarian dance-music research (which covers the Romanian dances of the same villages and bands); no Romanian-language source was opened. The 10/16 învârtita of the south and the Romanian cycles' tempos rest on the carried research and on Árendás's village notes.
 10. **No Hungarian singing voice** is approved; sung Hungarian words cannot be made. Shouted verses and whoops have no shout model.
 11. **All new thresholds are uncalibrated**: the 80% rhythm share, the 60% pillar-root share, the ornament band, the bass's 70%, the event warnings. No session exists to run them on.
-12. **The v1 strand is an alias (2026-12-01).** `joc --strand transylvania_strings` (engine/genres.json) now masters as this genre (target `transylvania_strings`, same -15 LUFS and `eq` 0.3; until then the interim proxy `ro_transylvania_revival`); `joc_tiganesc` and `romanian` no longer list the strand and point here. Removing the alias altogether is left to the owner; no session used it.
+12. **The v1 strand is an alias (2026-12-01).** `joc --strand transylvania_strings` (engine/genres.json) now masters as this genre (target `transylvania_strings`, -16.5 LUFS since the owner's decision, -15 before, and `eq` 0.3; until then the interim proxy `ro_transylvania_revival`); `joc_tiganesc` and `romanian` no longer list the strand and point here. Removing the alias altogether is left to the owner; no session used it.
 
 ## Sources
 

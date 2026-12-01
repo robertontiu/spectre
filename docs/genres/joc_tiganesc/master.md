@@ -11,7 +11,7 @@ Adds to [docs/steps/master.md](../../steps/master.md). Measurements, curves and 
 | `manele` | `ro_fusion` | -11 | -1 | 0.5 | 14 recordings (thin) agree within 1-3 dB; with an 808 beat use the host genre |
 | `fusion` | `ro_fusion` | -11 | -1 | 0.6 | 138 recordings, 6 artists, 1997-2022 |
 | (`fanfare`) | the genre `fanfare` (`fanfare_band`) | -12 | -1 | 0.5 | not a strand of this genre since 2026-12-01: [../fanfare/master.md](../fanfare/master.md); the v1 name stays in engine/genres.json as an alias that masters as that genre (until then `ro_fanfare`, 105 recordings of one band) |
-| (`transylvania_strings`) | the genre `transylvania_strings` | -15 | -1 | 0.3 | not a strand of this genre since 2026-12-01: [../transylvania_strings/master.md](../transylvania_strings/master.md); the v1 name stays as an alias that masters as that genre (until then the interim proxy `ro_transylvania_revival`) |
+| (`transylvania_strings`) | the genre `transylvania_strings` | -16.5 | -1 | 0.3 | not a strand of this genre since 2026-12-01: [../transylvania_strings/master.md](../transylvania_strings/master.md); the v1 name stays as an alias that masters as that genre (until then the interim proxy `ro_transylvania_revival`) |
 | `acoustic_unmeasured` | `joc_taraf` | -14 | -1 | 0.3 | no data; hand-tuned lighter and quieter |
 | `urban_period` | `joc_taraf` | -13.5 | -1 | 0.3 | period recordings are not a target |
 
@@ -44,7 +44,7 @@ History, kept so old scorecards resolve: the first release of 010 used the borro
 | Check id | What it measures | Default here | Threshold source | Rules |
 |---|---|---|---|---|
 | `master.settings_from_genre` | settings against genres.json `joc` and the strand; a loudness override for `taraf` only within -13 to -12 and with a reason | error | genres.json; reference | R1 |
-| `master.lufs` | per strand: -13, -11, -12, -15, -14, -13.5 | ±0.5 LU; error | table above | R1; master.general.R2 |
+| `master.lufs` | per strand: -13, -11, -12, -16.5, -14, -13.5 | ±0.5 LU; error | table above | R1; master.general.R2 |
 | `master.true_peak` | -1 dBTP | error | reference | master.general.R3 |
 | `spectrum.target_dev` | top-end deviation | at most 2 dB at 1-6.4 kHz; 6 dB above (`taraf`); warn | reference; hand-tuned | master.general.R4 |
 | `master.lra` | loudness range | at least 6 LU; warn | Sage Audio via reference | master.general.R5 |
