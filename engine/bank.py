@@ -4,7 +4,8 @@ FluidSynth (SF2/SF3), with our own synths as the fallback.
 Three files hold it (docs/MANUAL.md "Bank instruments"):
   engine/third_party.json   the LIBRARIES, each recorded once like every other third-party resource: licence (SPDX id,
                             where and when it was checked, attribution text), author, source page, direct links, size,
-                            sha256 pinned per downloaded file, and a "bank" block (format, title, quality rating per role)
+                            sha256 pinned per downloaded file (the list in engine/bank_files/<id>.json, read through
+                            engine/manifest.py), and a "bank" block (format, title, quality rating per role)
   engine/bank.json          the allowed licences and the INSTRUMENT DEFINITIONS: a source (a library's SFZ or SF2 file,
                             or one of our synths), an articulation set and a processing preset
   engine/genres/<genre>/pool.json   a genre's POOL: the definitions it uses, the role each fills, genre overrides of the

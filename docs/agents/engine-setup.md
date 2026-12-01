@@ -33,7 +33,7 @@ Sung words (`singer`) use DiffSinger voicebanks, neural models trained on singer
 
 ## Instrument bank: sampled libraries, players, storage (since 2026-11-30)
 
-The instrument bank (docs/V2.md section 8; how a project plays it: docs/MANUAL.md "Bank instruments") plays third-party sampled instruments. Libraries are listed in `engine/third_party.json` like every other resource (`root: "bank"`, sha256 pinned per file), definitions in `engine/bank.json`, genre pools in `engine/genres/<genre>/pool.json`. Commands: `python3 tools/engine_assets.py bank <command>` (the list is in `tools/bank_assets.py`'s docstring).
+The instrument bank (docs/V2.md section 8; how a project plays it: docs/MANUAL.md "Bank instruments") plays third-party sampled instruments. Libraries are listed in `engine/third_party.json` like every other resource (`root: "bank"`, sha256 pinned per file in `engine/bank_files/<id>.json`; read it through `engine/manifest.py`, never `json.load` directly), definitions in `engine/bank.json`, genre pools in `engine/genres/<genre>/pool.json`. Commands: `python3 tools/engine_assets.py bank <command>` (the list is in `tools/bank_assets.py`'s docstring).
 
 **Players.** Both are third-party resources in `engine/third_party.json` (`system`), loaded through ctypes:
 

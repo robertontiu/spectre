@@ -24,6 +24,9 @@ engine/
   third_party.json  every third-party resource (voicebanks, vocoder, Whisper models, reference recordings, the
                   instrument bank's sampled libraries and its players sfizz and FluidSynth): licence, official link or
                   manual steps, size, sha256, install location, search hint (tools/engine_assets.py)
+  bank_files/     one file per bank library: its pinned sample files (path, size, sha256, link), named by the
+                  library's entry in third_party.json
+  manifest.py     reads and writes third_party.json with the bank_files lists inline (a lock and atomic writes)
   bank.py         the instrument bank (docs/V2.md section 8; docs/MANUAL.md "Bank instruments"): track types `bank` and
                   `bankkit`, definitions and genre pools resolved, licence checks and validation, MIDI messages
                   (articulations, keyswitches, pedal, legato), the sfizz and FluidSynth players (each render in a child
