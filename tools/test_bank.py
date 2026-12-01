@@ -281,6 +281,43 @@ def messages_keyswitches_legato():
     assert ped and ped[-1][3] == 0
 
 
+@test
+def pitch_articulations_on_the_wheel():
+    """A sampled line can bend (session 028: the sampled archtop had no grace notes, bends or vibrato): `g-2`,
+    `bend`, `scoop`, `fall`, `doit` and `vib` play on the pitch wheel, scaled to the program's bend_down / bend_up."""
+    needs("sfizz")
+    lib = os.path.join(TMP, "sfzbend")
+    os.makedirs(lib, exist_ok=True)
+    sine_wav(os.path.join(lib, "sine.wav"), 440.0, secs=3.0)
+    open(os.path.join(lib, "inc.sfz"), "w").write("<global> bend_up=1200 bend_down=-1200\n")
+    open(os.path.join(lib, "b.sfz"), "w").write('#include "inc.sfz"\n<region> sample=sine.wav pitch_keycenter=69 '
+                                                "ampeg_release=0.05\n")
+    open(os.path.join(lib, "plain.sfz"), "w").write("<region> sample=sine.wav pitch_keycenter=69\n")
+    assert B.sfz_bend_cents(os.path.join(lib, "b.sfz")) == (-1200.0, 1200.0)
+    assert B.sfz_bend_cents(os.path.join(lib, "plain.sfz")) == (-200.0, 200.0)
+    d = {"kind": "tonal", "range": ["A0", "C8"]}
+    inst = {"type": "bank", "def": "t", "_preset": {}}
+    evs = [dict(t=0.0, midi=69, dur=1.0, vel=0.8, art=["g-2"]), dict(t=1.2, midi=69, dur=1.2, vel=0.8, art=["vib+50"]),
+           dict(t=2.6, midi=69, dur=0.3, vel=0.8)]
+    ms = B.messages("x", inst, d, evs, 120, SR * 4)
+    assert [m for m in ms if m[1] == "pw"], "no pitch-wheel messages"
+    assert B.pitch_arts(["stac", "g=C5", "fall-3"]) == {"g": "=C5", "fall": "-3"}
+    y = B.run_player(dict(player="sfizz", path=os.path.join(lib, "b.sfz"), sr=SR, total_n=SR * 4, msgs=ms,
+                          tune_hz=440.0, bank=0, program=0, channel=0))[0]
+
+    def at(t0, t1):
+        return f0(y[int(t0 * SR):int(t1 * SR)], 200, 1000)
+    assert abs(cents(at(0.005, 0.055), 392.0)) < 30, at(0.005, 0.055)       # the grace: G4 on the same pluck
+    assert abs(cents(at(0.2, 0.9), 440.0)) < 5, at(0.2, 0.9)                 # then the note
+    vib = [cents(at(t, t + 0.04), 440.0) for t in np.arange(1.45, 2.3, 0.02)]
+    assert max(vib) - min(vib) > 50 and abs(np.mean(vib)) < 15, [round(v) for v in vib]
+    assert abs(cents(at(2.62, 2.88), 440.0)) < 5                              # the wheel is back at 0
+    ms2 = B.messages("x", inst, d, [dict(t=0.0, midi=69, dur=1.0, vel=0.8, art=["fall-3"])], 120, SR * 2)
+    y2 = B.run_player(dict(player="sfizz", path=os.path.join(lib, "b.sfz"), sr=SR, total_n=SR * 2, msgs=ms2,
+                           tune_hz=440.0, bank=0, program=0, channel=0))[0]
+    assert abs(cents(f0(y2[int(0.97 * SR):int(1.0 * SR)], 200, 1000), 440.0) + 300) < 40   # fallen 3 semitones
+
+
 
 @test
 def parts_split_by_key():

@@ -126,7 +126,7 @@
    "articulations": {"pickup": {"cc": [100, 0]}, "blend": {"cc": [100, 64]}, "mic": {"cc": [100, 127]}},
    "preset": {"articulation": "pickup", "gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
    "roles": ["guitar", "archtop_guitar"],
-   "about": "The library's main program. Articulations set its Blend control (CC 100): `pickup` is the magnetic pickup alone (the electric jazz-guitar sound, the default), `mic` the microphone on the body, `blend` half of each. Range: the SFZ's keys 33-91. Preset values hand-tuned (librarian, 2026-12-01)."
+   "about": "The library's main program. Articulations set its Blend control (CC 100): `pickup` is the magnetic pickup alone (the electric jazz-guitar sound, the default), `mic` the microphone on the body, `blend` half of each. Range: the SFZ's keys 33-91. Bends, scoops, grace notes and vibrato play on the pitch wheel (MANUAL, bank Articulations), its range read from the SFZ at render time. Preset values hand-tuned (librarian, 2026-12-01)."
   },
   "piano.grand.salamander": {
    "title": "Grand piano (Salamander Grand Piano V3: a Yamaha C5, 16 velocity layers, string resonance and hammer releases)",

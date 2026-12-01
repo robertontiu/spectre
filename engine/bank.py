@@ -681,7 +681,84 @@ def ensure(did, d, lib):
 
 # ------------------------------------------------------------------ note events -> MIDI messages
 
-_ORDER = {"prog": 0, "cc": 1, "ks_off": 2, "off": 3, "ks_on": 4, "on": 5}
+_ORDER = {"prog": 0, "cc": 1, "pw": 1, "ks_off": 2, "off": 3, "ks_on": 4, "on": 5}
+
+# Pitch articulations on a tonal bank instrument, played with the pitch wheel (one wheel per track: it moves every
+# note sounding at that moment, so they suit a single line). Names as on `sax`: `g-2`, `g+1`, `g=C5` a grace note
+# (the note starts at that pitch and moves to its own after PITCH["grace_s"], a hammer-on, pull-off or slide on the
+# same pick); `scoop`, `scoop-2` start below and rise (fast); `bend`, `bend-2` a string bend up into the note (picked
+# below, bent up); `fall`, `fall-3` and `doit`, `doit+2` leave the end; `vib`, `vib+30` vibrato (depth in cents).
+# Every time and depth here is hand-tuned [H]: no measurement of jazz-guitar bends or vibrato was found.
+PITCH = {"grace_s": 0.06, "grace_move_s": 0.012, "scoop_s": 0.08, "scoop": -1.0, "bend_wait_s": 0.03,
+         "bend_s": 0.15, "bend": -1.0, "fall_s": 0.25, "fall": -5.0, "doit": 5.0, "vib_cents": 20.0,
+         "vib_hz": 5.5, "vib_delay_s": 0.12, "vib_fade_s": 0.1, "step_s": 0.005}
+_PITCH_ART = re.compile(r"^(vib|scoop|bend|fall|doit|g)([+\-=].*)?$")
+
+
+def pitch_arts(art):
+    """The pitch articulations of a note's articulation list -> {name: value or True}; other names are left out."""
+    out = {}
+    for a in art or []:
+        m = _PITCH_ART.match(a.strip())
+        if m:
+            out[m.group(1)] = m.group(2) or True
+    return out
+
+
+def _semis(v, default, base=None):
+    if v is True or v in (None, ""):
+        return float(default)
+    if isinstance(v, str) and v.startswith("="):
+        return float(note_number(v[1:]) - base)
+    return float(v)
+
+
+def pitch_curve(pa, k, dur):
+    """(times from the note's start in s, semitones off the note) for a note's pitch articulations, or None."""
+    if not pa:
+        return None
+    P = PITCH
+    t = np.arange(0.0, dur + 1e-9, P["step_s"])
+    y = np.zeros_like(t)
+    rc = lambda x: 0.5 - 0.5 * np.cos(np.pi * np.clip(x, 0.0, 1.0))
+    if "g" in pa:
+        g = _semis(pa["g"], -1, k)
+        y += g * (1 - rc((t - P["grace_s"]) / P["grace_move_s"]))
+    if "scoop" in pa:
+        y += _semis(pa["scoop"], P["scoop"]) * (1 - rc(t / P["scoop_s"]))
+    if "bend" in pa:
+        y += _semis(pa["bend"], P["bend"]) * (1 - rc((t - P["bend_wait_s"]) / P["bend_s"]))
+    for name in ("fall", "doit"):
+        if name in pa:
+            ln = min(P["fall_s"], dur / 2)
+            y += _semis(pa[name], P[name]) * rc((t - (dur - ln)) / ln)
+    if "vib" in pa:
+        c = _semis(pa["vib"], P["vib_cents"]) / 100
+        y += c * rc((t - P["vib_delay_s"]) / P["vib_fade_s"]) * np.sin(2 * np.pi * P["vib_hz"] *
+                                                                       np.maximum(t - P["vib_delay_s"], 0))
+    return t, y
+
+
+def sfz_bend_cents(path, defines=None, depth=0):
+    """(down, up) pitch-wheel range in cents of an SFZ program: its bend_down / bend_up (the most common value,
+    #includes followed), else the SFZ default (-200, 200)."""
+    def walk(p, d):
+        try:
+            s = open(p, errors="replace").read()
+        except OSError:
+            return ""
+        for k, v in (defines or {}).items():
+            s = s.replace("$" + k, str(v))
+        if d < 8:
+            for inc in re.findall(r'#include\s+"([^"]+)"', s):
+                s += "\n" + walk(os.path.join(os.path.dirname(path), inc), d + 1)
+        return s
+    s = walk(path, depth)
+    out = []
+    for key, dflt in (("bend_down", -200.0), ("bend_up", 200.0)):
+        v = re.findall(rf"\b{key}=(-?\d+(?:\.\d+)?)", s)
+        out.append(float(max(set(v), key=v.count)) if v else dflt)
+    return tuple(out)
 _warned = set()
 
 
@@ -774,12 +851,14 @@ def messages(name, inst, d, evs, bpm, total_n, kit=False):
             for a in e.get("art") or []:
                 if a in arts:
                     want = a
+                elif _PITCH_ART.match(a.strip()):
+                    pass                                   # played with the pitch wheel (below)
                 else:
                     _warn(f"art-{name}-{a}", f"warning: track '{name}': articulation {a!r} is not in {inst['def']}'s "
                           f"set {sorted(arts)}; ignored")
             want = want or p.get("articulation")
             notes.append(dict(t=e["t"], end=e["t"] + max(e["dur"], 0.02), k=k, v=velocity(e["vel"], p),
-                              glide=e.get("glide"), art=want))
+                              glide=e.get("glide"), art=want, pa=pitch_arts(e.get("art"))))
         leg = float(p.get("legato_ms", 10)) / 1000
         for i, n in enumerate(notes):  # a glided note: the one before it is still held when it starts
             if n["glide"] and i and notes[i - 1]["end"] >= n["t"] - 0.05:
@@ -801,6 +880,25 @@ def messages(name, inst, d, evs, bpm, total_n, kit=False):
             put(n["end"], "off", n["k"])
             if held:
                 put(n["end"], "ks_off", note_number(arts[current]["keyswitch"]))
+        wheel = 0.0
+        for i, n in enumerate(notes):  # pitch articulations: the wheel, set before the note-on, back to 0 after
+            pc = pitch_curve(n["pa"], n["k"], n["end"] - n["t"])
+            if pc is None:
+                if wheel:
+                    put(n["t"], "pw", 0.0)
+                    wheel = 0.0
+                continue
+            if any(m is not n and m["t"] < n["end"] and m["end"] > n["t"] for m in notes):
+                _warn(f"pw-{name}", f"warning: track '{name}': a pitch articulation (vib, g, scoop, bend, fall, "
+                      "doit) on a note that overlaps another: the pitch wheel moves every sounding note of the track")
+            for tt, y in zip(*pc):
+                if abs(y - wheel) > 1e-4 or tt == 0:
+                    put(n["t"] + tt - (0.001 if tt == 0 else 0), "pw", float(y))
+                    wheel = float(y)
+            nxt = notes[i + 1]["t"] if i + 1 < len(notes) else n["end"] + 0.5
+            if wheel:
+                put(min(n["end"] + 0.3, nxt - 0.001), "pw", 0.0)   # after the release has mostly gone
+                wheel = 0.0
         ped = p.get("pedal")
         if ped and notes:
             beats = {"beat": 1, "bar": 4}.get(ped, ped)
@@ -934,6 +1032,7 @@ def _play_sfizz(job):
                      ("sfizz_send_hd_note_off", [ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_float]),
                      ("sfizz_send_cc", [ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int]),
                      ("sfizz_send_program_change", [ctypes.c_void_p, ctypes.c_int, ctypes.c_int]),
+                     ("sfizz_send_hd_pitch_wheel", [ctypes.c_void_p, ctypes.c_int, ctypes.c_float]),
                      ("sfizz_render_block", [ctypes.c_void_p, ctypes.POINTER(ctypes.POINTER(ctypes.c_float)),
                                              ctypes.c_int, ctypes.c_int])):
         getattr(L, fn).argtypes = args
@@ -955,6 +1054,7 @@ def _play_sfizz(job):
         text = b"<control> hint_ram_based=1\n" + open(job["path"], "rb").read()
         if not L.sfizz_load_string(s, job["path"].encode(), text) or L.sfizz_get_num_regions(s) == 0:
             raise RuntimeError(f"sfizz could not load {job['path']}")
+        bend = job.get("bend_cents") or sfz_bend_cents(job["path"], job.get("defines"))
         n = job["total_n"]
         out = np.zeros((2, n), dtype=np.float32)
         bl, br = np.zeros(BLOCK, dtype=np.float32), np.zeros(BLOCK, dtype=np.float32)
@@ -975,6 +1075,13 @@ def _play_sfizz(job):
                     L.sfizz_send_cc(s, dl, int(a), int(v))
                 elif kind == "prog":
                     L.sfizz_send_program_change(s, dl, int(a))
+                elif kind == "pw":   # semitones -> the wheel's -1..1 over the program's bend_down / bend_up
+                    c = 100.0 * float(a)
+                    r = bend[1] if c >= 0 else -bend[0]
+                    if abs(c) > r + 1e-6:
+                        print(f"bank: a pitch articulation of {c:+.0f} cents is past the program's bend range "
+                              f"({bend[0]:+.0f}/{bend[1]:+.0f} cents): clipped", file=sys.stderr)
+                    L.sfizz_send_hd_pitch_wheel(s, dl, float(np.clip(c / r, -1.0, 1.0)) if r else 0.0)
                 i += 1
                 sent = True
             if not sent and L.sfizz_get_num_active_voices(s) == 0 and (i >= len(msgs) or msgs[i][0] >= b0 + m):
@@ -1001,6 +1108,7 @@ def _play_fluidsynth(job):
            "fluid_synth_sfload": ([vp, cc, ci], ci), "fluid_synth_program_select": ([vp, ci, ci, ci, ci], ci),
            "fluid_synth_noteon": ([vp, ci, ci, ci], ci), "fluid_synth_noteoff": ([vp, ci, ci], ci),
            "fluid_synth_cc": ([vp, ci, ci, ci], ci), "fluid_synth_get_active_voice_count": ([vp], ci),
+           "fluid_synth_pitch_bend": ([vp, ci, ci], ci), "fluid_synth_pitch_wheel_sens": ([vp, ci, ci], ci),
            "fluid_synth_set_interp_method": ([vp, ci, ci], ci),
            "fluid_synth_activate_octave_tuning": ([vp, ci, ci, cc, ctypes.POINTER(cd), ci], ci),
            "fluid_synth_activate_tuning": ([vp, ci, ci, ci, ci], ci),
@@ -1026,6 +1134,7 @@ def _play_fluidsynth(job):
         if L.fluid_synth_program_select(syn, ch, sf, int(job["bank"]), int(job["program"])) != 0:
             raise RuntimeError(f"{job['path']} has no preset bank {job['bank']} program {job['program']}")
         L.fluid_synth_set_interp_method(syn, -1, 7)  # 7th-order interpolation (offline quality)
+        L.fluid_synth_pitch_wheel_sens(syn, ch, 12)  # the wheel spans an octave each way (pitch articulations)
         cents = 1200 * np.log2(float(job["tune_hz"]) / 440.0)
         if abs(cents) > 1e-9:
             arr = (cd * 12)(*([cents] * 12))
@@ -1059,6 +1168,8 @@ def _play_fluidsynth(job):
                     L.fluid_synth_cc(syn, ch, int(a), int(v))
                 elif kind == "prog":
                     L.fluid_synth_program_select(syn, ch, sf, int(job["bank"]), int(a))
+                elif kind == "pw":   # semitones over a 12-semitone wheel (set below)
+                    L.fluid_synth_pitch_bend(syn, ch, int(np.clip(round(8192 + float(a) / 12 * 8192), 0, 16383)))
                 i += 1
         render_to(n)
         return out
