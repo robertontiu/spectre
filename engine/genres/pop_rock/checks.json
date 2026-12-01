@@ -138,12 +138,19 @@
   "mix.lead_level": [
    "warn",
    {
-    "range_db": [
-     -1,
-     0.5
-    ]
+    "range_db": null,
+    "range_by_kind": {
+     "chorus": [
+      -1,
+      0.5
+     ],
+     "verse": [
+      -1,
+      2
+     ]
+    }
    },
-   "mix.md R1: -1 to +0.5 LU in choruses (Gerdes & Siedenburg 2023); the solo strands' +1 to +3.5 in the strands block"
+   "mix.md R1: -1 to +0.5 LU in choruses (Gerdes & Siedenburg 2023), verses up to +2 LU (the -1 floor carried from the chorus, hand-tuned); other kinds not judged; the solo strands' +1 to +3.5 in the strands block"
   ],
   "mix.width": [
    "warn",
@@ -372,7 +379,21 @@
    "mix.wet_dry": [
     "warn",
     null,
-    "mix.md R4; warn because the engine estimates the ratio from sends (calibrated on session 009), not measures it"
+    "mix.md R4; measured (window renders with and without sends); warn because the 12-15 dB range was measured on a sung lead (session 009) and is not confirmed for an instrument lead"
+   ],
+   "mix.bus_compression": [
+    "warn",
+    {
+     "max_ratio": 2,
+     "max_gr_db": 3,
+     "by_kind": {
+      "drums": {
+       "max_ratio": 4,
+       "max_gr_db": 5
+      }
+     }
+    },
+    "mix.md R6, R10: bus and mix-bus compression 2:1 taking 2-3 dB (reference.md 'Glue', 'How to build'); a drum bus up to 4:1 moving 4-5 dB (reference.md D table: CLA, SOS 2007)"
    ]
   },
   "master": {
@@ -440,9 +461,10 @@
       "range_db": [
        1,
        3.5
-      ]
+      ],
+      "range_by_kind": null
      },
-     "mix.md R1: a solo-artist strand +1 to +3.5 LU (Gerdes & Siedenburg 2023)"
+     "mix.md R1: a solo-artist strand +1 to +3.5 LU in every section (Gerdes & Siedenburg 2023)"
     ]
    }
   },
@@ -466,9 +488,10 @@
       "range_db": [
        1,
        3.5
-      ]
+      ],
+      "range_by_kind": null
      },
-     "mix.md R1: a solo-artist strand +1 to +3.5 LU (Gerdes & Siedenburg 2023)"
+     "mix.md R1: a solo-artist strand +1 to +3.5 LU in every section (Gerdes & Siedenburg 2023)"
     ],
     "master.lra": [
      "warn",

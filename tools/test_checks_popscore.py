@@ -665,6 +665,26 @@ def test_dropout_depth():
     assert run("detail.dropout_depth", P, step="detail", meta=shallow)["fail"]
 
 
+def test_dropout_depth_hears_returns_and_silence_exits():
+    # a full drop-out at the end of the verse: the kick drops 50 dB, but a return's tail plays through it
+    P = project()
+    P["arrangement"][1]["exit"] = {"cut": {"beats": 1, "tracks": "all"}}
+    v_end = secs_meta(P)["sections"][1]["end"]
+    beat = 60.0 / P["bpm"]
+    meta = secs_meta(P, rms={"kick": lambda t: 1e-3 if v_end - beat <= t < v_end else 0.3})
+    n = len(meta["stems_rms"]["kick"])
+    meta["k_rms"] = {"tracks": {"kick": meta["stems_rms"]["kick"]}, "buses": {},
+                     "returns": {"(plate)": [0.05] * n}}
+    r = run("detail.dropout_depth", P, step="detail", meta=meta)
+    assert r["fail"] and any("return (plate)" in i for i in r["items"]), r
+    meta["k_rms"]["returns"]["(plate)"] = [0.0 if v_end - beat <= i * 0.05 < v_end else 0.05 for i in range(n)]
+    assert not run("detail.dropout_depth", P, step="detail", meta=meta)["fail"]
+    # a silence exit gates the mix, not the track: the track's stem still sounds, k_rms (after the gate) does not
+    P["arrangement"][1]["exit"] = {"silence": 1}
+    meta["stems_rms"]["kick"] = [0.3] * n
+    assert not run("detail.dropout_depth", P, step="detail", meta=meta)["fail"]
+
+
 def test_sweetening_level():
     P = project()
     P["tracks"]["tamb"] = {"inst": {"type": "shaker"}, "role": "perc"}
@@ -752,15 +772,37 @@ def test_lead_slot():
     assert run("mix.lead_slot", P, step="mix", genre="pop_rock")["fail"]
 
 
-def test_wet_dry():
+def test_wet_dry_measures_and_compares_with_the_band(monkeypatch, tmp_path):
+    """`mix.wet_dry` (029, G10): measured by window renders of the peak section with only the lead's, then only the
+    band's sends (K-weighted gated loudness of dry against returns), the lead compared with the band first: the
+    12-15 dB range applies only where the lead is wetter than the band or the brief asks for distance. The old
+    estimate (send level and the shared reverb's return_db) read a dry lead out of range and failed it."""
     P = project()
-    assert run("mix.wet_dry", P, step="mix", genre="pop_rock").get("skip")
-    P["tracks"]["lead"]["send_reverb"] = 0.18   # about 13.4 dB under after the 1.5 dB offset
-    P["tracks"]["pad"]["send_reverb"] = 0.3
-    r = run("mix.wet_dry", P, step="mix", genre="pop_rock")
-    assert not r["fail"] and 12 <= r["value"]["lead_under_db"] <= 15, r
-    P["tracks"]["lead"]["send_reverb"] = 0.6
-    assert run("mix.wet_dry", P, step="mix", genre="pop_rock")["fail"]
+    P["arrangement"][0]["play"] = ["tune", "chords"]
+    P["arrangement"][1]["play"] = ["tune", "low", "chords"]
+    P["mix"] = {"returns": {"plate": {"type": "reverb", "size": 0.6, "return_db": -6}}}
+    meta = secs_meta(P, rms={"lead": 0.1, "pad": 0.1})
+    meta["stems_rms"]["pad"] = [0.1] * len(meta["stems_rms"]["pad"])
+    pj = tmp_path / "v001.project.json"
+    p = CF.effective("mix.wet_dry", "mix", "pop_rock")["params"]
+
+    def check(lead_send, pad_send, marks=None):
+        P["tracks"]["lead"]["sends"] = {"plate": lead_send}
+        P["tracks"]["pad"]["sends"] = {"plate": pad_send}
+        pj.write_text(json.dumps(P))
+        c = ctx_of(P, marks=marks, step="mix", genre="pop_rock", meta=meta)
+        monkeypatch.setattr(type(c), "render", property(lambda self: {"project": str(pj), "ver": "v001"}))
+        return RG.get("mix.wet_dry").fn(c, "mix", p)
+    r = check(0.05, 0.3)                       # a dry lead in a wet band: no wetter, the range does not apply
+    v = r["value"]
+    assert not r["fail"] and v["lead_under_db"] > v["band_under_db"] + 6, r
+    assert "does not apply" in r["note"], r
+    r = check(0.05, 0.3, marks={"mix": {"lead_distance": "a voice heard from across the room"}})
+    assert r["fail"] and "range applied: the brief asks for distance" in r["note"], r
+    r = check(0.6, 0.05)                       # a lead far wetter than its band: judged, and too wet
+    v = r["value"]
+    assert r["fail"] and v["lead_under_db"] < v["band_under_db"] and "wetter than its band" in r["note"], r
+    assert any("wetter than the band" in i or "under its dry signal" in i for i in r["items"]), r
 
 
 def test_bus_compression():
@@ -770,6 +812,26 @@ def test_bus_compression():
     assert not run("mix.bus_compression", P, step="mix", genre="chamber_score")["fail"]
     P["mix"]["fx"][0]["ratio"] = 4
     assert run("mix.bus_compression", P, step="mix", genre="chamber_score")["fail"]
+
+
+def test_bus_compression_pop_rock():
+    # pop_rock runs it (mix.md R10): 2:1 and 3 dB on a band bus, a drum-only bus up to 4:1 and 5 dB
+    eff = CF.effective("mix.bus_compression", "mix", "pop_rock")
+    assert eff["severity"] == "warn", eff
+    assert "mix.bus_compression" in CF.ids_for(["mix"], "pop_rock")
+    P = project()
+    P["tracks"]["kick"]["bus"] = P["tracks"]["snare"]["bus"] = "kit"
+    P["tracks"]["pad"]["bus"] = "band"
+    P["buses"] = {"kit": {"fx": [{"type": "comp", "ratio": 4}]}, "band": {"fx": [{"type": "comp", "ratio": 2}]}}
+    p = eff["params"]
+    r = RG.get("mix.bus_compression").fn(ctx_of(P, step="mix", genre="pop_rock"), "mix", p)
+    assert not r["fail"], r
+    P["buses"]["band"]["fx"][0]["ratio"] = 4
+    r = RG.get("mix.bus_compression").fn(ctx_of(P, step="mix", genre="pop_rock"), "mix", p)
+    assert r["fail"] and r["items"] == ["bus band: ratio 4:1 (at most 2:1)"], r
+    P["buses"]["band"]["fx"][0]["ratio"] = 2
+    P["tracks"]["pad"]["bus"] = "kit"   # a pad on the kit bus: no longer a drum bus
+    assert RG.get("mix.bus_compression").fn(ctx_of(P, step="mix", genre="pop_rock"), "mix", p)["fail"]
 
 
 def test_fx_allowed():

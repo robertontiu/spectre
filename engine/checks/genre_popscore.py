@@ -1290,9 +1290,17 @@ def dropout_depth(ctx, step, p):
     if n:
         return n
     ms = {s["name"]: s for s in meta_secs(ctx)}
-    st = (ctx.meta() or {}).get("stems_rms") or {}
+    meta = ctx.meta() or {}
+    kr = meta.get("k_rms") or {}
+    st = (kr.get("tracks") if kr else meta.get("stems_rms")) or {}
     if not st:
         return skip("no stems_rms in the render's meta")
+    hop0 = meta.get("rms_hop", 0.05)
+
+    def env(t):   # the signal as it reaches the mix (k_rms: after the silence exits) or, on an older render, the stem
+        if t in st and len(st[t]):
+            return np.asarray(st[t], float) ** 2, hop0
+        return None, hop0
     bad, vals = [], {}
     for d in ds:
         s = ms.get(d["sec"])
@@ -1303,9 +1311,13 @@ def dropout_depth(ctx, step, p):
         r0 = a - 4 * beat
         names = list(st) if d["tracks"] == "all" else [t for t in d["tracks"] if t in st]
         names = [t for t in names if t not in d["keep"]]
+        extra = {}
+        if kr and d["tracks"] == "all" and not d["keep"]:   # a full drop-out: buses' and returns' tails count too
+            extra = {f"{lab} {n}": v for k, lab in (("buses", "bus"), ("returns", "return"))
+                     for n, v in (kr.get(k) or {}).items()}
         worst = None
-        for t in names:
-            e, hop = A.stem_env(ctx, [t])
+        for t in names + list(extra):
+            e, hop = (np.asarray(extra[t], float) ** 2, hop0) if t in extra else env(t)
             if e is None:
                 continue
             ref, win = A.env_db(e, hop, r0, a - hop), A.env_db(e, hop, a + hop, b)   # frames that straddle a: out
@@ -1317,7 +1329,9 @@ def dropout_depth(ctx, step, p):
                 bad.append(f"{d['sec']} {t}: {drop:.1f} dB under the bar before")
         vals[d["sec"]] = rnd(worst, 1) if worst is not None else None
     return R(vals, p["min_db"], fail=bool(bad), items=bad,
-             note="per stem (tails of the stem included; returns are not stems: listen for them)")
+             note="per track, after the silence exits; in a full drop-out also every bus and return (tails included)"
+             if kr else "per stem (tails of the stem included); this render's meta has no bus or return envelopes: "
+             "render again")
 
 
 # the drum kit's own pieces (kick, snare, hats, ride, crash, toms): Groove's and the drummer's, never an overdub
@@ -1517,38 +1531,118 @@ def lead_slot(ctx, step, p):
              note="the guitar track's or its bus's static EQ (automated cuts are not read)")
 
 
-def wet_under(ctx, t, offset):
-    tr = ctx.tracks.get(t) or {}
-    s = float(tr.get("send_reverb", 0) or 0)
-    sends = tr.get("sends") or {}
-    if not s and sends:
-        s = max(float(v) for v in sends.values())
-    if s <= 0:
-        return None
-    rv = ((ctx.P or {}).get("mix") or {}).get("reverb") or {}
-    return -(20 * math.log10(s) + float(rv.get("return_db", 0) or 0)) - offset
+SEND_KEYS = ("send_reverb", "send_delay", "sends")
+DEVICE_KEYS = ("impact", "crash", "downlifter", "riser", "reverse", "rise")
 
 
-@check("mix.wet_dry")
+def _sends_only(P, keep):
+    """A copy of the project whose sends come only from the tracks and buses in `keep` (the others' static sends
+    and section send rides removed) and with no transition devices (their bus feeds the shared reverb)."""
+    import copy
+    Q = copy.deepcopy(P)
+    for coll in (Q.get("tracks") or {}, Q.get("buses") or {}):
+        for n, tr in coll.items():
+            if n not in keep and isinstance(tr, dict):
+                for k in SEND_KEYS:
+                    tr.pop(k, None)
+    for sec in Q.get("arrangement") or []:
+        for k in ("enter", "exit"):
+            for d in DEVICE_KEYS:
+                (sec.get(k) or {}).pop(d, None)
+        for n, au in (sec.get("auto") or {}).items():
+            if n not in keep and isinstance(au, dict):
+                for k in SEND_KEYS:
+                    au.pop(k, None)
+    return Q
+
+
+def wet_measure(ctx, lead):
+    """The lead's and the band's wet-to-dry figures, measured: two window renders of the peak section (the
+    stem_bands choice), one with only the lead's sends, one with only the band's; in each, BS.1770 gated loudness
+    (A.gated_lufs over the meta's k_rms) of the dry signal minus that of the returns. Lead dry: the lead tracks;
+    band dry: the other tracks on no bus and the top-level buses less the lead. -> {section, lead_under, band_under}
+    (None where that side has no wet or no dry signal)."""
+    def f():
+        import json
+        import clarity as CL
+        import studio as ST
+        P = json.load(open(ctx.render["project"]))
+        meta = ctx.meta()
+        lv = CL.section_levels(meta)
+        sx = max(meta["sections"], key=lambda x: lv[x["name"]])
+        t0, t1 = sx["start"], sx["end"]
+        pre = 2 * 4 * 60.0 / P["bpm"]
+        band = [n for n in list(P.get("tracks") or {}) + list(P.get("buses") or {}) if n not in lead]
+
+        def side(keep, dry_of_lead):
+            _, m = A.ctx_quiet(lambda: ST.render(_sends_only(P, set(keep)), window=(t0, t1), pre_roll=pre))
+            kr, hop, off = m.get("k_rms") or {}, m.get("rms_hop", 0.05), m.get("window_offset", 0.0)
+            sq = {k: {n: np.asarray(v, float) ** 2 for n, v in (kr.get(k) or {}).items()}
+                  for k in ("tracks", "buses", "returns")}
+            allv = [v for d in sq.values() for v in d.values() if len(v)]
+            if not allv:
+                return None
+            n = min(len(v) for v in allv)
+            dry = np.zeros(n)
+            if dry_of_lead:
+                for t in lead:
+                    if t in sq["tracks"]:
+                        dry += sq["tracks"][t][:n]
+            else:
+                trs, bus = P.get("tracks") or {}, P.get("buses") or {}
+                for t, v in sq["tracks"].items():
+                    if t not in lead and not (trs.get(t) or {}).get("bus"):
+                        dry += v[:n]
+                for b, v in sq["buses"].items():
+                    if not (bus.get(b) or {}).get("bus"):
+                        lin = sum((sq["tracks"][t][:n] for t in lead if t in sq["tracks"] and A._reaches(P, t, b)),
+                                  np.zeros(n))
+                        dry += np.maximum(v[:n] - lin, 0.0)
+            wet = sum((v[:n] for r, v in sq["returns"].items() if r != "(fx)"), np.zeros(n))
+            a, b = t0 - off, t1 - off
+            ld, lw = A.gated_lufs(dry, hop, a, b), A.gated_lufs(wet, hop, a, b)
+            return None if ld is None or lw is None else ld - lw
+        return {"section": sx["name"], "lead_under": side(lead, True), "band_under": side(band, False)}
+    return ctx._once(("wet_measure", tuple(lead)), f)
+
+
+def lead_distance(ctx):
+    """The brief's ask for a distant lead, recorded by the mix step as `mix.marks.lead_distance` (the brief's own
+    words)."""
+    return ctx.marks("mix").get("lead_distance")
+
+
+@check("mix.wet_dry", needs=("render",))
 def wet_dry(ctx, step, p):
     lt = [t for t in ctx.lead_tracks()]
     if not lt:
         return skip("no lead")
-    w = [x for x in (wet_under(ctx, t, p["offset_db"]) for t in lt) if x is not None]
-    if not w:
-        return skip("the lead has no reverb send")
-    lead = min(w)
-    band = [x for x in (wet_under(ctx, t, p["offset_db"]) for t in ctx.tracks if t not in lt) if x is not None]
-    bd = float(np.median(band)) if band else None
+    n = A.need(ctx)
+    if n:
+        return n
+    w = wet_measure(ctx, lt)
+    lead, bd = w["lead_under"], w["band_under"]
+    if lead is None:
+        return na(f"the lead sends nothing to a return in {w['section']}: dry")
+    dist = lead_distance(ctx)
+    wetter = bd is None or lead < bd
+    val = {"section": w["section"], "lead_under_db": rnd(lead, 1),
+           "band_under_db": rnd(bd, 1) if bd is not None else None}
+    thr = {"range_db": p["range_db"], "max_over_band_db": p["max_over_band_db"]}
+    if not wetter and not dist:
+        return R(val, thr, fail=False,
+                 note=f"measured in {w['section']} (window renders with only the lead's, then only the band's sends; "
+                      "K-weighted gated loudness): the lead is no wetter than its band, so the range does not apply "
+                      "(mix.general.R16)")
     bad = []
     if not p["range_db"][0] <= lead <= p["range_db"][1]:
-        bad.append(f"lead reverb {lead:.1f} dB under its dry signal, not {p['range_db']}")
+        bad.append(f"lead's returns {lead:.1f} dB under its dry signal, not {p['range_db'][0]:g}-{p['range_db'][1]:g}")
     if bd is not None and bd - lead > p["max_over_band_db"]:
-        bad.append(f"lead {bd - lead:.1f} dB wetter than the band (median {bd:.1f} dB under)")
-    return R({"lead_under_db": rnd(lead, 1), "band_under_db": rnd(bd, 1) if bd is not None else None},
-             {"range_db": p["range_db"], "max_over_band_db": p["max_over_band_db"]}, fail=bool(bad), items=bad,
-             note="estimated from send level and the reverb return (calibrated on session 009: sends 0.16-0.20 "
-                  "read 12.5-14.5 dB under), not measured")
+        bad.append(f"lead {bd - lead:.1f} dB wetter than the band ({bd:.1f} dB under)")
+    why = "the brief asks for distance" if dist else "the lead is wetter than its band"
+    return R(val, thr, fail=bool(bad), items=bad,
+             note=f"measured in {w['section']} (window renders with only the lead's, then only the band's sends; "
+                  f"K-weighted gated loudness); range applied: {why}")
 
 
 COMP_TYPES = ("comp", "glue", "compressor")
@@ -1608,6 +1702,30 @@ def bus_gr(ctx, buses):
     return ctx._once(("bus_gr", tuple(sorted(buses))), f)
 
 
+def bus_members(P, bname):
+    """The tracks that reach a bus, directly or through the buses that feed it."""
+    buses = P.get("buses") or {}
+    out, todo, seen = [], [bname], set()
+    while todo:
+        b = todo.pop()
+        if b in seen:
+            continue
+        seen.add(b)
+        out += [t for t, tr in (P.get("tracks") or {}).items() if (tr or {}).get("bus") == b]
+        todo += [c for c, v in buses.items() if (v or {}).get("bus") == b]
+    return out
+
+
+def bus_limits(ctx, P, bname, p):
+    """(max_ratio, max_gr_db, kind) for one bus: `by_kind.drums` where every track on the bus is a drum, else the
+    check's own max_ratio and max_gr_db."""
+    mem = bus_members(P, bname)
+    k = (p.get("by_kind") or {}).get("drums")
+    if k and mem and all(ctx.is_drum(t) for t in mem):
+        return k.get("max_ratio", p["max_ratio"]), k.get("max_gr_db", p["max_gr_db"]), "drums"
+    return p["max_ratio"], p["max_gr_db"], None
+
+
 @check("mix.bus_compression")
 def bus_compression(ctx, step, p):
     P = ctx.P or {}
@@ -1615,13 +1733,17 @@ def bus_compression(ctx, step, p):
     mixfx = ((P.get("mix") or {}).get("fx") or [])
     bad, vals, notes = [], {}, []
     comp_buses = []
+    lim = {nm: bus_limits(ctx, P, nm[4:], p) for nm in chains}
+    lim["mix bus"] = (p["max_ratio"], p["max_gr_db"], None)
     for nm, fx in list(chains.items()) + [("mix bus", mixfx)]:
         for f in fx:
             if f.get("type") in COMP_TYPES:
                 r = float(f.get("ratio", 4))   # studio.apply_fx's default ratio
                 vals[nm] = {"ratio": r}
-                if r > p["max_ratio"] + 1e-9:
-                    bad.append(f"{nm}: ratio {r:g}:1")
+                if lim[nm][2]:
+                    vals[nm]["limits"] = lim[nm][2]
+                if r > lim[nm][0] + 1e-9:
+                    bad.append(f"{nm}: ratio {r:g}:1 (at most {lim[nm][0]:g}:1)")
                 if nm.startswith("bus "):
                     comp_buses.append(nm[4:])
     if mixfx and any(f.get("type") in COMP_TYPES for f in mixfx):
@@ -1633,8 +1755,9 @@ def bus_compression(ctx, step, p):
             if m is None:
                 continue
             vals[f"bus {b}"].update(gr_mean_db=rnd(m[0], 1), gr_max_db=rnd(m[1], 1))
-            if m[1] > p["max_gr_db"] + 1e-9:
-                bad.append(f"bus {b}: gain reduction up to {m[1]:.1f} dB in {g['section']}")
+            mx = lim[f"bus {b}"][1]
+            if m[1] > mx + 1e-9:
+                bad.append(f"bus {b}: gain reduction up to {m[1]:.1f} dB in {g['section']} (at most {mx:g})")
         notes.append(f"gain reduction measured on 100 ms windows of {g['section']} (window render)")
     elif comp_buses:
         notes.append("no render of these layers: gain reduction not measured, ratio only")

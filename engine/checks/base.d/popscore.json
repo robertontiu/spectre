@@ -414,14 +414,13 @@
      12,
      15
     ],
-    "max_over_band_db": 10,
-    "offset_db": 1.5
+    "max_over_band_db": 10
    },
-   "source": "pop_rock reference.md 'Mixing the voice', note on session 009; the 10 dB bound and the offset (calibrated on 009's sends 0.16-0.20 = 12.5-14.5 dB) hand-tuned",
+   "source": "pop_rock reference.md 'Mixing the voice', note on session 009 (a sung lead: sends 0.16-0.20 measured 12.5-14.5 dB under the dry voice); the 10 dB bound hand-tuned from those; the range is not confirmed for an instrument lead (029)",
    "rules": [
     "mix.pop_rock.R4"
    ],
-   "what": "estimated from send level and reverb return: the lead's reverb under its dry signal, and against the band's median",
+   "what": "measured: two window renders of the peak section, one with only the lead's sends and one with only the band's; K-weighted gated loudness of the dry signal minus that of the returns. The lead is compared with the band first: the range applies only where the lead is wetter than the band, or where the brief asks for distance (mix.marks.lead_distance)",
    "genre_check": true
   },
   "palette.guitar_pair": {

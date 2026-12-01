@@ -1183,13 +1183,14 @@
    "severity": "warn",
    "params": {
     "range_db": null,
+    "range_by_kind": null,
     "comp_range_db": null
    },
    "source": "Gerdes & Siedenburg for voices; per genre otherwise",
    "rules": [
     "mix.general.R7"
    ],
-   "what": "lead stem loudness minus the rest, per section (range_for voice: only a voice lead); comp_range_db: the lead minus the comper where both sound and no soloist is declared",
+   "what": "lead loudness minus the rest of the mix, per section: BS.1770 gated loudness of the render's K-weighted envelopes (rest = tracks on no bus, top-level buses less the lead, returns); range_by_kind {kind: range} by the section's form kind, range_db for the others (range_for voice: only a voice lead); comp_range_db: the lead minus the comper (stem RMS) where both sound and no soloist is declared",
    "primary": "range_db"
   },
   "mix.section_contour": {

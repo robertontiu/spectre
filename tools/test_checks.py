@@ -1032,6 +1032,108 @@ def test_lead_level_reads_the_comper(monkeypatch):
     assert _fn("mix.lead_level")(c, "mix", {"range_db": [1, 3], "range_for": "voice"}).get("na")
 
 
+def test_lead_level_is_k_weighted_per_section_kind(monkeypatch):
+    """`mix.lead_level` (029, G5): the lead against the rest as BS.1770 gated loudness of the render's K-weighted
+    envelopes (`k_rms`: tracks on no bus, top-level buses, returns), with pop_rock's ranges per section kind (chorus
+    -1 to +0.5 LU, verse up to +2). 029 read -3.6 to -2.9 dB of unweighted RMS with the chorus range everywhere."""
+    import checks.audio as AU
+    pats = {"beat": {"bars": 1, "snare": "....x.......x..."}}
+    arr = [{"name": "verse1", "bars": 2, "play": ["beat"]}, {"name": "chorus1", "bars": 2, "play": ["beat"]}]
+    L = _layers(groove={"patterns": pats}, form={"arrangement": arr},
+                mix={"tracks": {"snare": {"bus": "kit"}, "clap": {"bus": "kit"}}, "buses": {"kit": {}}})
+    c = _ctx(L)
+    hop, n = 0.05, 160                           # 120 bpm: 4 s a section, 80 hops each
+    lead = [0.1] * n                             # z = 0.01 (-20.7 LUFS)
+    third = (0.01 / 10 ** 0.15 / 3) ** 0.5       # the rest in three equal parts, together 1.5 LU under the lead
+
+    def meta(chorus_lead_lu):   # the lead this many LU over the rest in the chorus
+        ch = (0.01 / 10 ** (chorus_lead_lu / 10) / 3) ** 0.5
+        part = [third] * 80 + [ch] * 80
+        return {"sections": [{"name": "verse1", "start": 0.0, "end": 4.0}, {"name": "chorus1", "start": 4.0, "end": 8.0}],
+                "rms_hop": hop,
+                "stems_rms": {t: [0.1] * n for t in ("lead", "bass", "snare", "clap")},   # unweighted: -4.8 dB
+                "k_rms": {"tracks": {"lead": lead, "bass": part, "snare": [0.5] * n, "clap": [0.5] * n},
+                          "buses": {"kit": part}, "returns": {"(plate)": part}}}
+    monkeypatch.setattr(AU, "need", lambda ctx: None)
+    p = CF.effective("mix.lead_level", "mix", "pop_rock")["params"]
+    m = meta(1.5)
+    monkeypatch.setattr(c, "meta", lambda: m)
+    r = _fn("mix.lead_level")(c, "mix", p)
+    assert r["value"] == {"verse1": 1.5, "chorus1": 1.5}, r      # the snare and clap count once, in the kit bus
+    assert r.get("fail") and r["items"] == ["chorus1 (chorus): +1.5 LU over the rest (range -1 to +0.5)"], r
+    m = meta(0.0)
+    r = _fn("mix.lead_level")(c, "mix", p)
+    assert not r.get("fail") and r["value"] == {"verse1": 1.5, "chorus1": 0.0}, r
+    assert "K-weighted" in r["note"], r
+
+
+def test_carried_jump_reads_no_ride_as_0_db():
+    """`seams.carried_jump` (029, G3): a section gain_db ride multiplies on top of the track's gain, so the side of a
+    boundary with no ride is 0 dB, not the track's static gain_db (-8.5 read a 0 dB ride end as an 8.5 dB step)."""
+    pats = {"beat": {"bars": 1, "snare": "....x.......x..."}}
+    arr = [{"name": "pre1", "bars": 1, "play": ["beat"]}, {"name": "chorus1", "bars": 1, "play": ["beat"]}]
+    sec = {"pre1": {"auto": {"snare": {"gain_db": [-3, 0]}}}}
+    L = _layers(groove={"patterns": pats}, form={"arrangement": arr}, detail={"sections": sec},
+                mix={"tracks": {"snare": {"gain_db": -8.5}}})
+    p = _params("seams.carried_jump")
+    r = _fn("seams.carried_jump")(_ctx(L), "detail", p)
+    assert not r.get("fail") and r["value"]["db"] == 0, r
+    sec["chorus1"] = {"auto": {"snare": {"gain_db": -7}}}       # a real step: 0 -> -7 dB
+    r = _fn("seams.carried_jump")(_ctx(L), "detail", p)
+    assert r.get("fail") and r["value"]["db"] == 7, r
+    del sec["chorus1"]
+    sec["pre1"] = {"auto": {"snare": {"gain_db": [0, -9]}}}     # ends 9 dB down, the next section has no ride
+    r = _fn("seams.carried_jump")(_ctx(L), "detail", p)
+    assert r.get("fail") and r["value"]["db"] == 9, r
+
+
+def test_section_contour_reference_is_the_pre_mix_render(tmp_path):
+    """`mix.section_contour` (029, G4): the reference is the latest render made before the mix layer had content,
+    matched on the form's keys (name, bars, play), never a render with the mix set; a detail re-run that only changes
+    `auto` keeps it (029: the check skipped, then passed against the mix one round earlier)."""
+    import checks.audio as AU
+    rd = tmp_path / "renders"
+    rd.mkdir()
+    arr = [{"name": "verse", "bars": 4, "play": ["beat"]}, {"name": "chorus", "bars": 4, "play": ["beat", "tune"]}]
+
+    def proj(auto, mix=False, bars=4):
+        a = [dict(x, bars=bars if x["name"] == "verse" else x["bars"]) for x in arr]
+        a[1]["auto"] = {"snare": {"gain_db": auto}}
+        P = {"bpm": 120, "tracks": {"snare": {"inst": {"type": "snare"}}}, "patterns": {}, "arrangement": a}
+        if mix:
+            P["tracks"]["snare"]["gain_db"] = -8.5
+            P["mix"] = {"returns": {"hall": {"type": "reverb"}}}
+        return P
+
+    def write(ver, P):
+        (rd / f"{ver}.project.json").write_text(json.dumps(P))
+        (rd / f"{ver}.premaster.wav").write_bytes(b"")
+
+    write("v001", proj(-1, bars=8))        # an older form: verse 8 bars
+    write("v002", proj(-2))                # Detail's first render, before the mix
+    write("v003", proj(-3))                # Detail's second render, before the mix: the reference
+    write("v004", proj(-3, mix=True))      # the first mix
+    write("v005", proj(-4, mix=True))      # the mix after detail round 2 changed only auto, exactly as now
+    write("v006", proj(-4, mix=True))      # the current render
+
+    class C:
+        P = proj(-4, mix=True)
+        render = {"ver": "v006"}
+
+        @staticmethod
+        def renders_dir():
+            return str(rd)
+    ref = AU._reference_render(C)
+    assert ref and os.path.basename(ref) == "v003.premaster.wav", ref
+    (rd / "v003.project.json").unlink()
+    assert os.path.basename(AU._reference_render(C)) == "v002.premaster.wav"
+    for v in ("v002",):
+        (rd / f"{v}.project.json").unlink()
+    assert AU._reference_render(C) is None   # v001 has another form; v004 and v005 are mixed
+    assert AU.has_mix({"tracks": {"a": {"pan": 0.2}}}) and not AU.has_mix({"tracks": {"a": {"inst": {}}},
+                                                                            "genre": "rock"})
+
+
 def test_articulate_per_section():
     """A head pattern reused in the out-head can be played differently there (028: the out-head came out softer
     than the brief asked, articulation being per pattern): performance's articulate key "<pattern>@<section>",

@@ -274,6 +274,66 @@ def box_same_decim(a, w, step):
     return (c[hi + 1] - c[lo]) / w
 
 
+_K_SOS = None
+
+
+def _k_sos():
+    """The BS.1770 K-weighting (pyloudnorm's high shelf and high pass at SR) as one second-order-sections array."""
+    global _K_SOS
+    if _K_SOS is None:
+        m = pyln.Meter(SR)
+        _K_SOS = np.array([np.concatenate([f.b * f.passband_gain, f.a]) for f in m._filters.values()])
+    return _K_SOS
+
+
+def _g4(env):
+    """An envelope as a list of 4-significant-digit floats (0.03 dB at worst: the meta stays small)."""
+    return [float(f"{v:.4g}") for v in env]
+
+
+class StemMeter:
+    """What the render's meta keeps of each signal that reaches the mix (meta and the ears only, never audio):
+    `stems_rms` (tracks: RMS of the mono fold per 2205 samples, as before), `buses_rms` and `returns_rms` (the same for
+    each bus after its processing and each return as it enters the mix, after the arrangement's `silence` exits),
+    `k_rms` {tracks, buses, returns}: the K-weighted (BS.1770) envelope, sqrt of the channels' summed mean square per
+    2205 samples (the square is a block's z of BS.1770, ready for gated loudness), and `peaks_db` {tracks, buses,
+    returns}: each signal's unclipped sample peak in dBFS (floats never clip inside the engine)."""
+
+    def __init__(self, total_n):
+        self.total_n = total_n
+        self.rms = {"tracks": {}, "buses": {}, "returns": {}}
+        self.k = {"tracks": {}, "buses": {}, "returns": {}}
+        self.peaks = {"tracks": {}, "buses": {}, "returns": {}}
+        self.gate = None
+
+    def add(self, kind, name, st, gate=False):
+        from scipy import signal as _sg
+        pk = float(np.abs(st).max()) if st.size else 0.0
+        self.peaks[kind][name] = round(float(20 * np.log10(pk)), 2) if pk > 0 else None
+        g = self.gate if gate else None
+        x = st if g is None else st * g[None, :st.shape[1]]
+        self.rms[kind][name] = _g4(np.sqrt(np.maximum(box_same_decim(x.mean(0) ** 2, 2205, 2205), 0.0)))
+        z = sum(_sg.sosfilt(_k_sos(), x[c].astype(np.float64)) ** 2 for c in range(x.shape[0]))
+        self.k[kind][name] = _g4(np.sqrt(np.maximum(box_same_decim(z, 2205, 2205), 0.0)))
+
+    def meta(self):
+        return dict(buses_rms=self.rms["buses"], returns_rms=self.rms["returns"], k_rms=self.k, peaks_db=self.peaks)
+
+
+def silence_gate(P, sec_by_name, total_n, beat, window):
+    """The gain curve of the arrangement's `silence` exits (the whole-mix move at the end of render), or None."""
+    ranges = []
+    for sec in P["arrangement"]:
+        S = sec_by_name[sec["name"]]
+        b = int(S["end"] * SR)
+        if window and (b <= 0 or b > total_n):
+            continue
+        sl = (sec.get("exit") or {}).get("silence")
+        if sl:
+            ranges.append((b - int(sl * S.get("beat_end", beat) * SR), b))
+    return fade_gate(total_n, ranges) if ranges else None
+
+
 def fade_gate(n, ranges, fade=0.012):
     """Gain curve that is 0 inside ranges (sample tuples), with short fades."""
     g = np.ones(n, dtype=np.float32)
@@ -1406,6 +1466,8 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
     stems_rms = {}
     beat = 60.0 / P["bpm"]
     sec_by_name = {s["name"]: s for s in sections}
+    meter_ = StemMeter(total_n)  # the meta's per-signal envelopes and peaks (never the audio)
+    meter_.gate = None if solo else silence_gate(P, sec_by_name, total_n, beat, whole is not None)
     buses = P.get("buses") or {}
     bus_in = {b: np.zeros((2, total_n), dtype=np.float32) for b in buses}
     returns_cfg = mix_cfg.get("returns") or {}
@@ -1475,6 +1537,7 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
             stem_hook(name, st)
         env = np.sqrt(np.maximum(box_same_decim(st.mean(0) ** 2, 2205, 2205), 0.0))
         stems_rms[name] = env.tolist()
+        meter_.add("tracks", name, st, gate=True)
     # group buses ("buses"): each sums its tracks (and buses), then fx, gain, pan, width, sidechain, section moves and
     # sends, like a track, and goes on to the mix or to the bus it names
     for bname in _bus_order(buses):
@@ -1495,6 +1558,7 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
         rides = _send_rides(P, bname, sec_by_name, total_n, beat)
         if B.get("sends") or rides:
             _named_sends(st, B, returns_in, total_n, rides)
+        meter_.add("buses", bname, st, gate=True)
         if B.get("bus"):
             bus_in[B["bus"]] += st
         else:
@@ -1546,18 +1610,22 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
         mix += fxb * 0.9
         if stem_hook is not None and np.any(fxb):
             stem_hook("(fx)", fxb * 0.9)
+        if np.any(fxb):
+            meter_.add("returns", "(fx)", fxb * 0.9, gate=True)
         rev_bus += fxb * 0.4
         extra = ("fx", "duck", "predelay_ms", "hpf", "pingpong", "offset_ms", "width")
         if np.any(rev_bus):
             if any(k in rv for k in extra):  # opt-in return processing on the shared reverb
                 wet = _process_return("reverb", dict(rv, type="reverb"), rev_bus, beat, duck_env)
                 mix += wet
+                meter_.add("returns", "(reverb)", wet, gate=True)
                 if stem_hook is not None:
                     stem_hook("(reverb)", wet)
             else:
                 wet = pb.Pedalboard([pb.HighpassFilter(250), pb.Reverb(rv.get("size", 0.75), rv.get("damping", 0.55), 1.0, 0.0, 1.0),
                                      pb.LowpassFilter(rv.get("lpf", 7000))])(rev_bus, SR)
                 mix += wet * db(rv.get("return_db", -4))
+                meter_.add("returns", "(reverb)", wet * db(rv.get("return_db", -4)), gate=True)
                 if stem_hook is not None:
                     stem_hook("(reverb)", wet * db(rv.get("return_db", -4)))
         if np.any(del_bus):
@@ -1565,12 +1633,14 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
                 wet = _process_return("delay", dict(dl, type="delay", return_db=dl.get("return_db", -6)), del_bus, beat,
                                       duck_env)
                 mix += wet
+                meter_.add("returns", "(delay)", wet, gate=True)
                 if stem_hook is not None:
                     stem_hook("(delay)", wet)
             else:
                 wet = pb.Pedalboard([pb.HighpassFilter(300), pb.Delay(dl.get("beats", 0.75) * beat, dl.get("feedback", 0.35), 1.0),
                                      pb.LowpassFilter(dl.get("lpf", 3500))])(del_bus, SR)
                 mix += wet * db(dl.get("return_db", -6))
+                meter_.add("returns", "(delay)", wet * db(dl.get("return_db", -6)), gate=True)
                 if stem_hook is not None:
                     stem_hook("(delay)", wet * db(dl.get("return_db", -6)))
         for rn, cfg in returns_cfg.items():  # named returns (mix.returns)
@@ -1579,6 +1649,7 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
                 if any(f"return:{rn}" in (sec.get("auto") or {}) for sec in P["arrangement"]):
                     wet = _return_moves(P, rn, wet, sec_by_name, total_n)
                 mix += wet
+                meter_.add("returns", f"({rn})", wet, gate=True)
                 if stem_hook is not None:
                     stem_hook(f"({rn})", wet)
         # section-level whole-mix moves
@@ -1602,7 +1673,8 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
         I.RNG = shared_rng
     if whole is not None:  # window render: the premaster only (no quick master)
         meta = dict(bpm=P["bpm"], sections=sections, duration=total, window_offset=offset, stems_rms=stems_rms,
-                    rms_hop=2205 / SR, render_sec=round(time.time() - t_start, 1), solo=solo, _premaster=mix)
+                    rms_hop=2205 / SR, render_sec=round(time.time() - t_start, 1), solo=solo, _premaster=mix,
+                    **meter_.meta())
         return mix, meta
     premaster = mix.copy()
     # master
@@ -1635,7 +1707,7 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
     mix = np.clip(mix, -1, 1).astype(np.float32)
     meta = dict(bpm=P["bpm"], sections=sections, duration=total, stems_rms=stems_rms, rms_hop=2205 / SR,
                 events={k: [dict(t=round(e["t"], 4), v=round(e["vel"], 2), m=e.get("midi")) for e in v] for k, v in events.items()},
-                render_sec=round(time.time() - t_start, 1), solo=solo)
+                render_sec=round(time.time() - t_start, 1), solo=solo, **meter_.meta())
     if getattr(hand, "grid16", None):  # tempo-mapped project: the real time of every 16th, for the ears
         meta["grid16"] = hand.grid16
     if any((tr.get("inst") or {}).get("type") in BANK_TYPES or any((L.get("inst") or {}).get("type") in BANK_TYPES

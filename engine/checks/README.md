@@ -81,6 +81,7 @@ skips, or fails where the doc makes the declaration the rule.
 | `detail.marks.clash` | `["track:bar", ...]`: detail notes outside the chord on purpose | detail pitch fit |
 | `mix.marks.level_budget` | `{track: reason}`: named exceptions | mix.level_budget |
 | `mix.marks.start_balance` | a render version (`"v014"`) or `{track: gain_db}`: the starting balance the budget counts from (default: the first render since Mix began whose gains differ from the layers before mix) | mix.level_budget |
+| `mix.marks.lead_distance` | the brief's words asking for a distant lead | mix.wet_dry (the range applies even where the lead is no wetter than its band) |
 | `master.marks.overrides` | `{setting: reason}`: a release setting that departs from the genre | master.settings_from_genre |
 | `<layer>.marks.idiom` | `"bebop"` (or `brief.proposed.idiom`) | eighth-run and idiom checks |
 | `<layer>.marks.changes` | `[{"layer", "item", "what", "before", "after", "lock"?}]`: the holistic pass's change records (`layer` = the file the record sits in) | holistic.change_has_cause |
