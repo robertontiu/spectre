@@ -229,8 +229,7 @@ def review_pack(sdir, unit, inline=False):
     block = next((b for b in reversed(L["blocks"]) if b.get("unit") == unit), None)
     chk = CR.unit_checks(sdir, unit, wf)
     rv = Q["review"].get(unit) or {}
-    views = sorted(f for f in os.listdir(os.path.join(sdir, "views"))) if os.path.isdir(os.path.join(sdir, "views")) \
-        else []
+    views = unit_views(sdir, u["steps"])
     extra = {}
     if "holistic" in u["steps"]:
         extra["change_records"] = change_records(layers)
@@ -243,8 +242,21 @@ def review_pack(sdir, unit, inline=False):
             "brief": layers.get("brief", {}), "prompt": original_prompt(sdir), "lead_mode": lead_mode(sdir, st),
             "output": {ly: layers.get(ly) for ly in own}, "ledger_block": block,
             "checks": chk["results"], "registry": chk["registry"],
-            "views": [os.path.join(_rel(sdir), "views", v) for v in views if unit in v or any(s in v for s in u["steps"])],
+            "views": views,
             "context_layers": sorted(ly for ly in layers if ly not in own)}
+
+
+def unit_views(sdir, steps):
+    """The views a unit's reviewer reads: every file engine/checks/views.py wrote for each of the unit's steps, in
+    <session>/renders/views/<step>/ (<view>.json numbers first, its PNG beside it). 029: the packs read <session>/views,
+    where nothing is written, and every review said 'Views: none'."""
+    out = []
+    for step in steps:
+        d = os.path.join(sdir, "renders", "views", step)
+        if os.path.isdir(d):
+            out += [os.path.join(_rel(sdir), "renders", "views", step, f) for f in sorted(os.listdir(d))
+                    if f.endswith((".json", ".png"))]
+    return out
 
 
 STATEMENT_KEYS = ("statement", "lead", "soloist", "solo_peak", "chorus", "theme")

@@ -1132,3 +1132,25 @@ def test_track_is_not_complete_while_an_error_check_fails():
         assert QU.next_action(s.sdir)["action"] == "retro"   # nothing fails: complete as before
     finally:
         s.close()
+
+
+def test_review_pack_lists_the_steps_views():
+    """029: views are written to <session>/renders/views/<step>/ (engine/checks/views.py) and every pack said
+    'Views: none'. The mix review pack lists mix's views (masking: the clarity table), not form's."""
+    s = _Sess()
+    try:
+        s.through("mix")
+        for step, names in (("mix", ("masking.json", "masking.png", "stereo.json")), ("form", ("energy_curve.json",))):
+            d = os.path.join(s.sdir, "renders", "views", step)
+            os.makedirs(d, exist_ok=True)
+            for n in names:
+                open(os.path.join(d, n), "w").write("{}")
+        p = PK.review_pack(s.sdir, "mix")
+        assert any(v.endswith("renders/views/mix/masking.json") for v in p["views"]), p["views"]
+        assert any(v.endswith("renders/views/mix/masking.png") for v in p["views"])
+        assert not any("/form/" in v for v in p["views"])
+        md = PK.review_md(p)
+        assert "renders/views/mix/masking.json" in md and "- none" not in md.split("## Views")[1].split("\n\n")[1]
+        assert any(v.endswith("renders/views/form/energy_curve.json") for v in PK.review_pack(s.sdir, "form")["views"])
+    finally:
+        s.close()
