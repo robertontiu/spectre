@@ -247,6 +247,25 @@ class Ctx:
                 out.append(t)
         return [t for t in out if t not in self.bass_tracks()]
 
+    def pending_plays(self, section):
+        """Patterns form's section plays that no layer defines yet (dropped from the merged arrangement)."""
+        for s in self.layer("form").get("arrangement") or []:
+            if s.get("name") == section:
+                return [p for p in s.get("play") or [] if self.pattern_layer(p) is None]
+        return []
+
+    def track_layers(self, section):
+        """{track: {layers}}: which layers wrote what each track plays in a section of the merged arrangement."""
+        out = {}
+        for s in (self.P or {}).get("arrangement") or []:
+            if s.get("name") != section:
+                continue
+            for pn in s.get("play") or []:
+                for t in ((self.P or {}).get("patterns") or {}).get(pn) or {}:
+                    if t != "bars":
+                        out.setdefault(t, set()).add(self.pattern_layer(pn))
+        return out
+
     def pattern_layer(self, pname):
         for ly in LY.PATTERN_LAYERS:
             if pname in (self.layer(ly).get("patterns") or {}):
@@ -414,6 +433,7 @@ class Ctx:
             arr = {a["name"]: a for a in (self.P or {}).get("arrangement", [])}
             fm = self.marks("form").get("sections") or {}
             out = []
+            cover = {}   # chorus n -> letters covered so far (a chorus split into named parts)
             for s in secs:
                 a0 = (s["bar0"] - 1) * 16.0
                 end = a0 + s["bars"] * 16.0
@@ -429,6 +449,12 @@ class Ctx:
                 if not src and (fm.get(s["name"]) or {}).get("chart") in self.charts():
                     ch = fm[s["name"]]["chart"]
                     src = (self.chart_len16(ch) / 16.0, "@" + ch)
+                if not src:
+                    src = self._chorus_src(s, fm, cover)
+                if not src and s["name"] in self.charts():   # a section named like a chart (intro, tag) that it fits
+                    ln = self.chart_len16(s["name"])
+                    if ln and abs((s["bars"] * 16.0 / ln) % 1) < 1e-6:
+                        src = (ln / 16.0, "@" + s["name"])
                 if not src:
                     continue
                 bars, chords = src
@@ -461,6 +487,30 @@ class Ctx:
                     rep0 += max(bars * 16.0, plen)
             return out
         return self._once("ctl", f)
+
+    def _chorus_src(self, s, fm, cover):
+        """A section mapped only by its chorus letters (form.marks.sections[name].chorus {n, covers}) plays the charts
+        of harmony.marks.chorus_form for those letters: "AABA" all four, a split chorus's "B" the chart at its place."""
+        cf = self.marks("harmony").get("chorus_form")
+        sec = fm.get(s["name"]) or {}
+        c = sec.get("chorus")
+        if not isinstance(cf, dict) or not isinstance(c, dict) or not c.get("covers"):
+            return None
+        letters, charts, cov = str(cf.get("form") or ""), list(cf.get("charts") or []), str(c["covers"])
+        if len(charts) != len(letters) or any(ch not in self.charts() for ch in charts):
+            return None
+        done = cover.get(c.get("n"), "")
+        if letters[len(done):len(done) + len(cov)] == cov:
+            at = len(done)
+        elif letters.endswith(cov):
+            at = len(letters) - len(cov)
+        elif letters.startswith(cov):
+            at = 0
+        else:
+            return None
+        cover[c.get("n")] = letters[:at + len(cov)]
+        use = charts[at:at + len(cov)]
+        return (sum(self.chart_len16(ch) for ch in use) / 16.0, " ".join("@" + ch for ch in use))
 
     def chart_timeline(self, name):
         """The chord timeline of one chart from 0 (for checks before Form)."""

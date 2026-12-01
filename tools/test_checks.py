@@ -750,3 +750,49 @@ def test_failed_listen_is_not_trusted_from_cache():
     json.dump({"rc": 0, "stdout": "", "stderr": ""}, open(f, "w"))
     assert CX._cached_rc(f) == 0
     assert CX._cached_rc(os.path.join(d, "missing.json")) is None
+
+
+def test_parts_clarity_judges_own_stems_and_waits_for_pending(monkeypatch):
+    """At Parts, a stem another step wrote is a note for its owner, and an empty role where a later step still owes
+    a pattern waits for it (pilot 028: the hat under the brush tap, the lead of the solo)."""
+    import checks.audio as AU
+    L = _layers(form={"arrangement": [{"name": "solo", "bars": 4, "play": ["solo_lead", "solo_bass", "solo_kit"]}]},
+                groove={"patterns": {"solo_kit": {"bars": 4, "snare": []}}},
+                parts={"patterns": {"solo_bass": {"bars": 4, "bass": []}}})
+    c = _ctx(L)
+    c.steps = ["parts"]
+    assert c.pending_plays("solo") == ["solo_lead"]
+    assert c.track_layers("solo") == {"snare": {"groove"}, "bass": {"parts"}}
+    cl = {"sections": [{"section": "solo", "peak": True, "flags": ["role empty in a peak section: lead"],
+                        "stems": [{"name": "snare", "masked": 0.97, "role": "snare"},
+                                  {"name": "bass", "masked": 0.2, "role": "bass"}]}]}
+    monkeypatch.setattr(AU, "clarity", lambda ctx: (cl, {}))
+    monkeypatch.setattr(AU, "need", lambda ctx: None)
+    p = _params("clarity.masked_share", own_only=True)
+    r = _fn("clarity.masked_share")(c, "parts", p)
+    assert not r["fail"] and any("written by groove" in i for i in r["items"]), r
+    cl["sections"][0]["stems"][1]["masked"] = 0.95
+    assert _fn("clarity.masked_share")(c, "parts", p)["fail"]
+    r = _fn("clarity.role_empty")(c, "parts", {"core": None})
+    assert not r["fail"] and "pending: solo_lead" in r["items"][0], r
+    L["form"]["arrangement"][0]["play"] = ["solo_bass", "solo_kit"]
+    assert _fn("clarity.role_empty")(_ctx(L), "mix", {"core": None})["fail"]
+
+
+def test_chord_timeline_from_chorus_letters():
+    """A section mapped only by chorus letters plays harmony's chorus_form charts; a split chorus picks its place."""
+    ch = {"A1": "C:64", "A2": "F:64", "B": "G:64", "A3": "Am:64", "intro": "Dm:32 G:32"}
+    L = _layers(harmony={"charts": ch, "marks": {"chorus_form": {"form": "AABA", "bars": 16, "charts": ["A1", "A2", "B", "A3"]}}},
+                form={"arrangement": [{"name": n, "bars": b, "play": []} for n, b in
+                                      (("intro", 4), ("solo", 16), ("valley", 8), ("out_B", 4), ("out_A3", 4), ("end", 2))],
+                      "marks": {"sections": {"solo": {"chorus": {"n": 2, "covers": "AABA"}},
+                                             "valley": {"chorus": {"n": 3, "covers": "AA"}},
+                                             "out_B": {"chorus": {"n": 3, "covers": "B"}},
+                                             "out_A3": {"chorus": {"n": 3, "covers": "A"}}}}})
+    tl = _ctx(L).chord_timeline()
+    by = {}
+    for x in tl:
+        by.setdefault(x["sec"], []).append(x["sym"])
+    assert by["intro"] == ["Dm", "G"] and by["solo"] == ["C", "F", "G", "Am"]
+    assert by["valley"] == ["C", "F"] and by["out_B"] == ["G"] and by["out_A3"] == ["Am"]
+    assert "end" not in by

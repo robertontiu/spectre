@@ -353,12 +353,17 @@ def masked_share(ctx, step, p):
     ex = set(p.get("exempt") or [])
     hard, soft, val = [], [], {}
     for sec in peak_rows(cl):
+        own = ctx.track_layers(sec["section"]) if p.get("own_only") else {}
         for st in sec.get("stems") or []:
             if st["name"] in ex or st["name"].startswith("("):
                 continue
             m = st.get("masked") or 0
             if p.get("any_max") is not None and m > p["any_max"]:
-                hard.append(f"{sec['section']}: {st['name']} {m:.0%} masked")
+                ly = own.get(st["name"]) or set()
+                if p.get("own_only") and not ly & set(ctx.steps):   # another step's stem: a note for its owner
+                    soft.append(f"{sec['section']}: {st['name']} {m:.0%} masked (written by {', '.join(sorted(map(str, ly))) or '?'})")
+                else:
+                    hard.append(f"{sec['section']}: {st['name']} {m:.0%} masked")
             if p.get("lead_max") is not None and is_lead(st, ctx):
                 val[f"lead {sec['section']}"] = m
                 if m > p["lead_max"]:
@@ -380,11 +385,14 @@ def role_empty(ctx, step, p):
     cl, e = _clar(ctx)
     if e:
         return e
-    bad = []
+    bad, wait = [], []
     core = p.get("core")
     import clarity as CL
     al = CL.role_vocabulary()[1]
     for sec in peak_rows(cl):
+        pend = ctx.pending_plays(sec["section"])
+        if pend:   # a later step still owes patterns here: the empty role may be theirs, so a note, not a fail
+            n0 = len(bad)
         if core:
             have = {st.get("role") for st in sec.get("stems") or []}
             have |= {ly["role"] for stck in sec.get("stacks") or [] for ly in stck["layers"]}
@@ -393,8 +401,11 @@ def role_empty(ctx, step, p):
             bad += [f"{sec['section']}: {alt}" for alt in core if not any(a in have for a in alt.split("|"))]
         else:
             bad += [f"{sec['section']}: {f}" for f in sec.get("flags") or [] if f.startswith("role empty")]
-    return R(len(bad), 0, fail=bool(bad), items=bad, note=None if core or cl.get("eqmap") else
-             "no EQ map for the genre: no core roles to check")
+        if pend and len(bad) > n0:
+            wait += [f"{b} (pending: {', '.join(pend)})" for b in bad[n0:]]
+            del bad[n0:]
+    note = None if core or cl.get("eqmap") else "no EQ map for the genre: no core roles to check"
+    return R(len(bad), 0, fail=bool(bad), soft=bool(wait), items=bad + wait, note=note)
 
 
 @check("clarity.stack_overlap", needs=("render", "listen", "stems"))

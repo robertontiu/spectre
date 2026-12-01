@@ -574,7 +574,8 @@
     "lead_max": null,
     "any_max": 0.9,
     "bass_max": null,
-    "exempt": []
+    "exempt": [],
+    "own_only": false
    },
    "source": "Aichinger et al. via PRODUCTION.md 2; per-step values hand-tuned",
    "rules": [
@@ -2135,7 +2136,8 @@
     "warn",
     {
      "bass_max": 0.45,
-     "any_max": null
+     "any_max": null,
+     "own_only": true
     }
    ]
   },
@@ -2143,7 +2145,8 @@
    "clarity.masked_share": [
     "error",
     {
-     "any_max": 0.9
+     "any_max": 0.9,
+     "own_only": true
     }
    ]
   },

@@ -827,18 +827,16 @@ def walking(ctx, step, p):
         sn = [n for n in ns if n["sec"] == s["name"]]
         if not sn:
             continue
-        qs = sum(1 for n in sn if abs(n["pos16"] % 4) < 0.05) / len(sn)
-        st = [n for n in sn if round(n["pos16"] % 16, 2) in (0.0, 8.0)]
-        ct = 0
-        for n in st:
-            c = ctx.chord_at(tl, n["pos16"]) if tl else None
-            if c is not None and n["midi"] % 12 in (_allowed_pcs(c, {c["sym"]: []}) or set()):
-                ct += 1
-        cs = ct / max(len(st), 1)
-        out[s["name"]] = {"quarters": rnd(qs, 2), "chord_tones_1_3": rnd(cs, 2)}
+        on4 = lambda x: min(x % 4, 4 - x % 4) < 0.05   # noqa: E731  (pos16 is a float: 575.9999 is on the beat)
+        qs = sum(1 for n in sn if on4(n["pos16"])) / len(sn)
+        st = [(n, ctx.chord_at(tl, n["pos16"]) if tl else None) for n in sn if min(n["pos16"] % 8, 8 - n["pos16"] % 8) < 0.05]
+        st = [(n, c) for n, c in st if c is not None]   # beats with no chord timeline are not scored
+        ct = sum(1 for n, c in st if n["midi"] % 12 in (_allowed_pcs(c, {c["sym"]: []}) or set()))
+        cs = ct / len(st) if st else None
+        out[s["name"]] = {"quarters": rnd(qs, 2), "chord_tones_1_3": rnd(cs, 2) if cs is not None else None}
         if qs < p["quarters"]:
             bad.append(f"{s['name']}: {qs:.0%} quarter notes")
-        if tl and cs < p["chord_tones"]:
+        if cs is not None and cs < p["chord_tones"]:
             bad.append(f"{s['name']}: {cs:.0%} chord tones on 1 and 3")
     for s in two:
         sn = [n for n in ns if n["sec"] == s["name"]]
