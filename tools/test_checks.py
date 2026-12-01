@@ -915,3 +915,22 @@ def test_mix_trial_master_reads_the_master_limits(monkeypatch, tmp_path):
     r2 = RG.get("mix.trial_master").fn(c2, "mix", p)
     assert "lufs" in r2["note"] and abs(r2["value"]["lufs"] + 20) < 0.5, r2
     assert r2["value"]["limiter_gr_db"] < r["value"]["limiter_gr_db"] - 3, (r, r2)
+
+
+def test_mp3_lands_a_margin_under_the_ceiling(tmp_path):
+    """The shipped MP3 is re-measured after encoding and trimmed again until it sits MP3_MARGIN_DB under the master's
+    ceiling, compared unrounded (028 shipped at -1.005 dBTP against -1.0: rounded to -1.0, it passed untrimmed)."""
+    import numpy as np
+    import soundfile as sf
+    import master as MA
+    assert MA.mp3_next_trim(-1.005, 0.0, -1.0) is not None           # the 028 case: inside the margin, trimmed
+    assert MA.mp3_next_trim(-1.06, 0.0, -1.0) is None
+    assert MA.mp3_next_trim(-0.5, 1.0, -1.0) is None                 # the trim is at its maximum
+    sr = 44100
+    t = np.arange(4 * sr) / sr
+    x = np.clip(np.sin(2 * np.pi * 1000 * t), -0.5, 0.5)   # a clipped sine: its MP3 lands about 0.003 dB under -1.0
+    x *= 10 ** ((-1.0 - MA.true_peak_db(np.stack([x, x]))) / 20)                         # the WAV at -1.0 dBTP
+    w = tmp_path / "m.wav"
+    sf.write(str(w), np.stack([x, x]).T.astype(np.float32), sr, subtype="FLOAT")
+    tp, trim = MA.encode_mp3(str(w), str(tmp_path / "m.mp3"), -1.0)
+    assert trim > 0 and tp <= -1.0 - MA.MP3_MARGIN_DB + 1e-3, (tp, trim)

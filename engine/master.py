@@ -770,6 +770,43 @@ def trial(x, genre, strand=None, closed_runs=TRIAL_CLOSED_RUNS, **overrides):
                     "lufs", "true_peak", "plr", "loudness_range")})
 
 
+# ---------------------------------------------------------------- the shipped MP3
+# The 320 kbps encoder adds inter-sample overshoot (0.2-0.7 dB, docs/MASTERING.md "MP3 true peak"). The MP3 must land
+# at least MP3_MARGIN_DB under the ceiling, compared unrounded: the margin the trim always aimed for (overshoot plus
+# 0.05 dB). Before 2026-12-01 the measured peak was rounded to 0.01 dB before the comparison and only a peak over the
+# ceiling was trimmed, so 028's MP3 shipped at -1.005 dBTP against -1.0, a margin of 0.005 dB.
+MP3_MARGIN_DB = 0.05
+MP3_MAX_TRIM_DB = 1.0
+
+
+def mp3_next_trim(tp_mp3, trim, ceiling, margin=MP3_MARGIN_DB, max_trim=MP3_MAX_TRIM_DB):
+    """The encoder-input trim (dB, positive = quieter) for the next encode, or None when the MP3 at `tp_mp3` (dBTP,
+    unrounded) is done: at least `margin` under `ceiling`, or the trim is at its maximum."""
+    aim = ceiling - margin
+    if tp_mp3 <= aim + 1e-9 or trim >= max_trim:
+        return None
+    return round(min(max_trim, trim + (tp_mp3 - aim) + 0.005), 3)  # 0.005: the trim is written to 0.001 dB
+
+
+def encode_mp3(wav, mp3, ceiling, margin=MP3_MARGIN_DB, tries=4):
+    """Encode `wav` to a 320 kbps `mp3`, decode the file that ships, measure its true peak (4x) and, while it is not
+    `margin` under `ceiling`, trim the encoder's input by the excess and encode again (at most `tries` encodes, at
+    most MP3_MAX_TRIM_DB). The WAV is untouched. Returns (true peak of the shipped MP3 in dBTP, trim in dB)."""
+    import subprocess
+    trim, nxt = 0.0, 0.0
+    for _ in range(tries):
+        trim = nxt
+        af = ["-af", f"volume={-trim:.3f}dB"] if trim else []
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav] + af + ["-b:a", "320k", mp3], check=True)
+        dec = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", mp3, "-f", "f32le", "-ac", "2", "-"],
+                             capture_output=True, check=True).stdout
+        tp_mp3 = true_peak_db(np.frombuffer(dec, dtype=np.float32).reshape(-1, 2).T.astype(np.float64))
+        nxt = mp3_next_trim(tp_mp3, trim, ceiling, margin)
+        if nxt is None:
+            break
+    return round(float(tp_mp3), 3), round(float(trim), 3)
+
+
 def picture(rep, path):
     import matplotlib
     matplotlib.use("Agg")
