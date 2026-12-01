@@ -1056,3 +1056,43 @@ def test_articulate_per_section():
     L["form"]["arrangement"].append({"name": "valley", "bars": 1, "play": []})
     errs, warns = LY.validate(L)
     assert not errs and any("section 'valley' does not play pattern 'head'" in w for w in warns), (errs, warns)
+
+
+TUNE = "0:C5:2 2:D5:2 4:E5:2 6:F5:2 8:G5:4 12:A5:2 14:B5:2 16:A5:2 18:G5:2 20:F5:4 24:C5:2 26:D5:2 28:C5:4"
+
+
+def _octave_down(line):
+    import re
+    return re.sub(r"([A-G][#b]?)(\d)", lambda m: m.group(1) + str(int(m.group(2)) - 1), line)
+
+
+def _parts_dbl(double=None, extra=None):
+    """A sax melody with passing notes over C and F; a kokle comping in parts; optionally a parts pattern `dbl` on
+    the lead's own track (029: Parts' octave double of the lead)."""
+    parts = {"patterns": {"comp": {"bars": 2, "kokle": {"chords": "C:16 F:16", "style": "sustain"}}}}
+    play = ["tune", "comp"]
+    if double:
+        parts["patterns"]["dbl"] = {"bars": 2, "lead": double + (" " + extra if extra else "")}
+        play.append("dbl")
+    return _layers(melody={"patterns": {"tune": {"bars": 2, "lead": TUNE}}}, parts=parts,
+                   form={"arrangement": [{"name": "a", "bars": 2, "play": play}]})
+
+
+def test_parts_checks_read_only_parts_patterns():
+    """G11: parts.chart_fidelity (and low_interval_limit, parallels) read the notes of the patterns the parts layer
+    defines; an octave double of the lead on the lead's track does not pull in the melody's passing notes, and the
+    double itself (a declared doubling: written on the lead's track, on the melody's onsets) is exempt."""
+    cf, P = _fn("parts.chart_fidelity"), _params("parts.chart_fidelity")
+    base = cf(_ctx(_parts_dbl()), "parts", P)
+    assert not base["fail"] and base["value"] == 1.0, base
+    dbl = _octave_down(TUNE)
+    r = cf(_ctx(_parts_dbl(dbl)), "parts", P)
+    assert r["value"] == base["value"] and not r["fail"], r
+    # a parts note on the lead's track that doubles nothing is still judged
+    r = cf(_ctx(_parts_dbl(dbl, extra="10:Eb4:2 26:Ab4:2")), "parts", P)
+    assert r["value"] < base["value"] and r["fail"], r
+    # the other parts checks do not see the melody either
+    li, pa = _fn("parts.low_interval_limit"), _fn("parts.parallels")
+    Q = _params("parts.low_interval_limit")
+    assert li(_ctx(_parts_dbl(dbl)), "parts", Q)["value"] == li(_ctx(_parts_dbl()), "parts", Q)["value"]
+    assert pa(_ctx(_parts_dbl(dbl)), "parts", _params("parts.parallels"))["value"] == 0

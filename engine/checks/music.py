@@ -1258,6 +1258,79 @@ def _part_tracks(ctx):
     return out
 
 
+def _parts_notes(ctx, tracks=None):
+    """The written notes of the patterns the parts layer defines, and only those (the same note objects as
+    ctx.notes("written")). A track only parts patterns play keeps all its notes; on a track other layers play too
+    (an octave double Parts writes on the lead's track), the notes of the other layers' patterns are taken out: the
+    project is scheduled once more with the parts patterns emptied, and each of its notes on that track removes the
+    full schedule's note of the same pitch nearest in time (within an eighth: chord spreads draw from the random
+    generator, so a re-schedule moves onsets by a few ms)."""
+    def f():
+        P = ctx.P
+        own = set(ctx.layer("parts").get("patterns") or {})
+        full = ctx.notes("written")
+        if not P or not P.get("arrangement") or not own or not full:
+            return []
+        is_own = lambda name: name.split("@")[0] in own   # p@sec: performance's per-section copy of a pattern
+        tr = P.get("tracks") or {}
+        pats = P.get("patterns") or {}
+        mine = {t for n, pat in pats.items() if is_own(n) and isinstance(pat, dict) for t in pat if t in tr}
+        other = {t for n, pat in pats.items() if not is_own(n) and isinstance(pat, dict) for t in pat if t in tr}
+        shared = mine & other
+        keep = [n for n in full if n["track"] in mine and n["track"] not in shared]
+        if shared:
+            import copy
+            Q = copy.deepcopy(P)
+            for name, pat in (Q.get("patterns") or {}).items():
+                if is_own(name) and isinstance(pat, dict):
+                    for k in [k for k in pat if k in tr]:
+                        del pat[k]
+            s = ctx.schedule("written", P=Q)
+            rest = {}
+            for t in shared:
+                for e in (s["events"].get(t) or []) if s else []:
+                    rest.setdefault((t, e.get("midi")), []).append(e["t"] / s["six"])
+            for t in shared:
+                cand = [n for n in full if n["track"] == t]
+                taken = set()
+                for (tt, m), poss in rest.items():
+                    if tt != t:
+                        continue
+                    pool = [n for n in cand if n["midi"] == m]
+                    for p16 in poss:
+                        best = min((n for n in pool if id(n) not in taken), key=lambda n: abs(n["pos16"] - p16),
+                                   default=None)
+                        if best is not None and abs(best["pos16"] - p16) <= 2:
+                            taken.add(id(best))
+                keep += [n for n in cand if id(n) not in taken]
+            keep.sort(key=lambda n: (n["t"], n["midi"] or 0))
+        return keep
+    allv = ctx._once("parts_notes", f)
+    return allv if tracks is None else [n for n in allv if n["track"] in set(tracks)]
+
+
+def _lead_doubles(ctx, ns):
+    """The parts notes in `ns` that double the melody: a note of a declared doubling (parts.marks.functions names its
+    pattern or its track "doubling", or it is written on a lead track) that starts with a melody note (within a
+    32nd) at the unison or an octave. The melody is every lead-track note the parts layer did not write."""
+    fn = ctx.marks("parts").get("functions") or {}
+    lead = set(ctx.lead_tracks())
+    decl_t = {t for t in ctx.tracks if fn.get(t) == "doubling" or (ctx.tracks[t] or {}).get("function") == "doubling"}
+    decl_p = {pn for pn, v in fn.items() if v == "doubling" and pn in (ctx.layer("parts").get("patterns") or {})}
+    for pn in decl_p:
+        decl_t |= {t for t in _pat_tracks(ctx.layer("parts")["patterns"][pn]) if t in ctx.tracks}
+    decl_t |= lead
+    own = {id(n) for n in _parts_notes(ctx, lead)}
+    mel = [n for n in ctx.notes("written", lead) if n["midi"] is not None and id(n) not in own]
+    out = set()
+    for n in ns:
+        if n["track"] not in decl_t:
+            continue
+        if any(abs(m["pos16"] - n["pos16"]) <= 0.5 and (m["midi"] - n["midi"]) % 12 == 0 for m in mel):
+            out.add(id(n))
+    return out
+
+
 @check("parts.range")
 def parts_range(ctx, step, p):
     rng = dict(p.get("ranges") or {})
@@ -1276,14 +1349,15 @@ def parts_range(ctx, step, p):
     return R(len(bad), 0, fail=bool(bad), items=bad[:20])
 
 
-def _sustained(ctx, tracks, min16=4):
-    return [n for n in ctx.notes("written", tracks) if n["midi"] is not None and n["dur16"] >= min16 - 1e-6]
+def _sustained(ctx, tracks, min16=4, parts_only=False):
+    ns = _parts_notes(ctx, tracks) if parts_only else ctx.notes("written", tracks)
+    return [n for n in ns if n["midi"] is not None and n["dur16"] >= min16 - 1e-6]
 
 
 @check("parts.low_interval_limit")
 def low_interval_limit(ctx, step, p):
     tr = [t for t in _part_tracks(ctx) if not ctx.is_drum(t)]
-    ns = _sustained(ctx, tr, 2)
+    ns = _sustained(ctx, tr, 2, parts_only=True)
     bad = []
     by_t = {}
     for n in ns:
@@ -1305,7 +1379,9 @@ def chart_fidelity(ctx, step, p):
     if not tl:
         return skip("no chord timeline")
     tr = [t for t in _part_tracks(ctx) if not ctx.is_drum(t)]
-    ns = [n for n in ctx.notes("written", tr) if n["midi"] is not None]
+    ns = [n for n in _parts_notes(ctx, tr) if n["midi"] is not None]
+    dbl = _lead_doubles(ctx, ns)   # a declared doubling of the lead follows the melody's notes, passing ones too
+    ns = [n for n in ns if id(n) not in dbl]
     passing = ctx.marks("parts").get("passing") or []
     pas = set()
     for x in passing:
@@ -1372,9 +1448,9 @@ def lead_clearance(ctx, step, p):
     return R(rnd(sh), p["share"], fail=sh > p["share"])
 
 
-def _chord_groups(ctx, tracks):
+def _chord_groups(ctx, tracks, parts_only=False):
     g = {}
-    for n in _sustained(ctx, tracks, 2):
+    for n in _sustained(ctx, tracks, 2, parts_only):
         g.setdefault((n["track"], round(n["pos16"], 1)), []).append(n["midi"])
     return g
 
@@ -1398,7 +1474,7 @@ def voice_motion(ctx, step, p):
 @check("parts.parallels")
 def parallels(ctx, step, p):
     tr = [t for t in _part_tracks(ctx) if not ctx.is_drum(t)]
-    g = _chord_groups(ctx, tr)
+    g = _chord_groups(ctx, tr, parts_only=True)
     bad = []
     for t in tr:
         seq = [(pos, sorted(v)) for (tt, pos), v in sorted(g.items()) if tt == t and len(v) >= 2]
