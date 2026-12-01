@@ -1328,5 +1328,61 @@
       "the Mezőség cycle: Y. Kotansky, Mezőségi táncok, https://socalfolkdance.org/articles/mezosegi_tancok_kotansky.htm",
       "catalogue: MusicBrainz + AcousticBrainz, tools/catalogue_stats.py albums transylvania_strings and tools/refcurve.py (data/catalogue_references.json albums.transylvania_strings, target transylvania_strings), 2026-12-01; docs/genres/transylvania_strings/reference.md 'Catalogue measurements'"
     ]
+  },
+  "caroling_crooner": {
+    "name": "The crooner Christmas record with a rhythm section: a lead (an instrument by default, a singer in voice mode) in front of piano or guitar, upright bass and drums on brushes, with strings, brass or woodwinds, celesta, sleigh bells and a wordless chorus; Christmas standards in the Tin Pan Alley idiom and carols arranged that way",
+    "doc": "docs/genres/caroling_crooner/README.md",
+    "status": "researched 2026-12-01 as a v2 genre, split out of caroling's `crooner` strand (owner decision of the same day); length, tempo, keys, loudness, dynamic complexity and tonal balance measured on a catalogue of 40 albums (14 classic 1942-1968 in reissues, 15 revival 1992-2020, 11 instrumental 1956-2015; MusicBrainz + AcousticBrainz); swing values carried from docs/JAZZ.md; no track made yet",
+    "master": {
+      "target": "caroling_crooner",
+      "lufs": -14.0,
+      "tp": -1.0,
+      "eq": 0.4,
+      "translate": 0.2,
+      "mono_below": 80.0,
+      "dynamics": "keep"
+    },
+    "target_source": "15 MusicBrainz releases (data/catalogue_references.json albums.caroling_crooner, strand revival); AcousticBrainz low-level Bark bands (CC0)",
+    "target_era": "1992-2020",
+    "target_tracks": 193,
+    "target_method": "catalogue (tools/refcurve.py; docs/MASTERING.md 'Era targets')",
+    "target_date": "2026-12-01",
+    "master_by_strand": {
+      "note": "docs/genres/caroling_crooner/master.md. The default is the modern recording of the idiom (ORCHESTRATION.md standing rule 20): dynamic complexity 5.4 for the revival albums (middle half 4.6-6.5) and 5.4 for the instrumental ones, the range of the jazz strands that keep the dynamic path; the classic reissues measure 4.7 (4.1-5.3), pop-dynamic, as docs/CAROLING.md found for its crooner set (4.8)",
+      "default": {
+        "label": "a modern recording of the crooner Christmas record (1992-2026)",
+        "note": "the genre's master"
+      },
+      "classic": {
+        "label": "the mid-century sound (1942-1968, as reissued; on request)",
+        "target": "caroling_crooner_classic",
+        "lufs": -14.0,
+        "tp": -1.0,
+        "eq": 0.3,
+        "translate": 0.2,
+        "mono_below": 80.0,
+        "max_low_boost_db": 0.0,
+        "dynamics": "normal",
+        "note": "measured -14.1 est. LUFS (middle half -15.8 to -12.5) on reissues; 6-10 dB less below 100 Hz and 3.5-11.5 dB less from 8 kHz up than the revival curve; no low-end boosts (the low end is the leanest and most spread part: 8.7 dB middle half); narrow or mono is a mix decision"
+      }
+    },
+    "length": "2:45-4:15, aim 3:00-4:00 (measured: revival albums median 3:31, middle half 3:00-4:02; instrumental records 3:21, 2:48-4:04); strand classic 2:10-3:15 (median 2:46, middle half 2:22-3:09)",
+    "form": "the routine: an orchestral introduction of 2-8 bars with the seasonal colour; the tune stated plainly by the lead (one chorus: 32 bars AABA or ABAC, or a carol's own strophe); a handover of 4-16 bars to the band, a second voice or a wordless chorus; the lead's return from the bridge or the last A, optionally a semitone or a tone up; a tag, a ritardando and a held chord; one to three choruses in all",
+    "tempo": "ballad quarter = 60-90; swing 100-150; bounce (a light two-beat) 110-170; waltz 80-140 in 3/4 (catalogue: median 104-106 with the estimates folded into 70-140, middle half 83-124, a third of the tracks under 90; Essentia's estimate is unreliable on swing)",
+    "meter": "4/4 (a waltz in 3/4 on request); swung eighths by player as in docs/JAZZ.md (ride about 2.2:1 = swing8 0.69 at medium tempo, the lead lighter and 15-40 ms behind), straight or a 12/8 lilt in ballads; no backbeat; the engine's `swing` (odd 16ths) does not swing eighths: use per-track `swing8`",
+    "change_rate": "every statement (who carries the tune, the drummer's tools, the bass feel, how much of the orchestra plays); inside a statement the orchestra answers the lead phrase by phrase",
+    "role": "the lead carries the tune; the rhythm section keeps a quiet time under it; the orchestra holds pads under the lead and moves in its rests; celesta, glockenspiel, chimes and sleigh bells are punctuation",
+    "hand_tuned": [
+      "the -14 LUFS level: between the sung revival records (-12.1, middle half -14.3 to -10.5) and the instrumental records (-15.8, -19.1 to -13.3), inside both middle halves and at the streaming normalisation level; the same value for strand classic is its measured median (-14.1)",
+      "eq 0.4 (0.3 for classic), translate 0.2 and mono below 80 Hz (the values of the jazz strands; the bass is an upright)",
+      "the tempo class edges and the bar counts of introduction, handover and tag",
+      "the lead's placement bands (15-40 ms; 15-60 ms in ballads): widened from the jazz soloists' measured 25-30 ms"
+    ],
+    "sources": [
+      "catalogue: MusicBrainz + AcousticBrainz, tools/catalogue_stats.py albums caroling_crooner and tools/refcurve.py (data/catalogue_references.json albums.caroling_crooner, targets caroling_crooner and caroling_crooner_classic), 2026-12-01; docs/genres/caroling_crooner/reference.md 'Catalogue measurements'",
+      "the cast and the order of work: https://en.wikipedia.org/wiki/The_Christmas_Song (the trio, then strings, then a full orchestra on the same arrangement); https://www.soundonsound.com/techniques/inside-track-michael-buble-youre-nobody-till-somebody-loves-you (the session and the mix order)",
+      "the orchestra against the lead: https://www.soundonsound.com/techniques/top-brass-part-4 ; https://cerra.substack.com/p/marty-paich-arranging-for-vocalists ; https://evanrogersmusic.com/blog-contents/big-band-arranging/solos-and-backgrounds",
+      "swing ratios and placement: docs/JAZZ.md 'The swing feel in numbers' (Friberg & Sundstrom 2002; Honing & de Haas 2008; Nelias et al. 2022; Hofmann et al. 2017)"
+    ]
   }
 }

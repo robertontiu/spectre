@@ -2546,7 +2546,347 @@
       "ab_tracks": 13
      }
     ]
-   }
+   },
+  "caroling_crooner": {
+   "source": "docs/genres/caroling_crooner/reference.md 'Catalogue measurements' (2026-12-01); the crooner Christmas record by strand (classic = recordings of 1942-1968 in later reissues; revival = recordings of 1992-2020, the default; instrumental = records of the same sound with an instrument in the singer's place, 1956-2015, for comparison: no target); year = year of first release (of the compilation for Perry Como); from_caroling = one of the seven releases of docs/CAROLING.md's crooner set (strand C), kept in one edition per album; ab_tracks = tracks of at least 60 s with AcousticBrainz data when the list was made",
+   "fold": {
+    "*": [
+     70,
+     140
+    ]
+   },
+   "min_length": {
+    "curves": 30,
+    "tables": 60
+   },
+   "releases": [
+    {
+     "strand": "classic",
+     "artist": "Bing Crosby",
+     "album": "Merry Christmas",
+     "year": 1945,
+     "release": "7bf4f9a8-8f52-30a3-883b-c0d454b53830",
+     "from_caroling": true,
+     "ab_tracks": 10
+    },
+    {
+     "strand": "classic",
+     "artist": "Nat King Cole",
+     "album": "The Christmas Song",
+     "year": 1963,
+     "release": "2910ed7b-656a-4375-af73-e801ce1a1bda",
+     "from_caroling": true,
+     "ab_tracks": 14
+    },
+    {
+     "strand": "classic",
+     "artist": "Andy Williams",
+     "album": "The Andy Williams Christmas Album",
+     "year": 1963,
+     "release": "1ce6af91-ce89-4553-8da6-a7b879ed165f",
+     "from_caroling": true,
+     "ab_tracks": 11
+    },
+    {
+     "strand": "classic",
+     "artist": "Perry Como",
+     "album": "A Perry Como Christmas",
+     "year": 2001,
+     "release": "1aebbbf0-e3c4-4e24-9067-132ba6a29f17",
+     "from_caroling": true,
+     "ab_tracks": 19
+    },
+    {
+     "strand": "classic",
+     "artist": "Frank Sinatra",
+     "album": "A Jolly Christmas From Frank Sinatra",
+     "year": 1957,
+     "release": "e6789298-cb9a-4f5c-9a5e-b3e2521ff97a",
+     "ab_tracks": 13
+    },
+    {
+     "strand": "classic",
+     "artist": "Dean Martin",
+     "album": "A Winter Romance",
+     "year": 1959,
+     "release": "1a6a2936-8965-4c4e-a492-c16518ad83b0",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "classic",
+     "artist": "Dean Martin",
+     "album": "The Dean Martin Christmas Album",
+     "year": 1966,
+     "release": "ac0a96cb-bf61-407b-947f-3d68cb4edabb",
+     "ab_tracks": 7
+    },
+    {
+     "strand": "classic",
+     "artist": "Johnny Mathis",
+     "album": "Merry Christmas",
+     "year": 1958,
+     "release": "c2860d90-7c49-463e-baf8-7a83eef9076a",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "classic",
+     "artist": "Ella Fitzgerald",
+     "album": "Ella Wishes You a Swinging Christmas",
+     "year": 1960,
+     "release": "b24ae333-a68a-4c43-86aa-8bdf723117e5",
+     "ab_tracks": 11
+    },
+    {
+     "strand": "classic",
+     "artist": "Tony Bennett",
+     "album": "Snowfall: The Tony Bennett Christmas Album",
+     "year": 1968,
+     "release": "4344f335-452d-4ac0-bb52-aa5666ff7b89",
+     "ab_tracks": 11
+    },
+    {
+     "strand": "classic",
+     "artist": "Peggy Lee",
+     "album": "Christmas Carousel",
+     "year": 1960,
+     "release": "1fdfa5c2-7558-4415-ad0e-86327f6da58c",
+     "ab_tracks": 10
+    },
+    {
+     "strand": "classic",
+     "artist": "Doris Day",
+     "album": "The Doris Day Christmas Album",
+     "year": 1964,
+     "release": "bd6c726a-9687-4eaa-a85c-2ae6caa22a77",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "classic",
+     "artist": "Andy Williams",
+     "album": "Merry Christmas",
+     "year": 1965,
+     "release": "d3e45f9b-5cb7-44f5-9904-a449a6fa0526",
+     "ab_tracks": 11
+    },
+    {
+     "strand": "classic",
+     "artist": "Jack Jones",
+     "album": "The Jack Jones Christmas Album",
+     "year": 1964,
+     "release": "ad689bfb-e1d6-4508-9466-1bb6d3667818",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "revival",
+     "artist": "Mel Torm\u00e9",
+     "album": "Christmas Songs",
+     "year": 1992,
+     "release": "3f7f07bb-03d4-4b07-97c9-b163248baeb0",
+     "ab_tracks": 16
+    },
+    {
+     "strand": "revival",
+     "artist": "Harry Connick, Jr.",
+     "album": "When My Heart Finds Christmas",
+     "year": 1993,
+     "release": "7f95fc4f-812e-4cbd-b729-e38bb78a272a",
+     "ab_tracks": 14
+    },
+    {
+     "strand": "revival",
+     "artist": "Natalie Cole",
+     "album": "Holly & Ivy",
+     "year": 1994,
+     "release": "a5164e01-b16c-4203-9198-4e3d7a5f8cb5",
+     "ab_tracks": 10
+    },
+    {
+     "strand": "revival",
+     "artist": "Rosemary Clooney",
+     "album": "White Christmas",
+     "year": 1996,
+     "release": "b21c634f-8f30-45b5-8a3e-b13a33ca7efc",
+     "ab_tracks": 17
+    },
+    {
+     "strand": "revival",
+     "artist": "Barry Manilow",
+     "album": "A Christmas Gift of Love",
+     "year": 2002,
+     "release": "e4ee311e-04c9-4e86-97b6-ec2be01f12df",
+     "ab_tracks": 11
+    },
+    {
+     "strand": "revival",
+     "artist": "Harry Connick, Jr.",
+     "album": "Harry for the Holidays",
+     "year": 2003,
+     "release": "a8bbfcd5-d7da-4d0e-8585-56e950533132",
+     "ab_tracks": 16
+    },
+    {
+     "strand": "revival",
+     "artist": "Diana Krall",
+     "album": "Christmas Songs",
+     "year": 2005,
+     "release": "5fad0797-9167-4b8b-813a-03c91a28fd12",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "revival",
+     "artist": "Michael Bubl\u00e9",
+     "album": "Let It Snow!",
+     "year": 2003,
+     "release": "eb6702eb-0681-3095-8c39-07d44ed5097c",
+     "ab_tracks": 5
+    },
+    {
+     "strand": "revival",
+     "artist": "Tony Bennett",
+     "album": "A Swingin' Christmas",
+     "year": 2008,
+     "release": "e42df9d5-ad1f-46a3-947f-7cd45ec7d71e",
+     "ab_tracks": 10
+    },
+    {
+     "strand": "revival",
+     "artist": "Michael Bubl\u00e9",
+     "album": "Christmas",
+     "year": 2011,
+     "release": "a8e3dc79-ea82-4232-9713-7ecbdfbb576a",
+     "from_caroling": true,
+     "ab_tracks": 15
+    },
+    {
+     "strand": "revival",
+     "artist": "Rod Stewart",
+     "album": "Merry Christmas, Baby",
+     "year": 2012,
+     "release": "43238967-a65e-45a5-829b-a39ee282e771",
+     "ab_tracks": 16
+    },
+    {
+     "strand": "revival",
+     "artist": "Johnny Mathis",
+     "album": "Sending You a Little Christmas",
+     "year": 2013,
+     "release": "1ac8afb4-1e06-41e4-9f40-6346cf2e7e73",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "revival",
+     "artist": "Seth MacFarlane",
+     "album": "Holiday for Swing!",
+     "year": 2014,
+     "release": "42e45c89-a22b-434b-a96d-b10530a574c4",
+     "ab_tracks": 12
+    },
+    {
+     "strand": "revival",
+     "artist": "Kurt Elling",
+     "album": "The Beautiful Day",
+     "year": 2016,
+     "release": "3d477bca-0103-4d76-a848-3af70635b0d3",
+     "ab_tracks": 13
+    },
+    {
+     "strand": "revival",
+     "artist": "Jamie Cullum",
+     "album": "The Pianoman at Christmas",
+     "year": 2020,
+     "release": "0fb0a90c-f82b-4b55-a296-a99a012f51d9",
+     "ab_tracks": 10
+    },
+    {
+     "strand": "instrumental",
+     "artist": "Jackie Gleason",
+     "album": "Merry Christmas",
+     "year": 1956,
+     "release": "749ced36-fbf3-45bf-b035-a2d238a38f47",
+     "ab_tracks": 5
+    },
+    {
+     "strand": "instrumental",
+     "artist": "Stan Kenton",
+     "album": "A Merry Christmas!",
+     "year": 1961,
+     "release": "c0df343f-cd14-4792-b7f3-7b3b5e416295",
+     "ab_tracks": 11
+    },
+    {
+     "strand": "instrumental",
+     "artist": "Jimmy Smith",
+     "album": "Christmas Cookin'",
+     "year": 1964,
+     "release": "77048d70-2fd4-4214-ad6e-b782c82decf9",
+     "ab_tracks": 9
+    },
+    {
+     "strand": "instrumental",
+     "artist": "Kenny Burrell",
+     "album": "Have Yourself a Soulful Little Christmas",
+     "year": 1966,
+     "release": "9723fc67-8a3e-45ef-b08e-5e0af98ce264",
+     "ab_tracks": 11
+    },
+    {
+     "strand": "instrumental",
+     "artist": "Herb Alpert & the Tijuana Brass",
+     "album": "Christmas Album",
+     "year": 1968,
+     "release": "14839480-f5c4-3889-b7e6-857bb282af76",
+     "ab_tracks": 10
+    },
+    {
+     "strand": "instrumental",
+     "artist": "The Glenn Miller Orchestra",
+     "album": "In the Christmas Mood",
+     "year": 1991,
+     "release": "b3a31f5e-d9b3-446c-92bc-e7a7d6c49ef9",
+     "ab_tracks": 15
+    },
+    {
+     "strand": "instrumental",
+     "artist": "Oscar Peterson",
+     "album": "An Oscar Peterson Christmas",
+     "year": 1995,
+     "release": "b1310681-d0f4-4179-a1cc-7a95e28f4c23",
+     "ab_tracks": 14
+    },
+    {
+     "strand": "instrumental",
+     "artist": "Arthur Lyman",
+     "album": "With a Christmas Vibe",
+     "year": 1996,
+     "release": "f5d4a543-ecbf-4210-bda5-54fa60eb570a",
+     "ab_tracks": 9
+    },
+    {
+     "strand": "instrumental",
+     "artist": "George Shearing",
+     "album": "Christmas with The George Shearing Quintet",
+     "year": 1998,
+     "release": "8c50d71f-639b-4ef1-b55b-610125fb0e8b",
+     "ab_tracks": 15
+    },
+    {
+     "strand": "instrumental",
+     "artist": "Chris Botti",
+     "album": "December",
+     "year": 2002,
+     "release": "b65662d4-8252-4aba-b49a-16b14e1c2267",
+     "ab_tracks": 15
+    },
+    {
+     "strand": "instrumental",
+     "artist": "The Count Basie Orchestra",
+     "album": "A Very Swingin' Basie Christmas!",
+     "year": 2015,
+     "release": "a8bd6a77-9ef6-43f3-9e89-7cf39adeb868",
+     "ab_tracks": 11
+    }
+   ]
+  }
  },
  "targets": {
   "trance_2015": {
@@ -2973,6 +3313,18 @@
    "albums": "jazz_contemporary",
    "strands": [
     "groove"
+   ]
+  },
+  "caroling_crooner": {
+   "albums": "caroling_crooner",
+   "strands": [
+    "revival"
+   ]
+  },
+  "caroling_crooner_classic": {
+   "albums": "caroling_crooner",
+   "strands": [
+    "classic"
    ]
   }
  },
