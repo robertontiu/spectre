@@ -21,6 +21,11 @@ if ENGINE not in sys.path:
 from . import config  # noqa: E402
 from .registry import REGISTRY, get, ids  # noqa: E402,F401
 from . import music, audio, master_checks, holistic, genre  # noqa: E402,F401  (registration)
+import importlib as _il  # noqa: E402
+# genre_<group>.py: the checks a genre group adds (their base entries are in base.d/<group>.json); imported in name order
+for _fn in sorted(os.listdir(HERE)):
+    if _fn.startswith("genre_") and _fn.endswith(".py"):
+        _il.import_module(f".{_fn[:-3]}", __name__)
 from .ctx import Ctx  # noqa: E402
 
 AUDIO_NEEDS = {"render", "premaster", "master", "listen", "stems"}

@@ -17,6 +17,7 @@ docs/MANUAL.md "Checks"; the rules each check serves are in docs/steps/*.md and 
 | `master_checks.py` | checks on the master report and the master WAV |
 | `holistic.py` | the holistic pass: change budget and change causes against the step-begin snapshot |
 | `genre.py` | the ids genre docs add (off in base, switched on by the genre's checks.json) |
+| `genre_<group>.py` + `base.d/<group>.json` | more genre ids, one module and one base fragment per genre group (imported and merged in name order; a fragment only adds ids) |
 | `views.py` | per-step views: a numeric JSON and a PNG per view |
 
 Tests: `tools/test_checks.py` (synthetic fixtures). Lint of the docs against this registry: `tools/docs_lint.py`.

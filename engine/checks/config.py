@@ -36,7 +36,26 @@ def _load(path):
 
 def base():
     if "base" not in _cache:
-        _cache["base"] = _load(os.path.join(HERE, "base.json"))
+        b = _load(os.path.join(HERE, "base.json"))
+        # base.d/*.json: fragments of the base, one per genre group (the ids a genre module adds); merged in name
+        # order. A fragment may only add ids, never redefine one the base or another fragment holds.
+        d = os.path.join(HERE, "base.d")
+        if os.path.isdir(d):
+            for fn in sorted(os.listdir(d)):
+                if not fn.endswith(".json"):
+                    continue
+                frag = _load(os.path.join(d, fn))
+                for cid, spec in frag.get("checks", {}).items():
+                    if cid in b["checks"]:
+                        raise ValueError(f"base.d/{fn}: check '{cid}' is already in the base")
+                    b["checks"][cid] = spec
+                for step, ss in frag.get("steps", {}).items():
+                    tgt = b.setdefault("steps", {}).setdefault(step, {})
+                    for cid, v in ss.items():
+                        if cid in tgt:
+                            raise ValueError(f"base.d/{fn}: step setting {step}/{cid} is already in the base")
+                        tgt[cid] = v
+        _cache["base"] = b
     return _cache["base"]
 
 
