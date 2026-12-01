@@ -423,7 +423,7 @@
    "params": {
     "below": 48
    },
-   "source": "the bass and the piano's left hand share a register (parts.general.R14; PRODUCTION.md 2); C3 is hand-tuned as a register line",
+   "source": "the bass and the piano's left hand share a register (parts.general.R14; docs/steps/SOURCES.md 2); C3 is hand-tuned as a register line",
    "rules": [
     "parts.jazz_contemporary.R2"
    ],
@@ -772,7 +772,7 @@
     "window_db": null,
     "window_abs_db": null
    },
-   "source": "the strands' measured curves (docs/MASTERING.md 'Era targets'); limits as spectrum.target_dev",
+   "source": "the strands' measured curves (docs/agents/genre-research.md 'Era targets'); limits as spectrum.target_dev",
    "rules": [
     "mix.general.R1",
     "master.general.R4"

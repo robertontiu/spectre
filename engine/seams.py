@@ -1,7 +1,7 @@
 """Ears for form: section seams (`listen --seams`) and the through-line (`listen --coherence`).
 
 Analysis only: reads a render (or any audio file with `--wav`) plus its section map (the render's meta.json, or
-`--map` a meta.json or project.json), never renders and never touches the mix. docs/PRODUCTION.md "Seams and the
+`--map` a meta.json or project.json), never renders and never touches the mix. docs/steps/SOURCES.md "Seams and the
 through-line" has the research behind it; docs/MANUAL.md "Seams and coherence" how to read it.
 
 --seams: for every section boundary, the change across ten dimensions between the last two bars before and the
@@ -48,7 +48,7 @@ FSR = 22050          # feature sample rate
 HOP = 512
 OUT = os.environ.get("BEAT_DIR", os.getcwd())
 
-# step sizes per dimension: a change of one step is clearly audible (hand-tuned 2026-11-26; see PRODUCTION.md)
+# step sizes per dimension: a change of one step is clearly audible (hand-tuned 2026-11-26; see docs/steps/SOURCES.md)
 DIMS = [  # name, step, unit
     ("level", 3.0, "dB"),          # RMS level of the mix
     ("low end", 5.0, "dB"),        # 20-150 Hz relative to the mix

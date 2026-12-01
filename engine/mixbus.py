@@ -1,4 +1,4 @@
-"""Stacks, buses, returns, production fx and structured humanizing (queue item 9b, sound side; docs/PRODUCTION.md
+"""Stacks, buses, returns, production fx and structured humanizing (queue item 9b, sound side; docs/steps/SOURCES.md
 "Gaps and proposals" 3, 4, 7; docs/MANUAL.md "Production: stacks, buses, synth voice").
 
 Everything here is opt-in: studio.py calls into it only when a project uses a key it handles (`layers`, `bus`,

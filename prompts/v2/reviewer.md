@@ -1,6 +1,6 @@
 # v2 reviewer: brief template
 
-The orchestrator runs the reviewer after every passing run of a unit (V2 3.3), when `tools/v2.py next` says `review`. **Model: Sonnet** (owner, 2026-11-30), recorded in the scorecard. The input is `python3 tools/v2.py review-pack <session> <unit>`, pasted where marked, and nothing else: **never the producer's reasoning** (no journal, no chat, no request text, no knowledge docs), so the verdict is not biased by it.
+The orchestrator runs the reviewer after every passing run of a unit (V2 3.3), when `tools/v2.py next` says `review`. **Model: Sonnet**, recorded in the scorecard. The input is `python3 tools/v2.py review-pack <session> <unit>`, pasted where marked, and nothing else: **never the producer's reasoning** (no journal, no chat, no request text, no knowledge docs), so the verdict is not biased by it.
 
 ---
 

@@ -28,7 +28,7 @@ per-band spread and provenance):
                python3 tools/refcurve.py add out/trance_2015.json [--note "..."]
 
 Only aggregates leave this tool (medians and spreads over many tracks, plus the list of titles measured): no per-track
-spectrum is written to a curve file (docs/PRODUCTION.md, "The legal and ethical position"). Downloads (MusicBrainz
+spectrum is written to a curve file (docs/agents/genre-research.md, "The legal and ethical position"). Downloads (MusicBrainz
 searches, the AcousticBrainz features used) are cached in ~/.cache/spectre/refs/catalogue (outside git).
 Data: MusicBrainz (https://musicbrainz.org/doc/MusicBrainz_API), AcousticBrainz (https://acousticbrainz.org/, CC0).
 """

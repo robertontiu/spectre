@@ -2,7 +2,7 @@
 
 General craft for each step of the v2 workflow ([docs/V2.md](../V2.md) 2.1), independent of genre. A step agent reads its step doc here **whole**, then its genre's config for the same step (`docs/genres/<genre>/<step>.md`). The reviewer reads only the matching file in [review/](review/).
 
-Status: written 2026-11-30 for the v2 build. Research basis: [docs/v2/producer-workflow.md](../v2/producer-workflow.md), the v1 craft docs ([PRODUCTION.md](../PRODUCTION.md), [CRAFT.md](../CRAFT.md), [LESSONS.md](../LESSONS.md), [MASTERING.md](../MASTERING.md), and voice/MIXING.md, removed 2026-12-01 with voice work and kept in git history) and the sources each step doc lists.
+Status: written 2026-11-30 for the v2 build. Research basis: [docs/v2/producer-workflow.md](../v2/producer-workflow.md) and the sources listed in [SOURCES.md](SOURCES.md), which also holds the full citations, the measurement provenance and the session history behind each rule. The earlier craft, production, mastering and lessons docs were folded into the step docs, [SOURCES.md](SOURCES.md), [docs/agents/genre-research.md](../agents/genre-research.md) and [docs/agents/mastering.md](../agents/mastering.md) on 2026-12-01.
 
 ## Index
 
@@ -109,11 +109,13 @@ Every enforceable statement is sourced, or marked as unsourced (AGENTS.md rule 9
 |---|---|
 | **[V]** | verified in the session that wrote the doc: the page was opened or its abstract found, and it says this |
 | **[B]** | a named book or paper cited from prior knowledge, **not re-opened**. Check the passage before building further on it |
-| **[R]** | already sourced or measured in this repository (the file is named) |
+| **[R]** | already sourced or measured in this repository or this project's sessions |
 | **[I]** | inference of the doc's author |
 | **hand-tuned** | a number with no source. It is a starting value; move it with each verdict of the owner |
 
-A threshold is usually `hand-tuned` even when the tendency behind it is sourced. Both are stated: "steps dominate melodies [B: Huron]; the 55% floor is hand-tuned".
+A threshold is usually `hand-tuned` even when the tendency behind it is sourced. Both are stated: "steps dominate melodies [B S65]; the 55% floor is hand-tuned".
+
+**Ids, not citations.** A tag is followed by source ids (`[R S3]`, `[B S65, S68]`, `*Source:* [R S9]; 12 dB is hand-tuned`). Every id resolves in [SOURCES.md](SOURCES.md): authors, titles, years, links, quotes, the sessions a rule came from and its calibration history live there and only there. Packed docs (step docs, review docs, genre step docs, prompts/v2) carry the rule, its numbers, the reasoning that helps decide, and the tag with its ids; nothing else. SOURCES.md is a reader file and is never packed. A new source gets the next free id there.
 
 ## How a genre config overrides or replaces a shared doc
 
@@ -192,7 +194,7 @@ Fixed shape (V2 section 4), about 300 tokens at most:
 ## Open issues for the build
 
 1. **Rule room has first values, not tested optima.** They are stated per step ("Rule room" above and in each step doc) and derived in [docs/v2/control-run1-analysis.md](../v2/control-run1-analysis.md). Four of the twelve are hand-tuned (Brief, Harmony, Detail, Holistic pass), because the control fixed those steps completely or never ran them, and two more (Palette, Groove) move away from the control's share by inference. The control varied the model and not the room (one run per model, one genre), so no value is shown to be better than its neighbours. Revise them after control run 2 (the same brief through the v2 workflow). The same analysis lists the checks that collided with fixed items in the control (`coherence.two_songs`, `events.drought_bars`, `master.eq_at_limit` at 31.5 Hz): the `jazz_swing_combo` config has to settle those before run 2.
-2. **Thresholds are mostly hand-tuned.** The calibrated ones are those v1 calibrated on the owner's verdicts (seams, coherence, events, loops, ring, tension: [PRODUCTION.md](../PRODUCTION.md) 4b, 4c) and those of the first calibration run below. Every other note-level check (`melody.*`, `parts.*`, `performance.*`) still needs one before it is set to `error`; the tables propose `warn` where the risk of a false alarm is highest.
+2. **Thresholds are mostly hand-tuned.** The calibrated ones are those v1 calibrated on the owner's verdicts (seams, coherence, events, loops, ring, tension: [SOURCES.md](SOURCES.md) S22, S23) and those of the first calibration run below. Every other note-level check (`melody.*`, `parts.*`, `performance.*`) still needs one before it is set to `error`; the tables propose `warn` where the risk of a false alarm is highest.
 
    **Calibration run 1 (2026-12-01).** The note-level checks were run on the twelve sessions whose `project.json` is in the working tree (016-023, published and approved by ear; 024-027, the control, which the owner ranked 024 < 025 < 026 < 027), each cut into layers with `layers.split`. No audio was rendered. A v1 project has no Melody/Performance split, no theme, `passing` or `given` marks, and counts arps and solos as lead, so a fail there is evidence only where the cause is clear. `engine/checks/base.json` records each result in the check's `source`.
 

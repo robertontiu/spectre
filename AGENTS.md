@@ -9,7 +9,7 @@ This file holds only what every request needs. Read the rules, then the route fo
 1. **The artist is called Spectre, everywhere**: persona, prompts, notes, journals, website. Don't reintroduce the earlier persona name.
 2. **Never commit** `renders/`, WAVs, `__pycache__`, or downloaded instrument files and caches (`~/.cache/spectre/`). Track files go to the bucket, not into git ([docs/agents/git.md](docs/agents/git.md)).
 3. **Commit by path only** (`git commit -m "..." -- <paths>`), never `git add -A`: several agents share one working tree. **A push publishes every local commit**, other agents' included, and redeploys the site: check `git log origin/main..HEAD` first.
-4. **No personal details in versioned files.** Anything personal the owner shares is context for a brief, never content: not in PROMPT.md, journals, READMEs, LESSONS, commit messages, the website or handoff notes.
+4. **No personal details in versioned files.** Anything personal the owner shares is context for a brief, never content: not in PROMPT.md, journals, READMEs, retros, commit messages, the website or handoff notes.
 5. **Bucket settings come from environment variables, never the repo**: names, endpoints, regions and keys alike, in no file, commit or log. Ask the owner ([docs/agents/track-storage.md](docs/agents/track-storage.md)).
 6. **Engine setup before any track work** (a new session, a resume, a remix, a master): run `tools/setup.sh` until `engine_assets.py status` shows no missing required resource ([docs/ORCHESTRATION.md](docs/ORCHESTRATION.md) "Step 0"; [docs/agents/engine-setup.md](docs/agents/engine-setup.md)).
 7. **Heavy jobs wait for a slot sized to the machine.** Before every render or listen run `tools/remix/waitfree.sh render`, before a master `waitfree.sh master`. On a machine with 14 GB or more, two renders may run at once and a master may run beside one render. Smaller machines (the old 8 GB server) get one heavy job at a time. Measured peaks on the 15.7 GB cloud container (2026-11-25, track 013, about 3:30): a render 2.6 GB, a master 2.7 GB (up to 5.7 GB measured for long tracks on the old server). Long electronic projects are heavier: a 6-7 minute techno or psytrance render peaked at 8.2 GB (2026-11-26), and two of them side by side at a 7 GB threshold got renders killed by the kernel; the script now waits for 9 GB free before a render or master. Check `df -h /` before heavy work (a session writes about 2.5 GB of WAVs).
@@ -24,7 +24,6 @@ This file holds only what every request needs. Read the rules, then the route fo
 - [docs/HANDOFF.md](docs/HANDOFF.md) at the start of a fresh session: current state, open decisions.
 - [docs/ORCHESTRATION.md](docs/ORCHESTRATION.md) in full: standing rules, Step 0, starting a session, running a v2 session, genre conventions, the queue, keeping sessions alive, delivery, the website.
 - [docs/agents/track-storage.md](docs/agents/track-storage.md) when publishing or restoring a track.
-- [docs/LESSONS.md](docs/LESSONS.md) after every genre switch.
 - Running a track: [ORCHESTRATION.md](docs/ORCHESTRATION.md) "Running a v2 session" (its first paragraph is the short lifecycle); `tools/v2.py next` says which agent runs now and prints its pack.
 
 **Someone running Spectre in their own clone or fork** (not the owner's workspace): your user is the session's owner. [docs/agents/engine-setup.md](docs/agents/engine-setup.md) "Requirements" and the smoke test, then [docs/ORCHESTRATION.md](docs/ORCHESTRATION.md) "In your own clone" (what to skip: the owner's bucket, site and check-ins), "Starting a new session" and "Running a v2 session".
@@ -40,12 +39,12 @@ This file holds only what every request needs. Read the rules, then the route fo
 
 **Genre research agent:**
 - [docs/ORCHESTRATION.md](docs/ORCHESTRATION.md) "Starting a new session" (steps 0-1), "Genre conventions" and standing rules 7, 8, 10, 13, 14, 16.
-- [docs/PRODUCTION.md](docs/PRODUCTION.md) section 5 (the checklist a new genre must produce); [docs/MASTERING.md](docs/MASTERING.md) "Era targets"; an existing genre doc as the model.
+- [docs/agents/genre-research.md](docs/agents/genre-research.md): the checklist a new genre must produce and its era master targets; an existing genre doc as the model.
 - v2 genres and steps: [docs/steps/README.md](docs/steps/README.md) (rule ids, tags, reviewer docs), `docs/genres/<genre>/` and `engine/genres/<genre>/` with `docs/genres/jazz_swing_combo/` as the model; `tools/docs_lint.py`. Instruments: [docs/v2/instrument-research.md](docs/v2/instrument-research.md), `tools/librarian.py`.
 - `tools/refcurve.py`, `tools/catalogue_stats.py`, [data/README.md](data/README.md) for catalogue measurements.
 
 **Site / engineering agent** (site, engine code, tools):
-- Engine: [docs/agents/engine-rules.md](docs/agents/engine-rules.md), [repo-map.md](docs/agents/repo-map.md), [known-limits.md](docs/agents/known-limits.md); keep [docs/MANUAL.md](docs/MANUAL.md) in sync; smoke test in [engine-setup.md](docs/agents/engine-setup.md).
+- Engine: [docs/agents/engine-rules.md](docs/agents/engine-rules.md), [repo-map.md](docs/agents/repo-map.md), [known-limits.md](docs/agents/known-limits.md), [mastering.md](docs/agents/mastering.md) (the master chain and its research); keep [docs/MANUAL.md](docs/MANUAL.md) in sync; smoke test in [engine-setup.md](docs/agents/engine-setup.md).
 - Site: [site/README.md](site/README.md), [site/AGENTS.md](site/AGENTS.md) (Next.js rules), [ORCHESTRATION.md](docs/ORCHESTRATION.md) "The website" and its design decisions.
 - Tools: their docstrings; [track-storage.md](docs/agents/track-storage.md) for `upload_track.py`; [git.md](docs/agents/git.md).
 
