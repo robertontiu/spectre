@@ -62,6 +62,20 @@ def _message(cid, status, r):
     return s
 
 
+def _has_notes(ctx):
+    """False when the merged project has nothing to play (Palette runs before any notes exist): an audio check
+    then skips instead of measuring an empty render."""
+    try:
+        if not ctx.tracks:
+            return True   # no cast at all: the check runs and says what is missing
+        P = ctx.P or {}
+    except Exception:
+        return True
+    pats = P.get("patterns") or {}
+    return bool(P.get("arrangement")) and any(any(v for v in (pt or {}).values() if isinstance(v, (list, str)))
+                                                for pt in pats.values() if isinstance(pt, dict))
+
+
 def run_one(ctx, cid, step, audio=True):
     eff = config.effective(cid, step, ctx.genre, ctx.strand)
     chk = get(cid)
@@ -78,11 +92,15 @@ def run_one(ctx, cid, step, audio=True):
         base.update(result="skip", note="audio checks not run (--no-audio)",
                     message=f"{cid}: skipped, audio checks not run")
         return base
+    if AUDIO_NEEDS & set(chk.needs) and not _has_notes(ctx):
+        base.update(result="skip", note="no notes yet: the merged layers render nothing",
+                    message=f"{cid}: skipped, no notes yet (the merged layers render nothing)")
+        return base
     try:
         r = chk.fn(ctx, step, eff["params"]) or {}
     except Exception as e:  # a broken check reports, never blocks silently
         tb = traceback.format_exc(limit=3).strip().splitlines()[-1]
-        r = {"fail": eff["severity"] == "error", "note": f"check raised {type(e).__name__}: {e} [{tb}]",
+        r = {"fail": True, "note": f"check raised {type(e).__name__}: {e} [{tb}]",
              "error": True}
     st = _status(eff, r)
     base.update({k: r[k] for k in ("value", "threshold", "items", "note") if k in r})

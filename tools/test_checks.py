@@ -670,3 +670,16 @@ def test_tempo_by_class():
     assert not fails({"proposed": {"bpm": 75}, "constraints": ["tempo_class: ballad"]})
     assert fails({"proposed": {"bpm": 116}, "constraints": ["tempo_class: up"]})
     assert not fails({"proposed": {"bpm": 116}})  # no class: the default (medium)
+
+
+def test_raise_never_passes_and_empty_project_skips_audio():
+    base = _base(**{k: {} for k in _fns()})
+    base["checks"]["t.warnraise"] = {"steps": ["s"], "severity": "warn", "params": {}}
+    fns = dict(_fns(), **{"t.warnraise": _fns()["t.raise"]})
+    with Synthetic(base, {"extends": "base"}, fns):
+        ctx = Ctx(None, unit="s", steps=["s"], layers={}, genre="g")
+        assert CK.run_one(ctx, "t.warnraise", "s")["result"] == "warn"   # a raise under warn severity is a warn
+        cast = {"palette": {"tracks": {"bass": {"inst": "upright", "role": "bass"}}}}   # Palette: a cast, no notes
+        ctx = Ctx(None, unit="s", steps=["s"], layers=cast, genre="g")
+        r = CK.run_one(ctx, "t.audio", "s")
+        assert r["result"] == "skip" and "no notes" in r["note"], r
