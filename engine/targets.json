@@ -647,7 +647,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.49,
-  "note": "the 30 reference albums of docs/CHAMBER_SCORE.md (16 film and animation scores, 9 neo-classical, 5 indie-folk / chamber); middle half 9-16 dB wide above 4 kHz: a loose guard at eq 0.4; the default of --genre chamberscore since 2026-11-25",
+  "note": "the 30 reference albums of docs/genres/chamber_score/README.md (16 film and animation scores, 9 neo-classical, 5 indie-folk / chamber); middle half 9-16 dB wide above 4 kHz: a loose guard at eq 0.4; the default of --genre chamberscore since 2026-11-25",
   "bark_median": [
    -8.8,
    4.9,
@@ -760,7 +760,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.21,
-  "note": "the 24 reference albums of docs/LATIN_POP.md (bachata, bolero, ballad, acoustic, reggaeton-pop); the strands differ by up to 10 dB on top: see latinpop_dark and latinpop_bright; the default of --genre latinpop since 2026-11-25",
+  "note": "the 24 reference albums of docs/genres/latin_pop/README.md (bachata, bolero, ballad, acoustic, reggaeton-pop); the strands differ by up to 10 dB on top: see latinpop_dark and latinpop_bright; the default of --genre latinpop since 2026-11-25",
   "bark_median": [
    -5.6,
    9.5,
@@ -2227,7 +2227,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.35,
-  "note": "urbano: MusicBrainz tag 'reggaeton', first release 2015-2021 (262 tracks with data); also fits the romantic dembow / reggaeton-pop albums of docs/LATIN_POP.md (within 1 dB from 50 Hz up) and a Latin trap artist set (within 1 dB below 200 Hz, 0.5-1.5 dB darker at 2-5 kHz); Dominican dembow unmeasured (extrapolated); nothing after 2021",
+  "note": "urbano: MusicBrainz tag 'reggaeton', first release 2015-2021 (262 tracks with data); also fits the romantic dembow / reggaeton-pop albums of docs/genres/latin_pop/README.md (within 1 dB from 50 Hz up) and a Latin trap artist set (within 1 dB below 200 Hz, 0.5-1.5 dB darker at 2-5 kHz); Dominican dembow unmeasured (extrapolated); nothing after 2021",
   "bark_median": [
    2.2,
    13.1,
@@ -2453,7 +2453,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.79,
-  "note": "felt / close-miked neo-classical piano, 2010-2019 (13 albums); docs/CHAMBER_SCORE.md Granularity F",
+  "note": "felt / close-miked neo-classical piano, 2010-2019 (13 albums); docs/genres/chamber_score/README.md",
   "bark_median": [
    -11.5,
    5.9,
@@ -3131,7 +3131,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.2,
-  "note": "golden-age boom-bap 1988-1999; docs/HIPHOP.md Granularity C, E",
+  "note": "golden-age boom-bap 1988-1999; docs/genres/hiphop/README.md",
   "bark_median": [
    5.3,
    16.2,
@@ -3244,7 +3244,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.3,
-  "note": "boom-bap revival 2010-2021; docs/HIPHOP.md Granularity C, E",
+  "note": "boom-bap revival 2010-2021; docs/genres/hiphop/README.md",
   "bark_median": [
    2.1,
    14.6,
@@ -3357,7 +3357,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.47,
-  "note": "trap AND hip hop 2015-2021; optional for trap, drill, rage; docs/HIPHOP.md Granularity C, E",
+  "note": "trap AND hip hop 2015-2021; optional for trap, drill, rage; docs/genres/hiphop/README.md",
   "bark_median": [
    7.1,
    15.6,
@@ -3470,7 +3470,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.4,
-  "note": "pop-punk and emo, any period, and the heavier radio rock; pop punk 1997-2012 measures within 1 dB of 2013-2021 (docs/POP_ROCK.md 'Eras, strands and the bleeding edge' B, H)",
+  "note": "pop-punk and emo, any period, and the heavier radio rock; pop punk 1997-2012 measures within 1 dB of 2013-2021 (docs/genres/pop_rock/README.md)",
   "bark_median": [
    -3.6,
    10.0,
@@ -3583,7 +3583,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.34,
-  "note": "the alt-pop / bedroom crossover strand of pop rock; the tag set includes indie pop (dilution); 2022-2026 extrapolated (docs/POP_ROCK.md 'Eras, strands and the bleeding edge' B, H)",
+  "note": "the alt-pop / bedroom crossover strand of pop rock; the tag set includes indie pop (dilution); 2022-2026 extrapolated (docs/genres/pop_rock/README.md)",
   "bark_median": [
    -2.0,
    11.6,
@@ -3696,7 +3696,7 @@
    "method": "LUFS ~ -23.7 - ReplayGain, +-1-2 dB"
   },
   "lossless_share": 0.94,
-  "note": "trailer-house albums 2012-2021 (Two Steps From Hell, Audiomachine, Really Slow Motion, Ivan Torrent, Fired Earth, Bergersen), 21 albums with data, 454 tracks; docs/CINEMATIC_HYBRID.md",
+  "note": "trailer-house albums 2012-2021 (Two Steps From Hell, Audiomachine, Really Slow Motion, Ivan Torrent, Fired Earth, Bergersen), 21 albums with data, 454 tracks; docs/genres/cinematic_hybrid/README.md",
   "bark_median": [
    2.2,
    11.4,

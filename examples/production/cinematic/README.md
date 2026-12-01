@@ -1,6 +1,6 @@
 # Cinematic hybrid: the orchestra and trailer sounds, A/B (2026-11-26)
 
-The engine gaps of docs/CINEMATIC_HYBRID.md "Engine mapping" (queue item 13), built in `engine/orchestra.py`
+The engine gaps of docs/genres/cinematic_hybrid/README.md (queue item 13), built in `engine/orchestra.py`
 (`strings_section` `basses` in `engine/chamber.py`, the `hall` return in `engine/spacefx.py`; docs/MANUAL.md
 "Orchestra and trailer"). The owner delegated tonight's A/B choices: each was picked by measurement where recordings
 exist, and is listed below so it can be overruled in the morning.

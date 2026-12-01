@@ -1,6 +1,6 @@
 """chamber: the struck and bowed colours of the chamber score, each modelled on measured recordings.
 
-Added 2026-11-24 for the chamber-score session (docs/CHAMBER_SCORE.md). Every value here was measured from
+Added 2026-11-24 for the chamber-score session (docs/genres/chamber_score/README.md). Every value here was measured from
 reference recordings (University of Iowa MIS, Versilian VSCO-2-CE and VCSL, a celesta pack on Freesound; the
 measurements and their sources are in docs/MANUAL.md "Chamber score instruments"). The references are only analysed,
 never shipped. Each sound draws from its own seeded generator, never from the shared module RNG of instruments.py,

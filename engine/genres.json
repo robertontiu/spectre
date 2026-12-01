@@ -30,8 +30,8 @@
   },
   "hiphop": {
     "name": "Hip-hop / trap with a measured tonal target (researched alternative to `trap`)",
-    "doc": "docs/HIPHOP.md",
-    "status": "same as `trap` except the tonal target, which is the measured hip-hop spectrum; the configuration for beat sessions (sessions 001-006 remastered with it, master version 2, 2026-11-24); since 2026-11-25 the tonal target is `hiphop_2015` (measured, provenance below; the published masters used `hiphop`: `--published`); 2026-11-25: eras, scenes and strands researched (docs/HIPHOP.md 'Granularity' A-H): the boom-bap pocket comes with its own era masters (`boombap`, `hiphop_golden`); trap 2015-2021 measures within 1-1.5 dB of `hiphop_2015` (`--target trap_2015` optional); the default stays streaming trap",
+    "doc": "docs/genres/hiphop/README.md",
+    "status": "same as `trap` except the tonal target, which is the measured hip-hop spectrum; the configuration for beat sessions (sessions 001-006 remastered with it, master version 2, 2026-11-24); since 2026-11-25 the tonal target is `hiphop_2015` (measured, provenance below; the published masters used `hiphop`: `--published`); 2026-11-25: eras, scenes and strands researched (docs/genres/hiphop/README.md): the boom-bap pocket comes with its own era masters (`boombap`, `hiphop_golden`); trap 2015-2021 measures within 1-1.5 dB of `hiphop_2015` (`--target trap_2015` optional); the default stays streaming trap",
     "master": {
       "target": "hiphop_2015",
       "lufs": -10.5,
@@ -57,7 +57,7 @@
     "target_date": "2026-11-25",
     "target_change": "2026-11-25: hiphop -> hiphop_2015: hip hop of 2015-2021 from the open catalogue; against the old `hiphop` curve (curves aligned at 500 Hz-2 kHz) it asks for +6 to +12 dB at 31.5-63 Hz, -2 to -5 dB at 100-250 Hz and +1 to +3 dB from 6.3 kHz up; it is within about 1.5 dB of the hand-tuned `beat` curve below 6 kHz",
     "master_by_strand": {
-      "note": "the default stays streaming trap (`master` above); boom-bap by era has its own genre entries; the other strands use `studio.py master --genre hiphop --strand <name>` (docs/HIPHOP.md 'Granularity' A-H, which configuration each brief uses in H). Drill and the 2022-2026 strands are not measured",
+      "note": "the default stays streaming trap (`master` above); boom-bap by era has its own genre entries; the other strands use `studio.py master --genre hiphop --strand <name>` (docs/genres/hiphop/master.md: which configuration each brief uses). Drill and the 2022-2026 strands are not measured",
       "default": {
         "label": "streaming trap, drill, rage, folk-fusion trap; briefs that name no subdivision",
         "note": "the genre's master"
@@ -118,13 +118,13 @@
     "sources": [
       "target curve: hip-hop average spectrum, Pestana, Ma, Reiss, Barbosa & Black (2013), AES 135th Convention, Fig. 5, converted to 1/3-octave bands (see docs/agents/mastering.md)",
       "everything else: as `trap`",
-      "tempo, form, loudness, width, role (researched 2026-11-24): docs/HIPHOP.md, section Configuration (Mixgraph hip-hop and trap tempo data, Berklee Today, eMastered, iZotope 2024, Soundfly, Splice)",
-      "eras, scenes and strands (2026-11-25): docs/HIPHOP.md 'Granularity' (MusicBrainz + AcousticBrainz via tools/refcurve.py: boom bap 1988-1999 and 2010-2021, trap AND hip hop 2009-2021, East Coast, West Coast and Southern tags 1990-2009, cloud rap 2012-2021); Ukrainian and Latvian folk sets: docs/genres/ukrainian/README.md and docs/genres/latvian/README.md 'Granularity basis'"
+      "tempo, form, loudness, width, role (researched 2026-11-24): docs/genres/hiphop/README.md (Mixgraph hip-hop and trap tempo data, Berklee Today, eMastered, iZotope 2024, Soundfly, Splice)",
+      "eras, scenes and strands (2026-11-25): docs/genres/hiphop/README.md (MusicBrainz + AcousticBrainz via tools/refcurve.py: boom bap 1988-1999 and 2010-2021, trap AND hip hop 2009-2021, East Coast, West Coast and Southern tags 1990-2009, cloud rap 2012-2021); Ukrainian and Latvian folk sets: docs/genres/ukrainian/README.md and docs/genres/latvian/README.md 'Granularity basis'"
     ]
   },
   "hiphop_golden": {
     "name": "Golden-age boom-bap and 1990s hip hop (East Coast boom-bap, West Coast G-funk), era-authentic master",
-    "doc": "docs/HIPHOP.md",
+    "doc": "docs/genres/hiphop/README.md",
     "status": "new 2026-11-25 (granularity research, merged 2026-11-26): for briefs that name the 1990s, the golden age or a 1990s region; modern boom-bap uses `boombap`, everything else `hiphop`",
     "master": {
       "target": "boombap_golden",
@@ -152,14 +152,14 @@
       "translate 0.5"
     ],
     "sources": [
-      "target curve, length, tempo, loudness: tools/refcurve.py and tools/catalogue_stats.py on MusicBrainz + AcousticBrainz (CC0), 2026-11-25; docs/HIPHOP.md 'Granularity' C and E",
+      "target curve, length, tempo, loudness: tools/refcurve.py and tools/catalogue_stats.py on MusicBrainz + AcousticBrainz (CC0), 2026-11-25; docs/genres/hiphop/README.md",
       "vinyl mono bass: iZotope, 'Mastering for vinyl'; Emil Berliner Studios, vinyl mastering",
       "G-funk tempo: Wikipedia 'G-funk'"
     ]
   },
   "boombap": {
     "name": "Modern boom-bap: the 2010s-2020s revival, drumless and sample-led beats",
-    "doc": "docs/HIPHOP.md",
+    "doc": "docs/genres/hiphop/README.md",
     "status": "new 2026-11-25 (granularity research, merged 2026-11-26): loud like trap, but with boom-bap's balance (no long 808 sub, more 100-300 Hz, a darker top)",
     "master": {
       "target": "boombap_2010",
@@ -186,7 +186,7 @@
       "lufs -10.5 kept equal to `hiphop` (measured median -10.3)"
     ],
     "sources": [
-      "target curve, length, tempo, loudness: tools/refcurve.py and tools/catalogue_stats.py on MusicBrainz + AcousticBrainz (CC0), 2026-11-25; docs/HIPHOP.md 'Granularity' C and E"
+      "target curve, length, tempo, loudness: tools/refcurve.py and tools/catalogue_stats.py on MusicBrainz + AcousticBrainz (CC0), 2026-11-25; docs/genres/hiphop/README.md"
     ]
   },
   "trance": {
@@ -321,8 +321,8 @@
   },
   "rock": {
     "name": "Pop rock (band song form)",
-    "doc": "docs/POP_ROCK.md",
-    "status": "researched 2026-11; since 2026-11-25 the tonal target is `rock_2015` (measured, provenance below; the published masters used `rock`: `--published`); 2026-11-25: eras and strands researched (docs/POP_ROCK.md 'Eras, strands and the bleeding edge'): strand targets `rock_punk` and `rock_altpop` beside `rock_2015`; no period curve",
+    "doc": "docs/genres/pop_rock/README.md",
+    "status": "researched 2026-11; since 2026-11-25 the tonal target is `rock_2015` (measured, provenance below; the published masters used `rock`: `--published`); 2026-11-25: eras and strands researched (docs/genres/pop_rock/README.md): strand targets `rock_punk` and `rock_altpop` beside `rock_2015`; no period curve",
     "master": {
       "target": "rock_2015",
       "lufs": -8.5,
@@ -349,7 +349,7 @@
     "target_date": "2026-11-25",
     "target_change": "2026-11-25: rock -> rock_2015: pop rock of 2015-2021 from the open catalogue; against the old `rock` curve (aligned at 500 Hz-2 kHz) it asks for +6 to +7.5 dB at 31.5-63 Hz, -1 to -3.5 dB at 100-400 Hz and +1.5 to +3.5 dB at 6.3-16 kHz",
     "master_by_strand": {
-      "note": "tonal targets differ by strand, not by period (docs/POP_ROCK.md 'Eras, strands and the bleeding edge', B and H): within pop punk 1997-2012 and 2013-2021 measure within 1 dB, and the strand tags of 1993-2009 measure like 2015-2021 pop rock; use `studio.py master --genre rock --strand <name>`. Loudness: 2020-2026 band records -8.2 to -7.7 LUFS, alt-pop crossover singles -5.1 to -6.8 (iZotope 2025); 1990 year-end hits -12.5 (Țînț & Drăgulin 2025)",
+      "note": "tonal targets differ by strand, not by period (docs/genres/pop_rock/README.md): within pop punk 1997-2012 and 2013-2021 measure within 1 dB, and the strand tags of 1993-2009 measure like 2015-2021 pop rock; use `studio.py master --genre rock --strand <name>`. Loudness: 2020-2026 band records -8.2 to -7.7 LUFS, alt-pop crossover singles -5.1 to -6.8 (iZotope 2025); 1990 year-end hits -12.5 (Țînț & Drăgulin 2025)",
       "current": {
         "label": "arena / radio, indie, folk-pop, ballad, and briefs that name no strand (current practice)",
         "target": "rock_2015",
@@ -379,7 +379,7 @@
       }
     },
     "era_targets": {
-      "note": "no separate period curve: a 2018-2021 refit is within 1.5 dB of rock_2015; the period sets loudness (master_by_strand) and production (docs/POP_ROCK.md D), not the tonal target"
+      "note": "no separate period curve: a 2018-2021 refit is within 1.5 dB of rock_2015; the period sets loudness (master_by_strand) and production (docs/genres/pop_rock/README.md), not the tonal target"
     },
     "length": "3:00-4:00 (typically about 3:15-3:30); measured medians 2024-25: pop rock 3:36, pop punk 3:08, indie rock 3:20 (MusicBrainz)",
     "form": "intro (about 4-8 bars), verse, pre-chorus, chorus, verse, pre-chorus, chorus, bridge, final chorus (often doubled), outro; sections of 8 bars (4 and 16 common); first chorus by about 0:45-0:60",
@@ -393,7 +393,7 @@
       "meter (no source sought: genre definition)",
       "lufs -11 for 1990s briefs (between measured values)"
     ],
-    "sources": "docs/POP_ROCK.md, section Configuration Mastering loudness: docs/proposals/mastering-trance-poprock.md (dance/electronic chart top 10 2025 average -8.3 LUFS, rock/alternative 2025 average -8.1, iZotope; engine tests: trance clipper limits it to about -9, rock clean at -8.5). Eras and strands (2026-11-25): docs/POP_ROCK.md 'Eras, strands and the bleeding edge' (MusicBrainz + AcousticBrainz via tools/refcurve.py: pop rock by period 1990-2021, pop punk 1997-2021, alt-pop / bedroom / indie pop 2015-2021, Britpop, post-grunge; lengths 2024-25 from MusicBrainz; iZotope 2025; Țînț & Drăgulin 2025)."
+    "sources": "docs/genres/pop_rock/README.md Mastering loudness: docs/proposals/mastering-trance-poprock.md (dance/electronic chart top 10 2025 average -8.3 LUFS, rock/alternative 2025 average -8.1, iZotope; engine tests: trance clipper limits it to about -9, rock clean at -8.5). Eras and strands (2026-11-25): docs/genres/pop_rock/README.md (MusicBrainz + AcousticBrainz via tools/refcurve.py: pop rock by period 1990-2021, pop punk 1997-2021, alt-pop / bedroom / indie pop 2015-2021, Britpop, post-grunge; lengths 2024-25 from MusicBrainz; iZotope 2025; Țînț & Drăgulin 2025)."
   },
   "joc": {
     "name": "Joc țigănesc: Romanian lăutar wedding dance music (solo violin, guitar, bass, percussion)",
@@ -627,8 +627,8 @@
     ]
   },
   "latinpop": {
-    "name": "Latin pop: bachata, bolero / balada, Latin pop ballad, acoustic pop, reggaetón and romantic dembow, Latin trap and dembow, música mexicana, tropical (strand targets in docs/LATIN_POP.md 'Granularity', D)",
-    "doc": "docs/LATIN_POP.md",
+    "name": "Latin pop: bachata, bolero / balada, Latin pop ballad, acoustic pop, reggaetón and romantic dembow, Latin trap and dembow, música mexicana, tropical (strand targets in docs/genres/latin_pop/README.md)",
+    "doc": "docs/genres/latin_pop/README.md",
     "status": "researched 2026-11-24 for session 014; tempo, length and loudness measured on a catalogue of 25 albums (MusicBrainz lengths, AcousticBrainz tempo and ReplayGain) plus Mixgraph's reggaeton data; the tonal target reuses the measured `rock` curve (the mean of Pestana et al.'s pop and rock: the closest measured curve; no Latin curve is measured); since 2026-11-25 the tonal target is `latinpop_ref` (measured, provenance below; the published masters used `rock`: `--published`); 2026-11-25: granularity research (strands, regions, eras), two strand targets (`latinpop_urbano`, `latinpop_mexicano`) and per-strand loudness from the catalogue",
     "master": {
       "target": "latinpop_ref",
@@ -655,7 +655,7 @@
     "target_date": "2026-11-25",
     "target_change": "2026-11-25: rock -> latinpop_ref: the 24 reference albums instead of the borrowed `rock` curve (aligned at 500 Hz-2 kHz): +6 to +8 dB at 31.5-63 Hz, -2.5 to -4.5 dB at 125-250 Hz and +2 to +6 dB from 6.3 kHz up; the strands differ by up to 10 dB on top: `--target latinpop_dark` (bolero, acoustic) or `latinpop_bright` (bachata); romantic dembow / reggaetón-pop should use `latinpop_urbano` (its albums are 3.5-7 dB heavier at 31.5-63 Hz than `latinpop_ref`)",
     "master_by_strand": {
-      "note": "docs/LATIN_POP.md 'Granularity' D: the brief names its strand; no strand = `master` above. Read by `studio.py master --genre latinpop --strand <name>`. Loudness = the measured strand median rounded to the half dB (whole tracks to 2021, ±1-2 dB); true peak -1 dBTP and mono below 120 Hz for all (no strand evidence to differ)",
+      "note": "docs/genres/latin_pop/README.md: the brief names its strand; no strand = `master` above. Read by `studio.py master --genre latinpop --strand <name>`. Loudness = the measured strand median rounded to the half dB (whole tracks to 2021, ±1-2 dB); true peak -1 dBTP and mono below 120 Hz for all (no strand evidence to differ)",
       "bolero": {
         "target": "latinpop_dark",
         "lufs": -12.5,
@@ -717,18 +717,18 @@
       "master_by_strand: eq 0.7 for urbano (as `hiphop`; n 262 on one tag), eq 0.5 for mexicano (thin data); translate 0.5 for urbano (as `hiphop`/`trap`: an 808 that must survive phones); strand lufs within half a dB of the measured medians (bolero -12.7, acoustic -11.0, balada -10.2, bachata -9.7, reggaetón -10.0 to -10.8, banda and norteño -9.6, tropical -11.6)"
     ],
     "sources": [
-      "length, tempo, keys, loudness: Spectre's catalogue of 25 albums (2026-11-24): MusicBrainz track lengths, AcousticBrainz (Essentia) tempo estimates (octave-folded per strand) and ReplayGain (LUFS ~ -23.7 - RG, calibrated on Spectre's masters, docs/genres/caroling/README.md); album list and numbers in docs/LATIN_POP.md",
+      "length, tempo, keys, loudness: Spectre's catalogue of 25 albums (2026-11-24): MusicBrainz track lengths, AcousticBrainz (Essentia) tempo estimates (octave-folded per strand) and ReplayGain (LUFS ~ -23.7 - RG, calibrated on Spectre's masters, docs/genres/caroling/README.md); album list and numbers in docs/genres/latin_pop/README.md",
       "reggaeton tempo: median 95 bpm, middle half 90-98, 317 tracks (https://www.mixgraph.io/bpm-for/reggaeton); 85-100 typical (https://www.musicradar.com/news/beat-building-how-to-produce-a-reggaeton-beat)",
       "bolero tempo 60-90 bpm (https://www.soundbrenner.com/blogs/articles/bolero-rhythm)",
       "bachata sections derecho / majao / mambo and instrument roles (https://ubisoft.com/en-au/game/rocksmith/plus/news-updates/4JGuRsatSHe2lZ4XuGxuUF/breaking-down-bachata-part-1-overview; part 2 percussion, part 3 guitars)",
       "loudness: Latin masters -14 to -8 LUFS, about -12 to keep dynamics, traditional styles -16 to -12, hip-hop-leaning louder (https://sageaudio.com/articles/mastering-for-latin-music); chart top 10 average -8.3 LUFS (https://www.izotope.com/en/learn/mastering-trends)",
       "tonal balance: Pestana et al. 2013 (docs/agents/mastering.md)",
-      "strands, regions and eras (2026-11-25): docs/LATIN_POP.md 'Granularity' (MusicBrainz + AcousticBrainz via tools/refcurve.py and tools/catalogue_stats.py: tag reggaeton 2004-2021, tags salsa, cumbia, merengue 2005-2021, tag bachata 1995-2021, banda and norteño and Latin trap by artist; Mixgraph reggaetón tempo; TIDAL and Orphiq for Dominican dembow tempo)"
+      "strands, regions and eras (2026-11-25): docs/genres/latin_pop/README.md (MusicBrainz + AcousticBrainz via tools/refcurve.py and tools/catalogue_stats.py: tag reggaeton 2004-2021, tags salsa, cumbia, merengue 2005-2021, tag bachata 1995-2021, banda and norteño and Latin trap by artist; Mixgraph reggaetón tempo; TIDAL and Orphiq for Dominican dembow tempo)"
     ]
   },
   "chamberscore": {
     "name": "Cinematic chamber score, whimsical and nostalgic (the childhood-montage idiom of animation and indie-film scores: piano, small strings with pizzicato, glockenspiel, celesta, vibraphone, woodwinds, acoustic guitar, ukulele, whistling, one orchestral swell), blended with neo-classical piano",
-    "doc": "docs/CHAMBER_SCORE.md",
+    "doc": "docs/genres/chamber_score/README.md",
     "status": "researched 2026-11-24 for session 015; length, tempo estimates, keys and loudness measured on a catalogue of 30 albums (16 film and animation scores, 9 neo-classical, 5 indie-folk / chamber; MusicBrainz lengths, AcousticBrainz tempo, key and ReplayGain); form, meter and tempo of reference cues from analyses (Married Life: Hooktheory and an AAU thesis); the tonal target reused the measured `rock` curve with a light EQ until 2026-11-25 (no orchestral or acoustic curve was measured then); since 2026-11-25 the tonal target is `chamberscore_ref` (measured, provenance below; the published masters used `rock`: `--published`); 2026-11-25: granularity research (strands, eras, schools; DC dynamics; `chamberscore_piano`)",
     "master": {
       "target": "chamberscore_ref",
@@ -756,7 +756,7 @@
     "target_date": "2026-11-25",
     "target_change": "2026-11-25: rock -> chamberscore_ref: the 30 reference albums instead of the borrowed `rock` curve (aligned at 500 Hz-2 kHz): -2 to -5 dB at 80-200 Hz, +2 dB at 400-500 Hz and -3 to -11 dB from 2.5 kHz up",
     "master_by_strand": {
-      "note": "docs/CHAMBER_SCORE.md 'Granularity': the brief names its strand; no strand = `master` above (the 27 score albums measured 2026-11-25 agree with chamberscore_ref within 1.5 dB from 250 Hz to 12.5 kHz). Read by `studio.py master --genre chamberscore --strand <name>`. Every strand keeps the genre's dynamic path (`dynamics` keep, since 2026-11-26: CHAMBER_SCORE.md 'Granularity' item 9, DC 5.6-6.8 in the genre against 3.96 for 015 mastered with glue and clipper)",
+      "note": "docs/genres/chamber_score/README.md: the brief names its strand; no strand = `master` above (the 27 score albums measured 2026-11-25 agree with chamberscore_ref within 1.5 dB from 250 Hz to 12.5 kHz). Read by `studio.py master --genre chamberscore --strand <name>`. Every strand keeps the genre's dynamic path (`dynamics` keep, since 2026-11-26: docs/genres/chamber_score/README.md, docs/genres/chamber_score/master.md, DC 5.6-6.8 in the genre against 3.96 for 015 mastered with glue and clipper)",
       "default": {
         "label": "the blend (score frame, neo-classical piano at the centre)",
         "note": "the genre's master"
@@ -797,12 +797,12 @@
       "mono_below 60 for the piano strand (a close pair puts the bass strings to one side: SOS piano guide)"
     ],
     "sources": [
-      "length, tempo estimates, keys, loudness: Spectre's catalogue of 30 albums (2026-11-24): MusicBrainz track lengths, AcousticBrainz tempo, key and ReplayGain (LUFS ~ -23.7 - RG, calibrated on Spectre's masters, docs/genres/caroling/README.md); album list and numbers in docs/CHAMBER_SCORE.md",
+      "length, tempo estimates, keys, loudness: Spectre's catalogue of 30 albums (2026-11-24): MusicBrainz track lengths, AcousticBrainz tempo, key and ReplayGain (LUFS ~ -23.7 - RG, calibrated on Spectre's masters, docs/genres/caroling/README.md); album list and numbers in docs/genres/chamber_score/README.md",
       "form, meter, tempo of Married Life (Up): Hooktheory (F major, 3/4, 174 bpm, https://www.hooktheory.com/theorytab/view/michael-giacchino/up---married-life); AAU master's thesis on Married Life (16-bar A/A'/B variants, two AABA cycles, 175 to 75 bpm, sorrow by tempo, dynamics and solo piano in a major key, F to G lift; https://projekter.aau.dk/projekter/files/281254258/)",
       "tempo and meter of reference cues: Hooktheory (Merry-Go-Round of Life 3/4 110/161; Spirited Away main theme 4/4 77; Path of the Wind 4/4 90; Comptine d'un autre ete 4/4 100; River Flows in You 2/4 72)",
       "loudness: film and TV music -14 to -10 LUFS (https://www.sageaudio.com/articles/mastering-music-for-film-and-video); dynamic classical -20 to -16 LUFS, keep the low side image (https://sageaudio.com/articles/how-to-master-dynamic-classical-music); streaming normalization -14 (Spotify)",
       "tonal balance: acoustic genres show a natural top-end decay (Pestana et al. 2013; docs/agents/mastering.md)",
-      "strands, eras, schools and dynamics: docs/CHAMBER_SCORE.md 'Granularity' (MusicBrainz + AcousticBrainz, 2026-11-25: 27 score albums, 13 felt-piano albums, 4 minimalist, 7 game, 6 trailer albums; tags soundtrack, modern classical, video game music, trailer music, pop rock); Essentia DynamicComplexity"
+      "strands, eras, schools and dynamics: docs/genres/chamber_score/README.md (MusicBrainz + AcousticBrainz, 2026-11-25: 27 score albums, 13 felt-piano albums, 4 minimalist, 7 game, 6 trailer albums; tags soundtrack, modern classical, video game music, trailer music, pop rock); Essentia DynamicComplexity"
     ]
   },
   "dubstep": {
@@ -884,7 +884,7 @@
   },
   "cinematic": {
     "name": "Cinematic hybrid / epic (trailer-style orchestral-electronic music), modern era (2012-2026)",
-    "doc": "docs/CINEMATIC_HYBRID.md",
+    "doc": "docs/genres/cinematic_hybrid/README.md",
     "status": "researched 2026-11-26 (queue item 13); targets measured from the open catalogue (album lists by strand and era); album dynamics from the Dynamic Range Database; engine gaps 1-7 built 2026-11-26 (brass, orchestral and epic percussion, basses, trailer effects, hall, vox2choir, woodwinds; docs/MANUAL.md 'Orchestra and trailer'); loudness untested in the engine",
     "master": {
       "target": "cinematic_2012",
@@ -904,7 +904,7 @@
       "2012-2021, hybrid trailer albums (default)": "cinematic_2012",
       "2019-2026, the newest sound (measured 2019-2021, 58 tracks: thin; 1.5-2.3 dB darker above 8 kHz; 2022-2026 extrapolated)": "cinematic_2019",
       "2001-2011, the epic-choir era (273 tracks; within 1.5 dB of cinematic_2012)": "cinematic_choir",
-      "note": "the master uses `target`; a brief aimed at an era or strand passes `--strand` (docs/CINEMATIC_HYBRID.md 'Mastering per subdivision')"
+      "note": "the master uses `target`; a brief aimed at an era or strand passes `--strand` (docs/genres/cinematic_hybrid/README.md)"
     },
     "master_by_strand": {
       "note": "trailer-house albums are heavily limited in every era (album DR 4-6, 2007-2026; Dynamic Range Database) at whole-track est. -12 to -12.5 LUFS; hybrid film-score albums are 3 dB quieter and dynamic (est. -15.2, DR 7-12). Read the loudest section after mastering: the derived norm is about -8 to -6.5 LUFS short-term for the trailer strands. None of these levels has been tested in the engine",
@@ -974,7 +974,7 @@
       "mono_below 120 (80 for the score strand)",
       "the 4:00 aim and the change rate in bar counts"
     ],
-    "sources": "docs/CINEMATIC_HYBRID.md 'Configuration', 'Catalogue measurements' and 'Mastering per subdivision' (catalogue lengths, tempo, keys, dynamic complexity, loudness and curves by Spectre from MusicBrainz + AcousticBrainz, 2026-11-26; Dynamic Range Database https://dr.loudness-war.info/ ; Sound On Sound library music part 7, Rare Form Audio, UJAM for the three acts; Synchtank/Trailaurality 2017 and Universal Production Music 2024 for trends; epicomposer 2026 for mixing; TASA, EBU R128, Spotify for playback)"
+    "sources": "docs/genres/cinematic_hybrid/README.md (Sources M1) and master.md (catalogue lengths, tempo, keys, dynamic complexity, loudness and curves by Spectre from MusicBrainz + AcousticBrainz, 2026-11-26; Dynamic Range Database https://dr.loudness-war.info/ ; Sound On Sound library music part 7, Rare Form Audio, UJAM for the three acts; Synchtank/Trailaurality 2017 and Universal Production Music 2024 for trends; epicomposer 2026 for mixing; TASA, EBU R128, Spotify for playback)"
   },
   "techno": {
     "name": "Techno, modern (2009-2026), original / extended mix (one long DJ version)",

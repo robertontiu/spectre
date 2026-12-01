@@ -301,11 +301,11 @@ The cross-genre production research of 2026-11-25 to 2026-11-27, kept as written
 | Genre | How "one sound from several" is done | Label |
 |---|---|---|
 | Trance | synth stacks per part: sub + rolling bass + upper bass; main supersaw + supporting saws + air layer; kick body + click | [B], [R]: TRANCE.md |
-| Hip hop / trap | kick for the hit and 808 for the sustain, kept apart by decay, by a dynamic notch at the kick's fundamental and by ducking (iZotope); an 808 made of a sine plus an octave and added 2nd/3rd harmonics so it reads on small speakers (iZotope); clap layered on the snare a few ms early (the beat-craft notes); doubles and ad-libs around a lead voice (HIPHOP.md) | [B] |
-| Pop rock | double-tracked rhythm guitars left and right with different tones or voicings (POP_ROCK.md); a kit heard through close and room microphones at once; bass and kick sharing the low end by register; lead voice with a quieter wide double and harmonies | [B] |
+| Hip hop / trap | kick for the hit and 808 for the sustain, kept apart by decay, by a dynamic notch at the kick's fundamental and by ducking (iZotope); an 808 made of a sine plus an octave and added 2nd/3rd harmonics so it reads on small speakers (iZotope); clap layered on the snare a few ms early (the beat-craft notes); doubles and ad-libs around a lead voice (docs/genres/hiphop/README.md) | [B] |
+| Pop rock | double-tracked rhythm guitars left and right with different tones or voicings (docs/genres/pop_rock/README.md); a kit heard through close and room microphones at once; bass and kick sharing the low end by register; lead voice with a quieter wide double and harmonies | [B] |
 | Lăutar band (joc) | few players, no stacks: the layering is in the band's roles (violin lead, guitar afterbeat, bass, tobă with its cymbal) and in doublings at climaxes (a second violin or cimbalom in thirds or octaves) | [I] from the joc țigănesc research |
 | Caroling | the choir itself is the stack: several voices per part, parts spaced by register; bells and organ double the choir at the octave | [I] from the v1 caroling brief |
-| Latin pop (bachata, bolero) | requinto lead over second guitar (segunda) and bass; bongó and güira or maracas as one percussion layer in separate bands; a voice with a soft double | [I] from LATIN_POP.md |
+| Latin pop (bachata, bolero) | requinto lead over second guitar (segunda) and bass; bongó and güira or maracas as one percussion layer in separate bands; a voice with a soft double | [I] from docs/genres/latin_pop/README.md |
 | Chamber / orchestral score | orchestral doubling: a line on two timbres in unison or at the octave (glockenspiel or celesta over piano or violins; violas inside, celli below), strings as three layers, highs, mids and lows, spaced by fifths and octaves so they don't crowd (Thinkspace). Here orchestration *is* the mix: carving EQ is the wrong tool (below) | [B] |
 
 **Where Spectre stands** [R] (stems of one 8-12-bar peak section per track, rendered in memory from the session's `project.json`, 1/3-octave bands in 93 ms frames; 2026-11-25):
@@ -485,7 +485,7 @@ Distilled from production guides, producer interviews and music-emotion research
 - **Lo-fi** (70–90 bpm): soft and swung, rimshots instead of snares, muffled kick, vinyl and tape. Warm, private, wistful.
 - **Trap** (130–160 bpm, felt in half-time at 65–80): snare or clap on beat 3 of each bar, hats on 8ths or 16ths with rolls (1/32, 1/16 triplets, 1/64 bursts) and pitched rolls. The 808 carries the bass and often the melody. Cold, menacing, flexing, numb or euphoric depending on the melody.
 - **Drill** (140–145): sliding 808s, syncopated kicks and snares (snare on 3 plus an off-placed one), triplet hats. Tension, threat.
-- **By era, scene and strand** (the boom-bap eras, Atlanta and streaming trap, drill's Chicago, UK, Brooklyn and Bronx branches, rage, pluggnb, jerk, phonk), with measured tempos, lengths and masters: docs/HIPHOP.md "Granularity".
+- **By era, scene and strand** (the boom-bap eras, Atlanta and streaming trap, drill's Chicago, UK, Brooklyn and Bronx branches, rage, pluggnb, jerk, phonk), with measured tempos, lengths and masters: docs/genres/hiphop/README.md.
 - **Rolls point at something.** A hat roll accents the beat it lands on. Use rolls to throw weight forward, not as decoration.
 - **Layering.** Clap a few ms ahead of the snare = a bigger attack. Never stack two kicks that fight in the low end.
 

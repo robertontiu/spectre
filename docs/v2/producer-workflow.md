@@ -175,7 +175,7 @@ Step names are the recommended ones from section 7. "+" means merged into one ac
 - Drums-first is equally real: guides call the order "a much-debated subject" [V]. The workflow file should allow Groove ↔ Loop in either order.
 
 ### Pop / rock
-**Family:** record-production, song-first. **Order:** Brief → **Song** (chords, melody and the verse/chorus form together) → Palette (the band, guitar tones) → Groove (drums + bass) → Parts (rhythm guitars, keys, counter-lines, doubles) → Form (confirm dynamics: who enters where; POP_ROCK.md calls dynamics "the main tool" [R]) → Performance (the lead) → Detail (fills, sweetening) → Mix → Holistic → Master.
+**Family:** record-production, song-first. **Order:** Brief → **Song** (chords, melody and the verse/chorus form together) → Palette (the band, guitar tones) → Groove (drums + bass) → Parts (rhythm guitars, keys, counter-lines, doubles) → Form (confirm dynamics: who enters where; docs/genres/pop_rock/README.md calls dynamics "the main tool" [R]) → Performance (the lead) → Detail (fills, sweetening) → Mix → Holistic → Master.
 - This mirrors tracking order: basics, overdubs, lead, sweetening [B].
 
 ### Latin pop
@@ -349,4 +349,4 @@ V2's rule: a style is its own genre when the research shows a different **workfl
 - Wikipedia: "Contrafact", "Bebop", "Hard bop", "Modal jazz".
 
 **In this repo [R]**
-- docs/genres/jazz_*/README.md (strands, swing numbers, catalogue measurements, mastering per strand), docs/TRANCE.md, docs/PSYTRANCE.md, docs/TECHNO.md, docs/POP_ROCK.md, docs/LATIN_POP.md, docs/genres/joc_tiganesc/README.md, docs/genres/romanian/README.md, docs/genres/latvian/README.md, docs/genres/ukrainian/README.md, docs/V2.md sections 2-5 and 9.
+- docs/genres/jazz_*/README.md (strands, swing numbers, catalogue measurements, mastering per strand), docs/TRANCE.md, docs/PSYTRANCE.md, docs/TECHNO.md, docs/genres/pop_rock/README.md, docs/genres/latin_pop/README.md, docs/genres/joc_tiganesc/README.md, docs/genres/romanian/README.md, docs/genres/latvian/README.md, docs/genres/ukrainian/README.md, docs/V2.md sections 2-5 and 9.

@@ -1,4 +1,4 @@
-"""Orchestral and trailer sounds for the cinematic hybrid genre (docs/CINEMATIC_HYBRID.md "Engine mapping"; docs/MANUAL.md
+"""Orchestral and trailer sounds for the cinematic hybrid genre (docs/genres/cinematic_hybrid/README.md; docs/MANUAL.md
 "Orchestra and trailer"). Additive: used only when a track names one of these instruments or the `hall` return.
 Random draws come from generators seeded per call (the module RNG of instruments.py at call time), so per-track seeds
 give each track its own stream.

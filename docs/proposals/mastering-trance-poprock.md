@@ -1,6 +1,6 @@
 # Proposal: industry-aimed mastering for trance and pop rock (2026-11-24)
 
-Standing rule 8 (docs/ORCHESTRATION.md): master each genre like the industry does, with sources. This file proposes new `engine/genres.json` entries for `trance` and `rock`. It is a proposal only: engine/master.py and engine/genres.json were left untouched, because another agent is fixing the top-end bug in master.py at the moment. The research behind every value is in docs/TRANCE.md and docs/POP_ROCK.md, under "Mastering (industry practice)".
+Standing rule 8 (docs/ORCHESTRATION.md): master each genre like the industry does, with sources. This file proposes new `engine/genres.json` entries for `trance` and `rock`. It is a proposal only: engine/master.py and engine/genres.json were left untouched, because another agent is fixing the top-end bug in master.py at the moment. The research behind every value is in docs/TRANCE.md and docs/genres/pop_rock/README.md, under "Mastering (industry practice)".
 
 Labels used below: **[M]** measured (a published measurement), **[E]** engineer or platform guidance (an opinion or a policy, not a measurement), **[T]** tested on Spectre's engine (this file, section "Engine tests"), **[H]** hand-tuned or estimated (no published number exists).
 

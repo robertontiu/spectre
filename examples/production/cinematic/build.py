@@ -1,5 +1,5 @@
 """A/B of the cinematic-hybrid sounds (2026-11-26): each new sound against the stand-in the genre brief names
-(docs/CINEMATIC_HYBRID.md "Engine mapping", the "Without it" column), measured against recordings where CC0 / public
+(docs/genres/cinematic_hybrid/README.md, the "Without it" column), measured against recordings where CC0 / public
 domain ones exist, and short phrases rendered through the engine for the ear.
 
     python3 examples/production/cinematic/build.py measure      # the table in README.md (needs the references)

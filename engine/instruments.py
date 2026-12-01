@@ -1751,7 +1751,7 @@ ROUND_ROBIN = ROUND_ROBIN | {"toba"}
 
 
 # ---------------------------------------------------------------- chamber score: celesta, glockenspiel, vibraphone, strings
-# Additive block (2026-11-24, for the chamber-score session; docs/CHAMBER_SCORE.md, code in engine/chamber.py).
+# Additive block (2026-11-24, for the chamber-score session; docs/genres/chamber_score/README.md, code in engine/chamber.py).
 # Each new sound draws from its own seeded generators, never from the module RNG, and `bell` plays exactly as before
 # unless a track asks for `"clean": true`, so existing projects render bit for bit as before.
 _mono_voice_violin = mono_voice
@@ -1898,7 +1898,7 @@ TONAL.update(fmgrowl=_bass("fmgrowl"), wavetable=_bass("wavetable"), sampler=_ba
 
 
 # ---------------------------------------------------------------- orchestra and trailer
-# Additive block (2026-11-26, docs/CINEMATIC_HYBRID.md "Engine mapping"; code in engine/orchestra.py, docs/MANUAL.md
+# Additive block (2026-11-26, docs/genres/cinematic_hybrid/README.md; code in engine/orchestra.py, docs/MANUAL.md
 # "Orchestra and trailer"). Used only when a track names them; they draw from generators seeded per note.
 def _orch(kind):
     def f(*a):

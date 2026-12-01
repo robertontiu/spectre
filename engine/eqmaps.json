@@ -46,7 +46,7 @@
     }
   },
   "hiphop": {
-    "source": "docs/HIPHOP.md 'Layering and EQ carving': iZotope EQ cheat sheet and 'How to mix 808s', Sound On Sound, [P] where shared",
+    "source": "docs/genres/hiphop/README.md: iZotope EQ cheat sheet and 'How to mix 808s', Sound On Sound, [P] where shared",
     "tolerance_db": 6,
     "core": ["kick", "808|sub|bass", "snare|clap", "hats", "keys|lead|pluck|pad|strings|choir"],
     "roles": {
@@ -70,7 +70,7 @@
     }
   },
   "rock": {
-    "source": "docs/POP_ROCK.md 'Layering and EQ carving': iZotope EQ cheat sheet, Houghton (Sound On Sound 2022), [P] where shared",
+    "source": "docs/genres/pop_rock/README.md: iZotope EQ cheat sheet, Houghton (Sound On Sound 2022), [P] where shared",
     "tolerance_db": 6,
     "core": ["kick", "snare", "bass", "guitar|acoustic", "hats|cymbals", "vocal|lead"],
     "roles": {
@@ -131,7 +131,7 @@
     }
   },
   "latinpop": {
-    "source": "docs/LATIN_POP.md 'Layering and EQ carving': iZotope EQ cheat sheet (guitars, bass), Sound On Sound 2006 (Latin percussion), Houghton 2022, [P] where it applies; the dembow kit from the hip hop map",
+    "source": "docs/genres/latin_pop/README.md: iZotope EQ cheat sheet (guitars, bass), Sound On Sound 2006 (Latin percussion), Houghton 2022, [P] where it applies; the dembow kit from the hip hop map",
     "tolerance_db": 9,
     "inherit": "hiphop",
     "core": ["lead|acoustic|keys|vocal", "guitar|acoustic", "bass", "perc|hats"],
@@ -150,7 +150,7 @@
     }
   },
   "chamberscore": {
-    "source": "docs/CHAMBER_SCORE.md 'Layering and EQ carving': iZotope EQ cheat sheet, Beat Kitchen and Thinkspace (orchestral mixing), [P] where it applies; the lightest map: broad 1-2 dB moves, orchestration first",
+    "source": "docs/genres/chamber_score/README.md: iZotope EQ cheat sheet, Beat Kitchen and Thinkspace (orchestral mixing), [P] where it applies; the lightest map: broad 1-2 dB moves, orchestration first",
     "tolerance_db": 9,
     "core": ["keys|lead|bells", "strings|low-strings|acoustic"],
     "roles": {
@@ -187,7 +187,7 @@
     }
   },
   "cinematic": {
-    "source": "docs/CINEMATIC_HYBRID.md 'Layering and EQ carving': epicomposer 2026 (bass band 20-80 Hz, brass vs percussion, high-pass only where needed), the former docs/voice/MIXING.md (choir; removed 2026-12-01, in git history), the chamberscore, dubstep and hip-hop maps for the orchestral, sub and drum rows; points marked [H] in the doc; light moves, orchestration first",
+    "source": "docs/genres/cinematic_hybrid/README.md: epicomposer 2026 (bass band 20-80 Hz, brass vs percussion, high-pass only where needed), the former docs/voice/MIXING.md (choir; removed 2026-12-01, in git history), the chamberscore, dubstep and hip-hop maps for the orchestral, sub and drum rows; points marked [H] in the doc; light moves, orchestration first",
     "tolerance_db": 8,
     "core": ["sub", "low-strings", "strings", "brass|lead", "choir"],
     "roles": {

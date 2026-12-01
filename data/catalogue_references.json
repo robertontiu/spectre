@@ -1,5 +1,5 @@
 {
- "_about": "Reference lists for tools/catalogue_stats.py and the era targets in engine/targets.json (tools/refcurve.py). Chosen during the genre research of 2026-11-24 (albums: docs/genres/caroling/README.md, docs/LATIN_POP.md, docs/CHAMBER_SCORE.md, 'Catalogue measurements'; targets: docs/agents/genre-research.md 'Era targets'). Identifiers only: MusicBrainz release MBIDs (MusicBrainz core data, CC0) and the query parameters. No audio and no per-track data. 'style' records how each doc table computed its middle half (statistics.quantiles method) and whether m:ss was truncated. Granularity research (2026-11-25, merged 2026-11-26): strand albums for caroling (albums.caroling_choir, caroling_acappella) and chamber score (albums.chamberscore_granularity), strand and era targets for the other genres; latinpop_granularity lists the non-target Latin selections.",
+ "_about": "Reference lists for tools/catalogue_stats.py and the era targets in engine/targets.json (tools/refcurve.py). Chosen during the genre research of 2026-11-24 (albums: docs/genres/caroling/README.md, docs/genres/latin_pop/README.md, docs/genres/chamber_score/README.md; targets: docs/agents/genre-research.md 'Era targets'). Identifiers only: MusicBrainz release MBIDs (MusicBrainz core data, CC0) and the query parameters. No audio and no per-track data. 'style' records how each doc table computed its middle half (statistics.quantiles method) and whether m:ss was truncated. Granularity research (2026-11-25, merged 2026-11-26): strand albums for caroling (albums.caroling_choir, caroling_acappella) and chamber score (albums.chamberscore_granularity), strand and era targets for the other genres; latinpop_granularity lists the non-target Latin selections.",
  "albums": {
   "transylvania_strings": {
    "source": "docs/genres/transylvania_strings/README.md 'Catalogue measurements' (2026-12-01); the Transylvanian village string band (violin, kontra, bass) by strand: revival = dance-house (táncház) bands from Hungary playing the village repertoire, the only recordings of this music with AcousticBrainz data; village = records of village bands and field recordings, none of which has AcousticBrainz data (ab_tracks 0: kept so the selection is visible); compilation = a mixed-region album whose four village string-band tracks (village_recordings: Taraf Hodac, Taraf Mociu) were measured as a cross-check, not as a target; year = year of first release; ab_tracks = tracks with AcousticBrainz data when the list was made",
@@ -175,7 +175,7 @@
    }
   },
   "latinpop": {
-   "source": "docs/LATIN_POP.md 'Catalogue measurements'; tempo folded per strand",
+   "source": "docs/genres/latin_pop/README.md; tempo folded per strand",
    "since": 2010,
    "fold": {
     "bachata": [
@@ -357,7 +357,7 @@
    }
   },
   "chamberscore": {
-   "source": "docs/CHAMBER_SCORE.md 'Catalogue measurements'; tempo folded into 60-150",
+   "source": "docs/genres/chamber_score/README.md; tempo folded into 60-150",
    "since": 2005,
    "fold": {
     "*": [
@@ -767,7 +767,7 @@
    ]
   },
   "chamberscore_granularity": {
-   "source": "docs/CHAMBER_SCORE.md 'Granularity' (2026-11-25)",
+   "source": "docs/genres/chamber_score/README.md (2026-11-25)",
    "note": "kept apart from albums.chamberscore so the 30-album pool behind chamberscore_ref is unchanged; the felt-piano strand (13 albums) is the pool behind chamberscore_piano and repeats the four post-2010 neo-classical albums of albums.chamberscore; trailer is a contrast, not this genre. built with refcurve.py's default --min-length 90; `catalogue_stats.py targets` passes --min-length 30 for album lists, so a rebuild may take in a few more short tracks",
    "since": 2005,
    "fold": {
@@ -1045,7 +1045,7 @@
    ]
   },
   "cinematic": {
-   "source": "docs/CINEMATIC_HYBRID.md 'Catalogue measurements' (2026-11-26); album lists by strand and era; ab_tracks = tracks with AcousticBrainz data (0 = no data: kept so the selection is visible)",
+   "source": "docs/genres/cinematic_hybrid/README.md (2026-11-26); album lists by strand and era; ab_tracks = tracks with AcousticBrainz data (0 = no data: kept so the selection is visible)",
    "fold": {
     "*": [
      70,
@@ -3741,7 +3741,7 @@
   }
  },
  "latinpop_granularity": {
-  "source": "docs/LATIN_POP.md 'Granularity' (2026-11-25): the selections behind the strand comparisons that are not targets (for reproduction with tools/refcurve.py catalogue)",
+  "source": "docs/genres/latin_pop/README.md (2026-11-25): the selections behind the strand comparisons that are not targets (for reproduction with tools/refcurve.py catalogue)",
   "reggaeton_2004": {
    "tag": [
     "reggaeton"
