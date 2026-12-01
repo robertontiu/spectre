@@ -1320,9 +1320,44 @@ def dropout_depth(ctx, step, p):
              note="per stem (tails of the stem included; returns are not stems: listen for them)")
 
 
+# the drum kit's own pieces (kick, snare, hats, ride, crash, toms): Groove's and the drummer's, never an overdub
+KIT_PIECE_TYPES = (set(KIT_KICK) | set(HAT_TYPES) | set(RIDE_TYPES) | {
+    "snare", "kitsnare", "jazzsnare", "snare909", "rim", "rim909", "brushes", "crash", "kitcrash",
+    "tom", "kittom", "jazztom", "tom909", "kickclick"}) - set(OVERDUB_TYPES)
+
+
+def kit_member(ctx, t):
+    """True for a drum-kit piece: an own-synth kit type, or a bankkit piece of a drum kit (a sampled kit.* definition,
+    or a synth kit whose piece plays a kit type). Overdub types (shaker, tambourine, claps...) are never kit pieces."""
+    if is_type(ctx, t, OVERDUB_TYPES):
+        return False
+    if is_type(ctx, t, KIT_PIECE_TYPES):
+        return True
+    tr = ctx.tracks.get(t) or {}
+    insts = [tr.get("inst")] if tr.get("inst") else [la.get("inst") for la in tr.get("layers") or []]
+    for inst in insts:
+        if not isinstance(inst, dict) or inst.get("type") != "bankkit":
+            continue
+        try:
+            import bank as BK
+            did, d, _ = BK.resolve_inst(inst, ctx.genre)
+        except Exception:
+            continue
+        pcs = (d.get("synth") or {}).get("pieces")
+        if pcs is not None:
+            if (pcs.get(inst.get("piece")) or {}).get("type") in KIT_PIECE_TYPES:
+                return True
+        elif str(did).startswith("kit.") and inst.get("piece") not in OVERDUB_TYPES:
+            return True
+    return False
+
+
 @check("detail.sweetening_level", needs=("render",))
 def sweetening_level(ctx, step, p):
-    sw = [t for t in ctx.tracks if is_type(ctx, t, OVERDUB_TYPES) or ctx.role(t) in ("perc",)]
+    # overdubs: overdub types, or other percussion (role perc) that is not a piece of the drum kit (the kit's fill
+    # toms carry role perc in pop_rock's palette; they are Groove's, not sweetening)
+    sw = [t for t in ctx.tracks if is_type(ctx, t, OVERDUB_TYPES)
+          or (ctx.role(t) in ("perc",) and not kit_member(ctx, t))]
     sn = [t for t in snares(ctx) if t not in sw]
     if not sw or not sn:
         return na("no sweetening, or no snare")

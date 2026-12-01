@@ -677,6 +677,24 @@ def test_sweetening_level():
     assert run("detail.sweetening_level", P, step="detail", genre="pop_rock", meta=loud)["fail"]
 
 
+def test_sweetening_level_leaves_out_kit_toms():
+    """The kit's fill toms (role perc, as pop_rock's palette gives them) are kit pieces, not overdubs (029: 'tom1 in
+    pre1: 5.6 dB under the snare'): a kit with toms and no overdub reads n/a; a tambourine 3 dB under still warns."""
+    P = project()
+    P["tracks"]["tom1"] = {"inst": {"type": "kittom", "tune": 160}, "role": "perc"}
+    P["tracks"]["tom2"] = {"inst": {"type": "bankkit", "def": "synth.kit", "piece": "tom"}, "role": "perc"}
+    P["patterns"]["beat"]["tom1"] = "............x.x."
+    P["patterns"]["beat"]["tom2"] = "..............xx"
+    toms = secs_meta(P, rms={"snare": 0.3, "tom1": 0.16, "tom2": 0.2})   # 5.5 and 3.5 dB under
+    r = run("detail.sweetening_level", P, step="detail", genre="pop_rock", meta=toms)
+    assert r.get("na"), r
+    P["tracks"]["tamb"] = {"inst": {"type": "bankkit", "def": "synth.shakerkit", "piece": "down"}, "role": "perc"}
+    P["patterns"]["beat"]["tamb"] = "..x...x...x...x."
+    loud = secs_meta(P, rms={"snare": 0.3, "tom1": 0.16, "tom2": 0.2, "tamb": 0.212})   # tamb 3 dB under
+    r = run("detail.sweetening_level", P, step="detail", genre="pop_rock", meta=loud)
+    assert r["fail"] and r["items"] and all(i.startswith("tamb ") for i in r["items"]), r
+
+
 def test_device_kinds():
     P = project()
     assert not run("detail.device_kinds", P, step="detail", genre="latin_pop")["fail"]
