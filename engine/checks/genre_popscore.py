@@ -2,9 +2,10 @@
 "Checks needed"). Each id is off in base (engine/checks/base.d/popscore.json) and switched on by the genre's
 checks.json with the doc's threshold.
 
-Strand-dependent values: checks.json cannot key a setting by strand, so these checks read `by_strand` in their
-params ({"by_strand": {"<strand>": {param: value}}}, applied over the params when brief.strand matches) and
-`strands` / `skip_strands` (lists: the check runs only in, or is n/a in, those strands).
+Strand-dependent values: new ones go in the genre checks.json `strands` block (engine/checks/README.md "Strands");
+the older `by_strand` params ({"by_strand": {"<strand>": {param: value}}}, applied over the params when the brief's
+strand matches) and `strands` / `skip_strands` (lists: the check runs only in, or is n/a in, those strands) still
+work.
 
 Declarations they read (all optional; a check whose declaration is missing says so and skips, or fails where the
 doc makes the declaration the rule):
@@ -12,8 +13,8 @@ doc makes the declaration the rule):
       name's leading word (verse2 -> verse, hook_b -> hook)
   act: form.marks.sections[sec].act (setup|build|climax|coda), or form.marks.acts [{"type", "sections": [...]}];
       form.marks.acts = "sections" (sounddesign: many short sections, no acts)
-  pocket: groove.marks.pocket (the brief cannot hold it: layers.py): boombap|backbeat (2 and 4), halftime (3),
-      double (8th backbeat);
+  pocket: groove.marks.pocket, else brief.pocket (a hiphop brief key: workflow.json brief_keys):
+      boombap|backbeat (2 and 4), halftime (3), double (8th backbeat);
       form.marks.sections[sec].pocket overrides per section; groove.marks.halftime_bars / break_bars: [bar, ...]
   fills: groove.marks.fills [{"sec", "bar", "bars"}], else a section's "fill": {"pattern"} and patterns named *fill*
   motif: melody.marks.motif {"bars": n} (statements are read every n bars of the lead)
@@ -49,7 +50,8 @@ DEVICE_KEYS = ("riser", "rise", "reverse", "downlifter", "impact", "crash", "cut
 # ---------------------------------------------------------------- helpers
 
 def strand(ctx):
-    return ctx.layer("brief").get("strand")
+    """brief.strand (or brief.proposed.strand): the same strand that picks the checks.json `strands` block."""
+    return ctx.strand
 
 
 def params(ctx, p):
@@ -341,7 +343,9 @@ def tempo_map(ctx, step, p):
         return skip("no arrangement in the form layer")
     bad, vals = [], {}
     b = ctx.layer("brief")
-    meter = str((b.get("proposed") or {}).get("meter") or b.get("metre") or b.get("meter")
+    meter = str(next((ctx.marks(ly).get("metre") for ly in ("melody", "harmony", "groove", "form")
+                      if ctx.marks(ly).get("metre")), None)          # the locked metre first, then the proposal
+                or (b.get("proposed") or {}).get("meter") or b.get("metre") or b.get("meter")
                 or ctx.marks("form").get("meter") or "")
     pocket = None
     for sig, rng in (p.get("pocket_by_meter") or {}).items():
@@ -608,7 +612,8 @@ def diatonic_share(ctx, step, p):
 # ---------------------------------------------------------------- groove
 
 def pocket_of(ctx, sec):
-    return fsec(ctx, sec, "pocket") or ctx.marks("groove").get("pocket") or "backbeat"
+    return fsec(ctx, sec, "pocket") or ctx.marks("groove").get("pocket") or ctx.layer("brief").get("pocket") \
+        or "backbeat"
 
 
 BACKBEAT = {"backbeat": (4, 12), "boombap": (4, 12), "halftime": (8,), "double": (2, 6, 10, 14)}
@@ -1511,23 +1516,102 @@ def wet_dry(ctx, step, p):
                   "read 12.5-14.5 dB under), not measured")
 
 
+COMP_TYPES = ("comp", "glue", "compressor")
+
+
+def gr_db(x_in, x_out, sr=44100, win_s=0.1, floor_db=40.0):
+    """Gain reduction of a compressor from its input and output (2, n): per 100 ms window, input RMS minus output
+    RMS in dB (pedalboard's Compressor has no makeup gain, so the difference is the reduction); windows more than
+    `floor_db` under the loudest input window are left out. -> (mean, max) in dB, or None when silent."""
+    w = max(int(sr * win_s), 1)
+    n = min(x_in.shape[-1], x_out.shape[-1]) // w * w
+    if n < w:
+        return None
+    a = np.sqrt(np.mean(np.asarray(x_in, np.float64)[..., :n].reshape(-1, n // w, w) ** 2, axis=(0, 2)))
+    b = np.sqrt(np.mean(np.asarray(x_out, np.float64)[..., :n].reshape(-1, n // w, w) ** 2, axis=(0, 2)))
+    ok = a > a.max() * 10 ** (-floor_db / 20) if a.max() > 0 else np.zeros_like(a, bool)
+    if not ok.any():
+        return None
+    g = np.maximum(20 * np.log10((a[ok] + 1e-12) / (b[ok] + 1e-12)), 0.0)
+    return float(g.mean()), float(g.max())
+
+
+def bus_gr(ctx, buses):
+    """{bus: (mean, max) dB} of every compressor on the named buses, measured in a window render of the loudest
+    section (the stem_bands hook pattern): studio.apply_fx is wrapped so a bus chain runs one fx at a time and each
+    compressor's input and output are kept."""
+    def f():
+        import json
+        import clarity as CL
+        import studio as ST
+        P = json.load(open(ctx.render["project"]))
+        meta = ctx.meta()
+        lv = CL.section_levels(meta)
+        sx = max(meta["sections"], key=lambda x: lv[x["name"]])
+        t0, t1 = sx["start"], sx["end"]
+        pre = 2 * 4 * 60.0 / P["bpm"]
+        a0, a1 = int(round((t0 - max(0.0, t0 - pre)) * 44100)), int(round((t1 - max(0.0, t0 - pre)) * 44100))
+        orig, out = ST.apply_fx, {}
+
+        def wrapped(st, fx_list, bpm, owner=None):
+            if owner not in buses or not any((x or {}).get("type") in COMP_TYPES for x in fx_list or []):
+                return orig(st, fx_list, bpm, owner=owner)
+            for x in fx_list:
+                y = orig(st, [x], bpm, owner=owner)
+                if x.get("type") in COMP_TYPES:
+                    r = gr_db(st[:, a0:a1], y[:, a0:a1])
+                    if r:
+                        out.setdefault(owner, []).append(r)
+                st = y
+            return st
+        ST.apply_fx = wrapped
+        try:
+            A.ctx_quiet(lambda: ST.render(P, window=(t0, t1), pre_roll=pre))
+        finally:
+            ST.apply_fx = orig
+        return {"section": sx["name"], "gr": {b: (max(m for m, _ in v), max(x for _, x in v)) for b, v in out.items()}}
+    return ctx._once(("bus_gr", tuple(sorted(buses))), f)
+
+
 @check("mix.bus_compression")
 def bus_compression(ctx, step, p):
     P = ctx.P or {}
     chains = {f"bus {b}": (v.get("fx") or []) for b, v in (P.get("buses") or {}).items()}
-    chains["mix bus"] = ((P.get("mix") or {}).get("fx") or [])
-    bad, vals = [], {}
-    for nm, fx in chains.items():
+    mixfx = ((P.get("mix") or {}).get("fx") or [])
+    bad, vals, notes = [], {}, []
+    comp_buses = []
+    for nm, fx in list(chains.items()) + [("mix bus", mixfx)]:
         for f in fx:
-            if f.get("type") in ("comp", "glue", "compressor"):
-                r = float(f.get("ratio", 2))
-                vals[nm] = r
+            if f.get("type") in COMP_TYPES:
+                r = float(f.get("ratio", 4))   # studio.apply_fx's default ratio
+                vals[nm] = {"ratio": r}
                 if r > p["max_ratio"] + 1e-9:
                     bad.append(f"{nm}: ratio {r:g}:1")
+                if nm.startswith("bus "):
+                    comp_buses.append(nm[4:])
+    if mixfx and any(f.get("type") in COMP_TYPES for f in mixfx):
+        notes.append("mix.fx is not rendered by the engine (the mix-bus glue is the master's): ratio only")
+    if comp_buses and ctx.render is not None:
+        g = bus_gr(ctx, comp_buses)
+        for b in comp_buses:
+            m = (g["gr"] or {}).get(b)
+            if m is None:
+                continue
+            vals[f"bus {b}"].update(gr_mean_db=rnd(m[0], 1), gr_max_db=rnd(m[1], 1))
+            if m[1] > p["max_gr_db"] + 1e-9:
+                bad.append(f"bus {b}: gain reduction up to {m[1]:.1f} dB in {g['section']}")
+        notes.append(f"gain reduction measured on 100 ms windows of {g['section']} (window render)")
+    elif comp_buses:
+        notes.append("no render of these layers: gain reduction not measured, ratio only")
+    rep = ctx.master_report() if hasattr(ctx, "master_report") else None
+    glue = (rep or {}).get("glue") if isinstance(rep, dict) else None
+    if glue:
+        vals["master glue"] = {"gr_mean_db": glue.get("gr_mean"), "gr_max_db": glue.get("gr_max")}
+        notes.append("master glue reported, not judged (the master's own stage)")
     if not vals:
         return na("no bus compressor")
-    return R(vals, p["max_ratio"], fail=bool(bad), items=bad,
-             note=f"ratio only: gain reduction (at most {p['max_gr_db']} dB) is not reported per bus by the engine")
+    return R(vals, {"max_ratio": p["max_ratio"], "max_gr_db": p["max_gr_db"]}, fail=bool(bad), items=bad,
+             note="; ".join(notes) or None)
 
 
 @check("mix.fx_allowed")

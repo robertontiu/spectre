@@ -1,7 +1,7 @@
 {
  "extends": "base",
  "engine_genre": "chamberscore",
- "_about": "Check settings of docs/genres/chamber_score/*.md (tool rules, 'Checks needed', overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. checks.json cannot key a setting by strand or lead mode: strand values live in a check's by_strand / strands / skip_strands params where it has them, otherwise the default strand's value is set and the reason says so.",
+ "_about": "Check settings of docs/genres/chamber_score/*.md (tool rules, 'Checks needed', overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. Settings that differ by strand are in the `strands` block (picked by brief.strand; null reads as default). Bars are counted in musical bars of the declared metre (music.metre_of).",
  "checks": {
   "brief.fields": [
    "error",
@@ -11,9 +11,28 @@
      "score",
      "piano",
      null
+    ],
+    "required": [
+     "feeling",
+     "wrong_feelings",
+     "genre",
+     "strand",
+     "lead_mode",
+     "ensemble",
+     "length",
+     "tempo_proposed",
+     "key_proposed",
+     "references",
+     "constraints",
+     "metre"
+    ],
+    "metres": [
+     "3/4",
+     "4/4",
+     "2/4"
     ]
    },
-   "brief.md R1: null reads as default"
+   "brief.md R1, R2: null reads as default; the brief states its metre (brief.metre: 3/4, 4/4 or 2/4)"
   ],
   "brief.in_genre_range": [
    "error",
@@ -28,12 +47,32 @@
       104
      ]
     ],
+    "tempo_by_metre": {
+     "3/4": [
+      [
+       150,
+       180
+      ]
+     ],
+     "4/4": [
+      [
+       72,
+       104
+      ]
+     ],
+     "2/4": [
+      [
+       72,
+       104
+      ]
+     ]
+    },
     "length": "3:00-4:30",
     "length_by_strand": {
      "piano": "3:00-4:45"
     }
    },
-   "brief.md R2: the two pockets (the pocket of the brief's meter is checked by form.tempo_map)"
+   "brief.md R2: the pocket of the brief's metre (3/4: 150-180; 4/4, 2/4: 72-104; analysed cues, edges hand-tuned as limits); length 3:00-4:30 (piano to 4:45)"
   ],
   "form.energy_curve": [
    "warn",
@@ -85,7 +124,7 @@
    {
     "below_hz": 80
    },
-   "mix.md R6 (off in piano: read in review)"
+   "mix.md R6: 80 Hz (off in piano: strands block)"
   ],
   "parts.voice_motion": [
    "warn",
@@ -143,6 +182,24 @@
    "off",
    null,
    "mix.md: mix.general.R12 off; no crest minimum measured"
+  ],
+  "form.bar_counts": [
+   "error",
+   {
+    "unit": 4
+   },
+   "form.md R1: multiples of 4 musical bars of the declared metre (3/4: 3 engine bars), unless marked irregular; the total from the tempo map (each section's bpm, ramps included) inside the brief's length"
+  ],
+  "harmony.phrase_grid": [
+   "warn",
+   {
+    "unit": 4,
+    "lengths": [
+     8,
+     16
+    ]
+   },
+   "harmony.md R1: section forms of 8 or 16 musical bars, a multiple of 4 when marked irregular"
   ]
  },
  "steps": {
@@ -173,8 +230,12 @@
    ],
    "palette.lead_bite": [
     "warn",
-    null,
-    "palette.md: palette.general.R6 applies except for bells leads, waived in review (a setting cannot be keyed by role)"
+    {
+     "skip_roles": [
+      "bells"
+     ]
+    },
+    "palette.md: palette.general.R6 applies except for leads whose role is bells (n/a for them: high by register)"
    ]
   },
   "parts": {
@@ -207,8 +268,19 @@
     {
      "below_hz": 80
     },
-    "master.md: 0.9 below 80 Hz (60 in piano: read in review); warn"
+    "master.md: 0.9 below the master's mono point (80 Hz; 60 Hz in piano, set by genres.json master_by_strand: the check reads the master's own figure); warn"
    ]
+  }
+ },
+ "strands": {
+  "piano": {
+   "checks": {
+    "mix.low_end_mono": [
+     "off",
+     null,
+     "mix.md R6: off in piano (the piano's bass strings are on one side)"
+    ]
+   }
   }
  }
 }

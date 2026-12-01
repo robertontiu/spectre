@@ -736,7 +736,7 @@
    "rules": [
     "mix.chamber_score.R3"
    ],
-   "what": "ratio of every bus and mix-bus compressor (gain reduction is not reported per bus)",
+   "what": "ratio of every bus and mix-bus compressor, and each bus compressor's gain reduction measured in a window render of the loudest section (mix.fx is not rendered: ratio only)",
    "genre_check": true,
    "primary": "max_ratio"
   },

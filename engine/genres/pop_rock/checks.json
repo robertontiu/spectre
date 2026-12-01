@@ -1,7 +1,7 @@
 {
  "extends": "base",
  "engine_genre": "rock",
- "_about": "Check settings of docs/genres/pop_rock/*.md (tool rules, 'Checks needed', overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. checks.json cannot key a setting by strand or lead mode: strand values live in a check's by_strand / strands / skip_strands params where it has them, otherwise the default strand's value is set and the reason says so.",
+ "_about": "Check settings of docs/genres/pop_rock/*.md (tool rules, 'Checks needed', overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. Settings that differ by strand are in the `strands` block (picked by brief.strand); older by_strand / skip_strands params still work. brief.period is a genre brief key (workflow.json brief_keys) and keys master.plr through by_brief.",
  "checks": {
   "brief.in_genre_range": [
    "error",
@@ -28,21 +28,39 @@
      "ballad": "3:00-4:00"
     }
    },
-   "brief.md R1: the strand table; ballad hand-tuned; altpop not measured"
+   "brief.md R1: the strand table; the genre's bands here, each measured strand's own band in the strands block (altpop and folkpop not measured: the genre's bands); ballad hand-tuned"
   ],
   "form.bar_counts": [
    "error",
    {
-    "unit": 4
+    "unit": 4,
+    "lengths": [
+     4,
+     8,
+     16
+    ],
+    "marked": {
+     "keys": [
+      "tag",
+      "dropout"
+     ],
+     "range": [
+      1,
+      4
+     ]
+    },
+    "min_kinds": {
+     "chorus": 2
+    }
    },
-   "form.md R1: 4, 8 or 16 bars (a marked tag 1-4 is read in review)"
+   "form.md R1: sections of 4, 8 or 16 bars, a tag or drop-out 1-4 bars marked (form.marks.sections[sec].tag or .dropout), at least two choruses, the total inside the brief's length"
   ],
   "form.energy_curve": [
    "warn",
    {
     "span_lu": 5
    },
-   "form.md R2: span at least 5 LU (ballad 8: read in review); hand-tuned"
+   "form.md R2: span at least 5 LU (ballad 8: strands block); hand-tuned"
   ],
   "groove.feel_declared": [
    "warn",
@@ -51,12 +69,22 @@
      "snare": {
       "push_ms": [
        0,
-       30
+       15
       ]
+     }
+    },
+    "ranges_if_marked": {
+     "behind": {
+      "snare": {
+       "push_ms": [
+        0,
+        30
+       ]
+      }
      }
     }
    },
-   "groove.md R2: snare 0 to +15 ms, +30 in a section declared behind"
+   "groove.md R2: snare 0 to +15 ms, up to +30 ms when a section is declared behind (form.marks.sections[sec].behind; push is per track, so the wider band holds for the track)"
   ],
   "groove.microtiming_range": [
    "error",
@@ -68,9 +96,16 @@
   "master.plr": [
    "warn",
    {
-    "min": 7.0
+    "min": 7.0,
+    "by_brief": {
+     "period": {
+      "1990s": {
+       "min": 10
+      }
+     }
+    }
    },
-   "master.md R2 (1990s 10 dB: read in review)"
+   "master.md R2: 7.0 dB (period 1990s: 10 dB, hand-tuned under 12.6)"
   ],
   "master.lra": [
    "warn",
@@ -80,14 +115,17 @@
      8
     ]
    },
-   "master.md R3 (ballad 6-17: read in review)"
+   "master.md R3: 4-8 LU (ballad 6-17: strands block); upper bounds hand-tuned"
   ],
   "melody.range": [
    "warn",
    {
-    "span": 16
+    "span": 16,
+    "span_by_kind": {
+     "verse": 9
+    }
    },
-   "melody.md R1: the whole melody at most a tenth (the verse's 9 is read in review)"
+   "melody.md R1: the whole melody at most a tenth (16), each verse at most 9 semitones; hand-tuned"
   ],
   "melody.phrase_rests": [
    "error",
@@ -105,7 +143,7 @@
      0.5
     ]
    },
-   "mix.md R1: -1 to +0.5 LU in choruses (Gerdes & Siedenburg 2023); solo strands +1 to +3.5 read in review"
+   "mix.md R1: -1 to +0.5 LU in choruses (Gerdes & Siedenburg 2023); the solo strands' +1 to +3.5 in the strands block"
   ],
   "mix.width": [
    "warn",
@@ -149,8 +187,42 @@
   ],
   "performance.timing_feel": [
    "warn",
-   null,
-   "performance.md: -10 to +30 ms, behind sections +20 to +30 (read in review); warn"
+   {
+    "placement_ms": [
+     -10,
+     30
+    ],
+    "placement_by_mark": {
+     "behind": [
+      20,
+      30
+     ]
+    }
+   },
+   "performance.md R4: mean placement -10 to +30 ms, +20 to +30 in a section declared behind; hand-tuned"
+  ],
+  "brief.fields": [
+   "error",
+   {
+    "strands": [
+     "arena",
+     "punk",
+     "indie",
+     "altpop",
+     "folkpop",
+     "ballad"
+    ],
+    "values": {
+     "period": [
+      "1990s",
+      "2000s",
+      "2010s",
+      "2020s",
+      "newest"
+     ]
+    }
+   },
+   "brief.md R1: strand is one of the six values (null reads as arena, the default); period, when given, one of the five"
   ]
  },
  "steps": {
@@ -309,6 +381,113 @@
     null,
     "master.md R4 (iZotope 2025)"
    ]
+  }
+ },
+ "strands": {
+  "arena": {
+   "checks": {
+    "brief.in_genre_range": [
+     "error",
+     {
+      "tempo_classes": [
+       [
+        95,
+        135
+       ]
+      ]
+     },
+     "brief.md R1: arena 95-135"
+    ]
+   }
+  },
+  "indie": {
+   "checks": {
+    "brief.in_genre_range": [
+     "error",
+     {
+      "tempo_classes": [
+       [
+        95,
+        135
+       ]
+      ]
+     },
+     "brief.md R1: indie uses arena's 95-135"
+    ]
+   }
+  },
+  "punk": {
+   "checks": {
+    "brief.in_genre_range": [
+     "error",
+     {
+      "tempo_classes": [
+       [
+        123,
+        185
+       ]
+      ]
+     },
+     "brief.md R1: punk 123-185"
+    ]
+   }
+  },
+  "altpop": {
+   "checks": {
+    "mix.lead_level": [
+     "warn",
+     {
+      "range_db": [
+       1,
+       3.5
+      ]
+     },
+     "mix.md R1: a solo-artist strand +1 to +3.5 LU (Gerdes & Siedenburg 2023)"
+    ]
+   }
+  },
+  "ballad": {
+   "checks": {
+    "brief.in_genre_range": [
+     "error",
+     {
+      "tempo_classes": [
+       [
+        60,
+        100
+       ]
+      ]
+     },
+     "brief.md R1: ballad 60-100, hand-tuned"
+    ],
+    "mix.lead_level": [
+     "warn",
+     {
+      "range_db": [
+       1,
+       3.5
+      ]
+     },
+     "mix.md R1: a solo-artist strand +1 to +3.5 LU (Gerdes & Siedenburg 2023)"
+    ],
+    "master.lra": [
+     "warn",
+     {
+      "range": [
+       6,
+       17
+      ]
+     },
+     "master.md R3: ballad 6-17 LU (a whispered-to-full ballad 17)"
+    ],
+    "form.energy_curve": [
+     "warn",
+     {
+      "span_lu": 8
+     },
+     "form.md R2: ballad span at least 8 LU; hand-tuned"
+    ]
+   }
   }
  }
 }

@@ -20,5 +20,6 @@
  ],
  "priority": [["song"], ["performance"], ["form"], ["groove"], ["parts"], ["mix"], ["palette", "detail"]],
  "bass": "parts",
+ "brief_keys": {"period": "brief.md: the period (1990s, 2000s, 2010s, 2020s, newest) sets production and loudness; read by master.plr (by_brief); the master itself takes it as --strand 1990s (master.md table)"},
  "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
 }

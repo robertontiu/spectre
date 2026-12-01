@@ -16,5 +16,6 @@
  ],
  "priority": [["groove"], ["loop"], ["performance"], ["form", "detail"], ["mix"], ["parts"]],
  "bass": "groove",
+ "brief_keys": {"pocket": "brief.hiphop.R1: the pocket, boombap (snare on 2 and 4) or halftime (snare on 3); read by form.bar_counts (felt bars) and the pocket checks"},
  "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
 }

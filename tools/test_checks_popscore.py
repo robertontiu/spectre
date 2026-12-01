@@ -830,5 +830,248 @@ def test_dynamic_complexity(monkeypatch):
     assert not r["fail"] and r["value"] >= 5, r
 
 
+# ---------------------------------------------------------------- integration (2026-12-01): strands, brief keys, metre
+
+def test_strand_blocks_resolve():
+    E = CF.effective
+    assert E("parts.voice_motion", "parts", "hiphop", "trap")["severity"] == "off"
+    assert E("parts.voice_motion", "parts", "hiphop", "golden")["severity"] == "warn"
+    assert E("master.plr", "master", "hiphop", "golden")["params"]["min"] == 11
+    assert E("brief.in_genre_range", "brief", "hiphop", "drill_uk")["params"]["tempo_classes"] == [[138, 151]]
+    assert E("groove.feel_declared", "groove", "hiphop", "trap")["params"]["swing"] == [0.5, 0.52]
+    assert E("groove.feel_declared", "groove", "hiphop", "trap")["params"]["ranges"]["snare"]   # merged, not replaced
+    assert E("master.lra", "master", "pop_rock", "ballad")["params"]["range"] == [6, 17]
+    assert E("mix.lead_level", "mix", "pop_rock", "altpop")["params"]["range_db"] == [1, 3.5]
+    assert E("master.plr", "master", "latin_pop", "urbano")["params"]["min"] == 8
+    assert E("form.energy_curve", "form", "latin_pop", "bolero")["params"]["span_lu"] == 5
+    assert E("melody.interval_profile", "melody", "cinematic_hybrid", "sounddesign")["severity"] == "off"
+    assert E("song.section_contrast", "song", "cinematic_hybrid", "pop")["severity"] == "warn"
+    assert E("song.section_contrast", "song", "cinematic_hybrid", "score")["severity"] == "off"
+    assert E("mix.low_end_mono", "mix", "cinematic_hybrid", "score")["params"]["below_hz"] == 80
+    assert E("mix.low_end_mono", "mix", "chamber_score", "piano")["severity"] == "off"
+    for g in GENRES:   # every strand block names a strand the genre's brief accepts
+        G = CF.genre_config(g)
+        ok = (G["checks"].get("brief.fields") or [None, {}])[1].get("strands")
+        for st in G.get("strands") or {}:
+            assert ok is None or st in ok or st in (G["checks"]["brief.fields"][1].get("strands_with_deviation") or []) \
+                or g == "hiphop", (g, st)
+
+
+def test_brief_keys_accepted():
+    b = {"genre": "hiphop", "strand": "trap", "pocket": "halftime"}
+    assert not LY.validate_layer("brief", b)
+    assert LY.validate_layer("brief", dict(b, genre="latin_pop"))   # pocket is hiphop's key only
+    assert not LY.validate_layer("brief", {"genre": "pop_rock", "period": "1990s"})
+
+
+def test_brief_fields_genre_keys():
+    P = project()
+    p = CF.effective("brief.fields", "brief", "hiphop")["params"]
+    full = {"feeling": "x.", "wrong_feelings": ["a", "b"], "genre": "hiphop", "strand": "trap", "lead_mode": "instrument",
+            "ensemble": "x", "length": "2:30-3:00", "tempo_proposed": 140, "key_proposed": "C minor", "references": [],
+            "constraints": []}
+    r = RG.get("brief.fields").fn(ctx_of(P, brief=full, step="brief"), "brief", p)
+    assert r["fail"] and "pocket" in r["items"], r
+    r = RG.get("brief.fields").fn(ctx_of(P, brief=dict(full, pocket="double"), step="brief"), "brief", p)
+    assert r["fail"] and any("pocket 'double'" in i for i in r["items"]), r
+    r = RG.get("brief.fields").fn(ctx_of(P, brief=dict(full, pocket="halftime"), step="brief"), "brief", p)
+    assert not r["fail"], r
+    lp = CF.effective("brief.fields", "brief", "latin_pop")["params"]
+    b = dict(full, genre="latin_pop", strand="mexicano")
+    r = RG.get("brief.fields").fn(ctx_of(P, brief=b, genre="latin_pop", step="brief"), "brief", lp)
+    assert r["fail"] and any("deviation" in i for i in r["items"]), r
+    b["deviation"] = [{"field": "strand", "reason": "no patterns researched; borrows ballad's configs"}]
+    assert not RG.get("brief.fields").fn(ctx_of(P, brief=b, genre="latin_pop", step="brief"), "brief", lp)["fail"]
+    r = RG.get("brief.fields").fn(ctx_of(P, brief=dict(full, genre="latin_pop", strand=None), genre="latin_pop",
+                                         step="brief"), "brief", lp)
+    assert r["fail"] and any("null" in i for i in r["items"]), r
+
+
+def test_tempo_by_metre():
+    P = project()
+    p = CF.effective("brief.in_genre_range", "brief", "chamber_score")["params"]
+    c = lambda b: RG.get("brief.in_genre_range").fn(ctx_of(P, brief=b, genre="chamber_score", step="brief"), "brief", p)
+    assert not c({"metre": "3/4", "tempo_proposed": 168})["fail"]
+    assert c({"metre": "4/4", "tempo_proposed": 168})["fail"]   # a waltz tempo in 4/4
+    assert c({"metre": "3/4", "tempo_proposed": 90})["fail"]
+    assert not c({"metre": "2/4", "tempo_proposed": 90})["fail"]
+
+
+def _form(arr, bpm=140):
+    P = project()
+    P["bpm"] = bpm
+    P["arrangement"] = [{"name": n, "bars": b, "play": ["beat"]} for n, b in arr]
+    return P
+
+
+def test_bar_counts_felt_and_lengths():
+    hp = CF.effective("form.bar_counts", "form", "hiphop")["params"]
+    P = _form([("intro", 8), ("verse", 32), ("hook", 16), ("verse2", 32), ("hook2", 16), ("outro", 8)])
+    c = lambda P, b: RG.get("form.bar_counts").fn(ctx_of(P, brief=b, step="form"), "form", hp)
+    r = c(P, {"pocket": "halftime"})
+    assert not r["fail"] and r["value"]["bars"] == 56, r   # 112 written bars are 56 felt bars
+    r = c(P, {"pocket": "boombap"})
+    assert r["fail"], r   # counted as written: verses of 32, 112 bars in all
+    r = c(_form([("intro", 8), ("verse", 20), ("hook", 16), ("outro", 8)]), {"pocket": "halftime"})
+    assert r["fail"] and any("verse" in i for i in r["items"]), r   # a 10-bar verse
+    pp = CF.effective("form.bar_counts", "form", "pop_rock")["params"]
+    c2 = lambda P, m=None: RG.get("form.bar_counts").fn(ctx_of(P, m, step="form", genre="pop_rock"), "form", pp)
+    P = _form([("intro", 4), ("verse", 8), ("chorus", 8), ("verse2", 8), ("chorus2", 8), ("tag", 2)], bpm=120)
+    assert c2(P)["fail"]   # the 2-bar tag is not marked
+    assert not c2(P, {"form": {"sections": {"tag": {"tag": True}}}})["fail"]
+    P = _form([("intro", 4), ("verse", 8), ("chorus", 8), ("verse2", 12)], bpm=120)
+    r = c2(P)
+    assert r["fail"] and any("chorus" in i for i in r["items"]) and any("verse2" in i for i in r["items"]), r
+
+
+def test_bar_counts_triple_metre_and_tempo_map():
+    from checks import music as MU
+    assert MU.section_seconds({"bars": 4}, 120) == pytest.approx(8.0)
+    ramp = MU.section_seconds({"bars": 4, "bpm": [120, 60]}, 120)
+    assert 8.0 < ramp < 16.0 and ramp == pytest.approx(16 * 60 * np.log(0.5) / -60)
+    cp = CF.effective("form.bar_counts", "form", "chamber_score")["params"]
+    P = _form([("a", 6), ("b", 6)], bpm=168)   # 8 waltz bars each (6 engine bars of 16 = 8 bars of 12)
+    P["arrangement"][1]["bpm"] = 75
+    b = {"metre": "3/4", "length": "0:10-0:40"}
+    r = RG.get("form.bar_counts").fn(ctx_of(P, brief=b, step="form", genre="chamber_score"), "form", cp)
+    assert not r["fail"] and r["value"]["bars"] == 16, r
+    assert r["value"]["total_s"] == pytest.approx(24 * 60 / 168 + 24 * 60 / 75, abs=0.2), r
+    P["arrangement"][0]["bars"] = 3   # 4 waltz bars: still a multiple of 4 musical bars
+    assert not RG.get("form.bar_counts").fn(ctx_of(P, brief=b, step="form", genre="chamber_score"), "form", cp)["fail"]
+
+
+def test_phrase_grid_lengths():
+    P = project()
+    p = CF.effective("harmony.phrase_grid", "harmony", "chamber_score")["params"]
+
+    def c(marks, chart):
+        x = ctx_of(P, marks, step="harmony", genre="chamber_score")
+        x.layers["harmony"]["charts"] = {"A": chart}
+        return RG.get("harmony.phrase_grid").fn(x, "harmony", p)
+    r = c({"harmony": {"metre": "3/4"}}, "C:12 G:12 C:12 F:12")
+    assert r["fail"] and any("4 bars of 3/4" in i for i in r["items"]), r   # 4 waltz bars: not 8 or 16
+    assert not c({"harmony": {"metre": "3/4"}}, "C:24 G:24 C:24 F:24")["fail"]   # 8 waltz bars
+    assert c({"harmony": {"metre": "4/4"}}, "C:24 G:24 C:24 F:24")["fail"]   # the same chart is 6 bars of 4/4
+    m = {"harmony": {"metre": "3/4", "sections": {"A": {"irregular": "a 4-bar intro"}}}}
+    assert not c(m, "C:12 G:12 C:12 F:12")["fail"]
+
+
+def test_feel_declared_swing():
+    P = project()
+    P["swing"] = 0.58
+    tp = CF.effective("groove.feel_declared", "groove", "hiphop", "trap")["params"]
+    gp = CF.effective("groove.feel_declared", "groove", "hiphop", "golden")["params"]
+    r = RG.get("groove.feel_declared").fn(ctx_of(P), "groove", tp)
+    assert r["fail"] and any("swing 0.58" in i for i in r["items"]), r
+    r = RG.get("groove.feel_declared").fn(ctx_of(P), "groove", gp)   # the fixture lacks other keys: swing only here
+    assert not any("swing 0.58" in i for i in r.get("items") or []), r
+
+
+def test_feel_declared_behind():
+    P = project()
+    P["tracks"]["snare"]["push_ms"] = 25
+    p = CF.effective("groove.feel_declared", "groove", "pop_rock")["params"]
+    push = lambda r: [i for i in r.get("items") or [] if i.startswith("snare: push_ms")]
+    assert push(RG.get("groove.feel_declared").fn(ctx_of(P, genre="pop_rock"), "groove", p))
+    m = {"form": {"sections": {"verse": {"behind": True}}}}
+    assert not push(RG.get("groove.feel_declared").fn(ctx_of(P, m, genre="pop_rock"), "groove", p))
+
+
+def test_phrase_rests_by_lead_mode():
+    P = project()
+    P["patterns"]["tune"]["lead"] = " ".join(f"{i * 2}:C5:2" for i in range(16))   # 2 bars without a rest
+    P["patterns"]["tune"]["bars"] = 2
+    P["arrangement"][2]["bars"] = 4
+    P["patterns"]["tune2"] = {"bars": 1, "lead": " ".join(f"{i * 2}:C5:2" for i in range(4))}
+    P["arrangement"][2]["play"] = ["beat", "tune"]
+    p = CF.effective("melody.phrase_rests", "melody", "hiphop")["params"]
+    r = RG.get("melody.phrase_rests").fn(ctx_of(P, step="melody"), "melody", p)
+    assert not r["fail"], r
+    r = RG.get("melody.phrase_rests").fn(ctx_of(P, step="melody", brief={"lead_mode": "vocal_ready"}), "melody",
+                                          dict(p, by_lead_mode={"vocal_ready": {"max_bars": 1.5, "rest16": 4}}))
+    assert r["fail"], r
+
+
+def test_melody_range_by_kind():
+    P = project()
+    P["arrangement"].append({"name": "verse2", "bars": 2, "play": ["tune"]})
+    p = CF.effective("melody.range", "melody", "pop_rock")["params"]
+    r = RG.get("melody.range").fn(ctx_of(P, step="melody", genre="pop_rock"), "melody", p)
+    assert r["soft"] and any("verse2: span 10" in i for i in r["items"]), r   # C5 to Bb5 in a verse
+
+
+def test_harmony_rhythm_cadence():
+    P = project()
+    p = CF.effective("harmony.rhythm", "harmony", "cinematic_hybrid")["params"]
+
+    def c(m):
+        x = ctx_of(P, m, step="harmony", genre="cinematic_hybrid")
+        x.layers["harmony"]["charts"] = {"chords": "Cm:4 G:4 Fm:4 Ab:4 Cm:16"}   # 4 changes in bar 1
+        return RG.get("harmony.rhythm").fn(x, "harmony", dict(p, max_changes_per_bar=2, cadence_max=4))
+    r = c(None)
+    assert r["soft"], r
+    r = c({"harmony": {"sections": {"chords": {"cadence_bars": [1]}}}})
+    assert not r["soft"], r
+
+
+def test_drought_by_act():
+    P = project()
+    P["arrangement"] = [{"name": "a", "bars": 12, "play": ["beat"]}, {"name": "b", "bars": 12, "play": ["beat"]}]
+    m = {"form": {"sections": {"b": {"act": "build"}}}}
+    ev = [{"bar": 1, "beats": 4}, {"bar": 13, "beats": 4}, {"bar": 24, "beats": 4}]
+    d = A._act_droughts(ctx_of(P, m, step="form", genre="cinematic_hybrid"), ev, {"build": 8})
+    assert d == {"b": (10, 8)}, d
+
+
+def test_lead_bite_skip_roles():
+    P = project()
+    meta = secs_meta(P, rms={"lead": 0.1})
+    r = run("palette.lead_bite", P, step="palette", meta=meta, skip_roles=[P["tracks"]["lead"].get("role", "lead")])
+    assert r.get("na"), r
+    assert CF.effective("palette.lead_bite", "palette", "chamber_score")["params"]["skip_roles"] == ["bells"]
+
+
+def test_plr_by_brief(monkeypatch):
+    from checks import master_checks as MC
+    P = project()
+    monkeypatch.setattr(MC, "report", lambda ctx: ({"out": {"plr": 8.0}}, None))
+    p = CF.effective("master.plr", "master", "pop_rock")["params"]
+    c = lambda b: RG.get("master.plr").fn(ctx_of(P, step="master", genre="pop_rock", brief=b), "master", p)
+    assert not c({})["fail"]
+    assert c({"period": "1990s"})["fail"]
+
+
+def test_gr_db():
+    from checks import genre_popscore as GP
+    x = tone(2.0, -10)
+    g = GP.gr_db(x, x * 10 ** (-4 / 20))
+    assert g[0] == pytest.approx(4.0, abs=0.05) and g[1] == pytest.approx(4.0, abs=0.05)
+    assert GP.gr_db(x * 0, x * 0) is None
+
+
+def test_bus_compression_gr(monkeypatch, tmp_path):
+    import studio as ST
+    from checks import genre_popscore as GP
+    P = project()
+    P["buses"] = {"strings": {"tracks": ["pad"], "fx": [{"type": "hpf", "hz": 30}, {"type": "comp",
+                                                         "threshold_db": -30, "ratio": 2}]}}
+    pj = tmp_path / "v001.project.json"
+    pj.write_text(json.dumps(P))
+    meta = secs_meta(P, rms={"pad": 0.1})
+
+    def fake_render(PP, window=None, stem_hook=None, pre_roll=0.0):
+        n = int((window[1] - window[0] + pre_roll) * 44100)
+        ST.apply_fx(tone(n / 44100.0, -10, 220), PP["buses"]["strings"]["fx"], PP["bpm"], owner="strings")
+        ST.apply_fx(tone(n / 44100.0, -10, 220), [{"type": "comp", "ratio": 2}], PP["bpm"], owner="pad")
+    monkeypatch.setattr(ST, "render", fake_render)
+    c = ctx_of(P, step="mix", genre="chamber_score", meta=meta)
+    monkeypatch.setattr(type(c), "render", property(lambda self: {"project": str(pj), "ver": "v001"}))
+    p = CF.effective("mix.bus_compression", "mix", "chamber_score")["params"]
+    r = RG.get("mix.bus_compression").fn(c, "mix", p)
+    v = r["value"]["bus strings"]
+    assert r["fail"] and v["ratio"] == 2 and v["gr_max_db"] > 2, r   # -10 dB into a -30 dB threshold at 2:1
+    assert ST.apply_fx is not None and "pad" not in str(r["value"]), r
+
+
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
