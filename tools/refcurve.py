@@ -351,7 +351,7 @@ def cmd_catalogue(args):
         years.append(y)
         lossless.append(bool(v.get("lossless")))
         if v.get("rg") is not None:
-            rgs.append(-23.7 - v["rg"])  # LUFS ~ -23.7 - ReplayGain (fitted on Spectre's masters, docs/CAROLING.md)
+            rgs.append(-23.7 - v["rg"])  # LUFS ~ -23.7 - ReplayGain (fitted on Spectre's masters, docs/genres/caroling/README.md)
     if not rows:
         raise SystemExit("no tracks with AcousticBrainz data")
     rel = np.array(rows)

@@ -17,3 +17,7 @@ Derived from [../palette.md](../palette.md). Only its `[judge]` rules, as goals.
 - `palette.general.R11` **The lead mode is respected.**
   - Evidence: `lead_mode` in the brief; the tracks whose role is `lead`.
   - Fail when: `vocal_ready` and a lead instrument is cast.
+
+- `palette.general.R20` **A ported track is cast fresh.**
+  - Evidence: `brief.port`; the palette's tracks (`inst`, `layers`, `preset`) and their reasons; `port/v1-project.json` for the v1 instruments.
+  - Fail when: in a ported track a track's instrument, preset or layer stack is the v1 one or is named as matching it, or a track is left uncast; or in a composition port a kept part sounds outside its new instrument's range and no request was filed. A track that is not ported passes.

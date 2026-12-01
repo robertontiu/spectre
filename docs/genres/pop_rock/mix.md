@@ -57,5 +57,5 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). Evidence: [reference.md](refere
 | `clarity.lowmid_crowd` | sources within 10 dB at 150-400 Hz | at most 4; warn | shared | R5 |
 | `mix.front_back` | the lead minus the drums (their kit bus), per section, K-weighted gated loudness | at least +3 LU; warn | De Man et al. 2014; [I] for an instrument lead | R15 |
 | `mix.shared_space` | relative reverb loudness; the band's share in the common reverb; the lead in it | RRL -20 to -9 LU; share at least 0.6; the lead required; warn | De Man et al. 2017; Senior 2008; Heimer 2025; share hand-tuned | R16 |
-| `mix.aliasing` | each drive, sat and amp stage, engine rate against 8x oversampled, ANMR | at most -10 dB; warn | Kahles et al. 2019 | R17 |
+| `mix.aliasing` | each drive, sat and amp stage, as the engine runs it (oversampled) against 32x, ANMR | at most -10 dB; warn | Kahles et al. 2019 | R17 |
 | `clarity.role_empty`, `mix.low_end_mono`, `mix.mono_fold`, `mix.headroom`, `phone.top_end`, `ring.tone`, `mix.section_contour`, `mix.returns_filtered`, `clarity.crest`, `mix.eq_extreme` | as shared, values in the configured table | | | mix.general |

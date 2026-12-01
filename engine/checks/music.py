@@ -235,6 +235,10 @@ def brief_fields(ctx, step, p):
             bad.append(f"metre {m['sig']} not one of {p['metres']}")
     if b.get("tempo_plan") is not None:
         bad += _tempo_plan_errors(b["tempo_plan"])
+    pt = b.get("port")   # a ported track (tools/v2.py port, V2 7.6): its source and mode are locked in the ledger
+    if isinstance(pt, dict) and pt.get("mode") == "essence" and \
+            not [k for k in (pt.get("keeps") or []) if isinstance(k, str) and k.strip()]:
+        bad.append("port.keeps: an essence port names at least one element the new track keeps (brief.general.R17)")
     return R(len(bad), 0, fail=bool(bad), items=bad)
 
 

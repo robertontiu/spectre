@@ -17,6 +17,8 @@ import copy
 import numpy as np
 from scipy import signal
 
+import oversample as OS
+
 SR = 44100
 FX = ("curve", "transient", "widen")
 
@@ -164,7 +166,7 @@ def impact(vel=1.0):
     mono = boom + body + top
     room_in = signal.sosfilt(signal.butter(2, 450, fs=SR, output="sos"), body) + top
     st = np.stack([mono, mono]) + _decor_tail(room_in, 1.6, 4.5)
-    st = np.tanh(st * 1.4) / np.tanh(1.4)
+    st = OS.tanh_norm(st, 1.4)
     return (st * vel).astype(np.float32)
 
 

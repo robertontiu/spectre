@@ -41,7 +41,7 @@ Codes: B Brief, P Palette, H Harmony, M Melody, F Form, A Parts, G Groove, X Per
 | Parts | Form | "you need only plan this far in advance ... the music will take over": an interlude, a send-off scored over the first bars of the solo changes, a longer or shorter shout | scoredchanges.com [V]; Mossman, "Interludes" [V] |
 | Groove | Parts | a figure cannot be set up (no room before it), or two figures collide | [I] from the set-up practice |
 | Performance | Parts | "Backgrounds are often too busy anyway ... simpler is better" | Mossman [V] |
-| Mix | Parts | balance by orchestration: who plays, how many, in which register | PRODUCTION.md 2, point 7 [R] |
+| Mix | Parts | balance by orchestration: who plays, how many, in which register | the v1 production guide 2, point 7 [R] |
 | Master | Mix | one peak the limiter has to take | sessions 023, 027 (combo) [R]; untested here |
 
 ## Priority between steps (the tie-breaker, V2 7.3)
@@ -69,7 +69,7 @@ Position 1 and the last two follow V2 7.3. The rest is this file's inference fro
 ## Model notes
 
 - Creative steps Opus, reviewer Sonnet, resolver Opus or Fable (V2 section 10).
-- **No Spectre track has been made in this genre.** v1 ruled it out: "the engine has only section brass, no sax section and no shout-chorus writing" (JAZZ.md "Strands") [R]. Every threshold in this genre's configs is therefore unverified against a track of ours, and the first track is a test of the configs as much as of the engine.
+- **No Spectre track has been made in this genre.** v1 ruled it out: "the engine has only section brass, no sax section and no shout-chorus writing" (the v1 jazz brief "Strands") [R]. Every threshold in this genre's configs is therefore unverified against a track of ours, and the first track is a test of the configs as much as of the engine.
 - Parts is by far the largest step: 13 horn lines plus rhythm, written note by note. It is the step most likely to need a strong model and more than one pass [I].
 
 ## Sources
@@ -81,5 +81,5 @@ Position 1 and the last two follow V2 7.3. The rest is this file's inference fro
 - [V] Sammy K., "Setting Up Jazz Figures on the Drum Set", Yamaha SupportED 2019: https://hub.yamaha.com/music-educators/instruments/perc/jazz-figures-drum-set
 - [V, search summary only: pages not opened] S. Fidyk, *Inside the Big Band Drum Chart* (Midwest Clinic handout); Hudson Music, *The Drummer's Guide to Big Band* sample (section figures against ensemble figures).
 - [V] P. McGuinness, "Big Band Arranging", DownBeat Jazz School, November 2016: https://downbeat.com/jazzschool/detail/big-band-arranging (concept first, then the melody's treatment, a build to a shout at the bridge).
-- [R] docs/V2.md 2.1-2.3, 7; docs/v2/producer-workflow.md 2.3, 8; docs/JAZZ.md "Strands"; docs/PRODUCTION.md 2.
+- [R] docs/V2.md 2.1-2.3, 7; docs/v2/producer-workflow.md 2.3, 8; the v1 jazz brief "Strands"; the v1 production guide 2.
 - [B] S. Nestico, *The Complete Arranger*; R. Wright (1982), *Inside the Score*. Not re-opened. All pages above opened 2026-11-30.

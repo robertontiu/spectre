@@ -22,6 +22,7 @@ import numpy as np
 from scipy import signal
 
 import instruments as I
+import oversample as OS
 from hand import note_to_midi, midi_to_hz
 
 SR = I.SR
@@ -379,7 +380,7 @@ def rumble(x, cfg, beat, times):
     wet /= np.abs(wet).max() + 1e-12
     g = 10 ** (float(q["drive_db"]) / 20)
     b = float(q["bias"])
-    wet = (np.tanh(g * wet + b) - np.tanh(b)) / (1 + abs(np.tanh(b)))
+    wet = OS.tanh_gain(wet, g, b) / (1 + abs(np.tanh(b)))  # oversampled with ADAA1 (engine/oversample.py)
     order = int(np.clip(round(float(q["slope"]) / 6), 1, 16))
     sos = signal.butter(order, float(q["lpf"]), btype="low", fs=SR, output="sos")
     wet = signal.sosfiltfilt(sos, wet) if order > 8 else signal.sosfilt(sos, wet)

@@ -37,6 +37,8 @@ import warnings
 import numpy as np
 from scipy import signal
 
+import oversample as OS
+
 try:
     from numba import njit
 except Exception:  # pragma: no cover - numba ships with librosa; keep a slow path just in case
@@ -534,7 +536,7 @@ def sax_line(p, notes, total_n):
             jit = signal.sosfilt(signal.butter(1, 60, fs=SR, output="sos"), rng.standard_normal(n)) * 2.0
             mod = 1 + growl * (0.55 * np.sin(2 * np.pi * hp) + 0.25 * jit)
             pk = np.max(np.abs(y)) + 1e-9
-            yg = np.tanh(y * mod * (1 + 1.5 * growl) / pk) * pk / (1 + 0.6 * growl)
+            yg = OS.tanh_gain(y * mod * (1 + 1.5 * growl) / pk, 1.0) * pk / (1 + 0.6 * growl)
             wg = np.clip(growl / 0.1, 0, 1)
             y = y * (1 - wg) + yg * wg
         out[s0:s1] += y[:s1 - s0]

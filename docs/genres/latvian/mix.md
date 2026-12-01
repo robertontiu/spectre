@@ -35,7 +35,7 @@ Adds to [docs/steps/mix.md](../../steps/mix.md). A trap mix (808 and kick forwar
 | mix.general.R2 | lead masked share at most 35% (shared default) | hand-tuned (shared) |
 | mix.general.R3 | `clarity.lowmid_crowd`: more than 4 sources within 10 dB at 150-400 Hz; core roles as in palette.md | [R S126] |
 | mix.general.R10 | returns high-passed at 200 Hz or above and low-passed at 12 kHz or below | [R S115] |
-| mix.general.R12 | `clarity.crest`: no genre minimum is measured; the shared default stands and results are read as context | none (unmeasured) |
+| mix.general.R12 | `clarity.crest`: mid-region crest at least 5 dB in the peak sections; warn | [R S138]: the tested folk-trap tracks read 5.0 to 13.7 dB in their peak sections; the floor is the lowest approved reading (5.0), above the 4.5 dB heard as a fault; one value for the three folk-trap genres |
 | mix.general.R9 | `mix.section_contour` within 1.5 LU (shared) | hand-tuned (shared) |
 
 ## Checks needed

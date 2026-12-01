@@ -25,7 +25,7 @@
    "severity": "off",
    "params": {"range": [1.0, 3.0]},
    "primary": "range",
-   "source": "docs/genres/caroling_crooner/reference.md 'Catalogue measurements' (track lengths against a 32-bar chorus at the measured tempos); the edges are hand-tuned",
+   "source": "docs/genres/caroling_crooner/README.md 'Catalogue measurements' (track lengths against a 32-bar chorus at the measured tempos); the edges are hand-tuned",
    "rules": ["form.caroling_crooner.R2"],
    "what": "the number of choruses the form states: the chorus-form letters its sections cover, over the form's length",
    "genre_check": true

@@ -274,6 +274,7 @@ The ids that the step and review docs cite (`[R S3]`: the evidence tag, then the
 - **S135** [R] width as in [mix.md](mix.md)
 - **S136** [R] the v1 lessons remix pass ("make the remaster-only candidate first")
 - **S137** [R] sessions 004-006
+- **S138** [M] measured 2026-12-01: `listen --clarity` on the published versions of the three folk-trap tracks, peak sections: 004 (Romanian) 7.2-10.5 dB, 005 (Ukrainian) 7.4-13.7, 006 (Latvian) 5.0-6.4; the floor is the lowest approved reading (006 hook2, 5.0), above the 4.5 dB heard as a fault (the v1 lessons, remix pass); one track per genre, so the three genres share one value
 
 Full citations, as the step docs listed them:
 

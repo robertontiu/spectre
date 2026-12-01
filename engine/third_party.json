@@ -846,7 +846,7 @@
    "id": "refs-carols",
    "kind": "files",
    "required": false,
-   "for": "examples/caroling/check/check_midi.py: verifies the quoted carol melodies in docs/CAROLING.md",
+   "for": "examples/caroling/check/check_midi.py: verifies the quoted carol melodies in docs/genres/caroling/melody.md",
    "licence": {
     "name": "Public domain (Mutopia Project)",
     "terms": "none"

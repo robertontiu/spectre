@@ -2,7 +2,7 @@
 
 **This step does not run in the `jazz_cool` workflow** ([workflow.md](workflow.md)). This file exists so that the lint and a reader find the decision. It has no rules and no checks.
 
-Why: fills and set-ups are the drummer's playing, transitions are the arrangement, and the idiom has no risers, sweeps or effect fills [I: producer-workflow.md 3 and 6, "in jazz, folk and chamber it is not separate"].
+Why: fills and set-ups are the drummer's playing, transitions are the arrangement, and the idiom has no risers, sweeps or effect fills [I S11].
 
 Where the content a Detail step would own lives here:
 
