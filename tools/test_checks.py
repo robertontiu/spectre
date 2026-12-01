@@ -581,6 +581,13 @@ def test_step_end_runs_checks():
         assert any(e.get("id") == "t.x" and e["kind"] == "check" for e in S["entries"])
         rep = SS.step_end(sdir, checks=False)
         assert rep["ok"], rep["failures"]
+        # the closed step's snapshot stays (as .v2/last) for its review's re-run, until the next step-begin
+        from checks import holistic as HO
+        v2, ctx = os.path.join(sdir, ".v2"), type("C", (), {"sdir": sdir})()
+        assert not os.path.isdir(os.path.join(v2, "snap")) and os.path.isdir(os.path.join(v2, "last", "project"))
+        assert HO.snap_dir(ctx) == os.path.join(v2, "last")
+        SS.step_begin(sdir, "palette")
+        assert not os.path.isdir(os.path.join(v2, "last")) and HO.snap_dir(ctx) == os.path.join(v2, "snap")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

@@ -17,7 +17,10 @@ from .music import R, skip, rnd
 
 
 def snap_dir(ctx):
-    return os.path.join(ctx.sdir or "", ".v2", "snap")
+    """The open step's snapshot, or after step-end the closed step's (.v2/last), which its review re-runs against."""
+    d = os.path.join(ctx.sdir or "", ".v2", "snap")
+    last = os.path.join(ctx.sdir or "", ".v2", "last")
+    return d if os.path.isdir(d) or not os.path.isdir(last) else last
 
 
 def snap_layers(ctx):

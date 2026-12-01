@@ -5,7 +5,8 @@
     project/<layer>.json   the layered project (engine/v2/layers.py)
     ledger.json      the track ledger (engine/v2/ledger.py)
     scorecard.json   the scorecard (engine/v2/scorecard.py)
-    .v2/snap/        the snapshot taken at step-begin; removed when the step closes
+    .v2/snap/        the snapshot taken at step-begin; on a pass it moves to .v2/last (kept for the review's re-run
+                     of the checks) until the next step-begin
     queue.json       the queue (engine/v2/queue.py)
 
 Passes (V2 7.4; engine/v2/remix.py): the first make of the track is pass 1. A remaster, remix or new version reopens a
@@ -142,8 +143,9 @@ def _files(d):
 
 def snapshot(sdir):
     P = paths(sdir)
-    if os.path.exists(P["snap"]):
-        shutil.rmtree(P["snap"])
+    for d in (P["snap"], os.path.join(sdir, ".v2", "last")):
+        if os.path.exists(d):
+            shutil.rmtree(d)
     os.makedirs(os.path.join(P["snap"], "project"))
     for f in _files(P["project"]):
         shutil.copy2(os.path.join(P["project"], f), os.path.join(P["snap"], "project", f))
@@ -414,7 +416,12 @@ def step_end(sdir, allow=(), tokens_in=None, tokens_out=None, cost_usd=None, not
         st["steps_run"].append(dict(cur, ended=_now(), result="pass", allowed=list(allow) or None))
         st["current"] = None
         save_state(sdir, st)
-        shutil.rmtree(P["snap"])
+        # keep the closed step's snapshot as .v2/last until the next step-begin: the review pack re-runs the
+        # unit's checks, and the holistic checks diff against it
+        last = os.path.join(sdir, ".v2", "last")
+        if os.path.exists(last):
+            shutil.rmtree(last)
+        shutil.move(P["snap"], last)
     return rep
 
 
