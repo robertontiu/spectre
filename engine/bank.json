@@ -422,6 +422,21 @@
      }
     },
     "roles": ["kit"]
-   }
+   },
+   "synth.drummachine909": {"title": "Own synths: 909-style drum machine (engine/techno.py, engine/instruments.py `*909`; one piece per voice)", "kind": "kit", "synth": {"pieces": {"kick": {"type": "kick909"}, "snare": {"type": "snare909"}, "clap": {"type": "clap909"}, "hat": {"type": "hat909"}, "openhat": {"type": "openhat909"}, "ride": {"type": "ride909"}, "tom": {"type": "tom909"}, "rim": {"type": "rim909"}}}, "roles": ["kit", "drum_machine"]},
+   "synth.clubkick": {"title": "Own synth: club kick (engine/instruments.py `clubkick`)", "synth": {"type": "clubkick"}, "roles": ["kick"]},
+   "synth.psykick": {"title": "Own synths: layered psytrance kick, sub + punch + click (engine/instruments.py; one layer per piece)", "kind": "kit", "synth": {"pieces": {"sub": {"type": "kicksub"}, "punch": {"type": "kickpunch"}, "click": {"type": "kickclick"}}}, "roles": ["kick"]},
+   "synth.sub": {"title": "Own synth: sine sub bass (engine/instruments.py `sub`)", "synth": {"type": "sub"}, "roles": ["sub"]},
+   "synth.trancebass": {"title": "Own synth: trance / psytrance bass (engine/instruments.py `trancebass`)", "synth": {"type": "trancebass"}, "roles": ["bass"]},
+   "synth.acid": {"title": "Own synth: acid line, 303-style (engine/acid.py)", "synth": {"type": "acid"}, "roles": ["acid", "upper-bass", "lead"]},
+   "synth.supersaw": {"title": "Own synth: supersaw (engine/instruments.py `supersaw`)", "synth": {"type": "supersaw"}, "roles": ["lead", "pad"]},
+   "synth.polysynth": {"title": "Own synth: polysynth for stabs, plucks, pads and leads (engine/synth.py `polysynth`)", "synth": {"type": "polysynth"}, "roles": ["stab", "pluck", "pad", "lead"]},
+   "synth.fmgrowl": {"title": "Own synth: FM growl mid-bass (engine/bass.py `fmgrowl`)", "synth": {"type": "fmgrowl"}, "roles": ["midbass", "lead"]},
+   "synth.wavetable": {"title": "Own synth: wavetable mid-bass and lead (engine/bass.py `wavetable`)", "synth": {"type": "wavetable"}, "roles": ["midbass", "lead"]},
+   "synth.metalhat": {"title": "Own synth: metallic hats (engine/synth.py `metalhat`)", "synth": {"type": "metalhat"}, "roles": ["hats"]},
+   "synth.air": {"title": "Own synth: air / noise bed (engine/synth.py `air`)", "synth": {"type": "air"}, "roles": ["fx", "air"]},
+   "synth.whoosh": {"title": "Own synth: whoosh riser (engine/orchestra.py `whoosh`)", "synth": {"type": "whoosh"}, "roles": ["fx", "riser"]},
+   "synth.zap": {"title": "Own synth: zap (engine/psy.py `zap`)", "synth": {"type": "zap"}, "roles": ["fx"]},
+   "synth.impact": {"title": "Own synth: impact hit (engine/instruments.py `impact`)", "synth": {"type": "impact"}, "roles": ["fx"]}
  }
 }
