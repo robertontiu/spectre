@@ -1,19 +1,20 @@
 # Latin pop: voice (opt-in)
 
-**Read only when the brief's `lead_mode` is `voice`** (V2 section 9: the vocal work is experimental and is used only if the user's prompt asks for it). It plugs into Performance and Mix.
+**Sung words: read when the brief's `lead_mode` is `voice`** (V2 section 9: the vocal work is experimental, and sung words are used only if the user's prompt asks for them); the sung voice is then usually the lead. **A wordless voice** (a hummed or sung "ah", a call without words) is an instrument (`vox: "instrument"` on the singer track): allowed in every mode like any other instrument, never the lead; its notes are under "Voices" and "Doubles and width" below. It plugs into Performance and Mix.
 
 Carried whole from the v1 brief [docs/LATIN_POP.md](../../LATIN_POP.md), "Voices" and "Mixing the voice" (researched 2026-11-24). General voice research: [docs/voice/](../../voice/).
 
-**What changed from v1.** v1 wrote for "a voice as an instrument" inside an instrumental (a refrain fragment, a call, never verses: standing rules 14 and 15 of that time). In v2 `voice` mode **the voice replaces the instrument lead** and instruments may answer between phrases (V2 section 9). The mixing research below was built for a sung fragment over requinto, guitar and bongó, and applies as it stands; how long a sung part may be is now the brief's decision, not this doc's. In `instrument` and `vocal_ready` modes no voice sounds at all, wordless textures included.
+**What changed from v1.** v1 wrote for "a voice as an instrument" inside an instrumental (a refrain fragment, a call, never verses: standing rules 14 and 15 of that time). In v2 `voice` mode **the voice replaces the instrument lead** and instruments may answer between phrases (V2 section 9). The mixing research below was built for a sung fragment over requinto, guitar and bongó, and applies as it stands; how long a sung part may be is now the brief's decision, not this doc's. Wordless voices are instruments in every mode (owner decision 2026-12-01; V2 section 9).
 
 Lessons from session 014 [R: LESSONS.md]:
 - With no de-esser, closeness means plainness: a soft svs voice alone in a hole put its "s" 17 dB over a nylon band's top end; drop the air shelf, dip 7.5 kHz, and measure 6-12 kHz in short windows.
 - The hand's velocity jitter reaches `singer` tracks: set `vel_jitter` 0 on voices.
 - When the smallest section carries words, move instruments off the beats with soft consonants; it recovered more words than level did.
 
-### Voices (standing rule 14: voices are instruments)
+### Voices
 - **The engine sings Spanish** with `hanami-es` (warm, clear) and `hanami-es-soft` (soft, airy: the intimate one), measured at 96% Whisper word accuracy (docs/voice/VOICES.md "Spanish"; docs/voice/languages/es.md for writing Spanish lyrics: syllables, stress on strong beats, sinalefa). Female only. Credit line: the `hanami` credit from engine/voices.json. LEONA can't sing Spanish.
-- **What a voice may do here:** a refrain fragment (three to six words), a call that the requinto answers, a word held under the guitar, a wordless "ah" doubling the requinto in the mambo; never verses. Bachata and bolero are sung genres, so the voice can matter, but it stays an instrument.
+- **Wordless, as an instrument** (`vox: "instrument"`, any mode, never the lead): an "ah" doubling the requinto in the mambo, a held vowel under the guitar.
+- **Sung words, in `voice` mode** (`vox: "vocal"`, the default; usually the lead): bachata and bolero are sung genres, so the voice carries the song; the requinto answers between phrases. v1 kept words to a refrain fragment (three to six words) or a call; how long the sung part is now is the brief's decision.
 - **Mix:** close, with a small, late reverb: see "Mixing the voice" below.
 
 ### Mixing the voice (researched 2026-11-24)
@@ -43,7 +44,7 @@ The principles for every genre, the choir research and the check procedure are i
 - **Close, not dry:** `send_reverb` 0.10-0.18 behind a 40-60 ms pre-delay; bolero and ballad may take a longer, quieter space (`size` 0.75, send 0.10-0.14, pre-delay 60-80) and bachata a shorter one (`size` 0.45-0.55). The quarter-note delay only on the last word of a phrase: put that word on a second track with `send_delay` 0.4-0.6 and no dry level change, or leave the delay out.
 - **Voice:** `hanami-es` for words over a bachata band (the requinto and güira are bright); `hanami-es-soft` for a bolero or a bare guitar, where its dark, airy tone (tilt about 11 dB darker than the root voice) is the intimacy. Under a full band the soft voice needs the 4.5 kHz bell at 3-4 dB and still loses consonants: prefer changing the arrangement under it.
 - **Level:** 1-3 LU over the band under it *(hand-tuned from the pop figure; the fragment is the lead while it sounds)*; the requinto answers in the gaps instead of playing through the words, which is the genre's own call-and-response and the cheapest unmasking there is.
-- **Doubles and width:** none on the lead fragment, or `double` 0.1-0.15 with `double_pan` 0.7 for a chorus word (the documented double sat 20 dB down). Centre. A wordless "ah" doubling the requinto is a texture: `hanami-es-soft`, `svs_vibrato` 0.5, send 0.25, 4-6 LU under.
+- **Doubles and width:** none on the lead fragment, or `double` 0.1-0.15 with `double_pan` 0.7 for a chorus word (the documented double sat 20 dB down). Centre. A wordless "ah" doubling the requinto is an instrument (`vox: "instrument"`): `hanami-es-soft`, `svs_vibrato` 0.5, send 0.25, 4-6 LU under.
 - **Compression:** one stage at 3:1 is the documented centre; the engine's `comp` eats level, so end the chain with `gain`.
 - **Spanish and the mix:** the five vowels are steady and carry well; b, d and g between vowels are soft by rule (languages/es.md) and are the first sounds a reverb or a guitar hides, and a word split across two patterns or entered through a filter loses its first consonant. Keep each sung word inside one phrase with a rest before it.
 
