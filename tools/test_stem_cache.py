@@ -119,6 +119,31 @@ def test_carried_state_matters():
     assert any(k[0] == "_i" and k[1] == "ride" for k in I._WASH), "the rides no longer share a wash"
 
 
+def test_master_cache():
+    """engine/master.py restores a master of the same premaster with the same settings, byte for byte."""
+    import subprocess
+    import soundfile as sf
+    d = tempfile.mkdtemp(prefix="stemcache-master-")
+    try:
+        rng = np.random.default_rng(5)
+        t = np.arange(6 * ST.SR) / ST.SR
+        x = 0.2 * np.sin(2 * np.pi * 110 * t) * (1 + np.sin(2 * np.pi * 2 * t)) + 0.05 * rng.standard_normal(len(t))
+        pre = os.path.join(d, "v001.premaster.wav")
+        sf.write(pre, np.stack([x, x]).T, ST.SR, subtype="FLOAT")
+        env = dict(os.environ, SPECTRE_STEM_CACHE=os.path.join(d, "cache"))
+        outs = {}
+        for run, extra in (("fresh", ["--no-cache"]), ("store", []), ("hit", [])):
+            out = os.path.join(d, f"{run}.master.wav")
+            p = subprocess.run([sys.executable, os.path.join(REPO, "engine", "master.py"), pre, "--genre", "rock",
+                                "--out", out] + extra, env=env, capture_output=True, text=True)
+            assert p.returncode == 0, p.stderr[-500:]
+            outs[run] = (p.stdout, [open(out.replace(".wav", s), "rb").read() for s in (".wav", ".report.json", ".png")])
+        assert "restored from the cache" in outs["hit"][0] and "restored" not in outs["store"][0]
+        assert outs["fresh"][1] == outs["store"][1] == outs["hit"][1]
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
