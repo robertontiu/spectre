@@ -657,7 +657,7 @@ def render_track(name, inst, evs, total_n, bpm):
     tune = float(p.get("tune_hz", 440.0)) * 2 ** (float(p.get("cents", 0)) / 1200)
     job = dict(player=d.get("player") or FORMATS[lib["bank"]["format"]], path=os.path.join(library_dir(lib), d["file"]),
                sr=SR, total_n=int(total_n), msgs=msgs, tune_hz=tune, bank=int(d.get("bank", 0)),
-               program=int(d.get("program", 0)), channel=9 if d.get("kind") == "kit" and d.get("drum_channel", True)
+               program=int(d.get("program", 0)), defines=dict(d.get("defines") or {}), channel=9 if d.get("kind") == "kit" and d.get("drum_channel", True)
                and (d.get("player") or FORMATS[lib["bank"]["format"]]) == "fluidsynth" else 0)
     st = run_player(job)
     g = 10 ** (float(p.get("gain_db", 0)) / 20)
@@ -730,6 +730,7 @@ def _play_sfizz(job):
                      ("sfizz_enable_freewheeling", [ctypes.c_void_p]),
                      ("sfizz_set_tuning_frequency", [ctypes.c_void_p, ctypes.c_float]),
                      ("sfizz_load_string", [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p]),
+                     ("sfizz_add_external_definitions", [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p]),
                      ("sfizz_get_num_regions", [ctypes.c_void_p]),
                      ("sfizz_get_num_active_voices", [ctypes.c_void_p]),
                      ("sfizz_send_hd_note_on", [ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_float]),
@@ -750,6 +751,10 @@ def _play_sfizz(job):
         # a background thread, and whether they arrive in time differed from run to run (measured on the test
         # instrument, 2026-11-30); in RAM a render is the same every time. The file's own text follows unchanged,
         # loaded under its own path so its samples and #includes resolve as before.
+        # A definition's "defines" ({name: value}): #define values given from outside, for a library written for a
+        # player that sets them itself (Sforzando's $sample_dir, which sfizz leaves empty).
+        for k, v in (job.get("defines") or {}).items():
+            L.sfizz_add_external_definitions(s, str(k).encode(), str(v).encode())
         text = b"<control> hint_ram_based=1\n" + open(job["path"], "rb").read()
         if not L.sfizz_load_string(s, job["path"].encode(), text) or L.sfizz_get_num_regions(s) == 0:
             raise RuntimeError(f"sfizz could not load {job['path']}")

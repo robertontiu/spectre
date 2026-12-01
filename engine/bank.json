@@ -114,6 +114,40 @@
    "roles": ["bass", "upright_bass"],
    "about": "The library's pizzicato program in its default poly mapping (the SFZ's Voices control at 0). Range: the bass's low C string (fifths tuning) to the top of the samples; keys 72-79 hold the library's percussive noises. Preset: the two shelves are fitted to the Iowa MIS pizzicato references (refs-jazz-iowa; the library is close-miked on steel strings, 8 dB lighter under 300 Hz and 8 dB brighter over 2.5 kHz than those; with them the 1/3-octave distance falls from 4.8 to 2.2 dB); values hand-tuned (librarian, 2026-12-01)."
   },
+  "guitar.archtop.shinyguitar": {
+   "title": "Archtop jazz guitar (Karoryfer Shinyguitar: magnetic pickup and microphone signals, 4 velocity layers x 4 round robins)",
+   "library": "shinyguitar",
+   "file": "Programs/main.sfz",
+   "defines": {"sample_dir": "../Samples"},
+   "kind": "tonal",
+   "range": ["A1", "G6"],
+   "articulations": {"pickup": {"cc": [100, 0]}, "blend": {"cc": [100, 64]}, "mic": {"cc": [100, 127]}},
+   "preset": {"articulation": "pickup", "gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["guitar", "archtop_guitar"],
+   "about": "The library's main program. Articulations set its Blend control (CC 100): `pickup` is the magnetic pickup alone (the electric jazz-guitar sound, the default), `mic` the microphone on the body, `blend` half of each. Range: the SFZ's keys 33-91. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "piano.grand.salamander": {
+   "title": "Grand piano (Salamander Grand Piano V3: a Yamaha C5, 16 velocity layers, string resonance and hammer releases)",
+   "library": "salamander-grand",
+   "file": "Salamander Grand Piano V3.sfz",
+   "kind": "tonal",
+   "range": ["A0", "C8"],
+   "articulations": {"natural": {"keyswitch": "C0"}, "retuned": {"keyswitch": "C#0"}},
+   "preset": {"gain_db": 0, "velocity": {"curve": 1.0, "min": 0.25, "max": 1.0}, "fx": [{"type": "eq", "hz": 3000, "gain_db": -6, "q": 1}]},
+   "roles": ["piano"],
+   "about": "The sfzinstruments build (one SFZ; `natural` is the piano as recorded, the SFZ's default, `retuned` Markus Fiedler's retuning). The sustain pedal is the preset key `pedal`. Preset: the 3 kHz dip answers the measurement against the Iowa MIS piano references (the close AB pair is 7-15 dB brighter than those at 2-4 kHz); values hand-tuned (librarian, 2026-12-01). sfizz holds the whole library in memory: about 2.5 GB while a piano track renders."
+  },
+  "piano.grand.headroom": {
+   "title": "Grand piano (Headroom Piano: a Yamaha C3, close and Decca tree microphones, 5 velocity layers)",
+   "library": "headroom-piano",
+   "file": "Headroom Piano (NoFX).sfz",
+   "files": ["Headroom Piano (NoFX).sfz", "Data/*", "Samples/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["A0", "C8"],
+   "preset": {"gain_db": 18, "velocity": {"curve": 1.0, "min": 0.25, "max": 1.0}, "fx": [{"type": "eq", "hz": 2800, "gain_db": -7, "q": 0.7}]},
+   "roles": ["piano"],
+   "about": "The library's program without its own effects (the engine's room and reverb do that job). The sustain pedal is the preset key `pedal`. Preset: the gain brings it to the own jazzpiano's level (the SFZ plays 18 dB under it); the 2.8 kHz dip answers the measurement against the Iowa MIS piano references (7-11 dB brighter than those at 1.6-4 kHz; with it the 1/3-octave distance falls from 5.7 to 4.7 dB); values hand-tuned (librarian, 2026-12-01)."
+  },
   "synth.piano": {
    "title": "Own synth: piano (engine/instruments.py)",
    "synth": {
