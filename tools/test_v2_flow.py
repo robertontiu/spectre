@@ -777,7 +777,10 @@ def test_retro_gathers_incidents_checks_creativity_and_writes_rules():
                     "tag": "guide", "rule": "mix.general.R2", "text": "Name the masker when you queue it.",
                     "why": "a re-run"},
                    {"id": "P4", "incident": "I1", "action": "add", "scope": "general", "step": "parts", "tag": "guide",
-                    "text": "Keep pads an octave under the lead.", "why": "taste"}],
+                    "text": "Keep pads an octave under the lead.", "why": "taste"},
+                   {"id": "P5", "incident": "I1", "action": "amend", "scope": "general", "step": "holistic",
+                    "tag": "guide", "rule": "holistic.general.R10",
+                    "text": "A warn left after the pass gets its own Open items line.", "why": "a review round"}],
                "engine_gaps": ["role_empty ignores a form soloist"]}
         bad = dict(rep, proposals=[dict(rep["proposals"][0], tag="tool", scope="pop_rock")])
         try:
@@ -792,24 +795,30 @@ def test_retro_gathers_incidents_checks_creativity_and_writes_rules():
         cp = RT.check_pack(s.sdir)
         assert "would it forbid or steer" in RT.check_md(cp) and "docs/steps/parts.md" in cp["rule_room_in"]
         try:
-            RT.verdict(s.sdir, keep=["P1"], drop=["P4: a voicing"])
+            RT.verdict(s.sdir, keep=["P1", "P5"], drop=["P4: a voicing"])
             assert False, "every proposal needs a verdict"
         except RT.RetroError as e:
             assert "missing" in str(e)
         try:
-            RT.verdict(s.sdir, keep=["P1", "P2", "P3"], drop=["P4"])
+            RT.verdict(s.sdir, keep=["P1", "P2", "P3", "P5"], drop=["P4"])
             assert False, "a drop needs a reason"
         except RT.RetroError as e:
             assert "say why" in str(e)
-        RT.verdict(s.sdir, keep=["P1", "P2", "P3"], drop=["P4: prescribes a voicing"])
+        RT.verdict(s.sdir, keep=["P1", "P2", "P3", "P5"], drop=["P4: prescribes a voicing"])
         repo = os.path.join(s.tmp.name, "repo")
         for rel in ("docs/steps/parts.md", "docs/steps/mix.md", "docs/genres/jazz_swing_combo/parts.md",
-                    "docs/genres/jazz_swing_combo/review/parts.md", "docs/v2/retros.md"):
+                    "docs/genres/jazz_swing_combo/review/parts.md", "docs/steps/holistic.md",
+                    "docs/steps/review/holistic.md", "docs/v2/retros.md"):
             os.makedirs(os.path.dirname(os.path.join(repo, rel)), exist_ok=True)
             shutil.copy(os.path.join(ROOT, rel), os.path.join(repo, rel))
         n_gen = sum(1 for ln in open(os.path.join(ROOT, "docs/steps/parts.md")) if "**parts.general.R" in ln)
         applied = RT.apply(s.sdir, repo=repo)
-        assert set(applied) == {"P1", "P2", "P3"}
+        assert set(applied) == {"P1", "P2", "P3", "P5"}
+        # amending a [tool] rule touches no goal; amending a [judge] rule extends its goal (no silent goal drift)
+        assert "goal_doc" not in applied["P3"] and applied["P5"]["goal_doc"] == "docs/steps/review/holistic.md"
+        hg = open(os.path.join(repo, "docs/steps/review/holistic.md")).read()
+        assert "  - Also fail when (retro 001-test, P5): A warn left after the pass" in hg
+        assert hg.index("Also fail when (retro 001-test, P5)") > hg.index("`holistic.general.R10`")
         assert applied["P1"]["rule"] == f"parts.general.R{n_gen + 1}"
         txt = open(os.path.join(repo, "docs/steps/parts.md")).read()
         assert f"- **parts.general.R{n_gen + 1}** [guide] Run clarity.masked_share" in txt

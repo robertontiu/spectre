@@ -21,3 +21,4 @@ Derived from [../holistic.md](../holistic.md). Only its `[judge]` rules, as goal
 - `holistic.general.R10` **Unclosed items stay visible.**
   - Evidence: the worklist (ledger open items naming more than one layer, failing or warning checks before the pass, failed review items, unexecuted rulings); the pass's "Open items"; the check results after.
   - Fail when: a worklist item is neither closed (a change record plus a now-passing check, or a recorded reason it no longer applies) nor listed under "Open items" with its measurement.
+  - Also fail when (retro 028-last-tram, P1): A check that still warns after the pass is an unclosed worklist item even where the genre config says the pass does not act on that warn: it gets its own line under "Open items" with the measurement (the render line does not count). Not acting is the genre's rule; not recording is a miss.

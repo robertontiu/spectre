@@ -42,7 +42,7 @@ The retro writes no ledger block (the track is done). Its record is `sessions/<s
 
 ## After apply
 
-`tools/docs_lint.py` must pass. A new [judge] rule's goal is written by the tool from the proposal; read it once against the rule, then `tools/docs_lint.py --update-lock`. Commit the changed docs and the log by path (AGENTS.md rule 3). [LESSONS.md](../LESSONS.md) gets a line only for a lesson that changes how sessions are run, not for each rule.
+`tools/docs_lint.py` must pass. A new [judge] rule's goal is written by the tool from the proposal, and an amend of an existing [judge] rule adds its sentence to that rule's goal as an "Also fail when" line (whatever the proposal's tag: the rule's text changed, so the reviewer's goal must follow); read the goal once against the rule, then `tools/docs_lint.py --update-lock`. Commit the changed docs and the log by path (AGENTS.md rule 3). [LESSONS.md](../LESSONS.md) gets a line only for a lesson that changes how sessions are run, not for each rule.
 
 ## Sources
 

@@ -399,10 +399,12 @@ def _amend_rule(pp, session, repo):
     i = next((k for k, ln in enumerate(lines) if (m := RULE.match(ln)) and m.group(1) == pp["rule"]), None)
     if i is None:
         raise RetroError(f"{pp['id']}: rule {pp['rule']} not found in {os.path.relpath(path, repo)}")
+    tm = re.search(r"\*\*\s+\[(\w+)\]", lines[i])
+    target_tag = tm.group(1) if tm else None
     lines.insert(_block_end(lines, i), f"  *Retro ({session}, {pp['id']}):* {pp['text'].strip()}")
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
-    return pp["rule"], os.path.relpath(path, repo)
+    return pp["rule"], os.path.relpath(path, repo), target_tag
 
 
 def _add_goal(pp, rid, session, repo, amend=False):
@@ -469,10 +471,13 @@ def apply(sdir, repo=None):
             continue
         if pp["action"] == "add":
             rid, doc = _add_rule(pp, st["name"], repo)
+            target_tag = pp["tag"]
         else:
-            rid, doc = _amend_rule(pp, st["name"], repo)
+            rid, doc, target_tag = _amend_rule(pp, st["name"], repo)
         a = {"rule": rid, "doc": doc}
-        if pp["tag"] == "judge" and (pp["action"] == "add" or pp.get("goal")):
+        # an amend of a [judge] rule changes the text its reviewer goal was written from: the goal gets the same
+        # sentence as an extra fail condition, so the reviewer checks it and docs_lint's goal.drift stays honest
+        if (pp["action"] == "add" and pp["tag"] == "judge") or (pp["action"] == "amend" and target_tag == "judge"):
             a["goal_doc"] = _add_goal(pp, rid, st["name"], repo, amend=pp["action"] == "amend")
         applied[pp["id"]] = a
     _log(rec, st, n, applied, repo)
