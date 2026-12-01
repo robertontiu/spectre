@@ -2,8 +2,11 @@
 the snapshot step-begin took (sdir/.v2/snap/project, with the ledger beside it).
 
 Change records (holistic.general.R2, R9): each changed layer file carries them under `marks.changes`, a list of
-    {"item": "<check id | review item id | ruling id | ledger open item text>", "what": "...",
-     "before": <number>, "after": <number>, "lock": "<lock id the change is allowed to move>"(optional)}
+    {"layer": "<the layer the record sits in>", "item": "<check id | review item id | ruling id | ledger open item
+     text>", "what": "...", "before": <number>, "after": <number>, "lock": "<lock id the change is allowed to move>"
+     (optional)}
+The `layer` key is explicit so a record read on its own (the review pack lists them all) says what it changed;
+`holistic.change_has_cause` fails a record without it or naming another layer than its file.
 The item must exist in the state before the pass: an open item of a ledger block in the snapshot, a check or review
 scorecard entry that failed or warned before the snapshot, or a ruling. The `marks` key itself is not counted as a
 change by the budget.
@@ -172,6 +175,12 @@ def change_has_cause(ctx, step, p):
         for r in recs:
             n += 1
             it = str((r or {}).get("item") or "").strip()
+            rl = (r or {}).get("layer")
+            if not rl:
+                bad.append(f"{ly}: a record names no layer (\"layer\": \"{ly}\")")
+            elif rl != ly:
+                bad.append(f"{ly}: a record names layer '{rl}' but sits in {ly}.json (one record per changed layer, "
+                           "in that layer's marks.changes)")
             if not it:
                 bad.append(f"{ly}: a record names no item")
             elif it not in ids and not any(it == t or it in t for t in texts):

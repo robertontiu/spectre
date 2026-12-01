@@ -493,6 +493,41 @@ def test_review_pack_has_no_reasoning():
         s.close()
 
 
+def test_review_packs_carry_statements_and_change_records():
+    """028's review notes: the performance reviewer judged R8 without the sections' statements, and the holistic
+    change records carried no layer. The performance pack lists each section's statement, lead and soloist; the
+    holistic pack lists every change record with the layer it names and the file it sits in."""
+    s = _Sess()
+    try:
+        s.through("mix")
+        pj = os.path.join(s.sdir, "project")
+        f = json.load(open(os.path.join(pj, "form.json")))
+        f.setdefault("marks", {})["sections"] = {"head": {"statement": "plain", "lead": "lead"},
+                                                 "solo": {"lead": "comp", "soloist": "piano"}}
+        json.dump(f, open(os.path.join(pj, "form.json"), "w"))
+        pp = os.path.join(pj, "performance.json")
+        pf = json.load(open(pp)) if os.path.exists(pp) else {}
+        pf.setdefault("marks", {})["paraphrase"] = ["out_head"]
+        json.dump(pf, open(os.path.join(pj, "performance.json"), "w"))
+        p = PK.review_pack(s.sdir, "performance")
+        assert p["statements"]["sections"]["head"] == {"statement": "plain", "lead": "lead"}, p["statements"]
+        md = PK.review_md(p)
+        assert '- head: statement "plain", lead "lead"' in md and 'soloist "piano"' in md, md
+        assert 'performance.marks.paraphrase: ["out_head"]' in md
+        assert "change_records" not in p
+        mp = os.path.join(pj, "mix.json")
+        m = json.load(open(mp)) if os.path.exists(mp) else {}
+        m.setdefault("marks", {})["changes"] = [{"layer": "mix", "item": "mix.lead_level", "what": "lead +1 dB",
+                                                 "before": -3.1, "after": -2.1}]
+        json.dump(m, open(os.path.join(pj, "mix.json"), "w"))
+        p = PK.review_pack(s.sdir, "holistic")
+        assert p["change_records"] == [{"layer": "mix", "in": "mix", "item": "mix.lead_level", "what": "lead +1 dB",
+                                        "before": -3.1, "after": -2.1}], p["change_records"]
+        assert '"layer": "mix", "in": "mix", "item": "mix.lead_level"' in PK.review_md(p)
+    finally:
+        s.close()
+
+
 # ---------------------------------------------------------------- lead modes (V2 9)
 
 def test_vocal_ready_guide_export():

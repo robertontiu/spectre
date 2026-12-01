@@ -82,7 +82,7 @@ skips, or fails where the doc makes the declaration the rule.
 | `mix.marks.level_budget` | `{track: reason}`: named exceptions | mix.level_budget |
 | `master.marks.overrides` | `{setting: reason}`: a release setting that departs from the genre | master.settings_from_genre |
 | `<layer>.marks.idiom` | `"bebop"` (or `brief.proposed.idiom`) | eighth-run and idiom checks |
-| `<layer>.marks.changes` | `[{"item", "what", "before", "after", "lock"?}]`: the holistic pass's change records | holistic.change_has_cause |
+| `<layer>.marks.changes` | `[{"layer", "item", "what", "before", "after", "lock"?}]`: the holistic pass's change records (`layer` = the file the record sits in) | holistic.change_has_cause |
 
 ## Metre, roles and families
 

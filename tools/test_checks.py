@@ -524,6 +524,19 @@ def test_holistic_budget_and_cause():
         ctx._once("scorecard", lambda: None)
         c = RG.get("holistic.change_has_cause").fn(ctx, "holistic", {})
         assert c["fail"]  # the item was not open before the pass
+
+        def cause(rec):
+            L2["mix"]["marks"]["changes"] = [rec]
+            ctx = Ctx(tmp, unit="holistic", steps=["holistic"], layers=L2, genre="jazz_swing_combo")
+            ctx._once("sc", lambda: {"entries": [{"kind": "check", "id": "mix.level_budget", "result": "fail",
+                                                         "at": "2026-11-29T00:00:00Z"}]})
+            return RG.get("holistic.change_has_cause").fn(ctx, "holistic", {})
+        rec = {"layer": "mix", "item": "mix.level_budget", "what": "gain", "before": 0, "after": -7.5}
+        assert not cause(rec)["fail"], cause(rec)
+        r = cause({k: v for k, v in rec.items() if k != "layer"})   # 028 review: the record must name its layer
+        assert r["fail"] and "names no layer" in r["items"][0], r
+        r = cause(dict(rec, layer="melody"))
+        assert r["fail"] and "names layer 'melody'" in r["items"][0], r
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
