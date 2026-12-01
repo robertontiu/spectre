@@ -42,7 +42,7 @@
   "brief.romanian.R4": "f17afa39ecf39749",
   "brief.romanian.R5": "fbdb216bb26241fa",
   "brief.techno.R3": "e08bc4a82328efbc",
-  "brief.trance.R3": "bc56acd4a293c3b5",
+  "brief.trance.R3": "cceb1afa2b1033ea",
   "brief.transylvania_strings.R1": "ce68b340af87cae5",
   "brief.transylvania_strings.R2": "b54d37cb6a659d1d",
   "brief.ukrainian.R3": "e496e7ccc39507bd",
@@ -98,7 +98,7 @@
   "form.pop_rock.R4": "c6895943c8901122",
   "form.pop_rock.R5": "e437c1bd02f88cba",
   "form.pop_rock.R6": "0f30c0682d59cd53",
-  "form.trance.R6": "f04f51a728b9fe01",
+  "form.trance.R6": "a676ec4643d973ef",
   "form.transylvania_strings.R3": "f82e616d1bf59601",
   "groove.caroling_crooner.R10": "7d58e1806d94500c",
   "groove.caroling_crooner.R8": "d3c3e7dd0a0159a3",
@@ -158,7 +158,7 @@
   "harmony.latvian.R3": "3ff50308d036faaf",
   "harmony.pop_rock.R3": "1324185f5adabd44",
   "harmony.romanian.R3": "c82b34adc28cca95",
-  "harmony.trance.R2": "69a651e7d29e55bc",
+  "harmony.trance.R2": "43678d00d86d41fd",
   "harmony.transylvania_strings.R3": "a0ba7d96d0a31b05",
   "harmony.ukrainian.R3": "53c428b1661d7f93",
   "holistic.general.R10": "c07349de2009549e",
@@ -222,7 +222,7 @@
   "melody.romanian.R4": "81816bf0e1161e37",
   "melody.romanian.R5": "10bb681872398a80",
   "melody.techno.R2": "04f759979766fa41",
-  "melody.trance.R2": "4f6af11917f25b7a",
+  "melody.trance.R2": "cbe582ccec845def",
   "melody.transylvania_strings.R2": "d4456c30b93bd4e9",
   "melody.transylvania_strings.R3": "2c69eee48435fd5a",
   "melody.ukrainian.R3": "095cd248d3552a62",
@@ -281,7 +281,7 @@
   "palette.romanian.R4": "326962bb5e62f2e1",
   "palette.romanian.R5": "eb28f13656d9c813",
   "palette.techno.R6": "d65923e9bdbbe4c3",
-  "palette.trance.R5": "abdd3d669e2e9689",
+  "palette.trance.R5": "884ff16ccf0c271c",
   "palette.transylvania_strings.R2": "01c68815eeafb129",
   "palette.ukrainian.R4": "326962bb5e62f2e1",
   "palette.ukrainian.R5": "eb28f13656d9c813",
@@ -372,6 +372,6 @@
   "song.general.R5": "9b84f224bb6465d7",
   "song.pop_rock.R4": "cdc8f7e6ad970966",
   "song.pop_rock.R5": "c2361aa4b30c4aba",
-  "song.trance.R1": "fabec3d2640dae8d"
+  "song.trance.R1": "c6c6097d2c59f669"
  }
 }
