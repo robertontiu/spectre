@@ -79,7 +79,7 @@ Every line of JOC_TIGANESC.md is in one of the reference files (checked mechanic
 | "One țiitură" made a mechanical rule | the same source, and session 010's own finding |
 | The premaster may no longer peak above 0 dBFS (010's did, and "the master coped") | the shared mix rule (mix.general.R6) |
 | A voice does not replace the violin in voice mode | the research contradicts V2 section 9 for this genre; flagged in workflow.md, the owner decides |
-| Master default -13 (v1's Configuration table still shows -11) | already decided by the owner on 2026-11-26; the v1 table was never updated |
+| Master default -13 (v1's Configuration table showed -11) | decided by the owner on 2026-11-26 from the measured -13.1; the Configuration rows of the v1 doc and reference/mix-and-master.md now show -13 (2026-12-01) |
 
 ## Instrument roles and the librarian's candidates
 
@@ -102,7 +102,8 @@ From [docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3
 
 - **`instrument` (default):** the violin. This is the genre as researched.
 - **`vocal_ready`:** the band without the violin, and a guide melody. The strains are violin writing and are not singable as they stand, so the guide is a plainer line in a voice's range; said in the brief.
-- **`voice` (experimental, opt-in):** **flagged.** V2 says the voice replaces the lead; the research says the voice over a dance is a shout or a call and the violin leads, and the engine sings no Romanian. This genre keeps the violin and gives the voice calls, shouts and, at most, the slow opening ([workflow.md](workflow.md) "Lead modes"). The owner decides whether a sung lead should instead be allowed.
+- **`voice` (experimental, opt-in):** sung words. The research says the voice over a dance is a shout or a call and the violin leads, so the genre sets `voice_keeps_lead` (workflow.json): the violin keeps the dance and worded calls, shouts and, at most, the slow opening go to the voice ([workflow.md](workflow.md) "Lead modes").
+- **Wordless calls and shouts** are instruments (owner decision 2026-12-01): `vox: "instrument"`, allowed in every mode, never the lead.
 
 ## Open issues
 

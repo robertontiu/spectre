@@ -2,7 +2,7 @@
 
 American Christmas caroling: the carol at the door and in the street, close four-part harmony, handbells, a brass quartet on the corner, an organ behind the door. Converted to v2 on 2026-11-30 from [docs/CAROLING.md](../../CAROLING.md) (v1, researched 2026-11-24/25 for session 012), which stays in place until v2 is merged. A flat genre: it inherits from no other ([V2.md](../../V2.md) 2.3).
 
-**The default has no voices** (owner, 2026-11-30; V2 2.2, section 9): instruments play the four choir parts and the melody is an instrument lead. Voices are used only when the prompt asks.
+**The default sings no words** (owner, 2026-11-30 and 2026-12-01; V2 2.2, section 9): instruments play the four choir parts and the melody is an instrument lead. A wordless synthesized voice is an instrument (`vox: "instrument"`), allowed in every mode and never the lead; sung words are used only when the prompt asks (voice mode).
 
 ## Index
 
@@ -104,7 +104,7 @@ From [docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3
 
 ## Lead modes (V2 section 9)
 
-- **`instrument` (default):** the tune on a lead instrument over the four parts. No voice anywhere (palette.caroling.R1).
+- **`instrument` (default):** the tune on a lead instrument over the four parts. No sung words; a wordless voice only as an instrument (palette.caroling.R1).
 - **`vocal_ready`:** no soprano line is played; alto, tenor and bass leave the tune's octave open; the guide melody is exported in D4-E5 with its phrase breaks. A carol is an unusually good fit for this mode: the lower three parts are a complete accompaniment.
 - **`voice` (experimental, opt-in):** the sung tune replaces the instrument lead; upper parts may be sung, lower parts on `hanami-male` or instruments. All of reference/voice-mode.md applies, and the checks marked "voice mode" switch on (`palette.voice_for_words`, `performance.voice_word_alignment`, `voice.words_heard`).
 
@@ -112,7 +112,7 @@ From [docs/v2/instrument-research.md](../../v2/instrument-research.md) section 3
 
 1. **No instrumental-carol master target is measured.** Only brass (44 tracks, one ensemble dominant) and a thin handbell set are instrumental. Measuring 20-30 brass, string, organ and handbell Christmas recordings per ensemble with `tools/refcurve.py` would replace the strand mapping of brief.md, which is inference.
 2. **The strand-to-ensemble mapping** (`street` as kettle quartet or handbells, `choir` as organ or strings) is inference; the owner may want it differently.
-3. **The loudness of the default (-14)** is a choice; v1 left "whether to move toward the albums' -19" to the owner. Still open.
+3. **The loudness of the default (-14)** is a choice; v1 left "whether to move toward the albums' -19" to the owner. Still open (checked 2026-12-01): the research has no measured instrumental-carol set (issue 1), the -19 comes from choir albums, which are a different ensemble, and -14 is the streaming norm, not a measurement. Neither is supported over the other; measuring the instrumental sets would decide it. `master.lufs` checks the release against whatever genres.json holds.
 4. **A rhythm section for the `crooner` strand** needs a Groove config that does not exist. Possibly a separate genre.
 5. **Only two carols are verified.** Every other public-domain carol needs the verification procedure before it may be quoted.
 6. **The engine's grid for triple and compound metres** (a carol bar = 12 steps) is not something the shared checks know: `form.bar_counts`, `harmony.phrase_grid` and `harmony.rhythm` need a metre-aware bar.

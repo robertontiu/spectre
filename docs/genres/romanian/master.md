@@ -16,7 +16,7 @@ Adds to [docs/steps/master.md](../../steps/master.md). Evidence labels as in [do
 | `acoustic_unmeasured` | Maramureș, Bihor, Banat, Dobrogea, peasant and pastoral | `joc_taraf` | 0.3 | -14 | -1 | no data: the nearest acoustic set, lighter and quieter; hand-tuned |
 | `urban_period` | urban lăutărească, folk orchestra, muzică populară | `joc_taraf` | 0.3 | -13.5 | -1 | period sets are band-limited and not a target; the loudness is their median |
 
-`translate`: 0.5 where the strand is reached through the `hiphop` configuration, 0.3 through `joc` (engine/genres.json holds both; see [README.md](README.md) "Open issues"). `mono_below` 120 everywhere. No strand takes the dynamic path. The strands from `wedding_band` down are acoustic or band scenes whose **workflow this genre does not verify**: they are carried here so that no measured setting of the v1 research is lost.
+`translate`: 0.3 for `fusion` through either configuration (decided 2026-12-01, hand-tuned: the measured `ro_fusion` curve sits 1.5-8.5 dB below `hiphop_2015` at 31.5-80 Hz and has no dominant 808, so the laptop-speaker lift of 0.5 meant for an 808 is not needed; engine/genres.json `hiphop` strand `ro_fusion` and `joc` strand `fusion` now agree). `folk_trap` keeps `hiphop`'s 0.5. `mono_below` 120 everywhere. No strand takes the dynamic path. The strands from `wedding_band` down are acoustic or band scenes whose **workflow this genre does not verify**: they are carried here so that no measured setting of the v1 research is lost.
 
 ## What was measured
 

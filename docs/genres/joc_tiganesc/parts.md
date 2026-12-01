@@ -43,9 +43,9 @@ Patterns (one pattern bar = two bars of 2/4 = 16 steps) [R: band-and-patterns.md
 - **parts.joc_tiganesc.R9** [guide] Put body into the sources: the guitar's body, the bass's harmonics. The acoustic band has few sources and each is whole. *Source:* [R: band-and-patterns.md "What session 010 learned"; mix-and-master.md].
 - **parts.joc_tiganesc.R10** [guide] The țambal doubles or shadows; it does not become a second lead in a `taraf` brief. Write it as arpeggios only for a Banat brief. *Source:* [R: reference/tradition.md "Where the joc sits"].
 
-## Voice mode (opt-in)
+## Calls and shouts
 
-Calls and shouts are parts of this layer: short notes on the dance's rhythm, one pitch or a narrow chant, placed in the gaps of the violin's phrases; several shouters are several tracks. A wordless slow line may carry the *rar* opening. No doubles, delay throws or chops. Details and limits (no Romanian is sung by the engine): [reference/voice-mode.md](reference/voice-mode.md); [workflow.md](workflow.md) "Lead modes".
+Wordless calls and shouts are instruments (owner decision 2026-12-01; `vox: "instrument"` on the track), allowed in every mode; worded ones are voice mode (opt-in), with the violin keeping the lead (`voice_keeps_lead`). Either way they are parts of this layer: short notes on the dance's rhythm, one pitch or a narrow chant, placed in the gaps of the violin's phrases; several shouters are several tracks. A wordless slow line may carry the *rar* opening. No doubles, delay throws or chops. Details and limits (Romanian words only through `hanami-ro`): [reference/voice-mode.md](reference/voice-mode.md); [workflow.md](workflow.md) "Lead modes".
 
 ## Checks needed
 

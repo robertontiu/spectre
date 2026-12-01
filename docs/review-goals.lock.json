@@ -1,7 +1,7 @@
 {
  "_about": "tools/docs_lint.py: a hash of the text of every [judge] rule, taken when its goal was last checked against it. A changed hash is goal drift: update the goal in the reviewer doc, then run tools/docs_lint.py --update-lock.",
  "rules": {
-  "brief.caroling.R3": "6c4a6d2d936e7756",
+  "brief.caroling.R3": "0cde65c45866d3b6",
   "brief.caroling.R4": "519e9106e3053bdd",
   "brief.chamber_score.R3": "a4355411bc8fb731",
   "brief.chamber_score.R4": "d8b4943a163ec143",

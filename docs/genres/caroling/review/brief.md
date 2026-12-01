@@ -6,9 +6,9 @@ Derived from [../brief.md](../brief.md). Only its `[judge]` rules, as goals. Rea
 
 ## Goals
 
-- `brief.caroling.R3` **The ensemble is instrumental unless a voice was asked for.**
+- `brief.caroling.R3` **No voice sings words unless a voice was asked for.**
   - Evidence: `lead_mode`, `ensemble`, the user's prompt.
-  - Fail when: `lead_mode` is `instrument` or `vocal_ready` and `ensemble` names a singer, a choir of voices or a vocal texture; or `ensemble` does not say which instruments (or which one polyphonic instrument) cover soprano, alto, tenor and bass; or, in `instrument` mode, names no lead.
+  - Fail when: `lead_mode` is `instrument` or `vocal_ready` and `ensemble` names a voice that sings words, or a wordless voice (allowed as an instrument, owner decision 2026-12-01) as the lead; or `ensemble` does not say which instruments (or which one polyphonic instrument) cover soprano, alto, tenor and bass; or, in `instrument` mode, names no lead.
 
 - `brief.caroling.R4` **The source of the tune is stated and allowed.**
   - Evidence: the brief's statement of the tune; the verified list in `reference/carols.md` (CAROL, "It Came Upon the Midnight Clear"; THE FIRST NOWELL).

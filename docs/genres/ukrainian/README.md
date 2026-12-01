@@ -96,7 +96,7 @@ Default: an instrument lead (sopilka or violin) that carries the white voice's c
 5. **Thin regions:** Slobozhanshchyna, Boyko and Bukovina specifics; no tempo is given by any source read.
 6. **Nothing measures 2023-2026**; the electro-folk and ethno sets are small and dominated by one or two acts; true peak, PLR, LRA and width are unmeasured.
 7. **Hand-tuned bounds to calibrate:** the lead-level range, the ornament band, the mode-fit and cell-presence shares, the ritual-layer span, the PLR and LRA bounds.
-8. **Wordless voices** (`vox2`, `choir`) as sound: instrument or voice under V2 section 9? Treated as voice (opt-in) until the owner decides.
+8. **Wordless voices** (`vox2`, `choir`) as sound: **resolved** by the owner's decision of 2026-12-01 (V2 section 9): instruments (`vox: "instrument"`), allowed in every mode, never the lead. Sung words stay voice mode (opt-in).
 9. **Sources the v1 doc cites that could not be reopened** are listed in [workflow.md](workflow.md) "Sources".
 
 ## Sources

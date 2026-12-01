@@ -14,7 +14,7 @@ The tradition's free forms: the soloist's sections of recited songs (strict, loo
 
 | Mode | What changes here |
 |---|---|
-| `instrument` (default) | The call goes to the lead (kokle, stabule, dūdas chanter), the repeat to a second instrument or the lead's lower octave, the drone to the dūdas, the kokle's low strings or a held tone. The half part becomes a high, penetrating instrument entering late in the phrase. v1 used the wordless `choir` and `vox2` for the drone and the group: whether those count as instruments or as voices under V2 section 9 is open ([README.md](README.md) "Open issues"); until decided they are used only when the prompt asks for voices. |
+| `instrument` (default) | The call goes to the lead (kokle, stabule, dūdas chanter), the repeat to a second instrument or the lead's lower octave, the drone to the dūdas, the kokle's low strings or a held tone. The half part becomes a high, penetrating instrument entering late in the phrase. The wordless `choir` and `vox2` (v1's drone and group) are instruments (`vox: "instrument"`, owner decision 2026-12-01, V2 section 9): allowed here for the drone and the group, never the lead. |
 | `vocal_ready` | No lead. The guide melody is the caller's line in trochaic eight-syllable couplets, each repeatable; the repeat and the drone stay instrumental, low and out of 300 Hz-3 kHz. |
 | `voice` (experimental, only if the prompt asks) | **No voicebank sings Latvian**, and no language profile exists in docs/voice/languages/. Words cannot be sung; the drone as a sung vowel is possible on `vox2` (vowel changes) and `choir`. No hard, penetrating high folk voice exists for the half part or the caller. The Lotte V voices forbid political use, which a "revolution" brief may touch. |
 

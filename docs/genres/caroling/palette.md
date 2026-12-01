@@ -27,7 +27,7 @@ The choir is the texture of the genre. Without voices, four instruments (or one 
 
 ## Rules
 
-- **palette.caroling.R1** [tool] In `instrument` and `vocal_ready` mode no instrument of type `singer`, `choir`, `vox2` or any other voice source is in the palette. *Check:* `palette.no_voice` (new). *Source:* owner decision 2026-11-30 (V2 2.2, section 9).
+- **palette.caroling.R1** [tool] In `instrument` and `vocal_ready` mode no voice sings words: every `singer` track carries `vox: "instrument"`. A wordless synthesized voice (a choir pad, an "oo"/"ah" part on `choir` or `vox2`) is an instrument, allowed in every mode and never the lead; the research still names "a synthetic choir pad standing in for the parts" as a wrong sound, so the four parts stay on instruments unless the brief says why. *Check:* `palette.no_voice` (new). *Source:* owner decisions 2026-11-30 and 2026-12-01 (V2 2.2, section 9).
 - **palette.caroling.R2** [tool] The palette has no drum kit voice and no `sub` or `808` role (strand `crooner` excepted, where a brief asks for a rhythm section). *Check:* `palette.roles_declared`, configured with forbidden roles. *Source:* "no backbeat, no drum kit"; "no sub: nothing below about 40 Hz in any strand" [R: strands-and-masters.md, Configuration and "The shared core"].
 - **palette.caroling.R3** [tool] In `voice` mode a voice that sings words is `hanami` or `hanami-soft`; `hanami-dark` and the soft or dark modes are used on vowels only. *Check:* `palette.voice_for_words` (new; voice mode only). *Source:* measured on session 012: with the alto on `hanami-dark` 2 of 8 words were heard, on `hanami` 7 of 8 [R: voice-mode.md "Diagnosis"].
 - **palette.caroling.R4** [judge] The four parts are cast as one ensemble: all four on one family (brass, strings, one organ, bells), or the palette states which family carries the sustained harmony and which instruments only double or colour it. Two sustaining families each carrying all four parts at once, with neither declared a doubling, fails. *Source:* "brass, organ manuals, strings sustain the harmony in the middle; one of them at a time is enough" [R: mixing-and-layering.md "Layer roles"; hand-tuned there].
@@ -45,7 +45,7 @@ The choir is the texture of the genre. Without voices, four instruments (or one 
 
 | Check id | What it measures | Default here | Threshold source | Rules |
 |---|---|---|---|---|
-| `palette.no_voice` (new) | no voice-source instrument in the palette unless `lead_mode` is `voice` | error | V2 9 | R1 |
+| `palette.no_voice` (new) | no worded voice (`vox: "vocal"`) unless `lead_mode` is `voice`; wordless voices (`vox: "instrument"`) pass | error | V2 9 | R1 |
 | `palette.roles_declared` | adds forbidden roles: drum-kit roles, `sub`, `808` | error | reference/strands-and-masters.md | R2 |
 | `palette.voice_for_words` (new, voice mode) | the voice id of every track that carries lyrics | `hanami` or `hanami-soft`; error | measured, session 012 | R3 |
 | `clarity.role_empty` | core roles as configured | error | this config | palette.general.R3 |

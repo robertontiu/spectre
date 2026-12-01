@@ -2,7 +2,7 @@
 
 The verified step order for `caroling` ([V2.md](../../V2.md) 2.2), written 2026-11-30. Evidence labels as in [docs/steps/README.md](../../steps/README.md). The manifest (`engine/genres/caroling/workflow.json`) is written later from this file.
 
-**Family:** given tune + chorale harmonisation (producer-workflow.md 7 [R]). **Default mode: no voices.** Instruments play the four choir parts and the melody is an instrument lead (owner, 2026-11-30; V2 2.2 and section 9).
+**Family:** given tune + chorale harmonisation (producer-workflow.md 7 [R]). **Default mode: no sung words.** Instruments play the four choir parts and the melody is an instrument lead; a wordless synthesized voice is an instrument, allowed but never the lead (owner, 2026-11-30 and 2026-12-01; V2 2.2 and section 9).
 
 ## Order
 

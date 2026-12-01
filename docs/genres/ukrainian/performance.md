@@ -14,7 +14,7 @@ The tradition's free forms: duma, lament (holosinnia), solo parlando rubato of t
 
 | Mode | What changes here |
 |---|---|
-| `instrument` (default) | The sopilka or violin carries what v1 gave to the "white voice": a straight tone (no vibrato, or very little), loud, forward, in the instrument's strong register; the "thin voice" an octave above becomes a second instrument an octave up. Calls and glissandi stay as ornaments. |
+| `instrument` (default) | The sopilka or violin carries what v1 gave to the "white voice": a straight tone (no vibrato, or very little), loud, forward, in the instrument's strong register; the "thin voice" an octave above becomes a second instrument an octave up. Calls and glissandi stay as ornaments. A wordless `vox2` or `choir` line (calls, the group) is an instrument (`vox: "instrument"`, owner decision 2026-12-01), allowed but never the lead. |
 | `vocal_ready` | No lead. The guide melody sits where the tradition's upper voice sits (the top of the chest register, a4-b4 for women, is the documented solo upper line), follows the syllable counts of the named genre, and leaves 300 Hz-3 kHz open. |
 | `voice` (experimental, only if the prompt asks) | **No voicebank sings Ukrainian**, and no language profile exists in docs/voice/languages/. Words cannot be sung; a wordless line is possible on `vox2` (pressed: `rd` near 0.3, vibrato 0, "ee" and "ah" vowels, glides for calls) with `choir` for the group. No hard, shouting or "white" voice of either sex exists, and no male bass for Cossack songs. The Lotte V voices forbid political use: not for words in a statement track without the owner's decision. |
 

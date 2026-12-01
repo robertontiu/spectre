@@ -13,4 +13,4 @@ Where the nearest things live:
 | the final stop or cadence | Form names it; Groove + Parts write it |
 | preludes and interludes of the primaș | Form marks them; Performance plays them |
 | a held bar where the violin lingers | Performance requests it from Groove + Parts ([workflow.md](workflow.md), change 2) |
-| claps, snaps, shouts entering | Groove (the dancers); Parts in voice mode |
+| claps, snaps, shouts entering | Groove (the dancers); Parts for calls and shouts (wordless ones are instruments in every mode) |
