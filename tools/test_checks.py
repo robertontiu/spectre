@@ -463,6 +463,20 @@ def test_brief_metre_and_tempo_plan():
     assert LY.validate_layer("brief", dict(base, metre="3/4", tempo_plan={"a": 90})) == []
 
 
+def test_brief_port_keeps():
+    # brief.general.R17: an essence port names at least one element it keeps; a composition port need not
+    bf = _fn("brief.fields")
+    base = dict(jazz_layers()["brief"])
+
+    def items(port):
+        r = bf(_ctx({"brief": dict(base, port=port)}), "brief", _params("brief.fields"))
+        return [i for i in r.get("items") or [] if "port" in i]
+    assert len(items({"mode": "essence", "keeps": []})) == 1
+    assert len(items({"mode": "essence", "keeps": ["  "]})) == 1
+    assert items({"mode": "essence", "keeps": ["the falling hook"]}) == []
+    assert items({"mode": "composition", "locked": ["song"]}) == []
+
+
 def test_genre_brief_keys():
     import v2.workflow as W
     wf = W.load("jazz_swing_combo")
