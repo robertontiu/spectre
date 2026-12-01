@@ -1,9 +1,9 @@
 # Studio manual
 
-You make the beat by editing `project.json` in your working folder, rendering it, and listening with the ears.
+You make the track by writing your step's layers in your session folder (`project/<layer>.json`, "Layered projects" below; the render merges them into the one project this manual describes), rendering it, and listening with the ears.
 
 ```
-python3 engine/studio.py render              # render project.json -> renders/vNNN.wav (~15-25 s)
+python3 engine/studio.py render              # render the project (the session's layers) -> renders/vNNN.wav (~15-25 s)
 python3 engine/studio.py render --solo 808   # render one track alone -> renders/solo_808.wav (real level, not loudness-normalized; doesn't change latest.json)
 python3 engine/studio.py listen              # overview -> ear.png + stats (whole beat)
 python3 engine/studio.py listen --bars 9-12  # zoom: hi-res spectrogram + onset grid + timing roll -> ear_zoom.png
@@ -492,7 +492,7 @@ Section names must be unique. Bars per section should be multiples of 4 (2 for s
 
 ## Layered projects (v2 sessions)
 
-A v2 session (docs/V2.md) keeps its project as one file per layer instead of one project.json: `sessions/NNN-name/project/<layer>.json` for the layers brief, palette, harmony, melody, groove, form, parts, performance, detail, mix, master. Each step of the genre's workflow (`engine/genres/<genre>/workflow.json`) writes only its own layers; the render merges them, in that fixed order, into the single project this manual describes. `studio.py render sessions/NNN-name` (or the `project/` folder) renders a layered project; a session with a project.json (and its build.py) renders exactly as before. `tools/v2.py merge <session>` prints the merged project; `tools/v2.py validate <session>` checks it.
+A v2 session (docs/V2.md) keeps its project as one file per layer instead of one project.json: `sessions/NNN-name/project/<layer>.json` for the layers brief, palette, harmony, melody, groove, form, parts, performance, detail, mix, master. Each step of the genre's workflow (`engine/genres/<genre>/workflow.json`) writes only its own layers; the render merges them, in that fixed order, into the single project this manual describes. `studio.py render sessions/NNN-name` (or the `project/` folder) renders a layered project; a v1 session (one project.json, and its build.py) still renders exactly as before, which is what porting builds on (docs/V2.md "Porting a v1 track"). `tools/v2.py merge <session>` prints the merged project; `tools/v2.py validate <session>` checks it.
 
 Who owns what (the full map is the docstring of `engine/v2/layers.py`):
 

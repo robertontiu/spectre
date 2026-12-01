@@ -1,6 +1,6 @@
 # AGENTS.md: start here
 
-**Spectre** is an experiment, not a product: can an AI make music the way a human producer does, starting from a feeling and shaped by listening, instead of generating audio from a prompt? Agents working as the artist Spectre write musical intentions into the project (v1: one producer and `project.json`; v2: one agent per craft step, one layer file each, reviewed after every step, [docs/V2.md](docs/V2.md)); the engine (`engine/`, Python) performs them with instruments (third-party libraries first, own synthesis as a fallback), renders, and shows the agent its own track as pictures and numbers ("the ears"); the agent makes one decision at a time and journals it. Only sung words use neural models (DiffSinger voicebanks, approved by the owner). More: [docs/agents/project.md](docs/agents/project.md).
+**Spectre** is an experiment, not a product: can an AI make music the way a human producer does, starting from a feeling and shaped by listening, instead of generating audio from a prompt? Agents working as the artist Spectre write musical intentions into the project, one agent per craft step, one layer file each, reviewed after every step ([docs/V2.md](docs/V2.md)); the engine (`engine/`, Python) performs them with instruments (third-party libraries first, own synthesis as a fallback), renders, and shows the agent its own track as pictures and numbers ("the ears"); the agent makes one decision at a time and journals it. Only sung words use neural models (DiffSinger voicebanks, approved by the owner). More: [docs/agents/project.md](docs/agents/project.md).
 
 This file holds only what every request needs. Read the rules, then the route for your role.
 
@@ -22,27 +22,21 @@ This file holds only what every request needs. Read the rules, then the route fo
 
 **Orchestrator** (the root agent the owner talks to):
 - [docs/HANDOFF.md](docs/HANDOFF.md) at the start of a fresh session: current state, open decisions.
-- [docs/ORCHESTRATION.md](docs/ORCHESTRATION.md) in full: standing rules, Step 0, starting a session, genre conventions, the queue, keeping sessions alive, delivery, the website.
-- [docs/agents/session-workflow.md](docs/agents/session-workflow.md): the short session lifecycle.
+- [docs/ORCHESTRATION.md](docs/ORCHESTRATION.md) in full: standing rules, Step 0, starting a session, running a v2 session, genre conventions, the queue, keeping sessions alive, delivery, the website.
 - [docs/agents/track-storage.md](docs/agents/track-storage.md) when publishing or restoring a track.
-- `prompts/producer.md` or `prompts/remix.md` when writing a brief; [docs/LESSONS.md](docs/LESSONS.md) after every genre switch.
-- A v2 session: [ORCHESTRATION.md](docs/ORCHESTRATION.md) "Running a v2 session"; `tools/v2.py next` says which agent runs now and prints its pack.
+- [docs/LESSONS.md](docs/LESSONS.md) after every genre switch.
+- Running a track: [ORCHESTRATION.md](docs/ORCHESTRATION.md) "Running a v2 session" (its first paragraph is the short lifecycle); `tools/v2.py next` says which agent runs now and prints its pack.
 
-**Someone running Spectre in their own clone or fork** (not the owner's workspace): your user is the session's owner. [docs/agents/engine-setup.md](docs/agents/engine-setup.md) "Requirements" and the smoke test, then [docs/agents/session-workflow.md](docs/agents/session-workflow.md) "In your own clone" (what to skip: the owner's bucket, site and check-ins), then the orchestrator's "Starting a new session" and "Genre conventions" in [docs/ORCHESTRATION.md](docs/ORCHESTRATION.md).
-
-**Producer** (Spectre, a v1 track session):
-- Your `sessions/NNN-name/PROMPT.md` is your whole brief; it names what to read: [docs/MANUAL.md](docs/MANUAL.md), the genre doc, [docs/CRAFT.md](docs/CRAFT.md) for beats, [docs/LESSONS.md](docs/LESSONS.md), [docs/PRODUCTION.md](docs/PRODUCTION.md).
-- [docs/agents/project.md](docs/agents/project.md), "Core principles": the loop you work in.
-- [docs/voice/](docs/voice/) (VOICES.md, MIXING.md, languages/) when a track uses a voice.
+**Someone running Spectre in their own clone or fork** (not the owner's workspace): your user is the session's owner. [docs/agents/engine-setup.md](docs/agents/engine-setup.md) "Requirements" and the smoke test, then [docs/ORCHESTRATION.md](docs/ORCHESTRATION.md) "In your own clone" (what to skip: the owner's bucket, site and check-ins), "Starting a new session" and "Running a v2 session".
 
 **v2 agents** (one track, one role each; your filled template and its pack are your whole input; read nothing else unless they name it):
-- **Step agent** (Spectre, one unit of the genre's workflow): [prompts/v2/step.md](prompts/v2/step.md); the pack lists your docs, `docs/steps/<step>.md` and `docs/genres/<genre>/<step>.md`, read whole; [docs/MANUAL.md](docs/MANUAL.md) "Layered projects".
+- **Step agent** (Spectre, one unit of the genre's workflow): [prompts/v2/step.md](prompts/v2/step.md); the pack lists your docs, `docs/steps/<step>.md` and `docs/genres/<genre>/<step>.md`, read whole; [docs/MANUAL.md](docs/MANUAL.md) "Layered projects"; [docs/agents/project.md](docs/agents/project.md), "Core principles": the loop you work in.
 - **Reviewer:** [prompts/v2/reviewer.md](prompts/v2/reviewer.md); only the `[judge]` goals in `docs/steps/review/<step>.md` and `docs/genres/<genre>/review/<step>.md`, and the output.
 - **Resolver:** [prompts/v2/resolver.md](prompts/v2/resolver.md); the full docs of the involved steps only.
 - **Holistic pass:** [prompts/v2/holistic.md](prompts/v2/holistic.md); `docs/steps/holistic.md` and the genre's `holistic.md`.
 - **Retro** (after every delivery, Fable) and its **creativity check** (Sonnet): [prompts/v2/retro.md](prompts/v2/retro.md) / [prompts/v2/retro-check.md](prompts/v2/retro-check.md); [docs/steps/retro.md](docs/steps/retro.md); the log [docs/v2/retros.md](docs/v2/retros.md).
 
-**Remix agent:** a v2 track (a session with `v2.json`) is remixed as a new pass of its step workflow ([docs/V2.md](docs/V2.md) 7.4: `tools/v2.py reopen`, `prompts/v2/remix.md` on top of the step template); a v1 track: the filled `prompts/remix.md`; [docs/PRODUCTION.md](docs/PRODUCTION.md) "Remixing and remastering"; `tools/remix/README.md`; `upload_track.py --fetch` if the session folder is missing ([track-storage.md](docs/agents/track-storage.md)).
+**Remix agent:** a v2 track (a session with `v2.json`) is remixed as a new pass of its step workflow ([docs/V2.md](docs/V2.md) 7.4: `tools/v2.py reopen`, `prompts/v2/remix.md` on top of the step template); a v1 track (no `v2.json`) is ported into a new v2 session instead (`tools/v2.py port`, [docs/V2.md](docs/V2.md) "Porting a v1 track"); `tools/remix/README.md`; `upload_track.py --fetch` if the session folder is missing ([track-storage.md](docs/agents/track-storage.md)).
 
 **Genre / voice research agent:**
 - [docs/ORCHESTRATION.md](docs/ORCHESTRATION.md) "Starting a new session" (steps 0-1), "Genre conventions" and standing rules 7, 8, 10, 13, 14, 16.
@@ -66,7 +60,7 @@ This file holds only what every request needs. Read the rules, then the route fo
 | `docs/` | manual, genre briefs, production, mastering, lessons, orchestration, handoff; v2: `V2.md` (the spec), `steps/` (shared step docs), `genres/<genre>/` (genre step configs), `v2/` (research) |
 | `docs/agents/` | the agent handbook this file routes to |
 | `docs/voice/` | voice research: catalogue, mixing, general science, one profile per language |
-| `prompts/` | producer and remix brief templates (v1); `v2/` step, reviewer, resolver and holistic templates; `control/` control-test briefs |
+| `prompts/` | `v2/` step, reviewer, resolver, holistic, retro and remix templates; `control/` control-test briefs |
 | `tools/` | setup, third-party assets, publishing, measurement scripts; `tools/remix/` |
 | `site/` | the website (Next.js); `site/data/tracks.json` is the canonical track list |
 | `data/` | reference lists behind the catalogue numbers (identifiers only) |

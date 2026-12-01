@@ -1125,7 +1125,7 @@ def _window_auto(st, au, a, b, n):
 
 
 # Voice defaults (2026-11-26): the owner's verdicts by ear (docs/HANDOFF.md section 5 f), as defaults for new projects
-# only. A project with "voice_defaults": 2 (prompts/producer.md asks every new project to set it) gets, on every
+# only. A project with "voice_defaults": 2 (new projects set it; a v2 project in its brief layer) gets, on every
 # `singer` track, whatever of the following it does not set itself; a project without the key (every project before
 # 2026-11-26) renders exactly as before. Choirs (role "choir"): `svs_vibrato` 0.3 (examples/vocals/svs/
 # choir-vibrato-0.3.mp3, chosen over 1). Other voices: the blend-d treatment (examples/vocals/svs/blend-d.mp3 and the

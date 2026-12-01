@@ -1,6 +1,6 @@
 # v2 remix brief (template)
 
-The orchestrator fills this template once per pass, when a finished v2 track is reopened for a remaster, a remix or a new version (docs/V2.md 7.4), saves it next to the session (for example `sessions/<session>/remix-pass<n>.md`, never committed) and passes it with `tools/v2.py reopen <session> <unit> --reason "..." --brief <file>`. Every unit of the pass then runs as usual: its own `prompts/v2/step.md` filled with its `step-pack` (which names this brief), checked at step-end and reviewed again. The reviewer and the resolver never get this brief: they judge compliance with the docs, not the reasons for the remix. A v1 track is remixed with `prompts/remix.md` instead.
+The orchestrator fills this template once per pass, when a finished v2 track is reopened for a remaster, a remix or a new version (docs/V2.md 7.4), saves it next to the session (for example `sessions/<session>/remix-pass<n>.md`, never committed) and passes it with `tools/v2.py reopen <session> <unit> --reason "..." --brief <file>`. Every unit of the pass then runs as usual: its own `prompts/v2/step.md` filled with its `step-pack` (which names this brief), checked at step-end and reviewed again. The reviewer and the resolver never get this brief: they judge compliance with the docs, not the reasons for the remix. A v1 track is not reopened: it is ported into a new v2 session (`tools/v2.py port`, docs/V2.md "Porting a v1 track").
 
 ---
 
