@@ -18,6 +18,8 @@ The ownership map. Every key of today's project.json has exactly one owning laye
                       groove may also set push_ms, humanize_ms, humanize (TRACK_ALSO): the feel is declared once,
                       at Groove, for every time-keeping player (docs/steps/groove.md R1); performance's value, merged
                       after it, overrides it for a track it places (the lead's placement against the ride)
+                      performance may also set swing8 (TRACK_ALSO) for a track it places: the lead's swing derives
+                      from the ride and its own push (docs/genres/jazz_swing_combo/performance.md, README open item 2)
                       mix: gain_db, pan, width, fx, eq, send_reverb, send_delay, reverb_predelay_ms, sends,
                            sidechain, bus, mute, hpf
   patterns.<p>        the ONE layer that defines it: harmony, melody, groove, parts, performance or detail
@@ -85,7 +87,8 @@ for _ly, _ks in {"palette": ("inst", "layers", "preset", "role", "rumble", "chok
                  "mix": ("gain_db", "pan", "width", "fx", "eq", "send_reverb", "send_delay", "reverb_predelay_ms",
                          "sends", "sidechain", "bus", "mute", "hpf")}.items():
     TRACK.update({k: _ly for k in _ks})
-TRACK_ALSO = {"groove": ("push_ms", "humanize_ms", "humanize")}   # shared feel keys: groove declares, performance may override
+TRACK_ALSO = {"groove": ("push_ms", "humanize_ms", "humanize"),   # shared feel keys: groove declares, performance may override
+              "performance": ("swing8",)}                         # the lead's swing, derived at Performance (jazz)
 SECTION = {"name": "form", "bars": "form", "play": "form", "bpm": "form", "seam": "form", "tension": "form",
            "loop": "form", "fill": "groove", "enter": "detail", "exit": "detail", "auto": "detail"}
 SECTION_OVERLAY = {"groove": ("fill",), "detail": ("enter", "exit", "auto", "play")}

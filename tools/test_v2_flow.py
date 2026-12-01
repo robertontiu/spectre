@@ -675,3 +675,5 @@ def test_groove_declares_feel_performance_overrides():
     assert not LY.validate_layer("groove", {"tracks": {"ride": {"swing8": 0.69, "push_ms": 0, "humanize": "none"}}})
     assert LY.validate_layer("groove", {"tracks": {"ride": {"gain_db": -3}}})   # mix's key stays mix's
     assert not LY.validate_layer("performance", {"tracks": {"ride": {"push_ms": 20}}})
+    assert not LY.validate_layer("performance", {"tracks": {"guitar": {"swing8": 0.63}}})   # the lead's swing
+    assert LY.validate_layer("performance", {"tracks": {"guitar": {"dyn": 0.5}}})           # groove's own key
