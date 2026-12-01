@@ -29,15 +29,15 @@ So far: **18 published tracks** across hip hop and folk trap (Romanian, Ukrainia
 
 Text-to-music products such as Suno or Udio generate audio from a model trained on large amounts of recorded music: a style is within reach when the model has heard enough of it. Spectre works the other way round.
 
-- **No model trained on music makes the sound.** The instruments are code, and what Spectre knows about a style comes from research done for that track: sources, measurements of catalogues, and the producer's own listening loop. A style doesn't need to be well represented in anyone's training data, only researched.
+- **No model trained on music makes the sound.** The instruments are code or freely licensed sampled libraries played by code, and what Spectre knows about a style comes from research done for that track: sources, measurements of catalogues, and the producer's own listening loop. A style doesn't need to be well represented in anyone's training data, only researched.
 - **So it can reach obscure styles and invented fusions.** Latvian folk trap (*Līdz rītam*) has almost no recorded catalogue to learn from; Spectre built it from research on Latvian folk song and the kokle on one side and trap on the other. A fusion nobody has recorded yet is a brief like any other.
 - **Every decision is open.** The track is a project file of notes, sounds and mix moves, plus a journal of why each was chosen: it can be read, changed and rendered again exactly.
 
-The trade-offs are real: a track takes hours of agent time instead of seconds, the synthesized instruments have limits a recording doesn't (see [What it gets wrong](#what-it-gets-wrong)), and the language model behind the agents learned what it knows about music from text. Sung words are the one place a neural model trained on singing is used.
+The trade-offs are real: a track takes hours of agent time instead of seconds, the instruments (so far almost all synthesized) have limits a recording doesn't (see [What it gets wrong](#what-it-gets-wrong)), and the language model behind the agents learned what it knows about music from text. Sung words are the one place a neural model trained on singing is used.
 
 ## What makes the sound
 
-- **Every instrument is synthesized by the engine's own code** (Python, in [`engine/`](engine)): drums, 808s, basses, synths, guitars, strings, brass, choirs and folk instruments from kokle to cimbalom. No samples are played back, and no neural network generates any instrument.
+- **Instruments: third-party libraries first, own synthesis as a fallback.** The engine plays freely licensed sampled instrument libraries (through sfizz and FluidSynth) where one is measured as good for the role, its licence checked on the source page (no non-commercial licences) and credited on the site; where none is, it plays its own synthesizers (Python, in [`engine/`](engine)): drums, 808s, basses, synths, guitars, strings, brass, choirs and folk instruments from kokle to cimbalom. The tracks published so far are played by the engine's own synthesizers. No neural network generates any instrument.
 - **The one neural exception is sung words.** In 5 of the 18 tracks, the sung voice comes from licensed DiffSinger voicebanks, used as an instrument inside the arrangement (a phrase, a call, a held note, a choir texture), never as a lead singer carrying a song. Each such track carries the voicebank's credit line. Details in [Voices and third-party models](#voices-and-third-party-models).
 - **Whisper is used only to measure**: how many sung words a listener would understand in the finished mix. It produces no sound.
 - **Recordings and catalogue data are used only to measure.** Mastering targets come from catalogue measurements (AcousticBrainz, CC0) where data exists; several instruments were fitted against openly licensed recorded samples. None of these recordings is in a track or in this repository.
@@ -63,6 +63,8 @@ The trade-offs are real: a track takes hours of agent time instead of seconds, t
 **Surprise is designed.** Each brief asks for the certainties the track teaches and the one or two places it breaks them on purpose, and the producer has to show in the measurements that the break is audible.
 
 **Mixed, then mastered to measured targets.** A mastering stage, modelled on how mastering engineers work, matches the track to its genre's and era's tonal balance and loudness (measured from catalogues where data exists, marked hand-tuned where it doesn't), keeps the low end mono and limits true peaks. When the master has to correct too much, the producer goes back and fixes the mix.
+
+**One agent per craft step (v2).** The newer workflow splits a track into the steps a producer takes (brief, palette, harmony, melody, groove, form, parts, performance, detail, mix, a holistic pass, master), in the order the genre works in: loop first for techno, song first for pop, the changes and the head first for jazz. Each step has its own agent, its own research doc and its own layer of the project; mechanical checks and a separate reviewer check it against the docs after every step; and a step that needs an earlier one changed asks for it through a queue instead of quietly rewriting it ([docs/V2.md](docs/V2.md)).
 
 ## Two tracks, start to finish
 
@@ -114,7 +116,7 @@ First the agent sets up the studio: a Python virtual environment with the packag
 
 ## Voices and third-party models
 
-Every instrument is synthesized by the engine's own code. Sung words are the one exception: they come from local neural models, used as instruments inside the arrangement, never as a lead singer. Their licences and credit lines:
+Instruments are the engine's own synthesizers or freely licensed sampled libraries (each library's licence and credit are on the site's credits page). Sung words are the one neural exception: they come from local neural models. In the published tracks they are used as instruments inside the arrangement, never as a lead singer; since v2, sung words are used only when the prompt asks for them, and then usually carry the lead. Their licences and credit lines:
 
 | Model | What it does here | Licence | Where it lives |
 |---|---|---|---|

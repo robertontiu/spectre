@@ -98,7 +98,9 @@ engine/
   checks/         the check registry (docs/MANUAL.md "Checks"; engine/checks/README.md): base.json (ids, steps,
                   severities, thresholds and their sources), config.py (genre checks.json resolution), ctx.py,
                   music.py / audio.py / master_checks.py / holistic.py / genre.py (the checks), views.py (per-step
-                  views: JSON + PNG); run by session.py step-end and tools/v2.py check | view
+                  views: JSON + PNG); run by session.py step-end and tools/v2.py check | view; a genre group adds
+                  its own checks in genre_<group>.py (auto-imported) with their base entries in base.d/<group>.json
+                  (merged into base.json, may only add ids)
   genres/<genre>/checks.json  a genre's check settings: extends base.json, per-check and per-step overrides with
                   reasons, views
   genres/<genre>/pool.json  a genre's instrument pool: the bank definitions it uses, by role, with overrides and
@@ -108,6 +110,19 @@ engine/
   gallery.py      dev tool: spectrogram gallery of every instrument (sanity-check sound design)
   solos.sh        diagnostic: per-track RMS and band levels via solo renders (written by the producer in session 002)
 docs/
+  V2.md           the v2 specification (owner-approved): steps, review, ledger, layers, checks, queue, instruments,
+                  lead modes, models
+  steps/          the v2 shared step library: one knowledge doc per step (rule ids tagged [tool] / [judge] / [guide]),
+                  README.md (rule ids, rule room, how genre configs override, how reviewer docs derive); review/<step>.md
+                  the reviewer docs ([judge] goals only)
+  genres/<genre>/ a v2 genre: README.md (research, sources, pool and lead modes), <step>.md genre configs,
+                  review/<step>.md genre reviewer goals, workflow.md; machine side in engine/genres/<genre>/
+  review-goals.lock.json  hashes of every [judge] rule's text, for tools/docs_lint.py's drift check
+  v2/             v2 research: producer-workflow.md (the step library's basis), instrument-research.md and .json (the
+                  librarian's per-instrument findings), control-run1-analysis.md (rule room from 024-027); rulings.jsonl
+                  (the resolver's rulings log, written by tools/v2.py resolve apply)
+  agents/         the agent handbook AGENTS.md routes to (project, repo map, engine rules and setup, session workflow,
+                  track storage, git, known limits)
   MANUAL.md       the studio manual the producer agent reads (project format, commands, how to read the ears)
   CRAFT.md        beat craft brief: groove, drums, 808, harmony, timbre, arrangement, transitions, mix
   MASTERING.md    mastering research brief and how master.py implements it
@@ -115,7 +130,9 @@ docs/
   voice/          voice research: VOICES.md (the svs voice catalogue, licences, what is missing), MIXING.md (mixing a
                   voice), GENERAL.md (speech and singing science, timing, intelligibility), languages/<code>.md
 prompts/
-  producer.md     the producer agent prompt template (persona, brief, studio, stages, loop, finish)
+  producer.md     the v1 producer agent prompt template (persona, brief, studio, stages, loop, finish)
+  remix.md        the remix brief template (a published track brought to the production principles; v1)
+  control/        control-test briefs given word for word to several runs (fixed-point.md) and their results (README.md)
   v2/             v2 session templates: step.md (a step agent), reviewer.md (Sonnet, [judge] goals and the output
                   only), resolver.md (Opus or Fable, the ruling JSON), holistic.md (the pass before master)
 site/             the website (Next.js; Vercel, spectre.robertontiu.com); data/tracks.json is the canonical track list
@@ -151,10 +168,14 @@ tools/
   test_v2_flow.py the v2 flow tests: merges, bass split, queue, cycles, per-edge cap, budget, hard cap, ruling locks,
                   lost enqueue rights, packs (resolver only involved docs, reviewer no reasoning), vocal_ready export
   test_checks.py  the check registry tests on synthetic fixtures: config forms and resolution, statuses, base and
-                  genre configs against the registry, views, step-end wiring, docs_lint
+                  genre configs against the registry, views, step-end wiring, docs_lint; test_checks_<group>.py: a
+                  genre group's checks on their own fixtures
   docs_lint.py    lints docs/steps and docs/genres against the registry and reviewer goals (rule ids and tags, goals,
                   drift against docs/review-goals.lock.json, [tool] checks, overrides, workflows, pools); CI
                   .github/workflows/checks.yml
+  backup_sessions.py  copies running session folders (without WAVs) to the private mirror bucket and back
+  remix/          remix and job tools: waitfree.sh (waits for a memory slot before a render, master or Whisper), stage
+                  scripts, event check, Bark comparison, A/B delivery (tools/remix/README.md)
   v2_smoke.py     the v2 smoke test: v1 renders unchanged, layered = single-file renders, ownership diff, locks, ledger cap
   docsec.py       reads docs by section (toc, read, tail of a journal), so a stage agent loads only what its
                   stage needs (prompts/producer.md "READING MAP")

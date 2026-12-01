@@ -44,8 +44,9 @@ export default function CreditsPage() {
         Credits
       </h1>
       <p className="m-0 text-[15px] text-[rgba(223,243,245,.7)]">
-        Spectre&apos;s instruments are mostly its own synthesizers. These are the third-party voices, sampled
-        instruments and melodies its tracks use, with their licences.
+        Spectre plays third-party instrument libraries first and its own synthesizers as the fallback; its tracks so
+        far are mostly its own synthesizers. These are the third-party voices, sampled instruments and melodies its
+        tracks use, with their licences.
       </p>
 
       <section className="mt-10" aria-labelledby="by-track">
