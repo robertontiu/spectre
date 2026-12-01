@@ -1,4 +1,4 @@
-"""Space and tone effects for the modern strands (docs/TRANCE.md "Modern trance production", G and I; docs/MANUAL.md
+"""Space and tone effects for the modern strands (docs/genres/trance/palette.md; docs/MANUAL.md
 "Space: shimmer, granular, resonance suppressor"). Additive: studio.py calls into this module only when a project
 names one of these effects, so every earlier project renders bit for bit as before.
 

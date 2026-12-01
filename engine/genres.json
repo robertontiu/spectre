@@ -191,7 +191,7 @@
   },
   "trance": {
     "name": "Trance (uplifting, progressive, euphoric), extended mix",
-    "doc": "docs/TRANCE.md",
+    "doc": "docs/genres/trance/README.md",
     "status": "researched 2026-11; since 2026-11-25 the tonal target is `trance_2015` (measured, provenance below; the published masters used `trance`: `--published`)",
     "master": {
       "target": "trance_2015",
@@ -218,7 +218,7 @@
     "target_date": "2026-11-25",
     "target_change": "2026-11-25: trance -> trance_2015: trance of 2015-2021 from the open catalogue; against the old `trance` curve (number-one singles tagged electronic, not trance; aligned at 500 Hz-2 kHz) it asks for +8 to +12 dB at 31.5-63 Hz, -2 to -5 dB at 100-315 Hz and +2 to +7 dB at 8-16 kHz",
     "master_by_strand": {
-      "note": "loudness by strand, not by sub-era (whole tracks 2015-17 and 2018-21 measure the same); use `studio.py master --genre trance --strand <name>`; check the loudest 2 minutes (docs/TRANCE.md 'Modern trance production', J). Measured: AcousticBrainz ReplayGain and dynamic complexity by MusicBrainz tag 2015-2021; Mixgraph store-preview loudness by Beatport genre (2026-08-11); the engine reaches -7.5 in a stacked-kick drop with PLR 6.6 and under 1 dB of limiting",
+      "note": "loudness by strand, not by sub-era (whole tracks 2015-17 and 2018-21 measure the same); use `studio.py master --genre trance --strand <name>`; check the loudest 2 minutes (docs/genres/trance/master.md). Measured: AcousticBrainz ReplayGain and dynamic complexity by MusicBrainz tag 2015-2021; Mixgraph store-preview loudness by Beatport genre (2026-08-11); the engine reaches -7.5 in a stacked-kick drop with PLR 6.6 and under 1 dB of limiting",
       "progressive": {
         "label": "progressive / melodic (also the default and a bleeding-edge progressive brief)",
         "target": "trance_2018",
@@ -257,7 +257,7 @@
     "era_targets": {
       "2015-2017 (and the modern period pooled)": "trance_2015",
       "2018-2026, the new school and the bleeding edge (measured 2018-2021, extrapolated 2022-2026)": "trance_2018",
-      "note": "the master uses `target`; a brief aimed at a sub-era passes `--target`. trance_2018 against trance_2015: +1 to +1.5 dB at 50-200 Hz, 0.5 dB darker at 1.25-10 kHz (docs/TRANCE.md 'Modern trance production', C continued and D)"
+      "note": "the master uses `target`; a brief aimed at a sub-era passes `--target`. trance_2018 against trance_2015: +1 to +1.5 dB at 50-200 Hz, 0.5 dB darker at 1.25-10 kHz (docs/genres/trance/master.md)"
     },
     "length": "6:00-7:30 (extended mix; measured: MusicBrainz trance \"Extended Mix\" recordings 2015-2025, median 6:34, middle half 6:00-7:09, 414 tracks; 2023-2025: 6:24); a radio edit (`trance_radio`, measured median 3:33) only on request",
     "form": "DJ intro 16-32 bars, theme 16-32, build 8-16, first drop 16-32, breakdown 16-64 (typically 32), build 8-16, main drop 32-64, DJ outro 16-32",
@@ -268,13 +268,13 @@
     "hand_tuned": [
       "translate 0.4",
       "eq 0.7",
-      "lufs -9 is a choice inside the measured bracket (Main Floor loud sections -7.5, progressive house -10.1, Melodic House & Techno -10.5; whole tracks about -10.7); no longer engine-limited with a stacked, bus-clipped kick (docs/TRANCE.md Modern trance production, J)"
+      "lufs -9 is a choice inside the measured bracket (Main Floor loud sections -7.5, progressive house -10.1, Melodic House & Techno -10.5; whole tracks about -10.7); no longer engine-limited with a stacked, bus-clipped kick (docs/genres/trance/master.md)"
     ],
-    "sources": "docs/TRANCE.md, section Configuration; sub-eras, strands, length and tempo by year (2026-11-25): docs/TRANCE.md 'Modern trance production' C continued to I (Mixgraph year-by-year BPM https://www.mixgraph.io/bpm-for/trance ; Mixgraph loudness by Beatport genre https://www.mixgraph.io/tools/lufs-meter ; MusicBrainz lengths counted by Spectre; Beatportal on the 2023 trance split). Mastering loudness: docs/proposals/mastering-trance-poprock.md (dance/electronic chart top 10 2025 average -8.3 LUFS, rock/alternative 2025 average -8.1, iZotope; engine tests: trance clipper limits it to about -9, rock clean at -8.5)."
+    "sources": "docs/genres/trance/brief.md; sub-eras, strands, length and tempo by year (2026-11-25): docs/genres/trance/master.md (Mixgraph year-by-year BPM https://www.mixgraph.io/bpm-for/trance ; Mixgraph loudness by Beatport genre https://www.mixgraph.io/tools/lufs-meter ; MusicBrainz lengths counted by Spectre; Beatportal on the 2023 trance split). Mastering loudness: docs/proposals/mastering-trance-poprock.md (dance/electronic chart top 10 2025 average -8.3 LUFS, rock/alternative 2025 average -8.1, iZotope; engine tests: trance clipper limits it to about -9, rock clean at -8.5)."
   },
   "trance_radio": {
     "name": "Trance, radio edit (the short cut of a trance single: no DJ intro or outro, one breakdown, two drops)",
-    "doc": "docs/TRANCE.md (section Radio edit)",
+    "doc": "docs/genres/trance/form.md",
     "status": "researched 2026-11-24 for session 013; everything not listed here is as `trance` (tempo, meter, groove, sound); the master is the `trance` master unchanged (measured: radio edits are as loud as their long versions); since 2026-11-25 the tonal target is `trance_2015` (measured, provenance below; the published masters used `trance`: `--published`)",
     "master": {
       "target": "trance_2015",
@@ -314,9 +314,9 @@
       "first-drop position: derived, no trance measurement found"
     ],
     "sources": [
-      "length: MusicBrainz, recordings tagged trance titled 'radio edit', grouped by artist and title: 1,072 tracks, median 3:33, middle half 3:15-3:49, 10th-90th 2:59-4:04; 177 pairs with an extended or original mix: radio 3:30 vs 6:39, 52% kept, 3:07 cut (Spectre's count 2026-11-24, docs/TRANCE.md); all club genres: radio edits median 3:30 over 803 titles (https://www.mixgraph.io/glossary/radio-edit)",
+      "length: MusicBrainz, recordings tagged trance titled 'radio edit', grouped by artist and title: 1,072 tracks, median 3:33, middle half 3:15-3:49, 10th-90th 2:59-4:04; 177 pairs with an extended or original mix: radio 3:30 vs 6:39, 52% kept, 3:07 cut (Spectre's count 2026-11-24, docs/genres/trance/); all club genres: radio edits median 3:30 over 803 titles (https://www.mixgraph.io/glossary/radio-edit)",
       "form: DJ ends removed and a hard ending (https://www.mixgraph.io/glossary/radio-edit), intro build-ups removed or halved (https://en.wikipedia.org/wiki/Radio_edit), no two-minute breakdowns on the radio (Bill Padley, https://www.soundonsound.com/people/bill-padley-wise-buddamusic-ltd-music-production-recording-editing-radio-tv), intro 5-10 s (https://waterbear.org.uk/blog/how-to-make-a-radio-edit-for-radio-play/), builds doubling every 1-2 bars and 1-2 bar gaps (https://www.musicradar.com/how-to/8-classic-recipes-for-a-perfect-drop)",
-      "master: 70 radio/long pairs with AcousticBrainz ReplayGain: radio edit median 0.0 dB louder (middle half -1.1 to +1.1), so the `trance` master is kept; its own sources in docs/TRANCE.md, Mastering"
+      "master: 70 radio/long pairs with AcousticBrainz ReplayGain: radio edit median 0.0 dB louder (middle half -1.1 to +1.1), so the `trance` master is kept; its own sources in docs/genres/trance/master.md"
     ]
   },
   "rock": {
@@ -807,7 +807,7 @@
   },
   "dubstep": {
     "name": "Dubstep, modern (2015-2026), original mix",
-    "doc": "docs/DUBSTEP.md",
+    "doc": "docs/genres/dubstep/README.md",
     "status": "researched 2026-11-25 (queue item 12); target measured from the open catalogue; loudness untested in the engine",
     "master": {
       "target": "dubstep_2015",
@@ -827,7 +827,7 @@
       "2019-2026, the newest sound (measured 2018-2021, 346 tracks; within 1 dB of dubstep_2015; 2022-2026 extrapolated)": "dubstep_2018",
       "UK roots and deep / 140 (2005-2010, 1,277 tracks)": "dubstep_2005",
       "brostep years (2011-2014, 866 tracks)": "dubstep_2011",
-      "note": "the master uses `target`; a brief aimed at an era or strand passes `--target` (docs/DUBSTEP.md 'Mastering per subdivision')"
+      "note": "the master uses `target`; a brief aimed at an era or strand passes `--target` (docs/genres/dubstep/master.md)"
     },
     "master_by_strand": {
       "note": "loudness varies by strand more than by year since 2015 (whole tracks: riddim -7.6, brostep -8.7, melodic -9.3, all dubstep 2015-21 -10.3; loud sections of current releases -6, Mixgraph previews); use `studio.py master --genre dubstep --strand <name>` and check the loudest 2 minutes; none of these levels has been tested in the engine",
@@ -880,7 +880,7 @@
       "eq 0.7",
       "mono_below 150 (inside the sourced 150-180 Hz side cut)"
     ],
-    "sources": "docs/DUBSTEP.md 'Configuration', 'Catalogue measurements' and 'Mastering per subdivision' (Mixgraph dubstep BPM https://www.mixgraph.io/bpm-for/dubstep ; Mixgraph loudness by genre https://www.mixgraph.io/tools/lufs-meter ; catalogue lengths, tempo, loudness and curves by Spectre from MusicBrainz + AcousticBrainz, 2026-11-25; EDMProd, Cymatics, Futureproof, Infekt, iZotope/Skrillex 2011 for form, drums and mixing)"
+    "sources": "docs/genres/dubstep/brief.md and master.md (Mixgraph dubstep BPM https://www.mixgraph.io/bpm-for/dubstep ; Mixgraph loudness by genre https://www.mixgraph.io/tools/lufs-meter ; catalogue lengths, tempo, loudness and curves by Spectre from MusicBrainz + AcousticBrainz, 2026-11-25; EDMProd, Cymatics, Futureproof, Infekt, iZotope/Skrillex 2011 for form, drums and mixing)"
   },
   "cinematic": {
     "name": "Cinematic hybrid / epic (trailer-style orchestral-electronic music), modern era (2012-2026)",
@@ -978,7 +978,7 @@
   },
   "techno": {
     "name": "Techno, modern (2009-2026), original / extended mix (one long DJ version)",
-    "doc": "docs/TECHNO.md",
+    "doc": "docs/genres/techno/README.md",
     "status": "researched 2026-11-26 (queue item 14); targets measured from the open catalogue (tag techno by era, strand tags, a hard-techno artist set); loud sections from Mixgraph's store previews; loudness untested in the engine",
     "master": {
       "target": "techno_2015",
@@ -999,7 +999,7 @@
       "2019-2026, the newest sound (measured 2018-2021, 203 tracks; within 0.5 dB of techno_2015; 2022-2026 extrapolated)": "techno_2018",
       "the minimal era (2000-2007, 1,588 tracks: 3-6 dB less at 31.5-63 Hz, 2 dB brighter at 3-5 kHz)": "techno_2000",
       "roots (1990-1999, 2,206 tracks: 4.5-7 dB less at 31.5-63 Hz)": "techno_1990",
-      "note": "2008-2014 (1,369 tracks) reads within 0.5-1.5 dB of techno_2015 and has no target of its own; a brief aimed at an era or strand passes `--strand` (docs/TECHNO.md 'Mastering per subdivision')"
+      "note": "2008-2014 (1,369 tracks) reads within 0.5-1.5 dB of techno_2015 and has no target of its own; a brief aimed at an era or strand passes `--strand` (docs/genres/techno/master.md)"
     },
     "master_by_strand": {
       "note": "the loud section varies by strand (store previews, Mixgraph 2026-08-11: Hard Techno -7.3, Peak Time / Driving -8.6, Raw / Deep / Hypnotic -8.7, Minimal / Deep Tech -10.3, Melodic House & Techno -10.5); whole tracks sit 4-5 dB lower (catalogue 2015-21 -12.1; long DJ intros and outros). Integrated levels here aim the loud section at the previews when the main sections are most of the track; read the loudest 2 minutes after mastering. None of these levels has been tested in the engine",
@@ -1089,12 +1089,12 @@
       "mono_below 120 (MusicRadar; Nihil Young's 50-120 Hz low-end focus) and 150 for hard (Futureproof)",
       "the default tempos and bar counts inside the sourced ranges"
     ],
-    "sources": "docs/TECHNO.md 'Configuration', 'Catalogue measurements' and 'Mastering per subdivision' (Mixgraph techno BPM https://www.mixgraph.io/bpm-for/techno ; hard techno BPM https://www.mixgraph.io/bpm-for/hard-techno ; Mixgraph loudness by genre https://www.mixgraph.io/tools/lufs-meter ; catalogue lengths, tempo, loudness and curves by Spectre from MusicBrainz + AcousticBrainz, 2026-11-26; Futureproof hard techno, MusicRadar 2023 techno guide, MusicRadar / Computer Music and Bonedo rumble guides, Attack Magazine for form, drums, rumble and mixing; Dynamic Range Database for album dynamics)"
+    "sources": "docs/genres/techno/brief.md and master.md (Mixgraph techno BPM https://www.mixgraph.io/bpm-for/techno ; hard techno BPM https://www.mixgraph.io/bpm-for/hard-techno ; Mixgraph loudness by genre https://www.mixgraph.io/tools/lufs-meter ; catalogue lengths, tempo, loudness and curves by Spectre from MusicBrainz + AcousticBrainz, 2026-11-26; Futureproof hard techno, MusicRadar 2023 techno guide, MusicRadar / Computer Music and Bonedo rumble guides, Attack Magazine for form, drums, rumble and mixing; Dynamic Range Database for album dynamics)"
   },
   "psytrance": {
     "name": "Psytrance (modern: festival psy and full-on, progressive psy, night full-on; hi-tech on request), extended mix",
-    "doc": "docs/PSYTRANCE.md",
-    "status": "researched 2026-11-26 (docs/PSYTRANCE.md); no track made yet; none of these levels tested on a finished track",
+    "doc": "docs/genres/psytrance/README.md",
+    "status": "researched 2026-11-26 (docs/genres/psytrance/); no track made yet; none of these levels tested on a finished track",
     "master": {
       "target": "psytrance_2015",
       "lufs": -8.5,
@@ -1112,7 +1112,7 @@
     "era_targets": {
       "2015-2026, the modern era (measured 2015-2021, extrapolated 2022-2026)": "psytrance_2015",
       "progressive psy (artist set 2000-2021)": "psytrance_prog",
-      "note": "a full-on artist set (Bliss, Infected Mushroom, Ajja, Astrix, Tristan, Sonic Species...; 219 tracks 1996-2021) reads within 1.5 dB (mean 0.3) of psytrance_2015, so full-on uses it; against trance_2015 psytrance has +3.5 to +5 dB at 40-125 Hz and the same top (docs/PSYTRANCE.md 'Mastering by strand')"
+      "note": "a full-on artist set (Bliss, Infected Mushroom, Ajja, Astrix, Tristan, Sonic Species...; 219 tracks 1996-2021) reads within 1.5 dB (mean 0.3) of psytrance_2015, so full-on uses it; against trance_2015 psytrance has +3.5 to +5 dB at 40-125 Hz and the same top (docs/genres/psytrance/master.md)"
     },
     "master_by_strand": {
       "note": "loud section (Mixgraph store previews, Psy-Trance, 2026-08-11) -7.9 LUFS (-8.6 to -7.2, LRA 4.9); whole tracks 4 dB lower (catalogue 2015-21 -11.6, -12.8 to -10.2: long DJ intros and outros, quiet breakdowns). Integrated levels here aim the drive sections at the previews; read the loudest 2 minutes after mastering. Untested on a finished track",
@@ -1162,7 +1162,7 @@
       "lufs -9.5 progressive",
       "mono_below 120 (as trance; no psy source)"
     ],
-    "sources": "docs/PSYTRANCE.md (Mixgraph BPM https://www.mixgraph.io/bpm-for/psytrance ; Mixgraph LUFS by Beatport genre https://www.mixgraph.io/tools/lufs-meter ; bonedo.de psytrance workshop parts 1 and 4; psytranceguide.com; Wikipedia, Psychedelic trance)"
+    "sources": "docs/genres/psytrance/ (Mixgraph BPM https://www.mixgraph.io/bpm-for/psytrance ; Mixgraph LUFS by Beatport genre https://www.mixgraph.io/tools/lufs-meter ; bonedo.de psytrance workshop parts 1 and 4; psytranceguide.com; Wikipedia, Psychedelic trance)"
   },
   "jazz": {
     "name": "Swing jazz with voice, modern (a vocal small combo: voice with a guitar trio or piano trio, upright bass, drums on brushes and ride; strands: vocal combo 2013-2026 (default), big band / crooner, jazz Christmas, classic 1960s)",

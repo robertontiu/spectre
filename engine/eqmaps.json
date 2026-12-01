@@ -19,7 +19,7 @@
   },
   "_aliases": {"trance_radio": "trance", "trap": "hiphop", "hiphop_golden": "hiphop", "boombap": "hiphop", "romanian": "hiphop", "latvian": "hiphop", "ukrainian": "hiphop"},
   "trance": {
-    "source": "docs/TRANCE.md 'Modern trance production', B: the professional trance producer's EQ map [P], checked against iZotope, Attack Magazine, Sound On Sound, NI, Cold Rush",
+    "source": "docs/genres/trance/mix.md: the professional trance producer's EQ map [P], checked against iZotope, Attack Magazine, Sound On Sound, NI, Cold Rush",
     "tolerance_db": 6,
     "core": ["kick", "sub", "bass|upper-bass", "lead", "pad|support|strings|choir", "clap|snare", "hats", "air"],
     "roles": {
@@ -167,7 +167,7 @@
     }
   },
   "dubstep": {
-    "source": "docs/DUBSTEP.md 'Layering and EQ carving': Cymatics, EDMProd, Futureproof mixing, iZotope (Skrillex 2011), Mixgraph; lead/pluck/pad rows from the trance and hip-hop maps [H]",
+    "source": "docs/genres/dubstep/mix.md: Cymatics, EDMProd, Futureproof mixing, iZotope (Skrillex 2011), Mixgraph; lead/pluck/pad rows from the trance and hip-hop maps [H]",
     "tolerance_db": 6,
     "inherit": "hiphop",
     "core": ["kick", "sub|808", "upper-bass|bass", "snare|clap", "hats|cymbals|perc"],
@@ -204,7 +204,7 @@
     }
   },
   "techno": {
-    "source": "docs/TECHNO.md 'Layering and EQ carving': MusicRadar 2023, Attack (dark techno rumble, reverb kick), Futureproof hard techno, MusicRadar rumble (10 steps), Bonedo; clap, perc, lead, pad rows from the trance and dubstep maps [H]",
+    "source": "docs/genres/techno/mix.md: MusicRadar 2023, Attack (dark techno rumble, reverb kick), Futureproof hard techno, MusicRadar rumble (10 steps), Bonedo; clap, perc, lead, pad rows from the trance and dubstep maps [H]",
     "tolerance_db": 6,
     "inherit": "dubstep",
     "core": ["kick", "sub|bass|upper-bass", "hats|cymbals", "clap|snare|perc"],
@@ -227,7 +227,7 @@
     }
   },
   "psytrance": {
-    "source": "docs/PSYTRANCE.md 'Layer roles and EQ map': the trance map, except the rolling bass, which carries its own sub between the kicks (bonedo.de psytrance workshop 1: a saw through a low-pass, no separate sub; kick no longer than an 8th) [S]; the bass's high-pass is the 18-30 Hz phase trim the workshop names, not trance's 90-150 Hz; leads and acid lines high-passed so the low end is kick and bass only (workshop 4) [S]",
+    "source": "docs/genres/psytrance/mix.md: the trance map, except the rolling bass, which carries its own sub between the kicks (bonedo.de psytrance workshop 1: a saw through a low-pass, no separate sub; kick no longer than an 8th) [S]; the bass's high-pass is the 18-30 Hz phase trim the workshop names, not trance's 90-150 Hz; leads and acid lines high-passed so the low end is kick and bass only (workshop 4) [S]",
     "inherit": "trance",
     "tolerance_db": 6,
     "core": ["kick", "bass|sub", "lead|support|arp|pluck", "clap|snare", "hats", "fx|texture|air"],

@@ -141,7 +141,7 @@
   }
  },
  "reese": {
-  "what": "A: the reese as docs/DUBSTEP.md's mapping builds it (detuned saws, a detune LFO); B: the `reese` preset (asym, OTT, mono below 250 Hz, clip, fitted tone)",
+  "what": "A: the reese as the earlier dubstep mapping builds it (detuned saws, a detune LFO); B: the `reese` preset (asym, OTT, mono below 250 Hz, clip, fitted tone)",
   "reference median": {
    "reese": {
     "groups150_db[pres 2-5k]": -12.65,

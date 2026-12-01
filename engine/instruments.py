@@ -1356,7 +1356,7 @@ ROUND_ROBIN = {"kitkick", "kitsnare", "kittom", "kithat", "kitride", "kitcrash"}
 # own generator (seeded per hit from its params, velocity, pitch and variant number), so adding it changes
 # nothing in projects that don't use it and a track's claps don't depend on any other track.
 #
-# Model (sources in docs/MANUAL.md and docs/TRANCE.md):
+# Model (sources in docs/MANUAL.md and docs/genres/trance/):
 # - one hand clap is a ~5 ms burst: an air pulse squeezed out between the hands, coloured by the cavity between
 #   them, a second-order resonance whose centre and bandwidth depend on how the hands meet (Repp 1987; Peltola,
 #   Erkut, Cook & Valimaki 2007, Table 1: 0.5-1.6 kHz, bandwidths 90-375 Hz, i.e. Q 4-8, so it never rings),
@@ -1488,7 +1488,7 @@ def handclap(p, vel, ps=0.0):
 
 
 # Model 2 (default since 2026-11-24): fitted to recorded hand claps. Measured against real claps (four tight claps and
-# one looser group-like clap, 1/3-octave spectra and 5 ms envelopes; docs/TRANCE.md "Claps in trance"), model 1 decayed
+# one looser group-like clap, 1/3-octave spectra and 5 ms envelopes; docs/genres/trance/palette.md (claps)), model 1 decayed
 # 40 dB in ~19 ms where real claps take 70-115 ms (soloed it read as "a clock ticking"), was ~5 dB too bright at
 # 3-8 kHz and had almost no low body. Model 2 keeps the hands of model 1 (Peltola cavity resonances, a little narrower)
 # and adds what the recordings show: the hands bunch in the first ~20 ms with later ones quieter, a dense tail that
@@ -1850,7 +1850,7 @@ ROUND_ROBIN = ROUND_ROBIN | {"metalhat"}
 
 
 # ---------------------------------------------------------------- modern strands: acid voice, 909 snare, clap, ride
-# Additive block (2026-11-25, docs/TRANCE.md "Modern trance production" G and I; code in engine/acid.py and
+# Additive block (2026-11-25, docs/genres/trance/palette.md; code in engine/acid.py and
 # engine/tr909.py; docs/MANUAL.md "Acid voice" and "909 drums"). Used only when a track names them; the 909 drums
 # draw from the module RNG at call time, `acid` draws nothing.
 _mono_voice_sub = mono_voice
@@ -1877,7 +1877,7 @@ ROUND_ROBIN = ROUND_ROBIN | {"snare909", "clap909"}
 
 
 # ---------------------------------------------------------------- bass music: FM growl, wavetable, sampler
-# Additive block (2026-11-25, docs/DUBSTEP.md "Engine mapping"; code in engine/bass.py, fx in engine/bassfx.py;
+# Additive block (2026-11-25, docs/genres/dubstep/palette.md; code in engine/bass.py, fx in engine/bassfx.py;
 # docs/MANUAL.md "Bass music"). Used only when a track names them.
 def _bass(kind):
     def f(p, fr, vel, dur):
@@ -1919,7 +1919,7 @@ DRUMS.update({k: _orch(k) for k in ("bassdrum", "taiko", "impact")})
 
 
 # ---------------------------------------------------------------- techno: 909 kick, hats, toms, rim; conga, bongo
-# Additive block (2026-11-26, docs/TECHNO.md "Engine mapping"; code in engine/techno.py, docs/MANUAL.md "Techno,
+# Additive block (2026-11-26, docs/genres/techno/palette.md; code in engine/techno.py, docs/MANUAL.md "Techno,
 # fitted"). Used only when a track names them; they draw from the module RNG at call time.
 def _techno(kind):
     def f(p, vel, ps=0.0):
@@ -1934,7 +1934,7 @@ ROUND_ROBIN = ROUND_ROBIN | {"tom909", "rim909", "conga", "bongo"}
 
 
 # ---------------------------------------------------------------- psytrance: sleigh bells, pitch-dive zap
-# Additive block (2026-11-26, docs/PSYTRANCE.md "Engine mapping"; code in engine/psy.py, docs/MANUAL.md "Psytrance").
+# Additive block (2026-11-26, docs/genres/psytrance/palette.md; code in engine/psy.py, docs/MANUAL.md "Psytrance").
 # Used only when a track names them; they draw from the module RNG at call time.
 def _psy(kind):
     def f(p, vel, ps=0.0):

@@ -11,7 +11,7 @@ per-band spread and provenance):
              the same Bark analysis (`bark_of_curve`: the expected Hann-windowed spectrum of noise shaped like the
              curve after the master's 28 Hz clean-up filter), reproduces the medians (least squares, smoothness
              penalty, bands 32 Hz-15.5 kHz; the band under 32 Hz reads high and is not fitted). This is the method of
-             docs/TRANCE.md, section C, rebuilt as a tool.
+             docs/genres/trance/README.md (S9), rebuilt as a tool.
                python3 tools/refcurve.py catalogue --tag trance --years 2015-2021 --per-year 300 --name trance_2015
                python3 tools/refcurve.py catalogue --artist "Taraf de Haïdouks" --limit 100 --name joc_taraf
                python3 tools/refcurve.py catalogue --release <mbid> --release <mbid> ... --name caroling_albums
@@ -69,7 +69,7 @@ BIN_LO = [int(BARK[i] / DF + 0.5) for i in range(27)]
 BIN_HI = [int(BARK[i + 1] / DF + 0.5) for i in range(27)]
 REF_BANDS = list(range(7, 15))      # 510-2000 Hz: the reference level (bands 510-630 ... 1720-2000)
 FIT_BANDS = list(range(0, 27))
-# Under 32 Hz the Bark reading is unreliable (a re-implementation read 1-4.5 dB high there; docs/TRANCE.md C), so it
+# Under 32 Hz the Bark reading is unreliable (a re-implementation read 1-4.5 dB high there; docs/genres/trance/README.md (S9)), so it
 # enters the fit at half weight: enough to stop the curve's slope running on below the kick, not enough to set it.
 # 15.5-20.5 kHz: lossy files are cut there, so that band is fitted (at half weight) to the median of the lossless
 # files only, when there are at least 20 of them; otherwise it is left out and 16 kHz follows the smoothness term.

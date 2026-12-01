@@ -59,7 +59,7 @@
   }
  },
  "hardkick": {
-  "what": "the hard kick: kicksub + kickpunch + kickclick through asym, hard clip and transient (TECHNO.md's workaround) against `hardkick`",
+  "what": "the hard kick: kicksub + kickpunch + kickclick through asym, hard clip and transient (the techno research's workaround) against `hardkick`",
   "A_mix": {
    "groups_db": {
     "sub <60": -1.4,

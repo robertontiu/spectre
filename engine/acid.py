@@ -1,4 +1,4 @@
-"""`acid`: a monophonic 303-style bass line (docs/TRANCE.md "Modern trance production", G 4 and I 3; docs/MANUAL.md
+"""`acid`: a monophonic 303-style bass line (docs/genres/trance/palette.md; docs/MANUAL.md
 "Acid voice"). Additive: used only when a track's instrument is `acid`; it draws no random numbers.
 
 What makes the TB-303 line (Roland TB-303 owner's manual and service notes; Stinchcombe 2008, "Analysis of the

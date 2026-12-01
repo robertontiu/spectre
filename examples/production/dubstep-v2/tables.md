@@ -103,7 +103,7 @@ Reference: median [p25, p75] over the role's references (engine/third_party.json
 
 ## reese (8 references)
 
-| metric | reference | OLD polysynth detuned saws (DUBSTEP.md mapping), held F1, 2 bars | NEW preset reese, F#1 |
+| metric | reference | OLD polysynth detuned saws (the earlier dubstep mapping), held F1, 2 bars | NEW preset reese, F#1 |
 |---|---|---|---|
 | groups150_db[lowmid 150-500] | -2.05 [-2.42, -1.53] | -2 | -0.8 |
 | groups150_db[mid 500-2k] | -6.35 [-8.4, -4.52] | -4.6 | -10.2 |

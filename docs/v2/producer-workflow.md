@@ -159,7 +159,7 @@ Step names are the recommended ones from section 7. "+" means merged into one ac
 
 ### Trance
 **Family:** song-first inside a DAW. **Order:** Brief → **Song** (the breakdown's chords and lead melody) → Palette (lead, pluck and pad layers) → Groove (kick with offbeat or rolling bass) → Parts (arps, pads, layering) → Form (intro, build, breakdown, climax, outro) → Detail (risers, snare rolls, filter automation; heavy) → Performance (light: gating, glide, filter movement on the lead) → Mix → Holistic → Master.
-- Melody-first is van Buuren's stated process [V]. The repo's TRANCE.md layering sections A-B are the Palette and Parts configs [R].
+- Melody-first is van Buuren's stated process [V]. The repo's trance layering research lives in the Palette and Parts configs (docs/genres/trance/) [R].
 
 ### Psytrance
 **Family:** loop-first, foundation-first. **Order:** Brief → **Loop** (kick + bass first, then percussion) → Palette second pass (lead and FX sound design) + Melody merged (short motifs; the sound's modulation is the line) → Form (16- and 32-bar blocks; "the build and the cliff" [R]) → Detail (heavy) → Mix → Holistic → Master.
@@ -349,4 +349,4 @@ V2's rule: a style is its own genre when the research shows a different **workfl
 - Wikipedia: "Contrafact", "Bebop", "Hard bop", "Modal jazz".
 
 **In this repo [R]**
-- docs/JAZZ.md (strands, swing numbers, catalogue measurements, mastering per strand), docs/TRANCE.md, docs/PSYTRANCE.md, docs/TECHNO.md, docs/POP_ROCK.md, docs/LATIN_POP.md, docs/JOC_TIGANESC.md, docs/ROMANIAN.md, docs/LATVIAN.md, docs/UKRAINIAN.md, docs/V2.md sections 2-5 and 9.
+- docs/JAZZ.md (strands, swing numbers, catalogue measurements, mastering per strand), docs/genres/trance/, docs/genres/psytrance/, docs/genres/techno/, docs/POP_ROCK.md, docs/LATIN_POP.md, docs/JOC_TIGANESC.md, docs/ROMANIAN.md, docs/LATVIAN.md, docs/UKRAINIAN.md, docs/V2.md sections 2-5 and 9.

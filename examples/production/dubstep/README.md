@@ -1,6 +1,6 @@
 # Bass-music tools: A/B, a drop, the master test
 
-Built 2026-11-25/26 for the dubstep session (standing rule 19), from the gaps in docs/DUBSTEP.md "Engine mapping". Each case is a short project (140 bpm, 8 bars, 13.7 s) rendered twice: **A** = the old approximation the research names ("Without it"), **B** = the new tool, same notes. Both go through the engine's quick master at -10.5 LUFS (loudness-matched, no tonal EQ) and come out as 192 kbps MP3. Pictures are mel spectrograms, A left and B right; numbers are in [numbers.json](numbers.json). Parameters and measurements: docs/MANUAL.md "Bass music". Every case has kick (`kicksub` + `kickclick` on F1), `snare909` tuned to 200 Hz and a `sub` on the same 2-bar phrase (F1, F1, Ab1, F1, Eb1).
+Built 2026-11-25/26 for the dubstep session (standing rule 19), from the gaps in docs/genres/dubstep/palette.md. Each case is a short project (140 bpm, 8 bars, 13.7 s) rendered twice: **A** = the old approximation the research names ("Without it"), **B** = the new tool, same notes. Both go through the engine's quick master at -10.5 LUFS (loudness-matched, no tonal EQ) and come out as 192 kbps MP3. Pictures are mel spectrograms, A left and B right; numbers are in [numbers.json](numbers.json). Parameters and measurements: docs/MANUAL.md "Bass music". Every case has kick (`kicksub` + `kickclick` on F1), `snare909` tuned to 200 Hz and a `sub` on the same 2-bar phrase (F1, F1, Ab1, F1, Eb1).
 
 | Case | A | B | Picture | What to listen for |
 |---|---|---|---|---|
