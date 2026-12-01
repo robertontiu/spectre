@@ -945,3 +945,40 @@ def test_seams_rechecked_at_mix():
         assert CF.effective("seams.unprepared_swap", "mix", g)["severity"] == "error", g
     assert "seams.unprepared_swap" in LB.step("mix")["checks"]
     assert "mix.general.R26" in CF.effective("seams.unprepared_swap", "mix")["rules"]
+
+
+def test_level_budget_counts_from_the_starting_balance(tmp_path):
+    """Every track reaches Mix at 0 dB (028), so `mix.level_budget` counts from the mix's starting balance: the first
+    render since Mix began whose gains differ from the layers before mix, or `mix.marks.start_balance`."""
+    import datetime
+    import time
+    from v2 import layers as LY
+    began = datetime.datetime.fromtimestamp(time.time() - 60, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    json.dump({"steps_run": [], "current": {"unit": "mix", "steps": ["mix"], "began": began}},
+              open(tmp_path / "v2.json", "w"))
+    L = _layers(form={"arrangement": [{"name": "a", "bars": 2, "play": []}, {"name": "b", "bars": 2, "play": []}]})
+
+    def ctx(mix):
+        L["mix"] = mix
+        c = Ctx(str(tmp_path), layers=L, genre=None, wf=None)
+        c.c["wf"] = None
+        return c
+
+    def run(mix):
+        return _fn("mix.level_budget")(ctx(mix), "mix", {"max_db": 3})
+    now = {"tracks": {"lead": {"gain_db": -5}, "bass": {"gain_db": 2}}}
+    r = run(now)                                   # no render of a balance yet: the current one is the start
+    assert not r.get("fail") and "starting balance" in r["note"], r
+    os.makedirs(tmp_path / "renders")
+    pre = LY.merge({k: v for k, v in L.items() if k != "mix"})[0]
+    json.dump(pre, open(tmp_path / "renders" / "v001.project.json", "w"))          # the arrangement render
+    L["mix"] = {"tracks": {"lead": {"gain_db": -4}, "bass": {"gain_db": 2}}}
+    json.dump(LY.merge(L)[0], open(tmp_path / "renders" / "v002.project.json", "w"))  # the first balance
+    r = run(now)
+    assert not r.get("fail") and r["value"]["lead"] == 1.0 and "v002" in r["note"], r   # 5 dB from 0, 1 from the start
+    L["detail"] = {"sections": {"b": {"auto": {"lead": {"gain_db": [0, -4]}}}}}      # a 4 dB ride down in b
+    r = run(dict(now, marks={"start_balance": "v002"}))
+    assert r.get("fail") and r["items"] == ["lead: 5.0 dB"], r                     # -9 against -4
+    L["detail"] = {}
+    r = run({"tracks": {"lead": {"gain_db": -9}}, "marks": {"start_balance": {"lead": -8, "bass": 0}}})
+    assert not r.get("fail") and r["value"] == {"lead": 1.0, "kokle": 0, "bass": 0, "clap": 0, "snare": 0}, r
