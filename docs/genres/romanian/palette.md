@@ -18,7 +18,7 @@ The pool candidates per role (the librarian's ranking) are in [README.md](README
 
 ## Nearest wrong sounds
 
-a clean concert-hall orchestra sound for a village or fusion brief (the folk-orchestra scene's "nice and easy" manner blurs regional styles); a dancing, bright fiddle where the brief is work or weight; an augmented-second "oriental" colour for a Transylvanian or Maramureș brief; a drum under a Transylvanian string trio (it has none); period band-limiting as a master setting (it is sound design: a low-pass on the band, a narrow room) [R: reference.md "Scenes and eras", "Contradictions with the earlier briefs", "Mastering by subdivision"; LESSONS.md session 004].
+a clean concert-hall orchestra sound for a village or fusion brief (the folk-orchestra scene's "nice and easy" manner blurs regional styles); a dancing, bright fiddle where the brief is work or weight; an augmented-second "oriental" colour for a Transylvanian or Maramureș brief; a drum under a Transylvanian string trio (it has none; that band is the genre `transylvania_strings`: [../transylvania_strings/palette.md](../transylvania_strings/palette.md)); period band-limiting as a master setting (it is sound design: a low-pass on the band, a narrow room) [R: reference.md "Scenes and eras", "Contradictions with the earlier briefs", "Mastering by subdivision"; LESSONS.md session 004].
 
 ## Stand-ins and gaps
 

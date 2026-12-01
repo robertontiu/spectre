@@ -70,7 +70,7 @@ V2 2.2 row (shared by Romanian, Latvian and Ukrainian): `B → M → P → (H) �
 
 ## Strand variants
 
-A brief in the lăutar or urban strands runs Harmony as a full step. The acoustic scene strands of [master.md](master.md) (taraf, Transylvanian strings and so on) have no trap kit: their workflow is the oral-tradition dance-band one of the joc țigănesc genre (`B → M → H → [G+A] → F → X`), **not verified here**; see README "Open issues". The brass fanfare is no longer one of them: it is the genre `fanfare`, whose workflow is verified in [../fanfare/workflow.md](../fanfare/workflow.md).
+A brief in the lăutar or urban strands runs Harmony as a full step. The acoustic scene strands of [master.md](master.md) (taraf and so on) have no trap kit: their workflow is the oral-tradition dance-band one of the joc țigănesc genre (`B → M → H → [G+A] → F → X`), **not verified here**; see README "Open issues". The brass fanfare is no longer one of them: it is the genre `fanfare`, whose workflow is verified in [../fanfare/workflow.md](../fanfare/workflow.md). Nor is the Transylvanian string band: it is the genre `transylvania_strings`, with its own verified order (`B → (P) → M → F → (H) → [G+A] → X`: [../transylvania_strings/workflow.md](../transylvania_strings/workflow.md)).
 
 ## Lead modes and the workflow (V2 section 9)
 

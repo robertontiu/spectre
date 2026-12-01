@@ -12,7 +12,7 @@ Adds to [docs/steps/master.md](../../steps/master.md). Evidence labels as in [do
 | `wedding_band` | today's amplified wedding band | `ro_fusion` | 0.5 | -11 | -1 | [R, indirect] no wedding data; the nearest measured amplified band |
 | `taraf` | acoustic village taraf, Muntenia or Oltenia | `joc_taraf` | 0.4 | -13 (-12 for a dance-floor version) | -1 | [R, measured] 103 tracks |
 | (`fanfare`) | Moldavian brass | | | | | **not a strand here since 2026-12-01**: the genre `fanfare` (target `fanfare_band`, `eq` 0.5, -12 LUFS: [../fanfare/master.md](../fanfare/master.md)). The v1 setting `--genre joc --strand fanfare` (`ro_fanfare`, 105 tracks of one band) stays in engine/genres.json |
-| `transylvania_strings` | the village string trio | `ro_transylvania_revival` (interim proxy) | 0.3 | -15 | -1 | [R, measured] 69 tracks of revival bands |
+| (`transylvania_strings`) | the Transylvanian village string band | | | | | **not a strand here since 2026-12-01**: the genre `transylvania_strings` (target `transylvania_strings`, `eq` 0.3, -15 LUFS: [../transylvania_strings/master.md](../transylvania_strings/master.md)). The v1 setting `--genre joc --strand transylvania_strings` (`ro_transylvania_revival`, the interim proxy: 69 tracks of two artists) stays in engine/genres.json |
 | `acoustic_unmeasured` | Maramureș, Bihor, Banat, Dobrogea, peasant and pastoral | `joc_taraf` | 0.3 | -14 | -1 | no data: the nearest acoustic set, lighter and quieter; hand-tuned |
 | `urban_period` | urban lăutărească, folk orchestra, muzică populară | `joc_taraf` | 0.3 | -13.5 | -1 | period sets are band-limited and not a target; the loudness is their median |
 
@@ -21,7 +21,7 @@ Adds to [docs/steps/master.md](../../steps/master.md). Evidence labels as in [do
 ## What was measured
 
 - The scenes split on top and in the low end, not in the mids: against the acoustic taraf the fusion records are 7-12 dB brighter at 5-15 kHz and 3-7.5 dB heavier at 50-80 Hz; `ro_fusion` matches `hiphop_2015` within 2 dB from 160 Hz up, with 1.5-8.5 dB less at 31.5-80 Hz (fewer 808 subs).
-- Loudness follows the scene: Transylvanian proxy -15.1, taraf -13.1, period recordings -13.6, fanfare -11.7, manele -11.0, fusion -10.9 LUFS (estimates from ReplayGain, ±1-2 dB).
+- Loudness follows the scene: Transylvanian proxy -15.1 (the genre `transylvania_strings` has since measured its own reference list: [../transylvania_strings/reference.md](../transylvania_strings/reference.md) "Catalogue measurements"), taraf -13.1, period recordings -13.6, fanfare -11.7, manele -11.0, fusion -10.9 LUFS (estimates from ReplayGain, ±1-2 dB).
 - Dynamic complexity: fanfare 3.0, fusion 3.3, manele 3.4, taraf 3.7, period 4.9: as dynamic as pop masters, so the normal path.
 - Not measured for any scene: true peak, PLR, LRA, width, the loudest section. AcousticBrainz is mono and ends in 2022: nothing here measures 2023-2026.
 - Period recordings are band-limited by their technology: not a target. Tempo estimates do not separate the scenes.

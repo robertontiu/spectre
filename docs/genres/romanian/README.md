@@ -32,10 +32,10 @@ Romanian traditional material as the foundation of a trap beat: a folk tune or a
 ## Granularity basis
 
 V2 2.3 makes a style its own genre when the research shows a different workflow or different measured targets.
-- **Measured targets: yes.** Romanian fusion records have their own measured curve: `ro_fusion` (138 tracks, 6 artists, 1997-2022) matches `hiphop_2015` within 2 dB from 160 Hz up but carries 1.5-8.5 dB less at 31.5-80 Hz, at an estimated -10.9 LUFS; the acoustic scenes measure far apart from it (taraf, Transylvanian proxy: [master.md](master.md); the fanfare: the genre `fanfare`).
+- **Measured targets: yes.** Romanian fusion records have their own measured curve: `ro_fusion` (138 tracks, 6 artists, 1997-2022) matches `hiphop_2015` within 2 dB from 160 Hz up but carries 1.5-8.5 dB less at 31.5-80 Hz, at an estimated -10.9 LUFS; the acoustic scenes measure far apart from it (taraf: [master.md](master.md); the fanfare: the genre `fanfare`; the Transylvanian string band: the genre `transylvania_strings`).
 - **Workflow: partly.** Against hip hop's row (`B → Loop[P+H+M] ⇄ G → ...`) the folk material comes first and is found, not invented in the loop: verified for this scene ([workflow.md](workflow.md)). Against the Latvian and Ukrainian rows the order is the same; this genre adds the X → M loop-back.
 - **Idiom.** Its modes, aksak cells, band roles and ornament practice are its own and fill the step configs.
-- **What does not belong here.** The acoustic Muntenian taraf dance is the genre `joc_tiganesc`. The Moldavian brass band is the genre `fanfare` (split out on 2026-12-01: [../fanfare/README.md](../fanfare/README.md)). The other acoustic scenes (Transylvanian string band) have measured targets and a different workflow, so by the same rule they are candidates for genres of their own, not strands of this one ("Open issues" 2).
+- **What does not belong here.** The acoustic Muntenian taraf dance is the genre `joc_tiganesc`. The Moldavian brass band is the genre `fanfare` (split out on 2026-12-01: [../fanfare/README.md](../fanfare/README.md)). The Transylvanian village string band (violin, contră, bowed bass) is the genre `transylvania_strings` (split out on 2026-12-01: [../transylvania_strings/README.md](../transylvania_strings/README.md)). The scenes that remain as master strands only are listed in "Open issues" 2.
 
 ## What came from the v1 doc, and where it is
 
@@ -68,7 +68,7 @@ Everything in the v1 brief is in [reference.md](reference.md) (and [anthem.md](a
 - **The master configuration gets strands of its own.** v1 mastered these tracks through `--genre hiphop` (and the Romanian scenes through `--genre joc --strand ...`). The strand table in [master.md](master.md) collects the same settings under this genre; no value is changed.
 - **Dorian #4 is not "the" Romanian scale.** The first v1 brief gave it as such; the granularity research corrected it (a Bihor, southern and lăutar trait). The mode rule in [melody.md](melody.md) follows the research.
 - **3-3-2 is not geampara.** Geampara is short-short-long (2+2+3); 3-3-2 is named as a 4/4 approximation of an aksak feel ([groove.md](groove.md)).
-- **"Percussion is essential"** holds for Muntenian, Moldavian and Maramureș bands and for wedding bands, not for the Transylvanian string trio ([palette.md](palette.md) "Nearest wrong sounds").
+- **"Percussion is essential"** holds for Muntenian, Moldavian and Maramureș bands and for wedding bands, not for the Transylvanian string trio ([palette.md](palette.md) "Nearest wrong sounds"; the trio itself is the genre `transylvania_strings`).
 
 ## Instrument roles and pool candidates
 
@@ -97,7 +97,7 @@ Default: an instrument lead, the folk violin first. `vocal_ready`: no lead; a gu
 ## Open issues
 
 1. **The nai has neither an acceptable sample nor an own synth.** The librarian found only the General MIDI pan-flute preset (MIT; `musescore_general`) and an amateur SF2 behind a login; and no dedicated own model exists: the engine's `nai` is a setting of the generic wind model it shares with `ney` (engine/instruments.py), which session 004 used. The nai is one of the tradition's lead instruments (the classic southern taraf, the folk orchestra). To do: build a nai model or find a clean sample set, and A/B it. Until then a nai line is a declared stand-in ([palette.md](palette.md)), and engine/genres/romanian/pool.json lists the nai under `wanted`. The engine's cimbalom synth (`cimbalom`) has never been ear-tested either; it is flagged in the pool, not judged.
-2. **Scenes that are probably genres.** `fanfare` is a genre of its own since 2026-12-01 (the owner's decision; [../fanfare/README.md](../fanfare/README.md)) and is no longer a strand here. `transylvania_strings` has a measured (proxy) target and an acoustic band workflow; by V2 2.3 it qualifies as a genre. It is carried as a master strand only. The taraf dance is `joc_tiganesc`. Decision for the owner.
+2. **Scenes that are probably genres.** `fanfare` is a genre of its own since 2026-12-01 (the owner's decision; [../fanfare/README.md](../fanfare/README.md)) and is no longer a strand here. `transylvania_strings` is a genre of its own since 2026-12-01 as well (the owner's decision, "Split now"; [../transylvania_strings/README.md](../transylvania_strings/README.md)): its workflow, its kontra rhythms and its own reference list are there, and it is no longer a strand here. The taraf dance is `joc_tiganesc`. The strands `wedding_band`, `acoustic_unmeasured` and `urban_period` are still carried for their master settings only.
 3. **`translate` for Romanian fusion: decided 0.3** (2026-12-01, hand-tuned; [master.md](master.md)): the measured curve is lighter below 80 Hz and has no dominant 808. engine/genres.json `hiphop.master_by_strand.ro_fusion` now carries it, as `joc`'s `fusion` strand did. Still unsourced: an A/B on laptop speakers would settle it.
 4. **Aksak melodies fit the engine only approximately**: melodic notes sit on sixteenths of a four-beat bar; drum and chord patterns take any grid (v1's gap 10, still open).
 5. **The workflow after Melody is inferred** ([workflow.md](workflow.md)).
