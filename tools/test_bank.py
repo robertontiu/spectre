@@ -267,6 +267,42 @@ def messages_keyswitches_legato():
     assert ped and ped[-1][3] == 0
 
 
+
+@test
+def parts_split_by_key():
+    """A definition of `parts` (an ensemble on one track): each note goes to the part whose key span holds it, with
+    that part's own preset and gain; the ensemble's gain and fx act on the sum."""
+    real_catalogue()
+    defs = dict(B.definitions())
+    base = defs["test.ocarina.vcsl.small"]
+    defs["test.low"] = dict(base, preset=dict(base["preset"], gain_db=0))
+    defs["test.high"] = dict(base, preset=dict(base["preset"], gain_db=0, fx=[{"type": "gain", "db": -3}]))
+    ens = dict(base, parts=[{"def": "test.low", "range": ["A5", "B5"]}, {"def": "test.high", "range": ["C6", "C#7"], "gain_db": -6}])
+    defs["test.ens"] = ens
+    assert B.definition_problems("test.ens", dict(ens, parts=[{"def": "nope", "range": ["C4", "C5"]}]), B.libraries())
+    jobs = []
+    keep = (B.definitions, B.run_player, B.ensure)
+    B.definitions = lambda cat=None: defs
+    B.ensure = lambda *a: None
+
+    def fake(job):
+        jobs.append(job)
+        return np.ones((2, job["total_n"]), dtype=np.float32)
+    B.run_player = fake
+    try:
+        assert not B.definition_problems("test.ens", ens, B.libraries())
+        evs = [dict(t=0.0, midi=81, dur=0.5, vel=0.8), dict(t=0.5, midi=84, dur=0.5, vel=0.8),
+               dict(t=1.0, midi=90, dur=0.5, vel=0.8), dict(t=1.5, midi=60, dur=0.5, vel=0.8)]
+        inst = {"type": "bank", "def": "test.ens", "_preset": {"gain_db": 6, "fx": [{"type": "gain", "db": 1}]}}
+        st, fx = B.render_track("x", inst, evs, SR * 3, 120)
+    finally:
+        B.definitions, B.run_player, B.ensure = keep
+    ons = [sorted(m[2] for m in j["msgs"] if m[1] == "on") for j in jobs]
+    assert ons == [[81], [84, 90]], ons                 # the note at 60 is in no part: not played
+    assert fx == [{"type": "gain", "db": 1}], fx        # one chain: the ensemble's, not the part's
+    want = (1.0 + 10 ** (-6 / 20)) * 10 ** (6 / 20)
+    assert abs(float(st[0, 0]) - want) < 1e-4, (float(st[0, 0]), want)
+
 # ------------------------------------------------------------------ players
 
 @test

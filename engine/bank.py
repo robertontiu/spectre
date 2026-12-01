@@ -266,6 +266,21 @@ def definition_problems(did, d, libs, cat=None, synth_types=None):
     kind = d.get("kind", "tonal")
     if kind not in ("tonal", "kit"):
         out.append(f"definition {did}: kind must be tonal, kit or ir")
+    if d.get("parts"):  # an ensemble split by key (render_track): parts are plain tonal definitions of this library
+        defs = definitions()
+        for part in d["parts"]:
+            pd = defs.get(part.get("def"))
+            if pd is None or pd.get("library") != d.get("library") or pd.get("parts") or pd.get("kind", "tonal") != "tonal":
+                out.append(f"definition {did}: part {part.get('def')!r} must be a tonal definition of the same library, "
+                           "without parts of its own")
+            try:
+                lo, hi = (note_number(x) for x in part["range"])
+                if lo > hi:
+                    raise ValueError("range runs downwards")
+            except (KeyError, TypeError, ValueError) as e:
+                out.append(f"definition {did}: part {part.get('def')!r}: range [low, high] needed ({e})")
+        if kind != "tonal":
+            out.append(f"definition {did}: parts need kind tonal")
     if kind == "kit":
         if not d.get("pieces"):
             out.append(f"definition {did}: a kit needs pieces")
@@ -801,6 +816,26 @@ def render_track(name, inst, evs, total_n, bpm):
     p = inst.get("_preset") or {}
     if inst.get("_auto"):
         _warn(f"auto-{name}", f"warning: track '{name}': section \"inst\" automation does not reach bank instruments")
+    if d.get("parts"):  # an ensemble: definitions of the same library, each playing the notes inside its own key span
+        shift = float(p.get("transpose", 0))
+        acc = np.zeros((2, int(total_n)), dtype=np.float32)
+        played = set()
+        for part in d["parts"]:
+            lo, hi = (note_number(x) for x in part["range"])
+            sub = [e for e in evs if lo <= int(round(e["midi"] + shift)) <= hi]
+            played |= {id(e) for e in sub}
+            if not sub:
+                continue
+            own = dict(definitions()[part["def"]].get("preset") or {})
+            pp = dict(own, **{k: v for k, v in p.items() if k not in ("gain_db", "fx")})
+            pp["gain_db"] = float(own.get("gain_db", 0)) + float(part.get("gain_db", 0))
+            pp.pop("fx", None)  # one processing chain for the ensemble: its own preset's
+            acc += render_track(name, dict(inst, **{"def": part["def"], "_preset": pp, "_auto": None}), sub, total_n, bpm)[0]
+        if len(played) < len(evs):
+            _warn(f"range-{name}", f"warning: track '{name}': notes outside every part of '{did}' "
+                  f"({d.get('range')}) are not played")
+        g = 10 ** (float(p.get("gain_db", 0)) / 20)
+        return (acc * np.float32(g) if g != 1 else acc), list(p.get("fx") or [])
     msgs = messages(name, inst, d, evs, bpm, total_n, kit=inst["type"] == "bankkit")
     tune = float(p.get("tune_hz", 440.0)) * 2 ** (float(p.get("cents", 0)) / 1200)
     job = dict(player=d.get("player") or FORMATS[lib["bank"]["format"]], path=os.path.join(library_dir(lib), d["file"]),
