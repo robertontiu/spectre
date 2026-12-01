@@ -982,7 +982,8 @@ def offbeat_lock(ctx, step, p):
             val["offbeat_ms"] = rnd(m, 1)
             if m > p["within_ms"]:
                 bad.append(f"lead offbeats {m:.1f} ms from the ride's (median)")
-    return R(val, {"bands": p["bands"], "within_ms": p["within_ms"]}, fail=bool(bad), items=bad)
+    note = None if "offbeat_ms" in val else "no lead offbeat falls on a ride offbeat: judged on the declared push_ms only"
+    return R(val, {"bands": p["bands"], "within_ms": p["within_ms"]}, fail=bool(bad), items=bad, note=note)
 
 
 def _peak_span(ctx, s):

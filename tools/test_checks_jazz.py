@@ -767,3 +767,15 @@ def test_chart_fidelity_push_and_strolling_bass():
     r = run("parts.chart_fidelity", with_guitar(line.replace("14:G4:4", "14:Ab4:2")), share=1.0)
     assert any("Cmaj7" in i and "undeclared" in i for i in r.get("items") or []), r   # no tie: a stray
     ok(run("parts.chart_fidelity", with_guitar(None), share=1.0))                     # the bass alone
+
+
+def test_ornament_density_counts_written_graces():
+    """A grace written as a 32nd into a note a step away counts as an ornament (pilot 028: the sampled guitar has no
+    `g` articulation, so its slides are written out)."""
+    P = combo()
+    plain = bars(lambda b: f"{b * 16}:C4:4 {b * 16 + 4}:E4:4 {b * 16 + 8}:G4:4 {b * 16 + 12}:E4:4", 4)
+    P["patterns"]["head"]["lead"] = plain
+    a = run("performance.ornament_density", layers(P))
+    P["patterns"]["head"]["lead"] = plain.replace("0:C4:4", "0:B3:0.5 0.5:C4:3.5", 1)
+    b = run("performance.ornament_density", layers(P))
+    assert b["value"]["density"] > a["value"]["density"], (a, b)

@@ -1715,9 +1715,16 @@ def ornament_density(ctx, step, p):
     if not ns:
         return skip("no lead")
     orn = [bool(n.get("art") and any(ORN.match(a) for a in n["art"])) for n in ns]
+    kinds = [tuple(sorted(a for a in (n.get("art") or []) if ORN.match(a))) for n in ns]
+    ns_s = sorted(range(len(ns)), key=lambda i: (ns[i]["track"], ns[i]["pos16"]))
+    for a, b in zip(ns_s, ns_s[1:]):   # a grace written out (an instrument with no `g`): a 32nd or less, the next note a step away within
+        # 0.75 sixteenth (performed timing moves both)
+        x, y = ns[a], ns[b]
+        if x["track"] == y["track"] and x["dur16"] <= 0.5 and 0 < y["pos16"] - x["pos16"] <= 0.75 \
+                and 1 <= abs(y["midi"] - x["midi"]) <= 2:
+            orn[a], kinds[a] = True, ("written grace",)
     d = sum(orn) / len(ns)
     run = best = 0
-    kinds = [tuple(sorted(a for a in (n.get("art") or []) if ORN.match(a))) for n in ns]
     for i, (o, n) in enumerate(zip(orn, ns)):
         if n["sec"] in rub:
             run = 0
