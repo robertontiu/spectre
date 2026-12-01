@@ -878,3 +878,27 @@ def test_retried_step_end_counts_the_agent_once():
     assert SS._usage_delta(S, "parts", None, None, None) == [None, None, None]
     SCD.add(S, kind="step", unit="parts", step="parts", role="creative", result="begun")  # a new run starts fresh
     assert SS._usage_delta(S, "parts", 900, 40, 1.0) == [900, 40, 1.0]
+
+
+def test_lock_released_ignores_a_lock_the_unit_retook():
+    """A unit re-run for a request relocks the same path; its superseded first lock is not 'released'."""
+    from v2 import checkrun as CR
+    s = _Sess()
+    try:
+        P = os.path.join(s.sdir, "ledger.json")
+        layers = copy.deepcopy(JAZZ_LAYERS)
+        L = LG.load(P)
+        lk = [{"text": "sections", "layer": "form", "path": "/arrangement"}]
+        LG.append(L, LG.new_block(L, "form", "form", "fable", 1, ["sections"], lk, [], {"version": None, "readout": "-"}, layers=layers))
+        layers = copy.deepcopy(layers)
+        layers["form"]["arrangement"][0]["play"].append("extra")
+        LG.append(L, LG.new_block(L, "form", "form", "fable", 2, ["play entry added"], lk, [], {"version": None, "readout": "-"}, layers=layers))
+        LG.save(P, L)
+        res = {r["id"]: r for r in CR.builtin(s.sdir, "form", s.wf, layers)}
+        assert res["v2.lock_released"]["result"] == "pass", res["v2.lock_released"]
+        layers = copy.deepcopy(layers)
+        layers["form"]["arrangement"][0]["bars"] = 8  # a change no block re-took is still caught
+        res = {r["id"]: r for r in CR.builtin(s.sdir, "form", s.wf, layers)}
+        assert res["v2.lock_released"]["result"] == "fail"
+    finally:
+        s.close()

@@ -104,7 +104,8 @@ def builtin(sdir, unit, wf, layers):
     released = []
     if mine:
         ids = {lk["id"] for b in mine for lk in b.get("locked") or [] if "layer" in lk}
-        for lk in LG.all_locks(L):
+        machine, _ = LG.effective_locks(L)  # a lock a later block re-took on the same path is superseded
+        for lk in machine.values():
             if lk["id"] in ids:
                 try:
                     now = LG.pointer_get(layers.get(lk["layer"], {}), lk["path"])
