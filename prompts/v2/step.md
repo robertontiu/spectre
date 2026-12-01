@@ -19,6 +19,7 @@ Read every doc listed in the pack **whole**, before you change anything: the sha
 - **The locks in force must hold.** They are listed in the pack. A lock is undone only when this run serves a queued request or a ruling that allows it (the pack's "Why this run" names the lock).
 - **Exactly one ledger block** at the end: decisions (one line each), locks (what later steps must not undo; `TEXT@layer:/json/pointer` for a machine-checked one), open items, the latest render and its readout. About 300 tokens at most.
   `python3 tools/v2.py ledger add <session> --decision ... --lock ... --open ... --render vNNN --readout ...`
+  If your block changes before step-end (a value you locked moved, an open line was settled), rewrite it with `ledger replace` and the same flags; never edit `ledger.json` by hand.
 - Journal your decisions in `sessions/<session>/journal.md` as in v1 (nobody has to read it; the reviewer never does).
 
 ## The loop

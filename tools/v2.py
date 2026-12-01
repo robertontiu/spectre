@@ -307,9 +307,17 @@ def cmd_ledger(a):
         print(f"{len(L['blocks'])} blocks, {len(m)} machine locks, {len(t)} text locks: "
               f"{'ok' if not bad else str(bad) + ' problem(s)'}")
         return 1 if bad else 0
-    # add
+    # add | replace
     st = SS.load_state(sdir)
     cur = st.get("current")
+    if a.action == "replace":   # the open step rewrites the block it added in this run (locks re-captured)
+        if not cur:
+            raise SS.SessionError("no step is open: only the open step replaces its own block")
+        with open(os.path.join(P["snap"], "ledger.json")) as f:
+            n_old = len(json.load(f)["blocks"])
+        if len(L["blocks"]) <= n_old or L["blocks"][-1].get("unit") != cur["unit"]:
+            raise SS.SessionError(f"'{cur['unit']}' has not added a block in this run: tools/v2.py ledger add")
+        L["blocks"].pop()
     if a.block:
         with open(a.block) as f:
             src = json.load(f)
@@ -340,7 +348,7 @@ def cmd_ledger(a):
         SC.add(S, kind="ruling", id=a.ruling, unit=unit, model=model, role="resolver",
                note="; ".join(b["decisions"])[:300] or None, items=[lk["id"] for lk in b["locked"]] or None)
         SC.save(P["scorecard"], S)
-    print(f"ledger block #{b['n']} added for {unit} (~{LG.tokens(b)} of {LG.CAP} tokens; locks "
+    print(f"ledger block #{b['n']} {'replaced' if a.action == 'replace' else 'added'} for {unit} (~{LG.tokens(b)} of {LG.CAP} tokens; locks "
           f"{', '.join(lk['id'] for lk in b['locked']) or 'none'})")
     return 0
 
@@ -714,7 +722,8 @@ def main(argv=None):
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_view)
     p = sub.add_parser("ledger", help="the track ledger")
-    p.add_argument("action", choices=("add", "show", "check"))
+    p.add_argument("action", choices=("add", "replace", "show", "check"),
+                   help="replace: the open step rewrites the block it added in this run")
     sess(p)
     p.add_argument("--decision", action="append")
     p.add_argument("--lock", action="append", help="TEXT or TEXT@layer:/json/pointer")

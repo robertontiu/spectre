@@ -704,3 +704,26 @@ def test_open_step_withdraws_its_own_request():
             QU.withdraw(s.sdir, "performance", r["request"]["id"], "again")
     finally:
         s.close()
+
+
+def test_open_step_replaces_its_own_ledger_block():
+    """The open step rewrites the block it added in this run (pilot 028: an open line went stale mid-step); earlier
+    blocks stay untouchable and lock ids are kept."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("v2cli", os.path.join(ROOT, "tools", "v2.py"))
+    cli = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cli)
+    s = _Sess()
+    try:
+        s.through("brief")
+        SS.step_begin(s.sdir, "palette")
+        base = [s.sdir, "--decision", "d"]
+        assert cli.main(["ledger", "replace"] + base) != 0             # nothing added yet
+        cli.main(["ledger", "add"] + base + ["--lock", "text lock", "--open", "stale"])
+        L = json.load(open(os.path.join(s.sdir, "ledger.json")))
+        n, lid = len(L["blocks"]), L["blocks"][-1]["locked"][0]["id"]
+        cli.main(["ledger", "replace"] + base + ["--lock", "text lock"])
+        L = json.load(open(os.path.join(s.sdir, "ledger.json")))
+        assert len(L["blocks"]) == n and L["blocks"][-1]["open"] == [] and L["blocks"][-1]["locked"][0]["id"] == lid
+    finally:
+        s.close()
