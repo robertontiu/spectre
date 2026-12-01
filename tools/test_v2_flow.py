@@ -860,3 +860,21 @@ def test_melody_before_palette_plays_a_stand_in():
     lay["palette"] = {"tracks": {"keys": {"inst": {"type": "piano"}}}}
     errs, _ = LY.validate(lay)
     assert any("palette does not define" in e for e in errs)
+
+
+from v2 import scorecard as SCD  # noqa: E402
+
+
+def test_retried_step_end_counts_the_agent_once():
+    """The orchestrator passes the agent's running total; a failed step-end then a retry must not double it."""
+    S = {"entries": []}
+    SCD.add(S, kind="step", unit="parts", step="parts", role="creative", result="begun")
+    first = SS._usage_delta(S, "parts", 1000, 50, 2.0)
+    assert first == [1000, 50, 2.0]
+    SCD.add(S, kind="step", unit="parts", step="parts", role="creative", result="fail",
+            tokens_in=first[0], tokens_out=first[1], cost_usd=first[2])
+    assert SS._usage_delta(S, "parts", 1000, 50, 2.0) == [0, 0, 0.0]
+    assert SS._usage_delta(S, "parts", 1200, 60, 2.5) == [200, 10, 0.5]
+    assert SS._usage_delta(S, "parts", None, None, None) == [None, None, None]
+    SCD.add(S, kind="step", unit="parts", step="parts", role="creative", result="begun")  # a new run starts fresh
+    assert SS._usage_delta(S, "parts", 900, 40, 1.0) == [900, 40, 1.0]

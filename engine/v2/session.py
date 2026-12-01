@@ -328,6 +328,28 @@ def own_check(sdir, revert_violations=False):
     return d
 
 
+def _usage_delta(S, unit, tokens_in, tokens_out, cost_usd):
+    """The usage the orchestrator passes is the agent's running total. A step-end that failed and is tried again in
+    the same run passes the total again; only what is new since this run's earlier step-ends is recorded, so the
+    scorecard counts each agent once."""
+    prior = {"tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0}
+    for e in reversed(S["entries"]):
+        if e.get("kind") != "step" or e.get("unit") != unit:
+            continue
+        if e.get("result") == "begun":
+            break
+        for k in prior:
+            if isinstance(e.get(k), (int, float)):
+                prior[k] += e[k]
+    out = []
+    for k, v in (("tokens_in", tokens_in), ("tokens_out", tokens_out), ("cost_usd", cost_usd)):
+        if isinstance(v, (int, float)):
+            v = max(0, v - prior[k])
+            v = round(v, 4) if k == "cost_usd" else int(v)
+        out.append(v)
+    return out
+
+
 def step_end(sdir, allow=(), tokens_in=None, tokens_out=None, cost_usd=None, note=None, abort=False, checks=True,
              audio=True):
     st = load_state(sdir)
@@ -339,6 +361,7 @@ def step_end(sdir, allow=(), tokens_in=None, tokens_out=None, cost_usd=None, not
     S = _sc(sdir)
     base = dict(unit=cur["unit"], step=cur["unit"], model=cur["model"], round=cur["round"])
     rep = {"unit": cur["unit"], "ok": True, "failures": [], "reverted": [], "warnings": []}
+    tokens_in, tokens_out, cost_usd = _usage_delta(S, cur["unit"], tokens_in, tokens_out, cost_usd)
     if abort:
         d = ownership_diff(sdir, cur["layers"])
         revert(sdir, d["changed"] + d["added"] + d["removed"])
