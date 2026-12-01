@@ -16,7 +16,7 @@ export function EmptyPlayer() {
         <p className="m-0 rounded-[14px] bg-white/5 px-4 py-3.5 text-mute">
           No tracks yet.{" "}
           <Link href="/v1" className="text-ice underline-offset-3 hover:underline">
-            Listen to the v1 tracks
+            Listen to the earlier tracks
           </Link>
         </p>
       </div>
