@@ -30,7 +30,10 @@ except Exception:  # pragma: no cover
 
 @njit(cache=True)
 def _acid_kernel(tlf, gate, onset, trig, acc, slide, cut, envm, reso, dec, accamt, drive, vel, square, poles, slide_tau,
-                 acc_decay, acc_rel, amp_att, amp_rel):
+                 acc_decay, acc_rel, amp_att, amp_rel, sr, fcmax):
+    """The 303 voice sample by sample at rate `sr` (the engine rate times the oversampling factor; acid_line).
+    Every time constant is in seconds, so the voice is the same at any rate; the cutoff stays capped at `fcmax`
+    (0.42 x 44.1 kHz) so the tone does not open up when oversampled. `drive` is unused here (acid_line applies it)."""
     n = len(tlf)
     y = np.zeros(n)
     lf = tlf[0]
@@ -41,11 +44,11 @@ def _acid_kernel(tlf, gate, onset, trig, acc, slide, cut, envm, reso, dec, accam
     amp = 0.0
     accg = 0.0
     s = np.zeros(4)
-    a_sl = np.exp(-1.0 / (slide_tau * SR))
-    a_acr = np.exp(-1.0 / (acc_rel * SR))
-    a_slew = np.exp(-1.0 / (0.012 * SR))
-    a_att = 1.0 / max(amp_att * SR, 1.0)
-    a_rel = np.exp(-1.0 / max(amp_rel * SR, 1.0))
+    a_sl = np.exp(-1.0 / (slide_tau * sr))
+    a_acr = np.exp(-1.0 / (acc_rel * sr))
+    a_slew = np.exp(-1.0 / (0.012 * sr))
+    a_att = 1.0 / max(amp_att * sr, 1.0)
+    a_rel = np.exp(-1.0 / max(amp_rel * sr, 1.0))
     cur_acc = 0.0
     for t in range(n):
         if onset[t] > 0:
@@ -60,12 +63,12 @@ def _acid_kernel(tlf, gate, onset, trig, acc, slide, cut, envm, reso, dec, accam
             lf = tlf[t]
         # filter envelope: accented notes take the shortest decay
         d = acc_decay if cur_acc > 0 else dec[t]
-        fe *= np.exp(-2.3 / (max(d, 0.005) * SR))
+        fe *= np.exp(-2.3 / (max(d, 0.005) * sr))
         acs *= a_acr
         acs_s = acs + (acs_s - acs) * a_slew
         # oscillator (polyBLEP saw; square = two saws half a period apart)
         f = 2.0 ** lf
-        dt = f / SR
+        dt = f / sr
         ph += dt
         if ph >= 1.0:
             ph -= 1.0
@@ -90,11 +93,11 @@ def _acid_kernel(tlf, gate, onset, trig, acc, slide, cut, envm, reso, dec, accam
             x = 0.5 * (x - x2) * 1.4
         # cutoff: base x 2^(env_mod x 4 octaves x env + accent x 2 octaves x capacitor)
         fc = cut[t] * 2.0 ** (envm[t] * 4.0 * fe + 2.0 * acs_s)
-        if fc > 0.42 * SR:
-            fc = 0.42 * SR
+        if fc > fcmax:
+            fc = fcmax
         if fc < 20.0:
             fc = 20.0
-        g = np.tan(np.pi * fc / SR)
+        g = np.tan(np.pi * fc / sr)
         G = g / (1.0 + g)
         kmax = 4.0 if poles == 4 else 8.0
         k = reso[t] * kmax * 0.985
@@ -119,13 +122,21 @@ def _acid_kernel(tlf, gate, onset, trig, acc, slide, cut, envm, reso, dec, accam
             amp *= a_rel
         accg_t = 1.0 + 0.9 * accamt[t] * (1.0 if cur_acc > 0 else 0.0)
         accg = accg_t + (accg - accg_t) * a_slew
-        z = out * amp * accg * vel[t]
-        dr = drive[t]
-        if dr > 0:
-            kk = 1.0 + dr * 9.0
-            z = np.tanh(z * kk) / np.tanh(kk) * (1.0 + dr)
-        y[t] = z
+        y[t] = out * amp * accg * vel[t]     # the output drive runs after the kernel, oversampled (acid_line)
     return y
+
+
+def _drive(u, dr):
+    """The output drive, sample by sample: tanh(k u) / tanh(k) (1 + dr), k = 1 + 9 dr; dr 0 leaves u as it is."""
+    kk = 1.0 + dr * 9.0
+    return np.where(dr > 0, np.tanh(u * kk) / np.tanh(kk) * (1.0 + dr), u)
+
+
+def _drive_F1(u, dr):
+    """_drive's antiderivative in u (dr held), for ADAA1 (engine/oversample.py)."""
+    import oversample as OS
+    kk = 1.0 + dr * 9.0
+    return np.where(dr > 0, OS.lncosh(u * kk) / (kk * np.tanh(kk)) * (1.0 + dr), 0.5 * u * u)
 
 
 def acid_line(p, notes, total_n):
@@ -174,10 +185,28 @@ def acid_line(p, notes, total_n):
             elif i > 0 and k in (notes[i - 1].get("pa") or {}):
                 arr[k][a:] = float(p.get(k, dflt[k]))
     poles = 4 if int(p.get("slope", 18)) >= 24 else 3
-    y = _acid_kernel(tlf, gate, onset, trig, acc, slide, arr["cutoff"], np.clip(arr["env_mod"], 0, 1.5),
-                     np.clip(arr["reso"], 0, 1.05), arr["decay"], np.clip(arr["accent"], 0, 1.5),
-                     np.clip(arr["drive"], 0, 1), vel, 1 if p.get("wave", "saw") == "square" else 0, poles,
+    # the ladder's tanh sits inside its feedback loop, so the whole voice runs oversampled (engine/oversample.py):
+    # the control arrays held k times, the per-note flags on the first sub-sample, the output filtered back down
+    import oversample as OS
+    k = OS.factor()
+    hold = (lambda v: np.repeat(v, k)) if k > 1 else (lambda v: v)
+
+    def first(v):
+        if k == 1:
+            return v
+        u = np.zeros(len(v) * k, dtype=v.dtype)
+        u[::k] = v
+        return u
+    y = _acid_kernel(hold(tlf), hold(gate), first(onset), first(trig), first(acc), hold(slide), hold(arr["cutoff"]),
+                     hold(np.clip(arr["env_mod"], 0, 1.5)), hold(np.clip(arr["reso"], 0, 1.05)), hold(arr["decay"]),
+                     hold(np.clip(arr["accent"], 0, 1.5)), hold(np.clip(arr["drive"], 0, 1)), hold(vel),
+                     1 if p.get("wave", "saw") == "square" else 0, poles,
                      float(p.get("slide_ms", 60.0)) / 1000 / 2.3, float(p.get("accent_decay", 0.2)),
                      float(p.get("accent_release", 0.35)), float(p.get("attack", 0.003)),
-                     float(p.get("release", 0.008)))
+                     float(p.get("release", 0.008)), float(SR * k), 0.42 * SR)
+    if k > 1:
+        y = OS.down(y, k)[:out_n]
+    dr = np.clip(arr["drive"], 0, 1)
+    if np.any(dr > 0):
+        y = OS.shape(y, _drive, dr, F1=_drive_F1)
     return (y * 0.45).astype(np.float32)
