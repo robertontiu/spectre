@@ -27,7 +27,7 @@ import statistics
 import unicodedata
 
 from .registry import check
-from .music import R, skip, na, rnd
+from .music import R, skip, na, rnd, metre_of, parse_metre
 from .genre import fsec, secs, sec_bars, kind_of
 
 TOL = 0.26  # sixteenths
@@ -62,18 +62,25 @@ def strand(ctx):
     return b.get("strand") or (b.get("proposed") or {}).get("strand")
 
 
-def metre(ctx):
-    b = ctx.layer("brief")
-    return str(b.get("metre") or (b.get("proposed") or {}).get("metre") or "4/4")
+def metre(ctx, sec=None):
+    """The parsed metre of a section or the track (music.metre_of: form, harmony, the locked metre, brief.metre),
+    then brief.proposed.metre; 4/4 when none is declared."""
+    m = metre_of(ctx, sec=sec)
+    if m["plain"] and m["sig"] == "4/4":
+        pm = (ctx.layer("brief").get("proposed") or {}).get("metre")
+        m = parse_metre(pm) or m if pm else m
+    return m
 
 
-def beat16(ctx):
-    return 6.0 if metre(ctx) == "6/8" else 4.0
+def beat16(ctx, sec=None):
+    """The felt beat in sixteenths: the dotted beat of a compound metre (6/8, 9/8, 12/8: 6), else the written unit."""
+    m = metre(ctx, sec)
+    compound = m["den"] >= 8 and m["n"] % 3 == 0 and m["n"] > 3
+    return 3.0 * m["unit16"] if compound else float(m["unit16"])
 
 
-def carol_bar16(ctx):
-    m = metre(ctx)
-    return 12.0 if m in ("3/4", "6/8") else 16.0
+def carol_bar16(ctx, sec=None):
+    return float(metre(ctx, sec)["bar16"])
 
 
 def vox(tr):
@@ -251,18 +258,19 @@ def syncopation(ctx, step, p):
     lines = ctx.lead_lines()
     if not lines:
         return skip("no lead line")
-    b = beat16(ctx)
     bad, n = [], 0
     for ln in lines:
+        b = beat16(ctx, ln.get("name"))
+        s0 = 16.0 * (ln.get("bar0", 1) - 1)   # beats count from the section's start (engine bars are 16 steps)
         for x in ln["notes"]:
             n += 1
-            pos = x["pos16"]
+            pos = x["pos16"] - s0
             off = pos / b - int(pos / b + 1e-6)
             if off * b <= TOL or b - off * b <= TOL:
                 continue
             nxt = (int(pos / b + 1e-6) + 1) * b
-            if x["pos16"] + x["dur16"] > nxt + TOL and "s" not in (x.get("art") or []):
-                bad.append(f"{ln['name']} step {rnd(pos, 2)}: held across the beat at {rnd(nxt, 2)}")
+            if pos + x["dur16"] > nxt + TOL and "s" not in (x.get("art") or []):
+                bad.append(f"{ln['name']} step {rnd(x['pos16'], 2)}: held across the beat at {rnd(nxt + s0, 2)}")
     return R(len(bad), p.get("max", 0), fail=len(bad) > p.get("max", 0), items=bad[:20])
 
 
@@ -377,7 +385,7 @@ def final_rit(ctx, step, p):
     if not last_bpm < verse_bpm:
         bad.append(f"the last bar at {rnd(last_bpm, 1)} bpm, the verse at {rnd(verse_bpm, 1)}: no ritardando")
     tl = ctx.chord_timeline()
-    need = p.get("min_bars", 2) * carol_bar16(ctx)
+    need = p.get("min_bars", 2) * carol_bar16(ctx, arr[-1].get("name"))
     last = tl[-1] if tl else None
     ferm = fsec(ctx, arr[-1].get("name"), "fermata")
     if last is None:

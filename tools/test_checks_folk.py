@@ -127,6 +127,15 @@ def test_syncopation():
     pat = next(p for p in L2["melody"]["patterns"].values() if "tune" in p)
     pat["tune"] = "0:E5:2 2:D5:4 8:C5:8"                                      # step 2 held across beat 4
     assert bad(run("melody.syncopation", L2, G))
+    # metre-aware (music.metre_of): in 6/8 the beat is the dotted quarter (6 steps), so 2:D5:4 sits inside it
+    L2["brief"]["metre"] = "6/8"
+    pat["tune"] = "0:E5:2 2:D5:4 6:C5:6 12:D5:6 18:C5:6"
+    assert not bad(run("melody.syncopation", L2, G))
+    pat["tune"] = "0:E5:4 4:D5:4 12:C5:6"                                     # step 4 held across beat 6
+    assert bad(run("melody.syncopation", L2, G))
+    for sec in ("verse1", "verse2", "end"):                                     # a section's own metre decides
+        L2["form"]["marks"]["sections"][sec]["metre"] = "4/4"
+    assert not bad(run("melody.syncopation", L2, G))
 
 
 def test_vocabulary_caroling():
@@ -440,3 +449,19 @@ def test_settings_from_genre_strand():
     assert bad(run("master.settings_from_genre", L, "romanian"))
     L["master"]["release"].update(lufs=-11.0, strand="fanfare")
     assert bad(run("master.settings_from_genre", L, "romanian"))
+
+
+def test_folk_metre_helpers():
+    from checks import genre_folk as F
+    L = carol()
+    c = lambda: Ctx(None, layers=L, genre=G)
+    assert (F.beat16(c()), F.carol_bar16(c())) == (4.0, 16.0)
+    L["brief"]["metre"] = "3/4"
+    assert (F.beat16(c()), F.carol_bar16(c())) == (4.0, 12.0)
+    L["brief"]["metre"] = "6/8"
+    assert (F.beat16(c()), F.carol_bar16(c())) == (6.0, 12.0)
+    L["form"]["marks"]["sections"]["end"]["metre"] = "4/4"
+    assert F.carol_bar16(c(), "end") == 16.0 and F.carol_bar16(c(), "verse1") == 12.0
+    del L["brief"]["metre"]
+    L["brief"]["proposed"] = {"metre": "3/4"}
+    assert F.carol_bar16(c()) == 12.0
