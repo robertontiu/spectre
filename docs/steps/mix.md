@@ -50,6 +50,7 @@ Conventions: [README.md](README.md). Background this doc condenses: [PRODUCTION.
 - **mix.general.R23** [guide] In acoustic genres leave the 150-400 Hz body to the arrangement and keep EQ broad and gentle. *Source:* PRODUCTION.md 2, point 7; LESSONS.md remix pass [R].
 - **mix.general.R24** [guide] Shape noise sources in the mix (lower, low-passed), not in the master: the master cannot turn down one noise in one section. *Source:* LESSONS.md [R].
 - **mix.general.R25** [guide] Aggression without volume: keep the harder tone, pull the level back to the clean sound's. *Source:* LESSONS.md session 011 [R].
+- **mix.general.R26** [tool] The seams Form prepared are still prepared in the mixed render: no section boundary is a broad, unprepared swap unless the section is declared `"seam": "cut"`. Steps after Form (Parts, Performance, Detail, the mix's own levels) can break a seam, and a genre that skips Detail would otherwise not hear it again before the holistic pass, where the layers that fix it are locked; a fail is fixed by a mix move (a level or send into the boundary) or queued to the step that owns the content (mix.general.R14). *Check:* `seams.unprepared_swap`. *Source:* PRODUCTION.md 4b [R]; the first v2 retro (session 028: a solo-into-valley seam at bar 69 surfaced only at the holistic pass) [R: docs/v2/retros.md].
 
 ## Rule room
 
@@ -99,6 +100,7 @@ The control ran this step at about 50%: 4 of 4 clean masters. Two findings shape
 | `mix.lead_level` | lead stem loudness minus the loudness of the sum of the other stems, per section | the genre's range; warn | Gerdes & Siedenburg for voices; per genre otherwise | R7 |
 | `phone.top_end` | existing `listen --phone` | existing thresholds | MANUAL.md | R8 |
 | `ring.tone` | existing `listen --ring` | existing thresholds | PRODUCTION.md 4c | R8 |
+| `seams.unprepared_swap` | existing `listen --seams` flag, re-run on the premaster (as at Form and Detail) | existing thresholds; error | PRODUCTION.md 4b, calibrated on 6 tracks | R26 |
 | `mix.section_contour` | per section: loudness relative to the track, premaster minus the pre-mix arrangement render | within 1.5 LU; warn | PRODUCTION.md remix rule 4; hand-tuned | R9 |
 | `mix.returns_filtered` | each return's high-pass and low-pass settings read from the mix layer | high-pass at least 150 Hz; a low-pass present; warn | Houghton; White (via the repo docs) | R10 |
 | `mix.width` | side minus mid integrated loudness of the premaster | the genre's range; warn | MASTERING.md; per genre | R11 |

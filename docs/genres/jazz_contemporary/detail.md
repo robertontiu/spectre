@@ -15,7 +15,7 @@ Where the content a Detail step would own lives here:
 | a cymbal swell, a bowed-bass or prepared-piano colour | Palette and Performance |
 | reverb and delay rides, the soloist brought up | Mix ([mix.md](mix.md)) |
 
-The checks Detail would run (`seams.unprepared_swap`, `events.*`) run at Form.
+The checks Detail would run (`seams.unprepared_swap`, `events.*`) run at Form; `seams.unprepared_swap` runs again at Mix.
 
 **Open:** a `groove`-strand brief that asks for produced transitions (reversed sounds, filter sweeps, sampled textures) has no owner in this workflow. Until it is researched, such a brief is flagged in the [README](README.md) and answered with the means above.
 

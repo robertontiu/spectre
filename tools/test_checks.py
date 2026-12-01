@@ -934,3 +934,14 @@ def test_mp3_lands_a_margin_under_the_ceiling(tmp_path):
     sf.write(str(w), np.stack([x, x]).T.astype(np.float32), sr, subtype="FLOAT")
     tp, trim = MA.encode_mp3(str(w), str(tmp_path / "m.mp3"), -1.0)
     assert trim > 0 and tp <= -1.0 - MA.MP3_MARGIN_DB + 1e-3, (tp, trim)
+
+
+def test_seams_rechecked_at_mix():
+    """`seams.unprepared_swap` runs at Mix as well as Form and Detail: a seam a later step breaks (028: solo into
+    valley, bar 69, in a genre that skips Detail) is heard before the holistic pass, at the check's own severity."""
+    from v2 import library as LB
+    for g in ("jazz_swing_combo", "pop_rock", None):
+        assert "seams.unprepared_swap" in CF.ids_for(["mix"], g), g
+        assert CF.effective("seams.unprepared_swap", "mix", g)["severity"] == "error", g
+    assert "seams.unprepared_swap" in LB.step("mix")["checks"]
+    assert "mix.general.R26" in CF.effective("seams.unprepared_swap", "mix")["rules"]

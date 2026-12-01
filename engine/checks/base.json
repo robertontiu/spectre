@@ -671,14 +671,16 @@
   "seams.unprepared_swap": {
    "steps": [
     "form",
-    "detail"
+    "detail",
+    "mix"
    ],
    "severity": "error",
    "params": {},
    "source": "PRODUCTION.md 4b, calibrated on 6 tracks (listen --seams)",
    "rules": [
     "form.general.R4",
-    "detail.general.R1"
+    "detail.general.R1",
+    "mix.general.R26"
    ],
    "what": "a broad swap at a boundary with no preparation"
   },

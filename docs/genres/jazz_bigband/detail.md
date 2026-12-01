@@ -24,7 +24,7 @@ Not applicable: the step does not run.
 
 ## Checks needed
 
-None at this step. `seams.unprepared_swap` runs at Form and in the Holistic pass.
+None at this step. `seams.unprepared_swap` runs at Form, at Mix and in the Holistic pass.
 
 ## Sources
 
