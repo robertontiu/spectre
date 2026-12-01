@@ -69,11 +69,23 @@ Roles, the librarian's ranked candidates and the gaps are in [palette.md](palett
 
 `palette.cast`, `harmony.chorus_form`, `melody.tessitura`, `melody.matches_form`, `groove.swing_kit_roles`, `groove.accent_density`, `form.section_share`, `parts.bass_style`, `parts.counter_independence`, `parts.block_voicing`, `performance.swing_recipe`, `performance.solo_density`, `mix.bus_dynamics`, `mix.timing_untouched`. Each is specified in the "Checks needed" table of its step config. All other checks are shared ids with genre thresholds.
 
+## Engine wiring (2026-12-01)
+
+`engine/genres/jazz_cool/` holds `workflow.json`, `checks.json` (every rule's check at the threshold of its step config; `engine_genre: jazz`) and `pool.json` (own synths; the sampled candidates under `wanted`). The new check ids live in `engine/checks/genre_jazz.py` (tests: `tools/test_checks_jazz.py`). The master is the `jazz` genre's strands `cool` and `cool_classic` in `engine/genres.json`.
+
+**Declarations the checks read.** Where a step config names a field such as `function: comp`, `counter`, `harmonised` or a section `texture`, the producer writes it as a mark of the owning layer, not as a track key (a track key outside the layer's own keys is refused by the layer split):
+
+- Palette: `palette.marks.function` (`{track: "comp" | "line"}`), `palette.marks.chordal` (`piano`, `guitar`, `vibraphone` or `none`), optionally `palette.marks.instrument` (`{track: "alto_sax" | "trumpet" | ...}`) for the tessitura bands.
+- Form: per section in `form.marks.sections`, the shared `type`/`chorus` fields plus `bass_feel` (`walking` or `two_feel`) and `feel`.
+- Melody: `melody.marks.head` (the head's patterns) and `melody.marks.pickup`.
+- Parts: `parts.marks.counter` and `parts.marks.harmonised` (`[{"sec", "tracks", "crossing"}]`).
+The full list, with formats, is the docstring of `engine/checks/genre_jazz.py`.
+
 ## Open issues
 
 1. **The workflow is drafted, not run.** The row is this research's; the middle of the priority order is inference. For a quartet with one horn, most of this genre reduces to a config of the swing combo (the research's own caveat).
 2. **The modern reference list is a selection of this research** (reference.md "Limits"). A second opinion on which records count as modern cool jazz would move the default curve by 1-1.5 dB at most, by the sensitivity run made.
-3. **The targets are not in the engine.** `jazz_cool_modern` and `jazz_cool_classic` must be added to `engine/targets.json` (`python3 tools/catalogue_stats.py targets --run`) and a `jazz_cool` entry to `engine/genres.json`. No width, PLR, LRA or true-peak measurement exists (the catalogue data has none): those thresholds are hand-tuned.
+3. **The targets are in the engine, untested on a track.** `jazz_cool_modern` and `jazz_cool_classic` are in `engine/targets.json` (2026-12-01) and the masters are the `jazz` genre's strands `cool` and `cool_classic` in `engine/genres.json` ([master.md](master.md)): `checks.json` keeps `engine_genre: jazz` like the swing combo, so there is no separate `jazz_cool` engine genre. No width, PLR, LRA or true-peak measurement exists (the catalogue data has none): those thresholds are hand-tuned.
 4. **New EQ-map roles `lead` and `horn`** have hand-tuned rows; no engineer's source for horn EQ in a small group was read. `engine/eqmaps.json` needs a `jazz_cool` map.
 5. **Tempo.** Sources call the style relaxed in tempo; neither measurement shows it. The brief's range is the swing combo's.
 6. **Thresholds of the new note-level checks** (counter-line independence, block voicing, solo density as a limit, kit roles) are hand-tuned and need a calibration run before they are set to `error`.

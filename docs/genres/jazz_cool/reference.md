@@ -84,7 +84,7 @@ Ensemble size (a pianoless quartet, a quintet, a nonet) is a brief and palette d
 - **The modern cool curve is darker than the vocal combo's**: 1.5-2.5 dB less at 3-5 kHz and **3.5-5 dB less at 6.3-10 kHz**. It has 1.5 dB more at 315-500 Hz (the horns' body) and 1-3 dB more at 50-80 Hz.
 - **The classic curve** has the same midrange and loses the extremes: 3-4 dB less below 63 Hz, and a top that falls away above 8 kHz (4 dB less at 10 kHz, 9 dB less at 16 kHz than the modern cool curve). At 4-5 kHz it is 2 dB brighter than the modern one: a forward upper midrange.
 - **No existing target fits**: `jazz_combo` would ask a cool record for 4-5 dB more cymbal air than its records have.
-- The two curves are **not yet in `engine/targets.json`** (this research pass does not edit `engine/`). `python3 tools/catalogue_stats.py targets --run` builds and adds them from the committed lists.
+- The two curves are in `engine/targets.json` (added 2026-12-01 by the engineering pass; rebuilt from the committed lists they match this table band for band). `python3 tools/catalogue_stats.py targets` prints the commands that build them from the committed lists.
 
 ## Mastering per strand
 

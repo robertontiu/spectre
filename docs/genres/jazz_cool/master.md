@@ -4,14 +4,14 @@ Adds to [docs/steps/master.md](../../steps/master.md). Measurements, curves and 
 
 ## Settings per strand
 
-To be written into `engine/genres.json` under a `jazz_cool` key by the engineering pass (this research does not edit `engine/`).
+Written into `engine/genres.json` as strands of the `jazz` genre: `cool` (default) and `cool_classic` in `master_by_strand` (the genre's `checks.json` sets `engine_genre: jazz`, as `jazz_swing_combo` does). Master with `--genre jazz --strand <name>`, or `release: {"genre": "jazz", "strand": ...}` in the master layer.
 
 | `strand` | Target curve | LUFS | TP | `eq` | `translate` | `mono_below` | Dynamics path | Basis |
 |---|---|---|---|---|---|---|---|---|
 | `null` (default, modern) | `jazz_cool_modern` (13 albums, 134 tracks, 1990-2018) | **-16** | -1 | 0.4 | 0.2 | 80 | `keep` | measured median -15.7 (middle half -17.4 to -13.3); dynamic complexity 5.6; `eq`, `translate`, mono point carried from v1's jazz settings (hand-tuned there) |
 | `classic` | `jazz_cool_classic` (13 albums recorded 1949-1963, measured in reissues, 113 tracks) | -17 | -1 | 0.4 | 0.2 | 80 | `keep` | measured median -16.7 (-20.3 to -14.8); reissue masters; width hand-tuned in [mix.md](mix.md) |
 
-**The two target curves do not exist in `engine/targets.json` yet.** `python3 tools/catalogue_stats.py targets --run` builds them from `data/catalogue_references.json` and adds them. Until then the nearest existing target is `jazz_combo`, which is 3.5-5 dB brighter at 6.3-10 kHz than this genre's records: used as a stop-gap it must be labelled one, and a top-end deviation of that size against it is the curve, not a fault (master.general.R17).
+**The two target curves are in `engine/targets.json`** (built 2026-12-01 with `tools/refcurve.py catalogue` from `data/catalogue_references.json`, the commands `python3 tools/catalogue_stats.py targets` prints; they reproduce the tables in [reference.md](reference.md) band for band).
 
 None of these settings has been used on a track.
 

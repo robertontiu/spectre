@@ -23,7 +23,7 @@ Genre config for [docs/steps/palette.md](../../steps/palette.md). A **light** st
 
 ## The pool: ranked candidates (docs/v2/instrument-research.md section 3)
 
-Rankings rest on licence, content and reviews; the measurement and blind A/B of V2 8.4 have not been run.
+Rankings rest on licence, content and reviews; the measurement and blind A/B of V2 8.4 have not been run. The JSON pool is `engine/genres/jazz_bigband/pool.json` (2026-12-01): every role is an own synth today (one `sax` or `brass` player per chair), and the sampled first choices are under its `wanted`.
 
 | Role | Ranked candidates |
 |---|---|

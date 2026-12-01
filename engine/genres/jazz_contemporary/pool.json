@@ -1,0 +1,26 @@
+{
+ "genre": "jazz_contemporary",
+ "_about": "The contemporary jazz pool (docs/genres/jazz_contemporary/palette.md; librarian: docs/v2/instrument-research.md section 3, `jazz_contemporary`). Every role is an own synth today; the librarian's sampled first choices are under `wanted`. The electric piano, electric bass and pad belong to the `groove` strand only (palette.cast).",
+ "instruments": [
+  {"role": "piano", "def": "synth.jazzpiano"},
+  {"role": "upright_bass", "def": "synth.upright"},
+  {"role": "kit", "def": "synth.jazzkit"},
+  {"role": "archtop_guitar", "def": "synth.archtop"},
+  {"role": "lead_sax", "def": "synth.sax", "override": {"synth": {"voice": "tenor"}}},
+  {"role": "electric_piano", "def": "synth.ep"},
+  {"role": "electric_bass", "def": "synth.ebass"},
+  {"role": "electric_guitar_clean", "def": "synth.cleanguitar"},
+  {"role": "synth_pad", "def": "synth.pad"}
+ ],
+ "wanted": [
+  {"role": "piano", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): salamander_grand > headroom_piano > vcsl > iowa_mis > own synth; none is a bank definition yet. The own jazzpiano stays until the A/B (V2 8.4)"},
+  {"role": "upright_bass", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): meatbass > sneakybass > vsco2ce > iowa_mis > own synth; not yet bank definitions"},
+  {"role": "kit", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): sticks virtuosity_drums > drskit > naked_drums; brushes swirly_drums > drskit. No sampled kit is a bank definition yet; the own brush sweep is synthesized noise (LESSONS.md, the top end), so brushes are the weakest piece"},
+  {"role": "archtop_guitar", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): shinyguitar > black_green_guitars > own synth; not yet bank definitions"},
+  {"role": "room_reverb", "why": "missing", "note": "librarian (docs/v2/instrument-research.json `pools`): aachen_air > voxengo_ir (small-room impulse responses); a mix return, not a pool instrument: the bank has no impulse-response definitions, the engine reverb stands in"},
+  {"role": "electric_piano", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): jrhodes3d > greg_sullivan_ep > own synth; not yet bank definitions"},
+  {"role": "electric_bass", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): freepats_ebass > growlybass > black_blue_basses > own synth"},
+  {"role": "electric_guitar_clean", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): black_green_guitars > freepats_eguitar > emilyguitar > own synth"},
+  {"role": "aux_percussion", "why": "missing", "note": "librarian (docs/v2/instrument-research.json `pools`): vcsl > freepats_world_perc; not yet bank definitions, and the bank has no own-synth percussion kit"}
+ ]
+}

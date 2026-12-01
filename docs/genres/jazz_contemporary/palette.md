@@ -4,7 +4,7 @@ Adds to [docs/steps/palette.md](../../steps/palette.md). A **light** step ([work
 
 ## Roles and the pool
 
-The JSON pool is written later; these are the roles and the librarian's ranked candidates ([instrument-research.md](../../v2/instrument-research.md) section 3, `jazz_contemporary`; rankings from licence, content and reviews only, not yet measured). `own_synth` first means the engine's own instrument is expected to stay.
+The JSON pool is `engine/genres/jazz_contemporary/pool.json` (2026-12-01): every role is an own synth today, and each sampled first choice below is listed under its `wanted` until it is a bank definition and has passed the A/B of V2 8.4. Below are the roles and the librarian's ranked candidates ([instrument-research.md](../../v2/instrument-research.md) section 3, `jazz_contemporary`; rankings from licence, content and reviews only, not yet measured). `own_synth` first means the engine's own instrument is expected to stay.
 
 | Role (EQ-map role) | Ranked candidates | Strand | Note |
 |---|---|---|---|

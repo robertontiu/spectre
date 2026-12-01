@@ -1,0 +1,92 @@
+{
+ "extends": "base",
+ "engine_genre": "jazz",
+ "_about": "Check settings of docs/genres/jazz_bigband/*.md ('Checks' tables, overrides, 'Checks needed'). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here.",
+ "checks": {
+  "brief.fields": ["error", {"strands": ["xmas"], "constraints_lines": 3}, "brief.md R2 (Wikipedia [V]; JAZZ.md): strand, the three constraints lines"],
+  "brief.in_genre_range": ["error", {"tempo_classes": [[60, 90], [100, 170], [200, 300]], "length": "3:00-3:45", "length_by_strand": {"xmas": "3:15-4:40"}}, "brief.md R1: ballad 60-90, medium 100-170, up 200-300; measured, edges hand-tuned"],
+  "tension.respiro_rise": ["off", null, "form.md: form.general.R7 off; a jazz valley is a quiet chorus, not a breakdown that must rise"],
+  "groove.syncopation_index": ["off", null, "groove.md: groove.general.R5 off; the time-keeping pattern is unsyncopated by design"],
+  "coherence.two_songs": ["warn", null, "form.md: combo control runs; untested here"],
+  "events.drought_bars": ["warn", null, "form.md: combo control runs; untested here"],
+  "events.highlight_drought": ["warn", null, "form.md: combo control runs; untested here"],
+  "clarity.low_end_owner": ["warn", {"sub_hz": 100, "kick_under_bass_db": 6}, "palette.md R4: bass and kick only below 100 Hz, kick 6 dB under (JAZZ.md); hand-tuned"],
+  "melody.range": ["error", {"span": 16}, "melody.md R1: at most 16 semitones; hand-tuned"],
+  "melody.phrase_rests": ["error", {"max_bars": 4, "rest16": 4}, "melody.md R3; hand-tuned"],
+  "form.energy_curve": ["warn", {"rho": 0.7, "span_lu": 6}, "form.md R4: span at least 6 LU; hand-tuned"],
+  "mix.returns_filtered": ["warn", {"hpf_min": 200}, "mix.md R2 (JAZZ.md)"],
+  "mix.width": ["warn", {"range_lu": [-14, -6]}, "mix.md mix.general.R11; hand-tuned, unmeasured"],
+  "mix.low_end_mono": ["error", {"below_hz": 80}, "mix.md: mono below 80 Hz (JAZZ.md)"],
+  "master.plr": ["warn", {"min": 9}, "master.md R2; hand-tuned, untested"],
+  "master.lra": ["warn", {"range": [4, 10]}, "master.md R2; hand-tuned, untested"],
+  "master.limiter_gr": ["warn", {"keep_db": 7}, "master.md R3; shared, untested"],
+  "master.eq_at_limit": ["error", {"min_hz": 40}, "master.md: counted from 40 Hz up, as in jazz_swing_combo (control-run1-analysis.md)"],
+  "master.low_end_mono": ["error", {"min_corr": 0.9}, "master.md: below 80 Hz, at least 0.9"],
+  "spectrum.target_dev": ["warn", {"min_hz": 40}, "mix.md mix.general.R1: regions under 40 Hz not counted"]
+ },
+ "steps": {
+  "palette": {
+   "palette.ensemble_size": ["error", {"players": [10, 18], "max_leads": 2, "max_compers": 2}, "palette.md R1 (Wikipedia [V]): 10-18 players; the 3-per-section minimum is not measured; hand-tuned"],
+   "palette.section_spread": ["warn", null, "palette.md R2 (instrument-research.md); hand-tuned"],
+   "clarity.noise_bed": ["warn", null, "palette.md R3: combo sessions 022, 023; untested here"]
+  },
+  "harmony": {
+   "harmony.chorus_form": ["error", null, "harmony.md R1 (Wikipedia [V])"],
+   "harmony.given_roots": ["error", {"share": 0.9}, "harmony.md R2 (JAZZ.md); hand-tuned"],
+   "harmony.colour_share": ["warn", {"share": 0.8}, "harmony.md R3 (JAZZ.md); hand-tuned"]
+  },
+  "melody": {
+   "melody.section_rhythm_match": ["warn", {"share": 0.75}, "melody.md R2; hand-tuned"],
+   "melody.sounding_share": ["warn", {"head": 0.85}, "melody.md R3; hand-tuned"]
+  },
+  "form": {
+   "form.chorus_grid": ["error", null, "form.md R1 (Wikipedia [V])"],
+   "form.high_point": ["error", null, "form.md R2: three sources [V]; start position hand-tuned"],
+   "form.chorus_change": ["error", {"min_fields": 1}, "form.md R3 (scoredchanges.com [V]); hand-tuned"],
+   "form.recap_partial": ["warn", null, "form.md R5 (scoredchanges.com [V])"]
+  },
+  "groove": {
+   "groove.figures_caught": ["warn", null, "groove.md R2 (Yamaha [V]); hand-tuned"],
+   "groove.time_continues": ["warn", null, "groove.md R3 (Yamaha [V])"],
+   "groove.feathered_kick": ["warn", {"max_vel": 0.35}, "groove.md R4 (Riley); hand-tuned"],
+   "groove.backbeat": ["warn", {"max_vel": 0.5}, "groove.md R5: combo sessions; hand-tuned"],
+   "groove.fill_rate": ["warn", {"per8": 2}, "groove.md R6: at most 2 per 8 bars outside the shout; hand-tuned"],
+   "groove.pattern_variety": ["warn", null, "groove.md R7: combo control runs; hand-tuned"],
+   "groove.tools_match_form": ["error", null, "groove.md R8 (JAZZ.md)"],
+   "clarity.masked_share": ["off", null, "groove.md: the bass is written in Parts"],
+   "bass.follows_chart": ["off", null, "groove.md: the bass is written in Parts; parts.md R5 applies there"],
+   "ledger.tempo_key_lock": ["off", null, "groove.md: the Song block holds the tempo and key lock"]
+  },
+  "parts": {
+   "parts.concerted": ["warn", null, "parts.md R1 (Wikipedia; Rogers [V]); hand-tuned"],
+   "parts.lead_on_top": ["error", null, "parts.md R2 (Rogers [V])"],
+   "parts.horn_rest": ["warn", null, "parts.md R3 (scoredchanges.com [V]); hand-tuned"],
+   "parts.background_density": ["warn", null, "parts.md R4 (Mossman [V]); hand-tuned"],
+   "bass.walking": ["warn", null, "parts.md R5: combo control brief [R]"],
+   "bass.follows_chart": ["error", {"share": 0.95}, "parts.md R5: root on beat 1 at 95%; combo control brief [R]"],
+   "parts.comp_density": ["warn", null, "parts.md R7 (JAZZ.md); hand-tuned"]
+  },
+  "performance": {
+   "performance.offbeat_lock": ["error", null, "performance.md R1 (JAZZ.md); hand-tuned"],
+   "performance.section_together": ["warn", null, "performance.md R2; hand-tuned"],
+   "performance.figure_lock": ["warn", null, "performance.md R3; hand-tuned"],
+   "melody.sounding_share": ["warn", {"solo": 0.9}, "performance.md R4: combo control runs"],
+   "melody.eighth_run": ["error", {"max": 8}, "performance.md R4: combo control runs"],
+   "performance.solo_peak": ["error", null, "performance.md R5 (Rogers [V])"],
+   "performance.section_dynamics": ["warn", null, "performance.md R6; hand-tuned"]
+  },
+  "mix": {
+   "mix.bus_comp": ["error", {"max_ratio": 3, "max_gr_db": 4}, "mix.md R1 (JAZZ.md); hand-tuned"],
+   "mix.space_count": ["warn", {"max_returns": 2}, "mix.md R2 (JAZZ.md)"],
+   "mix.section_balance": ["warn", null, "mix.md R3; hand-tuned"],
+   "mix.lead_level": ["warn", {"range_db": [1, 3]}, "mix.md R4: lead +1 to +3 dB (Gerdes & Siedenburg); the 6 dB soloist-over-backgrounds part is not measured; hand-tuned"],
+   "mix.level_budget": ["error", {"max_db": 3}, "mix.md R5 (control-run1-analysis.md)"],
+   "clarity.noise_bed": ["warn", null, "mix.md R6: combo sessions; untested here"],
+   "mix.peak_outlier": ["warn", {"max_db": 4}, "mix.md R7: combo sessions; hand-tuned"]
+  },
+  "holistic": {
+   "form.high_point": ["error", null, "holistic.md R1: as in form.md"],
+   "parts.horn_rest": ["warn", null, "holistic.md R1: as in parts.md"]
+  }
+ }
+}

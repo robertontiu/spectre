@@ -4,7 +4,7 @@ Adds to [docs/steps/master.md](../../steps/master.md). Measurements, curves and 
 
 ## Settings per strand
 
-To be written into `engine/genres.json` under a `jazz_contemporary` key by the engineering pass (this research does not edit `engine/`).
+Written into `engine/genres.json` as strands of the `jazz` genre: `contemporary` (acoustic) and `contemporary_groove` in `master_by_strand` (the genre's `checks.json` sets `engine_genre: jazz`, as `jazz_swing_combo` does). Master with `--genre jazz --strand <name>`, or `release: {"genre": "jazz", "strand": ...}` in the master layer.
 
 | `strand` | Target curve | LUFS | TP | `eq` | `translate` | `mono_below` | Dynamics path | Basis |
 |---|---|---|---|---|---|---|---|---|
@@ -12,7 +12,7 @@ To be written into `engine/genres.json` under a `jazz_contemporary` key by the e
 | `groove` | `jazz_contemporary_groove` (9 albums, 99 tracks, 2007-2020) | **-15.5** | -1 | 0.4 | 0.2 | 100 | `keep` (see R3) | measured median -15.7 (-16.7 to -13.9); dynamic complexity 4.9 (3.8-6.0); mono point hand-tuned |
 
 - **One level for both strands.** Their medians differ by 0.3 LU, inside the ±1-2 dB uncertainty of the estimate; the pooled median of the 221 tracks is -15.5.
-- **The two target curves do not exist in `engine/targets.json` yet.** `python3 tools/catalogue_stats.py targets --run` builds them from `data/catalogue_references.json` and adds them. No existing target is a fair stop-gap. `jazz_combo` has 6-9 dB less at 63-100 Hz than the acoustic strand's records (8-10.5 dB less than the groove strand's). `rock_2015` is 5-7 dB brighter than the acoustic strand at 2-10 kHz and has 5-5.5 dB less at 50-100 Hz; for the groove strand it is the nearest existing curve (1.5-3.5 dB brighter at 2-10 kHz, 5-8.5 dB less below 100 Hz). A master made before the curves are added must say which curve it used (R2).
+- **The two target curves are in `engine/targets.json`** (built 2026-12-01 with `tools/refcurve.py catalogue` from `data/catalogue_references.json`, the commands `python3 tools/catalogue_stats.py targets` prints; they reproduce the tables in [reference.md](reference.md) band for band).
 - None of these settings has been used on a track.
 
 ## Shared rules, configured

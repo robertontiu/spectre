@@ -113,6 +113,17 @@ New check ids here: `palette.section_spread`, `form.high_point`, `form.recap_par
 
 Shared checks changed: `coherence.two_songs`, `events.drought_bars`, `events.highlight_drought` to `warn` (form.md; by inference from the combo); `tension.respiro_rise` and `groove.syncopation_index` off; `groove.roll_rate` `warn`; `master.eq_at_limit` and `spectrum.target_dev` from 40 Hz up (master.md; by inference); `form.simultaneous_roles` and `clarity.lowmid_crowd` raised in tutti sections.
 
+## Engine wiring (2026-12-01)
+
+`engine/genres/jazz_bigband/` holds `workflow.json`, `checks.json` (every rule's check at the threshold of its step config; `engine_genre: jazz`) and `pool.json` (own synths; the sampled candidates under `wanted`). The new check ids live in `engine/checks/genre_jazz.py` (tests: `tools/test_checks_jazz.py`). The master is the `jazz` genre's strand `bigband` (or `xmas`) in `engine/genres.json`.
+
+**Declarations the checks read.** Where a step config names a field such as `function: comp`, `counter`, `harmonised` or a section `texture`, the producer writes it as a mark of the owning layer, not as a track key (a track key outside the layer's own keys is refused by the layer split):
+
+- Palette: `palette.marks.sections` (`{"sax": ["alto1", ...], "trumpet": [...], "trombone": [...]}`, the lead chair first, or `{"chairs", "lead", "spread_ms"}`).
+- Form: per section in `form.marks.sections`, `texture` (`tutti`, `shout`, `soli`, `section`, `solo`), `backgrounds`, `high_point`, `energy`, `recap`.
+- Parts: `parts.marks.figures` (`[{"sec", "bar", "beat"}]`, the ensemble figures the drums catch).
+The full list, with formats, is the docstring of `engine/checks/genre_jazz.py`.
+
 ## Open issues
 
 1. **No track, no calibration.** Every hand-tuned value is a first guess; the PLR, LRA and limiter floors, the width range, the role and low-mid caps in tuttis and all section checks need the first track's measurements.

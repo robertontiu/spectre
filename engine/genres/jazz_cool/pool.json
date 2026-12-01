@@ -1,0 +1,34 @@
+{
+ "genre": "jazz_cool",
+ "_about": "The cool jazz pool (docs/genres/jazz_cool/palette.md; librarian: docs/v2/instrument-research.md section 3, `jazz_cool`). Every role is an own synth today; the librarian's sampled first choices are under `wanted`. Lead saxes stay the own `sax` by the librarian's ranking. No sampled horn has legato or scoops, and no section recordings exist: pairs are built from solo instruments.",
+ "instruments": [
+  {"role": "piano", "def": "synth.jazzpiano"},
+  {"role": "upright_bass", "def": "synth.upright"},
+  {"role": "kit", "def": "synth.jazzkit"},
+  {"role": "archtop_guitar", "def": "synth.archtop"},
+  {"role": "lead_alto_sax", "def": "synth.sax", "override": {"synth": {"voice": "alto"}}},
+  {"role": "lead_tenor_sax", "def": "synth.sax", "override": {"synth": {"voice": "tenor"}}},
+  {"role": "trumpet", "def": "synth.brass", "override": {"synth": {"section": "trumpet", "players": 1}}},
+  {"role": "trombone", "def": "synth.brass", "override": {"synth": {"section": "trombone", "players": 1}}},
+  {"role": "french_horn", "def": "synth.brass", "override": {"synth": {"section": "horn", "players": 1}}},
+  {"role": "tuba", "def": "synth.brass", "override": {"synth": {"section": "tuba", "players": 1}}},
+  {"role": "flute", "def": "synth.woodwind", "override": {"synth": {"instrument": "flute"}}},
+  {"role": "vibraphone", "def": "synth.vibraphone"}
+ ],
+ "wanted": [
+  {"role": "piano", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): salamander_grand > headroom_piano > vcsl > iowa_mis > own synth; none is a bank definition yet. The own jazzpiano stays until the A/B (V2 8.4)"},
+  {"role": "upright_bass", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): meatbass > sneakybass > vsco2ce > iowa_mis > own synth; not yet bank definitions"},
+  {"role": "kit", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): sticks virtuosity_drums > drskit > naked_drums; brushes swirly_drums > drskit. No sampled kit is a bank definition yet; the own brush sweep is synthesized noise (LESSONS.md, the top end), so brushes are the weakest piece"},
+  {"role": "archtop_guitar", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): shinyguitar > black_green_guitars > own synth; not yet bank definitions"},
+  {"role": "room_reverb", "why": "missing", "note": "librarian (docs/v2/instrument-research.json `pools`): aachen_air > voxengo_ir (small-room impulse responses); a mix return, not a pool instrument: the bank has no impulse-response definitions, the engine reverb stands in"},
+  {"role": "trumpet_harmon_mute", "why": "missing", "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > own synth; the own `brass` has no mute: the harmon-muted trumpet, the genre's most recognisable sound (palette.md R8), has no model"},
+  {"role": "trumpet", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`) (swing combo's lead trumpet row): vsco2ce > iowa_mis > own synth; the own trumpet is an orchestral model"},
+  {"role": "baritone_sax", "why": "missing", "note": "librarian (docs/v2/instrument-research.json `pools`): bear_sax > mtg_solo_sax; the own `sax` has tenor and alto voices only"},
+  {"role": "french_horn", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > iowa_mis; not yet bank definitions"},
+  {"role": "tuba", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): war_tuba > vsco2ce > iowa_mis; the own tuba is the worst-fitted brass model (MANUAL.md)"},
+  {"role": "trombone", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > iowa_mis; not yet bank definitions"},
+  {"role": "flute", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): vsco2ce > iowa_mis; the own `woodwind` flute is fitted at one dynamic"},
+  {"role": "vibraphone", "why": "weak", "note": "librarian (docs/v2/instrument-research.json `pools`): vcsl > iowa_mis > own synth; not yet bank definitions"},
+  {"role": "flugelhorn", "why": "missing", "note": "librarian (docs/v2/instrument-research.json `pools`): own synth only; no flugelhorn model or library: a soft trumpet stands in (instrument-research.md section 4)"}
+ ]
+}

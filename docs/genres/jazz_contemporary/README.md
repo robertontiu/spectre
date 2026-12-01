@@ -64,11 +64,24 @@ Roles, the librarian's ranked candidates and the gaps are in [palette.md](palett
 
 `palette.cast`, `groove.meter_grouping`, `groove.grouping_cued`, `groove.cycle_alignment`, `harmony.cycle_fit`, `harmony.modal_clean`, `melody.matches_form`, `parts.doubling_exact`, `parts.low_register_clear`, `performance.swing_recipe`, `performance.solo_density`, `mix.bus_dynamics`, `mix.timing_untouched`. Each is specified in the "Checks needed" table of its step config. Six of them have the same id and meaning as in `jazz_cool` (`palette.cast`, `melody.matches_form`, `performance.swing_recipe`, `performance.solo_density`, `mix.bus_dynamics`, `mix.timing_untouched`), with this genre's thresholds.
 
+## Engine wiring (2026-12-01)
+
+`engine/genres/jazz_contemporary/` holds `workflow.json`, `checks.json` (every rule's check at the threshold of its step config; `engine_genre: jazz`) and `pool.json` (own synths; the sampled candidates under `wanted`). The new check ids live in `engine/checks/genre_jazz.py` (tests: `tools/test_checks_jazz.py`). The master is the `jazz` genre's strands `contemporary` and `contemporary_groove` in `engine/genres.json`.
+
+**Declarations the checks read.** Where a step config names a field such as `function: comp`, `counter`, `harmonised` or a section `texture`, the producer writes it as a mark of the owning layer, not as a track key (a track key outside the layer's own keys is refused by the layer split):
+
+- Palette: `palette.marks.function` and `palette.marks.chordal` as in `jazz_cool`; the `strand` in the brief.
+- Groove: `groove.marks.meter` (`{section, pattern, chart or "*": {"meter": "7/8", "grouping": [2, 2, 3], "layers", "realign", "phrase", "incomplete"}}` or `"7/8 2+2+3"`); pulses are counted from the section's start, since an engine bar is always four beats.
+- Harmony and form: `modal: true` on a section form in `harmony.marks.sections` (or on the form section), and `feel` (`straight` or `swing`) per section in `form.marks.sections`.
+- Melody: `melody.marks.form` (`{pattern: chart}`) and `melody.marks.pickup`.
+- Parts: `parts.marks.doubles` (`{track: source track}`).
+The full list, with formats, is the docstring of `engine/checks/genre_jazz.py`.
+
 ## Open issues
 
 1. **The workflow is drafted, not run.** The `cycle` merge and the bass in Groove are inferences from sourced facts. Where solos fall and what they run over is not in the sources read.
 2. **The engine has no meter.** A pattern bar is four beats; odd meters and layered cycles are written on step grids across bars, and every check that counts bars (`form.bar_counts`, `harmony.phrase_grid`, `events.*`, `loops.run_bars`) counts engine bars today. This genre needs a meter and grouping field in the groove and form layers, and checks that count in pulses. Until then it is the genre most likely to fail mechanically for reasons that are not musical.
-3. **The targets are not in the engine.** `jazz_contemporary_acoustic` and `jazz_contemporary_groove` must be added to `engine/targets.json` (`python3 tools/catalogue_stats.py targets --run`) and a `jazz_contemporary` entry to `engine/genres.json`. No width, PLR, LRA or true-peak measurement exists: those thresholds are hand-tuned. Nothing after 2020 is measured.
+3. **The targets are in the engine, untested on a track.** `jazz_contemporary_acoustic` and `jazz_contemporary_groove` are in `engine/targets.json` (2026-12-01) and the masters are the `jazz` genre's strands `contemporary` and `contemporary_groove` in `engine/genres.json` ([master.md](master.md)): `checks.json` keeps `engine_genre: jazz`, so there is no separate `jazz_contemporary` engine genre. No width, PLR, LRA or true-peak measurement exists: those thresholds are hand-tuned. Nothing after 2020 is measured.
 4. **EQ-map roles** `lead`, `ep`, `pad`, `perc` and the electric bass have hand-tuned rows; `engine/eqmaps.json` needs a `jazz_contemporary` map in which `kick` is a low-end role.
 5. **No timing data for the straight feel.** v1's swing numbers rest on published measurements; for straight-eighth jazz time-keeping none was found, so every placement value for straight sections is hand-tuned.
 6. **The chord language rests on one book cited from memory** (Levine 1995). A sourced pass on modal and non-functional harmony in this repertoire is owed.

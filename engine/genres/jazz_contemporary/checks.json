@@ -1,0 +1,69 @@
+{
+ "extends": "base",
+ "engine_genre": "jazz",
+ "_about": "Check settings of docs/genres/jazz_contemporary/*.md ('Checks' tables, overrides, 'Checks needed'). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. Where a doc gives a value per strand and the check takes one value, the acoustic value is set and the reason names the groove one.",
+ "checks": {
+  "brief.fields": ["error", {"strands": ["acoustic", "groove"]}, "brief.md R1: strand, ensemble, feel, meter_idea"],
+  "brief.in_genre_range": ["error", {"tempo": [80, 200], "length": "4:10-7:20", "length_by_strand": {"groove": "4:00-6:30"}}, "brief.md brief.general.R4: length measured; tempo hand-tuned"],
+  "tension.respiro_rise": ["off", null, "form.md: form.general.R7 off; shared default"],
+  "groove.syncopation_index": ["warn", null, "groove.md groove.general.R5: 4/4 sections only; warn"],
+  "melody.chord_fit": ["warn", {"share": 0.6}, "harmony.md harmony.general.R6, melody.md melody.general.R4, performance.md performance.general.R9: at least 60%; hand-tuned"],
+  "melody.range": ["warn", {"span": 24}, "melody.md melody.general.R1: 24 semitones for keys, guitar, vibraphone (19 for winds is not modelled per lead); hand-tuned"],
+  "melody.phrase_rests": ["error", {"max_bars": 8, "rest16": 4}, "melody.md melody.general.R5: 8 bars (4 for winds is not modelled per lead); hand-tuned"],
+  "form.energy_curve": ["warn", {"rho": 0.7, "span_lu": 6}, "form.md form.general.R3: span at least 6 LU; hand-tuned"],
+  "events.drought_bars": ["warn", null, "form.md form.general.R6: not calibrated on this genre"],
+  "events.highlight_drought": ["warn", null, "form.md form.general.R6: not calibrated on this genre"],
+  "loops.run_bars": ["warn", {"max_bars": 12}, "form.md and groove.md form.general.R6, groove.general.R10: over 12 bars; not calibrated on this genre"],
+  "form.simultaneous_roles": ["warn", {"max_roles": 5}, "form.md form.general.R8; hand-tuned"],
+  "groove.microtiming_range": ["error", {"sd_ms": 12, "max_ms": 30}, "groove.md groove.general.R2; hand-tuned"],
+  "parts.voice_motion": ["warn", {"max_mean": 3}, "parts.md parts.general.R7: at most 3 semitones; hand-tuned"],
+  "parts.chart_fidelity": ["error", {"share": 0.9}, "parts.md parts.general.R3: 90% of spans; hand-tuned"],
+  "parts.parallels": ["off", null, "parts.md: parts.general.R9 not applied here"],
+  "performance.timing_feel": ["error", {"placement_ms": [-5, 40], "sd_ms": [4, 15], "max_ms": 40}, "performance.md performance.general.R2: straight -5 to +15 ms, swing +15 to +40 ms (one range here covers both), SD 4-15 ms, max 40 ms; hand-tuned"],
+  "performance.ornament_density": ["warn", {"band": [0, 0.15]}, "performance.md performance.general.R6: 0-15%; hand-tuned"],
+  "performance.loudness_span": ["warn", {"min_lu": 6}, "performance.md performance.general.R7: at least 6 LU; hand-tuned"],
+  "mix.returns_filtered": ["warn", {"hpf_min": 150}, "mix.md mix.general.R10: at least 150 Hz; hand-tuned"],
+  "mix.low_end_mono": ["error", {"below_hz": 80}, "mix.md mix.general.R4: 80 Hz acoustic (100 Hz groove); hand-tuned"],
+  "mix.lead_level": ["warn", {"range_db": [0, 3]}, "mix.md mix.general.R7: 0 to +3 dB in theme sections; hand-tuned"],
+  "mix.width": ["warn", {"range_lu": [-16, -8]}, "mix.md mix.general.R11: -16 to -8 LU acoustic (-14 to -6 groove); hand-tuned, unmeasured"],
+  "clarity.crest": ["warn", {"min_db": 10}, "mix.md mix.general.R12: 10 dB acoustic (8 dB groove); hand-tuned"],
+  "mix.eq_extreme": ["warn", {"max_db": 4}, "mix.md mix.general.R13: 4 dB acoustic (6 dB groove); hand-tuned"],
+  "clarity.masked_share": ["error", {"lead_max": 0.35}, "mix.md mix.general.R2: lead 35%; hand-tuned"],
+  "spectrum.target_dev": ["warn", {"region_db": 4, "top_deficit_db": 3, "top_from_hz": 1000}, "mix.md mix.general.R1 (4 dB per region); master.md master.general.R4: at most 3 dB at 1-16 kHz; hand-tuned"],
+  "master.plr": ["warn", {"min": 14}, "master.md master.general.R5: 14 dB acoustic (12 dB groove); hand-tuned"],
+  "master.low_end_mono": ["error", {"min_corr": 0.9}, "master.md master.general.R7; hand-tuned"],
+  "master.width": ["warn", {"range_lu": [-16, -8]}, "master.md master.general.R9: by strand, acoustic shown; hand-tuned, unmeasured"]
+ },
+ "steps": {
+  "palette": {
+   "palette.cast": ["error", {"players": [3, 6], "max_compers": 1, "forbid": ["ep", "epiano", "pad", "sub", "ebass"], "forbid_strand": "acoustic"}, "palette.md R1: 3-6 players; no ep, pad, sub or electric bass in acoustic unless named in the brief"]
+  },
+  "groove": {
+   "groove.meter_grouping": ["error", null, "groove.md R1 (Orco; Schumann)"],
+   "groove.grouping_cued": ["warn", null, "groove.md R2 (Orco); share hand-tuned"],
+   "groove.cycle_alignment": ["error", null, "groove.md R3; limits hand-tuned"],
+   "bass.follows_chart": ["warn", {"share": 0.6}, "groove.md R7, groove.general.R9: at least 60%; hand-tuned"],
+   "clarity.masked_share": ["warn", {"bass_max": 0.45}, "groove.md groove.general.R8: bass against kick at most 45%"]
+  },
+  "harmony": {
+   "harmony.cycle_fit": ["error", null, "harmony.md R1 (Schumann)"],
+   "harmony.modal_clean": ["warn", null, "harmony.md R2 (Levine via the shared doc)"]
+  },
+  "melody": {
+   "melody.matches_form": ["error", {"mode": "cycle"}, "melody.md R1: V2 2.1"]
+  },
+  "parts": {
+   "parts.doubling_exact": ["error", null, "parts.md R1; hand-tuned"],
+   "parts.low_register_clear": ["warn", null, "parts.md R2; hand-tuned"],
+   "bass.follows_chart": ["off", null, "parts.md: the bass is written in the cycle block (groove layer); parts.general.R4 not applied here"]
+  },
+  "performance": {
+   "performance.swing_recipe": ["warn", {"straight_max": 0.54}, "performance.md R1 (reference.md); tolerances hand-tuned"],
+   "performance.solo_density": ["warn", {"chorus_max": null, "solo_range": [2.0, 6.0]}, "performance.md R2: Weimar measurement of neighbouring styles; quantile choice hand-tuned"]
+  },
+  "mix": {
+   "mix.bus_dynamics": ["error", {"strands": {"acoustic": {"sidechain": "any", "max_ratio": 2, "max_gr_db": 3, "limiter": "catch", "limiter_max_db": 1}, "groove": {"max_ratio": 4, "max_gr_db": 4, "drum_bus_ok": true, "limiter": "bypass"}}}, "mix.md R1; hand-tuned"],
+   "mix.timing_untouched": ["error", null, "mix.md R3 (reference.md)"]
+  }
+ }
+}

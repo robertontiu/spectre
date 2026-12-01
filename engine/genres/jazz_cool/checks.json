@@ -1,0 +1,81 @@
+{
+ "extends": "base",
+ "engine_genre": "jazz",
+ "_about": "Check settings of docs/genres/jazz_cool/*.md ('Checks' tables, overrides, 'Checks needed'). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here.",
+ "checks": {
+  "brief.fields": ["error", {"strands": ["classic"]}, "brief.md R1: strand null or classic; the ensemble's size and chordal are measured by palette.cast"],
+  "brief.in_genre_range": ["error", {"tempo": [60, 240], "length": "4:00-6:40", "length_by_strand": {"classic": "3:05-5:20"}}, "brief.md brief.general.R4: measured (reference.md)"],
+  "tension.respiro_rise": ["off", null, "form.md: form.general.R7 off; a jazz valley is a quiet chorus, not a breakdown that must rise"],
+  "groove.syncopation_index": ["off", null, "groove.md: groove.general.R5 off; the time-keeping pattern is unsyncopated by design"],
+  "parts.parallels": ["off", null, "parts.md: parts.general.R9 off; harmonised horn lines move in parallel by design"],
+  "clarity.role_empty": ["error", {"core": ["bass", "ride", "lead"]}, "palette.md palette.general.R3: core roles bass, ride, lead"],
+  "clarity.low_end_owner": ["warn", {"sub_hz": 100, "min_down_db": 12}, "palette.md palette.general.R5: non-bass stems 12 dB down below 100 Hz; hand-tuned"],
+  "harmony.rhythm": ["error", {"max_changes_per_bar": 2}, "harmony.md harmony.general.R4: at most 2 changes per bar; hand-tuned"],
+  "melody.chord_fit": ["warn", {"share": 0.7}, "harmony.md harmony.general.R6, melody.md melody.general.R4, performance.md performance.general.R9: at least 70%; hand-tuned"],
+  "melody.phrase_rests": ["error", {"max_bars": 4, "rest16": 4}, "melody.md melody.general.R5: wind leads at most 4 bars without a one-beat rest; hand-tuned"],
+  "form.energy_curve": ["warn", {"rho": 0.7, "span_lu": 3}, "form.md form.general.R3: span at least 3 LU; hand-tuned"],
+  "events.drought_bars": ["warn", null, "form.md form.general.R6: not calibrated on swing"],
+  "events.highlight_drought": ["warn", null, "form.md form.general.R6: not calibrated on swing"],
+  "form.simultaneous_roles": ["warn", {"max_roles": 5}, "form.md form.general.R8; hand-tuned"],
+  "groove.microtiming_range": ["error", {"sd_ms": 10, "max_ms": 30}, "groove.md groove.general.R2; hand-tuned inside the sourced limits"],
+  "groove.velocity_levels": ["warn", {"levels": 3, "ghost": [0.15, 0.3]}, "groove.md groove.general.R4; hand-tuned (v1)"],
+  "groove.roll_rate": ["warn", null, "groove.md groove.general.R6: press and brush rolls are vocabulary"],
+  "parts.chart_fidelity": ["error", {"share": 0.95}, "parts.md parts.general.R3: 95% of spans (70% for the third with chordal none is not modelled); hand-tuned"],
+  "performance.timing_feel": ["error", {"placement_ms": [15, 40], "sd_ms": [0, 8], "max_ms": 60}, "performance.md performance.general.R2: placement +15 to +40 ms, SD at most 8 ms, max 60 ms; limits hand-tuned"],
+  "performance.ornament_density": ["warn", {"band": [0, 0.1]}, "performance.md performance.general.R6: 0-10%; hand-tuned"],
+  "performance.loudness_span": ["warn", {"min_lu": 3}, "performance.md performance.general.R7: at least 3 LU; hand-tuned"],
+  "mix.returns_filtered": ["warn", {"hpf_min": 200}, "mix.md R2 (Senior; White): high-pass at least 200 Hz"],
+  "clarity.masked_share": ["error", {"lead_max": 0.35}, "mix.md mix.general.R2: lead 35%; hand-tuned"],
+  "mix.low_end_mono": ["error", {"below_hz": 80}, "mix.md mix.general.R4: mono below 80 Hz; v1, hand-tuned"],
+  "mix.lead_level": ["warn", {"range_db": [0, 3]}, "mix.md mix.general.R7: lead 0 to +3 dB in head sections; hand-tuned"],
+  "mix.width": ["warn", {"range_lu": [-16, -8]}, "mix.md mix.general.R11; hand-tuned, unmeasured"],
+  "clarity.crest": ["warn", {"min_db": 10}, "mix.md mix.general.R12; hand-tuned"],
+  "mix.eq_extreme": ["warn", {"max_db": 4}, "mix.md mix.general.R13; hand-tuned"],
+  "spectrum.target_dev": ["warn", {"region_db": 4, "top_deficit_db": 3, "top_from_hz": 1000}, "mix.md mix.general.R1 (4 dB per region); master.md master.general.R4: at most 3 dB at 1-16 kHz; hand-tuned"],
+  "master.plr": ["warn", {"min": 14}, "master.md master.general.R5; hand-tuned"],
+  "master.low_end_mono": ["error", {"min_corr": 0.9}, "master.md master.general.R7: below 80 Hz, at least 0.9; v1, hand-tuned"],
+  "master.width": ["warn", {"range_lu": [-16, -8]}, "master.md master.general.R9; hand-tuned, unmeasured"]
+ },
+ "steps": {
+  "palette": {
+   "palette.cast": ["error", {"players": [3, 9], "max_compers": 1, "chordal": ["piano", "guitar", "vibraphone", "none"]}, "palette.md R1 (Carnegie Hall; Levine via reference.md)"]
+  },
+  "harmony": {
+   "harmony.chorus_form": ["error", {"lengths": [12, 16, 24, 32]}, "harmony.md R2 (Berliner)"]
+  },
+  "melody": {
+   "melody.tessitura": ["warn", {"scope": "head", "share": 0.8}, "melody.md R1: Weimar Jazz Database; share hand-tuned"],
+   "melody.matches_form": ["error", {"mode": "chorus"}, "melody.md R2: V2 2.1"]
+  },
+  "form": {
+   "form.section_share": ["warn", null, "form.md R1: at most 50% solo bars, at most 2 choruses (3 on a 12-bar form); Weimar measurement, share hand-tuned"],
+   "loops.run_bars": ["warn", null, "form.md form.general.R6: not calibrated on swing"]
+  },
+  "groove": {
+   "groove.swing_kit_roles": ["warn", null, "groove.md R1 (Riley via reference.md); hand-tuned"],
+   "groove.accent_density": ["warn", null, "groove.md R2; hand-tuned"],
+   "loops.run_bars": ["warn", {"max_bars": 8}, "groove.md groove.general.R10: on the kit alone, over 8 bars; PRODUCTION.md 4c, not calibrated on jazz"],
+   "clarity.masked_share": ["off", null, "groove.md: the bass is written in Parts"],
+   "bass.follows_chart": ["off", null, "groove.md: the bass is written in Parts; parts.general.R4 applies there"],
+   "ledger.tempo_key_lock": ["off", null, "groove.md: Harmony holds the tempo and key lock"]
+  },
+  "parts": {
+   "groove.feel_declared": ["error", null, "parts.md R1: the bass's placement against the ride's (Hofmann et al.); tolerance hand-tuned"],
+   "parts.bass_style": ["warn", null, "parts.md R1; hand-tuned"],
+   "parts.counter_independence": ["warn", null, "parts.md R2; hand-tuned"],
+   "parts.block_voicing": ["warn", null, "parts.md R3; hand-tuned"],
+   "melody.tessitura": ["warn", {"scope": "winds", "share": 0.8}, "parts.md R4: measured for saxophones and trumpet, others hand-tuned"],
+   "bass.follows_chart": ["warn", {"share": 0.6}, "parts.md parts.general.R4: at least 60% (75% with chordal none is not modelled); hand-tuned"]
+  },
+  "performance": {
+   "performance.swing_recipe": ["warn", null, "performance.md R1 (Friberg & Sundstrom; Nelias et al.); tolerance hand-tuned"],
+   "performance.solo_density": ["warn", null, "performance.md R2: Weimar measurement; quantile choice hand-tuned"],
+   "melody.tessitura": ["warn", {"scope": "solos", "share": 0.75}, "performance.md R3: Weimar measurement"]
+  },
+  "mix": {
+   "mix.bus_dynamics": ["error", null, "mix.md R1 (Senior; White via reference.md)"],
+   "mix.timing_untouched": ["error", null, "mix.md R4 (reference.md)"],
+   "clarity.low_end_owner": ["warn", {"sub_hz": 120, "kick_under_bass_db": 6}, "mix.md R3: kick at least 6 dB under the bass below 120 Hz; hand-tuned"]
+  }
+ }
+}

@@ -26,7 +26,7 @@ The reference arrangement (JAZZ.md "Census of a reference arrangement": a typica
 
 ## The pool: ranked candidates (librarian, docs/v2/instrument-research.md section 3)
 
-Rankings rest on licence, content and reviews; the measurement and blind A/B of V2 8.4 have not been run. `own_synth` is today's engine instrument. The JSON pool is written later.
+Rankings rest on licence, content and reviews; the measurement and blind A/B of V2 8.4 have not been run. `own_synth` is today's engine instrument. The JSON pool is `engine/genres/jazz_swing_combo/pool.json` (2026-12-01): every role is an own synth today; the sampled first choices are under its `wanted`.
 
 | Role | Ranked candidates | Engine instrument today |
 |---|---|---|

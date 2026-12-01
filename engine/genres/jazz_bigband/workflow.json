@@ -1,0 +1,21 @@
+{
+ "genre": "jazz_bigband",
+ "about": "Big band and crooner orchestra: the score model on jazz material. The tune arrives (or is written) as a lead sheet (Song = Harmony + Melody), the form plans the chart's roadmap and its high point, Parts writes the whole score (section voicings, backgrounds, solis, the shout), Groove writes the drums after the horns so the drummer sets their figures up, and the solos are played last inside slots the form made.",
+ "source": "docs/genres/jazz_bigband/workflow.md (proposed 2026-11-30; V2 2.2 has no row: V2 2.3 splits the genre as score-first with its own measured targets). B -> (P) -> Song[H+M] -> F -> A -> G -> X, then Mix -> Holistic -> Master; D skipped; loop-backs A -> H, A -> F, G -> A, X -> A, Mix -> A, Master -> Mix (Mossman; scoredchanges.com; Rogers; Yamaha SupportED). Priority: Melody, Form, Parts, Harmony, Performance, Groove, Palette, Mix, Master (positions 1 and the last two from V2 7.3, the rest inferred). Bass in Parts.",
+ "steps": ["brief", "palette", "song", "form", "parts", "groove", "performance", "mix", "holistic", "master"],
+ "merge": [{"id": "song", "steps": ["harmony", "melody"]}],
+ "light": ["palette"],
+ "either_order": [],
+ "skip": ["detail"],
+ "loops_back": [
+  {"from": "parts", "to": "harmony", "why": "a soli or the shout wants passing chords or a reharmonised chorus (Mossman)"},
+  {"from": "parts", "to": "form", "why": "the plan changes while writing: an interlude, a send-off, a longer or shorter shout (scoredchanges.com; Mossman)"},
+  {"from": "groove", "to": "parts", "why": "a figure the drums cannot set up, or two figures collide"},
+  {"from": "performance", "to": "parts", "why": "backgrounds too busy under a solo (Mossman)"},
+  {"from": "mix", "to": "parts", "why": "balance by orchestration: who plays, how many, in which register (PRODUCTION.md 2)"},
+  {"from": "master", "to": "mix", "why": "one peak the limiter has to take"}
+ ],
+ "priority": [["melody"], ["form"], ["parts"], ["harmony"], ["performance"], ["groove"], ["palette"], ["mix"], ["master"]],
+ "bass": "parts",
+ "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
+}

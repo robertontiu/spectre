@@ -82,7 +82,7 @@ The strands were separated before measuring, by instrumentation and feel; the me
 - **The acoustic strand's top** is like the vocal combo's (within 3 dB from 4 to 16 kHz) with 2 dB less at 2-2.5 kHz.
 - **The groove strand is brighter and deeper than the acoustic one**: 3 to 5.5 dB more from 2 kHz to 16 kHz, 3 to 6.5 dB more below 50 Hz. Against existing targets it lies between `rock_2015` (1.5-3.5 dB brighter than it at 2-10 kHz, 5-8.5 dB less below 100 Hz) and `hiphop_2015` (2-6.5 dB brighter at 2-10 kHz; lows within 3 dB from 50 Hz up).
 - **No existing target fits either strand.**
-- The two curves are **not yet in `engine/targets.json`** (this research pass does not edit `engine/`). `python3 tools/catalogue_stats.py targets --run` builds and adds them from the committed lists.
+- The two curves are in `engine/targets.json` (added 2026-12-01 by the engineering pass; rebuilt from the committed lists they match this table band for band). `python3 tools/catalogue_stats.py targets` prints the commands that build them from the committed lists.
 
 ## Mastering per strand
 
