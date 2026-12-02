@@ -1037,14 +1037,15 @@
    "severity": "warn",
    "params": {
     "min_lu": 4,
-    "keep_share": 0.5
+    "keep_share": 0.5,
+    "chorus_over_verse_lu": null
    },
    "source": "hand-tuned",
    "rules": [
     "performance.general.R7",
     "mix.general.R17"
    ],
-   "what": "short-term loudness span of the lead stem across phrases",
+   "what": "short-term loudness span of each lead track's stem across its phrases (the flattest lead's is the value); with chorus_over_verse_lu, each lead's choruses over its verses",
    "primary": "min_lu"
   },
   "performance.melody_intact": {

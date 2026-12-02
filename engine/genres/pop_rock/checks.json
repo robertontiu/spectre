@@ -214,7 +214,8 @@
   "performance.loudness_span": [
    "warn",
    {
-    "min_lu": 5
+    "min_lu": 5,
+    "chorus_over_verse_lu": 2
    },
    "performance.md R3; hand-tuned"
   ],

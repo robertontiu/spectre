@@ -217,6 +217,43 @@ def test_contour_dynamics_keep_the_sections():
     assert max(abs(v) for v in dn.values()) > 1.5, dn       # the gap the setting closes
 
 
+def _span_ctx(monkeypatch, levels):
+    """Two lead tracks over verse1, chorus1, verse2, chorus2 (8 s each at 120 bpm), one 5 s phrase in each section;
+    `levels` {track: [stem RMS per section]}."""
+    import numpy as np
+    hop, secs = 0.05, [("verse1", 0, 8), ("chorus1", 8, 16), ("verse2", 16, 24), ("chorus2", 24, 32)]
+    c = _ctx()
+    monkeypatch.setattr(A, "need", lambda ctx: None)
+    monkeypatch.setattr(c, "lead_tracks", lambda: list(levels))
+    monkeypatch.setattr(c, "notes", lambda kind="written", tracks=None: [
+        {"t": a + 1.0, "dur16": 40, "midi": 64} for _, a, _b in secs])     # 40 sixteenths at 120 bpm: 5 s
+    env = {t: np.repeat(np.asarray(v, float), int(8 / hop)).tolist() for t, v in levels.items()}
+    meta = {"rms_hop": hop, "stems_rms": env, "sections": [{"name": n, "start": a, "end": b} for n, a, b in secs]}
+    monkeypatch.setattr(c, "meta", lambda: meta)
+    return c
+
+
+def test_loudness_span_reads_each_lead(monkeypatch):
+    """030 (G6): a piano and a guitar 9 dB apart, each flat within 1 dB, read 9.4 LU on the pooled span and passed;
+    each lead's own span is the value now, and pop_rock's chorus-over-verse floor (performance.md R3: the chorus at
+    least 2 LU over the verse) fails a lead that does not rise. A lead that rises 6 dB in its choruses passes both."""
+    p = CF.effective("performance.loudness_span", "performance", "pop_rock")["params"]
+    assert p["min_lu"] == 5 and p["chorus_over_verse_lu"] == 2, p
+    q = 10 ** (-0.9 / 20)                                            # 0.9 dB
+    flat = {"piano": [0.1, 0.1 * q, 0.1, 0.1 * q], "gtr": [0.035, 0.035 / q, 0.035, 0.035 / q]}
+    r = RG.get("performance.loudness_span").fn(_span_ctx(monkeypatch, flat), "performance", p)
+    assert r["fail"] and r["value"] == 0.9, r
+    assert any(i.startswith("piano: 0.9 LU") for i in r["items"]), r["items"]
+    assert any(i.startswith("gtr: 0.9 LU") for i in r["items"]), r["items"]
+    assert any(i.startswith("piano: choruses") for i in r["items"]), r["items"]
+    up = 10 ** (6 / 20)
+    rise = {"piano": [0.05, 0.05 * up, 0.05, 0.05 * up], "gtr": [0.02, 0.02 * up, 0.02, 0.02 * up]}
+    r = RG.get("performance.loudness_span").fn(_span_ctx(monkeypatch, rise), "performance", p)
+    assert not r["fail"] and r["value"] == 6.0 and not r.get("items"), r
+    base = CF.effective("performance.loudness_span", "performance", "jazz_swing_combo")["params"]
+    assert base.get("chorus_over_verse_lu") is None                  # other genres: the span alone
+
+
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))
