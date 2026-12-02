@@ -510,11 +510,30 @@ def step_end(sdir, allow=(),tokens_in=None, tokens_out=None, cost_usd=None, note
             rep["handed_off"] = handed["id"]
             rep["warnings"].append(f"handed off: {handed['id']} to {handed['to']} is queued and {cur['unit']} runs "
                                    "again after it; these check failures stay for that run")
-    result = "pass" if rep["ok"] else "handed_off" if handed else "fail"
+    # a step that fails only its own checks on the last run the hard cap leaves cannot be fixed by another run of
+    # itself: it closes as "capped" and its failures become an open item (as the hard cap does for invalidation),
+    # so the pass can end and a later pass can fix them where they can be fixed (029: a remaster's last master run
+    # failed phone.top_end, which only the frozen holistic pass could fix, and the step stayed open with no exit)
+    capped = False
+    if not rep["ok"] and not handed and n_before_checks == 0 and runs_used(st) + 1 >= run_cap(st, wf):
+        capped = True
+        from . import queue as QU
+        Q = QU.load(sdir)
+        QU.add_open_item(Q, cur["unit"], ("failing checks on the last run the hard cap leaves: "
+                                          + "; ".join(rep["failures"]))[:400], "hard_cap",
+                         f"run{len(st['steps_run'])}", supersede="failing checks on the last run")
+        for it in Q["items"]:
+            if it["unit"] == cur["unit"] and it["status"] in ("running", "pending", "held"):
+                it["status"] = "dropped"
+        QU.save(sdir, Q)
+        rep["capped"] = True
+        rep["warnings"].append(f"capped: run {runs_used(st) + 1} of {run_cap(st, wf)} fails its checks; it closes "
+                               "without passing and the failures are an open item (hard_cap)")
+    result = "pass" if rep["ok"] else "handed_off" if handed else "capped" if capped else "fail"
     SC.add(S, kind="step", role="creative", result=result, note=note, tokens_in=tokens_in,
            tokens_out=tokens_out, cost_usd=cost_usd, **base)
     SC.save(P["scorecard"], S)
-    if rep["ok"] or handed:
+    if rep["ok"] or handed or capped:
         st["steps_run"].append(dict(cur, ended=_now(), result=result, allowed=list(allow) or None))
         st["current"] = None
         save_state(sdir, st)

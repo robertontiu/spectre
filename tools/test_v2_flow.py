@@ -730,6 +730,52 @@ def test_remaster_and_new_version():
 
 
 
+def test_last_run_failing_its_checks_closes_capped():
+    """029: a remaster's last master run (2 of 2) failed phone.top_end, which only the frozen holistic pass could fix;
+    step-end kept the step open with no exit (no run left, nothing to hand off to). The last run under the hard cap
+    closes as 'capped', its failures become an open item, and the pass ends so a remix pass can fix them."""
+    state = {"fail": False}
+
+    def reg(sdir, unit, steps, layers):
+        if unit != "master" or not state["fail"]:
+            return []
+        return [{"id": "phone.top_end", "result": "fail", "severity": "error", "message": "tag 1 +7.1 dB"}]
+
+    def block(s):
+        L = LG.load(os.path.join(s.sdir, "ledger.json"))
+        b = LG.new_block(L, "master", "master", "opus", 1, ["remaster"], [], ["phone.top_end for holistic"],
+                         {"version": "v009", "readout": "-"}, layers={})
+        LG.append(L, b)
+        LG.save(os.path.join(s.sdir, "ledger.json"), L)
+
+    s = _Sess(registry=reg)
+    try:
+        s.through("master")
+        s.retro_done()
+        RM.reopen(s.sdir, "master", "too loud", render="v009")
+        state["fail"] = True
+        SS.step_begin(s.sdir, "master")
+        block(s)
+        rep = SS.step_end(s.sdir)
+        assert not rep["ok"] and not rep.get("capped") and SS.load_state(s.sdir)["current"]   # run 1: stays open
+        SS.step_end(s.sdir, abort=True)
+        SS.step_begin(s.sdir, "master")
+        block(s)
+        rep = SS.step_end(s.sdir)                 # run 2 of 2: no run left
+        assert rep.get("capped") and not rep["ok"], rep
+        st = SS.load_state(s.sdir)
+        assert st["current"] is None and st["steps_run"][-1]["result"] == "capped"
+        assert any(o["unit"] == "master" and o["source"] == "hard_cap" and "phone.top_end" in o["text"]
+                   for o in s.Q()["open_items"])
+        nx = QU.next_action(s.sdir)
+        assert nx["action"] == "retro" and nx["terminal"]["action"] == "hard_cap", nx
+        s.retro_done()
+        r = RM.reopen(s.sdir, "holistic", "fix tag 1's top end")   # the fix's route is open
+        assert r["kind"] == "remix" and r["units"] == ["holistic", "master"]
+    finally:
+        s.close()
+
+
 def test_v2_state_goes_to_the_bucket_for_fetch():
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import upload_track as U
