@@ -1002,13 +1002,14 @@
      7
     ],
     "families": null,
-    "exempt_insts": []
+    "exempt_insts": [],
+    "onset_share": null
    },
    "source": "Prame 1994 for the rate. Control runs 024-027 (2026-12-01): 0.15 in the weakest, 1.0 in the other three; 0.6 and 600 ms stay hand-tuned",
    "rules": [
     "performance.general.R5"
    ],
-   "what": "long notes with a level curve, delayed vibrato or moving tone"
+   "what": "long notes with a level curve, delayed vibrato or moving tone; with onset_share, every vibrato (a bank lead's wheel vib, any family) starts after that share of its note"
   },
   "performance.ornament_density": {
    "steps": [

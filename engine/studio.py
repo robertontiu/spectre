@@ -1099,7 +1099,8 @@ def _inst_stage(name, tr, evs, holds, total_n, bpm):
         if autod:
             _warn_once(f"auto-bank-{name}", f"warning: track '{name}': section \"inst\" automation does not reach bank "
                        "instruments; ignored")
-        st_buf, pfx = BK.render_track(name, p, evs, total_n, bpm)
+        vib = {k[4:]: tr[k] for k in ("vib_onset", "vib_bloom") if tr.get(k) is not None}
+        st_buf, pfx = BK.render_track(name, dict(p, _vib=vib) if vib else p, evs, total_n, bpm)
         pfx = list(pfx or [])
     elif typ in DRUM_TYPES:
         fn = I.DRUMS[typ]

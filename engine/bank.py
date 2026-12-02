@@ -699,12 +699,37 @@ _ORDER = {"prog": 0, "cc": 1, "pw": 1, "ks_off": 2, "off": 3, "ks_on": 4, "on": 
 # note sounding at that moment, so they suit a single line). Names as on `sax`: `g-2`, `g+1`, `g=C5` a grace note
 # (the note starts at that pitch and moves to its own after PITCH["grace_s"], a hammer-on, pull-off or slide on the
 # same pick); `scoop`, `scoop-2` start below and rise (fast); `bend`, `bend-2` a string bend up into the note (picked
-# below, bent up); `fall`, `fall-3` and `doit`, `doit+2` leave the end; `vib`, `vib+30` vibrato (depth in cents).
+# below, bent up); `fall`, `fall-3` and `doit`, `doit+2` leave the end; `vib`, `vib+30` vibrato (depth in cents),
+# `vib+30@0.4` starting 0.4 s into the note, `vib@40%` after 40% of the note, `vib+30@0.4~0.3` blooming to its depth
+# over 0.3 s (a track's `vib_onset` and `vib_bloom` give the defaults for its plain `vib`: retro 030 G7, pop_rock R2
+# asks for the onset after a third of a held note).
 # Every time and depth here is hand-tuned [H]: no measurement of jazz-guitar bends or vibrato was found.
 PITCH = {"grace_s": 0.06, "grace_move_s": 0.012, "scoop_s": 0.08, "scoop": -1.0, "bend_wait_s": 0.03,
          "bend_s": 0.15, "bend": -1.0, "fall_s": 0.25, "fall": -5.0, "doit": 5.0, "vib_cents": 20.0,
          "vib_hz": 5.5, "vib_delay_s": 0.12, "vib_fade_s": 0.1, "step_s": 0.005}
-_PITCH_ART = re.compile(r"^(vib|scoop|bend|fall|doit|g)([+\-=].*)?$")
+_PITCH_ART = re.compile(r"^(?:(vib)([+\-]?\d*\.?\d*(?:@\d*\.?\d+%?)?(?:~\d*\.?\d+)?)|(scoop|bend|fall|doit|g)([+\-=].*)?)$")
+_VIB = re.compile(r"^([+\-]?\d*\.?\d*)(?:@(\d*\.?\d+)(%?))?(?:~(\d*\.?\d+))?$")
+
+
+def _onset_s(v, dur):
+    """An onset as seconds: a number of seconds, or "40%" of the note's length."""
+    if isinstance(v, str) and v.strip().endswith("%"):
+        return float(v.strip()[:-1]) / 100 * dur
+    return float(v)
+
+
+def vib_spec(v, dur, onset=None, bloom=None):
+    """A `vib` token's value (True, "+30", "+30@0.4", "@40%~0.3") on a note of `dur` s -> (depth cents, onset s,
+    bloom s); `onset` and `bloom` are the track's defaults (vib_onset, vib_bloom), the PITCH constants under them."""
+    P = PITCH
+    m = _VIB.match(v) if isinstance(v, str) else None
+    dep = float(m.group(1)) if m and m.group(1) not in ("", "+", "-") else P["vib_cents"]
+    if m and m.group(2):
+        on = _onset_s(m.group(2) + m.group(3), dur)
+    else:
+        on = _onset_s(onset, dur) if onset is not None else P["vib_delay_s"]
+    bl = float(m.group(4)) if m and m.group(4) else (float(bloom) if bloom is not None else P["vib_fade_s"])
+    return dep, on, max(bl, 1e-3)
 
 
 def pitch_arts(art):
@@ -713,7 +738,7 @@ def pitch_arts(art):
     for a in art or []:
         m = _PITCH_ART.match(a.strip())
         if m:
-            out[m.group(1)] = m.group(2) or True
+            out[m.group(1) or m.group(3)] = (m.group(2) if m.group(1) else m.group(4)) or True
     return out
 
 
@@ -725,8 +750,9 @@ def _semis(v, default, base=None):
     return float(v)
 
 
-def pitch_curve(pa, k, dur):
-    """(times from the note's start in s, semitones off the note) for a note's pitch articulations, or None."""
+def pitch_curve(pa, k, dur, vib=None):
+    """(times from the note's start in s, semitones off the note) for a note's pitch articulations, or None. `vib`:
+    the track's {"onset", "bloom"} for a plain `vib`."""
     if not pa:
         return None
     P = PITCH
@@ -745,9 +771,9 @@ def pitch_curve(pa, k, dur):
             ln = min(P["fall_s"], dur / 2)
             y += _semis(pa[name], P[name]) * rc((t - (dur - ln)) / ln)
     if "vib" in pa:
-        c = _semis(pa["vib"], P["vib_cents"]) / 100
-        y += c * rc((t - P["vib_delay_s"]) / P["vib_fade_s"]) * np.sin(2 * np.pi * P["vib_hz"] *
-                                                                       np.maximum(t - P["vib_delay_s"], 0))
+        dep, on, bl = vib_spec(pa["vib"], dur, **(vib or {}))
+        c = dep / 100
+        y += c * rc((t - on) / bl) * np.sin(2 * np.pi * P["vib_hz"] * np.maximum(t - on, 0))
     return t, y
 
 
@@ -1017,7 +1043,7 @@ def messages(name, inst, d, evs, bpm, total_n, kit=False):
                 put(n["end"], "ks_off", note_number(arts[current]["keyswitch"]))
         wheel = 0.0
         for i, n in enumerate(notes):  # pitch articulations: the wheel, set before the note-on, back to 0 after
-            pc = pitch_curve(n["pa"], n["k"], n["end"] - n["t"])
+            pc = pitch_curve(n["pa"], n["k"], n["end"] - n["t"], inst.get("_vib"))
             if pc is None:
                 if wheel:
                     put(n["t"], "pw", 0.0)

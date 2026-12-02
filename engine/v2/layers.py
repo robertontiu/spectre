@@ -14,7 +14,7 @@ The ownership map. Every key of today's project.json has exactly one owning laye
                       master: master
   tracks.<t>.         palette: inst, layers, preset, role, rumble, choke, choke_by
                       groove: swing, swing8, dyn, roll_pitch
-                      performance: push_ms, humanize_ms, humanize, vel_jitter, legato
+                      performance: push_ms, humanize_ms, humanize, vel_jitter, legato, vib_onset, vib_bloom
                       groove may also set push_ms, humanize_ms, humanize (TRACK_ALSO): the feel is declared once,
                       at Groove, for every time-keeping player (docs/steps/groove.md R1); performance's value, merged
                       after it, overrides it for a track it places (the lead's placement against the ride)

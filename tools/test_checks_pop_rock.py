@@ -257,3 +257,49 @@ def test_loudness_span_reads_each_lead(monkeypatch):
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))
+
+
+# ---------------------------------------------------------------- retro 030 G7: late vibrato
+def test_vibrato_onset_token_and_track_default():
+    """`vib+35@0.4` holds the pitch for 0.4 s and then reaches its depth; `vib@40%` scales with the note; a track's
+    vib_onset / vib_bloom set a plain `vib`; a plain `vib` with none plays as before (0.12 s, 0.1 s bloom)."""
+    import numpy as np
+    import bank as B
+    t, y = B.pitch_curve(B.pitch_arts(["vib+35@0.4"]), 83, 1.2)
+    assert np.abs(y[t < 0.4]).max() * 100 < 1.0, np.abs(y[t < 0.4]).max()
+    assert np.abs(y[t > 0.6]).max() * 100 >= 30, np.abs(y[t > 0.6]).max()
+    t, y = B.pitch_curve(B.pitch_arts(["vib@40%"]), 83, 2.0)
+    assert np.abs(y[t < 0.8]).max() < 1e-9 and np.abs(y).max() * 100 > 15
+    t, y = B.pitch_curve(B.pitch_arts(["vib"]), 83, 1.2, {"onset": "33%", "bloom": 0.3})
+    assert np.abs(y[t < 0.396]).max() < 1e-9
+    assert B.vib_spec(True, 1.2) == (20.0, 0.12, 0.1) and B.vib_spec("+30", 1.2) == (30.0, 0.12, 0.1)
+    assert B.vib_spec("+30@0.5~0.2", 1.2, 0.3, 0.4) == (30.0, 0.5, 0.2)
+    assert B.pitch_arts(["vib+35@0.4", "g-2", "stac"]) == {"vib": "+35@0.4", "g": "-2"}
+
+
+def test_long_note_motion_reads_the_vibrato_onset(monkeypatch):
+    """pop_rock R2 (onset after a third): on a bank guitar lead (plucked: the share is not measured) a `vib` on a
+    1.2 s note starting at the bank's 0.12 s warns and names the note; `vib@0.4` or the track's vib_onset passes."""
+    fn = RG.get("performance.long_note_motion").fn
+    p = CF.effective("performance.long_note_motion", "performance", "pop_rock")["params"]
+    assert abs(p["onset_share"] - 1 / 3) < 0.01, p
+    tracks = {"gtr": {"inst": {"type": "bank", "def": "guitar.electric.emily"}, "role": "lead"}}
+    L = {"brief": {"genre": "pop_rock", "proposed": {"bpm": 100}}, "palette": {"tracks": tracks}}
+
+    def run(art, **tr):
+        tracks["gtr"].update(tr)
+        c = Ctx(None, layers=L, genre="pop_rock")
+        six = c.six
+        note = {"t": 0.0, "pos16": 32.0, "dur16": 1.2 / six, "midi": 76, "vel": 0.8, "track": "gtr", "art": art,
+                "glide": None, "i": 0, "bar": 2, "sec": "chorus1"}
+        monkeypatch.setattr(c, "notes", lambda kind="written", tracks=None: [note])
+        return fn(c, "performance", p)
+    r = run(["vib+35"])
+    assert r["fail"] and len(r["items"]) == 1 and r["items"][0].startswith("gtr bar 3 (chorus1): vibrato at 0.12"), r
+    assert not run(["vib+35@0.4"])["fail"]
+    assert not run(["vib+35"], vib_onset="35%")["fail"]
+    assert run(["vib+35@0.2"], vib_onset=None)["fail"]
+    p0 = dict(p, onset_share=None)                                   # without the onset condition: as before
+    c = Ctx(None, layers=L, genre="pop_rock")
+    monkeypatch.setattr(c, "notes", lambda kind="written", tracks=None: [])
+    assert "na" in fn(c, "performance", p0)
