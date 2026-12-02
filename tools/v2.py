@@ -782,8 +782,24 @@ def _studio(sdir, args):
 def cmd_render(a):
     sdir = _sess(a)
     _wait("render", a)
-    rc = _studio(sdir, ["render", os.path.join(sdir, "project")] + (["--solo", a.solo] if a.solo else [])
-                 + (["--no-cache"] if a.no_cache else []))
+    args = (["render", os.path.join(sdir, "project")] + (["--solo", a.solo] if a.solo else [])
+            + (["--no-cache"] if a.no_cache else []) + [x for sec in (a.section or []) for x in ("--section", sec)])
+    if a.section:  # a section render: listen reads the section files it wrote, never the latest full render
+        env = dict(os.environ, BEAT_DIR=sdir)
+        r = subprocess.run([sys.executable, os.path.join(ENGINE, "studio.py")] + args, env=env, cwd=sdir,
+                           stdout=subprocess.PIPE, text=True)
+        sys.stdout.write(r.stdout)
+        sys.stdout.flush()
+        if r.returncode or not a.listen:
+            return r.returncode
+        wavs = [os.path.join(sdir, "renders", ln.split()[1]) for ln in r.stdout.splitlines()
+                if ln.startswith("rendered v") and ".sec-" in ln]
+        rc = 0
+        for w in wavs:  # the same slot: no second wait
+            rc = _studio(sdir, ["listen", "--wav", w] + ([] if a.detail else ["--terse"])) or rc
+        _print_changed_checks(sdir)
+        return rc
+    rc = _studio(sdir, args)
     if rc or not a.listen:
         return rc
     rc = _studio(sdir, ["listen"] + ([] if a.detail else ["--terse"]))  # the same slot: no second wait
@@ -1089,6 +1105,9 @@ def main(argv=None):
     p = sess(sub.add_parser("render", help="studio.py render on the merged layers"))
     p.add_argument("--solo")
     p.add_argument("--no-cache", action="store_true", help="render every track afresh (identical output, slower)")
+    p.add_argument("--section", action="append", metavar="NAME[,NAME...]",
+                   help="render only these adjacent sections (exactly as in the full render) to "
+                   "renders/vNNN.sec-<names>.wav; repeat for more spans; with --listen each is listened to")
     p.add_argument("--listen", action="store_true", help="then the overview listen, terse, in the same slot")
     p.add_argument("--detail", action="store_true", help="with --listen: the full per-section table")
     p.add_argument("--no-wait", action="store_true")
