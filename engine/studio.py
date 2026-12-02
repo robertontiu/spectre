@@ -1852,7 +1852,7 @@ def render_workers(n_tracks, seconds=REF_SEC):
     process may use, the tracks there are, and what free memory holds (MemAvailable less RESERVE_MB, WORKER_MB each,
     both scaled by the track's length against REF_SEC, never below it)."""
     import multiprocessing as mp
-    if mp.current_process().daemon or _PAR.get("in_worker"):
+    if mp.current_process().daemon or _PAR.get("in_worker") or _patched():
         return 1
     env = os.environ.get("SPECTRE_RENDER_WORKERS", "").strip()
     if env:
@@ -1868,6 +1868,21 @@ def render_workers(n_tracks, seconds=REF_SEC):
     k = max(1.0, float(seconds) / REF_SEC)
     by_mem = cores if mem is None else int((mem - RESERVE_MB * k) // (WORKER_MB * k))
     return int(max(1, min(cores, n_tracks, by_mem)))
+
+
+def _patched():
+    """Whether a caller wrapped the render path in this process (a check capturing stage inputs: mix.aliasing wraps
+    apply_fx, render_track and the amps in instruments.POST). The wrappers record into the caller's memory, which a
+    forked worker never hands back, so such a render stays serial."""
+    o = _ORIG_HOOKS
+    if not o:
+        return False
+    g = globals()
+    return (g.get("apply_fx") is not o["apply_fx"] or g.get("render_track") is not o["render_track"]
+            or any(I.POST.get(k) is not v for k, v in o["post"].items()))
+
+
+_ORIG_HOOKS = {}
 
 
 def _impure_keys():
@@ -2577,6 +2592,8 @@ def _timed_main():
             except Exception:
                 pass
 
+
+_ORIG_HOOKS.update(apply_fx=apply_fx, render_track=render_track, post=dict(I.POST))
 
 if __name__ == "__main__":
     _timed_main()

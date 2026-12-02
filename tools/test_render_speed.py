@@ -216,3 +216,18 @@ def test_section_files_never_the_latest(tmp_path, workers):
     assert meta["section_render"]["sections"] == ["hook1"]
     import glob
     assert not glob.glob(str(proj / "renders" / "v[0-9][0-9][0-9].project.json"))
+
+
+def test_patched_render_path_stays_serial(monkeypatch):
+    """A caller that wraps the render path in-process (mix.aliasing's stage capture) must get a serial render: a
+    forked worker's wrapper records into the worker's memory, never the caller's."""
+    import instruments as I
+    monkeypatch.setenv("SPECTRE_RENDER_WORKERS", "4")
+    assert ST.render_workers(8) == 4
+    orig = ST.apply_fx
+    monkeypatch.setattr(ST, "apply_fx", lambda *a, **k: orig(*a, **k))
+    assert ST.render_workers(8) == 1
+    monkeypatch.setattr(ST, "apply_fx", orig)
+    assert ST.render_workers(8) == 4
+    monkeypatch.setitem(I.POST, "eguitar", lambda p, x: x)
+    assert ST.render_workers(8) == 1
