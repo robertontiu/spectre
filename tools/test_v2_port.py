@@ -709,3 +709,43 @@ def test_port_given_declares_the_lines_of_a_session_ported_before(root, monkeypa
     assert res["melody.given_intact"]["result"] == "pass", res["melody.given_intact"]
     with pytest.raises(PT.PortError):
         PT.declare_given(sdir, SS.load_state(sdir))
+
+
+
+def test_a_reopening_that_fails_after_declaring_the_given_writes_nothing(root, monkeypatch):
+    """G2 follow-up: remix.reopen declares a pre-fix port's given lines (port.declare_given writes brief.given and a
+    port:given ledger block) before it rechecks the kept units and saves v2.json; a failure in between left the
+    layers and the ledger saying the lines were declared while v2.json did not, and a retry then declared them a
+    second time. A reopening's writes land together or not at all: after a forced failure every session file is as
+    it was, and a retry succeeds."""
+    from v2 import remix as RM
+    sdir, wf, r = _finished_port(root, monkeypatch, "153-atomic", FULL_BRIEF)
+    st = SS.load_state(sdir)
+    st["port"].pop("given", None)                                        # ported before the port declared it
+    SS.save_state(sdir, st)
+    b = _layers(sdir)["brief"]
+    b.pop("given", None)
+    LY.write_layers(os.path.join(sdir, "project"), {"brief": b})
+    files = [os.path.join(sdir, "project", "brief.json"), os.path.join(sdir, "ledger.json"),
+             os.path.join(sdir, "queue.json"), os.path.join(sdir, "v2.json"), os.path.join(sdir, "scorecard.json")]
+    before = {p: open(p, "rb").read() for p in files}
+    monkeypatch.setattr(QU, "next_action", lambda s: {"action": "done", "say": "done"})
+    calls = []
+
+    def boom(*a, **k):
+        calls.append(1)
+        raise RuntimeError("a check crashed")
+    real = PT.recheck_kept
+    monkeypatch.setattr(PT, "recheck_kept", boom)
+    with pytest.raises(RuntimeError):
+        RM.reopen(sdir, "palette", "the owner hears the guitar out of tune", new_version=True)
+    assert calls                                                          # it failed after the declaration
+    for p in files:
+        assert open(p, "rb").read() == before[p], f"{os.path.basename(p)} was written"
+    assert not [f for f in os.listdir(sdir) if ".tmp" in f]
+    monkeypatch.setattr(PT, "recheck_kept", real)
+    rec = RM.reopen(sdir, "palette", "the owner hears the guitar out of tune", new_version=True)
+    st = SS.load_state(sdir)
+    assert st["port"]["given"]["lines"] and st["passes"][-1]["n"] == rec["n"] == 2
+    assert _layers(sdir)["brief"]["given"]
+    assert [x["unit"] for x in _ledger(sdir)["blocks"]].count("port:given") == 1

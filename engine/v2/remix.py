@@ -31,6 +31,8 @@ reviewed and logged in the ledger as in the first make. A v1 track is ported ins
       again (port.recheck_kept); a failing one becomes a fill-in unit, as at a new port, and runs first in the pass
       (pass `fill`; the pass's cap counts it). 030 was ported before the port checked its kept units: Brief and Song
       stayed 'ported, runs 0' with brief.fields, harmony.chart_complete and song.forms_and_sketch failing.
+      Every write of the reopening (brief, ledger, queue, v2.json, scorecard) lands together or not at all: a failure
+      after the given was declared puts the files back as they were (atomic.kept_on_error), and a retry starts clean.
       `tools/v2.py next` then runs the pass's units as first runs of the pass; each is reviewed again, and a request to
       a unit outside the pass becomes an open item (the composition stays frozen).
   kind_of(wf, unit)     remaster | remix | new_version
@@ -38,8 +40,10 @@ reviewed and logged in the ledger as in the first make. A v1 track is ported ins
   passes(sdir)          the passes recorded in v2.json
 """
 import datetime
+import os
 
 from . import ledger as LG
+from .atomic import kept_on_error
 from . import library as LIB
 from . import port as PT
 from . import queue as QU
@@ -111,6 +115,16 @@ def reopen(sdir, unit, reason, new_version=False, render=None, brief=None, by="o
         if kind == "remaster":
             raise RemixError("a remaster changes the master layer only: a new engine changes the instruments' sound, "
                              "so it needs a pass that renders again from mix (a remix) or earlier")
+    # everything below writes (brief, ledger, queue, v2.json, scorecard) and can still fail after an earlier write
+    # (a check raising in recheck_kept after declare_given wrote brief.given): all of it lands or none of it does
+    P = SS.paths(sdir)
+    with kept_on_error([os.path.join(P["project"], "brief.json"), P["ledger"], QU.path(sdir), P["state"],
+                        P["scorecard"]]):
+        return _reopen_writes(sdir, st, wf, unit, kind, units, reason, render, brief, by, engine)
+
+
+def _reopen_writes(sdir, st, wf, unit, kind, units, reason, render, brief, by, engine):
+    from . import session as SS
     given = None
     if (st.get("port") or {}).get("mode") == "composition" and "given" not in st["port"]:
         # ported before the port declared the kept v1 lead lines given (030): declare them now, before the checks
@@ -129,7 +143,6 @@ def reopen(sdir, unit, reason, new_version=False, render=None, brief=None, by="o
     old_engine = None
     if engine is not None:
         import json
-        import os
         bp = os.path.join(SS.paths(sdir)["project"], "brief.json")
         bj = json.load(open(bp))
         old_engine = bj.get("engine", 1)

@@ -664,7 +664,8 @@ def _with_given(brief, entries):
 def declare_given(sdir, st, wf=None):
     """Declare the kept v1 lead lines as given (brief.given, given_entries) on a session ported before the port did
     it, lock brief/given in a ledger block of the port (step "port", unit "port:given") and record v2.json
-    port.given. Mutates `st` (the caller saves it); writes the brief layer and the ledger. Refused on an essence port
+    port.given. Mutates `st` (the caller saves it); writes the brief layer and the ledger, so a caller with more to do
+    after it wraps the lot in atomic.kept_on_error (remix.reopen, `tools/v2.py port-given`). Refused on an essence port
     or when the port already declared it. 030 (pass 2): melody.phrase_rests measured v1's verse lines and hook as
     newly composed (7.75-7.81 bars), an error no unit may fix."""
     from . import session as SS
