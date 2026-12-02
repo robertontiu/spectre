@@ -149,3 +149,24 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             fn()
             print("ok", name)
+
+
+def test_code_version_ignores_files_no_render_reads():
+    """Workflow, check registry and genre check/workflow edits keep the cache; sound code and pools do not."""
+    j = os.path.join
+    assert not SC._sound_file(j("v2", "session.py")) and not SC._sound_file(j("checks", "master_checks.py"))
+    assert not SC._sound_file(j("genres", "pop_rock", "checks.json"))
+    assert not SC._sound_file(j("genres", "pop_rock", "workflow.json"))
+    for rel in ("studio.py", "master.py", "bank.json", j("genres", "pop_rock", "pool.json"), "genres.json"):
+        assert SC._sound_file(rel), rel
+
+
+def test_render_and_master_import_nothing_the_key_ignores():
+    """The exclusion holds only while the render and master code import nothing from NOT_SOUND_DIRS."""
+    import subprocess
+    eng = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "engine")
+    code = ("import sys, os; sys.path.insert(0, %r); import studio, master, mixbus, bank, instruments, hand; "
+            "bad = [m.__file__ for m in list(sys.modules.values()) if getattr(m, '__file__', None) and "
+            "os.path.relpath(m.__file__, %r).split(os.sep)[0] in %r]; print(bad)") % (eng, eng, SC.NOT_SOUND_DIRS)
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout.strip()
+    assert out == "[]", out

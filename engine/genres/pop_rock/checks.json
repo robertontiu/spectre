@@ -30,6 +30,7 @@
    },
    "brief.md R1: the strand table; the genre's bands here, each measured strand's own band in the strands block (altpop and folkpop not measured: the genre's bands); ballad hand-tuned"
   ],
+  "form.simultaneous_roles": ["warn", {"max_roles": 6}, "form.md form.general.R8: cap 6 roles (kit, bass, two guitars, keys, lead); hand-tuned"],
   "form.bar_counts": [
    "error",
    {

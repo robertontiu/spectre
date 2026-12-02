@@ -13,7 +13,8 @@ A key covers: the stage's own project data (canonical JSON, floats exact), the t
 the project seed and seed mode, the state of the instruments' random stream when the stage starts (in shared-seed
 mode the stream runs through every track in order, so a track is reused only when everything before it drew the
 same numbers; the stream's state after the stage is stored and restored, so the next track draws exactly as in a
-fresh render), the oversampling factor in force, the engine's source (every file under engine/), the versions of
+fresh render), the oversampling factor in force, the engine's sound source (every file under engine/ but the workflow, the check registry and the genres'
+check and workflow configs, which no render reads: NOT_SOUND_DIRS), the versions of
 numpy, scipy, pedalboard, numba and soundfile, the SPECTRE_* environment (bank and tool locations), and for a bank
 instrument or impulse response the size and modification time of every file of its library. Whatever the stage
 printed (warnings, the bank player's notes) is stored and printed again on a hit.
@@ -54,9 +55,25 @@ def root():
     return os.path.join(os.path.expanduser(os.environ.get("SPECTRE_CACHE", "~/.cache/spectre")), "stems")
 
 
+# engine files no render or master reads: the v2 workflow (it only builds the project, whose content is in every key),
+# the check registry, and each genre's check and workflow configs. Every engine commit used to start a fresh cache
+# (030: four workflow and check fixes in one night re-rendered every stem from scratch, 4-5 min a render).
+# tools/test_stem_cache.py checks the render path imports none of them.
+NOT_SOUND_DIRS = ("v2", "checks")
+NOT_SOUND_GENRE_FILES = ("checks.json", "workflow.json")
+
+
+def _sound_file(rel):
+    parts = rel.split(os.sep)
+    if parts[0] in NOT_SOUND_DIRS:
+        return False
+    return not (len(parts) == 3 and parts[0] == "genres" and parts[2] in NOT_SOUND_GENRE_FILES)
+
+
 def code_version():
-    """A hash of the engine's source and data (every file under engine/ but caches), the libraries' versions and
-    the SPECTRE_* environment: any engine edit starts a fresh cache."""
+    """A hash of the engine's sound source and data (every file under engine/ but caches and the files no render
+    reads, NOT_SOUND_DIRS and NOT_SOUND_GENRE_FILES), the libraries' versions and the SPECTRE_* environment: an edit
+    that can change a sample starts a fresh cache."""
     if _CODE:
         return _CODE[0]
     h = hashlib.sha256()
@@ -66,6 +83,8 @@ def code_version():
             if fn.endswith((".pyc", ".png", ".wav")) or fn.startswith("."):
                 continue
             p = os.path.join(dp, fn)
+            if not _sound_file(os.path.relpath(p, HERE)):
+                continue
             h.update(os.path.relpath(p, HERE).encode())
             with open(p, "rb") as f:
                 h.update(hashlib.sha256(f.read()).digest())
