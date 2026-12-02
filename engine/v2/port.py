@@ -287,6 +287,8 @@ def composition_layers(P, wf, genre, lead_mode):
     br = {k: copy.deepcopy(src_brief[k]) for k in BRIEF_KEEP if k in src_brief}
     br.update(genre=genre, lead_mode=lead_mode)
     br["seeds"] = "per-track"  # every sound step runs again on a port, so the v1 random streams are not kept
+    from .session import ENGINE_VERSION  # session imports port: read it here
+    br["engine"] = ENGINE_VERSION  # a port is a new session: every sound step runs again, on the current engine
     if P.get("seeds", "shared") != "per-track":
         dropped.append("brief.seeds (shared): per-track, each track its own random streams")
     tempo = layers.get(tl, {})

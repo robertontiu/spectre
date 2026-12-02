@@ -86,6 +86,8 @@ def test_composition_locks_the_composition_and_starts_at_palette(root):
     assert [s["name"] for s in lay["form"]["arrangement"]] == [s["name"] for s in v1["arrangement"]]
     # the port block
     assert lay["brief"]["seeds"] == "per-track"                   # each track its own random streams (render cache)
+    from v2.session import ENGINE_VERSION
+    assert lay["brief"]["engine"] == ENGINE_VERSION               # a port runs on the current engine (030 retro G9)
     pb = lay["brief"]["port"]
     assert pb["mode"] == "composition" and pb["locked"] == r["ported"] and pb["source"]["title"] == v1["title"]
     assert any("palette" in d for d in pb["dropped"]) and any(d.startswith("mix") for d in pb["dropped"])
