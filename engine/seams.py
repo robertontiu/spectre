@@ -174,8 +174,9 @@ def onset_times(on):
                                       delta=ONSET_DELTA)
 
 
-def event_rate(meta, edges):
-    """Audible performed onsets per second per bar from the render's events (None without events)."""
+def event_onsets(meta):
+    """(times, weights) of the render's performed onsets: every track's events merged within ONSET_MERGE_S, each as
+    loud as its loudest note (a weight 0-1: how audible its stem is then); None without events."""
     st, hop = (meta or {}).get("stems_rms") or {}, (meta or {}).get("rms_hop", 0.05)
     T, Wt = [], []
     for n, xs in ((meta or {}).get("events") or {}).items():
@@ -203,7 +204,16 @@ def event_rate(meta, edges):
         else:
             kt.append(ti)
             kw.append(wi)
-    t, w = np.array(kt), np.array(kw)
+    return np.array(kt), np.array(kw)
+
+
+def event_rate(meta, edges, onsets=None):
+    """Audible performed onsets per second per bar (or per span between `edges`) from the render's events (None
+    without events). `onsets`: event_onsets(meta), when the caller keeps it."""
+    eo = onsets if onsets is not None else event_onsets(meta)
+    if eo is None:
+        return None
+    t, w = eo
     edges = np.asarray(edges, float)
     return np.array([w[(t >= edges[i]) & (t < edges[i + 1])].sum() / max(edges[i + 1] - edges[i], 1e-9)
                      for i in range(len(edges) - 1)])

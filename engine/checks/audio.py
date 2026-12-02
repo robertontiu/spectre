@@ -1231,6 +1231,54 @@ def _reference_render(ctx):
     return None
 
 
+def mixless_project(ctx):
+    """The current layers merged with the mix layer emptied (only its `genre`, which has_mix does not count, and its
+    marks stay): what the arrangement sounds like before the mix. None when there are no layers or they do not merge."""
+    import copy
+    from v2 import layers as LY
+    from v2 import workflow as W
+    L = ctx.layers
+    if not L:
+        return None
+    L = copy.copy(L)
+    L["mix"] = {k: copy.deepcopy(v) for k, v in (L.get("mix") or {}).items() if k in ("genre", "marks")}
+    wf = ctx.wf
+    try:
+        P, _ = LY.merge(L, tempo_layer=W.tempo_layer(wf) if wf else None, bass=wf["bass"] if wf else None)
+    except Exception:
+        return None
+    return P
+
+
+def mixless_contour(ctx, spans):
+    """({section: loudness relative to the track} of a render of mixless_project, render seconds or None on a
+    cache hit, the project's digest) or None. The render runs in-process (premaster only, the stem cache read for the
+    instrument stages the mixed render already made) and only its contour is kept, per project digest and spans
+    (cache.render_memo): renders are deterministic (studio.reset_render_state), so a repeat run reads it back."""
+    import copy
+    import time
+    import studio as ST
+    import stemcache as SCH
+    from . import cache as CC
+    P = mixless_project(ctx)
+    if P is None:
+        return None
+    dg = CC._digest(P)
+    took = []
+
+    def run():
+        t0 = time.time()
+        sc = SCH.StemCache() if SCH.enabled_by_env() else None
+        pre, _ = ctx_quiet(lambda: ST.render(copy.deepcopy(P), quiet=True, quick_master=False, cache=sc))
+        if sc is not None:
+            sc.evict()
+        out = _contour(pre, spans)
+        took.append(round(time.time() - t0, 1))
+        return {"contour": out, "render_sec": took[0]}
+    v = CC.render_memo(ctx, "premix_contour", [dg, [list(s) for s in spans]], run)
+    return v["contour"], (took[0] if took else None), dg
+
+
 def _contour(x, spans):
     m = meter()
     tot = lufs(x, m)
@@ -1247,21 +1295,33 @@ def section_contour(ctx, step, p):
     n = need(ctx)
     if n:
         return n
-    ref = _reference_render(ctx)
-    if not ref:
-        fl = pass_floor(ctx)
-        return skip("no pre-mix render of the current form (a render with the mix layer empty and the same "
-                    "sections, bars and play lists) to compare with" +
-                    (f" in pass {fl[0]} (renders after v{fl[1]:03d}; an earlier pass's renders are another "
-                     "cast and are not used; a reopened pass's renders carry the earlier mix layer unless it "
-                     "is emptied)" if fl else ""))
-    import seams as SM
     spans = section_spans(ctx)
     a = _contour(audio(ctx, "premaster"), spans)
-    b = _contour(SM.load_audio(ref), spans)
+    ref = _reference_render(ctx)
+    if ref:
+        import seams as SM
+        b = _contour(SM.load_audio(ref), spans)
+        note = f"against {os.path.basename(ref)}"
+    else:
+        # no pre-mix render in this pass (a reopened pass's renders carry the earlier mix layer; a mix step that
+        # never rendered before setting the mix): a render of the current layers with the mix layer emptied
+        fl = pass_floor(ctx)
+        try:
+            got = mixless_contour(ctx, spans)
+        except Exception as e:
+            return {"fail": True, "value": None, "threshold": p["max_lu"],
+                    "note": f"the mix-less reference render failed: {type(e).__name__}: {e}"}
+        if got is None:
+            return skip("no pre-mix render of the current form, and the current layers with the mix layer "
+                        "emptied do not merge")
+        b, sec, dg = got
+        note = ("against a render of the current layers with the mix layer emptied (project " + dg +
+                (f", rendered in {sec} s" if sec is not None else ", read from the check cache") + ")" +
+                (f": no pre-mix render in pass {fl[0]} (renders after v{fl[1]:03d})" if fl else
+                 ": no pre-mix render of the current form"))
     d = {k: rnd(a[k] - b[k], 2) for k in a if k in b}
     bad = [f"{k}: {v:+.2f} LU" for k, v in d.items() if abs(v) > p["max_lu"]]
-    return R(d, p["max_lu"], fail=bool(bad), items=bad, note=f"against {os.path.basename(ref)}")
+    return R(d, p["max_lu"], fail=bool(bad), items=bad, note=note)
 
 
 @check("form.energy_curve", needs=("render",))
