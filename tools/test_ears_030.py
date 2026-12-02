@@ -184,3 +184,87 @@ def test_section_contour_reads_this_pass_premix_render(tmp_path):
     AU, C = _contour_session(tmp_path / "renders", pass2_premix=True)
     assert os.path.basename(AU._reference_render(C)) == "v005.premaster.wav"
     assert AU.pass_floor(C) == (2, 3)
+
+
+# ------------------------------------------------------------------ G10: mix.aliasing keyed per stage
+def _aliasing_run(tmp_path, monkeypatch, bus_fx, amp_drive, tag):
+    """mix.aliasing on a synthetic capture (a kit bus chain with a sat stage, a guitar amp) as the check runs it: a
+    new project file each call (so the whole-result memo misses), the stage memo in the session folder. -> (result,
+    {"chain": n, "post": n} measurements)."""
+    import instruments as I
+    from checks import audio as AU
+    from checks import mix_space as MS
+    sr = 44100
+    t = np.arange(int(1.2 * sr)) / sr
+    x = (np.sin(2 * np.pi * 1700 * t) * 0.6 + np.sin(2 * np.pi * 2300 * t) * 0.3).astype(np.float32)
+    st = np.stack([x, x * 0.9])
+    proj = tmp_path / f"{tag}.project.json"
+    proj.write_text(json.dumps({"bus": bus_fx, "amp": amp_drive}))
+    monkeypatch.setattr(MS, "capture_nl", lambda ctx, nl, posts: (
+        {"bpm": 120}, "chorus", 4410, len(x),
+        {"kit": (st.copy(), [dict(f) for f in bus_fx])},
+        {"gtr": ("eguitar", {"drive": amp_drive}, x.copy(), [{"type": "eq", "hz": 900, "gain_db": 2}])}))
+    monkeypatch.setattr(AU, "window_section", lambda ctx, s=None: {"name": "chorus", "start": 0.0, "end": 1.2})
+    n = {"chain": 0, "post": 0}
+    cp, pp = MS.chain_pair, MS.post_pair
+
+    def cpw(*a, **kw):
+        n["chain"] += 1
+        return cp(*a, **kw)
+
+    def ppw(*a, **kw):
+        n["post"] += 1
+        return pp(*a, **kw)
+    monkeypatch.setattr(MS, "chain_pair", cpw)
+    monkeypatch.setattr(MS, "post_pair", ppw)
+
+    class C:
+        sdir = str(tmp_path / "sess")
+        render = {"ver": "v001", "project": str(proj)}
+
+        @staticmethod
+        def _once(key, fn):
+            return fn()
+    p = CF.effective("mix.aliasing", "mix", "pop_rock")["params"]
+    assert "eguitar" in p["post_types"] and I.POST.get("eguitar")
+    return RG.get("mix.aliasing").fn(C, "mix", p), n
+
+
+def test_aliasing_stage_memo_hits_on_a_mix_change(tmp_path, monkeypatch):
+    os.makedirs(tmp_path / "sess")
+    bus = [{"type": "comp", "threshold_db": -20}, {"type": "sat", "amount": 0.6}, {"type": "eq", "hz": 3000,
+                                                                                      "gain_db": -2},
+           {"type": "gain", "db": -1.0}]
+    r1, n1 = _aliasing_run(tmp_path, monkeypatch, bus, 4.0, "v1")
+    assert n1 == {"chain": 1, "post": 1}, n1
+    assert set(r1["value"]) == {"kit", "gtr (eguitar amp)"}, r1
+    bus2 = [dict(f) for f in bus]
+    bus2[-1]["db"] = -3.0                                 # the bus's trailing gain: a mix-only change
+    r2, n2 = _aliasing_run(tmp_path, monkeypatch, bus2, 4.0, "v2")
+    assert n2 == {"chain": 0, "post": 0}, n2              # nothing measured again
+    os.environ["SPECTRE_CHECK_CACHE"] = "0"
+    try:
+        r2u, n2u = _aliasing_run(tmp_path, monkeypatch, bus2, 4.0, "v2u")
+    finally:
+        del os.environ["SPECTRE_CHECK_CACHE"]
+    assert n2u == {"chain": 1, "post": 1} and r2["value"] == r2u["value"], (r2, r2u)   # the uncached run's values
+    bus3 = [dict(f) for f in bus]
+    bus3[1]["amount"] = 0.9                               # the sat's own amount: that stage again, the amp not
+    r3, n3 = _aliasing_run(tmp_path, monkeypatch, bus3, 4.0, "v3")
+    assert n3 == {"chain": 1, "post": 0}, n3
+    r4, n4 = _aliasing_run(tmp_path, monkeypatch, bus, 6.0, "v4")   # the amp's drive: the amp again, the bus not
+    assert n4 == {"chain": 0, "post": 1}, n4
+
+
+def test_aliasing_head_then_tail_is_the_whole_chain():
+    """The stage memo splits a chain after its last nonlinear stage; the samples equal the whole chain's own run."""
+    from checks import mix_space as MS
+    rng = np.random.default_rng(3)
+    x = (rng.standard_normal((2, 22050)) * 0.3).astype(np.float32)
+    fx = [{"type": "eq", "hz": 500, "gain_db": 3}, {"type": "drive", "db": 14}, {"type": "lowshelf", "hz": 200,
+                                                                                    "gain_db": -2},
+          {"type": "comp"}, {"type": "gain", "db": -4}]
+    a, b = MS.chain_pair(x, fx, 120, {"drive"}, 32)
+    h = MS.chain_pair(x, fx[:2], 120, {"drive"}, 32)
+    a2, b2 = MS.chain_tail(h[0], fx[2:], 120, 32, False), MS.chain_tail(h[1], fx[2:], 120, 32, True)
+    assert np.array_equal(a, a2) and np.array_equal(b, b2)

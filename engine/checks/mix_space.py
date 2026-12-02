@@ -353,6 +353,71 @@ def post_pair(fn, p, x, k, engine_k=None):
     return np.asarray(a, np.float32), np.asarray(b, np.float32)
 
 
+def chain_tail(y, post, bpm, k, ref, owner=None):
+    """The chain after its last nonlinear stage, run on that stage's output as chain_pair runs it: at the engine's
+    factor for the engine run, at `k` for the reference. The drive and sat stages flush the pedalboard chain before
+    them, so head then tail is the whole chain's own grouping: the same samples as one apply_fx of the whole."""
+    import studio as ST
+    import oversample as OS
+    if not ref:
+        return ST.apply_fx(y, post, bpm, owner=owner)
+    with OS.oversampling(k):
+        return ST.apply_fx(y, post, bpm, owner=owner)
+
+
+STAGE_KEEP = 32          # stage results kept per session (each two float32 runs of the window: about 10-20 MB)
+
+
+def stage_memo(ctx, key, x, nl, fx, run, tail):
+    """(engine run, reference run) of one nonlinear stage, kept between runs per what the stage reads (G10, 030 pass
+    2): its input's samples (the window render's capture, so its notes, instrument, the chain before it and the
+    window), the chain up to and including its last `nl` stage, the tempo and the reference factor, and the engine's
+    code version (cache.code_version). The linear chain after the last nonlinear stage is run again on every call
+    (chain_tail: cheap, at the engine rate), so a trailing gain or EQ, a send, a fader or any other track's change
+    reads the 32x runs back instead of measuring them again. The arrays are stored as they come (.npy), so a hit and
+    a fresh run give the same samples. Off with SPECTRE_CHECK_CACHE=0 or without a session."""
+    import hashlib
+    from . import cache as CC
+    fx = [f for f in fx or [] if (f or {}).get("type") not in TIME_FX]
+    last = max([i for i, f in enumerate(fx) if (f or {}).get("type") in nl], default=len(fx) - 1)
+    pre, post = fx[:last + 1], fx[last + 1:]
+    x = np.asarray(x, np.float32)
+    path = None
+    if ctx.sdir and CC.enabled():
+        h = hashlib.sha256(x.tobytes())
+        h.update(repr((x.shape, str(x.dtype))).encode())
+        d = os.path.join(ctx.sdir, ".v2", "checks", "memo", "aliasing_stage")
+        path = os.path.join(d, CC._digest([CC.FORMAT, key, pre, h.hexdigest(), CC.code_version()]) + ".npz")
+    ab = None
+    if path and os.path.exists(path):
+        try:
+            with np.load(path) as z:
+                ab = (z["a"], z["b"])
+            os.utime(path)
+        except (OSError, ValueError, KeyError):
+            ab = None
+    if ab is None:
+        ab = run(x, pre)
+        if path:
+            try:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                tmp = f"{path}.{os.getpid()}.tmp.npz"
+                np.savez(tmp, a=np.asarray(ab[0]), b=np.asarray(ab[1]))
+                os.replace(tmp, path)
+                d = os.path.dirname(path)
+                old = sorted((os.path.getmtime(os.path.join(d, n)), n) for n in os.listdir(d) if n.endswith(".npz")
+                             and ".tmp" not in n)
+                for _, n in old[:-STAGE_KEEP]:
+                    os.remove(os.path.join(d, n))
+            except Exception as ex:               # the cache never breaks a check run
+                import sys
+                print(f"check cache: aliasing stage not stored: {type(ex).__name__}: {ex}", file=sys.stderr)
+    a, b = ab
+    if tail is not None:
+        a, b = tail(a, post, False), tail(b, post, True)
+    return a, b
+
+
 def capture_nl(ctx, nl, post_types):
     """A window render of the loudest section with studio.apply_fx and the amps wrapped: the input of every chain
     holding a `nl` stage (by owner) and of every amp in `post_types` (by track). -> (P, a0, a1, chains, amps)"""
@@ -423,12 +488,15 @@ def aliasing(ctx, step, p):
         P, sec, a0, a1, chains, amps = capture_nl(ctx, nl, posts)
         out = {}
         for owner, (x, fx) in chains.items():
-            a, b = chain_pair(x, fx, P["bpm"], nl, k, owner=owner)
+            a, b = stage_memo(ctx, ["chain", owner, P["bpm"], k], x, nl, fx,
+                              lambda x_, pre: chain_pair(x_, pre, P["bpm"], nl, k, owner=owner),
+                              lambda y, post, ref: chain_tail(y, post, P["bpm"], k, ref, owner))
             r = nmr(b[..., a0:a1], a[..., a0:a1], p.get("spl", 75))
             if r:
                 out[owner] = r
         for t, (typ, q, x, tfx) in amps.items():
-            a, b = post_pair(I.POST[typ], q, x, k)
+            a, b = stage_memo(ctx, ["amp", t, typ, q, k], x, (), [],
+                              lambda x_, _pre: post_pair(I.POST[typ], q, x_, k), None)
             a, b = (y if y.ndim == 2 else np.stack([y, y]) for y in (a, b))
             if not any((f_ or {}).get("type") in nl for f_ in tfx):     # the track's own linear chain after the amp
                 import studio as ST
@@ -439,7 +507,7 @@ def aliasing(ctx, step, p):
                 out[f"{t} ({typ} amp)"] = r
         return sec, out
 
-    def g():  # kept between runs per project file and window (cache.render_memo)
+    def g():  # the whole result per project file and window (render_memo); each stage per what it reads (stage_memo)
         from . import cache as CC
         s = A.window_section(ctx)
         return CC.render_memo(ctx, "aliasing", [CC.file_digest(ctx.render["project"]), s["start"], s["end"],
