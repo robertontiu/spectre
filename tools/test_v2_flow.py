@@ -1554,3 +1554,57 @@ def test_check_versions_name_what_changed_since_step_begin():
         assert VE.method_of(Ctx(s.sdir, genre="pop_rock", wf=s.wf), ["clarity"]) == "window"
     finally:
         s.close()
+
+
+def test_times_log_splits_a_steps_wall_time():
+    """The timing log (engine/v2/times.py): the open step's renders, check runs, waits and step-end are logged with
+    its unit, per-check times go to the log and the scorecard, and `report` splits the step's wall time into them,
+    leaving the rest to the agent."""
+    import time
+    from v2 import times as TM
+    s = _Sess(registry=lambda sdir, unit, steps, layers: [])
+    try:
+        first = W.unit_ids(s.wf)[0]
+        SS.step_begin(s.sdir, first)
+        st = SS.load_state(s.sdir)
+        st["current"]["began"] = "2000-01-01T00:00:00Z"      # an hour-long step, ending now
+        SS.save_state(s.sdir, st)
+        TM.log(s.sdir, "render", 120.0, args="project")
+        TM.log(s.sdir, "wait", 30.0, slot="render")
+        TM.log(s.sdir, "cmd", 300.0, cmd="check")
+        TM.log(s.sdir, "check", 250.0, id="mix.aliasing")
+        TM.log(s.sdir, "check", 0.0, id="mix.aliasing", cached=True)
+        with TM.timed(s.sdir, "listen"):
+            time.sleep(0.05)
+        e = TM.load(s.sdir)
+        assert [x["kind"] for x in e] == ["render", "wait", "cmd", "check", "check", "listen"]
+        assert all(x["unit"] == first and x["pass"] == 1 for x in e), e
+        assert e[-1]["secs"] >= 0.05
+        SS.step_end(s.sdir, abort=True)                    # an aborted run is timed as any other
+        run = SS.load_state(s.sdir)["steps_run"][-1]
+        assert run["end_began"] and run["ended"]
+        rep = TM.report(s.sdir)
+        row = rep["rows"][-1]
+        t = row["times"]
+        assert (t["render"], t["wait"], t["checks"]) == (120.0, 30.0, 300.0), t
+        assert row["rest"] == pytest.approx(row["wall"] - sum(t.values()), abs=0.01)
+        assert rep["slow_checks"][0] == {"id": "mix.aliasing", "runs": 1, "secs": 250.0}
+        assert rep["cache_hits"] == 1
+        assert "mix.aliasing" in TM.fmt(rep) and TM.session_of(os.path.join(s.sdir, "project")) == s.sdir
+        TM.log(os.path.join(s.tmp.name, "nowhere"), "render", 1.0)   # outside a session: nothing, no error
+    finally:
+        s.close()
+
+
+def test_a_measured_check_carries_its_time():
+    from checks import run_one, run_cached
+    from checks.ctx import Ctx
+    s = _Sess()
+    try:
+        c = Ctx(s.sdir, layers={"brief": {"genre": "jazz_swing_combo"}}, genre="jazz_swing_combo")
+        r = run_one(c, "brief.fields", "brief")
+        assert isinstance(r["secs"], float) and r["secs"] >= 0
+        from v2 import times as TM
+        assert any(x["kind"] == "check" and x["id"] == "brief.fields" for x in TM.load(s.sdir))
+    finally:
+        s.close()

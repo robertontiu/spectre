@@ -448,6 +448,7 @@ def step_end(sdir, allow=(),tokens_in=None, tokens_out=None, cost_usd=None, note
     cur = st.get("current")
     if not cur:
         raise SessionError("no step is open")
+    cur["end_began"] = _now()  # the step-end share of the step's wall time (engine/v2/times.py)
     P = paths(sdir)
     S = _sc(sdir)
     base = dict(unit=cur["unit"], step=cur["unit"], model=cur["model"], round=cur["round"])
@@ -628,7 +629,8 @@ def run_checks(sdir, unit, wf, layers, S, base, rep, audio=True):
             continue
         SC.add(S, kind="check", id=r["id"], role="tool", result=r["result"], value=_jsonable(r.get("value")),
                threshold=_jsonable(r.get("threshold")), items=r.get("items") or None,
-               note=r.get("note"), version=r.get("version"), method=r.get("method"), **base)
+               note=r.get("note"), version=r.get("version"), method=r.get("method"), secs=r.get("secs"),
+               cached=r.get("cached") or None, **base)
         if r["result"] == "fail":
             rep["failures"].append(r["message"])
         elif r["result"] == "warn":

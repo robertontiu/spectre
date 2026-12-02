@@ -11,6 +11,7 @@ Built-in checks (scope.layer_ownership, ledger.block_shape) run in engine/v2/ses
 """
 import os
 import sys
+import time
 import traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -104,6 +105,7 @@ def run_one(ctx, cid, step, audio=True):
     prev, deps = ctx.deps, {}
     ctx.deps = deps
     CX.ACTIVE.append(deps)
+    t0 = time.monotonic()
     try:
         r = chk.fn(ctx, step, eff["params"]) or {}
     except Exception as e:  # a broken check reports, never blocks silently
@@ -121,6 +123,8 @@ def run_one(ctx, cid, step, audio=True):
             pass
         ctx.deps = prev
     ctx.last_deps = deps
+    base["secs"] = round(time.monotonic() - t0, 2)
+    _log_time(ctx, cid, base["secs"], False)
     st = _status(eff, r)
     base.update({k: r[k] for k in ("value", "threshold", "items", "note") if k in r})
     if "skip" in r:
@@ -167,7 +171,8 @@ def run_cached(ctx, cid, step, audio=True):
         if eff["severity"] != "off":
             hit = CC.lookup(ctx, cid, step, eff)
             if hit is not None:
-                return dict(hit[0], step=step, source=eff["source"], rules=eff["rules"], reason=eff.get("reason"),
+                _log_time(ctx, cid, 0.0, True)
+                return dict(hit[0], secs=0.0, step=step, source=eff["source"], rules=eff["rules"], reason=eff.get("reason"),
                             cached=True)
     ctx.last_deps = None
     res = run_one(ctx, cid, step, audio=audio)
@@ -178,6 +183,16 @@ def run_cached(ctx, cid, step, audio=True):
     if eff is not None and ctx.last_deps is not None and not res.get("raised") and res.get("result") != "off":
         CC.store(ctx, cid, step, eff, res, ctx.last_deps)
     return res
+
+
+def _log_time(ctx, cid, secs, cached):
+    """One line per check in the session's timing log (engine/v2/times.py)."""
+    if ctx.sdir:
+        try:
+            from v2 import times as TM
+            TM.log(ctx.sdir, "check", secs, id=cid, cached=cached or None)
+        except Exception:
+            pass
 
 
 def mark_changed(sdir, unit, res):

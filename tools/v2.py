@@ -684,6 +684,13 @@ def cmd_reopen(a):
     return 0
 
 
+def cmd_times(a):
+    from v2 import times as TM
+    rep = TM.report(_sess(a), pas=a.pass_)
+    print(json.dumps(rep, indent=1) if a.json else TM.fmt(rep))
+    return 0
+
+
 def cmd_passes(a):
     ps = RM.passes(_sess(a))
     if a.json:
@@ -740,7 +747,9 @@ def cmd_export_guide(a):
 def _wait(kind, a):
     if getattr(a, "no_wait", False):
         return
-    subprocess.run(["bash", os.path.join(TOOLS, "remix", "waitfree.sh"), kind], check=True)
+    from v2 import times as TM
+    with TM.timed(TM.session_of(_sess(a)) if getattr(a, "session", None) else None, "wait", slot=kind):
+        subprocess.run(["bash", os.path.join(TOOLS, "remix", "waitfree.sh"), kind], check=True)
 
 
 def _studio(sdir, args):
@@ -1022,6 +1031,10 @@ def main(argv=None):
     p.add_argument("--engine", type=int, help="move the track to this engine version (the owner's call: it changes "
                                               "its sound; MANUAL \"engine\")")
     p.set_defaults(fn=cmd_reopen)
+    p = sess(sub.add_parser("times", help="where the track's production time went, per step (engine/v2/times.py)"))
+    p.add_argument("--pass", dest="pass_", type=int, help="only this pass")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_times)
     p = sub.add_parser("port", help="redo a v1 track in v2: essence or composition (V2 7.6)")
     p.add_argument("source", help="a v1 project.json or v1 session folder")
     p.add_argument("dest", help="the NEW track's session: a bare name takes the next free number (anyway -> "
@@ -1086,13 +1099,29 @@ def main(argv=None):
                 sdir = _sess(a)
             except SS.SessionError:
                 sdir = None   # a command that creates its session, or a bad name the command itself reports
-        if sdir:
-            with SS.state_lock(sdir):
-                return a.fn(a) or 0
-        return a.fn(a) or 0
+        tdir = None
+        if a.cmd in TIMED and getattr(a, "session", None):
+            try:
+                tdir = sdir or _sess(a)
+            except SS.SessionError:
+                tdir = None
+        from v2 import times as TM
+        with (TM.timed(tdir, "cmd", cmd=a.cmd) if tdir else _nullctx()):
+            if sdir:
+                with SS.state_lock(sdir):
+                    return a.fn(a) or 0
+            return a.fn(a) or 0
     except ERRORS as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
+
+
+TIMED = ("check", "step-end", "unit-checks", "own-check")  # whole commands in the timing log (engine/v2/times.py)
+
+
+def _nullctx():
+    import contextlib
+    return contextlib.nullcontext()
 
 
 if __name__ == "__main__":

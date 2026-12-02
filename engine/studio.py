@@ -2045,5 +2045,23 @@ def main():
         ap.print_help()
 
 
+def _timed_main():
+    """main() with its wall time logged to the v2 session's timing log (engine/v2/times.py), when there is one."""
+    import time as _time
+    t0 = _time.monotonic()
+    try:
+        main()
+    finally:
+        cmd = sys.argv[1] if len(sys.argv) > 1 else None
+        if cmd in ("render", "listen", "master"):
+            try:
+                from v2 import times as TM
+                path = next((x for x in sys.argv[2:] if not x.startswith("-") and os.path.exists(x)), None)
+                TM.log(TM.session_of(path) or TM.session_of(os.environ.get("BEAT_DIR")), cmd,
+                       _time.monotonic() - t0, args=" ".join(sys.argv[2:])[:200] or None)
+            except Exception:
+                pass
+
+
 if __name__ == "__main__":
-    main()
+    _timed_main()
