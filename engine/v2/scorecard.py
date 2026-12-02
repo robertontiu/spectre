@@ -16,6 +16,8 @@ An entry (only `kind` and `at` are always present):
   step, unit, model, role (creative | reviewer | resolver | tool), round
   id, result, value, threshold, items, note, from, reason, lock
   tokens_in, tokens_out, cost_usd   when the orchestrator supplies them
+  version, method   a check entry: the check's code.settings version and, for a check that read clarity.json, the
+                    clarity method (full | window) (engine/checks/version.py)
 
   load(path) / save(path, S); add(S, **entry); summary(S) per step and per model; show(S)
 """
@@ -25,7 +27,7 @@ import os
 
 KINDS = ("step", "check", "review", "reopen", "ruling", "ownership", "ledger", "retro", "port")
 FIELDS = ("kind", "at", "step", "unit", "model", "role", "round", "id", "result", "value", "threshold", "items",
-          "note", "from", "reason", "lock", "tokens_in", "tokens_out", "cost_usd")
+          "note", "from", "reason", "lock", "tokens_in", "tokens_out", "cost_usd", "version", "method")
 ROLES = ("creative", "reviewer", "resolver", "tool")
 
 

@@ -325,6 +325,7 @@ def step_begin(sdir, unit, model=None, requested_by=None, reason=None, lock=None
     u = W.unit(wf, unit)
     mdl = model or W.model_for(wf, unit, override=st.get("creative_model"))
     snapshot(sdir)
+    _store_check_versions(sdir, unit, u["steps"], wf)
     cur = {"unit": unit, "steps": u["steps"], "layers": u["layers"], "model": mdl, "round": rnd, "attempt": attempt,
            "began": _now(),
            "reopen": reopen, "requested_by": requested_by, "reason": reason, "lock": lock,
@@ -587,6 +588,21 @@ def _own_request(sdir, unit, since):
     return None
 
 
+def _store_check_versions(sdir, unit, steps, wf):
+    """The versions of the unit's checks at step-begin, beside the snapshot (030 retro G11): check and step-end
+    name the checks whose code or settings changed while the step was open."""
+    import importlib
+    from . import ENGINE
+    if ENGINE not in sys.path:
+        sys.path.insert(0, ENGINE)
+    try:
+        VE = importlib.import_module("checks.version")
+        steps = list(steps) + ([unit] if unit not in steps else [])
+        VE.begin(sdir, steps, wf.get("genre"))
+    except Exception as e:  # never blocks a step: the step runs without the comparison
+        print(f"check versions not stored: {type(e).__name__}: {e}", file=sys.stderr)
+
+
 def run_checks(sdir, unit, wf, layers, S, base, rep, audio=True):
     """Run the unit's configured checks; add each result to the scorecard S and failures and warnings to rep."""
     import importlib
@@ -605,11 +621,14 @@ def run_checks(sdir, unit, wf, layers, S, base, rep, audio=True):
             continue
         SC.add(S, kind="check", id=r["id"], role="tool", result=r["result"], value=_jsonable(r.get("value")),
                threshold=_jsonable(r.get("threshold")), items=r.get("items") or None,
-               note=r.get("note"), **base)
+               note=r.get("note"), version=r.get("version"), method=r.get("method"), **base)
         if r["result"] == "fail":
             rep["failures"].append(r["message"])
         elif r["result"] == "warn":
             rep["warnings"].append(r["message"])
+    line = CK.changed_line(res)
+    if line:
+        rep["warnings"].append(line)
     return CK.summary(res)
 
 

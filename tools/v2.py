@@ -297,6 +297,9 @@ def cmd_check(a):
             print(f"{r['result'].upper():<4}  [{r['severity']}] {r['message']}")
         sm = CK.summary(res)
         print(f"{unit}: {sm['pass']} pass, {sm['fail']} fail, {sm['warn']} warn, {sm['skip']} skip, {sm['off']} off")
+        line = CK.changed_line(res)
+        if line:
+            print(line)
     return 1 if any(r["result"] == "fail" for r in res) else 0
 
 
@@ -747,7 +750,20 @@ def cmd_render(a):
                  + (["--no-cache"] if a.no_cache else []))
     if rc or not a.listen:
         return rc
-    return _studio(sdir, ["listen"] + ([] if a.detail else ["--terse"]))  # the same slot: no second wait
+    rc = _studio(sdir, ["listen"] + ([] if a.detail else ["--terse"]))  # the same slot: no second wait
+    _print_changed_checks(sdir)
+    return rc
+
+
+def _print_changed_checks(sdir):
+    """The open step's checks whose code or settings changed since its step-begin (030 retro G11)."""
+    try:
+        from checks import version as VE
+        line = VE.changed_line(VE.changed(sdir))
+    except Exception:
+        line = None
+    if line:
+        print(line)
 
 
 def cmd_listen(a):

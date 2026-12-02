@@ -442,6 +442,20 @@ def full_capture(ST, P, spans, premaster=None):
             for (st, ly), (a0, a1) in zip(out, sp)], cache, same
 
 
+def version():
+    """The clarity code's version: a hash of this file (030 retro G11). A clarity.json records it, so a reading made
+    by changed code is told from one made by the code a step began with."""
+    import hashlib
+    with open(os.path.abspath(__file__), "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()[:10]
+
+
+def stamp(full):
+    """How a clarity.json was measured: "full" (one full render, the spans cut from it) or "window" (a windowed
+    render per span), and the code version (030 retro G11)."""
+    return {"method": "full" if full else "window", "version": version()}
+
+
 def run(a, renders, latest, meta):
     import studio as ST
     t_all = time.time()
@@ -512,7 +526,8 @@ def run(a, renders, latest, meta):
                  seconds=round(time.time() - t_s, 1))
         results.append(r)
         report(r)
-    json.dump(dict(render=os.path.basename(latest), genre=genre, eqmap=gname, target=target, sections=results),
+    json.dump(dict(render=os.path.basename(latest), genre=genre, eqmap=gname, target=target, **stamp(full),
+                   sections=results),
               open(os.path.join(os.environ.get("BEAT_DIR", os.getcwd()), "clarity.json"), "w"), indent=1)
     print(f"wrote clarity.json  ({time.time() - t_all:.0f} s)")
 

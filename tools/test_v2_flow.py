@@ -1303,3 +1303,226 @@ def test_state_changing_commands_wait_for_the_session_lock():
         assert not [f for f in os.listdir(s.sdir) if ".tmp" in f], "an atomic write left its temp file"
     finally:
         s.close()
+
+
+# ---------------------------------------------------------------- the check result cache and versions (030 G10, G11)
+
+POP_LAYERS = dict(copy.deepcopy(JAZZ_LAYERS), detail={"sections": {"A": {"auto": {"tp": {"gain_db": [[1, 2, -3]]}}}}})
+
+
+def _fake_checks(CK):
+    """Every check the pop_rock workflow runs before holistic, replaced by a cheap stand-in that reads what such a check
+    reads: an audio check the render and the merged project, the others the merged project; mix.headroom's stand-in
+    fails once the detail automation drops below -5 dB. Returns the saved registry and the ids."""
+    from checks import config as CF
+    from checks import registry as RG
+    wf = W.load("pop_rock")
+    steps = [s for u in W.units(wf) for s in u["steps"] if s not in ("holistic", "master")]
+    ids = [c for c in CF.ids_for(steps, "pop_rock") if not c.startswith("holistic.")]
+
+    def audio(ctx, step, p):
+        if ctx.render is None:
+            return {"skip": "no render"}
+        return {"value": len(ctx.notes("written")), "threshold": 1}
+
+    def plain(ctx, step, p):
+        return {"value": len(ctx.notes("written")), "threshold": 0}
+
+    def regress(ctx, step, p):
+        g = min((v[2] for a in (ctx.P or {}).get("arrangement", []) for t in (a.get("auto") or {}).values()
+                 for v in t.get("gain_db", [])), default=0)
+        return {"value": g, "threshold": -5, "fail": g < -5}
+    saved = dict(RG.REGISTRY)
+    for cid in ids:
+        c = RG.REGISTRY[cid]
+        RG.REGISTRY[cid] = RG.Check(cid, audio if CK.AUDIO_NEEDS & set(c.needs) else plain, c.needs, "")
+    RG.REGISTRY["mix.headroom"] = RG.Check("mix.headroom", regress, ("layers",), "")
+    return saved, ids
+
+
+def _fake_render(sdir, ver, layers, wf):
+    P = LY.merge(layers, tempo_layer=W.tempo_layer(wf), bass=wf["bass"])[0]
+    rd = os.path.join(sdir, "renders")
+    os.makedirs(rd, exist_ok=True)
+    with open(os.path.join(rd, f"{ver}.project.json"), "w") as f:
+        json.dump(P, f)
+    with open(os.path.join(rd, f"{ver}.meta.json"), "w") as f:
+        json.dump({}, f)
+    with open(os.path.join(rd, f"{ver}.wav"), "wb") as f:
+        f.write(b"RIFF")
+
+
+def _write_layer(sdir, ly, d):
+    with open(os.path.join(sdir, "project", f"{ly}.json"), "w") as f:
+        json.dump(d, f)
+
+
+def test_holistic_reuses_mix_step_end_results_and_measures_a_change_once():
+    """030 retro G10: holistic.no_regression re-ran every earlier step's checks on the snapshot and on the current
+    layers (7 min 48 s at step-end, about 12 min for `check`). Through the result cache (engine/checks/cache.py) the
+    before set reuses what Mix's step-end measured on the same layers and render, the after set measures only the
+    checks whose inputs the pass changed, each once, and a second run measures nothing; the verdicts equal the
+    uncached run's."""
+    import checks as CK
+    from checks import cache as CC
+    from checks import config as CF
+    from checks import registry as RG
+    from checks import version as VE
+    from checks.ctx import Ctx
+    s = _Sess(layers=POP_LAYERS, genre="pop_rock")
+    saved, ids = _fake_checks(CK)
+    real_run_one = CK.run_one
+    calls = []
+
+    def counting(ctx, cid, step, audio=True):          # the counting stub in place of run_one
+        calls.append((json.dumps(ctx._all_layers(), sort_keys=True), cid))
+        return real_run_one(ctx, cid, step, audio=audio)
+    try:
+        wf = s.wf
+        before = copy.deepcopy(POP_LAYERS)
+        after = copy.deepcopy(POP_LAYERS)
+        after["detail"]["sections"]["A"]["auto"]["tp"]["gain_db"] = [[1, 2, -6]]     # the pass's one-key change
+        _fake_render(s.sdir, "v001", before, wf)
+        _fake_render(s.sdir, "v002", after, wf)
+        mix_steps = next(list(u["steps"]) for u in W.units(wf) if u["id"] == "mix")
+        mixed = CK.run_unit(s.sdir, "mix", steps=mix_steps, wf=wf, genre="pop_rock")      # Mix's step-end
+        steps = [x for u in W.units(wf) for x in u["steps"] if x not in ("holistic", "master")]
+
+        def same(cid):     # judged with the same settings in the before set (a check also at Palette is judged there)
+            a, b = CF.effective(cid, "mix", "pop_rock"), CF.effective(cid, CF.step_of(cid, steps, "pop_rock"), "pop_rock")
+            return (a["severity"], a["params"]) == (b["severity"], b["params"])
+        mix_ids = {r["id"] for r in mixed if r["result"] != "off" and same(r["id"])}
+        key_b = json.dumps(Ctx(s.sdir)._all_layers(), sort_keys=True)
+        s.through("mix")
+        SS.step_begin(s.sdir, "holistic")
+        _write_layer(s.sdir, "detail", after["detail"])
+
+        def holistic():
+            c = Ctx(s.sdir, unit="holistic", steps=["holistic"], genre="pop_rock", wf=wf)
+            return real_run_one(c, "holistic.no_regression", "holistic")
+        os.environ["SPECTRE_CHECK_CACHE"] = "0"
+        try:
+            plain = holistic()                                     # the uncached run, for the verdicts
+        finally:
+            os.environ.pop("SPECTRE_CHECK_CACHE")
+        CK.run_one = counting
+        first = holistic()
+        n_first = list(calls)
+        second = holistic()
+        CK.run_one = real_run_one
+        for k in ("result", "value", "items", "message"):
+            assert first.get(k) == plain.get(k) == second.get(k), (k, plain.get(k), first.get(k), second.get(k))
+        assert first["result"] == "fail" and "mix.headroom (mix): pass before, fail after" in first["items"]
+        measured_before = {cid for lk, cid in n_first if lk == key_b}
+        assert measured_before and mix_ids and not (measured_before & mix_ids), sorted(measured_before & mix_ids)   # Mix measured them
+        for cid in [c for c in ids if CK.AUDIO_NEEDS & set(RG.REGISTRY[c].needs)]:
+            per = [lk for lk, c in n_first if c == cid]
+            assert len(per) == len(set(per)), (cid, len(per))      # once per set of layers at most
+            if cid in mix_ids:
+                assert len(per) <= 1, cid                          # Mix's checks: the after set only
+        again = [cid for _, cid in calls[len(n_first):] if cid not in CC.NOCACHE and
+                 CF.effective(cid, CF.step_of(cid, steps, "pop_rock"), "pop_rock")["severity"] != "off"]
+        assert again == [], again                                  # the same layers again: nothing measured
+    finally:
+        CK.run_one = real_run_one
+        RG.REGISTRY.clear()
+        RG.REGISTRY.update(saved)
+        VE._CODE.clear()
+        s.close()
+
+
+def test_check_cache_misses_when_an_input_changes():
+    """A stored result is reused only when every input the check read is unchanged: the merged project, a raw layer,
+    the render's files; SPECTRE_CHECK_CACHE=0 measures every time."""
+    import checks as CK
+    from checks import registry as RG
+    from checks import version as VE
+    from checks.ctx import Ctx
+    s = _Sess(layers=POP_LAYERS, genre="pop_rock")
+    saved = dict(RG.REGISTRY)
+    n = {"P": 0, "layer": 0, "render": 0}
+
+    def on_p(ctx, step, p):
+        n["P"] += 1
+        return {"value": len(ctx.P["arrangement"]), "threshold": 0}
+
+    def on_layer(ctx, step, p):
+        n["layer"] += 1
+        return {"value": len(ctx.marks("detail")), "threshold": 0}
+
+    def on_render(ctx, step, p):
+        n["render"] += 1
+        return {"value": ctx.render and ctx.render["ver"], "threshold": None}
+    ids = ("mix.headroom", "mix.stage", "mix.width")
+    try:
+        for cid, fn, needs in zip(ids, (on_p, on_layer, on_render), (("layers",), ("layers",), ("render",))):
+            RG.REGISTRY[cid] = RG.Check(cid, fn, needs, "")
+
+        def run():
+            c = Ctx(s.sdir, unit="mix", steps=["mix"], genre="pop_rock", wf=s.wf)
+            return {cid: CK.run_cached(c, cid, "mix") for cid in ids}
+        _fake_render(s.sdir, "v001", POP_LAYERS, s.wf)
+        a = run()
+        b = run()
+        assert n == {"P": 1, "layer": 1, "render": 1} and all(b[k].get("cached") for k in b), (n, b)
+        assert {k: v["message"] for k, v in a.items()} == {k: v["message"] for k, v in b.items()}
+        _write_layer(s.sdir, "detail", dict(POP_LAYERS["detail"], marks={"note": "a mark only"}))  # same project
+        run()
+        assert n == {"P": 1, "layer": 2, "render": 1}, n
+        os.utime(os.path.join(s.sdir, "renders", "v001.wav"), (1, 1))            # the render's file changed
+        run()
+        assert n == {"P": 1, "layer": 2, "render": 2}, n
+        os.environ["SPECTRE_CHECK_CACHE"] = "0"
+        try:
+            run()
+        finally:
+            os.environ.pop("SPECTRE_CHECK_CACHE")
+        assert n == {"P": 2, "layer": 3, "render": 3}, n
+    finally:
+        RG.REGISTRY.clear()
+        RG.REGISTRY.update(saved)
+        VE._CODE.clear()
+        s.close()
+
+
+def test_check_versions_name_what_changed_since_step_begin():
+    """030 retro G11: a clarity method changed mid-Mix and three verdicts moved with nothing in the record. Every
+    result carries `version` (code.settings) and, where it read clarity.json, `method`; step-begin stores the versions;
+    `tools/v2.py check` prints the checks whose code changed since then, and step-end warns."""
+    import subprocess
+    import checks as CK
+    import clarity as CL
+    from checks import version as VE
+    from checks.ctx import Ctx
+    s = _Sess(layers=POP_LAYERS, genre="pop_rock")
+    try:
+        s.through("brief")
+        SS.step_begin(s.sdir, "song")
+        st = VE.stored(s.sdir)
+        assert st and st["versions"], "step-begin stored no check versions"
+        ids = sorted(st["versions"])[:2]
+        for cid in ids:                                  # their code changed since step-begin
+            st["versions"][cid] = "00000000." + st["versions"][cid].split(".")[1]
+        with open(os.path.join(s.sdir, ".v2", "snap", VE.FILE), "w") as f:
+            json.dump(st, f)
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        r = subprocess.run([sys.executable, os.path.join(root, "tools", "v2.py"), "check", s.sdir, "song",
+                            "--no-audio"], capture_output=True, text=True, timeout=300)
+        line = [x for x in r.stdout.splitlines() if "changed since step-begin" in x]
+        assert line and all(f"{cid} (code)" in line[0] for cid in ids), r.stdout[-2000:] + r.stderr[-2000:]
+        res = CK.run_unit(s.sdir, "song", steps=W.unit(s.wf, "song")["steps"], wf=s.wf, genre="pop_rock",
+                          audio=False)
+        assert all(x.get("version") for x in res if x["result"] != "off" and CK.get(x["id"]))
+        assert {x["id"] for x in res if x.get("changed_since_begin")} == set(ids)
+        assert "changed since step-begin" in CK.changed_line(res)
+        # clarity.json carries its method and version, and a check that read it carries the method
+        stamp = CL.stamp(False)
+        assert stamp == {"method": "window", "version": CL.version()} and CL.stamp(True)["method"] == "full"
+        _fake_render(s.sdir, "v001", POP_LAYERS, s.wf)
+        d = os.path.join(s.sdir, ".v2", "checks", "v001", "clarity")
+        os.makedirs(d)
+        with open(os.path.join(d, "clarity.json"), "w") as f:
+            json.dump(dict(stamp, sections=[]), f)
+        assert VE.method_of(Ctx(s.sdir, genre="pop_rock", wf=s.wf), ["clarity"]) == "window"
+    finally:
+        s.close()

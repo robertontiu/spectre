@@ -10,8 +10,10 @@ docs/MANUAL.md "Checks"; the rules each check serves are in docs/steps/*.md and 
 | `registry.py` | `@check(id, needs=...)`, `REGISTRY`, `get`, `ids`; the result contract (value, threshold, fail, soft, items, note, skip, na) |
 | `config.py` | `base.json` and the genre configs: settings, resolution order, `effective(id, step, genre)`, `ids_for(steps, genre)` |
 | `base.json` | the shared base: per id its steps, severity, params (`primary`), `source`, `rules`, `what` |
-| `ctx.py` | the lazy context a check reads: layers, merged project, schedules (perf, nominal, written), chords, render, listen runs, master report, ledger, scorecard |
-| `__init__.py` | the runner: `run_one`, `run_unit` (= `run`), `run_step`, `summary` |
+| `ctx.py` | the lazy context a check reads: layers, merged project, schedules (perf, nominal, written), chords, render, listen runs, master report, ledger, scorecard; notes what a running check read (`deps`, `ONCE_DEPS`) for the cache |
+| `__init__.py` | the runner: `run_one` (measures), `run_cached` (through the cache), `run_unit` (= `run`), `run_step`, `summary`, `changed_line` |
+| `cache.py` | the result cache (030 retro G10): a result stored with the inputs it read, reused while they are unchanged; `SPECTRE_CHECK_CACHE=0` turns it off |
+| `version.py` | check versions (030 retro G11): `version` = code.settings on every result, the clarity `method`, the versions stored at step-begin and the checks changed since |
 | `music.py` | checks on the written layers (no audio); the v1 writing rules wrapped |
 | `audio.py` | checks on a render of the current layers; the listen modes wrapped |
 | `mix_space.py` | depth, shared space and aliasing at the mix: `mix.front_back`, `mix.shared_space`, `mix.aliasing` (docs/steps/mix.md R27-R29) |

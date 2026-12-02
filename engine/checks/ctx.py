@@ -70,30 +70,98 @@ def parse_key(k):
     return (t, mode, sorted((t + i) % 12 for i in sc))
 
 
+# What a check read, for the result cache (engine/checks/cache.py, 030 retro G10). While run_one runs a check,
+# Ctx.deps is a dict and every input the check touches is noted in it: "P" (the merged project), "layers" (a set of
+# layer names read raw, or "*" for all of them), "render" (the render's files), "renders" (the renders folder's
+# listing), "state", "ledger", "scorecard", "wf", "unit", "steps", "listen" (the listen runs read: their clarity
+# method is stamped on the result) and "nocache" (the holistic snapshot: a result that depends on the open step's
+# snapshot is never stored). A cached result is reused only where every input it noted is unchanged. Derived values
+# are cached per Ctx (`_once`, keyed by name or (name, arg)); a name not listed in ONCE_DEPS counts as reading all
+# the layers raw and the merged project, so a new derived value is safe by default. A Ctx a check makes for itself
+# (a variant of the layers) notes its reads in the asking check's deps (ACTIVE).
+ONCE_DEPS = {"state": ("state",), "ledger": ("ledger",), "sc": ("scorecard",), "wf": ("wf",), "role_aliases": (),
+             "snap_layers": ("nocache",), "merge": ("P",), "sched": ("P",), "notes": ("P",), "pnotes": ("P",),
+             "matched": ("P",), "roles": ("P", ("layer", "palette")), "render": ("P", "render", "renders"),
+             "meta": ("render",), "eg": (("layer", "mix"), ("layer", "master")),
+             "gcfg": (("layer", "mix"), ("layer", "master")), "parts_notes": ("P", ("layer", "parts")),
+             "audio": ("render",), "phone": ("render",), "stem_bands": ("P", "render"), "el_win": ("P", "render"),
+             "el_solo": ("P", "render"), "el_rumble": ("P", "render"), "bus_gr": ("P", "render"),
+             "bus_gr_stems": ("P", "render"), "wet_measure": ("P", "render")}
+ACTIVE = []           # the deps dicts of the checks running now (innermost last)
+
+
 class Ctx:
     def __init__(self, sdir, unit=None, steps=None, layers=None, genre=None, wf=None):
         self.sdir = os.path.abspath(sdir) if sdir else None
-        self.unit = unit
-        self.steps = list(steps or [])
+        self.deps = None
+        self.last_deps = None
+        self._unit = unit
+        self._steps = list(steps or [])
         self._layers = layers
         self._genre = genre
         self._wf = wf
         self.c = {}
 
-    # ---------------------------------------------------------------- session
-    def _once(self, key, fn):
-        if key not in self.c:
-            self.c[key] = fn()
-        return self.c[key]
+    # ---------------------------------------------------------------- what a check read
+    def dep(self, kind, val=None):
+        d = self.deps if self.deps is not None else (ACTIVE[-1] if ACTIVE else None)
+        if d is None or d is False:         # False: reading for the cache itself, noted nowhere
+            return
+        if kind == "*":
+            d.setdefault("layers", set()).add("*")
+        elif kind == "layer":
+            d.setdefault("layers", set()).add(val)
+        elif kind == "listen":
+            d.setdefault("listen", set()).add(val)
+        else:
+            d[kind] = True
 
     @property
-    def layers(self):
+    def unit(self):
+        self.dep("unit")
+        return self._unit
+
+    @unit.setter
+    def unit(self, v):
+        self._unit = v
+
+    @property
+    def steps(self):
+        self.dep("steps")
+        return self._steps
+
+    @steps.setter
+    def steps(self, v):
+        self._steps = list(v or [])
+
+    # ---------------------------------------------------------------- session
+    def _once(self, key, fn):
+        for k in ONCE_DEPS.get(key if isinstance(key, str) else key[0], ("*", "P")):
+            if isinstance(k, tuple):
+                self.dep(*k)
+            else:
+                self.dep(k)
+        if key not in self.c:
+            saved, self.deps = self.deps, False     # its own reads are what ONCE_DEPS names: not noted again
+            try:
+                self.c[key] = fn()
+            finally:
+                self.deps = saved
+        return self.c[key]
+
+    def _all_layers(self):
         if self._layers is None:
             self._layers = LY.read_layers(os.path.join(self.sdir, "project")) if self.sdir else {}
         return self._layers
 
+    @property
+    def layers(self):
+        self.dep("*")
+        return self._all_layers()
+
     def layer(self, ly):
-        return self.layers.get(ly) or {}
+        self.dep("layer", ly)
+        return self._all_layers().get(ly) or {}
 
     def marks(self, ly):
         return self.layer(ly).get("marks") or {}
@@ -602,6 +670,7 @@ class Ctx:
 
     # ---------------------------------------------------------------- renders
     def renders_dir(self):
+        self.dep("renders")
         return os.path.join(self.sdir or "", "renders")
 
     @property
@@ -650,6 +719,7 @@ class Ctx:
         wav = wav or r["wav"]
         tag = mode + ("_" + os.path.basename(wav).split(".", 1)[1].replace(".", "_") if wav != r["wav"] else "") + \
             "".join(x.strip("-") for x in extra)
+        self.dep("listen", tag)
         out = os.path.join(self.sdir, ".v2", "checks", r["ver"], tag)
         key = ("listen", tag)
         if key in self.c:
