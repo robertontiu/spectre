@@ -398,7 +398,8 @@ def test_long_note_motion_reads_the_vibrato_onset(monkeypatch):
     p0 = dict(p, onset_share=None)                                   # without the onset condition: as before
     c = Ctx(None, layers=L, genre="pop_rock")
     monkeypatch.setattr(c, "notes", lambda kind="written", tracks=None: [])
-    assert "na" in fn(c, "performance", p0)
+    r = fn(c, "performance", p0)                                   # a plucked lead outside the families: a skip (G8)
+    assert "skip" in r and "plucked" in r["skip"], r
 
 
 # ---------------------------------------------------------------- retro 030 G14: the quick master's contour
