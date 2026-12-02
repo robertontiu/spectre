@@ -285,6 +285,19 @@ def cmd_check(a):
                 print(f"{r['id']:<34} {r['step']:<12} {r['severity']:<5} {json.dumps(r['params'])[:70]}  "
                       f"[{r['source'] or '-'}]")
         return 0
+    if a.explain:
+        from checks import explain as EX
+        genre, strand = a.genre, getattr(a, "strand", None)
+        if a.session and not genre:
+            from checks.ctx import Ctx
+            c = Ctx(_sess(a), genre=SS.workflow_of(SS.load_state(_sess(a))).get("genre"))
+            genre, strand = c.genre, strand or c.strand
+        try:
+            d = EX.explain(a.explain, genre, strand, steps=[a.step] if a.step else None)
+        except KeyError:
+            raise SS.SessionError(f"no check '{a.explain}' in the registry (tools/v2.py check --list)")
+        print(json.dumps(d, indent=1, default=str) if a.json else EX.text(d))
+        return 0
     if not a.session:
         raise SS.SessionError("name a session, or use --list")
     sdir = _sess(a)
@@ -890,6 +903,8 @@ def main(argv=None):
     p.add_argument("--id", action="append", help="run only this check id (repeat)")
     p.add_argument("--no-audio", action="store_true", help="skip the checks that read a render")
     p.add_argument("--list", action="store_true", help="list the registry instead")
+    p.add_argument("--explain", metavar="ID", help="what the check measures, how, and its settings for the session's "
+                   "genre and steps (or --genre/--strand without a session)")
     p.add_argument("--strand", help="with --list: the brief strand whose checks.json `strands` block applies")
     p.add_argument("--genre", help="with --list: the genre whose checks.json applies")
     p.add_argument("--json", action="store_true")

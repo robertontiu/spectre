@@ -6,18 +6,20 @@ changed while a step was open.
     changed(sdir, results=None, steps=None, ...)      -> [(cid, "code"|"settings"|"code, settings")]
     changed_line(changes)                             -> "changed since step-begin: ..." or None
 
-The code part hashes the check function's source, every function of engine/ it calls by name (followed through the
-module it sits in and the modules it names), engine/checks/ctx.py (the measurements every check reads through) and,
-for a check that listens (needs "listen") or reads stems, engine/clarity.py. The settings part hashes the effective
-severity and params (base.json and the genre's checks.json). In 030 a clarity method changed mid-Mix (one full render
-instead of a window per section) and three verdicts moved with nothing in the record to say why: every result now
-carries `version`, and `method` ("full" or "window") where it read clarity.json; tools/v2.py check and render
---listen print the checks whose code changed since the step began, and step-end lists them as a warning.
-"""
+The code part hashes the check function's code (its syntax tree: docstrings and comments left out), every function
+of engine/ it calls by name (followed through the module it sits in and the modules it names), engine/checks/ctx.py
+(the measurements every check reads through) and, for a check that listens (needs "listen") or reads stems,
+engine/clarity.py. The settings part hashes the effective severity and params (base.json and the genre's
+checks.json). In 030 a clarity method changed mid-Mix (one full render instead of a window per section) and three
+verdicts moved with nothing in the record to say why: every result now carries `version`, and `method` ("full" or
+"window") where it read clarity.json; tools/v2.py check and render --listen print the checks whose code changed
+since the step began, and step-end lists them as a warning."""
+import ast
 import hashlib
 import inspect
 import json
 import os
+import textwrap
 import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -72,6 +74,26 @@ def _walk(fn, seen):
                     _walk(a, seen)
 
 
+def _code_text(f):
+    """The function's code without its docstrings or comments (the syntax tree): a docstring edit (what --explain
+    reads) is no change of the check."""
+    try:
+        src = textwrap.dedent(inspect.getsource(f))
+    except (OSError, TypeError):
+        return f.__code__.co_code.hex()
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return src
+    for n in ast.walk(tree):
+        b = getattr(n, "body", None)
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Module)) and b and \
+                isinstance(b[0], ast.Expr) and isinstance(b[0].value, ast.Constant) and \
+                isinstance(b[0].value.value, str):
+            n.body = b[1:] or [ast.Pass()]
+    return ast.dump(tree)
+
+
 def code_part(cid):
     if cid in _CODE:
         return _CODE[cid]
@@ -83,10 +105,7 @@ def code_part(cid):
     _walk(chk.fn, seen)
     parts = []
     for f in sorted(seen, key=lambda f: (f.__module__, f.__qualname__)):
-        try:
-            src = inspect.getsource(f)
-        except (OSError, TypeError):
-            src = f.__code__.co_code.hex()
+        src = _code_text(f)
         parts.append(f"{f.__module__}.{f.__qualname__}:{_h(src.encode())}")
     files = [os.path.join(HERE, "ctx.py")]
     if set(chk.needs) & {"listen", "stems"}:

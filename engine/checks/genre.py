@@ -1215,6 +1215,7 @@ def level_budget(ctx, step, p):
 
 @check("mix.peak_outlier", needs=("render",))
 def peak_outlier(ctx, step, p):
+    """The premaster's per-bar peaks: the highest over the 95th percentile; fails over max_db."""
     if ctx.render is None:
         return {"fail": True, "note": A.NO_RENDER}
     x = A.audio(ctx, "premaster")
@@ -1257,6 +1258,8 @@ def duck_keys(ctx, step, p):
 
 @check("clarity.noise_bed", needs=("render",))
 def noise_bed(ctx, step, p):
+    """Per section, from the render's stem RMS envelopes: the lead's level over the sweep stems' (at least
+    min_db_under); at mix also that a tap stem is never the loudest stem."""
     if ctx.render is None:
         return {"fail": True, "note": A.NO_RENDER}
     if not (ctx.meta() or {}).get("stems_rms"):

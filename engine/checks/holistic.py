@@ -241,6 +241,8 @@ def no_regression(ctx, step, p):
 
 @check("holistic.contour_delta", needs=("render",))
 def contour_delta(ctx, step, p):
+    """Each section's loudness relative to the whole track, on this premaster minus on the render of the layers
+    before the pass; fails where a section moved more than max_lu, except sections a record of the pass names."""
     from . import audio as A
     from .ctx import Ctx
     import seams as SM

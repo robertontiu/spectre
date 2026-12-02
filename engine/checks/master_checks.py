@@ -24,6 +24,7 @@ def out(rep, k):
 
 @check("master.lufs", needs=("master",))
 def lufs(ctx, step, p):
+    """The master report's integrated loudness against its own target (settings.lufs); fails beyond tol."""
     rep, e = report(ctx)
     if e:
         return e
@@ -36,6 +37,8 @@ def lufs(ctx, step, p):
 
 @check("master.true_peak", needs=("master",))
 def true_peak(ctx, step, p):
+    """The master report's true peak of the WAV and of the MP3; fails over the ceiling (the parameter, else the
+    report's tp setting)."""
     rep, e = report(ctx)
     if e:
         return e
@@ -49,6 +52,8 @@ def true_peak(ctx, step, p):
 
 @check("master.eq_at_limit", needs=("master",))
 def eq_at_limit(ctx, step, p):
+    """The master report's EQ bands at their gain limit (bands in the uncounted range are listed in the note); fails
+    on any."""
     rep, e = report(ctx)
     if e:
         return e
@@ -81,6 +86,7 @@ def by_brief(ctx, p):
 
 @check("master.plr", needs=("master",))
 def plr(ctx, step, p):
+    """The master report's peak-to-loudness ratio (true peak minus integrated loudness); fails under min."""
     p = by_brief(ctx, p)
     if p.get("min") is None:
         return skip("needs a genre threshold (checks.json master.plr min)")
@@ -93,6 +99,8 @@ def plr(ctx, step, p):
 
 @check("master.lra", needs=("master",))
 def lra(ctx, step, p):
+    """The master report's loudness range (EBU R128 LRA); fails outside `range` (the brief may pick a range per
+    strand)."""
     p = by_brief(ctx, p)
     if p.get("range") is None:
         return skip("needs a genre threshold (checks.json master.lra range)")
@@ -106,6 +114,7 @@ def lra(ctx, step, p):
 
 @check("master.low_end_mono", needs=("master",))
 def low_end_mono(ctx, step, p):
+    """The master report's L/R correlation of the low end; fails under min_corr."""
     rep, e = report(ctx)
     if e:
         return e
@@ -115,6 +124,8 @@ def low_end_mono(ctx, step, p):
 
 @check("master.laptop_loss", needs=("master",))
 def laptop_loss(ctx, step, p):
+    """The master report's laptop loss: loudness lost through a 180 Hz high-pass (a laptop speaker); fails over
+    max_lu."""
     rep, e = report(ctx)
     if e:
         return e
@@ -126,6 +137,7 @@ def laptop_loss(ctx, step, p):
 
 @check("master.width", needs=("master",))
 def width(ctx, step, p):
+    """The master report's side minus mid integrated loudness (LU); fails outside range_lu."""
     if p.get("range_lu") is None:
         return skip("needs a genre threshold (checks.json master.width range_lu)")
     rep, e = report(ctx)
@@ -138,6 +150,8 @@ def width(ctx, step, p):
 
 @check("master.limiter_gr", needs=("master",))
 def limiter_gr(ctx, step, p):
+    """The largest limiter gain reduction in the master report's GR trace (limiter_max_gr_db on an older report);
+    fails over normal_db, or keep_db on the keep-dynamics path."""
     rep, e = report(ctx)
     if e:
         return e
@@ -153,6 +167,8 @@ def limiter_gr(ctx, step, p):
 
 @check("master.contour_delta", needs=("master",))
 def contour_delta(ctx, step, p):
+    """Each section's loudness relative to the whole track, on the master minus on the premaster (the master changed
+    the song's shape); fails over max_lu."""
     rep, e = report(ctx)
     if e:
         return e
@@ -169,6 +185,8 @@ def contour_delta(ctx, step, p):
 
 @check("master.head_tail", needs=("master",))
 def head_tail(ctx, step, p):
+    """On the master WAV: seconds before the first sample over -60 dBFS (at most head_s) and the RMS of the last 100
+    ms (at most tail_dbfs)."""
     if ctx.render is None:
         return {"fail": True, "note": A.NO_RENDER}
     x = A.audio(ctx, "master")

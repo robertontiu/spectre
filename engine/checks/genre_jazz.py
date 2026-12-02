@@ -1361,6 +1361,8 @@ def timing_untouched(ctx, step, p):
 
 @check("mix.section_balance", needs=("render",))
 def section_balance(ctx, step, p):
+    """In concerted sections, from the render's stem envelopes: each chair's level over its lead chair's; fails over
+    max_db_over."""
     C, ss = chairs(ctx), _concerted(ctx, p)
     if not C or not ss:
         return skip("no horn sections or no concerted section")

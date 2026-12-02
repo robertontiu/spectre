@@ -762,6 +762,8 @@ def key_roots(ctx, per_section):
 
 @check("palette.kick_tuning", needs=("layers", "stems"))
 def kick_tuning(ctx, step, p):
+    """Each kick rendered alone: its body's fundamental within range_hz, on a note (within `cents`), its pitch class
+    the key's root (or a chord tone with on: tone)."""
     p = ov(ctx, p)
     kt = kick_tracks(ctx)
     if not kt:
@@ -797,6 +799,8 @@ def kick_tuning(ctx, step, p):
 
 @check("palette.kick_length", needs=("layers", "stems"))
 def kick_length(ctx, step, p):
+    """Each kick rendered alone: the time for its band under below_hz to fall drop_db; fails over an 8th note at the
+    tempo (top layers without a low body exempt)."""
     kt = kick_tracks(ctx)
     if not kt:
         return skip("no kick track")
@@ -823,6 +827,7 @@ def kick_length(ctx, step, p):
 
 @check("palette.snare_body", needs=("layers", "stems"))
 def snare_body(ctx, step, p):
+    """Each snare rendered alone: its strongest third-octave band under 1 kHz within range_hz."""
     st = snare_tracks(ctx, clap=False) or snare_tracks(ctx)
     if not st:
         return skip("no snare track")
@@ -849,6 +854,8 @@ def typical_midi(ctx, t, default=36):
 
 @check("clarity.sub_purity", needs=("layers", "stems"))
 def sub_purity(ctx, step, p):
+    """Each sub track rendered alone for two beats on its typical note: the harmonics above `above` (at most
+    -harm_db against the fundamental) and the side under the mid (at least side_db)."""
     sb = sub_tracks(ctx)
     if not sb:
         return skip("no sub track")
@@ -875,6 +882,8 @@ def sub_purity(ctx, step, p):
 
 @check("palette.timbre_motion", needs=("layers", "stems"))
 def timbre_motion(ctx, step, p):
+    """Each synthesized mid-bass rendered alone for a beat on its typical note: the spectral centroid's travel in
+    octaves; fails under min_oct."""
     mb = [t for t in midbass_tracks(ctx) if ctx.inst_type(t) not in ("sampler",)]
     if not mb:
         return skip("no synthesized mid-bass track")
@@ -991,6 +1000,9 @@ def sub_sources(ctx, step, p):
 
 @check("palette.rumble_shape", needs=("layers", "stems"))
 def rumble_shape(ctx, step, p):
+    """Each rumble return: its kick duck at least min_duck_db and mono (error), its low-pass and high-pass within
+    lpf_hz and hpf_hz, and, from a one-bar render of kick and rumble, its level half-way through the beat
+    under_kick_db under the kick (warn)."""
     rum = rumble_returns(ctx)
     if not rum:
         return na("no rumble")
@@ -1471,6 +1483,8 @@ def build_gap(ctx, step, p):
 
 @check("detail.predrop_gap", needs=("render",))
 def predrop_gap(ctx, step, p):
+    """Per drop after another section, on the premaster's 30-120 Hz band: the drop's first bar over the beat before
+    it; fails under min_db (cut-ins exempt)."""
     n = A.need(ctx)
     if n:
         return n
@@ -1499,6 +1513,8 @@ def predrop_gap(ctx, step, p):
 
 @check("detail.drop_impact", needs=("render",))
 def drop_impact(ctx, step, p):
+    """Per drop, on the premaster's 50-500 Hz band (band_hz): the first beat's level against the whole drop's mean;
+    fails where it is more than tol_db under."""
     n = A.need(ctx)
     if n:
         return n
@@ -1596,6 +1612,7 @@ def full_stops(ctx, step, p):
 
 @check("events.no_freeze", needs=("render", "listen"), prefetch=("ride",))
 def no_freeze(ctx, step, p):
+    """listen --ride's event map: the count of freezes or kick stops; fails under min."""
     n = A.need(ctx)
     if n:
         return n
@@ -1617,6 +1634,8 @@ def layer_tracks(ctx, ly):
 
 @check("parts.drop_clearance", needs=("render", "stems"))
 def drop_clearance(ctx, step, p):
+    """In the first drops, from per-stem third-octave bands: each parts-layer stem's level at band_hz under the mid-
+    bass stems'; fails under min_db."""
     p = ov(ctx, p)
     n = A.need(ctx)
     if n:
@@ -1765,6 +1784,8 @@ def role_stems(ctx, roles):
 
 @check("mix.foundation_leads", needs=("render",))
 def foundation_leads(ctx, step, p):
+    """Per main section, from the render's stem envelopes: the leader roles' stems louder than every other stem, and
+    the first leader under_mix_db under the mix sum."""
     n = A.need(ctx)
     if n:
         return n
@@ -1849,6 +1870,8 @@ def sidechain_present(ctx, step, p):
 
 @check("mix.clap_level", needs=("render",))
 def clap_level(ctx, step, p):
+    """In the loudest section by kick level, from a window render of its first 8 bars: the clap's peak under the
+    kick's (error above it, warn outside under_db)."""
     n = A.need(ctx)
     if n:
         return n
@@ -1872,6 +1895,8 @@ def clap_level(ctx, step, p):
 
 @check("mix.drive_in_mix", needs=("render",))
 def drive_in_mix(ctx, step, p):
+    """A clip or saturation stage on the kick or its bus, and the premaster matched to the strand's integrated
+    level: its loudest window_s window within max_lu of the aim."""
     p = ov(ctx, p)
     kt = kick_tracks(ctx)
     fx = set(track_or_bus_fx(ctx, kt))
@@ -1904,6 +1929,8 @@ def drive_in_mix(ctx, step, p):
 
 @check("mix.premaster_density", needs=("render",))
 def premaster_density(ctx, step, p):
+    """A clip or saturation stage on the drums and on the bass, and the loudest drop's short-term maximum with the
+    premaster at -1 dBTP; fails under min_lufs."""
     drums = [t for t in ctx.tracks if ctx.is_drum(t)]
     bass = pitched_bass(ctx)
     bad = []
@@ -1963,6 +1990,7 @@ def sub_duck(ctx, step, p):
 
 @check("mix.width_by_band", needs=("render",))
 def width_by_band(ctx, step, p):
+    """Side under mid of the premaster low-passed at below_hz; fails under min_db."""
     n = A.need(ctx)
     if n:
         return n
@@ -2001,5 +2029,7 @@ def _loud_result(v, at, p, above_error):
 
 @check("master.loud_section", needs=("render", "master"))
 def loud_section(ctx, step, p):
+    """Integrated loudness of the master's loudest window_s window against the strand's band (warn, or error above
+    it with above_error)."""
     va, p, r = _loud(ctx, p)
     return r if r else _loud_result(va[0], va[1], p, p.get("above_error", False))

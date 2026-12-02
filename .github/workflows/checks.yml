@@ -24,7 +24,7 @@ jobs:
         run: pip install "numpy>=2.0" "scipy>=1.13" "pedalboard>=0.9" "soundfile>=0.12" "pyloudnorm>=0.1.1" "matplotlib>=3.8" "pyyaml>=6.0" pytest
       - name: Check registry tests
         if: always()
-        run: python3 -m pytest -q tools/test_checks.py tools/test_v2_flow.py tools/test_checks_jazz.py tools/test_checks_fanfare.py tools/test_checks_transylvania_strings.py tools/test_checks_folk.py tools/test_checks_popscore.py tools/test_checks_electronic.py tools/test_checks_caroling_crooner.py tools/test_checks_pop_rock.py tools/test_send_rides.py tools/test_mix_meters.py tools/test_v2_port.py tools/test_oversample.py tools/test_stem_cache.py tools/test_clarity_bands.py tools/test_check_prefetch.py tools/test_render_determinism.py tools/test_derived_identity.py tools/test_ears_030.py tools/test_intonation.py tools/test_bank_intonation.py
+        run: python3 -m pytest -q tools/test_checks.py tools/test_v2_flow.py tools/test_checks_jazz.py tools/test_checks_fanfare.py tools/test_checks_transylvania_strings.py tools/test_checks_folk.py tools/test_checks_popscore.py tools/test_checks_electronic.py tools/test_checks_caroling_crooner.py tools/test_checks_pop_rock.py tools/test_send_rides.py tools/test_mix_meters.py tools/test_v2_port.py tools/test_oversample.py tools/test_stem_cache.py tools/test_clarity_bands.py tools/test_check_prefetch.py tools/test_render_determinism.py tools/test_derived_identity.py tools/test_ears_030.py tools/test_intonation.py tools/test_bank_intonation.py tools/test_check_speed.py tools/test_check_explain.py
       - name: v2 smoke (no render)
         if: always()
         run: python3 tools/v2_smoke.py --no-render
