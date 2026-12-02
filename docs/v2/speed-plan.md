@@ -124,3 +124,10 @@ Estimate: 363 calls to about 150-180, input tokens about halved.
 - One-agent-per-step is the experiment's premise (V2.md): merging is the owner's call.
 
 **Proving "same quality":** run the same brief twice, the current flow against the lean one, and compare every check result, the reviewers' verdicts, the retro's gap count, and a blind listen by the owner.
+
+### Turns drive everything else (owner's thesis, checked against pass 2)
+
+- Every render, check and listen is started by a turn, so the machine time follows the turn count: about 0.55 min of machine time per call over the pass.
+- Every turn re-reads the context, which grew from about 64k tokens to 125-270k by each agent's end, so tokens grow faster than turns (roughly with their square).
+- Only 37 of the 363 calls changed a layer (about 1 in 10; the count is a lower bound, read from the commands). In 7 of 9 steps the last layer change came at 48-78% of the calls; the rest was verifying, the ledger and the journal.
+- Not shown yet: whether the later changes made the track better. To measure it, `v2.py try` snapshots the layers at each try, so a step's state at, say, half its tries can be rendered and compared with its final state (checks and a blind listen). That data sets each step's turn budget.
