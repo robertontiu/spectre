@@ -12,6 +12,7 @@ use generated instruments served from a local HTTP server and a temporary copy o
 """
 import http.server
 import json
+import re
 import os
 import shutil
 import socketserver
@@ -32,6 +33,7 @@ sys.path.insert(0, HERE)
 TMP = tempfile.mkdtemp(prefix="spectre-banktest-")
 os.environ["SPECTRE_BANK"] = os.path.join(TMP, "bank")
 os.environ["SPECTRE_BANK_STAGING"] = os.path.join(TMP, "staging")
+os.environ["SPECTRE_DRIFT_DIR"] = os.path.join(TMP, "drift")
 os.environ["SPECTRE_GENRES_DIR"] = os.path.join(TMP, "genres")
 os.environ["NO_PROXY"] = os.environ["no_proxy"] = "127.0.0.1,localhost"
 for v in ("SPECTRE_MIRROR_BUCKET",):  # never the real mirror
@@ -449,8 +451,9 @@ def pitch_at(y, f_ref, spans):
 def drift_curves_follow_a_gliding_sample():
     """The drift curve (librarian `tuning`, engine 2): a sample whose pitch glides (sharp start, flat tail) gets a
     curve that holds the whole note at its written pitch, a steady sample none; the curve passes a 6 Hz vibrato
-    (it is the sample's playing, kept); sfz_fixed_text writes it as a flex EG after the ones a region uses, and
-    sfizz plays it under the pitch wheel's articulations and through a note-off."""
+    (it is the sample's playing, kept); sfz_fixed_text writes it into a copy of the sample (resampled along the
+    curve, cached under the drift dir) that the region plays, so it follows the material at any playback rate (a
+    note an octave off its sample) and through a note-off, under the pitch wheel's articulations."""
     import librarian as LB
     lib = os.path.join(TMP, "sfzdrift")
     os.makedirs(lib, exist_ok=True)
@@ -475,8 +478,10 @@ def drift_curves_follow_a_gliding_sample():
     path = os.path.join(lib, "p.sfz")
     fix = {"tune": {"g.wav": round(-m, 1)}, "drift": {"g.wav": dc}}
     txt = B.sfz_fixed_text(path, None, fix)
-    assert f"eg02_pitch={max(abs(c) for _, c in dc):.2f}" in txt and "eg02_sustain=" in txt, txt
-    assert txt.count("eg01_pitch") == 1, txt  # the region's own envelope untouched
+    copy = re.findall(r"sample=(\S+)", txt)[-1]                          # the last sample= wins: the copy
+    assert os.path.realpath(os.path.join(lib, copy)).startswith(os.path.realpath(os.environ["SPECTRE_DRIFT_DIR"])), txt
+    assert "eg02" not in txt and txt.count("eg01_pitch") == 1, txt  # no envelope added, the region's own untouched
+    assert B.sfz_fixed_text(path, None, fix, keys={40}).count("sample=") == 1   # no note can sound it: left alone
     needs("sfizz")
     on = [[0, "on", 69, 0.8]]
     job = dict(player="sfizz", path=path, sr=SR, total_n=3 * SR, msgs=on + [[int(2.8 * SR), "off", 69, 0]],
@@ -493,13 +498,20 @@ def drift_curves_follow_a_gliding_sample():
     t, c, _ = IN.yin_track(np.asarray(y, np.float64), SR, 440.0)
     v = c[(t > 1.6) & (t < 2.4)]
     assert np.nanmax(v) - np.nanmin(v) > 0.85 * 30, (np.nanmin(v), np.nanmax(v))  # the vibrato is kept
-    # a note-off at 0.25 s: the release keeps the correction it had (sfizz's envelope leaves its curve on a release),
-    # so the sample's own glide over the release is heard (3.5 cents by 0.45 s here), never the uncorrected pitch
+    # a note-off at 0.25 s: the correction goes on through the release (an envelope would stop where it was and let
+    # the sample's own glide through, 3.5 cents by 0.45 s here)
     rel = [[0, "on", 69, 0.8], [int(0.25 * SR), "off", 69, 0]]
     spans = [(0.1, 0.24), (0.27, 0.45)]
     short = pitch_at(B.run_player(dict(job, fix=fix, msgs=rel)).mean(axis=0), 440.0, spans)
     plain = pitch_at(B.run_player(dict(job, fix={"tune": fix["tune"]}, msgs=rel)).mean(axis=0), 440.0, spans)
-    assert abs(short[0]) < 1.75 and abs(short[1]) < 4.5 and abs(short[1]) < abs(plain[1]) - 2, (short, plain)
+    assert max(abs(v) for v in short) < 1.75 and abs(plain[1]) > 3, (short, plain)
+    # a note an octave above its sample plays the material twice as fast: the curve follows it (an envelope in the
+    # sample's own time reads 6 to 7.5 cents flat from 0.03 to 0.2 s here, on the steep start of the glide)
+    sfz = open(path).read().replace("key=69", "lokey=60 hikey=84 pitch_keycenter=69")
+    open(path, "w").write(sfz)
+    up = dict(job, fix=fix, msgs=[[0, "on", 81, 0.8], [int(1.4 * SR), "off", 81, 0]])
+    hi = pitch_at(B.run_player(up).mean(axis=0), 880.0, [(0.03, 0.06), (0.06, 0.1), (0.1, 0.2), (0.3, 0.6)])
+    assert max(abs(v) for v in hi) < 1.75, hi
     # a written bend composes: the wheel's +100 cents ride on top of the corrected pitch
     bent = B.run_player(dict(job, fix=fix, msgs=on + [[int(0.2 * SR), "pw", 1.0, 0], [int(2.8 * SR), "off", 69, 0]]))
     b = pitch_at(bent.mean(axis=0), 440.0, [(0.3, 0.45), (0.6, 1.0)])

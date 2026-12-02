@@ -842,13 +842,13 @@ def sfz_bend_cents(path, defines=None, depth=0):
 #                              sample file (librarian `tuning`), with the sign that corrects it
 #   "drift":  {sample: [[t, cents], ...]}  the time-varying rest of that correction (librarian `tuning`, drift_curve):
 #                              from the note's start (s of the sample), linear between points, the first value held
-#                              before the first point and the last after the last; played as a pitch envelope of
-#                              the region (sfz_fixed_text: a flex EG, egN_pitch), so the note sits at the written
-#                              pitch from its pluck's sharp start to its tail. The envelope runs in the sample's time
-#                              at its own key: a note played k semitones off its sample runs it 2^(k/12) times as
-#                              fast, so its curve lags or leads by up to 6% per semitone (a 0.1 s glide ends 6 ms
-#                              early or late). On a note-off the envelope keeps the correction it had (a release of
-#                              0.3 s holds where it was, instead of following the curve to its end).
+#                              before the first point and the last after the last; written into the sample itself
+#                              (sfz_fixed_text, drift_bake: the sample resampled along its curve into a cached copy
+#                              the region plays), so the note sits at the written pitch from its pluck's sharp start
+#                              to its tail, follows the sample's material at any playback rate (a note k semitones
+#                              off its sample's key) and keeps following it through a release. A sample with loop
+#                              points of its own in the file (a RIFF smpl chunk) plays the curve as a pitch envelope
+#                              instead (drift_eg), with that envelope's limits.
 #   "volume": {sample: dB}     a level step added to every sample of a velocity layer, measured through the player
 #                              (librarian `levels`) so that a layer starts no quieter than the one under it ends
 #   "preset": {...}            processing-preset keys measured with them (the velocity map), between the definition's
@@ -944,7 +944,8 @@ def sfz_regions(text, defines=None):
             op = {**glo, **mas, **grp, **ops}
             if "sample" in op:
                 smp = (ctl.get("default_path", "") + op["sample"]).replace("\\", "/")
-                out.append(dict(end=end, op=op, sample=re.sub(r"/+", "/", smp).removeprefix("./")))
+                out.append(dict(end=end, op=op, sample=re.sub(r"/+", "/", smp).removeprefix("./"),
+                                default_path=ctl.get("default_path", "").replace("\\", "/")))
     return out
 
 
@@ -971,12 +972,175 @@ def drift_eg(points, n):
     return " ".join(ops)
 
 
-def sfz_fixed_text(path, defines, fix):
+# ---- drift curves written into the samples (drift_bake)
+# A pitch envelope cannot carry a drift curve whole in sfizz: it runs in the note's time, not the sample's (a note
+# played k semitones off its sample's key plays the sample 2^(k/12) times as fast, so a curve ran up to 6% per
+# semitone early or late), and on a note-off a flex EG jumps past its sustain point (FlexEnvelope.cpp, sfizz 1.2.3),
+# so the release rang with the sample's own drift. Resampling the sample along its curve puts the correction into
+# the material itself: whatever rate it is played at and however long it rings, every moment of it carries its own
+# correction. The copy is made once per sample and curve, kept under <cache>/drift (a cache: rebuilt when missing).
+DRIFT_BAKE_VERSION = 1   # part of every copy's name: a change to the resampler makes new copies
+DRIFT_TAPS = 32          # windowed-sinc length (Kaiser, beta DRIFT_BETA): stopband under -80 dB
+DRIFT_BETA = 8.0
+DRIFT_PHASES = 2048      # kernel table resolution (linear between phases: under -100 dB of interpolation error)
+_SFZ_POS = ("offset", "end", "loop_start", "loopstart", "loop_end", "loopend")
+
+
+def drift_dir():
+    """Where the drift-corrected copies live: $SPECTRE_DRIFT_DIR, default <cache>/drift."""
+    return os.path.expanduser(os.environ.get("SPECTRE_DRIFT_DIR", os.path.join(cache_root(), "drift")))
+
+
+def drift_positions(points, n_in, sr):
+    """Where each output frame of a sample resampled along its drift curve reads the original: (positions in input
+    frames, float64). The curve [[t s, cents], ...] is in the original's time (held before its first point and after
+    its last); at input time t the copy plays 2^(cents/1200) times as fast, so its pitch there is moved by that many
+    cents: output time tau(s) = integral of 2^(-cents(s)/1200) ds, inverted."""
+    s = np.arange(n_in, dtype=np.float64)
+    ts = np.array([float(p[0]) for p in points]) * sr
+    cs = np.array([float(p[1]) for p in points])
+    inv = 2.0 ** (-np.interp(s, ts, cs) / 1200.0)       # d tau / d s
+    tau = np.concatenate([[0.0], np.cumsum(0.5 * (inv[1:] + inv[:-1]))])
+    m = int(np.floor(tau[-1])) + 1
+    return np.interp(np.arange(m, dtype=np.float64), tau, s)
+
+
+_KERNEL = {}
+
+
+def _drift_kernel(fc):
+    """The windowed-sinc table: (DRIFT_PHASES + 1, DRIFT_TAPS), row j for a read point j / DRIFT_PHASES of a frame
+    past tap 0 of the window (taps -TAPS/2+1 .. TAPS/2), each row summing to 1 (DC kept)."""
+    key = round(fc, 6)
+    if key not in _KERNEL:
+        half = DRIFT_TAPS // 2
+        k = np.arange(-half + 1, half + 1, dtype=np.float64)
+        fr = np.arange(DRIFT_PHASES + 1, dtype=np.float64)[:, None] / DRIFT_PHASES
+        u = k[None, :] - fr
+        w = np.i0(DRIFT_BETA * np.sqrt(np.clip(1.0 - (u / half) ** 2, 0.0, None))) / np.i0(DRIFT_BETA)
+        h = fc * np.sinc(fc * u) * w
+        _KERNEL[key] = h / h.sum(axis=1, keepdims=True)
+    return _KERNEL[key]
+
+
+def drift_resample(x, pos, fc=0.98):
+    """x (frames, channels) read at fractional positions pos -> (len(pos), channels) float32, by a windowed sinc
+    whose cutoff fc (of Nyquist) sits under the fastest rate's fold (a curve moves a sample by a few percent at most)."""
+    half = DRIFT_TAPS // 2
+    ch = x.shape[1]
+    xp = np.concatenate([np.zeros((half, ch)), np.asarray(x, np.float64), np.zeros((half + 1, ch))])
+    tab = _drift_kernel(fc)
+    k = np.arange(-half + 1, half + 1)
+    out = np.empty((len(pos), ch), dtype=np.float32)
+    for a in range(0, len(pos), 16384):
+        p = pos[a:a + 16384]
+        i0 = np.floor(p).astype(np.int64)
+        q = (p - i0) * DRIFT_PHASES
+        j = np.minimum(q.astype(np.int64), DRIFT_PHASES - 1)
+        g = (q - j)[:, None]
+        h = tab[j] * (1.0 - g) + tab[j + 1] * g
+        idx = np.clip(i0[:, None] + k[None, :] + half, 0, len(xp) - 1)
+        out[a:a + len(p)] = np.einsum("nk,nkc->nc", h, xp[idx])
+    return out
+
+
+def _riff_has_loops(path):
+    """True when a WAV file carries a smpl chunk (loop points sfizz would play from the file)."""
+    if not path.lower().endswith(".wav"):
+        return False
+    try:
+        with open(path, "rb") as f:
+            head = f.read(12)
+            if head[:4] not in (b"RIFF", b"RF64") or head[8:12] != b"WAVE":
+                return False
+            while True:
+                ck = f.read(8)
+                if len(ck) < 8:
+                    return False
+                if ck[:4] == b"smpl":
+                    return True
+                n = int.from_bytes(ck[4:8], "little")
+                f.seek(n + (n & 1), 1)
+    except OSError:
+        return False
+
+
+def _sample_file(root, name):
+    """A sample's file as sfizz finds it: the path under the program's folder, else matched case-insensitively part by
+    part (FilePool::checkSample). None if missing."""
+    p = os.path.join(root, name)
+    if os.path.exists(p):
+        return p
+    cur = root
+    for part in name.split("/"):
+        if part in (".", ".."):
+            cur = os.path.join(cur, part)
+            continue
+        nxt = os.path.join(cur, part)
+        if not os.path.exists(nxt):
+            try:
+                hit = next((e for e in os.listdir(cur) if e.lower() == part.lower()), None)
+            except OSError:
+                return None
+            if hit is None:
+                return None
+            nxt = os.path.join(cur, hit)
+        cur = nxt
+    return cur
+
+
+def drift_bake(src, points):
+    """The cached copy of sample file `src` resampled along its drift curve (drift_positions, drift_resample) -> its
+    path, made on first use (written to a temporary name, then renamed: parallel renders may make it at once)."""
+    import hashlib
+    st = os.stat(src)
+    key = hashlib.sha1(json.dumps([DRIFT_BAKE_VERSION, DRIFT_TAPS, DRIFT_BETA, os.path.realpath(src), st.st_size,
+                                   st.st_mtime_ns, points]).encode()).hexdigest()[:24]
+    out = os.path.join(drift_dir(), key + ".wav")
+    if os.path.exists(out):
+        return out
+    import soundfile as sf
+    x, sr = sf.read(src, dtype="float64", always_2d=True)
+    y = drift_resample(x, drift_positions(points, len(x), sr))
+    os.makedirs(drift_dir(), exist_ok=True)
+    tmp = f"{out}.{os.getpid()}.tmp"
+    sf.write(tmp, y, sr, subtype="FLOAT", format="WAV")
+    os.replace(tmp, out)
+    return out
+
+
+def _region_keys(op):
+    """The keys a region answers (lokey..hikey, or key), or None when they cannot be read."""
+    try:
+        if "key" in op:
+            k = _sfz_note(op["key"])
+            return k, k
+        return _sfz_note(op.get("lokey", 0)), _sfz_note(op.get("hikey", 127))
+    except ValueError:
+        return None
+
+
+def _sfz_note(v):
+    """An SFZ key: a number or a note name (c4 = 60)."""
+    v = str(v).strip()
+    if re.fullmatch(r"-?\d+", v):
+        return int(v)
+    return note_number(v[0].upper() + v[1:])
+
+
+def sfz_fixed_text(path, defines, fix, keys=None):
     """A program's text with the measured corrections written into it: every region of a corrected sample gets its
-    own tune= / volume= (what it inherits plus the correction) and its drift envelope (drift_eg, on the first flex EG
-    number the region does not use) at the end of its opcodes."""
+    own tune= / volume= (what it inherits plus the correction) at the end of its opcodes, and a region of a sample
+    with a drift curve plays the sample's drift-corrected copy (drift_bake: sample= pointing at it, offset and loop
+    opcodes moved with the material) or, for a sample with loop points in its file, its drift envelope (drift_eg, on
+    the first flex EG number the region does not use). `keys` (the notes a job plays) limits the copies made to the
+    regions those keys can sound (every region when None, or when the program shifts its keys)."""
     text = sfz_inline(path)
+    root = os.path.dirname(path)
+    if keys is not None and re.search(r"\b(note_offset|octave_offset)\s*=", text):
+        keys = None
     ins = []
+    made = []
     for r in sfz_regions(text, defines):
         add = []
         for key in ("tune", "volume"):
@@ -985,14 +1149,40 @@ def sfz_fixed_text(path, defines, fix):
                 add.append(f"{key}={float(r['op'].get(key, 0) or 0) + float(c):.2f}")
         dc = (fix.get("drift") or {}).get(r["sample"])
         if dc:
-            used = [int(m.group(1)) for k in r["op"] for m in [_SFZ_EG.match(k)] if m]
-            eg = drift_eg(dc, max(used, default=0) + 1)
-            if eg:
-                add.append(eg)
+            kr = _region_keys(r["op"])
+            sounds = keys is None or kr is None or any(kr[0] <= k <= kr[1] for k in keys)
+            src = _sample_file(root, r["sample"]) if sounds else None
+            if not sounds:
+                pass  # no note of this job reaches it: left as it is
+            elif src and not _riff_has_loops(src):
+                t0 = time.time()
+                baked = drift_bake(src, dc)
+                made.append(time.time() - t0)
+                rel = os.path.relpath(baked, os.path.join(root, r.get("default_path") or "")).replace("\\", "/")
+                pos_ops = {k: r["op"][k] for k in _SFZ_POS if k in r["op"]}
+                if pos_ops:  # positions in the original's frames -> the copy's
+                    import soundfile as sf
+                    info = sf.info(src)
+                    pos = drift_positions(dc, info.frames, info.samplerate)
+                    for k, v in pos_ops.items():
+                        try:
+                            add.append(f"{k}={int(round(np.interp(float(v), pos, np.arange(len(pos)))))}")
+                        except ValueError:
+                            pass
+                add.append(f"\nsample={rel}")  # last, on its own line: a sample name runs to the line's end
+            else:
+                used = [int(m.group(1)) for k in r["op"] for m in [_SFZ_EG.match(k)] if m]
+                eg = drift_eg(dc, max(used, default=0) + 1)
+                if eg:
+                    add.append(eg)
         if add:
             ins.append((r["end"], "\n" + " ".join(add) + "\n"))
     for at, s in sorted(ins, reverse=True):
         text = text[:at] + s + text[at:]
+    slow = sum(t for t in made if t > 0.05)
+    if slow > 1.0:
+        print(f"bank: drift copies of {os.path.basename(path)} made in {slow:.1f} s (once: cached in {drift_dir()})",
+              file=sys.stderr)
     return text
 
 
@@ -1298,7 +1488,9 @@ def _play_sfizz(job):
         for k, v in (job.get("defines") or {}).items():
             L.sfizz_add_external_definitions(s, str(k).encode(), str(v).encode())
         if job.get("fix"):  # the measured corrections (engine 2): the program's text with them written in
-            text = b"<control> hint_ram_based=1\n" + sfz_fixed_text(job["path"], job.get("defines"), job["fix"]).encode()
+            keys = {int(m[2]) for m in job["msgs"] if m[1] == "on"}
+            text = b"<control> hint_ram_based=1\n" + sfz_fixed_text(job["path"], job.get("defines"), job["fix"],
+                                                                     keys).encode()
         else:
             text = b"<control> hint_ram_based=1\n" + open(job["path"], "rb").read()
         if not L.sfizz_load_string(s, job["path"].encode(), text) or L.sfizz_get_num_regions(s) == 0:
