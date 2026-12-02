@@ -62,7 +62,7 @@ def _norm(r):
             "value": getattr(r, "value", None), "threshold": getattr(r, "threshold", None)}
 
 
-def _registry_results(sdir, unit, steps, layers, audio=True):
+def _registry_results(sdir, unit, steps, layers, audio=True, errors_only=False):
     mod = _registry()
     if mod is None:
         return "absent", []
@@ -71,7 +71,8 @@ def _registry_results(sdir, unit, steps, layers, audio=True):
         if callable(fn):
             try:
                 try:
-                    out = fn(sdir, unit, steps=steps, layers=layers, **({} if audio else {"audio": False}))
+                    out = fn(sdir, unit, steps=steps, layers=layers, **({} if audio else {"audio": False}),
+                             **({"errors_only": True} if errors_only else {}))
                 except TypeError:
                     out = fn(sdir, unit)
             except Exception as e:  # reported in the pack and the queue record, built-ins still run
@@ -131,7 +132,8 @@ def unit_checks(sdir, unit, wf=None, invalidation=False, audio=True):
     wf = wf or SS.workflow_of(SS.load_state(sdir))
     u = W.unit(wf, unit)
     layers = LY.read_layers(os.path.join(sdir, "project"))
-    reg, res = _registry_results(sdir, unit, u["steps"], layers, **({} if audio else {"audio": False}))
+    reg, res = _registry_results(sdir, unit, u["steps"], layers, **({} if audio else {"audio": False}),
+                                 errors_only=invalidation)  # invalidation acts on fails only: warns are not measured
     res = res + builtin(sdir, unit, wf, layers)
     if invalidation:
         res = [r for r in res if r["id"] not in OWN_DIFF]

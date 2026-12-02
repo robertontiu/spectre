@@ -186,7 +186,7 @@ class _Sess:
             CR._registry_results = _REGISTRY
         else:
             fn = registry or (lambda sdir, unit, steps, layers: [])
-            CR._registry_results = lambda sdir, unit, steps, layers: ("stub", [CR._norm(r) for r in
+            CR._registry_results = lambda sdir, unit, steps, layers, **kw: ("stub", [CR._norm(r) for r in
                                                                                fn(sdir, unit, steps, layers)])
         os.environ["SPECTRE_RULINGS_LOG"] = os.path.join(self.tmp.name, "rulings.jsonl")
         self.sdir = SS.init("001-test", genre, lead_mode=lead_mode, root=self.tmp.name)
@@ -1611,5 +1611,23 @@ def test_a_measured_check_carries_its_time():
         SC.add(S, kind="check", unit="brief", step="brief", role="tool", id="brief.fields", result="pass",
                secs=r["secs"], cached=True)
         assert S["entries"][-1]["secs"] == r["secs"] and S["entries"][-1]["cached"] is True
+    finally:
+        s.close()
+
+
+def test_invalidation_measures_only_the_checks_that_can_fail_a_unit():
+    """030 pass 2: after every step the queue re-ran each passed unit's checks, Palette's warn-only audio checks
+    (mix.aliasing, palette.lead_bite) included, about 3-12 minutes a step. Only an error check can fail a unit, so
+    invalidation measures those alone; a normal check run still measures every check."""
+    from checks import run_unit, config
+    s = _Sess()
+    try:
+        lay = {"brief": {"genre": "jazz_swing_combo"}}
+        full = run_unit(s.sdir, "brief", steps=["brief"], layers=lay, genre="jazz_swing_combo", audio=False)
+        errs = run_unit(s.sdir, "brief", steps=["brief"], layers=lay, genre="jazz_swing_combo", audio=False,
+                        errors_only=True)
+        assert errs and {r["id"] for r in errs} < {r["id"] for r in full}
+        assert all(r["severity"] == "error" for r in errs)
+        assert {r["id"] for r in full if r["severity"] == "error"} == {r["id"] for r in errs}
     finally:
         s.close()

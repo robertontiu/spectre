@@ -138,9 +138,11 @@ def run_one(ctx, cid, step, audio=True):
     return base
 
 
-def run_unit(sdir, unit, steps=None, layers=None, genre=None, ids=None, audio=True, wf=None):
+def run_unit(sdir, unit, steps=None, layers=None, genre=None, ids=None, audio=True, wf=None, errors_only=False):
     """Run every configured check of a unit (or `ids`). `steps` defaults to the unit's steps in the session's
-    workflow; a merge unit's own id (song, loop) is added so its merge checks run."""
+    workflow; a merge unit's own id (song, loop) is added so its merge checks run. errors_only: only the checks
+    whose effective severity is `error` (the queue's invalidation: a warn never fails a unit, so measuring one there
+    changes nothing)."""
     ctx = Ctx(sdir, unit=unit, steps=steps, layers=layers, genre=genre, wf=wf)
     if steps is None:
         steps = [unit]
@@ -156,6 +158,9 @@ def run_unit(sdir, unit, steps=None, layers=None, genre=None, ids=None, audio=Tr
         steps.append(unit)
     ctx.steps = steps
     want = list(ids) if ids else config.ids_for(steps, ctx.genre, ctx.strand)
+    if errors_only:
+        want = [c for c in want if config.effective(c, config.step_of(c, steps, ctx.genre, ctx.strand), ctx.genre,
+                                                    ctx.strand)["severity"] == "error"]
     res = [run_cached(ctx, cid, config.step_of(cid, steps, ctx.genre, ctx.strand), audio=audio) for cid in want]
     return mark_changed(sdir, unit, res)
 
