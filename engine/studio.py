@@ -995,7 +995,7 @@ def stack_type(tr):
 _POST_KEYS = {"gain_db", "level_db", "pan", "width", "fx", "eq", "role", "send_reverb", "send_delay", "sends",
               "reverb_predelay_ms", "sidechain", "choke_by", "bus", "mute"}   # never read by the instrument stage
 _TRACK_POST_KEYS = {"send_reverb", "send_delay", "sends", "reverb_predelay_ms", "sidechain", "choke_by", "bus",
-                    "mute"}                                                    # read only by render() after the track
+                    "mute", "level_db"}  # read only by render() after the track (level_db: _track_cached, after it)
 _ARR_SIG = {}
 
 
@@ -1104,23 +1104,109 @@ def _uses_sampler(tr):
                for i in [tr.get("inst")] + [L.get("inst") for L in tr.get("layers") or []])
 
 
+def _sampler_sig(tr, depth=0):
+    """Key material for what a track's `sampler`s play (since 2026-12-02 a sampler track is cached too): per source,
+    the source's own track key when this render already made it (the loop's copy is what the sampler reads), else
+    everything the sampler's on-demand render of it reads (its data, notes, holds, automation, bank files and, in
+    turn, its own sources). None when a source cannot be keyed (a cycle, or one deeper than 8 hops: rendered)."""
+    out = []
+    P = (_CTX.get("src_ctx") or {}).get("P")
+    if P is None or depth > 8:
+        return None
+    for i in [tr.get("inst")] + [L.get("inst") for L in tr.get("layers") or []]:
+        if (i or {}).get("type") != "sampler":
+            continue
+        src = i.get("source")
+        if src not in P["tracks"]:
+            return None
+        tk = (_CTX.get("track_keys") or {}).get(src)
+        if tk is not None and src in (_CTX.get("sample_cache") or {}):
+            out.append((src, "rendered", tk, P["tracks"][src].get("level_db")))
+            continue
+        C = _CTX["src_ctx"]
+        str_ = P["tracks"][src]
+        sub = _sampler_sig(str_, depth + 1) if _uses_sampler(str_) else []
+        if sub is None:
+            return None
+        auto = {repr(k): v for k, v in (_CTX.get("auto") or {}).items()
+                if k[0] in ("inst", "fx") and (k[1] == src or str(k[1]).startswith(src + "."))}
+        out.append((src, "demand", str_, C["events"][src], C["holds"][src], C["total"], auto,
+                    SC.bank_signature(str_, _CTX.get("genre")), sub))
+    return out
+
+
+def _hook_recorders(calls, forward):
+    """Hooks that record every call (kind, args, array) and, with forward, pass it on to the render's own hooks."""
+    out = {}
+    for kind in ("layer_hook", "dry_hook"):
+        real = _CTX.get(kind)
+        if real is None:
+            continue
+
+        def rec(*a, _kind=kind, _real=real):
+            calls.append((_kind, list(a[:-1]), a[-1]))
+            if forward:
+                _real(*a)
+        out[kind] = rec
+    return out
+
+
+def _replay_hooks(calls):
+    for kind, args, x in calls:
+        h = _CTX.get(kind)
+        if h is not None:
+            h(*args, x)
+
+
 def _track_cached(name, tr, evs, holds, total_n, P):
-    """render_track through the stem cache (the whole track: instrument, layers, gain, pan, width, role EQ, fx)."""
+    """render_track through the stem cache (the whole track: instrument, layers, gain, pan, width, role EQ, fx; the
+    track's `level_db` after the chain is applied to the cached signal, so a fader move reuses it). With the ears'
+    hooks set (a layer hook on a stack, a dry hook on any track) the signals they were handed are stored with the
+    track and handed again on a hit, so `listen --clarity` / `--intonation` after a mix change read the cache too."""
     C = _CTX.get("stem_cache")
-    if C is None or _uses_sampler(tr) or (tr.get("layers") and _CTX.get("layer_hook")) or _CTX.get("dry_hook"):
-        # a layer hook (the ears' clarity) must see every layer: a stack then runs its layers' chains, each layer's
-        # instrument stage still read from the cache, exactly as a fresh render makes them
+    if C is None:
         return render_track(name, tr, evs, holds, total_n, P["bpm"])
+    src = _sampler_sig(tr) if _uses_sampler(tr) else None
+    if _uses_sampler(tr) and src is None:
+        return render_track(name, tr, evs, holds, total_n, P["bpm"])
+    hooked = bool(_CTX.get("dry_hook") or (tr.get("layers") and _CTX.get("layer_hook")))
     auto = {repr(k): v for k, v in (_CTX.get("auto") or {}).items()
             if k[0] in ("inst", "fx") and (k[1] == name or str(k[1]).startswith(name + "."))}
     trk = {k: v for k, v in tr.items() if k not in _TRACK_POST_KEYS}
+    core = {k: v for k, v in tr.items() if k != "level_db"}
     dyn = _CTX.get("events") if '"dyneq"' in json.dumps(tr) else None  # a dynamic EQ keyed by other tracks' hits
-    key = SC.digest("track", name, trk, evs, holds, total_n, P["bpm"], SR, OS.factor(), auto, _CTX.get("sections"),
-                    _CTX.get("seed"), _CTX.get("genre"), per_track_seeds(P), dyn, _state_key(),
-                    SC.bank_signature(trk, _CTX.get("genre")))
-    arrays, _ = _cached_stage(C, key, ("track", name),
-                              lambda: ({"st": render_track(name, tr, evs, holds, total_n, P["bpm"])}, {}))
-    return arrays["st"]
+    parts = ["track", name, trk, evs, holds, total_n, P["bpm"], SR, OS.factor(), auto, _CTX.get("sections"),
+             _CTX.get("seed"), _CTX.get("genre"), per_track_seeds(P), dyn, _state_key(),
+             SC.bank_signature(trk, _CTX.get("genre"))]
+    if src:
+        parts.append(["sampler", src])
+    if hooked:  # the hooks' signals are stored too: another entry than the plain track's
+        parts.append(["hooks", bool(_CTX.get("dry_hook")), bool(tr.get("layers") and _CTX.get("layer_hook"))])
+    key = SC.digest(*parts)
+    _CTX.setdefault("track_keys", {})[name] = key
+    if not hooked:
+        arrays, _ = _cached_stage(C, key, ("track", name),
+                                  lambda: ({"st": render_track(name, core, evs, holds, total_n, P["bpm"])}, {}))
+        return post_level(arrays["st"], tr)
+    ran = []
+
+    def run():
+        calls = []
+        saved = {k: _CTX.get(k) for k in ("layer_hook", "dry_hook")}
+        _CTX.update(_hook_recorders(calls, forward=True))
+        try:
+            st = render_track(name, core, evs, holds, total_n, P["bpm"])
+        finally:
+            _CTX.update(saved)
+        ran.append(1)
+        arrays = {"st": st}
+        for i, (_, _, x) in enumerate(calls):
+            arrays[f"h{i}"] = x
+        return arrays, {"hooks": [(k, a) for k, a, _ in calls]}
+    arrays, meta = _cached_stage(C, key, ("track", name), run)
+    if not ran:  # a hit: hand the hooks what a render would have
+        _replay_hooks([(k, a, arrays[f"h{i}"]) for i, (k, a) in enumerate(meta.get("hooks") or [])])
+    return post_level(arrays["st"], tr)
 
 
 def render_stack(name, tr, evs, holds, total_n, bpm):
@@ -1642,8 +1728,268 @@ def performed(P):
     return P, hand, schedule(P, hand)
 
 
+def _bus_chain(bname, B, x, bpm):
+    """A group bus's own chain on its summed input: gain, pan, width, fx (with their automation)."""
+    st = x * np.float32(db(B.get("gain_db", 0)))
+    if B.get("pan"):
+        a = (float(np.clip(B["pan"], -1, 1)) + 1) * np.pi / 4
+        st = (st * np.array([[np.cos(a)], [np.sin(a)]]) * np.sqrt(2)).astype(np.float32)
+    if B.get("width"):
+        st = widen(st, B["width"])
+    return apply_fx(st, B.get("fx"), bpm, owner=bname)
+
+
+def _bus_cached(bname, B, x, bpm):
+    """_bus_chain through the stem cache (2026-12-02), keyed on the bus's input samples and everything its chain reads,
+    so a change elsewhere in the mix (another bus, a return, a send, the master) reuses a bus's processed output:
+    on 030 the drum bus's compressor, saturation and oversampled clipper took 17 s of a 52 s warm render."""
+    C = _CTX.get("stem_cache")
+    if C is None or not np.any(x):
+        return _bus_chain(bname, B, x, bpm)
+    cfg = {k: B.get(k) for k in ("gain_db", "pan", "width", "fx")}
+    auto = {repr(k): v for k, v in (_CTX.get("auto") or {}).items()
+            if k[0] in ("inst", "fx") and (k[1] == bname or str(k[1]).startswith(bname + "."))}
+    dyn = _CTX.get("events") if '"dyneq"' in json.dumps(cfg) else None
+    sig = hashlib.sha256(np.ascontiguousarray(x).view(np.uint8)).hexdigest()
+    key = SC.digest("bus", bname, cfg, sig, x.shape, bpm, SR, OS.factor(), auto, _CTX.get("sections"),
+                    _CTX.get("seed"), _CTX.get("genre"), dyn, _state_key(), SC.bank_signature(cfg, _CTX.get("genre")))
+    arrays, _ = _cached_stage(C, key, ("bus", bname), lambda: ({"st": _bus_chain(bname, B, x, bpm)}, {}))
+    return arrays["st"]
+
+
+# ------------------------------------------------------------------ section renders (2026-12-02)
+# The pre-roll, measured 2026-12-02 as the largest difference between the span's premaster and the full render's: on
+# 030's chorus1 (an IR room, plate, slap and throw returns, two compressed buses) 2 s -114 dBFS, 4 s and more below
+# -156; on tools/test_render_speed.py's project (the shared reverb at size 0.7, a gated return, a compressed bus),
+# verse1 / hook2: 1 s -49 / -59, 2 s -67 / -76, 4 s -97 / -129, 6 s -129 / -139, 8 s -139 / -151 dBFS. The shared
+# reverb needs about 4 s to fall below -90; 8 s leaves a margin for longer halls and feedback delays, at about 0.1 s
+# of render time. The post-roll holds the quick master's 2.5 s end fade outside the span.
+SECTION_PRE_ROLL = 8.0
+SECTION_POST_ROLL = 3.0
+
+
+def _section_span(sections, names, total, tail=3.0):
+    """The samples a section render runs on: [A, B) of the timeline (the span, SECTION_PRE_ROLL before it from a whole
+    second, SECTION_POST_ROLL after it), the output [o0, o1) within it, the span's times."""
+    names = [n for x in names for n in str(x).split(",") if n.strip()]
+    order = [s["name"] for s in sections]
+    bad = [n for n in names if n not in order]
+    if bad or not names:
+        raise ValueError(f"render --section: no section {', '.join(bad) or '(none given)'}; the arrangement has "
+                         f"{', '.join(order)}")
+    idx = sorted({order.index(n) for n in names})
+    if idx != list(range(idx[0], idx[-1] + 1)):
+        raise ValueError(f"render --section {','.join(names)}: the sections must be adjacent (render each on its own)")
+    t0, t1 = sections[idx[0]]["start"], sections[idx[-1]]["end"]
+    last = idx[-1] == len(sections) - 1
+    off = max(0.0, float(np.floor(t0 - SECTION_PRE_ROLL)))
+    total_n = int((total + tail) * SR)
+    A = int(round(off * SR))
+    end = total_n if last else int(round(t1 * SR))
+    B = total_n if last else min(total_n, end + int(SECTION_POST_ROLL * SR))
+    return dict(names=[order[i] for i in idx], t0=t0, t1=t1, off=off, A=A, B=B, o0=int(round(t0 * SR)) - A,
+                o1=end - A, last=last)
+
+
+def _section_out(P, mix, so, out_sections, events, hand, stems_rms, meter_, quick_master, tail, total, t_start):
+    """A section render's output: the premaster cut to the span; the quick master levelled on the span (and its
+    post-roll, where the end fade falls)."""
+    o0, o1 = so["o0"], so["o1"]
+    pre = np.ascontiguousarray(mix[:, o0:o1])
+    t0 = so["t0"]
+    meta = dict(bpm=P["bpm"], sections=[S for S in out_sections if S["name"] in so["names"]],
+                duration=(o1 - o0) / SR, stems_rms=stems_rms, rms_hop=2205 / SR,
+                events={k: [dict(t=round(e["t"] - t0, 4), v=round(e["vel"], 2), m=e.get("midi")) for e in v
+                            if t0 <= e["t"] < t0 + (o1 - o0) / SR] for k, v in events.items()},
+                render_sec=round(time.time() - t_start, 1), solo=None,
+                section_render=dict(sections=so["names"], span=[t0, so["t1"]], pre_roll=round(t0 - so["off"], 6),
+                                    post_roll=round((so["B"] - so["A"] - o1) / SR, 6), full_duration=total,
+                                    includes_tail=so["last"]),
+                **meter_.meta())
+    if getattr(hand, "grid16", None):
+        meta["grid16"] = [g - t0 for g in hand.grid16 if t0 <= g < t0 + (o1 - o0) / SR]
+    if not quick_master:
+        meta["_premaster"] = pre
+        return pre, meta
+    m = master_quick(mix[:, o0:].copy(), P.get("master", {}), tail, False, quick_dynamics(P), mix[:, o0:].copy())
+    meta["_premaster"] = pre
+    return np.clip(m[:, :o1 - o0], -1, 1).astype(np.float32), meta
+
+
+# ------------------------------------------------------------------ parallel track render (2026-12-02)
+# In per-track seed mode every track starts from its own random stream, so the tracks are independent but for the
+# state the instruments carry from track to track (cymbal washes, the acoustic guitar's named streams, clap counts,
+# the impure memo caches). The tracks render in forked workers, each from a fresh process state; the parent takes
+# them in project order, puts back what each one changed in that state (as a cache hit does) and renders again,
+# itself, any track that touched state an earlier track had touched (there the serial order decides what it reads).
+# The output is the serial render's, sample for sample (tools/test_render_speed.py). Shared-seed mode, a solo, a
+# sampler track (it plays another track's render) and a render inside a worker stay serial. A track's cache key holds
+# the carried state it starts from, so a worker's key (fresh state) can differ from the serial render's: switching
+# between the two renders such a track again once; each mode reuses its own entries.
+_PAR = {}
+# Memory per process, for a track of REF_SEC and scaled by the track's length (a longer track's stems are longer).
+# Measured 2026-12-02 on 030 (3:25, 23 tracks, 3 workers, no cache): the parent peaked at 2.1 GB RSS, each worker
+# at 1.75 GB RSS of which the pages shared with the parent are part; the machine's MemAvailable fell by 4.0 GB in all
+# (a serial render: 2.6 GB). So about 0.65 GB a worker really; 1.4 GB keeps a margin for heavier tracks.
+REF_SEC = 205.0
+WORKER_MB = 1400
+RESERVE_MB = 2500      # left free for the parent: the mix, the buses, the returns and the master
+
+
+def _mem_available_mb():
+    try:
+        with open("/proc/meminfo") as f:
+            for ln in f:
+                if ln.startswith("MemAvailable:"):
+                    return int(ln.split()[1]) // 1024
+    except OSError:
+        pass
+    return None
+
+
+def render_workers(n_tracks, seconds=REF_SEC):
+    """How many worker processes render the tracks: $SPECTRE_RENDER_WORKERS (0 or 1: serial), else the cores this
+    process may use, the tracks there are, and what free memory holds (MemAvailable less RESERVE_MB, WORKER_MB each,
+    both scaled by the track's length against REF_SEC, never below it)."""
+    import multiprocessing as mp
+    if mp.current_process().daemon or _PAR.get("in_worker"):
+        return 1
+    env = os.environ.get("SPECTRE_RENDER_WORKERS", "").strip()
+    if env:
+        try:
+            return max(1, min(int(env), n_tracks))
+        except ValueError:
+            pass
+    try:
+        cores = len(os.sched_getaffinity(0))
+    except (AttributeError, OSError):
+        cores = os.cpu_count() or 1
+    mem = _mem_available_mb()
+    k = max(1.0, float(seconds) / REF_SEC)
+    by_mem = cores if mem is None else int((mem - RESERVE_MB * k) // (WORKER_MB * k))
+    return int(max(1, min(cores, n_tracks, by_mem)))
+
+
+def _impure_keys():
+    out = {}
+    for mod, nm in _IMPURE_CACHES:
+        m = sys.modules.get(mod)
+        out[(mod, nm)] = set(getattr(m, nm, None) or {}) if m is not None else set()
+    return out
+
+
+def _par_track(name):
+    """A worker's task: one track from a fresh process state -> its audio, what it changed in the carried state and
+    the memo caches, its prints and hook calls, its cache key and the cache's bookkeeping."""
+    P, events, holds, total_n = _PAR["P"], _PAR["events"], _PAR["holds"], _PAR["total_n"]
+    _PAR["in_worker"] = True
+    reset_render_state()
+    I.RNG = track_rng(P, name, 1)
+    C = _CTX.get("stem_cache")
+    if C is not None:
+        C.hits, C.misses, C.written = [], [], 0
+    calls = []
+    _CTX.update(_hook_recorders(calls, forward=False))
+    before = _impure_keys()
+    snap = _state_snap()
+    with SC.Capture(tee=False) as cap:
+        st = _track_cached(name, P["tracks"][name], events[name], holds[name], total_n, P)
+    impure = {}
+    for (mod, nm), ks in before.items():
+        m = sys.modules.get(mod)
+        if m is not None and hasattr(m, nm):
+            new = {k: v for k, v in getattr(m, nm).items() if k not in ks}
+            if new:
+                impure[(mod, nm)] = new
+    return dict(name=name, st=st, delta=_state_delta(snap), impure=impure, log=cap.log, calls=calls,
+                key=(_CTX.get("track_keys") or {}).get(name),
+                cache=(C.hits, C.misses, C.written) if C is not None else None)
+
+
+def _touched(R):
+    d = R["delta"]
+    t = {("wash", k) for k in d["wash"]} | {("ag", k) for k in d["ag"]} | {("hc", k) for k in d["hc"]}
+    for (mod, nm), new in R["impure"].items():
+        t |= {(mod, nm, k) for k in new}
+    return t
+
+
+def _par_apply(R):
+    """Put a worker's track into this process as a cache hit does: prints, hook calls, carried state, memo caches."""
+    SC.replay(R["log"])
+    _replay_hooks(R["calls"])
+    _state_apply(R["delta"])
+    for (mod, nm), new in R["impure"].items():
+        __import__(mod)
+        getattr(sys.modules[mod], nm).update(new)
+    if R["key"] is not None:
+        _CTX.setdefault("track_keys", {})[R["name"]] = R["key"]
+    C = _CTX.get("stem_cache")
+    if C is not None and R["cache"]:
+        C.hits += R["cache"][0]
+        C.misses += R["cache"][1]
+        C.written += R["cache"][2]
+
+
+class _ParTracks:
+    """The worker pool and its results, taken in project order: take(name) waits for that track."""
+
+    def __init__(self, P, names, events, holds, total_n):
+        import multiprocessing as mp
+        self.todo = [n for n in names if not P["tracks"][n].get("mute") and not _uses_sampler(P["tracks"][n])]
+        self.n = (render_workers(len(self.todo), total_n / SR) if per_track_seeds(P) and len(self.todo) >= 2
+                  else 1)
+        self.pool, self.res, self.seen, self.redone = None, {}, set(), []
+        if self.n < 2:
+            return
+        _PAR.update(P=P, events=events, holds=holds, total_n=total_n)
+        sys.stdout.flush()
+        sys.stderr.flush()
+        import warnings
+        with warnings.catch_warnings():  # Python 3.12+ warns on fork() in a process with threads (the BLAS pool, idle)
+            warnings.simplefilter("ignore", DeprecationWarning)
+            self.pool = mp.get_context("fork").Pool(self.n)
+        self.it = self.pool.imap_unordered(_par_track, self.todo, chunksize=1)
+
+    def take(self, name):
+        """The track's audio when a worker rendered it and it stands as is (its state put back); None: render it here."""
+        if self.pool is None or name not in self.todo:
+            return None
+        while name not in self.res:
+            R = next(self.it)
+            self.res[R["name"]] = R
+        R = self.res.pop(name)
+        t = _touched(R)
+        if t & self.seen:  # it touched state an earlier track left: the serial order decides what it reads
+            self.seen |= t
+            self.redone.append(name)
+            return None
+        self.seen |= t
+        _par_apply(R)
+        return R["st"]
+
+    def rendered_here(self, snap, before):
+        """A track rendered in this process: what it touched counts for the tracks after it."""
+        if self.pool is None:
+            return
+        d = _state_delta(snap)
+        t = {("wash", k) for k in d["wash"]} | {("ag", k) for k in d["ag"]} | {("hc", k) for k in d["hc"]}
+        for (mod, nm), ks in before.items():
+            m = sys.modules.get(mod)
+            if m is not None and hasattr(m, nm):
+                t |= {(mod, nm, k) for k in getattr(m, nm) if k not in ks}
+        self.seen |= t
+
+    def close(self):
+        if self.pool is not None:
+            self.pool.terminate()
+            self.pool.join()
+            self.pool = None
+        _PAR.clear()
+
+
 def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=None, pre_roll=None, layer_hook=None,
-           cache=None, quick_master=True, dry_hook=None):
+           cache=None, quick_master=True, dry_hook=None, section=None):
     """Render a project. `stem_hook(name, st)` (optional) is called with every track's final stereo signal as it goes
     into the mix, and with the returns "(reverb)", "(delay)" and "(fx)"; it must not change them. `window=(t0, t1)`
     (seconds) renders only that span plus a pre-roll (default two bars) for the ears' stem analysis: the result
@@ -1655,7 +2001,15 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
     quick master; the ears' clarity reads the premaster only). `dry_hook(name, st)` (optional) is called with a
     track's instrument output before its inserts (the definition's preset, the role EQ, the track's fx; not for a
     stack): the ears' intonation reads pitch there, where no filter has shaped it; a track's whole-chain cache is
-    skipped while it is set (the instrument stage is still read from the cache)."""
+    stored with it: a hit hands the hook what the render would have).
+
+    `section=[names]` (adjacent sections of the arrangement) renders only their span, as the full render has it: the
+    tracks render whole (from the cache, on the workers), then the sends, buses, returns, transition fx and mix moves
+    run on the span with SECTION_PRE_ROLL seconds before it (the reverbs, delays and compressors fill up) and
+    SECTION_POST_ROLL after it (the end fade falls there), and the result is cut to the span (the last section keeps
+    the track's tail). The premaster equals the full render's over the span to below -90 dBFS
+    (tools/test_render_speed.py); the quick master is levelled on the span alone. meta["section_render"] gives the
+    span; meta's sections and events count from the span's start."""
     t_start = time.time()
     reset_render_state()
     P, hand, (events, holds, sections, total) = performed(P)
@@ -1664,6 +2018,11 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
         whole = dict(events=events, holds=holds, total=total)
         pre = 2 * 4 * 60.0 / P["bpm"] if pre_roll is None else pre_roll
         events, holds, sections, total, offset = _window(events, holds, sections, total, window, pre)
+    sec_out = None
+    if section:
+        if window is not None or solo:
+            raise ValueError("render: a section render is a full render's span (no window, no solo)")
+        sec_out = _section_span(sections, section, total)
     per_track = per_track_seeds(P)
     shared_rng = I.RNG
     _CTX.update(auto=_auto_index(P, sections), sections=sections, seed=P.get("seed", 1), sample_cache={},
@@ -1677,100 +2036,131 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
                 layer_rng=(lambda nm: setattr(I, "RNG", track_rng(P, nm, 1))) if per_track else None)
     tail = 3.0
     total_n = int((total + tail) * SR)
+    # everything after the tracks runs on samples [A, B) of the timeline (a section render's span and rolls; else all)
+    A, B = (sec_out["A"], sec_out["B"]) if sec_out else (0, total_n)
+    dn_n = B - A
+    o0, o1 = (sec_out["o0"], sec_out["o1"]) if sec_out else (0, dn_n)  # the output, in [A, B)'s samples
     tracks = P["tracks"]
     mix_cfg = P.get("mix", {})
     rv = mix_cfg.get("reverb", {})
     dl = mix_cfg.get("delay", {})
-    rev_bus = np.zeros((2, total_n), dtype=np.float32)
-    del_bus = np.zeros((2, total_n), dtype=np.float32)
-    mix = np.zeros((2, total_n), dtype=np.float32)
+    rev_bus = np.zeros((2, dn_n), dtype=np.float32)
+    del_bus = np.zeros((2, dn_n), dtype=np.float32)
+    mix = np.zeros((2, dn_n), dtype=np.float32)
     stems_rms = {}
     beat = 60.0 / P["bpm"]
     sec_by_name = {s["name"]: s for s in sections}
-    meter_ = StemMeter(total_n)  # the meta's per-signal envelopes and peaks (never the audio)
-    meter_.gate = None if solo else silence_gate(P, sec_by_name, total_n, beat, whole is not None)
+    out_sections = sections
+    if sec_out:
+        out_sections = [dict(S, start=S["start"] - sec_out["t0"], end=S["end"] - sec_out["t0"]) for S in sections]
+    meter_ = StemMeter(o1 - o0)  # the meta's per-signal envelopes and peaks (never the audio)
+    meter_.gate = None if solo else silence_gate(P, {s["name"]: s for s in out_sections}, o1 - o0, beat,
+                                                 whole is not None or sec_out is not None)
     meter_.cache = _CTX.get("stem_cache")
+    if sec_out:  # the meter reads the output span only
+        _add = meter_.add
+        meter_.add = lambda kind, nm, x, gate=False: _add(kind, nm, x[:, o0:o1], gate)
     buses = P.get("buses") or {}
-    bus_in = {b: np.zeros((2, total_n), dtype=np.float32) for b in buses}
+    bus_in = {b: np.zeros((2, dn_n), dtype=np.float32) for b in buses}
     returns_cfg = mix_cfg.get("returns") or {}
-    returns_in = {r: np.zeros((2, total_n), dtype=np.float32) for r in returns_cfg}
+    returns_in = {r: np.zeros((2, dn_n), dtype=np.float32) for r in returns_cfg}
     duck_keys = {(c.get("duck") or {}).get("key") for c in list(returns_cfg.values()) + [rv, dl]} - {None}
     duck_env = {}
     names = list(tracks)
     if solo:
         names = [solo]
-    for name in names:
-        tr = tracks[name]
-        if tr.get("mute"):
-            continue
-        if per_track:
-            I.RNG = track_rng(P, name, 1)
-        st = _track_cached(name, tr, events[name], holds[name], total_n, P)
-        if whole is None and name in _CTX["src_ctx"]["sources"] and name not in _CTX["sample_cache"]:
-            _CTX["sample_cache"][name] = st.copy()  # a sampler plays this track: reuse this render
-        # choke: another track's hits cut this track's ring (closed hat chokes the open hat)
-        cb = tr.get("choke_by")
-        if cb and cb in events:
-            own = np.sort(np.array([e["t"] for e in events[name]] or [1e9]))
-            ranges = []
-            for e in events[cb]:
-                tc = e["t"]
-                k = np.searchsorted(own, tc + 0.012)
-                prev_own = own[k - 1] if k > 0 else None
-                if prev_own is None or prev_own > tc - 0.012:
-                    continue  # nothing of ours ringing (or we hit together)
-                nxt = own[k] if k < len(own) else total_n / SR
-                ranges.append((int(tc * SR), int(nxt * SR) - int(0.002 * SR)))
-            if ranges:
-                st *= fade_gate(total_n, ranges, fade=0.008)
-        # sidechain ducking from another track's hit times
-        sc = tr.get("sidechain")
-        if sc and sc.get("source") in events:
-            st = _sidechain(st, sc, events, total_n)
-        # per-section automation and exits that touch this track
-        st = _section_moves(P, name, st, sec_by_name, whole, total_n, beat)
-        pd_n = int(tr.get("reverb_predelay_ms", 0) / 1000 * SR)  # the reverb hears this track later
-        if pd_n > 0 and tr.get("send_reverb", 0):
-            rev_bus[:, pd_n:] += st[:, :-pd_n] * tr["send_reverb"]
-        else:
-            rev_bus += st * tr.get("send_reverb", 0)
-        del_bus += st * tr.get("send_delay", 0)
-        rides = _send_rides(P, name, sec_by_name, total_n, beat)
-        if tr.get("sends") or rides:
-            _named_sends(MB.predelay(st, tr.get("reverb_predelay_ms", 0)), tr, returns_in, total_n, rides)
-        if tr.get("bus"):  # a group bus: summed there, processed after every track
-            if tr["bus"] not in bus_in:
-                raise ValueError(f'track "{name}" routes to unknown bus "{tr["bus"]}" (define it in "buses")')
-            bus_in[tr["bus"]] += st
-        else:
-            mix += st
-        if name in duck_keys:
-            duck_env[name] = st.mean(0)
-        if stem_hook is not None:
-            stem_hook(name, st)
-        env = np.sqrt(np.maximum(box_same_decim(st.mean(0) ** 2, 2205, 2205), 0.0))
-        stems_rms[name] = env.tolist()
-        meter_.add("tracks", name, st, gate=True)
+    par = _ParTracks(P, names, events, holds, total_n) if not solo else None
+    try:
+        for name in names:
+            tr = tracks[name]
+            if tr.get("mute"):
+                continue
+            if per_track:
+                I.RNG = track_rng(P, name, 1)
+            st = par.take(name) if par is not None else None
+            if st is None:
+                snap, before = (_state_snap(), _impure_keys()) if par is not None and par.pool is not None else (None, None)
+                st = _track_cached(name, tr, events[name], holds[name], total_n, P)
+                if snap is not None:
+                    par.rendered_here(snap, before)
+            if whole is None and name in _CTX["src_ctx"]["sources"] and name not in _CTX["sample_cache"]:
+                _CTX["sample_cache"][name] = st.copy()  # a sampler plays this track: reuse this render
+            # choke: another track's hits cut this track's ring (closed hat chokes the open hat)
+            cb = tr.get("choke_by")
+            if cb and cb in events:
+                own = np.sort(np.array([e["t"] for e in events[name]] or [1e9]))
+                ranges = []
+                for e in events[cb]:
+                    tc = e["t"]
+                    k = np.searchsorted(own, tc + 0.012)
+                    prev_own = own[k - 1] if k > 0 else None
+                    if prev_own is None or prev_own > tc - 0.012:
+                        continue  # nothing of ours ringing (or we hit together)
+                    nxt = own[k] if k < len(own) else total_n / SR
+                    ranges.append((int(tc * SR), int(nxt * SR) - int(0.002 * SR)))
+                if ranges:
+                    st *= fade_gate(total_n, ranges, fade=0.008)
+            # sidechain ducking from another track's hit times
+            sc = tr.get("sidechain")
+            if sc and sc.get("source") in events:
+                st = _sidechain(st, sc, events, total_n)
+            # per-section automation and exits that touch this track
+            st = _section_moves(P, name, st, sec_by_name, whole, total_n, beat)
+            if sec_out:  # from here on, the span and its rolls
+                st = np.ascontiguousarray(st[:, A:B])
+            pd_n = int(tr.get("reverb_predelay_ms", 0) / 1000 * SR)  # the reverb hears this track later
+            if pd_n > 0 and tr.get("send_reverb", 0):
+                rev_bus[:, pd_n:] += st[:, :-pd_n] * tr["send_reverb"]
+            else:
+                rev_bus += st * tr.get("send_reverb", 0)
+            del_bus += st * tr.get("send_delay", 0)
+            rides = {k: v[A:B] for k, v in _send_rides(P, name, sec_by_name, total_n, beat).items()}
+            if tr.get("sends") or rides:
+                _named_sends(MB.predelay(st, tr.get("reverb_predelay_ms", 0)), tr, returns_in, dn_n, rides)
+            if tr.get("bus"):  # a group bus: summed there, processed after every track
+                if tr["bus"] not in bus_in:
+                    raise ValueError(f'track "{name}" routes to unknown bus "{tr["bus"]}" (define it in "buses")')
+                bus_in[tr["bus"]] += st
+            else:
+                mix += st
+            if name in duck_keys:
+                duck_env[name] = st.mean(0)
+            if stem_hook is not None:
+                stem_hook(name, st)
+            env = np.sqrt(np.maximum(box_same_decim(st[:, o0:o1].mean(0) ** 2, 2205, 2205), 0.0))
+            stems_rms[name] = env.tolist()
+            meter_.add("tracks", name, st, gate=True)
+    finally:
+        if par is not None:
+            par.close()
+    if par is not None and par.n > 1 and not quiet:
+        print(f"render: tracks on {par.n} workers" + (f" ({len(par.redone)} rendered again here: {', '.join(par.redone)})"
+                                                       if par.redone else ""), file=sys.stderr)
+    whole_dn, sec_dn = whole, sec_by_name
+    if sec_out:  # the buses' and returns' automation and the dynamic EQ's hits, on the span's clock
+        off = sec_out["off"]
+        sec_list = [dict(S, start=S["start"] - off, end=S["end"] - off) for S in sections]
+        sec_dn = {S["name"]: S for S in sec_list}
+        whole_dn = dict(events=events, holds=holds, total=total)
+        _CTX.update(events={k: [dict(e, t=e["t"] - off) for e in v] for k, v in events.items()}, sections=sec_list,
+                    auto=_auto_index(P, sec_list))
     # group buses ("buses"): each sums its tracks (and buses), then fx, gain, pan, width, sidechain, section moves and
     # sends, like a track, and goes on to the mix or to the bus it names
     for bname in _bus_order(buses):
         B = buses[bname] or {}
-        st = bus_in[bname] * np.float32(db(B.get("gain_db", 0)))
-        if B.get("pan"):
-            a = (float(np.clip(B["pan"], -1, 1)) + 1) * np.pi / 4
-            st = (st * np.array([[np.cos(a)], [np.sin(a)]]) * np.sqrt(2)).astype(np.float32)
-        if B.get("width"):
-            st = widen(st, B["width"])
-        st = apply_fx(st, B.get("fx"), P["bpm"], owner=bname)
+        st = _bus_cached(bname, B, bus_in[bname], P["bpm"])
         sc = B.get("sidechain")
         if sc and sc.get("source") in events:
-            st = _sidechain(st, sc, events, total_n)
-        st = _section_moves(P, bname, st, sec_by_name, whole, total_n, beat)
+            if sec_out:  # the full timeline's gain curve, cut to the span
+                st = st * _sidechain(np.ones((1, total_n), dtype=np.float32), sc, events, total_n)[:, A:B]
+            else:
+                st = _sidechain(st, sc, events, total_n)
+        st = _section_moves(P, bname, st, sec_dn, whole_dn, dn_n, beat)
         rev_bus += st * B.get("send_reverb", 0)
         del_bus += st * B.get("send_delay", 0)
-        rides = _send_rides(P, bname, sec_by_name, total_n, beat)
+        rides = {k: v[A:B] for k, v in _send_rides(P, bname, sec_by_name, total_n, beat).items()}
         if B.get("sends") or rides:
-            _named_sends(st, B, returns_in, total_n, rides)
+            _named_sends(st, B, returns_in, dn_n, rides)
         meter_.add("buses", bname, st, gate=True)
         if B.get("bus"):
             bus_in[B["bus"]] += st
@@ -1779,26 +2169,28 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
         if bname in duck_keys:
             duck_env[bname] = st.mean(0)
     # transition fx (risers, impacts, reverse cymbals) live on their own bus
-    fxb = np.zeros((2, total_n), dtype=np.float32)
+    fxb = np.zeros((2, dn_n), dtype=np.float32)
     if per_track:
         I.RNG = track_rng(P, "(fx)", 1)
     if not solo:
         for sec in P["arrangement"]:
             S = sec_by_name[sec["name"]]
-            a, b = int(S["start"] * SR), int(S["end"] * SR)
+            a, b = int(S["start"] * SR) - A, int(S["end"] * SR) - A
             if whole is not None and (b <= 0 or a >= total_n):
                 continue
             en = sec.get("enter") or {}
             ex = sec.get("exit") or {}
 
             def put(x, at, g):
+                if at < 0 and sec_out:  # a section render: what falls before the pre-roll is cut off, not moved
+                    x = x[..., -at:]
                 at = max(0, at)
                 if x.ndim == 2:  # stereo transitions ("fx_model": 2)
-                    m = min(x.shape[1], total_n - at)
+                    m = min(x.shape[1], dn_n - at)
                     if m > 0:
                         fxb[:, at:at + m] += x[:, :m] * g
                     return
-                m = min(len(x), total_n - at)
+                m = min(len(x), dn_n - at)
                 if m > 0:
                     fxb[:, at:at + m] += x[:m] * g
             TR = I
@@ -1860,7 +2252,7 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
             if np.any(returns_in[rn]):
                 wet = _process_return(rn, cfg, returns_in[rn], beat, duck_env)
                 if any(f"return:{rn}" in (sec.get("auto") or {}) for sec in P["arrangement"]):
-                    wet = _return_moves(P, rn, wet, sec_by_name, total_n)
+                    wet = _return_moves(P, rn, wet, sec_dn, dn_n)
                 mix += wet
                 meter_.add("returns", f"({rn})", wet, gate=True)
                 if stem_hook is not None:
@@ -1868,8 +2260,8 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
         # section-level whole-mix moves
         for sec in P["arrangement"]:
             S = sec_by_name[sec["name"]]
-            a, b = int(S["start"] * SR), int(S["end"] * SR)
-            if whole is not None and (b <= 0 or b > total_n):  # window render: only exits that end inside it
+            a, b = int(S["start"] * SR) - A, int(S["end"] * SR) - A
+            if whole_dn is not None and (b <= 0 or b > dn_n):  # window or section: only exits that end inside it
                 continue
             ex = sec.get("exit") or {}
             bt_e = S.get("beat_end", beat)
@@ -1881,12 +2273,15 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
             elif ts:
                 mix = tapestop(mix, b - int(ts * bt_e * SR), b)
             if ex.get("silence"):
-                mix *= fade_gate(total_n, [(b - int(ex["silence"] * bt_e * SR), b)])
+                mix *= fade_gate(dn_n, [(b - int(ex["silence"] * bt_e * SR), b)])
     if mix_cfg.get("premaster_db"):  # the mix bus trim (since 2026-12-02): after every bus, return and exit move
         mix = mix * np.float32(db(mix_cfg["premaster_db"]))
     if per_track:
         I.RNG = shared_rng
     _CTX["stem_cache"] = None
+    if sec_out:
+        return _section_out(P, mix, sec_out, out_sections, events, hand, stems_rms, meter_, quick_master, tail,
+                            total, t_start)
     if whole is not None or not quick_master:  # window render (or asked): the premaster only (no quick master)
         meta = dict(bpm=P["bpm"], sections=sections, duration=total, window_offset=offset, stems_rms=stems_rms,
                     rms_hop=2205 / SR, render_sec=round(time.time() - t_start, 1), solo=solo, _premaster=mix,
@@ -1964,11 +2359,46 @@ def load_project(path):
     return V2L.load_project(path)
 
 
+def section_tag(names):
+    """The file tag of a section render: sec-<names joined by +>, each name cut to file-safe characters."""
+    return "sec-" + "+".join(re.sub(r"[^A-Za-z0-9_-]+", "_", n) for n in names)
+
+
+def cmd_render_section(args, P, cache):
+    """`render --section A[,B]` (repeatable): each flag is one span (adjacent sections), rendered as the full render
+    has it and written as renders/vNNN.sec-<names>.wav (+ .premaster.wav, .meta.json, .project.json) under a fresh
+    number. latest.json is never touched: a section render is never the latest full render."""
+    out = []
+    for spec in args.section:
+        names = [n.strip() for n in spec.split(",") if n.strip()]
+        mix, meta = render(P, cache=cache, section=names)
+        names = meta["section_render"]["sections"]
+        v = next_version()
+        path = os.path.join(RENDERS, f"v{v:03d}.{section_tag(names)}.wav")
+        json.dump(P, open(path.replace(".wav", ".project.json"), "w"), indent=1)
+        sf.write(path, mix.T, SR, subtype="PCM_16")
+        pre = meta.pop("_premaster")
+        sf.write(path.replace(".wav", ".premaster.wav"), pre.T, SR, subtype="FLOAT")
+        json.dump(meta, open(path.replace(".wav", ".meta.json"), "w"))
+        a, b = meta["section_render"]["span"]
+        print(f"rendered {os.path.basename(path)}  section {','.join(names)}  {a:.2f}-{b:.2f}s of "
+              f"{meta['section_render']['full_duration']:.1f}s  ({meta['render_sec']}s)")
+        out.append(path)
+    if cache is not None:
+        cache.evict()
+        print(cache.summary())
+    return out
+
+
 def cmd_render(args):
     P = load_project(args.project)
     cache = None
     if not args.no_cache and SC.enabled_by_env():
         cache = SC.StemCache()
+    if getattr(args, "section", None):
+        if args.solo:
+            raise SystemExit("render: --section and --solo do not go together")
+        return cmd_render_section(args, P, cache)
     mix, meta = render(P, solo=args.solo, cache=cache)
     if cache is not None:
         cache.evict()
@@ -2008,6 +2438,10 @@ def main():
     r.add_argument("--no-cache", dest="no_cache", action="store_true",
                    help="render every track from scratch, without reading or writing the stem cache "
                    "(engine/stemcache.py; also SPECTRE_STEM_CACHE=0). The output is identical either way")
+    r.add_argument("--section", action="append", metavar="NAME[,NAME...]",
+                   help="render only these adjacent sections, exactly as the full render has them (the tracks whole, "
+                   "the mix on the span with a pre-roll), to renders/vNNN.sec-<names>.wav; never the latest render. "
+                   "Repeat the flag for more spans (one file each)")
     l = sub.add_parser("listen")
     l.add_argument("--bars")
     l.add_argument("--section")

@@ -40,8 +40,14 @@ if [ "$TOTAL_MB" -gt 0 ]; then
   done
 fi
 # Real python processes only (the first word of the command line is a python binary), so waiting shell wrappers
-# whose command lines contain "studio.py" never count. `ps -eo args=` works on Linux and macOS.
-procs() { ps -eo args= 2>/dev/null | awk '{n=$1; sub(/.*\//,"",n)} n ~ /^python[0-9.]*$/' ; }
+# whose command lines contain "studio.py" never count; and one per job: a render's worker processes (forked, with
+# the same command line; engine/studio.py "parallel track render") and any python child of a studio.py process are
+# left out, so a render on four workers counts as one render. `ps -eo pid=,ppid=,args=` works on Linux and macOS.
+procs() {
+  ps -eo pid=,ppid=,args= 2>/dev/null | awk '{pid=$1; pp=$2; $1=""; $2=""; sub(/^ +/, ""); n=$1; sub(/.*\//, "", n)
+    if (n ~ /^python[0-9.]*$/) {cmd[pid]=$0; par[pid]=pp}}
+    END {for (p in cmd) if (!((par[p] in cmd) && cmd[par[p]] ~ /studio\.py/)) print cmd[p]}'
+}
 count() { procs | grep -cE "$1" ; }
 renders() { count 'studio\.py (render|listen)' ; }
 masters() { count 'studio\.py master|master\.py' ; }

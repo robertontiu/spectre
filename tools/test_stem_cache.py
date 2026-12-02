@@ -169,7 +169,8 @@ def hooked(P, cache=None):
 def test_hooks_see_the_fresh_render_on_cache_hits():
     """A render with a stem hook and a layer hook (clarity's full render) reads the stem cache, and the hooks get the
     arrays a fresh, uncached render gives them, sample for sample, on a cold and on a warm cache, in both seed
-    modes; a stack's layers come from their cached instrument stages (no instrument plays again)."""
+    modes; on the warm cache a stacked track comes whole from its track stage, its layers' hook arrays stored
+    with it (nothing plays again)."""
     for seeds in ("per-track", "shared"):
         d = tempfile.mkdtemp(prefix="stemcache-hooks-")
         try:
@@ -186,7 +187,7 @@ def test_hooks_see_the_fresh_render_on_cache_hits():
                         assert np.array_equal(got[i][k], ref[i][k]), (seeds, run, k)
                 if run == "warm":
                     assert not c.misses, c.misses
-                    assert {("inst", "stk.body"), ("inst", "stk.top")} <= set(c.hits), c.hits
+                    assert ("track", "stk") in c.hits, c.hits   # the whole track, its hooks replayed (no stage plays)
             same(render(P, SC.StemCache(path=d, min_sec=0.0)), render(P))   # and a plain render still hits right
         finally:
             shutil.rmtree(d, ignore_errors=True)

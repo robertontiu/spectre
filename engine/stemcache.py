@@ -2,12 +2,18 @@
 render where only the mix, a bus, a return, the master or another track changed reads the unchanged tracks back
 instead of synthesizing them again (speed pass 2026-12-01; docs/MANUAL.md "Render cache").
 
-Two stages per track, each keyed on its own inputs (engine/studio.py):
+Stages, each keyed on its own inputs (engine/studio.py):
 - "inst": the instrument stage of a track or a stack layer (notes and holds after the hand, the instrument's params
   and its section automation, the whole-track processor such as the guitar amp), before gain, pan, width and fx.
-  A level, pan or fx change on a track re-runs only its insert chain.
+  A gain, pan or fx change on a track re-runs only its insert chain (gain, pan and width come before the inserts).
 - "track": the whole track as it leaves render_track (instrument, layers, gain, pan, width, role EQ and the insert
-  chain with its automation), before choke, sidechain, section moves and sends, which run on every render.
+  chain with its automation), before its `level_db` (applied to the cached signal since 2026-12-02: a fader move
+  reuses the track), choke, sidechain, section moves and sends, which run on every render. A `sampler` track (it
+  plays another track's render) is keyed by its source's own key and level, or by everything its on-demand render
+  of the source reads; with the ears' hooks set (listen --clarity's layer hook, --intonation's dry hook) the signals
+  handed to them are stored with the track and handed again on a hit.
+- "bus": a group bus's own chain (gain, pan, width, fx) on its summed input, keyed by the input's samples, so a
+  change to a return, a send or the master reuses the buses as well as the tracks.
 
 A key covers: the stage's own project data (canonical JSON, floats exact), the tempo, the length, the sample rate,
 the project seed and seed mode, the state of the instruments' random stream when the stage starts (in shared-seed
@@ -19,10 +25,12 @@ numpy, scipy, pedalboard, numba and soundfile, the SPECTRE_* environment (bank a
 instrument or impulse response the size and modification time of every file of its library. Whatever the stage
 printed (warnings, the bank player's notes) is stored and printed again on a hit.
 
-What is never cached: the `sampler` (it plays another track's render), window renders (the ears' stem analysis of
-one span), and every render that does not ask for it (`render(..., cache=...)`: `studio.py render`
-does, unless --no-cache or SPECTRE_STEM_CACHE=0, and `listen --clarity` of several sections, whose layer_hook makes
-a stack run its layers' chains from their cached instrument stages so the hook hears every layer).
+What is never cached: window renders (the ears' stem analysis of one span), a sampler whose source cannot be keyed
+(a cycle), and every render that does not ask for it (`render(..., cache=...)`: `studio.py render` does, section
+renders included, unless --no-cache or SPECTRE_STEM_CACHE=0, and so do listen --clarity and --intonation). A track
+rendered on a worker process (studio.py "parallel track render") reads and writes the cache as in a serial render;
+its key holds the carried state it starts from (fresh on a worker), so switching between serial and parallel renders
+a track that follows carried state (a cymbal wash) once more, then each mode reuses its entries.
 
 Location: $SPECTRE_STEM_CACHE, else <$SPECTRE_CACHE or ~/.cache/spectre>/stems (outside the repo). Size cap:
 $SPECTRE_STEM_CACHE_GB (default 12), and a disk floor: $SPECTRE_STEM_CACHE_MIN_FREE_GB (default 6) must stay free on
@@ -48,6 +56,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FORMAT = 1                      # bump to invalidate every entry when the entry layout changes
 DEFAULT_GB = 12.0               # measured: about three versions of a 3.5-minute, 23-track project (docstring)
 MIN_FREE_GB = 6.0               # left free on the disk: two sessions' WAVs side by side (docstring)
+NOT_SOUND_ENV = {"SPECTRE_RENDER_WORKERS"}  # environment no render's sound depends on (how many processes render)
 MIN_SEC = 0.2                   # stages faster than this are not stored (not worth the disk)
 _CODE = []
 _LIBSIG = {}
@@ -110,7 +119,8 @@ def code_version():
             for fn in sorted(fns):
                 with open(os.path.join(dp, fn), "rb") as f:
                     h.update(fn.encode() + hashlib.sha256(f.read()).digest())
-    env = {k: v for k, v in os.environ.items() if k.startswith("SPECTRE_") and not k.startswith("SPECTRE_STEM_CACHE")}
+    env = {k: v for k, v in os.environ.items() if k.startswith("SPECTRE_") and not k.startswith("SPECTRE_STEM_CACHE")
+           and k not in NOT_SOUND_ENV}
     h.update(json.dumps([FORMAT, sys.version, vers, env], sort_keys=True).encode())
     _CODE.append(h.hexdigest())
     return _CODE[0]
@@ -204,25 +214,30 @@ def bank_signature(obj, genre=None):
 
 
 class _Tee(io.TextIOBase):
-    def __init__(self, real, buf, tag):
-        self.real, self.buf, self.tag = real, buf, tag
+    def __init__(self, real, buf, tag, tee=True):
+        self.real, self.buf, self.tag, self.tee = real, buf, tag, tee
 
     def write(self, s):
         if s:
             self.buf.append((self.tag, s))
-        return self.real.write(s)
+        return self.real.write(s) if self.tee else len(s)
 
     def flush(self):
-        self.real.flush()
+        if self.tee:
+            self.real.flush()
 
 
 class Capture:
-    """Prints of a stage (stdout and stderr), passed through and recorded for replay on a hit."""
+    """Prints of a stage (stdout and stderr), passed through and recorded for replay on a hit. tee=False only records
+    (a parallel render's worker: the parent prints them in track order)."""
+
+    def __init__(self, tee=True):
+        self.tee = tee
 
     def __enter__(self):
         self.log = []
         self.out, self.err = sys.stdout, sys.stderr
-        sys.stdout, sys.stderr = _Tee(self.out, self.log, 1), _Tee(self.err, self.log, 2)
+        sys.stdout, sys.stderr = _Tee(self.out, self.log, 1, self.tee), _Tee(self.err, self.log, 2, self.tee)
         return self
 
     def __exit__(self, *a):
@@ -331,5 +346,7 @@ class StemCache:
     def summary(self):
         tr = [h for h in self.hits if h[0] == "track"]
         ins = [h for h in self.hits if h[0] == "inst"]
-        return (f"stem cache: {len(tr)} track(s) whole and {len(ins)} instrument stage(s) reused, "
+        bus = [h for h in self.hits if h[0] == "bus"]
+        return (f"stem cache: {len(tr)} track(s) whole, {len(ins)} instrument stage(s)"
+                + (f" and {len(bus)} bus(es)" if bus else "") + f" reused, "
                 f"{len(self.misses)} stage(s) rendered ({self.path})")

@@ -30,7 +30,8 @@ engine/
   hand.py         the hand: step/note/chord notation parser, swing, humanization, voicing, rolls, arps
   studio.py       project loader, arrangement scheduler (`performed`: the performed note events, also read by
                   tools/export_midi.py), track rendering, fx, sends, sidechain, section automation and transitions,
-                  quick master, CLI (render / listen / master)
+                  quick master, the parallel track render (`render_workers`, `_ParTracks`), section renders
+                  (`render --section`), CLI (render / listen / master)
   ear.py          the ears: arrangement lanes, mel spectrogram, band energy, loudness, per-section stats,
                   warnings; zoom view with onset grid and timing roll
   clarity.py      ears for stems (`listen --clarity`): a section re-rendered in memory, layer census, masked and own
@@ -46,8 +47,9 @@ engine/
                   antiderivative antialiasing (ADAA1); `shape`, `tanh_norm`, `tanh_gain`, `knee_clip`, `oversampling(k)`
                   (docs/MANUAL.md "Oversampled distortion"; tools/test_oversample.py)
   stemcache.py    the render's stem cache and the master's output cache: keys on every input (code, settings, notes,
-                  bank files, the random-stream state), LRU to a size cap, identical output (docs/MANUAL.md "Render
-                  cache"; tools/test_stem_cache.py)
+                  bank files, the random-stream state), LRU to a size cap, identical output; instrument, track (sampler and
+                  hooked tracks too) and bus stages (docs/MANUAL.md "Render cache"; tools/test_stem_cache.py,
+                  tools/test_render_speed.py)
   mixbus.py       production (opt-in): stacks (`layers`), role EQ presets from eqmaps.json, group buses, named returns
                   (several reverbs/delays, filtered, ducked), fx ott / dyneq / clip / mseq, correlated humanizing
   synth.py        production sounds: `supersaw` model 2 (Szabo), `polysynth` (LFOs, envelopes, drift), `sub`, kick
