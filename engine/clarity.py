@@ -160,11 +160,14 @@ def band_power(x):
     n = (len(x) - NFFT) // HOP + 1
     if n < 1:
         return np.zeros((len(THIRD), 0), dtype=np.float32)
-    idx = np.arange(n)[:, None] * HOP + np.arange(NFFT)[None, :]
+    # the frames as a strided view (no gathered copy) and the power squared in place: the same numbers as the gather
+    # and np.abs(X) ** 2 it replaced (2026-12-02, about twice as fast; tools/test_clarity_bands.py)
+    fr = np.lib.stride_tricks.sliding_window_view(x, NFFT)[::HOP][:n]
     out = np.empty((n, len(THIRD)), dtype=np.float32)
     for s in range(0, n, 256):
-        X = np.fft.rfft(x[idx[s:s + 256]] * WIN, axis=1)
-        out[s:s + 256] = (np.abs(X) ** 2).astype(np.float32) @ BANDS
+        a = np.abs(np.fft.rfft(fr[s:s + 256] * WIN, axis=1))
+        np.multiply(a, a, out=a)
+        out[s:s + 256] = a.astype(np.float32, copy=False) @ BANDS
     return out.T
 
 
