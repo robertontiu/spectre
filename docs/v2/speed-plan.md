@@ -95,3 +95,32 @@ Model time (about 46 min) does not change; the rest is machine time.
 ## How to measure each change
 
 Re-run the same pass on a copy of 030 at a fixed point and compare `tools/v2.py times` and the transcript tool times. A change counts only if the render is identical (or null-tests below -90 dBFS against the old path) and every check result is the same.
+
+## Fewer agent calls at the same quality (030 pass 2)
+
+The 9 step agents made 363 tool calls. Every call is a model turn that re-reads the whole context: about 100M input tokens (mostly cache reads) and 706k output tokens over the pass.
+
+| Kind of call | Calls | What drives it |
+|---|---|---|
+| Checks, one or a few ids at a time | 74 | measuring after each change |
+| Reading files (cat, sed, grep) | 73 | docs again, the layers, and engine source to learn what a check measures (Detail: 19) |
+| Renders | 45 | |
+| Ledger | 45 | the block rejected as over the token cap, then rewritten, often several times (Mix: 10) |
+| Own Python scripts | 45 | measurements the ears don't offer; layer edits |
+| Listen | 25 | |
+| Other (journal, Read, misc) | 56 | |
+
+**A. Waste inside each agent; the decisions don't change, so quality can't drop:**
+1. `ledger add --dry-run` and a cap message that names the overage and the longest lines: 1-2 calls instead of up to 10.
+2. `check --explain <id>`: what the check measures, its thresholds and the per-section numbers, so no agent reads engine source.
+3. One iteration command (`v2.py try`): render (the section), listen, and run the checks the changed layer feeds (the check cache already knows each check's inputs). Replaces 3-4 calls per loop.
+4. The pack carries the docs, the agent's layers and the latest readout, so the agent doesn't read them again.
+5. The built-in measurements from the speed plan (suggestion 4) remove the own scripts.
+Estimate: 363 calls to about 150-180, input tokens about halved.
+
+**B. Fewer agents; changes the design, so it needs an A/B and the owner's ear:**
+- Skip a step on a reopen pass when nothing upstream of it changed (Holistic pass 2 was empty).
+- Merge short neighbouring steps (Form into Parts, Master into Holistic).
+- One-agent-per-step is the experiment's premise (V2.md): merging is the owner's call.
+
+**Proving "same quality":** run the same brief twice, the current flow against the lean one, and compare every check result, the reviewers' verdicts, the retro's gap count, and a blind listen by the owner.
