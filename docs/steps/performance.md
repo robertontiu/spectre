@@ -200,6 +200,7 @@ From V2 6.1, "Melody and lead" and "Rhythm":
 
 Proposal beyond V2's table:
 - **Dynamics curve**: velocity or level of the lead per note across each phrase, phrases overlaid, the goal notes marked. This is the view the reviewer needs for R11.
+- **Intonation** (`intonation`, since 2026-12-02): the performed notes' pitch per track, attack and settled part apart (a written scoop or bend shows in the attack), and the gaps between tracks on the same pitch class; report-only (docs/steps/SOURCES.md "Intonation").
 
 ## Checks needed
 

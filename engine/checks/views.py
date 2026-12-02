@@ -395,6 +395,54 @@ def masking(ctx, step):
     return data, png
 
 
+@view("intonation", needs=("render", "listen"))
+def intonation(ctx, step):
+    """Every pitched track's notes in cents off equal temperament, by YIN on its stem (`listen --intonation`,
+    engine/intonation.py; retro 030 G14): per track the heard pitch, the attack and the settled part (median and
+    10-90%), the notes whose median sits over a pitch JND, and the gaps between tracks on the same pitch class
+    together. Report-only."""
+    nr = _no_render(ctx)
+    if nr:
+        return nr, None
+    r = ctx.listen("intonation")
+    it = (r or {}).get("intonation")
+    if not it:
+        return {"note": "listen --intonation failed", "stderr": ((r or {}).get("_stderr") or "")[-400:]}, None
+    jnd = it["reference"]["jnd_cents"]
+    tracks = {}
+    for n, t in it["tracks"].items():
+        tracks[n] = {k: t.get(k) for k in ("notes_read", "chord_notes", "heard", "attack", "settled")}
+        tracks[n]["notes_over_jnd"] = {k: v["heard"]["median"] for k, v in (t.get("by_note") or {}).items()
+                                       if v.get("heard") and abs(v["heard"]["median"]) > jnd}
+    data = {"render": it.get("render"), "reference": it["reference"], "tracks": tracks,
+            "gaps": {k: {x: g[x] for x in ("n", "median_abs", "max_abs")} | {"worst": g["worst"][:3]}
+                     for k, g in (it.get("gaps") or {}).items()}}
+
+    def png(path):
+        plt = _plt()
+        names = [n for n in it["tracks"] if it["tracks"][n]["notes"]]
+        if not names:
+            return
+        fig, ax = plt.subplots(figsize=(12, 0.45 * len(names) + 1.5))
+        for i, n in enumerate(names):
+            rows = it["tracks"][n]["notes"]
+            h = [x["heard"] for x in rows if x["heard"] is not None]
+            a = [x["attack"] for x in rows if x["attack"] is not None]
+            ax.scatter(h, [i + 0.12] * len(h), s=8, color="C0", alpha=0.5, label="heard" if i == 0 else None)
+            ax.scatter(a, [i - 0.12] * len(a), s=8, color="C3", alpha=0.5, label="attack (0-0.1 s)" if i == 0
+                       else None)
+        for x in (-jnd, jnd):
+            ax.axvline(x, color="0.5", ls="--", lw=0.8)
+        ax.axvline(0, color="0.2", lw=0.8)
+        ax.set_yticks(range(len(names)), names, fontsize=7)
+        ax.set_xlim(-40, 40)
+        ax.set_xlabel(f"cents off equal temperament (A4 = 440); dashed: a pitch JND, +-{jnd}")
+        ax.legend(fontsize=7, loc="upper right")
+        fig.savefig(path, dpi=90, bbox_inches="tight")
+        plt.close(fig)
+    return data, png
+
+
 @view("stereo", needs=("render",))
 def stereo(ctx, step):
     nr = _no_render(ctx)
