@@ -113,8 +113,9 @@ def _value(ctx, kind, val=None):
         elif kind == "layers":
             v = _digest(ctx._all_layers()) if val == "*" else _digest(ctx._all_layers().get(val))
         elif kind == "render":
+            from .ctx import render_identity
             r = ctx.render
-            v = None if r is None else [r["ver"]] + [_stat(r[k]) for k in ("wav", "premaster", "meta", "project")] + \
+            v = None if r is None else render_identity(r) + \
                 [_stat(r["master_report"]) if r.get("master_report") else None]
         elif kind == "renders":
             d = ctx.renders_dir()
@@ -141,7 +142,8 @@ def _value(ctx, kind, val=None):
 
 def _flat(deps):
     """[(kind, val)] of a deps dict (sets of layers and listen tags expanded; listen tags are no input of their own:
-    they are covered by the render)."""
+    they are covered by the render, since a listen run is only read for the render identity it is stamped with,
+    ctx.render_identity, the same value as the "render" input here)."""
     out = []
     for k, v in deps.items():
         if k == "listen":

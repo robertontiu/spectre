@@ -209,7 +209,8 @@ def trial_args(ctx):
     return g, st, {k: rel[k] for k in TRIAL_FLAGS if rel.get(k) is not None}
 
 
-# The trial's cached JSON (.v2/checks/<ver>/trial_master/) is keyed by this version as well as the settings: version
+# The trial's cached JSON (.v2/checks/<ver>/trial_master/) is keyed by this version as well as the settings and the
+# render's identity (ctx.render_identity: a deleted and re-rendered version is another render): version
 # 2 (2026-12-02) added the phone check of the trial's output, so a version-1 trial on disk (no `phone`) is run again
 # instead of being read back and judged without it.
 TRIAL_VERSION = 2
@@ -220,9 +221,11 @@ def trial_job(ctx, g, st, ov):
     import hashlib
     import json
     import sys
-    from .ctx import ENGINE
+    from .ctx import ENGINE, render_identity
     r = ctx.render
-    key = hashlib.sha1(json.dumps([TRIAL_VERSION, g, st, ov], sort_keys=True).encode()).hexdigest()[:10]
+    # the render's identity is in the key: a render deleted and rendered again under the same number gets its own trial
+    key = hashlib.sha1(json.dumps([TRIAL_VERSION, g, st, ov, render_identity(r)], sort_keys=True).encode()
+                       ).hexdigest()[:10]
     out = os.path.join(ctx.sdir or "", ".v2", "checks", r["ver"], "trial_master", key + ".json")
     args = [sys.executable, os.path.join(ENGINE, "master.py"), r["premaster"], "--genre", g, "--trial", out]
     if st:

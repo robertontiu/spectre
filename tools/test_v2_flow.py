@@ -1551,6 +1551,11 @@ def test_check_versions_name_what_changed_since_step_begin():
         os.makedirs(d)
         with open(os.path.join(d, "clarity.json"), "w") as f:
             json.dump(dict(stamp, sections=[]), f)
+        from checks.ctx import render_identity
+        c = Ctx(s.sdir, genre="pop_rock", wf=s.wf)
+        assert VE.method_of(c, ["clarity"]) is None          # no done.json: not known to be this render's run
+        with open(os.path.join(d, "done.json"), "w") as f:   # the listen run's record, stamped with the render
+            json.dump({"rc": 0, "stdout": "", "stderr": "", "render": render_identity(c.render)}, f)
         assert VE.method_of(Ctx(s.sdir, genre="pop_rock", wf=s.wf), ["clarity"]) == "window"
     finally:
         s.close()

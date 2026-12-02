@@ -3,7 +3,8 @@ tension, clarity, phone, the spectrum against the genre target) and the mix-leve
 
 A render matches the layers when its renders/vNNN.project.json equals the merged project (engine/checks/ctx.py).
 Without one an audio check fails at `error` and warns at `warn`, with the note "no render of the current layers":
-the step renders before it closes. Listen runs are cached per render in <session>/.v2/checks/<ver>/.
+the step renders before it closes. Listen runs are cached per render in <session>/.v2/checks/<ver>/, stamped with
+the render's identity (ctx.render_identity) and run again when the render under that number is another one.
 """
 import math
 import os
@@ -66,8 +67,8 @@ def listen_prefetch(ctx, mode, extra=()):
     job = ctx.listen_job(mode, extra=extra)
     if job is None:
         return None
-    _, out, args = job
-    return os.path.join(out, "done.json"), lambda started: run_listen(out, args, started)
+    _, out, args, ident = job
+    return os.path.join(out, "done.json"), lambda started: run_listen(out, args, started, ident=ident)
 
 
 def clarity_prefetch(ctx):

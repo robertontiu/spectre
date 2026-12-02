@@ -170,13 +170,22 @@ def changed_line(ch):
 
 def method_of(ctx, tags):
     """'full' or 'window' from the clarity.json of the listen runs a check read (None when it read none, or an older
-    clarity.json without a method: 'unknown')."""
+    clarity.json without a method: 'unknown'). Only a run measured on this render counts (its done.json carries the
+    render's identity: ctx.render_identity)."""
+    from .ctx import render_identity
     r = ctx.render if tags else None
     if not r:
         return None
-    ms = set()
+    ms, ident = set(), render_identity(r)
     for t in tags:
-        p = os.path.join(ctx.sdir or "", ".v2", "checks", r["ver"], t, "clarity.json")
+        d = os.path.join(ctx.sdir or "", ".v2", "checks", r["ver"], t)
+        p = os.path.join(d, "clarity.json")
+        try:
+            with open(os.path.join(d, "done.json")) as f:
+                if (json.load(f).get("render") or [])[:len(ident)] != ident:
+                    continue
+        except (OSError, ValueError):
+            continue
         if os.path.exists(p):
             try:
                 with open(p) as f:

@@ -16,6 +16,7 @@ import glob
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -712,7 +713,10 @@ class Ctx:
         return self._once("meta", lambda: json.load(open(r["meta"]))) if r else None
 
     def listen_job(self, mode, wav=None, extra=()):
-        """(tag, out dir, command) of one `studio.py listen --<mode>` on the current render, or None without one."""
+        """(tag, out dir, command, identity) of one `studio.py listen --<mode>` on the current render, or None without
+        one. The folder is named by the render's number, so the identity (render_identity: its files' sizes and
+        modification times) is stamped in the run's done.json and checked on read: a run measured on another render
+        under the same number (one deleted and rendered again) is a miss, never reused."""
         r = self.render
         if not r:
             return None
@@ -724,30 +728,63 @@ class Ctx:
         args += [f"--{m}" for m in mode.split("+")] + list(extra)
         if self.engine_genre and mode in ("clarity", "phone"):
             args += ["--genre", self.engine_genre]
-        return tag, out, args
+        return tag, out, args, render_identity(r, wav)
 
     def listen(self, mode, wav=None, extra=()):
-        """Run one `studio.py listen --<mode>` on the current render (cached in .v2/checks/<ver>/<mode>/) and return
-        its JSON outputs keyed by file ({"ride": ..., "seams": ..., "coherence": ..., "clarity": ...}) and "_stdout"."""
+        """Run one `studio.py listen --<mode>` on the current render (cached in .v2/checks/<ver>/<mode>/, valid only
+        for the render it measured: listen_job) and return its JSON outputs keyed by file ({"ride": ..., "seams": ...,
+        "coherence": ..., "clarity": ...}) and "_stdout"."""
         job = self.listen_job(mode, wav, extra)
         if job is None:
             return None
-        tag, out, args = job
+        tag, out, args, ident = job
         self.dep("listen", tag)
         key = ("listen", tag)
         if key in self.c:
             return self.c[key]
-        run_listen(out, args)
+        run_listen(out, args, ident=ident)
         done = os.path.join(out, "done.json")
         d = json.load(open(done))
         res = {"_stdout": d["stdout"], "_rc": d["rc"], "_stderr": d["stderr"], "_dir": out}
-        if d["rc"] == 0:
+        if d["rc"] == 0 and d.get("render") == ident:
             for fn in ("ride.json", "seams.json", "coherence.json", "clarity.json"):
                 jp = os.path.join(out, fn)
                 if os.path.exists(jp):
                     res[fn.split(".")[0]] = json.load(open(jp))
+        elif d["rc"] == 0:      # another render's run (the render was replaced while it listened): read nothing
+            res["_rc"], res["_stderr"] = -1, "the render changed while it was measured: run the checks again"
         self.c[key] = res
         return res
+
+
+def _stat(p):
+    try:
+        st = os.stat(p)
+        return [st.st_size, st.st_mtime_ns]
+    except OSError:
+        return None
+
+
+def render_identity(r, wav=None):
+    """What a render's derived outputs (listen runs, trial masters) are valid for: its number and the size and
+    modification time (ns) of its wav, premaster, meta and project files, plus the listened file's when it is another
+    one. A render deleted and rendered again under the same number has new files, so another identity; an untouched
+    render keeps its identity, so its outputs stay hits. The check result cache values a render the same way
+    (cache.py _value "render")."""
+    ident = [r["ver"]] + [_stat(r[k]) for k in ("wav", "premaster", "meta", "project")]
+    if wav and wav != r["wav"]:
+        ident.append([os.path.basename(wav), _stat(wav)])
+    return ident
+
+
+def listen_current(out, ident):
+    """Whether the listen run in `out` is a good one (rc 0) measured on the render with this identity."""
+    try:
+        with open(os.path.join(out, "done.json")) as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        return False
+    return d.get("rc") == 0 and d.get("render") == ident
 
 
 # A listen or trial master a unit run started ahead (engine/checks/__init__.py `prefetch`) and a check asking for the
@@ -774,14 +811,19 @@ def disk_once(path, fn):
         ev.set()
 
 
-def run_listen(out, args, started=None):
-    """The listen run behind Ctx.listen: done.json in `out` (its exit code and output), unless a good one is there.
-    `started` (optional) is called once the listen process runs (or at once when there is nothing to run)."""
+def run_listen(out, args, started=None, ident=None):
+    """The listen run behind Ctx.listen: done.json in `out` (its exit code, output and the identity of the render it
+    measured), unless a good one for this render is there. A run stamped with another identity (the version was
+    deleted and rendered again) is a miss: the folder is emptied, so none of its files survive, and the listen runs
+    again. With `ident` None any good run is accepted. `started` (optional) is called once the listen process runs
+    (or at once when there is nothing to run)."""
     done = os.path.join(out, "done.json")
 
     def go():
-        if os.path.exists(done) and _cached_rc(done) == 0:   # a failed run is retried: a crash, or an engine fix since
-            return
+        if os.path.exists(done) and _cached_rc(done) == 0 and (ident is None or listen_current(out, ident)):
+            return                                    # a failed run is retried: a crash, or an engine fix since
+        if os.path.isdir(out):                        # another render's (or a failed run's) outputs
+            shutil.rmtree(out, ignore_errors=True)
         os.makedirs(out, exist_ok=True)
         if os.environ.get("SPECTRE_CHECKS_NO_WAIT") != "1":
             subprocess.run(["bash", os.path.join(REPO, "tools", "remix", "waitfree.sh"), "render"],
@@ -791,7 +833,13 @@ def run_listen(out, args, started=None):
         if started:
             started()
         so, se = p.communicate()
-        json.dump({"rc": p.returncode, "stdout": so[-20000:], "stderr": se[-4000:]}, open(done, "w"))
+        rec = {"rc": p.returncode, "stdout": so[-20000:], "stderr": se[-4000:]}
+        if ident is not None:
+            rec["render"] = ident
+        tmp = f"{done}.{os.getpid()}.tmp"
+        with open(tmp, "w") as f:
+            json.dump(rec, f)
+        os.replace(tmp, done)
     try:
         disk_once(done, go)
     finally:

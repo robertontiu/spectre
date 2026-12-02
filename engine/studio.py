@@ -1905,12 +1905,45 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
     return mix, meta
 
 
+VERSIONS_FILE = ".versions.json"  # {"last": N}: the highest render number given out here (hidden: `rm v*` keeps it)
+
+
+def _version_marks():
+    """Where the high-water mark is kept: renders/.versions.json, and in a v2 session (a .v2/ folder beside renders/)
+    also .v2/.versions.json, so it survives even a renders/ folder deleted whole."""
+    out = [os.path.join(RENDERS, VERSIONS_FILE)]
+    if os.path.isdir(os.path.join(WORK, ".v2")):
+        out.append(os.path.join(WORK, ".v2", VERSIONS_FILE))
+    return out
+
+
 def next_version():
+    """Reserve the next render number. Numbers are never reused (2026-12-02): before, the number was the highest
+    versioned file left in renders/ plus one, so a render deleted whole gave its number to the next one, and outputs
+    measured on the deleted render (listen runs, check results) were read for the new one. Now it is one past the
+    highest of the files there and the high-water mark (_version_marks), and the mark is written at once, under a
+    lock, so two renders of one folder never get the same number either."""
+    import fcntl
     os.makedirs(RENDERS, exist_ok=True)
-    # count every versioned file (wav, json, mp3, png): WAVs are deleted at clean-up, the rest stay
-    vs = [int(m.group(1)) for f in glob.glob(os.path.join(RENDERS, "v*"))
-          for m in [re.match(r"v(\d+)\.", os.path.basename(f))] if m]
-    return max(vs, default=0) + 1
+    marks = _version_marks()
+    with open(os.path.join(RENDERS, ".versions.lock"), "w") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        # count every versioned file (wav, json, mp3, png): WAVs are deleted at clean-up, the rest stay
+        vs = [int(m.group(1)) for f in glob.glob(os.path.join(RENDERS, "v*"))
+              for m in [re.match(r"v(\d+)\.", os.path.basename(f))] if m]
+        for p in marks:
+            try:
+                with open(p) as f:
+                    vs.append(int(json.load(f)["last"]))
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
+        v = max(vs, default=0) + 1
+        for p in marks:
+            tmp = f"{p}.{os.getpid()}.tmp"
+            with open(tmp, "w") as f:
+                json.dump({"last": v}, f)
+            os.replace(tmp, p)
+    return v
 
 
 def load_project(path):
