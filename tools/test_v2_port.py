@@ -544,3 +544,14 @@ def test_a_locked_arrangement_still_changes_through_the_request_queue(root):
     QU.record_review(sdir, "palette", "pass", model="sonnet")
     nx = QU.next_action(sdir)
     assert nx["unit"] == "form" and nx["allow"] == [form_lock]
+
+
+def test_a_kept_unit_that_runs_again_in_a_later_pass_is_a_pass_unit_not_a_fill_in():
+    """030 pass 2: `next` crashed (KeyError 'groove') when a unit the port kept and passed came up in a new-version
+    pass: the fill-in line looked it up among the fill-in units. It is a pass unit; a fill-in unit still says so."""
+    st = {"port": {"units": ["brief", "song", "groove"], "fill": {"form": ["form.x"]}}, "steps_run": []}
+    pss = {"n": 2, "units": ["palette", "groove", "form"], "kind": "new_version", "unit": "palette", "reason": "tune"}
+    assert PT.ported_units(st) == ["brief", "song", "groove"]
+    assert QU._first_say(st, "groove", pss, []) == "run 'groove' (pass 2, new_version from palette: tune)"
+    assert "fills in" in QU._first_say(st, "form", pss, [])
+    assert QU._first_say(st, "palette", None, []) == "run 'palette' (first run)"

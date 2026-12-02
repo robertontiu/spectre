@@ -819,19 +819,27 @@ def next_action(sdir):
                 "command": f"python3 tools/v2.py step-pack {sess} {u}",
                 "begin": _begin_cmd(sess, u, it),
                 "end": f"python3 tools/v2.py step-end {sess}" + "".join(f" --allow {a}" for a in pick.get("allow", []))}
-    say = f"run '{first}' (first run)"
-    if pss and first in pss["units"]:
-        say = f"run '{first}' (pass {pss['n']}, {pss['kind']} from {pss['unit']}: {pss['reason']})"
     allow = PT.fill_allow(sdir, st, first)
-    if first in PT.port_frozen(st, fill=True):
-        say = (f"run '{first}' (kept by the port, failing {', '.join(PT.fill_units(st)[first])}: it fills in what "
-               "they ask" + ("; its port locks are allowed and retaken at step-end)" if allow else ")"))
+    say = _first_say(st, first, pss, allow)
     return {"action": "run_step", "unit": first, "rerun": False, "allow": allow,
             "model": W.model_for(wf, first, override=st.get("creative_model")),
             "say": say,
             "command": f"python3 tools/v2.py step-pack {sess} {first}",
             "begin": _begin_cmd(sess, first),
             "end": f"python3 tools/v2.py step-end {sess}" + "".join(f" --allow {a}" for a in allow)}
+
+
+def _first_say(st, first, pss, allow):
+    """The line `next` prints for a unit's first run (in the track or in a pass). A unit the port kept and passed
+    that runs again in a later pass is a pass unit, not a fill-in (030 pass 2 crashed here on groove)."""
+    say = f"run '{first}' (first run)"
+    if pss and first in pss["units"]:
+        say = f"run '{first}' (pass {pss['n']}, {pss['kind']} from {pss['unit']}: {pss['reason']})"
+    fill = PT.fill_units(st)
+    if first in fill and first in PT.port_frozen(st, fill=True):
+        say = (f"run '{first}' (kept by the port, failing {', '.join(fill[first])}: it fills in what "
+               "they ask" + ("; its port locks are allowed and retaken at step-end)" if allow else ")"))
+    return say
 
 
 def mark_running(sdir, unit):
