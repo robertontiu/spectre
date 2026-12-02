@@ -783,22 +783,28 @@ def phrase_rests(ctx, step, p):
     if given and not lines:
         return na(GIVEN_NA)
     for ln in lines:
-        ns = ln["notes"]
-        if not ns:
+        if not ln["notes"]:
             continue
         m = metre_of(ctx, sec=ln["name"])
         b16, a0 = m["bar16"], (ln["bar0"] - 1) * 16.0 + m["offset16"]
-        start = ns[0]["pos16"]
-        for a, b in zip(ns, ns[1:] + [None]):
-            end = a["pos16"] + a["dur16"]
-            if b is None or b["pos16"] - end >= rest16 - 1e-6:
-                run = (end - start) / b16
-                if run > worst:
-                    worst = run
-                    where = f"{ln['name']} bars {(start - a0) / b16 + 1:.0f}-{(end - a0) / b16 + 1:.0f}" + \
-                        ("" if m["plain"] else f" of {m['sig']}")
-                if b is not None:
-                    start = b["pos16"]
+        # per lead track (G3, 030 pass 2): a hand-over from one lead to another is two phrases, not one; the
+        # pooled walk read the outro's two guitars (3.75 + 3.88 bars back to back) as one 7.88-bar line
+        by_track = {}
+        for n in ln["notes"]:
+            by_track.setdefault(n.get("track"), []).append(n)
+        for tn, ns in by_track.items():
+            start = ns[0]["pos16"]
+            for a, b in zip(ns, ns[1:] + [None]):
+                end = a["pos16"] + a["dur16"]
+                if b is None or b["pos16"] - end >= rest16 - 1e-6:
+                    run = (end - start) / b16
+                    if run > worst:
+                        worst = run
+                        where = f"{ln['name']} bars {(start - a0) / b16 + 1:.0f}-{(end - a0) / b16 + 1:.0f}" + \
+                            ("" if m["plain"] else f" of {m['sig']}") + \
+                            (f" ({tn})" if tn is not None and len(by_track) > 1 else "")
+                    if b is not None:
+                        start = b["pos16"]
     return R(rnd(worst, 2), p["max_bars"], fail=worst > p["max_bars"] + 1e-6, items=[where] if where else None,
              note=f"{given} given line(s) left out" if given else None)
 

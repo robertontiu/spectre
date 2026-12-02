@@ -15,8 +15,13 @@ from .registry import check
 from .music import R, skip, na, rnd
 
 NO_RENDER = "no render of the current layers (render, then run the checks again)"
-LISTEN_RIDE = "tension+events+loops+ring"
+LISTEN_RIDE = "tension+events+loops"
 LISTEN_SEAMS = "seams+coherence"
+# ring.tone reads its own listen on the premaster (G6, 030 pass 2): the quick master's contour corrects only what is
+# within 20 LU of the loudest 3 s, so a louder peak anywhere moved the intro's lift and with it the ring reading
+# (E5 -3.46 on the premaster, -2.9 on the quick master after a 1.1 dB louder hook note in bar 86). The steps that run
+# ring.tone (palette, groove, mix) own the mix, not the master: they read what they own.
+LISTEN_RING = "ring"
 
 
 def need(ctx):
@@ -27,6 +32,19 @@ def need(ctx):
 
 def ride(ctx):
     r = ctx.listen(LISTEN_RIDE)
+    return (r or {}).get("ride"), r
+
+
+def ring_wav(ctx):
+    """The file ring.tone listens to: the render's premaster (the mix bus), the quick master only when a render has
+    no premaster."""
+    r = ctx.render
+    pm = (r or {}).get("premaster")
+    return pm if pm and os.path.exists(pm) else None
+
+
+def ring(ctx):
+    r = ctx.listen(LISTEN_RING, wav=ring_wav(ctx))
     return (r or {}).get("ride"), r
 
 
@@ -59,12 +77,12 @@ def clarity(ctx):
     return (r or {}).get("clarity"), r
 
 
-def listen_prefetch(ctx, mode, extra=()):
+def listen_prefetch(ctx, mode, extra=(), wav=None):
     """(output, runner) of a listen the checks will read (a unit run starts it ahead), or None."""
     from .ctx import run_listen
     if need(ctx):
         return None
-    job = ctx.listen_job(mode, extra=extra)
+    job = ctx.listen_job(mode, wav=wav, extra=extra)
     if job is None:
         return None
     _, out, args, ident = job
@@ -274,18 +292,19 @@ def respiro_rise(ctx, step, p):
     return R(len(bad), 0, fail=bool(bad), items=bad)
 
 
-@check("ring.tone", needs=("render", "listen"), prefetch=("ride",))
+@check("ring.tone", needs=("render", "listen"), prefetch=("ring",))
 def ring_tone(ctx, step, p):
     n = need(ctx)
     if n:
         return n
-    rd, r = ride(ctx)
+    rd, r = ring(ctx)
     if not rd or "ring" not in rd:
         return listen_failed(r, "ring")
     bad = [f"{x['hz']} Hz {x.get('note')}: excess {x.get('excess_db')} dB, {x.get('span')}" for x in rd["ring"]
            if x.get("flag")]
-    return R(len(bad), 0, fail=bool(bad), items=bad, note="listen --ring thresholds (8 dB over 1/6 octave, half "
-             "the frames, a third of the 8-bar blocks)")
+    return R(len(bad), 0, fail=bool(bad), items=bad, note="listen --ring on the " +
+             ("premaster" if ring_wav(ctx) else "quick master (no premaster)") + " thresholds (8 dB over 1/6 octave, "
+             "half the frames, a third of the 8-bar blocks)")
 
 
 # ====================================================================== listen --seams / --coherence
@@ -1158,20 +1177,51 @@ def has_mix(P):
     return any(k in mk for tr in ((P or {}).get("tracks") or {}).values() if isinstance(tr, dict) for k in tr)
 
 
+def _vnum(v):
+    try:
+        return int(str(v).lstrip("v"))
+    except ValueError:
+        return None
+
+
+def pass_floor(ctx):
+    """(pass number, the newest render version of the passes before it) for a reopened track (v2.json `passes`,
+    engine/v2/remix.py), or None in the first pass. The floor is the pass's start render and every render the ledger
+    named up to the reopen block: a render numbered above it was made in the current pass (G7, 030 pass 2)."""
+    ps = (getattr(ctx, "state", None) or {}).get("passes") or []
+    if not ps:
+        return None
+    last = ps[-1]
+    vs = [_vnum(last.get("render"))]
+    upto = last.get("ledger_block")
+    for b in (getattr(ctx, "ledger", None) or {}).get("blocks") or []:
+        if upto is None or b.get("n", 0) <= upto:
+            r = b.get("render")
+            vs.append(_vnum(r.get("version") if isinstance(r, dict) else r))
+    vs = [v for v in vs if v is not None]
+    return last.get("n"), (max(vs) if vs else 0)
+
+
 def _reference_render(ctx):
     """The pre-mix render: the latest render of this session made before the mix layer had content (no mix key in
     its project) whose arrangement has the current form (name, bars and play of every section; Detail's overlays
-    may differ: a detail re-run that only changes `auto` keeps the reference). Never a render with the mix set."""
+    may differ: a detail re-run that only changes `auto` keeps the reference). Never a render with the mix set, and
+    in a reopened track never a render of an earlier pass (pass_floor): the reference is the current pass's own
+    layers before its mix, or there is none (G7: 030 pass 2 was compared with pass 1's v018, another cast on another
+    engine)."""
     import glob
     import json
     cur = ctx.render
     want = form_shape(ctx.P)
+    fl = pass_floor(ctx)
     for pj in sorted(glob.glob(os.path.join(ctx.renders_dir(), "v[0-9][0-9][0-9].project.json")), reverse=True):
         try:
             Rj = json.load(open(pj))
         except Exception:
             continue
         ver = os.path.basename(pj).split(".")[0]
+        if fl and (_vnum(ver) or 0) <= fl[1]:
+            break                       # sorted newest first: every render from here on is an earlier pass's
         if ver == cur["ver"] or has_mix(Rj) or form_shape(Rj) != want:
             continue
         pm = pj.replace(".project.json", ".premaster.wav")
@@ -1199,8 +1249,12 @@ def section_contour(ctx, step, p):
         return n
     ref = _reference_render(ctx)
     if not ref:
+        fl = pass_floor(ctx)
         return skip("no pre-mix render of the current form (a render with the mix layer empty and the same "
-                    "sections, bars and play lists) to compare with")
+                    "sections, bars and play lists) to compare with" +
+                    (f" in pass {fl[0]} (renders after v{fl[1]:03d}; an earlier pass's renders are another "
+                     "cast and are not used; a reopened pass's renders carry the earlier mix layer unless it "
+                     "is emptied)" if fl else ""))
     import seams as SM
     spans = section_spans(ctx)
     a = _contour(audio(ctx, "premaster"), spans)
