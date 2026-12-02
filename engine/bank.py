@@ -840,6 +840,15 @@ def sfz_bend_cents(path, defines=None, depth=0):
 # before keeps its sound:
 #   "tune":   {sample: cents}  each sample's offset from equal temperament (A4 = 440 Hz) at its own key, read from the
 #                              sample file (librarian `tuning`), with the sign that corrects it
+#   "drift":  {sample: [[t, cents], ...]}  the time-varying rest of that correction (librarian `tuning`, drift_curve):
+#                              from the note's start (s of the sample), linear between points, the first value held
+#                              before the first point and the last after the last; played as a pitch envelope of
+#                              the region (sfz_fixed_text: a flex EG, egN_pitch), so the note sits at the written
+#                              pitch from its pluck's sharp start to its tail. The envelope runs in the sample's time
+#                              at its own key: a note played k semitones off its sample runs it 2^(k/12) times as
+#                              fast, so its curve lags or leads by up to 6% per semitone (a 0.1 s glide ends 6 ms
+#                              early or late). On a note-off the envelope keeps the correction it had (a release of
+#                              0.3 s holds where it was, instead of following the curve to its end).
 #   "volume": {sample: dB}     a level step added to every sample of a velocity layer, measured through the player
 #                              (librarian `levels`) so that a layer starts no quieter than the one under it ends
 #   "preset": {...}            processing-preset keys measured with them (the velocity map), between the definition's
@@ -857,7 +866,7 @@ def measured(did):
 
 def _fix_of(did):
     m = measured(did) or {}
-    fix = {k: m[k] for k in ("tune", "volume") if m.get(k)}
+    fix = {k: m[k] for k in ("tune", "volume", "drift") if m.get(k)}
     return fix or None
 
 
@@ -939,9 +948,33 @@ def sfz_regions(text, defines=None):
     return out
 
 
+_SFZ_EG = re.compile(r"^eg(\d+)_")
+DRIFT_HOLD_S = 100.0  # the drift envelope's last point is held this long after a note-off (longer than any tail)
+
+
+def drift_eg(points, n):
+    """A drift curve [[t s, cents], ...] as the opcodes of flex EG number n (sfizz: egN_timeX, egN_levelX in -1..1
+    times egN_pitch cents; point 0 at once, each next one reached linearly after its time; held at the sustain point,
+    the last; on a note-off the stage after it, which runs from where the envelope is to the last level over
+    DRIFT_HOLD_S, so the release keeps the correction it had)."""
+    depth = max(abs(c) for _, c in points)
+    if depth <= 0:
+        return ""
+    ops = [f"eg{n:02d}_pitch={depth:.2f}"]
+    prev = 0.0
+    for i, (t, c) in enumerate(points):
+        ops.append(f"eg{n:02d}_time{i}={max(float(t) - prev, 0.0) if i else 0:.4g} eg{n:02d}_level{i}={c / depth:.4f}")
+        prev = float(t) if i else 0.0
+    last = len(points)
+    ops.append(f"eg{n:02d}_sustain={last - 1} eg{n:02d}_time{last}={DRIFT_HOLD_S:g} "
+               f"eg{n:02d}_level{last}={points[-1][1] / depth:.4f}")
+    return " ".join(ops)
+
+
 def sfz_fixed_text(path, defines, fix):
     """A program's text with the measured corrections written into it: every region of a corrected sample gets its
-    own tune= / volume= (what it inherits plus the correction) at the end of its opcodes."""
+    own tune= / volume= (what it inherits plus the correction) and its drift envelope (drift_eg, on the first flex EG
+    number the region does not use) at the end of its opcodes."""
     text = sfz_inline(path)
     ins = []
     for r in sfz_regions(text, defines):
@@ -950,6 +983,12 @@ def sfz_fixed_text(path, defines, fix):
             c = (fix.get(key) or {}).get(r["sample"])
             if c:
                 add.append(f"{key}={float(r['op'].get(key, 0) or 0) + float(c):.2f}")
+        dc = (fix.get("drift") or {}).get(r["sample"])
+        if dc:
+            used = [int(m.group(1)) for k in r["op"] for m in [_SFZ_EG.match(k)] if m]
+            eg = drift_eg(dc, max(used, default=0) + 1)
+            if eg:
+                add.append(eg)
         if add:
             ins.append((r["end"], "\n" + " ".join(add) + "\n"))
     for at, s in sorted(ins, reverse=True):

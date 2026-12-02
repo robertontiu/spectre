@@ -427,6 +427,85 @@ def measured_corrections_in_the_sfz_text():
     assert abs(lv + 6.0) < 0.3, lv
 
 
+def glide_wav(path, start_c=24.0, tau=0.15, end_c=-6.0, vib_c=0.0, vib_from=1.0, hz=440.0, secs=3.0, sr=SR):
+    """A decaying five-partial tone whose pitch glides from start_c cents to end_c (exponentially, time constant
+    tau s; a plucked string's sharp start), with a vib_c-cent 6 Hz vibrato from vib_from s on."""
+    t = np.arange(int(secs * sr)) / sr
+    c = end_c + (start_c - end_c) * np.exp(-t / tau) + vib_c * np.sin(2 * np.pi * 6.0 * np.maximum(t - vib_from, 0))
+    ph = 2 * np.pi * np.cumsum(hz * 2 ** (c / 1200)) / sr
+    y = sum(np.sin(h * ph) / h for h in range(1, 6)) * np.exp(-t / 1.5) * np.minimum(1, t / 0.003)
+    sf.write(path, (0.4 * y).astype(np.float32), sr, subtype="PCM_16")
+    return t, c
+
+
+def pitch_at(y, f_ref, spans):
+    """The median YIN pitch (cents off f_ref, the intonation ear's) over each (t0, t1) of a mono signal."""
+    import intonation as IN
+    t, c, pw = IN.yin_track(np.asarray(y, np.float64), SR, f_ref)
+    return [float(np.nanmedian(c[(t >= a) & (t < b)])) for a, b in spans]
+
+
+@test
+def drift_curves_follow_a_gliding_sample():
+    """The drift curve (librarian `tuning`, engine 2): a sample whose pitch glides (sharp start, flat tail) gets a
+    curve that holds the whole note at its written pitch, a steady sample none; the curve passes a 6 Hz vibrato
+    (it is the sample's playing, kept); sfz_fixed_text writes it as a flex EG after the ones a region uses, and
+    sfizz plays it under the pitch wheel's articulations and through a note-off."""
+    import librarian as LB
+    lib = os.path.join(TMP, "sfzdrift")
+    os.makedirs(lib, exist_ok=True)
+    glide_wav(os.path.join(lib, "g.wav"), vib_c=15.0, vib_from=1.2)
+    glide_wav(os.path.join(lib, "s.wav"), start_c=8.0, end_c=8.0)
+    x, _ = sf.read(os.path.join(lib, "g.wav"))
+    m = LB.f0_cents(x, SR, 440.0, *LB.PLUCK_WINDOW, lim=LB.WIDE_CENTS)
+    dc = LB.drift_curve(x, SR, 440.0, m)
+    assert dc and dc[0][0] == 0.0 and len(dc) < 60, dc
+    at = lambda tt: float(np.interp(tt, [p[0] for p in dc], [p[1] for p in dc]))
+    for tt in (0.03, 0.1, 0.3, 0.8):  # what the curve adds = the fixed reading minus the glide there, within 2 cents
+        want = m - (-6.0 + 30.0 * np.exp(-tt / 0.15))
+        assert abs(at(tt) - want) < 2.0, (tt, at(tt), want)
+    late = [p[1] for p in dc if p[0] > 1.4]
+    assert max(late) - min(late) < 4.0, late  # the 15-cent vibrato is not followed (it would swing by 30)
+    xs, _ = sf.read(os.path.join(lib, "s.wav"))
+    ms = LB.f0_cents(xs, SR, 440.0, lim=LB.WIDE_CENTS)
+    assert abs(ms - 8.0) < 0.5 and LB.drift_curve(xs, SR, 440.0, ms) is None, ms
+    open(os.path.join(lib, "p.sfz"), "w").write(
+        "<group> ampeg_release=0.3 eg01_pitch=0 eg01_time0=0 eg01_level0=1 eg01_sustain=0\n"
+        "<region> sample=g.wav key=69\n")
+    path = os.path.join(lib, "p.sfz")
+    fix = {"tune": {"g.wav": round(-m, 1)}, "drift": {"g.wav": dc}}
+    txt = B.sfz_fixed_text(path, None, fix)
+    assert f"eg02_pitch={max(abs(c) for _, c in dc):.2f}" in txt and "eg02_sustain=" in txt, txt
+    assert txt.count("eg01_pitch") == 1, txt  # the region's own envelope untouched
+    needs("sfizz")
+    on = [[0, "on", 69, 0.8]]
+    job = dict(player="sfizz", path=path, sr=SR, total_n=3 * SR, msgs=on + [[int(2.8 * SR), "off", 69, 0]],
+               tune_hz=440.0, bank=0, program=0, channel=0)
+    spans = [(0.02, 0.06), (0.08, 0.14), (0.25, 0.4), (0.6, 1.0), (1.4, 2.4)]
+    raw = pitch_at(B.run_player(job).mean(axis=0), 440.0, spans)
+    tuned = pitch_at(B.run_player(dict(job, fix={"tune": fix["tune"]})).mean(axis=0), 440.0, spans)
+    fixed = pitch_at(B.run_player(dict(job, fix=fix)).mean(axis=0), 440.0, spans)
+    assert raw[0] > 15 and raw[-1] < -4, raw                              # the sample as recorded
+    assert max(abs(v) for v in tuned) > 6, tuned                          # a fixed correction holds one moment only
+    assert max(abs(v) for v in fixed) < 1.75, fixed                       # the curve holds every one (JND / 2)
+    y = B.run_player(dict(job, fix=fix)).mean(axis=0)
+    import intonation as IN
+    t, c, _ = IN.yin_track(np.asarray(y, np.float64), SR, 440.0)
+    v = c[(t > 1.6) & (t < 2.4)]
+    assert np.nanmax(v) - np.nanmin(v) > 0.85 * 30, (np.nanmin(v), np.nanmax(v))  # the vibrato is kept
+    # a note-off at 0.25 s: the release keeps the correction it had (sfizz's envelope leaves its curve on a release),
+    # so the sample's own glide over the release is heard (3.5 cents by 0.45 s here), never the uncorrected pitch
+    rel = [[0, "on", 69, 0.8], [int(0.25 * SR), "off", 69, 0]]
+    spans = [(0.1, 0.24), (0.27, 0.45)]
+    short = pitch_at(B.run_player(dict(job, fix=fix, msgs=rel)).mean(axis=0), 440.0, spans)
+    plain = pitch_at(B.run_player(dict(job, fix={"tune": fix["tune"]}, msgs=rel)).mean(axis=0), 440.0, spans)
+    assert abs(short[0]) < 1.75 and abs(short[1]) < 4.5 and abs(short[1]) < abs(plain[1]) - 2, (short, plain)
+    # a written bend composes: the wheel's +100 cents ride on top of the corrected pitch
+    bent = B.run_player(dict(job, fix=fix, msgs=on + [[int(0.2 * SR), "pw", 1.0, 0], [int(2.8 * SR), "off", 69, 0]]))
+    b = pitch_at(bent.mean(axis=0), 440.0, [(0.3, 0.45), (0.6, 1.0)])
+    assert all(abs(v - 100.0) < 1.75 for v in b), b
+
+
 # ------------------------------------------------------------------ end to end with the CC0 test instrument
 
 OFFLINE = "--offline" in sys.argv

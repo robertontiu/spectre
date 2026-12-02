@@ -14,6 +14,8 @@ within 2 semitones of the written note):
             there furthest from the settled pitch (a written scoop's depth; a frame is 23 ms or more, so a scoop
             shorter than that reads shallower)
   settled   the median from SETTLE_S to the note's end (None for a shorter note)
+  tail      the median over the note's last TAIL_S, read on notes longer than SETTLE_S + TAIL_S (None on shorter
+            ones): where a plucked string has decayed and its pitch drifted furthest from its loud start
   heard     the energy-weighted mean over the whole note: the pitch a listener matches to a changing tone is its
             mean (Brown & Vaughn, JASA 100, 1996, on vibrato tones), weighted towards its stable, loud parts
             (Gockel, Moore & Carlyon, JASA 109, 2001); what the bank's plucked corrections aim at (G12); frames
@@ -36,6 +38,7 @@ import numpy as np
 SR = 44100
 ATTACK_S = 0.10     # [H] the attack window (the gap's "first 0.1 s")
 SETTLE_S = 0.20     # [H] the settled part starts here (the gap's "after 0.2 s")
+TAIL_S = 0.25       # [H] the tail: a note's last stretch before its written end (a decaying string's late pitch)
 TOGETHER_S = 0.20   # [H] two notes sound together for at least this long to be compared
 OVERLAP_S = 0.03    # [H] a note overlapped by another of its own track for longer is a chord note: not read
 SEARCH_ST = 2.0     # semitones searched around the written note
@@ -144,12 +147,12 @@ def yin_track(x, sr, f_ref, fl=None, hop=None):
 
 def read_note(x, sr, midi, dur, attack_s=ATTACK_S, settle_s=SETTLE_S):
     """One note's readings from its own stretch of a stem (x starts at the onset, `dur` s long): {attack, settled,
-    heard (cents), frames}; a value is None where no frame reads."""
+    tail, heard (cents), frames}; a value is None where no frame reads."""
     f_ref = hz(midi)
     fl = frame_len(f_ref, sr)
     seg = np.asarray(x[:int(round(dur * sr)) + fl // 2], dtype=np.float64)
     t, c, pw = yin_track(seg, sr, f_ref, fl)
-    out = {"attack": None, "attack_extreme": None, "settled": None, "heard": None, "frames": 0}
+    out = {"attack": None, "attack_extreme": None, "settled": None, "tail": None, "heard": None, "frames": 0}
     if not len(t):
         return out
     ok = np.isfinite(c) & (pw > pw.max() * 10 ** (-FLOOR_DB / 10)) & (t <= dur)
@@ -160,6 +163,9 @@ def read_note(x, sr, midi, dur, attack_s=ATTACK_S, settle_s=SETTLE_S):
     s = ok & (t >= settle_s)
     if s.sum() >= 2:
         out["settled"] = round(float(np.median(c[s])), 2)
+    e = ok & (t >= dur - TAIL_S)
+    if dur >= settle_s + TAIL_S and e.sum() >= 2:
+        out["tail"] = round(float(np.median(c[e])), 2)
     h = ok & (np.abs(c) <= HEARD_MAX)  # a frame nearer another semitone is a neighbour's tail or a slide, not this pitch
     if h.any():
         out["heard"] = round(float(np.sum(c[h] * pw[h]) / np.sum(pw[h])), 2)
@@ -214,7 +220,7 @@ def _stats(v):
 
 
 def summarise(rows):
-    return {k: _stats([r[k] for r in rows]) for k in ("attack", "settled", "heard")}
+    return {k: _stats([r[k] for r in rows]) for k in ("attack", "settled", "tail", "heard")}
 
 
 def by_note(rows):
@@ -222,7 +228,7 @@ def by_note(rows):
     out = {}
     for r in rows:
         out.setdefault(r["note"], []).append(r)
-    return {n: {"heard": _stats([r["heard"] for r in rs]), "attack": _stats([r["attack"] for r in rs])}
+    return {n: {k: _stats([r[k] for r in rs]) for k in ("heard", "attack", "settled", "tail")}
             for n, rs in sorted(out.items(), key=lambda kv: kv[1][0]["midi"])}
 
 
@@ -314,7 +320,7 @@ def run(a, renders, latest, meta):
     gaps = cross_gaps({n: readings.get(n) or [] for n in names}, bar_of=bar_of)
     out = {"render": os.path.basename(latest), "span": span, "reference": {
         "a4_hz": 440.0, "jnd_cents": JND_CENTS, "scatter_cents": SCATTER_CENTS,
-        "windows_s": {"attack": ATTACK_S, "settle": SETTLE_S, "together": TOGETHER_S}},
+        "windows_s": {"attack": ATTACK_S, "settle": SETTLE_S, "tail": TAIL_S, "together": TOGETHER_S}},
         "tracks": tracks, "gaps": gaps, "seconds": round(time.time() - t_all, 1)}
     report(out)
     with open(os.path.join(os.environ.get("BEAT_DIR", os.getcwd()), "intonation.json"), "w") as f:
@@ -332,12 +338,12 @@ def report(out):
           f"[10%..90%]. Reference lines (report-only): a pitch JND is about {JND_CENTS} cents, a section's tolerated "
           f"unison scatter {SCATTER_CENTS} cents sd.")
     print(f"{'track':10s} {'notes':>5s} {'chord':>5s}  {'heard (whole note)':22s} {'attack (0-0.1 s)':22s} "
-          f"{'settled (0.2 s on)':22s}")
+          f"{'settled (0.2 s on)':22s} {'tail (last 0.25 s)':22s}")
     for n, r in out["tracks"].items():
         if not r["notes_read"] and not r["chord_notes"]:
             continue
         print(f"{n:10s} {r['notes_read']:5d} {r['chord_notes']:5d}  {_fmt(r['heard']):22s} {_fmt(r['attack']):22s} "
-              f"{_fmt(r['settled']):22s}")
+              f"{_fmt(r['settled']):22s} {_fmt(r['tail']):22s}")
         far = [f"{k} {v['heard']['median']:+.1f}" for k, v in r["by_note"].items()
                if v["heard"] and abs(v["heard"]["median"]) > JND_CENTS]
         if far:
