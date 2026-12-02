@@ -1169,3 +1169,15 @@ def test_holistic_may_move_a_lock_under_its_change_record():
     assert allow == (lid,)
     bad, ok = LG.check_locks(L, layers, allow=allow)
     assert bad == [] and len(ok) == 1
+
+
+def test_failing_check_open_items_supersede_per_render():
+    """029: after the hard cap every new premaster added another 'no room to re-run' item for master; the newest
+    replaces the older one of the same unit and source, other items stay."""
+    Q = {"open_items": []}
+    QU.add_open_item(Q, "master", "keep me", "review")
+    for v in ("v031", "v050", "v053"):
+        QU.add_open_item(Q, "master", f"failing checks, no room to re-run (hard cap): no report for {v}", "hard_cap",
+                         "run9", supersede="failing checks, no room to re-run")
+    assert [i["text"] for i in Q["open_items"]] == ["keep me", "failing checks, no room to re-run (hard cap): no "
+                                                    "report for v053"]

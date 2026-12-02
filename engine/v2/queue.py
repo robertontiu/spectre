@@ -156,7 +156,12 @@ def passed(st):
     return _SS().passed_units(st)
 
 
-def add_open_item(Q, unit, text, source, ref=None):
+def add_open_item(Q, unit, text, source, ref=None, supersede=None):
+    """`supersede`: a text prefix; an earlier item of this unit and source that starts with it is the same finding on an
+    older render, so the new one replaces it (the failing-check items would otherwise pile up, one per render)."""
+    if supersede:
+        Q["open_items"] = [i for i in Q["open_items"] if not (i.get("unit") == unit and i.get("source") == source
+                                                             and str(i.get("text", "")).startswith(supersede))]
     it = {"unit": unit, "text": text, "source": source}
     if ref:
         it["ref"] = ref
@@ -478,7 +483,7 @@ def invalidate(sdir, Q, st, wf, unit, run_idx, earlier=False):
             owed.add(u)
         else:
             add_open_item(Q, u, f"failing checks, no room to re-run (hard cap): {msg}"[:400], "hard_cap",
-                          f"run{run_idx}")
+                          f"run{run_idx}", supersede="failing checks, no room to re-run")
     Q["invalidation"].append(rec)
     return rec
 
@@ -533,7 +538,7 @@ def complete_gate(sdir, Q, st, wf):
                else "no room under the hard cap")
         text = f"checks fail on the finished layers ({why}): {msg}"[:400]
         if (u, text) not in have:
-            add_open_item(Q, u, text, "check", "complete")
+            add_open_item(Q, u, text, "check", "complete", supersede="checks fail on the finished layers")
             have.add((u, text))
     G["seen"] = sorted([list(x) for x in seen])
     Q["invalidation"].append(rec)
