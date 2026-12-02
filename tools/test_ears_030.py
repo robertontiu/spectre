@@ -112,6 +112,57 @@ def test_seams_density_from_the_notes():
     assert abs(F["rate"][12] - 4.0) < 1e-6 and abs(F["rate"][2] - 2.0) < 1e-6, F["rate"]
 
 
+
+# ------------------------------------------------------------------ G5b: the ride's tension reads the same onset density
+def _wall_track(tmp_path, events=None):
+    """The G5 fixture as a render the ride listens to: wav, a meta with a verse and a chorus (and `events`)."""
+    import types
+    import soundfile as sf
+    import tension as TN
+    y, edges, SE = _wall_fixture()
+    bar = float(edges[1])
+    wav, mp = tmp_path / "v001.wav", tmp_path / "v001.meta.json"
+    sf.write(str(wav), y.T, 44100)
+    meta = {"bpm": 120, "duration": 16 * bar, "rms_hop": 0.05, "stems_rms": {}, "events": events or {},
+            "sections": [{"name": "verse", "start": 0.0, "end": 8 * bar, "bar0": 1, "bars": 8},
+                         {"name": "chorus", "start": 8 * bar, "end": 16 * bar, "bar0": 9, "bars": 8}]}
+    mp.write_text(json.dumps(meta))
+    T = TN.Track(types.SimpleNamespace(map=str(mp), genre="pop_rock"), str(wav), meta, str(mp))
+    return T, TN, SE
+
+
+def _audio_rate(T):
+    return np.array([((T.peaks >= T.edges[i]) & (T.peaks < T.edges[i + 1])).sum() / (T.edges[i + 1] - T.edges[i])
+                     for i in range(T.nb)])
+
+
+def test_tension_onsets_in_a_dense_chorus(tmp_path):
+    """The ride's audio onsets are the seam ear's (seams.onset_times): the full chorus reads its eighths, and its onset
+    component stands above the sparse verse's (the global-max picker read the chorus as nearly empty)."""
+    T, TN, SE = _wall_track(tmp_path)
+    assert np.array_equal(T.peaks, SE.onset_times(T.on))
+    rate = _audio_rate(T)
+    assert rate[9:16].mean() >= 3.0, rate
+    _, comp = TN.tension_curve(T)
+    assert comp["onsets"][9:16].mean() > comp["onsets"][1:8].mean(), comp["onsets"]
+
+
+def test_tension_density_from_the_notes(tmp_path):
+    """With the render's events, the notes half of the onset component is seams.event_rate (performed onsets merged
+    within 40 ms): a verse played by two tracks in unison reads as many onsets as it has strokes, not twice as many."""
+    edges = _wall_fixture()[1]
+    e8 = float(edges[1]) / 8
+    ev = {"kick": [{"t": i * e8, "v": 0.8, "m": None} for i in range(0, 128, 2)],
+          "bass": [{"t": i * e8, "v": 0.8, "m": 40} for i in range(0, 64, 2)],
+          "hat": [{"t": i * e8, "v": 0.8, "m": None} for i in range(65, 128, 2)]}
+    T, TN, SE = _wall_track(tmp_path, ev)
+    _, comp = TN.tension_curve(T)
+    rev = SE.event_rate(T.meta, T.edges)
+    assert abs(rev[2] - 2.0) < 1e-6 and abs(rev[12] - 4.0) < 1e-6, rev
+    assert abs(T.rate(T.edges[12], T.edges[13]) - rev[12]) < 1e-9      # fills and approaches read the same density
+    want = 0.5 * TN._z(np.log2(_audio_rate(T) + 0.5)) + 0.5 * TN._z(np.log2(rev + 0.5))
+    assert np.allclose(comp["onsets"], want), (comp["onsets"], want)
+
 # ------------------------------------------------------------------ G6: ring.tone reads the premaster
 class _ListenCtx:
     """A context with one render on disk whose listen runs are recorded, not run."""
@@ -162,6 +213,8 @@ def _contour_session(rd, pass2_premix):
 
     class C:
         P = proj(True)
+        layers = {}                   # no layers to render a mix-less reference from (the real case: G7b below)
+        wf = None
         render = {"ver": "v006"}
         state = {"passes": [{"n": 2, "kind": "new_version", "unit": "palette", "render": "v003", "ledger_block": 3}]}
         ledger = {"blocks": [{"n": 1, "render": {"version": "v002"}}, {"n": 2, "render": {"version": "v003"}},
@@ -176,14 +229,77 @@ def _contour_session(rd, pass2_premix):
 def test_section_contour_never_reads_an_earlier_pass(tmp_path):
     AU, C = _contour_session(tmp_path / "renders", pass2_premix=False)
     assert AU._reference_render(C) is None          # v002 is pass 1's pre-mix render: another cast
-    r = RG.get("mix.section_contour").fn(C, "mix", {"max_lu": 1.5})
-    assert "pass 2" in r["skip"] and "v003" in r["skip"], r
+    assert AU.mixless_project(C) is None
 
 
 def test_section_contour_reads_this_pass_premix_render(tmp_path):
     AU, C = _contour_session(tmp_path / "renders", pass2_premix=True)
     assert os.path.basename(AU._reference_render(C)) == "v005.premaster.wav"
     assert AU.pass_floor(C) == (2, 3)
+
+
+# ------------------------------------------------------------------ G7b: with no pre-mix render in the pass, a mix-less one
+def _premix_session(sdir):
+    """A reopened session whose every render carries the mix layer (pass 1's pre-mix render v001 is below the floor):
+    a kit whose snare plays only in the chorus, mixed 9 dB down. -> (Ctx factory, the mixed project)."""
+    import soundfile as sf
+    import studio as ST
+    wf = W.load("hiphop")
+    P = {"title": "g7b", "bpm": 120, "seed": 3, "seeds": "per-track",
+         "tracks": {"kick": {"inst": {"type": "kick"}}, "snare": {"inst": {"type": "snare"}}},
+         "patterns": {"beat": {"bars": 1, "kick": "X.......X......."},
+                      "back": {"bars": 1, "snare": "....X.......X..."}},
+         "arrangement": [{"name": "verse", "bars": 2, "play": ["beat"]},
+                         {"name": "chorus", "bars": 2, "play": ["beat", "back"]}]}
+    L = LY.split(P, bass=wf["bass"], tempo_layer=W.tempo_layer(wf))[0]
+    L.setdefault("mix", {}).setdefault("tracks", {})["snare"] = {"gain_db": -9.0}
+    LY.write_layers(str(sdir / "project"), L)
+    mixed = LY.merge(L, tempo_layer=W.tempo_layer(wf), bass=wf["bass"])[0]
+    rd = sdir / "renders"
+    rd.mkdir()
+    for ver, proj in (("v001", P), ("v002", mixed)):       # v001: pass 1 before its mix; v002: pass 2's render
+        mix, meta = ST.render(json.loads(json.dumps(proj)), quiet=True)
+        pre = meta.pop("_premaster")
+        meta.pop("bank", None)
+        (rd / f"{ver}.project.json").write_text(json.dumps(proj))
+        sf.write(str(rd / f"{ver}.wav"), mix.T, 44100, subtype="PCM_16")
+        sf.write(str(rd / f"{ver}.premaster.wav"), pre.T, 44100, subtype="FLOAT")
+        (rd / f"{ver}.meta.json").write_text(json.dumps(meta, default=float))
+    (sdir / "v2.json").write_text(json.dumps({"genre": "hiphop", "passes": [
+        {"n": 2, "kind": "new_version", "unit": "palette", "render": "v001", "ledger_block": 1}]}))
+    (sdir / "ledger.json").write_text(json.dumps({"blocks": [{"n": 1, "render": {"version": "v001"}}]}))
+    return (lambda: Ctx(str(sdir), unit="mix", steps=["mix"], genre="hiphop", wf=wf)), mixed
+
+
+def test_section_contour_renders_a_mixless_reference(tmp_path, monkeypatch):
+    """A reopened pass with no pre-mix render of its own: the check reads a render of the current layers with the
+    mix layer emptied (not v001, an earlier pass's), equal to the contour against that render made by hand; a second
+    run reads it back from the check cache without rendering."""
+    import studio as ST
+    from checks import audio as AU
+    monkeypatch.setenv("SPECTRE_STEM_CACHE", "0")
+    mk, mixed = _premix_session(tmp_path / "s")
+    c = mk()
+    assert c.render and c.render["ver"] == "v002", c.render
+    assert AU._reference_render(c) is None
+    chk = RG.get("mix.section_contour")
+    r = chk.fn(c, "mix", {"max_lu": 1.5})
+    assert not r.get("skip") and isinstance(r["value"], dict), r
+    assert "mix layer emptied" in r["note"] and "v001" not in r["note"].split(":")[0], r
+    ref = AU.mixless_project(c)
+    assert not AU.has_mix(ref) and AU.has_mix(mixed)
+    pre, _ = ST.render(json.loads(json.dumps(ref)), quiet=True, quick_master=False)
+    spans = AU.section_spans(c)
+    a, b = AU._contour(AU.audio(c, "premaster"), spans), AU._contour(pre, spans)
+    want = {k: round(a[k] - b[k], 2) for k in a}
+    assert r["value"] == want, (r["value"], want)
+    assert want["chorus"] < -0.5                          # the snare 9 dB down: the chorus fell against the verse
+
+    def boom(*a, **k):
+        raise AssertionError("rendered again")
+    monkeypatch.setattr(ST, "render", boom)
+    r2 = chk.fn(mk(), "mix", {"max_lu": 1.5})
+    assert r2["value"] == r["value"] and "check cache" in r2["note"], r2
 
 
 # ------------------------------------------------------------------ G10: mix.aliasing keyed per stage

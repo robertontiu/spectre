@@ -122,7 +122,9 @@ class Track:
         self.mel = mel
         self.on = librosa.onset.onset_strength(S=librosa.power_to_db(librosa.feature.melspectrogram(S=Sx, sr=FSR, n_mels=64)),
                                                sr=FSR, hop_length=HOP)
-        self.peaks = librosa.onset.onset_detect(onset_envelope=self.on, sr=FSR, hop_length=HOP, units="time")
+        # onsets picked against the envelope's local level (seams.onset_times, G5): the global-max picker read a
+        # dense full-band chorus as nearly empty
+        self.peaks = S.onset_times(self.on)
         self.chroma = librosa.feature.chroma_stft(S=Sx, sr=FSR)
         self.secs = meta["sections"]
         self.arr = {s["name"]: s for s in (self.project or {}).get("arrangement") or []}
@@ -131,6 +133,7 @@ class Track:
             for n, t in (self.project.get("tracks") or {}).items():
                 self.roles[n] = t.get("role", "")
         self.events = meta.get("events") or {}
+        self.ev_on = S.event_onsets(meta) if self.events else None   # the seam ear's performed onsets (G5)
         self._beat_features()
         self._bar_section()
 
@@ -195,6 +198,14 @@ class Track:
         thr = 0.25 * np.percentile(v, 90)
         return v > thr, "audio"
 
+    def rate(self, a, b):
+        """Onsets per second in [a, b): the performed ones (seams.event_onsets, audibility-weighted) when the render's
+        events are there, else the audio's (seams.onset_times): the seam ear's density, so a fill in a dense groove
+        is not read against an undercounted groove."""
+        if self.ev_on is not None:
+            return float(S.event_rate(None, [a, b], self.ev_on)[0])
+        return ((self.peaks >= a) & (self.peaks < b)).sum() / max(b - a, 1e-3)
+
     def bar_slice(self, i):
         return (self.tfr >= self.edges[i]) & (self.tfr < self.edges[i + 1])
 
@@ -222,7 +233,9 @@ def tension_curve(T):
     rate_ev = None
     if T.events:
         pitch_ev = np.full(nb, np.nan)
-        rate_ev = np.zeros(nb)
+        # performed onsets per second, merged within 40 ms and weighted by how audible their stem is (seams.event_rate,
+        # the seam ear's density)
+        rate_ev = S.event_rate(T.meta, T.edges, T.ev_on)
         allt, allm = [], []
         for n, ev in T.events.items():
             for x in ev:
@@ -232,7 +245,6 @@ def tension_curve(T):
         allt, allm = np.array(allt), np.array(allm, float)
         for i in range(nb):
             sel = (allt >= T.edges[i]) & (allt < T.edges[i + 1])
-            rate_ev[i] = sel.sum() / (T.edges[i + 1] - T.edges[i])
             pm = allm[sel]
             pm = pm[~np.isnan(pm)]
             if len(pm):
@@ -426,8 +438,8 @@ def run_events(T, kick):
         kgap = (~kick[j0:j1 + 1]).sum() >= 1 and kick[max(j0 - 8, 0):j0].mean() > 0.75 if j0 > 0 else False
         if kgap and "freeze" not in kinds:
             kinds.append("kick stop")
-        rate_in = ((T.peaks >= T.beats[j0]) & (T.peaks < T.beats[j1 + 1])).sum() / (T.beats[j1 + 1] - T.beats[j0])
-        rate_ctx = ((T.peaks >= T.beats[max(j0 - 16, 0)]) & (T.peaks < T.beats[j0])).sum() / max(T.beats[j0] - T.beats[max(j0 - 16, 0)], 1e-3)
+        rate_in = T.rate(T.beats[j0], T.beats[j1 + 1])
+        rate_ctx = T.rate(T.beats[max(j0 - 16, 0)], T.beats[j0])
         if rate_in > 1.4 * rate_ctx and sgn[j0:j1 + 1].mean() > -3:
             kinds.append("fill")
         # a stem heard only around here (2 bars or less within the 8 around): a hit or a throw
@@ -511,8 +523,7 @@ def freeze_approach(T, j0, kick):
     cen = lambda m: (T.S[:, m] * T.fr[:, None]).sum() / (T.S[:, m].sum() + 1e-12)
     if np.log2(cen(m_pre) / (cen(m_ref) + 1e-9)) < -0.3:
         got.append("filter dip")
-    r_ref = ((T.peaks >= t_a) & (T.peaks < t_b)).sum() / max(t_b - t_a, 1e-3)
-    r_pre = ((T.peaks >= t_b) & (T.peaks < t_c)).sum() / max(t_c - t_b, 1e-3)
+    r_ref, r_pre = T.rate(t_a, t_b), T.rate(t_b, t_c)
     if r_pre > 1.3 * r_ref:
         got.append("fill/roll")
     lv = T.blevel[a0:j0]
