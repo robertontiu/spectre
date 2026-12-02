@@ -1,0 +1,36 @@
+{
+ "definition": "strings.violas.vsco",
+ "tune": {
+  "Strings/Viola Section/susvib/ViolaEns_susvib_A3_v2_1.wav": -2.2,
+  "Strings/Viola Section/susvib/ViolaEns_susvib_B4_v1_1.wav": -1.7,
+  "Strings/Viola Section/susvib/ViolaEns_susvib_C2_v1_1.wav": -1.0,
+  "Strings/Viola Section/susvib/ViolaEns_susvib_F3_v2_1.wav": -1.0,
+  "Strings/Viola Section/susvib/ViolaEns_susvib_G4_v2_1.wav": -1.7,
+  "Strings/Viola Section/trem/Violas_trem_A3_v2_rr1.wav": -2.0,
+  "Strings/Viola Section/trem/Violas_trem_B2_v1_rr1.wav": 1.1,
+  "Strings/Viola Section/trem/Violas_trem_B2_v2_rr1.wav": 1.1,
+  "Strings/Viola Section/trem/Violas_trem_B4_v1_rr1.wav": 2.0,
+  "Strings/Viola Section/trem/Violas_trem_C2_v1_rr1.wav": 5.0,
+  "Strings/Viola Section/trem/Violas_trem_C2_v2_rr1.wav": 2.5,
+  "Strings/Viola Section/trem/Violas_trem_C4_v1_rr1.wav": 1.7,
+  "Strings/Viola Section/trem/Violas_trem_D3_v1_rr1.wav": 3.3,
+  "Strings/Viola Section/trem/Violas_trem_D5_v1_rr1.wav": 4.3,
+  "Strings/Viola Section/trem/Violas_trem_D5_v2_rr1.wav": 3.3,
+  "Strings/Viola Section/trem/Violas_trem_E2_v2_rr1.wav": -1.0,
+  "Strings/Viola Section/trem/Violas_trem_F3_v1_rr1.wav": 1.3,
+  "Strings/Viola Section/trem/Violas_trem_F3_v2_rr1.wav": -1.3,
+  "Strings/Viola Section/trem/Violas_trem_G2_v1_rr1.wav": -2.2,
+  "Strings/Viola Section/trem/Violas_trem_G2_v2_rr1.wav": 1.3,
+  "Strings/Viola Section/trem/Violas_trem_G4_v1_rr1.wav": -1.1
+ },
+ "tuning_read": {
+  "by": "tools/librarian.py tuning",
+  "method": "YIN track 0.3-3 s, trimmed mean",
+  "not_read": 0,
+  "on": "2026-12-02",
+  "samples": 50,
+  "short_left": 94,
+  "tolerance_cents": 1.0,
+  "worst_cents": -5.0
+ }
+}

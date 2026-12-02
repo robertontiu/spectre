@@ -1453,3 +1453,40 @@ def test_aliasing_post_pair_changes_only_the_waveshaper():
     a, b = MS.post_pair(I.clean_amp, p, x, 32)
     loud_now = MS.nmr(b, a)[0]
     assert loud_now < -10, (loud_now, loud_old)
+
+
+def test_chorus_swing_reads_the_engines_chorus():
+    """`palette.chorus_swing` (retro 030 G9): a chorus bends its wet copy by 1200 log2(1 + 2 pi rate x sweep) cents,
+    and the engine's `chorus` fx sweeps depth x 10 ms. The formula is held against the fx itself (a 440 Hz sine, the
+    wet copy's instantaneous pitch), and 030's clean guitars (depth 0.45 at 0.8 Hz, 0.5 at 0.6 Hz) fail while a
+    shallow chorus and a chorus on a pad are left alone."""
+    import numpy as np
+    import pedalboard as pb
+    from scipy.signal import hilbert
+    from checks import palette_fx as PF
+    sr = 44100
+    x = np.sin(2 * np.pi * 440 * np.arange(5 * sr) / sr).astype(np.float32)[None, :]
+    for rate, depth in ((0.8, 0.45), (0.6, 0.5), (0.8, 0.1)):
+        y = pb.Pedalboard([pb.Chorus(rate, depth, 7.0, 0.0, 1.0)])(x, sr)[0]
+        f = np.diff(np.unwrap(np.angle(hilbert(y[sr:])))) * sr / (2 * np.pi)
+        f = np.convolve(f, np.ones(441) / 441, mode="valid")[sr // 4:-sr // 4]     # the analytic signal's ends off
+        meas = 1200 * np.log2(f.max() / 440)
+        want = PF.swing_cents(rate, PF.PB_DEPTH_MS * depth)
+        assert abs(meas - want) < 1.5, (rate, depth, meas, want)
+    ch = {"type": "chorus", "rate": 0.8, "depth": 0.45, "mix": 0.5}
+    L = _layers()
+    tr = L["palette"]["tracks"]
+    tr["kokle"]["inst"]["fx"] = [{"type": "lpf", "hz": 5600}, ch]                                   # 030's clean
+    tr["lead"]["layers"] = [{"inst": {"type": "sax"}, "fx": [dict(ch, depth=0.15)]}]                 # +-13: kept
+    tr["pad"] = {"inst": {"type": "pad"}, "role": "pad", "fx": [ch]}                                 # not checked
+    p = _params("palette.chorus_swing")
+    r = _fn("palette.chorus_swing")(_ctx(L), "palette", p)
+    assert r.get("fail") and len(r["items"]) == 1 and r["items"][0].startswith("kokle: inst.fx[1]"), r
+    assert 38 < r["value"] < 40, r
+    tr["kokle"]["inst"]["fx"][1]["depth"] = 0.15
+    assert not _fn("palette.chorus_swing")(_ctx(L), "palette", p).get("fail")
+    tr["kokle"]["inst"] = {"type": "cleanguitar", "chorus": 1.0}                    # the amp's own chorus: 3 ms
+    r = _fn("palette.chorus_swing")(_ctx(L), "palette", p)
+    assert r.get("fail") and "inst.chorus" in r["items"][0], r
+    assert "skip" in _fn("palette.chorus_swing")(_ctx(_layers()), "palette", p)
+    assert CF.effective("palette.chorus_swing", "palette")["severity"] == "warn"

@@ -139,6 +139,31 @@
    "what": "lead stem level at 700 Hz-4 kHz against its strongest third-octave band",
    "primary": "max_under_db"
   },
+  "palette.chorus_swing": {
+   "steps": [
+    "palette"
+   ],
+   "severity": "warn",
+   "params": {
+    "max_cents": 15,
+    "roles": [
+     "lead",
+     "vocal",
+     "guitar",
+     "acoustic",
+     "keys",
+     "pluck",
+     "strings",
+     "brass"
+    ]
+   },
+   "source": "the swing is computed (a swept delay bends its copy by 1200 log2(1 + 2 pi rate x sweep)) and fitted to measurement of the engine's chorus; 15 cents hand-tuned (retro 030 G9: +-33-40 heard as out of tune, the guitar's own samples within 3)",
+   "rules": [
+    "palette.general.R21"
+   ],
+   "what": "per track of a pitched lead or chord role: every chorus's wet pitch swing in cents (fx chorus: depth x 10 ms sweep; the cleanguitar amp's own chorus)",
+   "primary": "max_cents"
+  },
   "clarity.role_empty": {
    "steps": [
     "palette",

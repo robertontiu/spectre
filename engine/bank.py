@@ -429,9 +429,10 @@ def resolve_inst(inst, project_genre=None):
     return did, defs[did], entry
 
 
-def effective_preset(d, entry, inst):
-    """definition preset <- pool override <- the track's own inst keys."""
+def effective_preset(d, entry, inst, measured_preset=None):
+    """definition preset <- the measured preset (engine 2) <- pool override <- the track's own inst keys."""
     p = dict(d.get("preset") or {})
+    p.update(measured_preset or {})
     p.update((entry or {}).get("override") or {})
     for k in PRESET_KEYS:
         if k in inst:
@@ -443,6 +444,8 @@ def prepare_project(P):
     """studio.performed's step: bank insts resolved. A role or def that is an own-synth definition becomes that synth
     (the inst's own keys on top); a sampled one keeps type bank/bankkit with its definition named. A project without
     a bank track is returned as it is."""
+    engine = int(P.get("engine") or 1)
+
     def walk(inst):
         if not isinstance(inst, dict) or inst.get("type") not in TRACK_TYPES:
             return inst
@@ -475,7 +478,16 @@ def prepare_project(P):
             raise ValueError(f"bankkit '{did}' needs \"piece\", one of {sorted(d.get('pieces') or {})}")
         out = dict(extra, type=inst["type"])
         out["def"] = did
-        out["_preset"] = effective_preset(d, entry, inst)
+        if engine >= 2:  # the measured corrections (engine/bank_measured): a project on engine 1 keeps its sound
+            out["_preset"] = effective_preset(d, entry, inst, (measured(did) or {}).get("preset"))
+            fix = _fix_of(did)
+            if fix:
+                out["_preset"]["_fix"] = fix
+            parts = {pt["def"]: _fix_of(pt["def"]) for pt in d.get("parts") or []}
+            if any(parts.values()):
+                out["_preset"]["_parts_fix"] = {k: v for k, v in parts.items() if v}
+        else:
+            out["_preset"] = effective_preset(d, entry, inst)
         out["_genre"] = (inst.get("genre") or (P.get("genre") if inst.get("role") else None))
         return out
 
@@ -759,6 +771,129 @@ def sfz_bend_cents(path, defines=None, depth=0):
         v = re.findall(rf"\b{key}=(-?\d+(?:\.\d+)?)", s)
         out.append(float(max(set(v), key=v.count)) if v else dflt)
     return tuple(out)
+# ------------------------------------------------------------------ measured corrections (engine 2)
+# engine/bank_measured/<definition>.json: what tools/librarian.py `tuning` and `levels` measured on a definition's own
+# samples, applied only to projects on engine 2 or later (brief "engine"; docs/MANUAL.md "engine"), so a project made
+# before keeps its sound:
+#   "tune":   {sample: cents}  each sample's offset from equal temperament (A4 = 440 Hz) at its own key, read from the
+#                              sample file (librarian `tuning`), with the sign that corrects it
+#   "volume": {sample: dB}     a level step added to every sample of a velocity layer, measured through the player
+#                              (librarian `levels`) so that a layer starts no quieter than the one under it ends
+#   "preset": {...}            processing-preset keys measured with them (the velocity map), between the definition's
+#                              preset and the pool's override
+# Samples are named as the SFZ names them (default_path + sample, "/" for "\"). SFZ libraries only (every pool
+# definition is one); the corrections are written into the program's text as it is loaded (sfz_fixed_text).
+MEASURED_DIR = os.path.join(HERE, "bank_measured")
+
+
+def measured(did):
+    """The measured corrections of a definition (engine/bank_measured/<did>.json), or None."""
+    f = os.path.join(MEASURED_DIR, did + ".json")
+    return json.load(open(f, encoding="utf-8")) if os.path.exists(f) else None
+
+
+def _fix_of(did):
+    m = measured(did) or {}
+    fix = {k: m[k] for k in ("tune", "volume") if m.get(k)}
+    return fix or None
+
+
+_SFZ_HEADER = re.compile(r"<(\w+)>")
+_SFZ_OPCODE = re.compile(r"([A-Za-z0-9_$]+)=")
+_SFZ_INCLUDE = re.compile(r'#include\s+"([^"]+)"')
+_SFZ_DEFINE = re.compile(r"#define\s+(\$\w+)\s+(\S+)")
+
+
+def sfz_inline(path, depth=0, root=None):
+    """An SFZ program's text with every #include replaced by that file's text (paths from the program's own folder,
+    else from the including file's), comments kept."""
+    root = root or os.path.dirname(path)
+    try:
+        s = open(path, encoding="utf-8", errors="replace").read()
+    except OSError:
+        return ""
+
+    def inc(m):
+        if depth >= 8:
+            return ""
+        rel = m.group(1).replace("\\", "/")
+        for base in (root, os.path.dirname(path)):
+            f = os.path.join(base, rel)
+            if os.path.exists(f):
+                return "\n" + sfz_inline(f, depth + 1, root) + "\n"
+        return ""
+    return _SFZ_INCLUDE.sub(inc, s)
+
+
+def _blank_comments(s):
+    """The text with // and /* */ comments overwritten by spaces (offsets kept)."""
+    return re.sub(r"/\*.*?\*/|//[^\n]*", lambda m: re.sub(r"[^\n]", " ", m.group(0)), s, flags=re.S)
+
+
+def sfz_regions(text, defines=None):
+    """The regions of an inlined SFZ text -> [{"end": the offset where the region's text ends, "op": its opcodes with
+    the <global>/<master>/<group> ones it inherits, "sample": the sample as named (default_path + sample, "/")}]."""
+    t = _blank_comments(text)
+    ext = {("$" + str(k).lstrip("$")): str(v) for k, v in (defines or {}).items()}
+    defs = dict(ext)
+    dl = [(m.start(), m.group(1), m.group(2)) for m in _SFZ_DEFINE.finditer(t)]  # in order: a later one redefines
+    di = 0
+    t = _SFZ_DEFINE.sub(lambda m: " " * len(m.group(0)), t)
+
+    def sub(v):
+        if "$" in v:
+            for n in sorted(defs, key=len, reverse=True):
+                v = v.replace(n, defs[n])
+        return v
+    heads = list(_SFZ_HEADER.finditer(t))
+    ctl, glo, mas, grp = {}, {}, {}, {}
+    out = []
+    for i, h in enumerate(heads):
+        end = heads[i + 1].start() if i + 1 < len(heads) else len(t)
+        while di < len(dl) and dl[di][0] < end:
+            if dl[di][1] not in ext:  # a definition given from outside wins (sfizz_add_external_definitions)
+                defs[dl[di][1]] = dl[di][2]
+            di += 1
+        body = t[h.end():end]
+        ops = {}
+        ms = list(_SFZ_OPCODE.finditer(body))
+        for j, m in enumerate(ms):
+            ops[sub(m.group(1))] = sub(body[m.end():ms[j + 1].start() if j + 1 < len(ms) else len(body)].strip())
+        kind = h.group(1)
+        if kind == "control":
+            ctl.update(ops)
+        elif kind == "global":
+            glo, mas, grp = ops, {}, {}
+        elif kind == "master":
+            mas, grp = ops, {}
+        elif kind == "group":
+            grp = ops
+        elif kind == "region":
+            op = {**glo, **mas, **grp, **ops}
+            if "sample" in op:
+                smp = (ctl.get("default_path", "") + op["sample"]).replace("\\", "/")
+                out.append(dict(end=end, op=op, sample=re.sub(r"/+", "/", smp).removeprefix("./")))
+    return out
+
+
+def sfz_fixed_text(path, defines, fix):
+    """A program's text with the measured corrections written into it: every region of a corrected sample gets its
+    own tune= / volume= (what it inherits plus the correction) at the end of its opcodes."""
+    text = sfz_inline(path)
+    ins = []
+    for r in sfz_regions(text, defines):
+        add = []
+        for key in ("tune", "volume"):
+            c = (fix.get(key) or {}).get(r["sample"])
+            if c:
+                add.append(f"{key}={float(r['op'].get(key, 0) or 0) + float(c):.2f}")
+        if add:
+            ins.append((r["end"], "\n" + " ".join(add) + "\n"))
+    for at, s in sorted(ins, reverse=True):
+        text = text[:at] + s + text[at:]
+    return text
+
+
 _warned = set()
 
 
@@ -942,6 +1077,10 @@ def render_track(name, inst, evs, total_n, bpm):
             pp = dict(own, **{k: v for k, v in p.items() if k not in ("gain_db", "fx")})
             pp["gain_db"] = float(own.get("gain_db", 0)) + float(part.get("gain_db", 0))
             pp.pop("fx", None)  # one processing chain for the ensemble: its own preset's
+            for k in ("_fix", "_parts_fix"):
+                pp.pop(k, None)
+            if (p.get("_parts_fix") or {}).get(part["def"]):
+                pp["_fix"] = p["_parts_fix"][part["def"]]
             acc += render_track(name, dict(inst, **{"def": part["def"], "_preset": pp, "_auto": None}), sub, total_n, bpm)[0]
         if len(played) < len(evs):
             _warn(f"range-{name}", f"warning: track '{name}': notes outside every part of '{did}' "
@@ -954,6 +1093,11 @@ def render_track(name, inst, evs, total_n, bpm):
                sr=SR, total_n=int(total_n), msgs=msgs, tune_hz=tune, bank=int(d.get("bank", 0)),
                program=int(d.get("program", 0)), defines=dict(d.get("defines") or {}), channel=9 if d.get("kind") == "kit" and d.get("drum_channel", True)
                and (d.get("player") or FORMATS[lib["bank"]["format"]]) == "fluidsynth" else 0)
+    if p.get("_fix"):
+        if job["player"] != "sfizz":
+            _warn(f"fix-{did}", f"warning: '{did}': measured corrections need an SFZ program: not applied")
+        else:
+            job["fix"] = p["_fix"]
     st = run_player(job)
     g = 10 ** (float(p.get("gain_db", 0)) / 20)
     if g != 1:
@@ -1051,7 +1195,10 @@ def _play_sfizz(job):
         # player that sets them itself (Sforzando's $sample_dir, which sfizz leaves empty).
         for k, v in (job.get("defines") or {}).items():
             L.sfizz_add_external_definitions(s, str(k).encode(), str(v).encode())
-        text = b"<control> hint_ram_based=1\n" + open(job["path"], "rb").read()
+        if job.get("fix"):  # the measured corrections (engine 2): the program's text with them written in
+            text = b"<control> hint_ram_based=1\n" + sfz_fixed_text(job["path"], job.get("defines"), job["fix"]).encode()
+        else:
+            text = b"<control> hint_ram_based=1\n" + open(job["path"], "rb").read()
         if not L.sfizz_load_string(s, job["path"].encode(), text) or L.sfizz_get_num_regions(s) == 0:
             raise RuntimeError(f"sfizz could not load {job['path']}")
         bend = job.get("bend_cents") or sfz_bend_cents(job["path"], job.get("defines"))

@@ -396,6 +396,37 @@ def sfizz_player_and_tuning():
     assert np.abs(y[:, int(1.2 * SR):]).max() < 1e-3, "no release"
 
 
+@test
+def measured_corrections_in_the_sfz_text():
+    """The measured corrections (engine 2, engine/bank_measured): each region of a corrected sample gets its own
+    tune= and volume= on top of what it inherits (group, #define), and sfizz plays them; with no fix the program
+    is the file as written (engine 1)."""
+    lib = os.path.join(TMP, "sfzfix")
+    os.makedirs(os.path.join(lib, "s"), exist_ok=True)
+    sine_wav(os.path.join(lib, "s", "a.wav"), 440.0)
+    sine_wav(os.path.join(lib, "s", "b.wav"), 440.0)
+    open(os.path.join(lib, "inc.sfz"), "w").write("<region> sample=b.wav key=81 // a comment: tune=99\n")
+    open(os.path.join(lib, "p.sfz"), "w").write(
+        "#define $T 10\n<control> default_path=s/\n<group> tune=$T ampeg_release=0.05\n"
+        "<region> sample=a.wav key=69\n#include \"inc.sfz\"\n")
+    path = os.path.join(lib, "p.sfz")
+    rs = B.sfz_regions(B.sfz_inline(path))
+    assert [(r["sample"], r["op"].get("tune")) for r in rs] == [("s/a.wav", "10"), ("s/b.wav", "10")], rs
+    fix = {"tune": {"s/a.wav": 25.0}, "volume": {"s/b.wav": -6.0}}
+    txt = B.sfz_fixed_text(path, None, fix)
+    assert "tune=35.00" in txt and "volume=-6.00" in txt and "tune=99" in txt, txt   # the comment kept, inert
+    needs("sfizz")
+    msgs = [[0, "on", 69, 0.8], [SR, "off", 69, 0], [SR + SR // 2, "on", 81, 0.8], [2 * SR + SR // 2, "off", 81, 0]]
+    job = dict(player="sfizz", path=path, sr=SR, total_n=3 * SR, msgs=msgs, tune_hz=440.0, bank=0, program=0,
+               channel=0)
+    y0, y1 = B.run_player(job), B.run_player(dict(job, fix=fix))
+    a0, a1 = f0(y0[0, 2000:SR - 2000]), f0(y1[0, 2000:SR - 2000])
+    assert abs(cents(a0, 440 * 2 ** (10 / 1200))) < 2 and abs(cents(a1, 440 * 2 ** (35 / 1200))) < 2, (a0, a1)
+    seg = slice(SR + SR // 2 + 2000, 2 * SR + SR // 2 - 2000)
+    lv = 20 * np.log10(np.sqrt((y1[0, seg] ** 2).mean()) / np.sqrt((y0[0, seg] ** 2).mean()))
+    assert abs(lv + 6.0) < 0.3, lv
+
+
 # ------------------------------------------------------------------ end to end with the CC0 test instrument
 
 OFFLINE = "--offline" in sys.argv
@@ -689,6 +720,53 @@ def velocity_levels_monotone():
     lev = [float(np.mean(db[i * rr:(i + 1) * rr])) for i in range(len(vs))]
     assert all(b >= a - 0.3 for a, b in zip(lev, lev[1:])), [round(x, 1) for x in lev]
     assert lev[3] - lev[0] > 0.5 and lev[4] - lev[0] > 1.0, [round(x, 1) for x in lev]
+
+
+@test
+def measured_maps_correct_the_real_samples():
+    """Retro 030 G9: the stored maps (engine/bank_measured) bring the worst samples of the installed instruments to
+    pitch through the player. The Headroom piano's stretched top (A7, key 105: +51.8 cents), Emily's soft low C#
+    (key 37: -17 to -19) and Growlybass's E sample (key 40, the bass's E1 with its +12 transpose: +28.8 on its first round robin) each read
+    off as measured without the fix (engine 1) and within 1 cent with it (engine 2); a held section is read by YIN
+    (a viola A3, +2.2). An instrument that is not installed is skipped."""
+    import librarian as LB
+    real_catalogue()
+    cases = [("piano.grand.headroom", "Samples/HEADROOM PIANO LEVEL1 CLOSE 105.flac"),
+             ("guitar.electric.emily", "notes/db2_p_rr1.wav"),
+             ("bass.electric.growlybass", "sustain/e2_ff_rr1.wav"),
+             ("strings.violas.vsco", "Strings/Viola Section/susvib/ViolaEns_susvib_A3_v2_1.wav")]
+    test_bank = os.environ["SPECTRE_BANK"]
+    os.environ["SPECTRE_BANK"] = os.path.join(B.cache_root(), "bank")   # the machine's bank, read only
+    ran = 0
+    try:
+        for did, smp in cases:
+            d = B.definitions()[did]
+            if not B.installed(d, B.libraries()[d["library"]]):
+                continue
+            needs("sfizz")
+            m = B.measured(did)
+            assert m and smp in m["tune"], (did, smp)
+            d, path = LB._def_sfz(did)
+            r = next(r for r in LB._played_regions(d, path) if r["sample"] == smp)
+            held = d.get("intonation") == "held"
+            v = max(1, (r["lovel"] + r["hivel"]) // 2)
+            msgs = [[0, "on", r["key"], v / 127], [int(3.4 * SR), "off", r["key"], 0.0]]
+            job = dict(player="sfizz", path=path, sr=SR, total_n=4 * SR, msgs=msgs, tune_hz=440.0, bank=0,
+                       program=0, defines=dict(d.get("defines") or {}), channel=0)
+            fix = {k: m[k] for k in ("tune", "volume") if k in m}
+            f = 440.0 * 2 ** ((r["sounds"] - 69) / 12)
+            w = LB.SUSTAIN_WINDOW if held else (0.4, 1.4)
+            raw, fixed = (LB.f0_cents(B.run_player(j).mean(axis=0).astype(np.float64), SR, f, *w, track=held)
+                          for j in (job, dict(job, fix=fix)))
+            assert raw is not None and abs(raw + m["tune"][smp]) < 6, (did, raw, m["tune"][smp])  # round robins
+            assert fixed is not None and abs(fixed) < 1.0 + abs(raw + m["tune"][smp]), (did, raw, fixed)
+            ran += 1
+    finally:
+        os.environ["SPECTRE_BANK"] = test_bank
+    if not ran:
+        raise Skip("none of the measured instruments is installed")
+    # the key zone the piano's map leaves alone: its top key reads -37 to +22 over its layers (no stable pitch)
+    assert not any(" 108." in s for s in B.measured("piano.grand.headroom")["tune"])
 
 
 @test

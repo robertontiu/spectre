@@ -7,7 +7,7 @@ format of docs/MANUAL.md). A v1 session (one project.json, often written by buil
 
 The ownership map. Every key of today's project.json has exactly one owning layer:
 
-  top level           brief: title, about, seed, seeds, voice_defaults (legacy: the engine ignores it), and `_`-comments
+  top level           brief: title, about, seed, seeds, engine, voice_defaults (legacy: the engine ignores it), and `_`-comments
                       TEMPO LAYER: bpm, key (see below)
                       groove: swing                     form: arrangement, form
                       detail: fx_model                  mix: genre (the EQ-map genre), mix, buses
@@ -85,7 +85,7 @@ TEMPO = "@tempo"
 TEMPO_KEYS = ("bpm", "key")
 MUSICAL = LIB.lib()["musical_layers"]
 
-TOP = {"title": "brief", "about": "brief", "seed": "brief", "seeds": "brief", "voice_defaults": "brief",
+TOP = {"title": "brief", "about": "brief", "seed": "brief", "seeds": "brief", "engine": "brief", "voice_defaults": "brief",
        "bpm": TEMPO, "key": TEMPO, "swing": "groove", "arrangement": "form", "form": "form", "fx_model": "detail",
        "genre": "mix", "mix": "mix", "buses": "mix", "master": "master"}
 TRACK = {}
@@ -105,7 +105,7 @@ PATTERN_META = ("bars", "free")
 
 # what each layer file may hold (besides `_`-comments); TEMPO_KEYS are added to the tempo layer
 LAYER_KEYS = {
-    "brief": {"title", "about", "seed", "seeds", "voice_defaults", "genre", "lead_mode", "prompt", "feeling",
+    "brief": {"title", "about", "seed", "seeds", "engine", "voice_defaults", "genre", "lead_mode", "prompt", "feeling",
               "references", "ensemble", "length", "proposed", "wrong_feelings", "strand", "constraints",
               "tempo_proposed", "key_proposed", "deviation", "given", "metre", "tempo_plan", "port"},
     "palette": {"tracks", "marks"},
@@ -714,7 +714,7 @@ def merge(layers, tempo_layer=None, bass=None, strict=False, guide=False):
                 notices.append(f"bpm {P[k]} is brief's proposal: {tempo or 'the tempo layer'} has not locked it")
     if "swing" in g("groove"):
         P["swing"] = g("groove")["swing"]
-    for k in ("seed", "seeds", "voice_defaults"):
+    for k in ("seed", "seeds", "engine", "voice_defaults"):
         if k in br:
             P[k] = br[k]
     if "genre" in g("mix"):
