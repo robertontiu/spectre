@@ -412,9 +412,15 @@ ZONE_SPREAD_CENTS = 40.0  # [H] a key zone whose samples' settled pitches disagr
 HELD_MAX_CENTS = 15.0   # [H] a held section's reading further off is left alone (a tremolo's bow strokes: VSCO cello
 #                         trem B2 read +41 by YIN, -12 by the FFT peak; every VSCO sustain sample reads within 5)
 SUSTAIN_DB = 12.0       # [H] a sample whose level 2-3 s in is within this of its level 0.4-1 s in is a held one
-INHARMONIC_CENTS = 30.0  # [H] YIN and the lowest partial further apart than this: no single pitch, left alone (Headroom
-#                          piano A0-C1: YIN +38 to +48, the partial -2 to -8; Emily, Growlybass, Shinyguitar disagree by
-#                          up to 18, 24 and 27 on their forte plucks, where the FFT peak of a gliding note smears)
+INHARMONIC_CENTS = 30.0  # [H] YIN and the lowest partial further apart than this over the window: no single pitch, left
+#                          alone (a held section, or a sample with no settled stretch; the VSCO cello trem B1, D2)
+INHARMONIC_SETTLED_CENTS = 20.0  # [H] a plucked or struck sample's guard, read where its pitch has settled
+#                          (SETTLED_WINDOW; until 2026-12-02 over the window from the onset, where a pluck's fast glide
+#                          set it off: Growlybass's fortissimo C3, c4_ff_rr1, read +40 by full-band YIN against its
+#                          lowest partial's +6, left alone, played +16 heard as a 0.24 s note). Settled, the band YIN and the lowest partial agree within 13.3 cents on
+#                          every Growlybass, Meatbass, Shinyguitar and Emily sample (5.6 on Emily) and differ by 29.5
+#                          to 50.5 on the Headroom piano's A0-C1 (stretched strings, no single pitch); its D#1 by 17.9
+#                          to 30.1, F#1 by 5.4 at most. 20 is the plucked samples' largest gap plus two limens (13.3 + 2 x 3.5)
 PARTIAL_DB = 20.0       # [H] the lowest partial within this of the strongest gives the cross-check's pitch
 SLOPE_VELS = 4          # [H] velocities under a layer's top over which its own rise is read (the step it continues)
 
@@ -435,7 +441,7 @@ def f0_cents(x, sr, f_exp, t0=PLUCK_WINDOW[0], t1=PLUCK_WINDOW[1], lim=None):
     if x.ndim > 1:
         x = x.mean(axis=1 if x.shape[1] < x.shape[0] else 0)
     fl = IN.frame_len(f_exp, sr)
-    t, c, pw = IN.yin_track(x[:int(t1 * sr) + fl], sr, f_exp, fl)
+    t, c, pw = IN.yin_track(x[:int(t1 * sr) + fl], sr, f_exp, fl, onset=True)
     w = (t >= t0) & (t <= t1)
     if not w.any() or not np.any(pw[w] > 0):
         return None
@@ -449,8 +455,10 @@ def lowest_partial_cents(x, sr, f_exp, t0, t1):
     """The cross-check of f0_cents: the FFT peak of the lowest partial near n * f_exp within PARTIAL_DB of the
     strongest (Hann window over t0-t1 s, the peak placed by a parabola through its log magnitude); the reading
     until 2026-12-02. YIN finds the period of the whole waveform: on a strongly inharmonic tone (the piano's lowest
-    strings, whose stretched partials have no common period) it reads 40-50 cents sharp of the fundamental, so a
-    sample where the two disagree by more than INHARMONIC_CENTS has no single pitch to correct to."""
+    strings, whose stretched partials have no common period) it reads 30-50 cents sharp of the fundamental even in
+    the dominance band, so a sample where the two disagree has no single pitch to correct to: by more than
+    INHARMONIC_SETTLED_CENTS over a plucked sample's settled span (read_sample), by more than INHARMONIC_CENTS over
+    the window of a held sample or one with no settled stretch."""
     x = np.asarray(x, dtype=np.float64)
     return _f0_window(x, sr, f_exp, max(t0, 0.02), t1)
 
@@ -492,11 +500,26 @@ def _f0_window(x, sr, f_exp, t0, t1):
 # "measured corrections", "drift"), so a note of any length sits at the written pitch from its attack to its tail.
 DRIFT_HOP_S = 0.01      # [H] the trend's frame step
 DRIFT_MAX_S = 8.0       # [H] read at most this far into a sample; the last reading is held after it
-DRIFT_SIGMA = (0.3, 0.010, 0.080)  # the trend's Gaussian smoothing, sigma(t) = clip(0.3 t, 10 ms, 80 ms) [H, from
-#   the rates]: early it follows a pluck's start (sigma 15 ms at 50 ms in), from 0.27 s on it is a low-pass whose
-#   -3 dB point is 1.66 Hz and which passes 7.7% (-22 dB) of a 4.5 Hz vibrato and 1.5% of a 6 Hz one, so a held
-#   string's vibrato (4.5-8 Hz in performance; Prame 1994, 5.5-6.5 Hz for singers; S55) stays in the note while its
-#   slow drift (0.1-1 s time constants on the bank's samples) is followed
+DRIFT_SIGMA = (1.1, 0.004, 0.080)  # the trend's smoothing: a local linear fit (Cleveland, JASA 74, 1979) under a
+#   Gaussian of sigma(t) = clip(1.1 t^2, 4 ms, 80 ms) [H, from the rates]. A pluck's start glides as a decaying
+#   exponential with a 13-20 ms time constant (Growlybass's fortissimo C3: +43 cents at 40 ms, +32 at 50, +20 at 60, +13 at
+#   70, +8 settled), and a smoother of width sigma reads such a curve high by about (sigma / tau)^2 / 2 of its excess:
+#   sigma 4 ms at 60 ms in (under 1 cent), 11 ms at 0.1 s, 44 ms at 0.2 s. Until 2026-12-02 it was a weighted mean of
+#   sigma clip(0.3 t, 10 ms, 80 ms) (18 ms at 60 ms in), which read that C3 +5 cents high there and over-corrected its
+#   note flat; a weighted mean is also pulled towards the side with more frames (the attack's 2 ms steps meet the
+#   regular 10 ms ones at DRIFT_ATTACK_S), a local linear fit is not. The floor is two of the attack's frame steps.
+#   From 0.27 s on it is a low-pass whose -3 dB point is 1.66 Hz and which passes 7.7% (-22 dB) of a 4.5 Hz vibrato and
+#   1.5% of a 6 Hz one, so a held string's vibrato (4.5-8 Hz in performance; Prame 1994, 5.5-6.5 Hz for singers; S55)
+#   stays in the note while its slow drift (0.1-1 s time constants on the bank's samples) is followed
+DRIFT_ATTACK_S = 0.1     # [H] the attack (a pluck's fastest glide: 30-40 cents over its first 60 ms on Growlybass's
+#                          fortissimo C3) is read with the shortest frame YIN can use, 2.2 periods of the lowest pitch
+#                          searched (19 ms at C3, 4 ms at E5; the regular frame rounds it up to a power of two, at
+#                          least 23 ms), every DRIFT_ATTACK_HOP_S, up to here; the curve reaches back to the first
+#                          frame that reads, whose centre is the frame's half length after the onset (a period cannot
+#                          be read from less than two of them), and holds that value to the onset. Frames with no
+#                          clear period (the pick's click, a bow's scratch: a YIN dip over YIN's own threshold) do
+#                          not read, so the transient never sets the correction (intonation.ONSET_APERIODIC)
+DRIFT_ATTACK_HOP_S = 0.002  # [H]
 DRIFT_OUTLIER = 50.0    # [H] a frame further than this from the median of the 0.25 s around it is a misread, left out
 DRIFT_COVER_S = 0.2     # [H] the curve ends where fewer than DRIFT_COVER of the frames within this window read
 DRIFT_COVER = 0.5       # [H]
@@ -511,14 +534,20 @@ def _jnd():
 
 def pitch_trend(x, sr, f_exp, t1=DRIFT_MAX_S, floor_db=None):
     """A sample's pitch over its length, smoothed: (frame times s, cents off f_exp) over its readable frames (YIN
-    of the intonation ear, within FLOOR_DB of the loudest frame, misreads dropped), smoothed by a Gaussian of
-    sigma(t) (DRIFT_SIGMA), over the stretch where most frames read (DRIFT_COVER); None when fewer than 5 frames
-    read."""
+    of the intonation ear in its dominance band, within FLOOR_DB of the loudest frame, misreads dropped; the first
+    DRIFT_ATTACK_S read with short attack frames, onset frames only where periodic), smoothed by a local linear fit
+    under a Gaussian of sigma(t) (DRIFT_SIGMA), over the stretch where most frames read (DRIFT_COVER); None when
+    fewer than 5 frames read."""
     import intonation as IN
     x = np.asarray(x, dtype=np.float64)
     fl = IN.frame_len(f_exp, sr)
     hop = max(int(DRIFT_HOP_S * sr), fl // 8)
-    t, c, pw = IN.yin_track(x[:int(t1 * sr) + fl], sr, f_exp, fl, hop)
+    t, c, pw = IN.yin_track(x[:int(t1 * sr) + fl], sr, f_exp, fl, hop, onset=True)
+    fa = attack_frame(f_exp, sr)
+    ta, ca, pa = IN.yin_track(x[:int(DRIFT_ATTACK_S * sr) + fa], sr, f_exp, fa, max(1, int(DRIFT_ATTACK_HOP_S * sr)),
+                              onset=True)
+    a, b = ta < DRIFT_ATTACK_S, t >= DRIFT_ATTACK_S
+    t, c, pw = np.concatenate([ta[a], t[b]]), np.concatenate([ca[a], c[b]]), np.concatenate([pa[a], pw[b]])
     if not len(t) or not np.any(pw > 0):
         return None
     ok = np.isfinite(c) & (np.abs(c) <= WIDE_CENTS) & (pw > pw.max() * 10 ** (-(floor_db or IN.FLOOR_DB) / 10))
@@ -544,12 +573,24 @@ def pitch_trend(x, sr, f_exp, t1=DRIFT_MAX_S, floor_db=None):
     if len(t) < 5:
         return None
     k, lo, hi = DRIFT_SIGMA
-    sig = np.clip(k * t, lo, hi)
+    sig = np.clip(k * t * t, lo, hi)
     out = np.empty_like(c)
     for i in range(len(t)):
         w = np.exp(-0.5 * ((t - t[i]) / sig[i]) ** 2)
-        out[i] = np.sum(w * c) / np.sum(w)
+        u = t - t[i]
+        s0, s1, s2 = np.sum(w), np.sum(w * u), np.sum(w * u * u)
+        y0, y1 = np.sum(w * c), np.sum(w * u * c)
+        det = s0 * s2 - s1 * s1
+        # the local line's value at t[i]; a lone frame (no spread to fit a slope on) keeps the weighted mean
+        out[i] = (s2 * y0 - s1 * y1) / det if det > 1e-12 * s0 * s0 * sig[i] ** 2 else y0 / s0
     return t, out
+
+
+def attack_frame(f_exp, sr):
+    """The shortest YIN frame for a note: 2.2 periods of the lowest pitch searched (intonation.frame_len without its
+    rounding up to a power of two and its 1024-sample floor)."""
+    import intonation as IN
+    return int(np.ceil(2.2 * sr / (f_exp * 2 ** (-IN.SEARCH_ST / 12))))
 
 
 def _rdp(t, v, eps):
@@ -610,18 +651,20 @@ def _def_sfz(did):
     return d, path
 
 
-def _played_regions(d, path):
-    """The regions a note of the definition can play: attack-triggered, pitched, keycenter inside its range."""
+def _played_regions(d, path, release=False):
+    """The regions a note of the definition can play: attack-triggered (and release-triggered with `release`, each
+    marked "release"), pitched, keycenter inside its range."""
     shift = int(round(float((d.get("preset") or {}).get("transpose", 0))))  # the range is in played notes
     lo, hi = (B.note_number(x) + shift for x in d.get("range") or ("C-1", "G9"))
     out = []
     for r in B.sfz_regions(B.sfz_inline(path), d.get("defines")):
         op = r["op"]
-        if op.get("trigger", "attack") != "attack" or str(op.get("pitch_keytrack", "100")) == "0":
+        trig = op.get("trigger", "attack")
+        if trig not in (("attack", "release") if release else ("attack",)) or str(op.get("pitch_keytrack", "100")) == "0":
             continue
         k = B.note_number(_sfz_note(op.get("pitch_keycenter", op.get("key", 60))))
         if lo <= k <= hi:
-            out.append(dict(r, key=k, sounds=k - shift, lovel=int(op.get("lovel", 0)), hivel=int(op.get("hivel", 127)),
+            out.append(dict(r, key=k, sounds=k - shift, release=trig == "release", lovel=int(op.get("lovel", 0)), hivel=int(op.get("hivel", 127)),
                             lokey=B.note_number(_sfz_note(op.get("lokey", op.get("key", k)))),
                             hikey=B.note_number(_sfz_note(op.get("hikey", op.get("key", k))))))
     return out
@@ -648,16 +691,52 @@ def _write_measured(did, upd):
     print(f"wrote {os.path.relpath(f, REPO)}")
 
 
+def _settled_frames(t):
+    m = (t >= SETTLED_WINDOW[0]) & (t <= SETTLED_WINDOW[1])
+    return m if m.sum() >= 3 else t >= t[len(t) // 2]
+
+
 def _settled(tr):
     """A pitch trend's settled reading: its median over SETTLED_WINDOW, else over the second half of what reads."""
     t, c = tr
-    m = (t >= SETTLED_WINDOW[0]) & (t <= SETTLED_WINDOW[1])
-    if m.sum() < 3:
-        m = t >= t[len(t) // 2]
-    return float(np.median(c[m]))
+    return float(np.median(c[_settled_frames(t)]))
 
 
-def tuning(did, write=False):
+def _settled_span(tr):
+    """The stretch (t0, t1 s) _settled reads."""
+    t = tr[0][_settled_frames(tr[0])]
+    return float(t[0]), float(t[-1])
+
+
+def read_sample(x, sr, f, held=False, offset_s=0.0):
+    """One sample's reading at f Hz (mono, from its onset): {"c": the window reading (f0_cents over PLUCK_WINDOW, or
+    HELD_WINDOW when held), "late": the settled reading, "drift": its drift curve or None, "why": None, or why it is
+    left alone ("no pitch", "inharmonic", "too far")}."""
+    w = HELD_WINDOW if held else PLUCK_WINDOW
+    out = {"c": f0_cents(x, sr, f, *w, lim=WIDE_CENTS), "late": None, "drift": None, "why": None}
+    c = out["c"]
+    if c is None:
+        out["why"] = "no pitch"
+        return out
+    tr = pitch_trend(x, sr, f)
+    # no curve (fewer than half the frames read anywhere: a short pizzicato): its window reading stands for it
+    out["late"] = _settled(tr) if tr is not None else c
+    # the inharmonic guard compares YIN with the lowest partial, a plucked sample's where its pitch has settled: over
+    # a pluck's fast start YIN follows the glide while an FFT over the window smears it, which is no inharmonicity (a
+    # held section's partials under a chorus of players read no steadier settled: read over the window)
+    settled = tr is not None and not held
+    y, p, lim = (out["late"], lowest_partial_cents(x, sr, f, *_settled_span(tr)), INHARMONIC_SETTLED_CENTS) if \
+        settled else (c, lowest_partial_cents(x, sr, f, *w), INHARMONIC_CENTS)
+    if p is not None and abs(y - p) > lim:
+        out["why"] = "inharmonic"
+    elif abs(out["late"]) > TUNE_MAX_CENTS or (held and abs(c) > HELD_MAX_CENTS):
+        out["why"] = "too far"
+    elif tr is not None:
+        out["drift"] = drift_curve(x, sr, f, c, offset_s)
+    return out
+
+
+def tuning(did, write=False, report=None):
     """Every played sample of an SFZ definition read for its intonation at its own key, with the region's tune and
     transpose -> the corrections for engine/bank_measured/<did>.json: {sample: cents} for `tune` (f0_cents over
     PLUCK_WINDOW, or HELD_WINDOW for a definition marked `"intonation": "held"`) and {sample: [[t, cents], ...]} for
@@ -667,12 +746,15 @@ def tuning(did, write=False):
     base = os.path.dirname(path)
     held = d.get("intonation") == "held"
     seen, zone, short, late, drift, why = {}, {}, set(), {}, {}, {}
-    for r in _played_regions(d, path):
+    # the release-triggered samples too: a note's release sample sounds under the next note (030's bass eighths:
+    # Growlybass's release samples, where periodic, read +5 to +60 cents, and correcting them took the notes heard
+    # over 3 cents from 19 of 494 to 7); one that is noise (no pitch) is left alone
+    for r in _played_regions(d, path, release=True):
         smp = r["sample"]
         if smp in seen:
             continue
         op = r["op"]
-        zone.setdefault(r["key"], []).append(smp)
+        zone.setdefault((r["key"], r["release"]), []).append(smp)
         try:
             x, sr = sf.read(os.path.join(base, smp), always_2d=True)
         except Exception:  # noqa: BLE001 - an unreadable sample is reported, never guessed
@@ -685,28 +767,27 @@ def tuning(did, write=False):
             seen[smp] = None
             short.add(smp)
             continue
-        f, w = 440.0 * 2 ** ((r["sounds"] - 69) / 12), (HELD_WINDOW if held else PLUCK_WINDOW)
-        c = f0_cents(x, sr, f, *w, lim=WIDE_CENTS)
-        p = lowest_partial_cents(x, sr, f, *w) if c is not None else None
-        tr = pitch_trend(x, sr, f) if c is not None else None
-        if c is None:
-            seen[smp], why[smp] = None, "no pitch"
+        rd = read_sample(x, sr, 440.0 * 2 ** ((r["sounds"] - 69) / 12), held, float(op.get("offset", 0) or 0) / sr)
+        if rd["late"] is not None:
+            late[smp] = rd["late"]
+        if rd["why"]:
+            seen[smp], why[smp] = None, rd["why"]
             continue
-        # no curve (fewer than half the frames read anywhere: a short pizzicato): its window reading stands for it
-        late[smp] = _settled(tr) if tr is not None else c
-        if p is not None and abs(c - p) > INHARMONIC_CENTS:
-            seen[smp], why[smp] = None, "inharmonic"
-        elif abs(late[smp]) > TUNE_MAX_CENTS or (held and abs(c) > HELD_MAX_CENTS):
-            seen[smp], why[smp] = None, "too far"
-        else:
-            seen[smp] = c + float(op.get("tune", 0) or 0) + 100 * float(op.get("transpose", 0) or 0)
-            dc = drift_curve(x, sr, f, c, float(op.get("offset", 0) or 0) / sr) if tr is not None else None
-            if dc:
-                drift[smp] = dc
-    # a key zone where fewer than half the samples give a pitch is a noise (a fret squeak, a release): left alone;
-    # so is one whose samples' settled pitches disagree by more than ZONE_SPREAD_CENTS (their attacks may differ by
-    # more: the drift curve follows each)
-    for k, smps in zone.items():
+        seen[smp] = rd["c"] + float(op.get("tune", 0) or 0) + 100 * float(op.get("transpose", 0) or 0)
+        # a release sample gets its fixed part only: it rings a quarter second or less, too few frames for a trend
+        # (Growlybass's, with their trends: gb2_rel_rr3 -4.8 heard as 0.3 s notes, db2_rel_rr1 +19.6; without, all 33
+        # corrected within 2.8)
+        if rd["drift"] and not r["release"]:
+            drift[smp] = rd["drift"]
+    # a key zone where fewer than half the samples give a pitch is a noise (a fret squeak): left alone; so is one
+    # whose samples' settled pitches disagree by more than ZONE_SPREAD_CENTS (their attacks may differ by more: the
+    # drift curve follows each). Release samples are not zoned: each round robin is its own damping of the string,
+    # a noise (no pitch) or a short pitched ring that sounds under the next note whatever its siblings hold, and is
+    # judged alone (Growlybass's A3 releases, an A2 note's: one has no pitch and three read -22.7, +8.6 and +24.4
+    # settled; zoned, they were left alone and put an A2 eighth of 030's bass +5.9 cents off, corrected +2.8)
+    for (k, rel), smps in zone.items():
+        if rel:
+            continue
         smps = [x for x in smps if x not in short]
         cs = [late[x] for x in smps if seen[x] is not None]
         if len(cs) * 2 < len(smps) or (cs and max(cs) - min(cs) > ZONE_SPREAD_CENTS):
@@ -714,6 +795,8 @@ def tuning(did, write=False):
                 if seen[x] is not None:
                     why[x] = "zone"
                 seen[x] = None
+    if report is not None:  # per sample: (correction read, why left alone)
+        report.update({x: (seen[x], why.get(x) or ('short' if x in short else None)) for x in seen})
     good = {x: c for x, c in seen.items() if c is not None}
     fix = {x: round(-c, 1) for x, c in sorted(good.items()) if abs(c) > TUNE_TOL_CENTS}
     drift = {x: v for x, v in sorted(drift.items()) if x in good}
@@ -731,7 +814,7 @@ def tuning(did, write=False):
             "by": "tools/librarian.py tuning", "on": time.strftime("%Y-%m-%d"), "samples": read,
             "not_read": missed, "short_left": len(short), "worst_cents": round(worst[0], 1),
             "method": "YIN, energy-weighted mean %g-%g s from the onset" % (HELD_WINDOW if held else PLUCK_WINDOW),
-            "drift_method": "YIN trend, Gaussian sigma clip(%g t, %g, %g) s, stored where it strays over %g cents, "
+            "drift_method": "YIN trend, local linear, Gaussian sigma clip(%g t^2, %g, %g) s, stored where it strays over %g cents, "
                             "RDP %g cents" % (
                 *DRIFT_SIGMA, _jnd() / 2, DRIFT_RDP),
             "tolerance_cents": TUNE_TOL_CENTS}})

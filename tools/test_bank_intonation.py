@@ -158,3 +158,91 @@ def test_growlybass_eighths_are_read_in_tune_through_their_eq():
     rows, _ = IN.read_tracks(P, ["x"])
     h = [r["heard"] for r in rows["x"]]
     assert len(h) == len(seq) and all(v is not None and abs(v) <= TOL for v in h), h
+
+
+def play_sample(did, smp, dur, tmp, fixed=True):
+    """One of a definition's samples (a release-triggered one too) alone at its own key, a note of dur s, with its
+    stored correction (tune and drift; none when not `fixed`) -> (mono output, the note it sounds as midi)."""
+    sys.path.insert(0, HERE)
+    import librarian as LB
+    d, path = LB._def_sfz(did)
+    base = os.path.dirname(path)
+    r = next(r for r in LB._played_regions(d, path, release=True) if r["sample"] == smp)
+    op = {k: v for k, v in r["op"].items() if k in ("tune", "transpose", "offset", "volume", "ampeg_attack",
+                                                  "ampeg_decay", "ampeg_sustain", "ampeg_release")}
+    sfz = os.path.join(str(tmp), "one.sfz")
+    with open(sfz, "w") as fh:
+        fh.write(f"<control> default_path={base}/\n<region> sample={smp} key={r['key']} pitch_keycenter={r['key']} "
+                 + " ".join(f"{k}={v}" for k, v in op.items()) + "\n")
+    m, key = B.measured(did), f"{base}/{smp}"
+    fix = {"tune": {key: m["tune"][smp]} if smp in m["tune"] and fixed else {},
+           "drift": {key: m["drift"][smp]} if smp in m.get("drift", {}) and fixed else {}}
+    vel = (r["lovel"] + r["hivel"]) / 2 / 127
+    job = dict(player="sfizz", path=sfz, sr=IN.SR, total_n=int((dur + 1.0) * IN.SR), tune_hz=440.0, bank=0,
+               program=0, channel=0, fix=fix, msgs=[[0, "on", r["key"], vel], [int(dur * IN.SR), "off", r["key"], 0.0]])
+    return B.run_player(job).mean(axis=0).astype(np.float64), r["sounds"]
+
+
+def first_40ms(y, midi):
+    """The median pitch over a note's first 40 ms, read with the drift curve's attack frames (2.2 periods of the
+    lowest pitch searched, every 2 ms, a frame reading only where periodic), or None where no frame reads."""
+    sys.path.insert(0, HERE)
+    import librarian as LB
+    f = 440.0 * 2 ** ((midi - 69) / 12)
+    fa = LB.attack_frame(f, IN.SR)
+    t, c, pw = IN.yin_track(y[:int(0.06 * IN.SR) + fa], IN.SR, f, fa, 88, onset=True)
+    ok = (t <= 0.04) & np.isfinite(c) & (pw > pw.max() * 10 ** (-IN.FLOOR_DB / 10))
+    return float(np.median(c[ok])) if ok.any() else None
+
+
+FIRST_40MS = 7.0  # cents [H]: two pitch limens (JND_CENTS); a 40 ms stretch is heard less finely than a long tone
+#                   (limens rise as a tone shortens under 100-200 ms: Moore, JASA 54, 1973), so this errs tight
+
+
+def test_growlybass_fast_attacks_are_in_tune_from_the_onset(tmp_path):
+    # Its forte and fortissimo C3 and C2 plucks start up to 60 cents sharp and fall within 30-60 ms (every partial
+    # agrees). With the maps before 2026-12-02 (full-band YIN; the curve a weighted mean, sigma 0.3 t from 10 ms, which
+    # lags such a fall) these 0.24 s notes read -8.1, -1.4 and +2.0 heard, -10.3, -8.4 and +12.5 over their first 40 ms,
+    # and c4_ff_rr1 had no correction (left alone as "inharmonic") and read +15.6 heard. Its first 40 ms is the pick (no
+    # periodic frame): read heard only.
+    need("bass.electric.growlybass")
+    did = "bass.electric.growlybass"
+    assert "sustain/c4_ff_rr1.wav" in B.measured(did)["tune"]
+    for smp in ("sustain/c4_f_rr1.wav", "sustain/c3_f_rr2.wav", "sustain/c3_ff_rr4.wav", "sustain/c4_ff_rr1.wav"):
+        y, midi = play_sample(did, smp, 0.24, tmp_path)
+        heard, a = IN.read_note(y, IN.SR, midi, 0.24)["heard"], first_40ms(y, midi)
+        assert heard is not None and abs(heard) <= TOL, (smp, heard)
+        assert (a is None if smp.endswith("c4_ff_rr1.wav") else a is not None and abs(a) <= FIRST_40MS), (smp, a)
+
+
+def test_piano_lowest_strings_are_left_alone():
+    # The Headroom piano's A0-C1 strings are stretched (no single pitch: YIN in their dominance band and their lowest
+    # partial differ by 29.5-50.5 cents where they have settled): no correction is stored for them
+    need("piano.grand.headroom")
+    sys.path.insert(0, HERE)
+    import librarian as LB
+    did = "piano.grand.headroom"
+    d, path = LB._def_sfz(did)
+    low = {r["sample"] for r in LB._played_regions(d, path) if r["sounds"] <= 24}
+    m = B.measured(did)
+    assert low and not low & (set(m["tune"]) | set(m.get("drift", {}))), sorted(low & set(m["tune"]))
+
+
+def test_growlybass_release_samples_are_corrected(tmp_path):
+    # A note's release-triggered sample sounds under the next note. Growlybass's, where periodic, read +5 to +60 cents
+    # (the rest are noise: no pitch) and had no correction until 2026-12-02 (the librarian read attack-triggered
+    # samples only): through them 030's bass read 19 of 494 notes over 3 cents, 7 with them corrected. Each is
+    # corrected by its fixed part only (a drift curve over a quarter second misled: db2_rel_rr1 +19.6 with one).
+    # Read alone (0.3 s): all 33 corrected within 2.8 cents, raw up to 41
+    need("bass.electric.growlybass")
+    did = "bass.electric.growlybass"
+    rel = sorted(s for s in B.measured(did)["tune"] if s.startswith("release/"))
+    assert len(rel) >= 30, len(rel)
+    bad = []
+    for smp in rel:
+        assert smp not in B.measured(did).get("drift", {}), smp
+        y, midi = play_sample(did, smp, 0.3, tmp_path)
+        h = IN.read_note(y, IN.SR, midi, 0.3)["heard"]
+        if h is None or abs(h) > TOL:
+            bad.append((smp, h))
+    assert not bad, bad

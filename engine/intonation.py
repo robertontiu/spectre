@@ -14,7 +14,11 @@ notches on harmonics), where notes 1.5 s apart through the same EQ read none. Pe
 note another note of its own track overlaps by more than OVERLAP_S is a chord note: YIN reads one pitch, so it is
 counted and left), from a YIN track (de Cheveigne & Kawahara, JASA 111, 2002; `yin` here, refined so it reads a
 sine within 0.1 cent where librosa.yin reads 2-15 cents sharp; the frame 2.2 periods of the lowest pitch searched,
-within 2 semitones of the written note):
+within 2 semitones of the written note). YIN reads the note's dominance band (`dominance_band`, the partials that set
+the pitch heard; Moore, Glasberg & Peters, JASA 77, 1985): over the full band a stiff string's stretched upper
+partials pull it sharp (a bright bass pluck +40 cents where its partials 1-6 read +5 to +14). Over the first ATTACK_S
+a frame reads only when YIN's dip is under ONSET_APERIODIC, YIN's own threshold: a pick's noise reads no pitch, a
+string's fast real glide does:
   attack    the median over the note's first ATTACK_S (the pluck's sharp start), and `attack_extreme`, the frame
             there furthest from the settled pitch (a written scoop's depth; a frame is 23 ms or more, so a scoop
             shorter than that reads shallower)
@@ -49,10 +53,26 @@ OVERLAP_S = 0.03    # [H] a note overlapped by another of its own track for long
 SEARCH_ST = 2.0     # semitones searched around the written note
 APERIODIC = 0.3     # [H] a YIN dip over this (the aperiodic share of the frame) is no pitch (pYIN's thresholds
 #                     run 0.01-1, YIN's own 0.1; 0.3 keeps a section's chorus of players, drops a bow's first scratch)
+ONSET_APERIODIC = 0.1  # over a note's first ATTACK_S, YIN's own absolute threshold (de Cheveigne & Kawahara 2002) [R]:
+#                     there the pick's or the bow's broadband transient overlaps the string, and a frame holding it
+#                     reads the transient, not the string (Growlybass's fortissimo C3: its frames over the first 35 ms, the
+#                     pick, have an aperiodic share of 0.2-0.3 and read +50 to +177 cents, the frames after it under
+#                     0.1 and +45 falling to +8; the forte C3, c4_f_rr1, under 0.1 from 10 ms on)
 HEARD_MAX = 50.0    # frames further from the written note than half a semitone are left out of `heard`
 FLOOR_DB = 35.0     # [H] frames more than this under the note's loudest frame are not read (the tail, a rest)
 JND_CENTS = 3.5     # the pitch difference limen, 0.2% (Wier, Jesteadt & Green 1977) [R]
 SCATTER_CENTS = 14.0  # the unison scatter (sd) listeners tolerate (Ternstrom 1993) [R]
+# The dominance band (2026-12-02): YIN reads the period of the whole waveform, and a stiff string's partials are
+# stretched (f_n = n f sqrt(1 + B n^2)): on a bright pluck whose strongest partials lie high (Growlybass's fortissimo C3,
+# h20-h24 within 0-10 dB of the top at +45 to +60 cents) it reads 15-45 cents sharp of every one of its lowest six
+# partials (a synthetic string with B = 1.1e-4: +45.5 against +0.1 to +3.4). The pitch of a complex tone is set by its
+# lowest partials: the dominant ones lie within the lowest six for F0 100-400 Hz (Moore, Glasberg & Peters, JASA 77,
+# 1985). So YIN reads the signal low-passed between the 6th and 7th harmonic of the written note [R], at no less than
+# BAND_FLOOR_HZ [H: the band Moore et al. found dominant at their lowest F0, 100 Hz, kept for lower notes, whose 6th
+# harmonic lies under it]: the synthetic string then reads +1.3 to +1.6. Zero-phase (sosfiltfilt): no time shift.
+BAND_HARMONIC = 6.5
+BAND_FLOOR_HZ = 650.0
+BAND_ORDER = 8      # [H] Butterworth order (48 dB per octave: the 6th harmonic 1.1 dB down, the 7th 6.3, the 9th 22.6)
 PCN = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
 
@@ -83,7 +103,8 @@ def yin(x, sr, fmin, fmax, fl, hop, thr=0.1, aperiodic=None):
     divided by m. librosa.yin interpolates the normalised function at the first dip only: on a pure sine it reads
     +2.3 cents sharp at 440 Hz and +6 at 82 Hz with a 2048 frame, +14.7 at 165 Hz with 1024; this reads under 0.1
     cent on sines 41-3000 Hz and complex tones to 2 kHz (tools/test_intonation.py). A frame whose normalised dip
-    stays over `aperiodic` (default APERIODIC) has no clear period (a bow's first scratch, a pick's click): NaN."""
+    stays over `aperiodic` (default APERIODIC; one value, or one per frame) has no clear period (a bow's first
+    scratch, a pick's click): NaN."""
     aperiodic = APERIODIC if aperiodic is None else aperiodic
     x = np.asarray(x, dtype=np.float64)
     tmin, tmax = int(np.floor(sr / fmax)), int(np.ceil(sr / fmin)) + 1
@@ -108,6 +129,8 @@ def yin(x, sr, fmin, fmax, fl, hop, thr=0.1, aperiodic=None):
         den = y0 - 2 * y1 + y2
         return k + (0.5 * (y0 - y2) / den if den > 0 else 0.0)
     out = np.full(n, np.nan)
+    ap = np.broadcast_to(np.asarray(aperiodic, dtype=np.float64), (n,)) if np.ndim(aperiodic) == 0 else \
+        np.asarray(aperiodic, dtype=np.float64)[:n]
     for i in range(n):
         c = cm[i]
         below = np.nonzero(c[lo:tmax] < thr)[0]
@@ -117,7 +140,7 @@ def yin(x, sr, fmin, fmax, fl, hop, thr=0.1, aperiodic=None):
                 t += 1
         else:
             t = lo + int(np.argmin(c[lo:tmax]))
-        if t <= lo or t >= tmax - 1 or c[t] > aperiodic:
+        if t <= lo or t >= tmax - 1 or c[t] > ap[i]:
             continue
         p = par(d[i], t)
         m = int(L // p)
@@ -130,18 +153,30 @@ def yin(x, sr, fmin, fmax, fl, hop, thr=0.1, aperiodic=None):
     return out
 
 
-def yin_track(x, sr, f_ref, fl=None, hop=None):
+def dominance_band(x, sr, f_ref):
+    """x low-passed (zero phase) to the partials that set its pitch: under max(BAND_HARMONIC f_ref, BAND_FLOOR_HZ)."""
+    from scipy.signal import butter, sosfiltfilt
+    fc = max(BAND_HARMONIC * f_ref, BAND_FLOOR_HZ)
+    if fc >= 0.45 * sr or len(x) < 64:
+        return x
+    return sosfiltfilt(butter(BAND_ORDER, fc / (sr / 2), output="sos"), x)
+
+
+def yin_track(x, sr, f_ref, fl=None, hop=None, band=True, onset=False):
     """(frame centres s, cents off f_ref, frame power) of a mono signal, searched within SEARCH_ST semitones of
-    f_ref: a frame with no period inside the search is NaN."""
+    f_ref: a frame with no period inside the search is NaN. With `band` (the default) YIN reads the dominance band
+    (dominance_band); the power is the whole signal's. With `onset` (x starts at a note's onset) a frame centred within
+    ATTACK_S of the start reads only under ONSET_APERIODIC."""
     x = np.asarray(x, dtype=np.float64)
     fl = fl or frame_len(f_ref, sr)
     hop = hop or max(64, fl // 8)
     if len(x) < fl + hop:
         return np.zeros(0), np.zeros(0), np.zeros(0)
     lo, hi = f_ref * 2 ** (-SEARCH_ST / 12), f_ref * 2 ** (SEARCH_ST / 12)
-    f0 = yin(x, sr, lo, hi, fl, hop)
-    n = len(f0)
+    n = max((len(x) - fl) // hop + 1, 0)
     t = (np.arange(n) * hop + fl / 2) / sr
+    ap = np.where(t <= ATTACK_S, ONSET_APERIODIC, APERIODIC) if onset else APERIODIC
+    f0 = yin(dominance_band(x, sr, f_ref) if band else x, sr, lo, hi, fl, hop, aperiodic=ap)
     c2 = np.concatenate([[0.0], np.cumsum(x ** 2)])
     pw = (c2[np.arange(n) * hop + fl] - c2[np.arange(n) * hop]) / fl
     with np.errstate(invalid="ignore", divide="ignore"):
@@ -156,7 +191,7 @@ def read_note(x, sr, midi, dur, attack_s=ATTACK_S, settle_s=SETTLE_S):
     f_ref = hz(midi)
     fl = frame_len(f_ref, sr)
     seg = np.asarray(x[:int(round(dur * sr)) + fl // 2], dtype=np.float64)
-    t, c, pw = yin_track(seg, sr, f_ref, fl)
+    t, c, pw = yin_track(seg, sr, f_ref, fl, onset=True)
     out = {"attack": None, "attack_extreme": None, "settled": None, "tail": None, "heard": None, "frames": 0}
     if not len(t):
         return out

@@ -518,6 +518,105 @@ def drift_curves_follow_a_gliding_sample():
     assert all(abs(v - 100.0) < 1.75 for v in b), b
 
 
+def stiff_wav(f, B_, secs=2.0, bright=0, glide=(0.0, 0.0, 0.02), h1=1.0, low=1, click=0.0, sr=SR):
+    """A stiff string (partials n f sqrt(1 + B n^2), 1/n amplitudes, harmonics under `low` and h1 scaled by h1, a
+    bright formant around harmonic `bright`) gliding from glide[0] cents to glide[1] (time constant glide[2] s),
+    decaying, with a 3 ms noise click `click` times the tone's peak at its onset (a pick)."""
+    t = np.arange(int(secs * sr)) / sr
+    g = glide[1] + (glide[0] - glide[1]) * np.exp(-t / glide[2])
+    ph = 2 * np.pi * np.cumsum(f * 2 ** (g / 1200)) / sr
+    y = np.zeros_like(t)
+    n = 1
+    while n * f * np.sqrt(1 + B_ * n * n) < 0.45 * sr and n * f < 5000:
+        a = (h1 if n == 1 or n < low else 1.0) / n + (0.5 * np.exp(-0.5 * ((n - bright) / 3) ** 2) if bright else 0)
+        y += a * np.sin(n * np.sqrt(1 + B_ * n * n) * ph + n)
+        n += 1
+    y *= np.exp(-t / 1.0) * np.minimum(1, t / 0.002)
+    y /= np.abs(y).max()
+    if click:
+        k = int(0.003 * sr)
+        y[:k] += click * np.random.default_rng(1).standard_normal(k) * np.hanning(k)
+    return (0.4 * y).astype(np.float64)
+
+
+@test
+def stiff_strings_are_read_in_their_dominance_band():
+    """A bright stiff string (Growlybass's fortissimo C3: B about 1.1e-4, its strongest partials near h22, 45-60 cents
+    stretched) is read by its lowest partials, which set its pitch (Moore, Glasberg & Peters 1985): the intonation
+    ear's YIN reads the signal low-passed between its 6th and 7th harmonic, within 2 cents of h1-h6 (+0.1 to +3.4);
+    the whole waveform's period reads 45 cents sharp."""
+    import intonation as IN
+    import librarian as LB
+    f = 130.81
+    x = stiff_wav(f, 1.1e-4, bright=22)
+    _, c, _ = IN.yin_track(x, SR, f)
+    assert abs(np.nanmedian(c) - 1.5) < 2.0, np.nanmedian(c)
+    assert abs(LB.f0_cents(x, SR, f, lim=LB.WIDE_CENTS) - 1.5) < 2.0
+    _, cf, _ = IN.yin_track(x, SR, f, band=False)
+    assert np.nanmedian(cf) > 30, np.nanmedian(cf)                 # the whole band: the stretched top's period
+
+
+@test
+def fast_pluck_starts_are_followed_to_the_onset():
+    """A forte pluck's start (Growlybass's C3: +50 cents falling to +6 with a 15 ms time constant, a pick's click
+    over its first 3 ms) gets a drift curve that follows it from the first frame that reads, a frame 2.2 periods long
+    every 2 ms, and holds that frame's value to the onset: the click does not read (a YIN dip over YIN's own 0.1 in
+    the attack). Played through sfizz as a 0.24 s note, the ear reads it within 3 cents and its first 40 ms within
+    7 (twice the limen: short tones' limens are larger, Moore 1973). Until 2026-12-02 (YIN over the whole band,
+    10 ms frames, a smoothing never under 10 ms) this tone read +52 against its lowest partial's +6 and was left
+    alone as inharmonic."""
+    import intonation as IN
+    import librarian as LB
+    f = 130.81
+    x = stiff_wav(f, 1.1e-4, bright=22, glide=(50.0, 6.0, 0.015), click=3.0)
+    rd = LB.read_sample(x, SR, f)
+    dc = rd["drift"]
+    assert rd["why"] is None and dc and dc[0][0] == 0.0, rd
+    at = lambda tt: rd["c"] - float(np.interp(tt, [p[0] for p in dc], [p[1] for p in dc]))  # the trend it follows
+    for tt in (0.012, 0.02, 0.03, 0.05, 0.08, 0.3):
+        want = 6.0 + 44.0 * np.exp(-tt / 0.015) + 1.5                 # + the band's stretch (h1-h6)
+        assert abs(at(tt) - want) < 2.5, (tt, at(tt), want)
+    assert abs(at(0.0) - at(0.011)) < 0.01, dc                       # held to the onset from the first frame that
+    #                                                                  reads (11 ms: half its length), not the click's
+    needs("sfizz")
+    lib = os.path.join(TMP, "sfzpluck")
+    os.makedirs(lib, exist_ok=True)
+    sf.write(os.path.join(lib, "p.wav"), x.astype(np.float32), SR, subtype="FLOAT")
+    open(os.path.join(lib, "p.sfz"), "w").write("<region> sample=p.wav key=48 ampeg_release=0.03\n")
+    job = dict(player="sfizz", path=os.path.join(lib, "p.sfz"), sr=SR, total_n=SR,
+               msgs=[[0, "on", 48, 0.8], [int(0.24 * SR), "off", 48, 0]], tune_hz=440.0, bank=0, program=0,
+               channel=0)
+    fix = {"tune": {"p.wav": round(-rd["c"], 1)}, "drift": {"p.wav": dc}}
+    for lab, j in (("raw", job), ("fixed", dict(job, fix=fix))):
+        y = B.run_player(j).mean(axis=0).astype(np.float64)
+        heard = IN.read_note(y, SR, 48, 0.24)["heard"]
+        fa = LB.attack_frame(f, SR)
+        t, c, pw = IN.yin_track(y[:int(0.06 * SR) + fa], SR, f, fa, 88, onset=True)
+        ok = (t <= 0.04) & np.isfinite(c) & (pw > pw.max() * 10 ** (-IN.FLOOR_DB / 10))
+        first = float(np.median(c[ok]))
+        if lab == "raw":
+            assert heard > 6 and first > 10, (heard, first)              # the sample as recorded
+        else:
+            assert abs(heard) < 3.0 and abs(first) < 7.0, (heard, first)
+
+
+@test
+def the_inharmonic_guard_tells_stretched_strings_from_fast_glides():
+    """librarian.read_sample leaves a sample with no single pitch alone and corrects one whose pitch only glides.
+    A piano-like A0 (B = 3e-4, its lowest seven partials 20 dB under the rest) reads +34 cents in its dominance band
+    against its lowest partial's +2: "inharmonic". A bright stiff bass pluck gliding from +60 cents to +6 (tau 30 ms,
+    with a pick) and a harmonic tone with a weak fundamental gliding as fast are corrected to their settled pitch.
+    Before 2026-12-02 the full-band reading put the bass pluck at +55 against its lowest partial's +6 and left it
+    alone as "inharmonic" (as it did Growlybass's C4 ff rr1, +16 cents heard as a 0.24 s note)."""
+    import librarian as LB
+    rd = LB.read_sample(stiff_wav(27.5, 3e-4, secs=3.0, h1=0.1, low=8), SR, 27.5)
+    assert rd["why"] == "inharmonic", rd
+    for f, end, x in ((130.81, 6.0, stiff_wav(130.81, 1.1e-4, bright=22, glide=(60.0, 6.0, 0.03), click=3.0)),
+                      (65.4, 5.0, stiff_wav(65.4, 0.0, glide=(60.0, 5.0, 0.03), h1=0.05, low=3))):
+        rd = LB.read_sample(x, SR, f)
+        assert rd["why"] is None and rd["drift"] and abs(rd["late"] - end) < 2.0, (f, rd["why"], rd["late"])
+
+
 # ------------------------------------------------------------------ end to end with the CC0 test instrument
 
 OFFLINE = "--offline" in sys.argv
