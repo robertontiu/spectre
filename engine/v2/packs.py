@@ -1,10 +1,14 @@
 """Input packs: what each v2 agent receives, and nothing more (docs/V2.md 2.4, 3.3, 7.3; prompts/v2/).
 
-Every pack is a dict (JSON for the orchestrator) and a markdown rendering (the agent's input). Docs are listed by path
-(the agent reads each whole); `inline=True` pastes their text into the markdown instead.
+Every pack is a dict (JSON for the orchestrator) and a markdown rendering (the agent's input). The markdown pastes the
+docs' text whole by default (`inline=True`; the agent read every one whole anyway, and each read is a turn);
+`inline=False` (tools/v2.py --no-inline) only names them by path.
 
   step_pack(sdir, unit)       the step agent (prompts/v2/step.md): its unit's step docs and genre configs (a named
-                              merge's doc first), the original prompt, the whole ledger with the locks in force, the
+                              merge's doc first), the original prompt, the ledger's current blocks (current_blocks)
+                              with the locks in force, its own layers as they are now (own_layers, up to
+                              OWN_LAYERS_CHARS), the latest render's readout (render_readout: the latest try, else the
+                              latest ledger block's render), the
                               open items handed forward, why it runs (first run, a request, a ruling, an invalidation,
                               a review fix with the reviewer's items), the lead mode, its layers and its enqueue rights.
                               A ported track
@@ -21,6 +25,10 @@ Every pack is a dict (JSON for the orchestrator) and a markdown rendering (the a
                               locks, the original prompt and the failing check results. Never an uninvolved unit's docs.
   holistic_pack(sdir)         the holistic pass (prompts/v2/holistic.md): the holistic docs, the prompt, the ledger,
                               every open item, the latest render's readout; no enqueue rights.
+
+  current_blocks(L, st)       the latest block of each unit; in a later pass, the pass's block of each unit it re-runs
+                              (resolver blocks and the pass's released blocks kept); ledger_current_text renders them
+                              with a pointer to `ledger show` for the rest. The resolver and retro keep the whole ledger.
 
   original_prompt(sdir)       sessions/NNN/original_prompt.md (tools/v2.py init --prompt / --prompt-file), else
                               brief.json "prompt"
@@ -144,6 +152,77 @@ def ledger_text(sdir):
     return LG.show(L) or "(empty: this is the first step)"
 
 
+def current_blocks(L, st):
+    """The blocks a step agent needs (docs/v2/speed-plan.md "Fewer agent calls"): the latest block of each unit, and
+    in a reopened pass (V2 7.4) only this pass's blocks plus the latest block of each unit the pass does not re-run
+    (the port, the frozen composition). A unit's earlier blocks are superseded by its later run; the blocks of units
+    this pass re-runs, from before the pass, describe layers about to be redone (their locks were released).
+    Rulings and reopenings stay. The locks in force are listed apart (locks_in_force), from the whole ledger."""
+    from . import session as SS
+    blocks = L["blocks"]
+    pss = SS.current_pass(st) if st else None
+    start = 0
+    if pss:   # the pass starts at its reopening block (the last block that released locks)
+        start = max((i for i, b in enumerate(blocks) if b.get("released")), default=0)
+    rerun = set(pss["units"]) if pss else set()
+    keep, latest = [], {}
+    for i, b in enumerate(blocks):
+        if b.get("step") == "resolver" or (b.get("released") and i >= start):
+            keep.append(b)
+            continue
+        u = b.get("unit")
+        if i < start and u in rerun:
+            continue
+        latest[u] = b
+    keep += latest.values()
+    return sorted(keep, key=lambda b: b.get("n") or 0)
+
+
+def ledger_current_text(sdir, st=None):
+    """The ledger as a step pack shows it: current_blocks, a pointer to the whole history, the lock count."""
+    from . import session as SS
+    L = LG.load(os.path.join(sdir, "ledger.json"))
+    if not L["blocks"]:
+        return "(empty: this is the first step)"
+    if st is None:
+        st, _ = _ctx(sdir)
+    kept = current_blocks(L, st)
+    txt = LG.show(dict(L, blocks=kept)).rsplit("\n", 1)[0] if kept else ""
+    m, t = LG.effective_locks(L)
+    head = (f"({len(kept)} of {len(L['blocks'])} blocks: the latest block of each unit"
+            + (", from this pass for the units it re-runs" if SS.current_pass(st) else "")
+            + f"; the superseded ones: python3 tools/v2.py ledger show {st['name']})")
+    return "\n".join(x for x in (head, txt, f"locks in force: {len(m)} machine-checked, {len(t)} text") if x)
+
+
+OWN_LAYERS_CHARS = 80000   # about 20k tokens: performance on 030 is 47k characters; every layer (holistic) is 190k
+
+
+def own_layers(sdir, layers, budget=None):
+    """The unit's own layers as they are now, for its pack (the agent reads them anyway), or None when together
+    they pass `budget` characters (the holistic pass owns every layer: it reads the ones its items name)."""
+    budget = OWN_LAYERS_CHARS if budget is None else budget
+    data = LY.read_layers(os.path.join(sdir, "project"))
+    out = {ly: data[ly] for ly in layers if ly in data}
+    size = sum(len(json.dumps(v, ensure_ascii=False, separators=(",", ":"))) for v in out.values())
+    return out if size <= budget else None
+
+
+def render_readout(sdir, unit, L=None):
+    """The latest render's readout for a pack: this unit's latest `tools/v2.py try` (its compact readout), else the
+    latest try of any unit, else the latest ledger block's render line."""
+    from . import loop as LP
+    txt, m = LP.latest_readout(sdir, unit)
+    if txt:
+        return f"(from try {m['n']} of {m['unit']}, {m['at']})\n{txt}"
+    L = L or LG.load(os.path.join(sdir, "ledger.json"))
+    for b in reversed(L["blocks"]):
+        r = b.get("render") or {}
+        if r.get("version") or r.get("readout"):
+            return f"(from ledger block #{b['n']}, {b.get('unit')}) {r.get('version') or '-'}: {r.get('readout') or ''}"
+    return None
+
+
 def locks_in_force(sdir):
     L = LG.load(os.path.join(sdir, "ledger.json"))
     m, t = LG.effective_locks(L)
@@ -170,6 +249,16 @@ def _doc_block(paths, inline):
         else:
             lines.append(f"- `{p}` (read it whole)")
     return lines
+
+
+def _brief_text(path):
+    for p in (path, os.path.join(REPO, path)):
+        try:
+            with open(p) as f:
+                return f.read()
+        except OSError:
+            pass
+    return None
 
 
 def _why(Q, unit, st):
@@ -214,7 +303,9 @@ def step_pack(sdir, unit, inline=False):
             "layers": u["layers"], "light": u["light"],
             "model": W.model_for(wf, unit, override=st.get("creative_model")),
             "docs": docs, "prompt": original_prompt(sdir), "lead_mode": mode, "lead_note": LEAD_NOTES[mode],
-            "ledger": ledger_text(sdir), "locks": locks_in_force(sdir),
+            "ledger": ledger_current_text(sdir, st), "locks": locks_in_force(sdir),
+            "own_layers": own_layers(sdir, LIB.layers() if u["layers"] == "all" else u["layers"]),
+            "readout": render_readout(sdir, unit),
             "open_items": [o for o in Q["open_items"]],
             "why": _why(Q, unit, st), "may_enqueue": ok, "enqueue_note": why_not, "port": port_info(sdir, st, unit, u),
             "round": QU.next_review_round(Q, unit), "rounds": LIB.lib()["review_rounds"],
@@ -224,7 +315,7 @@ def step_pack(sdir, unit, inline=False):
     return pack
 
 
-def step_md(pack, inline=False):
+def step_md(pack, inline=True):
     p = pack
     L = [f"# Step: {p['unit']}" + (f" (merges {' + '.join(p['steps'])})" if len(p["steps"]) > 1 else ""),
          "", f"Session `{p['session']}`, genre `{p['genre']}`, model {p['model']}. "
@@ -255,11 +346,15 @@ def step_md(pack, inline=False):
                      "7.4). Your earlier locks were released; take them again in your ledger block. "
                      + (w.get("frozen") or ""))
             if w.get("brief"):
-                L.append(f"The pass's brief: `{w['brief']}` (prompts/v2/remix.md, filled): read it whole.")
+                bt = _brief_text(w["brief"]) if inline else None
+                L += ([f"The pass's brief (`{w['brief']}`, prompts/v2/remix.md filled), whole:", "", bt.strip(), ""]
+                      if bt else [f"The pass's brief: `{w['brief']}` (prompts/v2/remix.md, filled): read it whole."])
     if p.get("port"):
         L += port_md(p["port"])
     L += ["", "## The original prompt", "", p["prompt"] or "(none recorded)", "", "## Lead mode", "", p["lead_note"],
-          "", "## Your docs (read each whole: the rules with [tool], [judge], [guide] tags)", ""]
+          "", ("## Your docs, whole (the rules with [tool], [judge], [guide] tags; they are here: do not read the "
+               "files again)" if inline else "## Your docs (read each whole: the rules with [tool], [judge], [guide] tags)"),
+          ""]
     L += _doc_block(p["docs"], inline)
     L += ["", "## The track ledger", "", "```", p["ledger"], "```", "", "## Locks in force (do not undo)", ""]
     L += [f"- {lk['id']}: {lk['text']}" + (f" [{lk['layer']}{lk['path']}]" if lk.get("layer") else "")
@@ -267,6 +362,15 @@ def step_md(pack, inline=False):
         or ["- none"]
     L += ["", "## Open items handed forward", ""]
     L += [f"- ({o['source']}, {o['unit']}) {o['text']}" for o in p["open_items"]] or ["- none"]
+    L += ["", "## The latest render", "", p.get("readout") or "(no render yet)"]
+    if p.get("own_layers") is not None:
+        L += ["", "## Your layers now (as of this pack; once you edit one, its file is the truth: do not read them "
+              "again to see what is here)", ""]
+        for ly, data in p["own_layers"].items():
+            t = "\n".join(_compact_lines(data))
+            L += [f"### {ly}.json", "", "```json"] + ([WRAP_NOTE] if " \\\n" in t else []) + [t, "```", ""]
+    elif "own_layers" in p:
+        L += ["", "## Your layers", "", "Too large to paste together here: read the ones your work touches."]
     L += ["", "## Your files", "", "Write only: " + ", ".join(f"`{f}`" for f in p["layer_files"]),
           f"Journal: append your section to `{p['journal']}`.",
           "", "## Enqueue", "",
@@ -348,7 +452,7 @@ def statements(layers):
     return {"sections": secs, "performance": {k: pm[k] for k in ("solo", "paraphrase", "statements") if k in pm}}
 
 
-def review_md(p, inline=False):
+def review_md(p, inline=True):
     L = [f"# Review: {p['unit']} (round {p['round']} of {p['rounds']})", "",
          f"Genre `{p['genre']}`, lead mode {p['lead_mode']}. You check compliance with the [judge] goals below, "
          "against the output. You do not see the producer's reasoning, on purpose.", "",
@@ -455,7 +559,7 @@ def holistic_pack(sdir, inline=False):
     return p
 
 
-def holistic_md(p, inline=False):
+def holistic_md(p, inline=True):
     return step_md(p, inline).replace("# Step: holistic", "# Holistic pass (before master)", 1)
 
 

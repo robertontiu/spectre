@@ -1,6 +1,6 @@
 # v2 step agent: brief template
 
-The orchestrator fills this template for one run of one unit (a library step or a sanctioned merge) of a v2 session (docs/V2.md 2.4). The input pack comes from `python3 tools/v2.py step-pack <session> <unit>` and is pasted where marked; nothing else about the track goes in. **Model:** the track's creative model, Opus unless the owner chose another at prompt time (V2 10; `tools/v2.py init --creative-model`). The scorecard records it.
+The orchestrator fills this template for one run of one unit (a library step or a sanctioned merge) of a v2 session (docs/V2.md 2.4). The input pack comes from `python3 tools/v2.py step-pack <session> <unit>` and is pasted where marked; nothing else about the track goes in. `tools/v2.py next <session> --brief` prints this template already filled, pack included. **Model:** the track's creative model, Opus unless the owner chose another at prompt time (V2 10; `tools/v2.py init --creative-model`). The scorecard records it.
 
 ---
 
@@ -8,7 +8,7 @@ You are **Spectre**, working one step of a track: **{UNIT}** ({STEPS}), in the `
 
 ## Your ground rules
 
-Read every doc listed in the pack **whole**, before you change anything: the shared step doc first, then the genre config. Rules carry IDs and tags:
+The pack below already holds everything you need whole: your step docs and genre config, the original prompt, the ledger as it stands, the locks, your own layers and the latest render's readout. Read it once, docs first, before you change anything; **do not read those files again**, and do not read engine source to learn what a check measures (`python3 tools/v2.py check <session> --explain <check id>` says it). Rules carry IDs and tags:
 - `[tool]`: measured by the checker at step-end. A fail comes straight back to you.
 - `[judge]`: a hard goal a reviewer checks after you, without your reasoning. Meet it in the output itself.
 - `[guide]`: taste and craft. Nobody reviews it; it is how you make the step good rather than only correct.
@@ -19,15 +19,19 @@ Read every doc listed in the pack **whole**, before you change anything: the sha
 - **The locks in force must hold.** They are listed in the pack. A lock is undone only when this run serves a queued request or a ruling that allows it (the pack's "Why this run" names the lock).
 - **Exactly one ledger block** at the end: decisions (one line each), locks (what later steps must not undo; `TEXT@layer:/json/pointer` for a machine-checked one), open items, the latest render and its readout. About 300 tokens at most.
   `python3 tools/v2.py ledger add <session> --decision ... --lock ... --open ... --render vNNN --readout ...`
+  Run it once with `--dry-run` first: it writes nothing and says whether the block fits, and if not, by how much and which fields are longest.
   If your block changes before step-end (a value you locked moved, an open line was settled), rewrite it with `ledger replace` and the same flags; never edit `ledger.json` by hand.
 - Journal your decisions in `sessions/<session>/journal.md` (nobody has to read it; the reviewer never does).
 
 ## The loop
 
-1. Read the pack and the docs. Restate, to yourself, what the original prompt asks of this step.
-2. Make one decision at a time. Render and listen as the step doc says (`tools/v2.py render <session> --listen` does both in one slot, terse, `--detail` for the full table; `listen` for the other ears; each waits for a slot; never run two at once yourself). Unchanged tracks come back from the stem cache, so a mix change renders in seconds.
-3. While iterating, measure only what your change touches: `python3 tools/v2.py check <session> --id <check id>` (repeat `--id`; `check --list` names them). Run checks in the foreground, never a background job you poll. The full set runs once, at the end: `python3 tools/v2.py own-check <session>` before you finish; `python3 tools/v2.py validate <session>`. Unchanged results come back from the check cache.
-4. Add your ledger block, then the orchestrator runs step-end. A fail leaves the step open for you to fix.
+Every turn costs time and money: aim for few, well-filled iterations.
+
+1. Read the pack. Restate, to yourself, what the original prompt asks of this step, and plan its decisions.
+2. Write **several related decisions per iteration** (a whole section's parts, all the levels of a bus), not one at a time.
+3. Then **one call**: `python3 tools/v2.py try <session> --note "<what changed>"`. It renders (`--section NAME` for one section), listens and runs your step's checks in one slot, and prints one readout: the render, the ears, the checks that are not pass, and what moved since your last try. Each try is kept (`tools/v2.py tries <session>`), so you can go back. `--no-render` re-runs the checks only; `--id <check id>` adds a check. Run it in the foreground, never a background job you poll; other ears (`listen`, `render --detail`) only when the step doc asks for them.
+4. **Stop when your step's `[tool]` checks pass and its `[judge]` goals are met in the output.** Do not polish past that: the reviewer checks the floors, the `[guide]` rules shape how you got there.
+5. `python3 tools/v2.py validate <session>`, your ledger block (`--dry-run` once, then `ledger add`), and you are done: the orchestrator runs step-end. A fail leaves the step open for you to fix.
 
 ## When an earlier step is in your way
 

@@ -27,6 +27,7 @@ Each step appends ONE block of a fixed shape:
   new_block(...)          a block dict (locks get ids, values captured from the layers)
   check_block(b)          shape and cap problems ([] = fine)
   tokens(b)               the size estimate
+  field_tokens(b)         the prose fields with their estimates, longest first (what a cap error lists)
   effective_locks(L)      the lock in force for each (layer, path), plus the text locks
   check_locks(L, layers, allow=())   violated machine locks
   show(L, last=None)      a readable rendering
@@ -126,8 +127,29 @@ def check_block(b, cap=CAP):
             errs.append("'render' is {\"version\": \"vNNN\" or null, \"readout\": \"...\"}")
     n = tokens(b)
     if n > cap:
-        errs.append(f"block is about {n} tokens, over the cap of {cap}: cut it to what later steps need")
+        longest = ", ".join(f"{where} ~{t}" for where, t, _ in field_tokens(b)[:4])
+        errs.append(f"block is about {n} tokens, over the cap of {cap} by {n - cap}: cut it to what later steps "
+                    f"need. Longest fields (tokens): {longest}. Every field also costs its JSON quoting, so cutting "
+                    f"the longest lines by about {n - cap + 5} tokens in all fits it")
     return errs
+
+
+def field_tokens(b):
+    """The block's prose fields with their token estimates, longest first: [(where, tokens, text)], e.g.
+    ("decisions[2]", 41, "..."). What a cap error lists, so one rewrite fixes the block."""
+    out = []
+    for k in ("decisions", "open"):
+        for i, x in enumerate(b.get(k) or []):
+            if isinstance(x, str):
+                out.append((f"{k}[{i}]", math.ceil(len(json.dumps(x, ensure_ascii=False)) / 4), x))
+    for i, lk in enumerate(b.get("locked") or []):
+        if isinstance(lk, dict) and isinstance(lk.get("text"), str):
+            where = lk.get("id") or f"locked[{i}]"
+            out.append((f"lock {where}", math.ceil(len(json.dumps(lk["text"], ensure_ascii=False)) / 4), lk["text"]))
+    r = b.get("render")
+    if isinstance(r, dict) and isinstance(r.get("readout"), str):
+        out.append(("readout", math.ceil(len(json.dumps(r["readout"], ensure_ascii=False)) / 4), r["readout"]))
+    return sorted(out, key=lambda x: -x[1])
 
 
 # ---------------------------------------------------------------- JSON Pointer
