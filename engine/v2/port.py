@@ -8,7 +8,10 @@
   composition  the full composition is kept: the v1 project is split into layers (layers.split, with the genre's
                bass home, skipped steps and tempo layer, and the lead tracks split_leads finds by role, name or
                instrument, so a roleless `vox` lands in melody), and harmony, melody, groove, form and parts stay as
-               written;
+               written; every kept v1 lead line is declared given (brief.given: one entry per pattern and lead track,
+               its notes as v1 wrote them, locked at /given in the port block), so melody.given_intact guards it and
+               the composed-line checks (melody.phrase_rests, melody.climax) leave it out (030 G2: v1's lines were
+               judged as newly composed, failing checks no unit may fix);
                every unit that holds none of the sound steps (palette, performance, detail, mix, holistic, master)
                is marked passed by the port, and its layers are locked whole in the port's ledger block. `next` then
                starts at the first sound unit (Palette, or a merge holding it) and runs everything downstream.
@@ -46,6 +49,14 @@ FX and master settings are neither carried over nor used as targets (V2 7.6; pal
   recheck_kept(sdir, st, wf, skip)  at a reopening (remix.reopen): the kept units' error checks run again on the
                      layers as they are; a failing unit becomes a fill-in unit, as at a new port (030 was ported before
                      the port ran them: Brief and Song stayed passed with their error checks failing)
+  given_entries(sdir, wf, genre, v1_project, source)   (brief.given entries, changed lines): each v1 lead line that
+                     the session's layers still hold note for note, found under the v1 pattern name or its split name
+                     in any pattern layer (`p.melody`, or `p` in parts for a session split before the leads went to
+                     melody, as 030); a line changed since is listed and stays composed
+  declare_given(sdir, st, wf=None)   for a composition port made before the port declared the given (no v2.json
+                     `port.given`): writes brief.given, a port ledger block (unit "port:given") locking /given, and
+                     `port.given` {lines, changed, at, ledger_block} in st (the caller saves it). `tools/v2.py
+                     port-given S`, or remix.reopen by itself
   is_port_lock(L, lock_id)   the lock was taken by the port's ledger block
 """
 import copy
@@ -458,12 +469,18 @@ def port(src, dest, mode, genre, reason=None, root=None, lead_mode="instrument",
         blk["dropped"] = dropped
         if rerun:
             blk["rerun"] = rerun
-    fill, checked = {}, {}
+    fill, checked, given = {}, {}, []
     if mode == "composition":
         layers["brief"]["port"] = blk
         if title:
             layers["brief"]["title"] = title
         LY.write_layers(P["project"], layers)
+        # the kept v1 lead lines are given: melody.given_intact guards them and the composed-line checks leave them
+        # out (030: phrase_rests judged v1's verse lines and hook as newly composed, an error no unit may fix)
+        given, _ = given_entries(sdir, wf, genre, S["project"], blk["v1_project"])
+        if given:
+            layers["brief"]["given"] = _with_given(layers["brief"], given)
+            LY.write_layers(P["project"], {"brief": layers["brief"]})
         # a unit is passed only when its checks pass on the ported layers; one that fails is a fill-in unit: not
         # passed, its kept material locked by path, its step runs to add what the checks ask (030: Brief and Song
         # were passed with brief.fields, harmony.chart_complete and song.forms_and_sketch failing)
@@ -504,11 +521,13 @@ def port(src, dest, mode, genre, reason=None, root=None, lead_mode="instrument",
     lay = LY.read_layers(P["project"])
     locks = [{"text": "port source, as ported", "layer": "brief", "path": "/port/source"},
              {"text": "port mode, as ported", "layer": "brief", "path": "/port/mode"}]
+    if given:
+        locks.append({"text": GIVEN_LOCK, "layer": "brief", "path": "/given"})
     for u in ported + list(fill):
         for ly in W.unit(wf, u)["layers"]:
             if ly in KEPT and lay.get(ly):
                 locks.append({"text": f"ported {ly}, as written in v1", "layer": ly, "path": ""})
-    dec = [f"port of v1 {_name(srcb)} ({mode}): {reason[:200]}",
+    dec = [f"port of v1 {_name(srcb)} ({mode}): {reason[:120]}",   # whole in brief.port; the block has a token cap
            f"source: v1 track {srcb.get('id') or '-'} ({srcb.get('session') or srcb.get('project')}), read only: its "
            "folder and its bucket objects stay as they are; this is a new track",
            (f"passed by the port: {', '.join(ported)}" if ported else "nothing locked but the port block; Brief "
@@ -529,6 +548,8 @@ def port(src, dest, mode, genre, reason=None, root=None, lead_mode="instrument",
                                 "result": "pass", "port": True})
     st["port"] = {"source": srcb, "mode": mode, "reason": reason, "units": ported, "rerun": rerun or [],
                   "fill": fill, "checks": {u: c["passed"] for u, c in checked.items()},
+                  **({"given": {"lines": [f"{g['pattern']}.{g['track']}" for g in given], "changed": [],
+                                "at": now, "ledger_block": b["n"]}} if mode == "composition" else {}),
                   "digests": digests(lay) if mode == "composition" else {},
                   "ledger_block": b["n"], "at": now, "notes": notes}
     SS.save_state(sdir, st)
@@ -586,6 +607,102 @@ def port_frozen(st, fill=False):
     """Ported units that have not run since the port (in any pass); fill=True: the fill-in units too."""
     ran = {r["unit"] for r in st.get("steps_run", []) if not r.get("port")}
     return [u for u in ported_units(st) + (list(fill_units(st)) if fill else []) if u not in ran]
+
+
+GIVEN_LOCK = "v1 lead lines, given"
+
+
+def given_entries(sdir, wf, genre, v1_project, source=None):
+    """(entries, changed): the v1 lead lines (split_leads) as the split writes them, compared with the session's
+    layers note for note (written pitches, ctx.pattern_notes). A line still as v1 wrote it is a given entry
+    {"source", "pattern", "track", "notes" (MIDI), "port": true} for brief.given: melody.given_intact guards it and
+    the composed-line checks (melody.phrase_rests, melody.climax: music._composed_lines) leave it out. A line a unit
+    has changed since is composed now and listed in `changed` ("pattern.track"). Found in whichever layer holds the
+    line (030, ported before e8d1fad, has its lead lines in parts)."""
+    import io
+    import contextlib
+    from checks.ctx import Ctx
+    with contextlib.redirect_stdout(io.StringIO()):
+        lay1, _, _ = composition_layers(v1_project, wf, genre, "instrument")
+    leads = split_leads(v1_project)
+    c1 = Ctx(None, layers=lay1, genre=genre, wf=wf)
+    cn = Ctx(sdir, genre=genre, wf=wf)
+    ported = (c1.P or {}).get("patterns") or {}
+    have = (cn.P or {}).get("patterns") or {}
+
+    def name_in(pats, p, t):   # the split keeps the v1 name, or adds the layer (verse.melody, verse.parts)
+        return next((n for n in [p] + [f"{p}.{ly}" for ly in LY.PATTERN_LAYERS]
+                     if t in (pats.get(n) or {})), None)
+
+    out, changed = [], []
+    for p, pat in sorted((v1_project.get("patterns") or {}).items()):
+        if not isinstance(pat, dict):
+            continue
+        for t in leads:
+            if t not in pat or (isinstance(pat[t], dict) and "chords" in pat[t]):
+                continue
+            n1, nn = name_in(ported, p, t), name_in(have, p, t)
+            want = [n["midi"] for n in c1.pattern_notes(n1, [t]) if n["midi"] is not None] if n1 else []
+            if not want:
+                continue
+            got = [n["midi"] for n in cn.pattern_notes(nn, [t]) if n["midi"] is not None] if nn else None
+            if got == want:
+                out.append({"source": source or "port/v1-project.json", "pattern": nn, "track": t, "notes": want,
+                            "port": True})
+            else:
+                changed.append(f"{nn or p}.{t}")
+    return out, changed
+
+
+def _with_given(brief, entries):
+    """brief.given with the port's entries in place of any earlier port entries (a given the brief had stays)."""
+    g = brief.get("given")
+    keep = [x for x in (g if isinstance(g, list) else [g] if g else []) if not (isinstance(x, dict) and x.get("port"))]
+    return keep + entries
+
+
+def declare_given(sdir, st, wf=None):
+    """Declare the kept v1 lead lines as given (brief.given, given_entries) on a session ported before the port did
+    it, lock brief/given in a ledger block of the port (step "port", unit "port:given") and record v2.json
+    port.given. Mutates `st` (the caller saves it); writes the brief layer and the ledger. Refused on an essence port
+    or when the port already declared it. 030 (pass 2): melody.phrase_rests measured v1's verse lines and hook as
+    newly composed (7.75-7.81 bars), an error no unit may fix."""
+    from . import session as SS
+    po = st.get("port") or {}
+    if po.get("mode") != "composition":
+        raise PortError("only a composition port keeps v1 lines (an essence port keeps none)")
+    if "given" in po:
+        raise PortError("the port's given lines are already declared (v2.json port.given)")
+    wf = wf or SS.workflow_of(st)
+    pdir = os.path.join(sdir, "project")
+    br = LY.read_layers(pdir).get("brief") or {}
+    src = (br.get("port") or {}).get("v1_project") or "port/v1-project.json"
+    with open(os.path.join(sdir, "port", "v1-project.json")) as f:
+        v1 = json.load(f)
+    entries, changed = given_entries(sdir, wf, st["genre"], v1, src)
+    po["given"] = {"lines": [f"{e['pattern']}.{e['track']}" for e in entries], "changed": changed, "at": _now()}
+    if not entries:
+        return po["given"]
+    old = digests({"brief": br})["brief"]
+    br["given"] = _with_given(br, entries)
+    LY.write_layers(pdir, {"brief": br})
+    dg = po.get("digests")
+    if dg and dg.get("brief") == old:   # the port's own record, not a change by a unit (changed_layers)
+        dg["brief"] = digests({"brief": br})["brief"]
+    lp = os.path.join(sdir, "ledger.json")
+    L = LG.load(lp)
+    dec = [f"the v1 lead lines kept as v1 wrote them are given: {', '.join(po['given']['lines'])[:300]}",
+           "melody.given_intact guards them; melody.phrase_rests and melody.climax leave them out"]
+    if changed:
+        dec.append(f"changed since the port, measured as composed: {', '.join(changed)[:300]}")
+    b = LG.new_block(L, "port", "port:given", None, None, dec,
+                     [{"text": GIVEN_LOCK, "layer": "brief", "path": "/given"}], [],
+                     {"version": None, "readout": "no render: the written lines against port/v1-project.json"},
+                     layers={"brief": br})
+    LG.append(L, b)
+    LG.save(lp, L)
+    po["given"]["ledger_block"] = b["n"]
+    return po["given"]
 
 
 def recheck_kept(sdir, st, wf, skip=()):

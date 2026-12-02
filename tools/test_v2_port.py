@@ -134,7 +134,7 @@ def test_a_roleless_vox_lands_in_melody_and_is_locked(root):
     cast = {t: dict(tr, inst=v1["tracks"][t]["inst"]) for t, tr in lay["palette"]["tracks"].items()}   # Palette ran
     c = Ctx(sdir, unit="performance", steps=["performance"], layers=dict(lay, palette={"tracks": cast}))
     assert c.lead_tracks() == ["vox"]
-    r = RG.get("performance.melody_intact").fn(c, "performance", {"share": 0.9})
+    r = RG.get("performance.melody_intact").fn(c, "performance", {"share": 0.9, "given_share": 1.0})
     assert "skip" not in r and r["value"] == 1.0, r
 
 
@@ -622,3 +622,90 @@ def test_reopen_turns_a_kept_unit_failing_its_checks_into_a_fill_in_unit(root, m
             assert nx["unit"] != "brief"
             order = W.unit_ids(wf)
             assert order.index(nx["unit"]) < order.index("palette")   # Song (failing its checks) still fills in
+
+
+def _song_checks(sdir):
+    from v2 import checkrun as CR
+    return {r["id"]: r for r in CR.unit_checks(sdir, "song", W.load("pop_rock"), audio=False)["results"]}
+
+
+def _cli():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("v2cli", os.path.join(ROOT, "tools", "v2.py"))
+    cli = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cli)
+    return cli
+
+
+def _change_first_note(line):
+    toks = line.split()
+    f = toks[0].split(":")
+    f[1] = "G4" if f[1] != "G4" else "A4"
+    toks[0] = ":".join(f)
+    return " ".join(toks)
+
+
+def test_a_composition_port_declares_the_kept_lead_lines_given(root):
+    """030 retro pass 2 G2: melody.phrase_rests and the other composed-line checks honour brief.given, but the port
+    never wrote it, so v1's lines were judged as newly composed (030: phrase_rests failing on the lines as v1 wrote
+    them, which no unit may change). The port declares every kept v1 lead line given (brief.given, locked):
+    phrase_rests leaves them out, melody.given_intact guards them and fails when a kept note changes."""
+    from checks.music import GIVEN_NA
+    r = PT.port(POPROCK, "151-given", "composition", "pop_rock", root=root)
+    sdir = r["session"]
+    lay = _layers(sdir)
+    g = lay["brief"]["given"]
+    assert {(x["pattern"], x["track"]) for x in g} == {(p, "vox") for p in lay["melody"]["patterns"]}
+    assert all(x["port"] and x["notes"] and x["source"].endswith("v1-project.json") for x in g)
+    assert ("brief", "/given") in {(lk["layer"], lk["path"]) for lk in _ledger(sdir)["blocks"][0]["locked"]}
+    assert SS.load_state(sdir)["port"]["given"]["lines"] == [f"{x['pattern']}.vox" for x in g]
+    res = _song_checks(sdir)
+    assert GIVEN_NA in json.dumps(res["melody.phrase_rests"]), res["melody.phrase_rests"]
+    gi = res["melody.given_intact"]
+    assert gi["result"] == "pass" and gi["value"] == 1.0, gi                  # it runs, on every kept line
+    mel = lay["melody"]
+    mel["patterns"]["verse.melody"]["vox"] = _change_first_note(mel["patterns"]["verse.melody"]["vox"])
+    LY.write_layers(os.path.join(sdir, "project"), {"melody": mel})
+    gi = _song_checks(sdir)["melody.given_intact"]
+    assert gi["result"] == "fail" and "verse.melody.vox" in json.dumps(gi), gi
+
+
+def test_port_given_declares_the_lines_of_a_session_ported_before(root, monkeypatch, capsys):
+    """G2 for a session ported before the fix (030: its lead lines in the parts layer): `tools/v2.py port-given`
+    declares the v1 lines still as v1 wrote them given, found in whichever layer holds them; a line a unit changed
+    since stays composed and is measured. Locked in a port ledger block; refused a second time."""
+    monkeypatch.setattr(PT, "given_entries", lambda *a, **k: ([], []))          # the port before the fix
+    r = PT.port(POPROCK, "152-old", "composition", "pop_rock", root=root)
+    monkeypatch.undo()
+    sdir, wf = r["session"], W.load("pop_rock")
+    st = SS.load_state(sdir)
+    st["port"].pop("given")
+    SS.save_state(sdir, st)
+    v1 = json.load(open(POPROCK))
+    old = LY.split(dict(v1, seeds="per-track"), bass=wf["bass"] or "parts", skip=wf["skip"],
+                   tempo_layer=W.tempo_layer(wf), lead=[])                    # the older split: leads in parts
+    old = old[0] if isinstance(old, tuple) else old
+    pdir = os.path.join(sdir, "project")
+    os.remove(os.path.join(pdir, "melody.json"))
+    ch = old["parts"]["patterns"]["chorus"]
+    ch["vox"] = _change_first_note(ch["vox"])                                  # a unit changed the chorus line
+    LY.write_layers(pdir, {ly: old[ly] for ly in ("harmony", "groove", "form", "parts") if ly in old})
+    assert "given" not in _layers(sdir)["brief"]
+    assert _cli().main(["port-given", sdir]) == 0
+    out = capsys.readouterr().out
+    assert "pre.vox" in out and "verse.vox" in out and "chorus.vox" in out
+    st = SS.load_state(sdir)
+    assert sorted(st["port"]["given"]["lines"]) == ["pre.vox", "verse.vox"]
+    assert st["port"]["given"]["changed"] == ["chorus.vox"]
+    g = _layers(sdir)["brief"]["given"]
+    assert {(x["pattern"], x["track"]) for x in g} == {("pre", "vox"), ("verse", "vox")}
+    L = _ledger(sdir)
+    b = L["blocks"][-1]
+    assert b["step"] == "port" and b["unit"] == "port:given"
+    assert [(lk["layer"], lk["path"]) for lk in b["locked"]] == [("brief", "/given")]
+    assert b["locked"][0]["value"] == g          # (the test's own older-split rewrite breaks the other port locks)
+    assert not [v for v in LG.check_locks(L, _layers(sdir))[0] if v["lock"]["path"] == "/given"]
+    res = _song_checks(sdir)
+    assert res["melody.given_intact"]["result"] == "pass", res["melody.given_intact"]
+    with pytest.raises(PT.PortError):
+        PT.declare_given(sdir, SS.load_state(sdir))

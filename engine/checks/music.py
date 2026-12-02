@@ -837,13 +837,10 @@ def _given(ctx):
     return ctx.marks("melody").get("given") or ctx.layer("brief").get("given")
 
 
-@check("melody.given_intact")
-def given_intact(ctx, step, p):
-    g = _given(ctx)
-    if not g:
-        return na("no given tune")
+def _given_one(ctx, g):
+    """(want, got) MIDI lists of one given entry, or the reason it cannot be measured (a str)."""
     if not isinstance(g, dict) or not g.get("pattern"):
-        return skip("melody.marks.given needs {source, pattern, track, notes or source file}")
+        return "melody.marks.given needs {source, pattern, track, notes or source file}"
     src = g.get("notes")
     if src is None and g.get("source") and os.path.exists(os.path.join(ctx_repo(), g["source"])):
         sp = os.path.join(ctx_repo(), g["source"])
@@ -851,15 +848,50 @@ def given_intact(ctx, step, p):
             d = json.load(open(sp))
             src = d.get("notes") if isinstance(d, dict) else d
     if not src:
-        return skip("no parsed source notes (marks.given.notes or a .json source)")
+        return "no parsed source notes (marks.given.notes or a .json source)"
     want = [int(x) + int(g.get("transpose", 0)) for x in (src if isinstance(src[0], (int, float)) else
                                                            [_nn(s) for s in src])]
-    got = [n["midi"] for n in ctx.pattern_notes(g["pattern"], [g["track"]] if g.get("track") else None)
+    pats = g["pattern"] if isinstance(g["pattern"], list) else [g["pattern"]]
+    got = [n["midi"] for pn in pats for n in ctx.pattern_notes(pn, [g["track"]] if g.get("track") else None)
            if n["midi"] is not None]
-    k = min(len(want), len(got))
-    eq = sum(1 for a, b in zip(want, got) if a == b) / max(len(want), 1)
-    return R(rnd(eq), p.get("share", 1.0), fail=eq < p.get("share", 1.0) or len(got) != len(want),
-             note=f"{len(got)} notes written, {len(want)} in the source; compared {k}")
+    return want, got
+
+
+@check("melody.given_intact")
+def given_intact(ctx, step, p):
+    """One given entry (a dict) or a list of them (a composition port declares one per kept v1 lead line,
+    engine/v2/port.py given_entries): every entry's written notes equal its source, note for note."""
+    g = _given(ctx)
+    if not g:
+        return na("no given tune")
+    share = p.get("share", 1.0)
+    if not isinstance(g, list):
+        r = _given_one(ctx, g)
+        if isinstance(r, str):
+            return skip(r)
+        want, got = r
+        k = min(len(want), len(got))
+        eq = sum(1 for a, b in zip(want, got) if a == b) / max(len(want), 1)
+        return R(rnd(eq), share, fail=eq < share or len(got) != len(want),
+                 note=f"{len(got)} notes written, {len(want)} in the source; compared {k}")
+    tot = same = 0
+    bad, unread = [], []
+    for x in g:
+        r = _given_one(ctx, x)
+        name = f"{x.get('pattern')}.{x.get('track') or '*'}" if isinstance(x, dict) else str(x)
+        if isinstance(r, str):
+            unread.append(f"{name}: {r}")
+            continue
+        want, got = r
+        eq = sum(1 for a, b in zip(want, got) if a == b)
+        tot, same = tot + len(want), same + eq
+        if eq < share * len(want) or len(got) != len(want):
+            bad.append(f"{name}: {eq} of {len(want)} notes equal, {len(got)} written")
+    if not tot:
+        return skip("; ".join(unread[:3]) or "no measurable given entry")
+    sh = same / tot
+    return R(rnd(sh), share, fail=bool(bad), items=(bad + unread)[:12] or None,
+             note=f"{len(g) - len(unread)} given line(s) compared" + (f", {len(unread)} not readable" if unread else ""))
 
 
 @check("melody.notes_only")

@@ -118,7 +118,10 @@ Porting a v1 track (V2 7.6; engine/v2/port.py)
         composition is split into layers and its units pass and lock by the port, `next` starts at the first sound
         unit (--rerun: those units keep the v1 layers but run again on them). Both: no v1 instrument, performance,
         detail, mix or master is carried over (palette keeps track names and roles). A later step changes a ported
-        unit through `request ... --lock` naming the port lock, as for any lock.
+        unit through `request ... --lock` naming the port lock, as for any lock. Composition: the v1 lead lines are
+        declared given (brief.given, locked): melody.given_intact guards them, the composed-line checks leave them out
+  port-given S                     a composition port made before that (030): declare its kept v1 lead lines given
+        now (those still as v1 wrote them; the changed ones stay composed). A reopening does it by itself
 
 Lead modes (V2 9; engine/v2/leadmode.py)
   lead-check S [--render] [--no-wait]   the lead mode against the layers; in vocal_ready also
@@ -666,6 +669,20 @@ def cmd_port(a):
     return 0
 
 
+def cmd_port_given(a):
+    sdir = _sess(a)
+    st = SS.load_state(sdir)
+    if st.get("current"):
+        raise PT.PortError(f"step '{st['current']['unit']}' is open: finish it first")
+    g = PT.declare_given(sdir, st)
+    SS.save_state(sdir, st)
+    print(f"given (brief.given, locked in ledger block #{g.get('ledger_block', '-')}): "
+          f"{', '.join(g['lines']) or 'no line is still as v1 wrote it'}")
+    if g["changed"]:
+        print(f"  changed since the port, measured as composed: {', '.join(g['changed'])}")
+    return 0
+
+
 def cmd_reopen(a):
     sdir = _sess(a)
     brief = a.brief
@@ -680,6 +697,8 @@ def cmd_reopen(a):
     print(f"pass {r['n']} ({r['kind']}) opened at {r['unit']}: runs {', '.join(r['units'])} (cap {r['cap']} steps); "
           f"released {', '.join(r['released']) or 'no locks'} (ledger block #{r['ledger_block']})")
     print(r["frozen"])
+    for u, failed in (r.get("fill") or {}).items():
+        print(f"  kept by the port, failing its checks, runs first to fill in: {u} ({', '.join(failed)})")
     print(f"next: python3 tools/v2.py next {os.path.basename(sdir)}")
     return 0
 
@@ -1049,6 +1068,9 @@ def main(argv=None):
                                    "instead of passing them (comma-separated, e.g. parts,form)")
     p.add_argument("--root")
     p.set_defaults(fn=cmd_port)
+    p = sess(sub.add_parser("port-given", help="a composition port made before the port declared its kept v1 lead "
+                                               "lines given: declare them now (brief.given, locked)"))
+    p.set_defaults(fn=cmd_port_given)
     p = sess(sub.add_parser("passes", help="the track's passes"))
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_passes)

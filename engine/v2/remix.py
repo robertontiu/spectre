@@ -26,7 +26,8 @@ reviewed and logged in the ledger as in the first make. A v1 track is ported ins
       3. appends the pass to v2.json `passes`: {n, kind, unit, units, reason, base, cap, render, released, brief,
          frozen, by, at}; its hard cap is 2 x its units (the section 12 factor applied to the pass);
       4. records a scorecard `reopen` entry (from: who asked, the reason, the pass in the note).
-      A ported track (composition mode): the units the port passed that have not run since run their error checks
+      A ported track (composition mode) ported before the port declared the kept v1 lead lines given: they are
+      declared first (port.declare_given: brief.given, locked in a port ledger block). Then the units the port passed that have not run since run their error checks
       again (port.recheck_kept); a failing one becomes a fill-in unit, as at a new port, and runs first in the pass
       (pass `fill`; the pass's cap counts it). 030 was ported before the port checked its kept units: Brief and Song
       stayed 'ported, runs 0' with brief.fields, harmony.chart_complete and song.forms_and_sketch failing.
@@ -110,6 +111,10 @@ def reopen(sdir, unit, reason, new_version=False, render=None, brief=None, by="o
         if kind == "remaster":
             raise RemixError("a remaster changes the master layer only: a new engine changes the instruments' sound, "
                              "so it needs a pass that renders again from mix (a remix) or earlier")
+    given = None
+    if (st.get("port") or {}).get("mode") == "composition" and "given" not in st["port"]:
+        # ported before the port declared the kept v1 lead lines given (030): declare them now, before the checks
+        given = PT.declare_given(sdir, st, wf)
     L = LG.load(SS.paths(sdir)["ledger"])
     gone = LG.released(L)
     rel = [lk["id"] for b in L["blocks"] if b.get("unit") in units and b.get("step") not in ("resolver", "reopen")
@@ -135,6 +140,9 @@ def reopen(sdir, unit, reason, new_version=False, render=None, brief=None, by="o
     # a ported track: the units the port kept and passed run their error checks again; a failing one becomes a
     # fill-in unit that runs first, as at a new port (030 was ported before the port checked them, f3537e3)
     fill = PT.recheck_kept(sdir, st, wf, skip=units)
+    if given:
+        dec.append(f"the kept v1 lead lines declared given (ledger block {given.get('ledger_block', '-')}): "
+                   f"{', '.join(given['lines']) or 'none still as v1 wrote them'}"[:400])
     if fill:
         dec.append("kept by the port but failing their checks, run first to fill in: "
                    + "; ".join(f"{u} ({', '.join(c)})" for u, c in fill.items()))
