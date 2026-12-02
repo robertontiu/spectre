@@ -495,3 +495,58 @@ def test_engine_1_projects_keep_their_sound():
     assert "_fix" not in pre1 and pre1 == B.effective_preset(B.definitions()[did], None, {"type": "bank", "def": did})
     pre2 = B.prepare_project(dict(json.loads(json.dumps(P1)), engine=2))["tracks"]["g"]["inst"]["_preset"]
     assert pre2.get("_fix"), did
+
+
+# ---------------------------------------------------------------- retro 030 G11: scoop and bend lengths per note
+def test_scoop_and_bend_length_token():
+    """`scoop-1~0.04` reaches the note's pitch (within 5 cents) by 0.05 s, the default scoop only by 0.09 s;
+    `bend-2@0.05~0.08` holds the picked pitch for 0.05 s and is on pitch at 0.13 s; `fall-3~0.1` leaves over the last
+    0.1 s. Without a suffix every curve is the one the constants drew before; the wheel messages follow the token; an
+    unknown suffix on a bank track fails validate (it was ignored with a render warning)."""
+    import numpy as np
+    import bank as B
+    from v2 import layers as LY
+    PI = B.PITCH
+    rc = lambda x: 0.5 - 0.5 * np.cos(np.pi * np.clip(x, 0.0, 1.0))
+
+    def cents_at(tok, s, dur=1.2):
+        t, y = B.pitch_curve(B.pitch_arts([tok]), 64, dur)
+        return abs(y[np.argmin(abs(t - s))]) * 100
+    assert cents_at("scoop-1~0.04", 0.05) < 5 and cents_at("scoop-1", 0.05) > 5
+    assert cents_at("scoop-1", 0.09) < 5
+    assert cents_at("scoop-0.5~0.04", 0.02) > 10
+    assert cents_at("bend-2@0.05~0.08", 0.04) > 199 and cents_at("bend-2@0.05~0.08", 0.13) < 1
+    assert cents_at("bend-2", 0.13) > 5 and cents_at("bend-2~0.08", 0.115) < 1      # the 0.03 s wait is kept
+    t, y = B.pitch_curve(B.pitch_arts(["fall-3~0.1"]), 64, 1.2)
+    assert np.abs(y[t < 1.095]).max() < 1e-9 and abs(y[-1] + 3) < 1e-6
+    # without a suffix: exactly the curves the constants drew before (no existing render moves)
+    t = np.arange(0.0, 1.2 + 1e-9, PI["step_s"])
+    old = {"scoop-2": -2 * (1 - rc(t / PI["scoop_s"])),
+           "bend": -1 * (1 - rc((t - PI["bend_wait_s"]) / PI["bend_s"])),
+           "doit+2": 2 * rc((t - (1.2 - PI["fall_s"])) / PI["fall_s"])}
+    for tok, want in old.items():
+        assert np.array_equal(B.pitch_curve(B.pitch_arts([tok]), 64, 1.2)[1], want), tok
+    # the pitch-wheel messages carry the shorter scoop: back at the note's wheel value by 0.05 s
+    inst, d = {"type": "bank", "def": "t", "_preset": {}}, {"kind": "tonal", "range": ["A0", "C8"]}
+
+    def wheel(tok):
+        ms = B.messages("x", inst, d, [dict(t=0.0, midi=64, dur=1.0, vel=0.8, art=[tok])], 120, 44100 * 2)
+        pw = [(m[0], m[2]) for m in ms if m[1] == "pw"]
+        return [v for n, v in pw if n <= int(0.05 * 44100)][-1], pw[-1][1]
+    (short, end_s), (dflt, end_d) = wheel("scoop-1~0.04"), wheel("scoop-1")
+    assert short == end_s and dflt != end_d, (short, end_s, dflt, end_d)
+    # validate: an unknown suffix on a bank track is an error; on another instrument it is not the bank's to read
+    L = {"palette": {"tracks": {"gtr": {"inst": {"type": "bank", "def": "x"}, "role": "lead"},
+                                "sx": {"inst": {"type": "sax"}}}},
+         "melody": {"patterns": {"a": {"bars": 1, "gtr": "0:E4:4/scoop-1~0.04 4:G4:4/bend-2@0.05~0.08"}}},
+         "performance": {"articulate": {"a": {"gtr": {"0": {"art": ["scoop-1~0.04", "vib+30@0.4~0.3"]}}}}}}
+    assert LY.pitch_art_errors(L) == []
+    L["melody"]["patterns"]["a"]["gtr"] = "0:E4:4/scoop-1@0.1 4:G4:4"
+    L["performance"]["articulate"]["a"]["gtr"]["0"]["art"] = ["scoop~fast"]
+    errs = LY.pitch_art_errors(L)
+    assert len(errs) == 2 and "scoop-1@0.1" in errs[0] and "scoop~fast" in errs[1], errs
+    errs, _ = LY.validate(dict(L, form={"arrangement": [{"name": "s", "bars": 1, "play": ["a"]}]}))
+    assert any("scoop~fast" in e for e in errs), errs
+    L["melody"]["patterns"]["a"] = {"bars": 1, "sx": "0:E4:4/scoop-1@0.1"}
+    L["performance"]["articulate"] = {}
+    assert LY.pitch_art_errors(L) == []

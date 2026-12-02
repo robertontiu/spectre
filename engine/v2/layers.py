@@ -477,6 +477,7 @@ def validate(layers, tempo_layer=None, bass=None, complete=False):
                                                      f"pattern '{p}'")
             for msg in _articulate({key: pats[p]}, {key: by}, charts, dry=True, under={key: plain.get(p)}):
                 (errs if complete else warns).append(f"performance: {msg}")
+    errs += pitch_art_errors(layers)
     if bass:
         pal_t = layers.get("palette", {}).get("tracks") or {}
         bt = bass_tracks(layers.get("palette", {}))
@@ -499,6 +500,44 @@ def validate(layers, tempo_layer=None, bass=None, complete=False):
 
 
 # ---------------------------------------------------------------- articulate
+
+def pitch_art_errors(layers):
+    """A pitch move (scoop, bend, fall, doit, g, vib) on a bank track whose token the wheel cannot read (an unknown
+    suffix: engine/bank.py `pitch_art_problem`); at render it was ignored with a warning (retro 030 G11)."""
+    pal = layers.get("palette", {}).get("tracks") or {}
+    bank = {t for t, tr in pal.items() if isinstance(tr, dict) and (
+        _inst_type(tr) == "bank" or any(((x or {}).get("inst") or {}).get("type") == "bank"
+                                        for x in tr.get("layers") or []))}
+    if not bank:
+        return []
+    import bank as BK
+    errs = []
+    for ly in PATTERN_LAYERS:
+        for p, pat in (layers.get(ly, {}).get("patterns") or {}).items():
+            for t, part in (pat if isinstance(pat, dict) else {}).items():
+                spec = part.get("notes") if isinstance(part, dict) else part
+                if t not in bank or not isinstance(spec, str) or ":" not in spec:
+                    continue
+                for tok in spec.split():
+                    try:
+                        arts = parse_token(tok)["art"] or []
+                    except LayerError:
+                        continue
+                    for a in arts:
+                        why = BK.pitch_art_problem(a)
+                        if why:
+                            errs.append(f"{ly}: pattern '{p}' track '{t}' note '{tok}': {why}")
+    for p, by in (layers.get("performance", {}).get("articulate") or {}).items():
+        for t, steps in (by or {}).items():
+            if t not in bank:
+                continue
+            for key, ch in (steps or {}).items():
+                for a in (ch or {}).get("art") or []:
+                    why = BK.pitch_art_problem(str(a))
+                    if why:
+                        errs.append(f"performance: articulate.{p}.{t}.{key}: {why}")
+    return errs
+
 
 ARTIC_KEYS = ("vel", "len", "accent", "soft", "glide", "art", "shift")
 
