@@ -122,6 +122,9 @@ def listen(a, renders):
     if not os.path.exists(mp):  # e.g. vNNN.master.wav: use the render's own meta
         mp = latest.replace(".master.wav", ".meta.json").replace(".premaster.wav", ".meta.json")
     meta = json.load(open(mp))
+    import meters
+    if meters.wanted(a):  # the agents' hand measurements: levels, peak bars, contour, ring at a frequency
+        return meters.run(a, renders, latest, meta)
     if getattr(a, "intonation", False):  # stems, note by note, by YIN (engine/intonation.py)
         import intonation
         return intonation.run(a, renders, latest, meta)
