@@ -1139,3 +1139,12 @@ def test_review_pack_lists_the_steps_views():
         assert any(v.endswith("renders/views/form/energy_curve.json") for v in PK.review_pack(s.sdir, "form")["views"])
     finally:
         s.close()
+
+
+def test_review_pack_shows_a_long_layer_whole():
+    from v2 import packs as PK
+    big = {"tracks": {f"t{i}": {"_": "x" * 300, "inst": {"type": "piano"}} for i in range(100)}}   # ~40k indented
+    t = "\n".join(PK._layer_text(big, "palette"))
+    assert json.loads(t) == big                                     # compact, whole, no silent cut
+    huge = {"x": "y" * (PK.LAYER_CHARS + 10)}
+    assert "read the rest in the session's project/palette.json" in PK._layer_text(huge, "palette")[-1]

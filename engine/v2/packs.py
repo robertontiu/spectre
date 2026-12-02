@@ -358,7 +358,7 @@ def review_md(p, inline=False):
         L += [f"- {json.dumps(r, ensure_ascii=False)}" for r in p["change_records"]] or ["- none"]
     L += ["", "## The output: the unit's layers", ""]
     for ly, data in p["output"].items():
-        L += [f"### {ly}.json", "", "```json", json.dumps(data, indent=1, ensure_ascii=False)[:20000], "```", ""]
+        L += [f"### {ly}.json", "", "```json", *_layer_text(data, ly), "```", ""]
     L += ["## Its ledger block", "", "```json", json.dumps(p["ledger_block"], indent=1, ensure_ascii=False), "```", "",
           f"## Mechanical checks (registry: {p['registry']}; warns are context, not verdicts)", ""]
     L += [f"- {c['id']}: {c['result']}" + (f" ({c['severity']})" if c.get("severity") else "")
@@ -447,3 +447,17 @@ def holistic_pack(sdir, inline=False):
 
 def holistic_md(p, inline=False):
     return step_md(p, inline).replace("# Step: holistic", "# Holistic pass (before master)", 1)
+
+
+LAYER_CHARS = 60000   # a reviewed layer longer than this, even compact, is cut, and the cut says so
+
+
+def _layer_text(data, ly):
+    """A reviewed layer whole: indented, or compact when long; never silently cut (a reviewer judges all of it)."""
+    t = json.dumps(data, indent=1, ensure_ascii=False)
+    if len(t) > 20000:
+        t = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    if len(t) <= LAYER_CHARS:
+        return [t]
+    return [t[:LAYER_CHARS], f"... cut at {LAYER_CHARS} characters: read the rest in the session's project/{ly}.json"]
+
