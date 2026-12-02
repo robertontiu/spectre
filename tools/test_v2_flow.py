@@ -1606,5 +1606,10 @@ def test_a_measured_check_carries_its_time():
         assert isinstance(r["secs"], float) and r["secs"] >= 0
         from v2 import times as TM
         assert any(x["kind"] == "check" and x["id"] == "brief.fields" for x in TM.load(s.sdir))
+        from v2 import scorecard as SC   # step-end records the time on the scorecard (030 pass 2 groove step-end
+        S = {"entries": []}               # raised "unknown scorecard field 'secs'")
+        SC.add(S, kind="check", unit="brief", step="brief", role="tool", id="brief.fields", result="pass",
+               secs=r["secs"], cached=True)
+        assert S["entries"][-1]["secs"] == r["secs"] and S["entries"][-1]["cached"] is True
     finally:
         s.close()

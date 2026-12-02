@@ -27,7 +27,7 @@ import os
 
 KINDS = ("step", "check", "review", "reopen", "ruling", "ownership", "ledger", "retro", "port")
 FIELDS = ("kind", "at", "step", "unit", "model", "role", "round", "id", "result", "value", "threshold", "items",
-          "note", "from", "reason", "lock", "tokens_in", "tokens_out", "cost_usd", "version", "method")
+          "note", "from", "reason", "lock", "tokens_in", "tokens_out", "cost_usd", "version", "method", "secs", "cached")
 ROLES = ("creative", "reviewer", "resolver", "tool")
 
 
