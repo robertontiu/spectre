@@ -226,3 +226,57 @@ def store(ctx, cid, step, eff, r, deps):
         os.replace(tmp, p)
     except Exception as ex:                       # the cache never breaks a check run
         print(f"check cache: not stored for {cid}: {type(ex).__name__}: {ex}", file=sys.stderr)
+
+
+# ---------------------------------------------------------------------- window renders shared between runs
+MEMO_KEEP = 12                        # entries per name: the last few projects measured
+
+
+def file_digest(path):
+    """sha256 of a file's bytes (20 hex), memoized on (path, size, mtime)."""
+    k = (path, tuple(_stat(path) or ()))
+    if k not in _FILE_SHA:
+        h = hashlib.sha256()
+        with open(path, "rb") as f:
+            for b in iter(lambda: f.read(1 << 20), b""):
+                h.update(b)
+        _FILE_SHA[k] = h.hexdigest()[:20]
+    return _FILE_SHA[k]
+
+
+_FILE_SHA = {}
+
+
+def render_memo(ctx, name, key, fn):
+    """fn() -> a JSON value, computed once per (name, key, code version) and kept in sdir/.v2/checks/memo/<name>/.
+    For a measurement on an in-process render of the current render's project (a window render the checks run):
+    every render starts from a fresh process's state (studio.reset_render_state, 2026-12-02), so the result is a
+    function of the project file and the window alone. The key is the project file's digest, the window and the
+    measurement's settings; a later run (step-end, an invalidation run, holistic.no_regression, a re-render of the
+    same project) reads it back instead of rendering again. Off with SPECTRE_CHECK_CACHE=0; the value goes through a
+    JSON round trip on both paths, so a hit and a fresh run return the same thing."""
+    if not ctx.sdir or not enabled():
+        return normal(fn())
+    d = os.path.join(ctx.sdir, ".v2", "checks", "memo", name)
+    p = os.path.join(d, _digest([FORMAT, name, key, code_version()]) + ".json")
+    try:
+        with open(p) as f:
+            v = json.load(f)["v"]
+        os.utime(p)
+        return v
+    except (OSError, ValueError, KeyError):
+        pass
+    v = normal(fn())
+    try:
+        os.makedirs(d, exist_ok=True)
+        tmp = f"{p}.{os.getpid()}.tmp"
+        with open(tmp, "w") as f:
+            json.dump({"key": key, "v": v, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, f,
+                      default=plain)
+        os.replace(tmp, p)
+        old = sorted((os.path.getmtime(os.path.join(d, x)), x) for x in os.listdir(d) if x.endswith(".json"))
+        for _, x in old[:-MEMO_KEEP]:
+            os.remove(os.path.join(d, x))
+    except Exception as ex:                       # the cache never breaks a check run
+        print(f"check cache: {name} not stored: {type(ex).__name__}: {ex}", file=sys.stderr)
+    return v

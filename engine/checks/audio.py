@@ -586,28 +586,40 @@ def vocal_window(ctx, step, p):
 # ====================================================================== stems by band (an in-process window render)
 def stem_bands(ctx, section=None):
     """{stem: 28 third-octave powers} of the peak (or named) section, from a window render of the render's project
-    (the same hook as listen --clarity)."""
+    (the same hook as listen --clarity). Kept between runs per project file and window (cache.render_memo)."""
     def f():
         import json
         import clarity as CL
         import studio as ST
+        from . import cache as CC
         rr = ctx.render
-        P = json.load(open(rr["project"]))
-        meta = ctx.meta()
-        lv = CL.section_levels(meta)
-        secs = meta["sections"]
-        s = next((x for x in secs if x["name"] == section), None) or max(secs, key=lambda x: lv[x["name"]])
+        s = window_section(ctx, section)
         t0, t1 = s["start"], s["end"]
-        pre = 2 * 4 * 60.0 / P["bpm"]
-        off = max(0.0, t0 - pre)
-        a0, a1 = int(round((t0 - off) * 44100)), int(round((t1 - off) * 44100))
-        out = {}
 
-        def hook(name, st):
-            out[name] = CL.band_power(((st[0, a0:a1] + st[1, a0:a1]) * 0.5).astype(np.float32)).sum(1)
-        ctx_quiet(lambda: ST.render(P, window=(t0, t1), stem_hook=hook, pre_roll=pre))
-        return {"section": s["name"], "bands": out}
+        def run():
+            P = json.load(open(rr["project"]))
+            pre = 2 * 4 * 60.0 / P["bpm"]
+            off = max(0.0, t0 - pre)
+            a0, a1 = int(round((t0 - off) * 44100)), int(round((t1 - off) * 44100))
+            out = {}
+
+            def hook(name, st):
+                out[name] = CL.band_power(((st[0, a0:a1] + st[1, a0:a1]) * 0.5).astype(np.float32)).sum(1)
+            ctx_quiet(lambda: ST.render(P, window=(t0, t1), stem_hook=hook, pre_roll=pre))
+            return out
+        out = CC.render_memo(ctx, "stem_bands", [CC.file_digest(rr["project"]), t0, t1], run)
+        return {"section": s["name"], "bands": {k: np.asarray(v, dtype=np.float32) for k, v in out.items()}}  # band_power's
     return ctx._once(("stem_bands", section), f)
+
+
+def window_section(ctx, section=None):
+    """The render's section named `section`, else its loudest (clarity.section_levels of the render's meta): the
+    window the in-process window renders measure."""
+    import clarity as CL
+    meta = ctx.meta()
+    lv = CL.section_levels(meta)
+    secs = meta["sections"]
+    return next((x for x in secs if x["name"] == section), None) or max(secs, key=lambda x: lv[x["name"]])
 
 
 def ctx_quiet(fn):

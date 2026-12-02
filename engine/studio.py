@@ -1009,13 +1009,16 @@ def _state_key():
     """The carried state, as key material (the random streams' states, the washes' contents and positions)."""
     wash = {repr(k): (list(v) if k and k[0] == "_i" else [_arr_sig(a) for a in v]) for k, v in I._WASH.items()}
     ag = {repr(k): g.bit_generator.state for k, g in getattr(I, "_AG_RNG", {}).items()}
-    return [type(I.RNG.bit_generator).__name__, I.RNG.bit_generator.state, wash, ag]
+    key = [type(I.RNG.bit_generator).__name__, I.RNG.bit_generator.state, wash, ag]
+    if I._HC_CALLS:  # the hand claps' call counts (only once a clap has played: other keys stay as they were)
+        key.append(sorted((repr(k), v) for k, v in I._HC_CALLS.items()))
+    return key
 
 
 def _state_snap():
     return dict(wash={k: (len(v), v[0] if k and k[0] == "_i" else None) for k, v in I._WASH.items()},
                 ag={k: g.bit_generator.state for k, g in getattr(I, "_AG_RNG", {}).items()},
-                warned=set(_WARNED), hcw=set(getattr(I, "_HC_WARNED", ())))
+                hc=dict(I._HC_CALLS), warned=set(_WARNED), hcw=set(getattr(I, "_HC_WARNED", ())))
 
 
 def _state_delta(snap):
@@ -1026,7 +1029,8 @@ def _state_delta(snap):
             wash[k] = list(v)
     ag = {k: g.bit_generator.state for k, g in getattr(I, "_AG_RNG", {}).items()
           if snap["ag"].get(k) != g.bit_generator.state}
-    return dict(rng=I.RNG.bit_generator.state, wash=wash, ag=ag, warned=_WARNED - snap["warned"],
+    hc = {k: v for k, v in I._HC_CALLS.items() if snap["hc"].get(k) != v}
+    return dict(rng=I.RNG.bit_generator.state, wash=wash, ag=ag, hc=hc, warned=_WARNED - snap["warned"],
                 hcw=set(getattr(I, "_HC_WARNED", ())) - snap["hcw"])
 
 
@@ -1039,9 +1043,34 @@ def _state_apply(d):
         if g is None:
             g = I._AG_RNG[k] = np.random.default_rng(int(k[1]))
         g.bit_generator.state = st
+    I._HC_CALLS.update(d.get("hc") or {})
     _WARNED.update(d["warned"])
     if d["hcw"]:
         I._HC_WARNED.update(d["hcw"])
+
+
+# ------------------------------------------------------------------ render state (2026-12-02)
+# Every render starts from the state a fresh process starts from, so a render's audio never depends on what the same
+# process rendered before it (a check run after another check, an invalidation run that runs fewer checks). Reset:
+# the shared random stream (instruments.RNG, from its import seed), the state carried from track to track (the
+# cymbal washes, the hand-clap call counts, the acoustic guitar's named streams) and the memo caches whose value is
+# not a pure function of their key (keyed by a rounded value but computed from the exact one: the first caller in a
+# process fixed the value). Caches keyed by everything they are computed from (wavetables, IRs from a seed, the
+# 909/techno ROM sounds) stay: they are only faster.
+_IMPURE_CACHES = (("instruments", "_AC_BODY"), ("jazz", "_PCACHE"), ("jazz", "_ARCH"), ("jazz", "_PROOM"),
+                  ("orchestra", "_ENV_CACHE"), ("violin", "_BODY"))
+
+
+def reset_render_state():
+    """Put the process state every render reads back to a fresh process's (render() calls it first)."""
+    I.RNG = np.random.default_rng(I.RNG_SEED)
+    I._WASH.clear()
+    I._HC_CALLS.clear()
+    I._AG_RNG.clear()
+    for mod, name in _IMPURE_CACHES:
+        m = sys.modules.get(mod)
+        if m is not None and hasattr(m, name):
+            getattr(m, name).clear()
 
 
 def _cached_stage(C, key, label, run):
@@ -1051,9 +1080,14 @@ def _cached_stage(C, key, label, run):
     hit = C.get(key, label)
     if hit is not None:
         arrays, meta = hit
-        _state_apply(pickle.loads(arrays.pop("_state").tobytes()))
-        SC.replay(meta.pop("_log", None))
-        return arrays, meta
+        d = pickle.loads(arrays.pop("_state").tobytes())
+        if "hc" in d:  # an entry stored before the clap counts were carried (2026-12-02) is run again
+            _state_apply(d)
+            SC.replay(meta.pop("_log", None))
+            return arrays, meta
+        if C.hits and C.hits[-1] == label:
+            C.hits.pop()
+            C.misses.append(label)
     snap = _state_snap()
     t0 = time.time()
     with SC.Capture() as cap:
@@ -1617,6 +1651,7 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
     `quick_master=False` stops at the premaster and returns it as a window render does (meta with `_premaster`, no
     quick master; the ears' clarity reads the premaster only)."""
     t_start = time.time()
+    reset_render_state()
     P, hand, (events, holds, sections, total) = performed(P)
     whole, offset = None, 0.0
     if window is not None:

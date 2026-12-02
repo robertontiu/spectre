@@ -9,7 +9,8 @@ from scipy import signal
 import oversample as OS
 
 SR = 44100
-RNG = np.random.default_rng(1234)
+RNG_SEED = 1234  # the shared stream's seed: studio.reset_render_state() restarts RNG from it before every render
+RNG = np.random.default_rng(RNG_SEED)
 
 
 def _t(n):

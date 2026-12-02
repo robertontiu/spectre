@@ -438,7 +438,13 @@ def aliasing(ctx, step, p):
             if r:
                 out[f"{t} ({typ} amp)"] = r
         return sec, out
-    sec, out = ctx._once(("aliasing", tuple(sorted(nl)), tuple(posts), k), f)
+
+    def g():  # kept between runs per project file and window (cache.render_memo)
+        from . import cache as CC
+        s = A.window_section(ctx)
+        return CC.render_memo(ctx, "aliasing", [CC.file_digest(ctx.render["project"]), s["start"], s["end"],
+                                                sorted(nl), list(posts), k, p.get("spl", 75)], f)
+    sec, out = ctx._once(("aliasing", tuple(sorted(nl)), tuple(posts), k, p.get("spl", 75)), g)
     if not out:
         return na("no nonlinear stage sounds in the loudest section")
     val = {o: {"nmr_db": rnd(v[0], 1), "p90_db": rnd(v[1], 1)} for o, v in out.items()}
