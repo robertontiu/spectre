@@ -478,6 +478,7 @@ def symbols_valid(ctx, step, p):
 
 @check("harmony.no_voicings")
 def no_voicings(ctx, step, p):
+    from hand import parse_chord
     H = ctx.layer("harmony")
     bad = []
     for name, s in (H.get("charts") or {}).items():
@@ -486,7 +487,11 @@ def no_voicings(ctx, step, p):
             continue
         for tok in s.split():
             sym = tok.rsplit(":", 1)[0]
-            if re.search(r"[A-G][#b]?-?\d$", sym) and not re.search(r"(6|7|9|11|13)$", sym):
+            if not re.search(r"[A-G][#b]?-?\d$", sym):
+                continue
+            try:   # a symbol the hand parses as a chord is a chord (A5 is a power chord, C6/C7/C9 extensions)
+                parse_chord(sym)
+            except ValueError:
                 bad.append(f"{name}: {tok} (octave-specific)")
     allow = p.get("bass_voice")
     if allow is None:  # the genre's bass home decides: a workflow with the bass in Harmony writes it here (caroling)

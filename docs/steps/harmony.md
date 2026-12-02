@@ -84,7 +84,7 @@ The control gave the whole chart, so 024-027 say nothing about writing one. They
 |---|---|---|---|---|
 | `harmony.chart_complete` | every bar of each declared section form covered (whole bars of the chart's metre: [README.md](README.md) "Metre"); key and mode present per section; lengths sum | error | [R S1] | R1 |
 | `harmony.symbols_valid` | every symbol parses with the engine's chord parser | error | [R S80] | R2 |
-| `harmony.no_voicings` | the layer has no octave-specific chords, no per-instrument fields, no notes; where the workflow's bass home is Harmony (or `bass_voice` is set), one monophonic line on one bass track is allowed | error | [R S1] | R3 |
+| `harmony.no_voicings` | the layer has no octave-specific chords (a symbol the hand parses as a chord is one: `A5` is a power chord, `A4` a note), no per-instrument fields, no notes; where the workflow's bass home is Harmony (or `bass_voice` is set), one monophonic line on one bass track is allowed | error | [R S1] | R3 |
 | `harmony.rhythm` | share of chord onsets on the strong positions (unmarked ones); changes per bar of the metre | 100% of unmarked onsets on beats 1 or 3 in 4/4, on the group starts in another metre (`strong_by_metre` sets a genre's own); at most 2 changes per bar; error and warn | sourced tendency, hand-tuned values | R4 |
 | `harmony.phrase_grid` | each section form's bar count, in bars of its metre, modulo the phrase unit | multiple of 4; warn | hand-tuned | R5 |
 | `melody.chord_fit` | share of melody notes on strong beats that are chord tones or allowed tensions of the chord sounding there | at least 70%; warn | hand-tuned | R6 |

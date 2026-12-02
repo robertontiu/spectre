@@ -217,6 +217,22 @@ def test_contour_dynamics_keep_the_sections():
     assert max(abs(v) for v in dn.values()) > 1.5, dn       # the gap the setting closes
 
 
+# ---------------------------------------------------------------- 030 G4: power chords are chords
+def test_no_voicings_passes_power_chords():
+    """harmony.no_voicings reads a symbol the hand parses as a chord as a chord: 'A5' is a power chord, not the note
+    A in octave 5 (030: E5/A5/B5 charts failed as octave-specific); a note token still fails."""
+    nv = RG.get("harmony.no_voicings").fn
+
+    def run(chart):
+        L = {"brief": {"genre": "pop_rock"}, "harmony": {"charts": {"A": chart}}}
+        return nv(Ctx(None, layers=L, genre="pop_rock"), "harmony", {"bass_voice": True})
+    r = run("E5:16 A5:16 B5:16 C6:16 G7:16 D9:16")
+    assert not r["fail"], r
+    for tok in ("A4:16", "C#3:8", "Bb-1:16"):
+        r = run(f"E5:16 {tok}")
+        assert r["fail"] and r["items"] == [f"A: {tok} (octave-specific)"], r
+
+
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))
