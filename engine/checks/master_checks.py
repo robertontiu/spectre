@@ -209,6 +209,12 @@ def trial_args(ctx):
     return g, st, {k: rel[k] for k in TRIAL_FLAGS if rel.get(k) is not None}
 
 
+# The trial's cached JSON (.v2/checks/<ver>/trial_master/) is keyed by this version as well as the settings: version
+# 2 (2026-12-02) added the phone check of the trial's output, so a version-1 trial on disk (no `phone`) is run again
+# instead of being read back and judged without it.
+TRIAL_VERSION = 2
+
+
 def trial_master(ctx, g, st, ov):
     """Run engine/master.py --trial on the render's premaster (after waitfree.sh master), cached per render and
     settings in .v2/checks/<ver>/trial_master/. Returns (result dict or None, error text or None)."""
@@ -218,7 +224,7 @@ def trial_master(ctx, g, st, ov):
     import sys
     from .ctx import ENGINE, REPO
     r = ctx.render
-    key = hashlib.sha1(json.dumps([g, st, ov], sort_keys=True).encode()).hexdigest()[:10]
+    key = hashlib.sha1(json.dumps([TRIAL_VERSION, g, st, ov], sort_keys=True).encode()).hexdigest()[:10]
     if ("trial_master", key) in ctx.c:
         return ctx.c[("trial_master", key)]
     d = os.path.join(ctx.sdir or "", ".v2", "checks", r["ver"], "trial_master")
@@ -245,10 +251,12 @@ def trial_master(ctx, g, st, ov):
 
 @check("mix.trial_master", needs=("render",))
 def trial_master_check(ctx, step, p):
-    """The genre's master chain run on the premaster (engine/master.py `trial`): the limiter's gain reduction and the
-    EQ bands at their limit, judged with the master step's own thresholds and severities (`master.limiter_gr`,
-    `master.eq_at_limit`, as the genre and strand set them), so the mix hears what the master will do before it
-    hands over."""
+    """The genre's master chain run on the premaster (engine/master.py `trial`): the limiter's gain reduction, the
+    EQ bands at their limit and the phone check of the trial's output, judged with the master step's own thresholds
+    and severities (`master.limiter_gr`, `master.eq_at_limit`, `phone.top_end`, as the genre and strand set them), so
+    the mix hears what the master will do before it hands over. The phone reading is the master's `phone.out` notes
+    (the same measure and limits as `phone.top_end` at the master): 029's premaster passed phone.top_end at +5.0 dB
+    and its master failed it at +7.1 after the EQ's capped +2 dB boost at 5-8 kHz."""
     from . import config
     if ctx.render is None:
         return {"fail": True, "note": A.NO_RENDER}
@@ -274,10 +282,25 @@ def trial_master_check(ctx, step, p):
     if gr is not None and gr > gl and el["severity"] != "off":
         (hard if el["severity"] == "error" else soft).append(
             f"limiter {gr} dB over the {gl} dB of the {path} path (master.limiter_gr): tame the peaks in the mix")
+    ep = config.effective("phone.top_end", "master", ctx.genre, ctx.strand)
+    ph = t.get("phone")
+    if ep["severity"] != "off":
+        if not isinstance(ph, dict):   # a trial from before the phone reading: never a silent pass
+            (hard if ep["severity"] == "error" else soft).append(
+                "the trial master has no phone reading (an older trial): run the check again")
+        else:
+            for n in ph.get("notes") or []:
+                (hard if ep["severity"] == "error" else soft).append(
+                    f"trial master on a phone: {n} (phone.top_end at the master): tame the top end in the mix")
+    ph = ph if isinstance(ph, dict) else {}
+    ww = ph.get("worst_window") or {}
     s = t.get("settings") or {}
     return R({"limiter_gr_db": gr, "eq_at_limit": lim, "eq_not_counted": low,
-              "lufs": (t.get("out") or {}).get("lufs")},
-             {"limiter_max_db": gl, "eq_min_hz": eg["params"].get("min_hz") or 0}, fail=bool(hard),
+              "lufs": (t.get("out") or {}).get("lufs"), "phone_air_excess_db": ph.get("air_excess_db"),
+              "phone_worst_s": ww.get("start_s"), "phone_worst_excess_db": ww.get("air_excess_db"),
+              "phone_flatness": ph.get("flatness_4_16k")},
+             {"limiter_max_db": gl, "eq_min_hz": eg["params"].get("min_hz") or 0, "phone": "listen --phone notes"},
+             fail=bool(hard),
              soft=bool(soft), items=hard + soft,
              note=f"trial master: {g}" + (f", strand {st}" if st else "") + f", {s.get('lufs')} LUFS, "
                   f"{s.get('tp')} dBTP, dynamics {path}" + (f"; release overrides {ov}" if ov else "")

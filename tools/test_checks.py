@@ -931,6 +931,73 @@ def test_mix_trial_master_reads_the_master_limits(monkeypatch, tmp_path):
     assert r2["value"]["limiter_gr_db"] < r["value"]["limiter_gr_db"] - 3, (r, r2)
 
 
+def _top_burst_premaster(cut_db, burst_db, dur=24, seed=5):
+    """A tone complex on the jazz_combo target (12 partials per third octave, so the 4-16 kHz content is tonal, not
+    hiss), its 5-11 kHz `cut_db` under the target for the whole track (the master's EQ boosts it, capped at +2 dB),
+    and a 3 s burst at 6-9 s that lifts the 6-10.5 kHz bands by `burst_db`: a loudest-hiss moment on a phone."""
+    import numpy as np
+    from scipy.ndimage import uniform_filter1d
+    import master as MA
+    sr, n = 44100, dur * 44100
+    rng = np.random.default_rng(seed)
+    t = np.arange(n) / sr
+    body, burst = np.zeros(n), np.zeros(n)
+    for f, g in zip(MA.THIRD, MA.target_curve(MA.THIRD, "jazz_combo")):
+        if f < 30 or f > 14000:
+            continue
+        a = 10 ** ((g - (cut_db if 5000 <= f <= 11000 else 0)) / 20) / np.sqrt(12)
+        for fr in f * 2 ** rng.uniform(-1 / 6, 1 / 6, 12):
+            body += a * np.sin(2 * np.pi * fr * t + rng.uniform(0, 6.3))
+        if 6000 <= f <= 10500:
+            for fr in f * 2 ** rng.uniform(-1 / 6, 1 / 6, 12):
+                burst += a * np.sin(2 * np.pi * fr * t + rng.uniform(0, 6.3))
+    env = uniform_filter1d(((t >= 6) & (t < 9)).astype(float), 2205)
+    x = body + burst * env * np.sqrt(10 ** (burst_db / 10) - 1)
+    x = x / np.abs(x).max() * 0.5
+    return np.stack([x, x])
+
+
+def test_mix_trial_master_hears_the_phone_after_the_top_boost(monkeypatch, tmp_path):
+    """029 (retro gap G1): premaster v053 passed phone.top_end at +5.0 dB (limit 6), the master's EQ boosted 5-8 kHz
+    by its +2 dB cap and the master failed phone.top_end at +7.1 dB. The trial master now reports the phone check of
+    its output and mix.trial_master fails on it, with the moment and the band; a premaster with room passes."""
+    import numpy as np
+    import soundfile as sf
+    import master as MA
+    from checks import master_checks as MC
+    monkeypatch.setenv("SPECTRE_CHECKS_NO_WAIT", "1")   # a 24 s trial of a tone complex: a light job
+    p = CF.effective("mix.trial_master", "mix", "jazz_swing_combo")["params"]
+    res = {}
+    for name, burst in (("hot", 13.5), ("room", 10.0)):
+        x = _top_burst_premaster(8.0, burst)
+        pre = MA.phone_check(x, "jazz_combo")
+        assert not pre["notes"], (name, pre)        # the premaster passes phone.top_end at the mix
+        d = tmp_path / name
+        d.mkdir()
+        pm = d / "v001.premaster.wav"
+        sf.write(str(pm), x.T.astype(np.float32), 44100)
+        c = Ctx(str(d), layers=jazz_layers(), genre="jazz_swing_combo")
+        c.c["render"] = {"ver": "v001", "wav": str(pm), "premaster": str(pm), "meta": "", "project": ""}
+        res[name] = (pre, RG.get("mix.trial_master").fn(c, "mix", p))
+    pre, r = res["hot"]
+    assert r["fail"], r
+    assert r["value"]["phone_worst_excess_db"] > MA.PHONE_WORST_NOTE_DB >= pre["worst_window"]["air_excess_db"], r
+    assert not r["value"]["eq_at_limit"] and r["value"]["limiter_gr_db"] <= 6, r   # the phone alone fails it
+    it = [i for i in r["items"] if "phone" in i]
+    assert it and "6-12 kHz" in it[0] and f"at {r['value']['phone_worst_s']} s" in it[0] and 5 <= r["value"]["phone_worst_s"] <= 7, r
+    _, r = res["room"]
+    assert not r["fail"] and not r.get("items"), r
+    assert r["value"]["phone_worst_excess_db"] <= MA.PHONE_WORST_NOTE_DB, r
+    # a cached trial without a phone reading (one from before it) never passes silently
+    monkeypatch.setattr(MC, "trial_master", lambda ctx, g, st, ov: ({k: v for k, v in json.load(open(
+        tmp_path / "room" / ".v2" / "checks" / "v001" / "trial_master" / os.listdir(
+            tmp_path / "room" / ".v2" / "checks" / "v001" / "trial_master")[0])).items() if k != "phone"}, None))
+    c = Ctx(str(tmp_path / "room"), layers=jazz_layers(), genre="jazz_swing_combo")
+    c.c["render"] = {"ver": "v001", "premaster": str(tmp_path / "room" / "v001.premaster.wav")}
+    r = RG.get("mix.trial_master").fn(c, "mix", p)
+    assert r["fail"] and any("no phone reading" in i for i in r["items"]), r
+
+
 def test_mp3_lands_a_margin_under_the_ceiling(tmp_path):
     """The shipped MP3 is re-measured after encoding and trimmed again until it sits MP3_MARGIN_DB under the master's
     ceiling, compared unrounded (028 shipped at -1.005 dBTP against -1.0: rounded to -1.0, it passed untrimmed)."""

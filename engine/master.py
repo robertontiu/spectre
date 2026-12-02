@@ -812,17 +812,21 @@ def eq_at_limit(eq_db, version=MASTER_VERSION):
 
 def trial(x, genre, strand=None, closed_runs=TRIAL_CLOSED_RUNS, **overrides):
     """A trial master of a premaster `x` ((2, n) float) with the genre's (strand's) settings, as a measurement for the
-    mix (checks `mix.trial_master`): the same chain as `master`, without the phone check, the picture or a WAV.
+    mix (checks `mix.trial_master`): the same chain as `master`, without the picture or a WAV.
     Returns the numbers the master checks read: limiter gain reduction (largest of the trace), the EQ moves and the
-    bands at their limit, loudness and true peak. `overrides` are the release's settings (lufs, tp, target, dynamics,
-    ...; the master layer's `release`). `closed_runs` caps the closed EQ loop (TRIAL_CLOSED_RUNS)."""
+    bands at their limit, loudness and true peak, and `phone`: the phone check of the trial's output (the master
+    report's `phone.out`, which the master step's `phone.top_end` judges; the trial's EQ boost at 5-8 kHz can push a
+    premaster's loudest-hiss moment over the limit, 029). `overrides` are the release's settings (lufs, tp, target,
+    dynamics, ...; the master layer's `release`). `closed_runs` caps the closed EQ loop (TRIAL_CLOSED_RUNS)."""
     genre, s = resolve_settings(genre, strand=strand, **overrides)
     rep = {}
-    _, rep = master(x, s["lufs"], s["tp"], s["mono_below"], s["eq"], s["translate"], rep, s["target"], genre,
+    y, rep = master(x, s["lufs"], s["tp"], s["mono_below"], s["eq"], s["translate"], rep, s["target"], genre,
                     MASTER_VERSION, phone=False, max_low_boost=s.get("max_low_boost_db"),
                     dynamics=s.get("dynamics", "normal"), closed_runs=closed_runs)
     tr = (rep.get("limiter_gr_trace") or {}).get("gr_db") or []
-    return dict(genre=genre, strand=strand, settings=rep["settings"], dynamics=rep.get("dynamics"),
+    ph = phone_check(y.astype(np.float64), s["target"])   # the output only: the premaster is the mix's phone.top_end
+    del y
+    return dict(phone=ph, genre=genre, strand=strand, settings=rep["settings"], dynamics=rep.get("dynamics"),
                 limiter_max_gr_db=rep.get("limiter_max_gr_db"), limiter_gr_trace=rep.get("limiter_gr_trace"),
                 limiter_gr_db=round(float(max(tr)), 2) if tr else rep.get("limiter_max_gr_db"),
                 eq_db=rep["eq_db"], eq_at_limit=eq_at_limit(rep["eq_db"]), multiband=rep.get("multiband"),
@@ -918,7 +922,7 @@ def _parser():
     ap.add_argument("--legacy-master", action="store_true", help="same as --master-version 1")
     ap.add_argument("--out")
     ap.add_argument("--trial", metavar="JSON", help="a trial master as a measurement (the mix's `mix.trial_master`): "
-                    "the genre's (--strand's) chain without the phone check, writing only this JSON (no WAV, no MP3)")
+                    "the genre's (--strand's) chain with the phone check of its output, writing only this JSON (no WAV, no MP3)")
     ap.add_argument("--no-cache", dest="no_cache", action="store_true",
                     help="master even when this premaster (same samples) was mastered before with the same settings "
                     "and engine (the outputs are otherwise restored from the cache, identical; engine/stemcache.py)")
@@ -985,7 +989,9 @@ def _run(a):
                     translate=a.translate, mono_below=a.mono_below, dynamics=a.dynamics)
         json.dump(res, open(a.trial, "w"), indent=1)
         print(f"trial master ({res['genre']}{', ' + a.strand if a.strand else ''}): limiter {res['limiter_gr_db']} dB, "
-              f"EQ at limit {res['eq_at_limit'] or 'none'}, {res['out']['lufs']} LUFS, TP {res['out']['true_peak']}")
+              f"EQ at limit {res['eq_at_limit'] or 'none'}, {res['out']['lufs']} LUFS, TP {res['out']['true_peak']}, "
+              f"phone 6-12 kHz {res['phone'].get('air_excess_db'):+} dB vs target, worst 3 s at "
+              f"{res['phone']['worst_window']['start_s']} s {res['phone']['worst_window']['air_excess_db']:+} dB")
         return
     version = 1 if a.legacy_master else a.master_version
     if a.strand and a.published:

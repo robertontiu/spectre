@@ -1280,7 +1280,7 @@
    "rules": [
     "mix.general.R1"
    ],
-   "what": "a trial master of the premaster with the genre's (release's) settings: EQ bands at their limit and limiter gain reduction, judged by the master checks' thresholds and severities"
+   "what": "a trial master of the premaster with the genre's (release's) settings: EQ bands at their limit, limiter gain reduction and the phone check of its output, judged by the master checks' thresholds and severities (master.eq_at_limit, master.limiter_gr, phone.top_end)"
   },
   "holistic.change_budget": {
    "steps": [
