@@ -155,7 +155,7 @@ def resolve_settings(genre=None, target=None, published=False, strand=None, **ov
     genres = load_genres()
     if genre is None and target is None:
         raise SystemExit("master: no genre given. Use --genre " + "|".join(genres) +
-                         " (see engine/genres.json and docs/ORCHESTRATION.md, Genre conventions).")
+                         " (see engine/genres.json and docs/GENRE-CONVENTIONS.md).")
     if genre is None:
         genre = genre_for_target(target, genres)
         if genre is None:

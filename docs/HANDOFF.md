@@ -104,7 +104,7 @@ Sessions 001-006 were re-rendered on 2026-11-24 with `handclap` model 2 (the old
 
 ## 7. The queue
 
-From ORCHESTRATION.md "Queued work":
+From docs/QUEUE.md:
 - **Done:** 1 (off-beat audit and re-render of the released tracks), 2 (handclap fitted to real claps), 3 (sung vocals: `svs`), 4 (break your own habits), 5 (Corruption, session 011), 5b (voice research), 5c (caroling, 012), 5d (trance radio edit, 013), 5e (Latin pop, 014: produced, delivery pending decision (c)), 5f (chamber score, 015: produced, delivery pending decision (d)), 6 (this handoff), 8 (a male voice: `hanami-male` / `hanami-male-es`, approved by ear 2026-11-25).
 - **Left:** the owner's decisions in section 5 and the deliveries that follow them.
 - **7, plugin packaging:** later, not scheduled.

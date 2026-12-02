@@ -49,6 +49,10 @@ The instrument bank (docs/V2.md section 8; how a project plays it: docs/MANUAL.m
 
 **Check and test.** `bank status [--verify]` (active genres, each pooled library, the size against the budget, the players, flags), `bank check` (validates licences, definitions and pools: run it after editing any of the three files). `python3 tools/test_bank.py` (after `tools/remix/waitfree.sh render`; about 15 s; `--offline` skips the download from raw.githubusercontent.com) runs the bank's tests in temporary folders: licences, MIDI messages, both players, the CC0 test ocarina end to end (installed, verified, played by role from the test pool and by definition, rendered twice in fresh processes, bit-identical), trim and re-download, the LRU budget, a checksum failure and a dead link (mirror or flag).
 
+## Memory and heavy-job slots
+
+`tools/remix/waitfree.sh render|master` waits for a slot sized to the machine (AGENTS.md rule 7). On a machine with 14 GB or more, two renders may run at once and a master may run beside one render; smaller machines (the old 8 GB server) get one heavy job at a time. Measured peaks on the 15.7 GB cloud container (2026-11-25, track 013, about 3:30): a render 2.6 GB, a master 2.7 GB (up to 5.7 GB measured for long tracks on the old server). Long electronic projects are heavier: a 6-7 minute techno or psytrance render peaked at 8.2 GB (2026-11-26), and two of them side by side at a 7 GB threshold got renders killed by the kernel; the script now waits for 9 GB free before a render or master. A session writes about 2.5 GB of WAVs: check `df -h /` before heavy work.
+
 ## Smoke test
 
 Smoke test (about 20 s to render, 20 s to listen, 1-2 minutes to master). In a scratch folder of your own (AGENTS.md rule 8); `<repo>` is the absolute path of the clone:

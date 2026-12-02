@@ -2090,7 +2090,7 @@ def main():
         if a.genre is None and a.target is None:
             import master as _m
             raise SystemExit("master: no genre given. Use --genre " + "|".join(_m.load_genres()) +
-                             " (see engine/genres.json and docs/ORCHESTRATION.md, Genre conventions).")
+                             " (see engine/genres.json and docs/GENRE-CONVENTIONS.md).")
         flags = []
         for k in ("genre", "strand", "dynamics", "target", "lufs", "tp", "eq", "translate"):
             if getattr(a, k) is not None:
