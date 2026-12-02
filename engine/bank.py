@@ -702,13 +702,22 @@ _ORDER = {"prog": 0, "cc": 1, "pw": 1, "ks_off": 2, "off": 3, "ks_on": 4, "on": 
 # below, bent up); `fall`, `fall-3` and `doit`, `doit+2` leave the end; `vib`, `vib+30` vibrato (depth in cents),
 # `vib+30@0.4` starting 0.4 s into the note, `vib@40%` after 40% of the note, `vib+30@0.4~0.3` blooming to its depth
 # over 0.3 s (a track's `vib_onset` and `vib_bloom` give the defaults for its plain `vib`: retro 030 G7, pop_rock R2
-# asks for the onset after a third of a held note).
+# asks for the onset after a third of a held note). The moves take a length of their own in the same form: `scoop~0.04`,
+# `scoop-0.5~0.04` rises in 0.04 s (default PITCH["scoop_s"]); `bend-2~0.08` bends in 0.08 s, `bend-2@0.05~0.08` after
+# 0.05 s on the picked pitch (defaults bend_s, bend_wait_s; `@40%` of the note also works); `fall-3~0.1`, `doit~0.1`
+# leave the end over 0.1 s (at most half the note). Seconds; retro 030 G11: a whole-tone bend on a 1.2 s note read
+# -15 to -18 cents in the mean because its 0.18 s could not be shortened.
 # Every time and depth here is hand-tuned [H]: no measurement of jazz-guitar bends or vibrato was found.
 PITCH = {"grace_s": 0.06, "grace_move_s": 0.012, "scoop_s": 0.08, "scoop": -1.0, "bend_wait_s": 0.03,
          "bend_s": 0.15, "bend": -1.0, "fall_s": 0.25, "fall": -5.0, "doit": 5.0, "vib_cents": 20.0,
          "vib_hz": 5.5, "vib_delay_s": 0.12, "vib_fade_s": 0.1, "step_s": 0.005}
-_PITCH_ART = re.compile(r"^(?:(vib)([+\-]?\d*\.?\d*(?:@\d*\.?\d+%?)?(?:~\d*\.?\d+)?)|(scoop|bend|fall|doit|g)([+\-=].*)?)$")
+_PITCH_ART = re.compile(r"^(?:(vib)([+\-]?\d*\.?\d*(?:@\d*\.?\d+%?)?(?:~\d*\.?\d+)?)"
+                        r"|(scoop|fall|doit)((?:[+\-]\d*\.?\d+)?(?:~\d*\.?\d+)?)"
+                        r"|(bend)((?:[+\-]\d*\.?\d+)?(?:@\d*\.?\d+%?)?(?:~\d*\.?\d+)?)"
+                        r"|(g)((?:[+\-]\d*\.?\d+|=[^@~\s]+)?))$")
+_PITCH_NAME = re.compile(r"^(vib|scoop|bend|fall|doit|g)(?![a-z])")   # a token that means a pitch move (validate)
 _VIB = re.compile(r"^([+\-]?\d*\.?\d*)(?:@(\d*\.?\d+)(%?))?(?:~(\d*\.?\d+))?$")
+_MOVE = re.compile(r"^([+\-]\d*\.?\d+)?(?:@(\d*\.?\d+)(%?))?(?:~(\d*\.?\d+))?$")
 
 
 def _onset_s(v, dur):
@@ -738,8 +747,36 @@ def pitch_arts(art):
     for a in art or []:
         m = _PITCH_ART.match(a.strip())
         if m:
-            out[m.group(1) or m.group(3)] = (m.group(2) if m.group(1) else m.group(4)) or True
+            i = next(j for j in (1, 3, 5, 7) if m.group(j))
+            out[m.group(i)] = m.group(i + 1) or True
     return out
+
+
+def pitch_art_problem(a):
+    """None, or why the articulation `a` names a pitch move (vib, scoop, bend, fall, doit, g) the wheel cannot play
+    (an unknown suffix: `scoop-1@0.1`, `scoop~fast`); validate reports it (a bad token was ignored with a warning)."""
+    a = a.strip()
+    if not _PITCH_NAME.match(a) or _PITCH_ART.match(a):
+        return None
+    return (f"articulation '{a}' is not a pitch move the bank plays: vib[+cents][@s|@%][~s], scoop|fall|doit[-+semis]"
+            f"[~s], bend[-+semis][@s|@%][~s], g-2 / g=C5")
+
+
+def move_spec(name, v, dur):
+    """A scoop / bend / fall / doit token's value (True, "-2", "-2~0.08", "@0.05~0.1") on a note of `dur` s ->
+    (semitones, start s, length s): the start is when a scoop or bend begins to move (bend: after bend_wait_s), the
+    length how long the move takes (fall and doit: at most half the note)."""
+    P = PITCH
+    m = _MOVE.match(v) if isinstance(v, str) else None
+    semis = float(m.group(1)) if m and m.group(1) else P[name]
+    start = 0.0
+    if name == "bend":
+        start = _onset_s(m.group(2) + m.group(3), dur) if m and m.group(2) else P["bend_wait_s"]
+    dflt = {"scoop": P["scoop_s"], "bend": P["bend_s"]}.get(name, P["fall_s"])
+    ln = float(m.group(4)) if m and m.group(4) else dflt
+    if name in ("fall", "doit"):
+        ln = min(ln, dur / 2)
+    return semis, start, max(ln, 1e-3)
 
 
 def _semis(v, default, base=None):
@@ -762,14 +799,14 @@ def pitch_curve(pa, k, dur, vib=None):
     if "g" in pa:
         g = _semis(pa["g"], -1, k)
         y += g * (1 - rc((t - P["grace_s"]) / P["grace_move_s"]))
-    if "scoop" in pa:
-        y += _semis(pa["scoop"], P["scoop"]) * (1 - rc(t / P["scoop_s"]))
-    if "bend" in pa:
-        y += _semis(pa["bend"], P["bend"]) * (1 - rc((t - P["bend_wait_s"]) / P["bend_s"]))
+    for name in ("scoop", "bend"):
+        if name in pa:
+            semis, st, ln = move_spec(name, pa[name], dur)
+            y += semis * (1 - rc((t - st) / ln))
     for name in ("fall", "doit"):
         if name in pa:
-            ln = min(P["fall_s"], dur / 2)
-            y += _semis(pa[name], P[name]) * rc((t - (dur - ln)) / ln)
+            semis, _, ln = move_spec(name, pa[name], dur)
+            y += semis * rc((t - (dur - ln)) / ln)
     if "vib" in pa:
         dep, on, bl = vib_spec(pa["vib"], dur, **(vib or {}))
         c = dep / 100

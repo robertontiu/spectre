@@ -1241,6 +1241,41 @@ def test_articulate_per_section():
     assert not errs and any("section 'valley' does not play pattern 'head'" in w for w in warns), (errs, warns)
 
 
+
+def test_articulate_scoped_on_a_shifted_note():
+    """G4 (030 pass 2): a "<pattern>@<section>" cue on a note a whole-pattern cue shifted was dropped silently (the
+    scoped copy was articulated after the shift, its key no longer matched, the merge discarded the problem, and
+    validate checked the unshifted pattern). Keys name the written note; the scoped change composes on the shift,
+    and a scoped key that names no note is an error the performance unit's check sees."""
+    from v2 import layers as LY
+    hook = "0:C5:4 16:D5:4 80:E5:8"
+    L = _layers(melody={"patterns": {"hook": {"bars": 6, "lead": hook, "bass": "0:C2:8 64:G2:8"}}},
+                form={"arrangement": [{"name": n, "bars": 6, "play": ["hook"]}
+                                      for n in ("chorus1", "chorus2", "chorus3")]},
+                performance={"articulate": {"hook": {"lead": {"80": {"shift": 0.033}}, "bass": {"64": {"vel": 0.7}}},
+                                            "hook@chorus3": {"lead": {"80": {"art": ["scoop"]}}}}})
+    P, notices = LY.merge(L)
+    assert P["patterns"]["hook"]["lead"] == "0:C5:4 16:D5:4 80.033:E5:8", P["patterns"]["hook"]
+    assert P["patterns"]["hook@chorus3"]["bass"] == "0:C2:8 64:G2:8:0.7"   # the other track's cues stay in the copy
+    assert P["patterns"]["hook@chorus3"]["lead"] == "0:C5:4 16:D5:4 80.033:E5:8/scoop", P["patterns"]["hook@chorus3"]
+    assert [s.get("play_as") for s in P["arrangement"]] == [None, None, {"hook": "hook@chorus3"}]
+    assert not any("articulate" in n for n in notices), notices
+    errs, warns = LY.validate(L, complete=True)
+    assert not errs and not warns, (errs, warns)
+    # the scoped cue composes with a "*" and with its own shift on the same written note (shifts add)
+    L["performance"]["articulate"]["hook@chorus3"]["lead"]["*"] = {"vel": 0.8}
+    L["performance"]["articulate"]["hook@chorus3"]["lead"]["80"]["shift"] = 0.05
+    P, _ = LY.merge(L)
+    assert P["patterns"]["hook@chorus3"]["lead"] == "0:C5:4:0.8 16:D5:4:0.8 80.083:E5:8/scoop:0.8"
+    # a scoped key naming no written note (here the shifted step) is reported, never dropped
+    L["performance"]["articulate"]["hook@chorus3"] = {"lead": {"80.033": {"art": ["scoop"]}}}
+    errs, warns = LY.validate(L, complete=True)
+    assert any("articulate: 'hook@chorus3'.'lead' has no note at 80.033" in e for e in errs), errs
+    _, warns = LY.validate(L)
+    assert any("has no note at 80.033" in w for w in warns), warns
+    _, notices = LY.merge(L)
+    assert any("has no note at 80.033" in n for n in notices), notices
+
 TUNE = "0:C5:2 2:D5:2 4:E5:2 6:F5:2 8:G5:4 12:A5:2 14:B5:2 16:A5:2 18:G5:2 20:F5:4 24:C5:2 26:D5:2 28:C5:4"
 
 
