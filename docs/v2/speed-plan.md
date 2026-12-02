@@ -1,0 +1,80 @@
+# Speed plan: where a track's time goes and what cuts it
+
+Measured on 030-anyway pass 2 (2026-12-02), a 3:25 pop-rock track on the 4-core, 15.7 GB cloud container. Read from each agent's own transcript (every tool call timed) and from `sessions/<session>/.v2/times.jsonl` (`tools/v2.py times <session> --pass 2`). Owner rule: no new tracks until this is solved; no cut may cost quality.
+
+## The whole pass: 312 min from the first step to the end of Master
+
+| What | Min | Share |
+|---|---|---|
+| Full renders through `v2.py render` | 85 | 27% |
+| Agents' own scripts (almost all solo or trial renders plus a measurement) | 47 | 15% |
+| Checks run by the step agents | 36 | 12% |
+| Checks at step-end (between steps) | 19 | 6% |
+| Listening (`listen`, the ears) | 16 | 5% |
+| Master render (in the Master step) | 5 | 2% |
+| Model thinking and writing (9 step agents) | 44 | 14% |
+| Agent overhead (startup, reading the pack and docs, tool dispatch) | 22 | 7% |
+| Reviews (9 reviewers, all passed) | 2 | 1% |
+| Orchestrator between steps (reading reports, filling templates, launching) | 37 | 12% |
+
+Rendering in one form or another (the renders plus the agents' own render loops) is about 130 min, 42% of the pass. Everything the computer does (renders, scripts, checks, listening, master) is about 208 min, 67%. The models are about 46 min, 15%.
+
+## Per step
+
+| Step | Wall | Renders | Own scripts | Checks | Listen | Model | Note |
+|---|---|---|---|---|---|---|---|
+| Palette | 61.4 | 17.9 | 27.7 | 3.7 | 3.9 | 4.5 | own scripts: solo renders to measure pitch per instrument |
+| Groove | 15.0 | 7.8 | 0.1 | 1.9 | 2.6 | 1.8 | |
+| Parts | 22.0 | 8.5 | 0.3 | 1.7 | 0.1 | 8.5 | |
+| Form | 8.5 | 2.5 | 0.1 | 3.4 | 0.1 | 1.3 | |
+| Performance | 23.8 | 14.0 | 0.1 | 0.5 | 0.1 | 5.8 | 7 trial renders of solo tracks |
+| Detail | 37.3 | 19.9 | 0.5 | 0.8 | 2.9 | 9.3 | 12 renders |
+| Mix | 68.6 | 13.2 | 18.2 | 19.6 | 4.2 | 9.0 | full check set run 3 times (stale results); own loops are renders |
+| Holistic | 10.7 | 1.1 | 0.1 | 3.9 | 2.3 | 2.5 | |
+| Master | 7.0 | 0 | 5.0 (master) | 0.1 | 0 | 1.1 | |
+| **Steps** | **254.3** | **84.9** | **52.1** | **35.6** | **16.2** | **43.8** | |
+
+Between steps: 58 min, of which step-end checks 18.6 (`mix.aliasing` 12.0 in 3 runs, one of 10.3 min at Form's end), reviews about 2, and the orchestrator about 37.
+
+Slowest checks over the pass: `mix.aliasing` 25.4 min (7 runs), `clarity.masked_share` 9.1 (21), `mix.trial_master` 5.3 (7), `mix.wet_dry` 4.8 (4), `mix.bus_compression` 3.7 (6), `detail.lead_mask_delta` 3.3 (8). 966 check results came from the cache.
+
+## Already fixed (since pass 2)
+
+- Stale check results (render numbers reused, old results read): the reason Mix ran the full check set 3 times. Expected to save about 11 min in Mix.
+- `mix.aliasing` stage memo (G10): a mix-only change went from 123 s to 58 s.
+- The intonation ear (`studio.py listen --intonation`): replaces Palette's own pitch-measurement scripts (27.7 min).
+
+## Suggestions, in order
+
+1. **Render on all 4 cores.** A render uses one core today. Render the tracks' stems in parallel worker processes, then mix and master in the parent. Affects every render, every check that renders and every agent loop. Expected: a full cold render from about 4.5 to about 1.5-2 min. Memory must stay under the `waitfree.sh` slot (a render peaks at 2.6 GB; workers share the instrument bank where possible, else the worker count follows free memory).
+2. **A mix change renders only the mix.** Keep each track's finished stem (after its inserts) in the stem cache, keyed by everything that shapes it; a fader, pan, send or bus change then re-runs only buses, returns and master. Expected: a Mix loop from 2-5 min to well under 1.
+3. **Section renders while iterating.** `v2.py render --section chorus2` (with pre-roll for reverb tails and lookahead), and checks and listen on a section. The whole song renders once at step end. Expected: Detail, Performance and Palette loops 3-5x shorter.
+4. **Build the agents' own measurements into the ears.** What they measured by script: per-instrument pitch (now the intonation ear), the hook's level against the band per chorus, how much of the second guitar is masked, solo-track trial renders. As `listen` flags and checks they are cached and cost no model time to write.
+5. **Make `mix.aliasing` cheap at step-end.** 12 min of the 19 between steps. Run it only at Palette's and Mix's step-end and when an instrument, insert or bus changes (its inputs), never at Form, Groove or Parts; with suggestion 1 its stage renders also go parallel.
+6. **Cache and parallelise `clarity.masked_share`** (21 runs, 9 min): compute the masking per stem pair once per render, read by every check that needs it.
+7. **Less orchestrator time between steps** (37 min): `tools/v2.py next` prints the filled brief ready to launch, and step-end, review launch and the next step's start run as one command, so the gap is the review alone.
+8. **Agent overhead** (21 min): shorter packs where a step doesn't need a doc whole; fewer tool round trips (one command that renders, listens and runs the touched checks).
+
+Not worth doing: rewriting the tools in Rust. The hot loops are numba, numpy and sfizz already; the time is in how often whole renders run, and on how many cores, not in Python overhead.
+
+## Targets
+
+| Step | Pass 2 | Target |
+|---|---|---|
+| Palette | 61 | 15-20 |
+| Groove | 15 | 6-8 |
+| Parts | 22 | 12-15 |
+| Form | 9 | 5 |
+| Performance | 24 | 10-12 |
+| Detail | 37 | 15-18 |
+| Mix | 69 | 20-25 |
+| Holistic | 11 | 6 |
+| Master | 7 | 4-5 |
+| Between steps | 58 | 10-15 |
+| **Pass** | **312** | **about 110-130** |
+
+Model time (about 46 min) does not change; the rest is machine time.
+
+## How to measure each change
+
+Re-run the same pass on a copy of 030 at a fixed point and compare `tools/v2.py times` and the transcript tool times. A change counts only if the render is identical (or null-tests below -90 dBFS against the old path) and every check result is the same.
