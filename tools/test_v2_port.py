@@ -28,6 +28,21 @@ JAZZ = os.path.join(ROOT, "examples", "jazz-test.json")
 SOUND_KEYS = ("inst", "layers", "preset", "vox", "gain_db", "pan", "fx", "send_reverb", "send_delay")
 
 
+REAL_CHECKS = ("test_the_port_passes_only_units_whose_checks_pass",
+               "test_a_kept_units_regression_is_queued_on_the_unit_that_changed_it")
+
+
+@pytest.fixture(autouse=True)
+def passing_v1(request, monkeypatch):
+    """The fixture v1 tracks fail some of the v2 checks (no brief fields, no form sketch): most tests here are about
+    the port's locks and queue, so the port's own check run is stubbed to pass every unit (a v1 track whose checks
+    pass). The tests in REAL_CHECKS run the real checks."""
+    if request.node.name in REAL_CHECKS:
+        return
+    monkeypatch.setattr(PT, "_unit_checks", lambda sdir, wf, units: {
+        u: {"failed": [], "registry": "test", "passed": []} for u in units})
+
+
 @pytest.fixture
 def root():
     d = tempfile.mkdtemp(prefix="v2port-")
@@ -90,7 +105,8 @@ def test_composition_locks_the_composition_and_starts_at_palette(root):
     errs, _ = LY.validate(lay, tempo_layer=W.tempo_layer(wf), bass=wf["bass"], complete=True)
     assert any("no instrument yet" in e for e in errs)            # from mix on, every track must be cast
     proj, _ = LY.merge(lay, tempo_layer=W.tempo_layer(wf), bass=wf["bass"])
-    assert proj["tracks"]["kick"]["inst"] == LY.STANDIN
+    assert proj["tracks"]["kick"]["inst"] == LY.STANDIN_HITS          # a drum plays a kit stand-in
+    assert proj["tracks"]["bass"]["inst"] == LY.STANDIN
 
 
 
@@ -117,6 +133,121 @@ def test_a_roleless_vox_lands_in_melody_and_is_locked(root):
     assert c.lead_tracks() == ["vox"]
     r = RG.get("performance.melody_intact").fn(c, "performance", {"share": 0.9})
     assert "skip" not in r and r["value"] == 1.0, r
+
+
+def test_the_port_passes_only_units_whose_checks_pass(root):
+    """030 G1: the port marked Brief and Song passed without running their checks (brief.fields, the form sketch and
+    the chart keys were missing). Now every unit the port passes passes its checks on the ported layers; a unit that
+    fails them keeps its layers, locked, but is a fill-in unit: not passed, run first in workflow order, its own port
+    locks allowed on that run and taken again at step-end at the new value."""
+    from v2 import checkrun as CR
+    r = PT.port(POPROCK, "131-fill", "composition", "pop_rock", root=root)
+    sdir, wf = r["session"], W.load("pop_rock")
+    st = SS.load_state(sdir)
+    assert r["fill"] and set(r["fill"]) == set(PT.fill_units(st))
+    assert "brief.fields" in r["fill"]["brief"] and "song.forms_and_sketch" in r["fill"]["song"]
+    assert r["ported"] and not set(r["ported"]) & set(r["fill"])
+    for u in r["ported"]:                                                # a passed unit passes its checks
+        assert CR.unit_checks(sdir, u, wf, audio=False)["failed"] == [], u
+    for u, failed in r["fill"].items():
+        assert set(CR.unit_checks(sdir, u, wf, audio=False)["failed"]) == set(failed)
+    assert SS.passed_units(st) == r["ported"] and PT.port_frozen(st) == r["ported"]
+    lay = _layers(sdir)
+    assert lay["brief"]["port"]["locked"] == r["ported"] and lay["brief"]["port"]["fill"] == r["fill"]
+    L = _ledger(sdir)
+    whole = {lk["layer"]: lk["id"] for lk in L["blocks"][0]["locked"] if lk["path"] == ""}
+    assert {"harmony", "melody", "form"} <= set(whole)                 # the kept material is still locked
+    assert "fill-in" in SS.status(sdir)
+    nx = QU.next_action(sdir)                                            # the first fill-in unit runs first
+    assert nx["unit"] == "brief" and not nx["rerun"] and nx["allow"] == [] and "fills in" in nx["say"]
+    md = PK.step_md(PK.step_pack(sdir, "brief"))
+    assert "brief.fields" in md and "fill in only what those checks ask" in md
+    SS.step_begin(sdir, "brief")
+    lay["brief"]["feeling"] = "the morning after, lighter than it should be"
+    LY.write_layers(os.path.join(sdir, "project"), {"brief": lay["brief"]})
+    L = _ledger(sdir)
+    LG.append(L, LG.new_block(L, "brief", "brief", "opus", 1, ["filled in the feeling"], [], [],
+                              {"version": None, "readout": "-"}))
+    LG.save(os.path.join(sdir, "ledger.json"), L)
+    assert SS.step_end(sdir, checks=False)["ok"]
+    QU.record_review(sdir, "brief", "pass", model="sonnet")
+    nx = QU.next_action(sdir)                                            # Song: its port locks allowed on this run
+    assert nx["unit"] == "song" and sorted(nx["allow"]) == sorted([whole["harmony"], whole["melody"]])
+    assert nx["end"].endswith("".join(f" --allow {a}" for a in nx["allow"]))
+    SS.step_begin(sdir, "song")
+    QU.mark_running(sdir, "song")
+    allow = QU.running_allow(sdir, "song")
+    assert sorted(allow) == sorted(nx["allow"])
+    lay = _layers(sdir)
+    lay["harmony"].setdefault("marks", {})["form_sketch"] = ["verse", "pre", "chorus", "end"]
+    LY.write_layers(os.path.join(sdir, "project"), {"harmony": lay["harmony"]})
+    L = _ledger(sdir)
+    LG.append(L, LG.new_block(L, "song", "song", "opus", 1, ["sketched the form the v1 song had"], [], [],
+                              {"version": None, "readout": "-"}))
+    LG.save(os.path.join(sdir, "ledger.json"), L)
+    rep = SS.step_end(sdir, allow=allow, checks=False)
+    assert rep["ok"], rep
+    L = _ledger(sdir)
+    new = [lk for lk in L["blocks"][-1]["locked"] if lk["layer"] == "harmony" and lk["path"] == ""]
+    assert len(new) == 1 and new[0]["value"]["marks"]["form_sketch"][0] == "verse"   # retaken at the new value
+    assert LG.check_locks(L, _layers(sdir))[0] == []
+    st = SS.load_state(sdir)
+    assert {"brief", "song"} <= set(SS.passed_units(st)) and PT.fill_allow(sdir, st, "song") == []
+
+
+def _rests_v1(root):
+    """POPROCK with a rest of a beat in the verse and the chorus lead: melody.phrase_rests passes on it."""
+    P = json.load(open(POPROCK))
+    P["patterns"]["verse"]["vox"] = P["patterns"]["verse"]["vox"].replace("40:F#4:6", "40:F#4:4")
+    P["patterns"]["chorus"]["vox"] = P["patterns"]["chorus"]["vox"].replace(" 28:E5:4", "").replace("12:E5:4~",
+                                                                                                    "12:E5:4")
+    os.makedirs(os.path.join(root, "src"))
+    src = os.path.join(root, "src", "project.json")
+    with open(src, "w") as f:
+        json.dump(P, f)
+    return src
+
+
+def test_a_kept_units_regression_is_queued_on_the_unit_that_changed_it(root, monkeypatch):
+    """030 G3: melody.phrase_rests passed on the v1 lines; Parts filled the chorus rest on the lead and the check
+    failed, filed as an open item on the frozen ported composition with nobody queued. The check that passed at the
+    port is now blamed on the unit that changed the layers since: Parts gets an invalidation item, and no 'ported
+    composition' open item names the check."""
+    real = PT._unit_checks
+    # the fixture's other Song checks (no form sketch, no section keys) are not what this test is about: Song is
+    # passed by the port, with the real record of the checks that passed on the ported layers
+    monkeypatch.setattr(PT, "_unit_checks", lambda s, wf, us: {u: dict(c, failed=[]) for u, c in
+                                                               real(s, wf, us).items()})
+    r = PT.port(_rests_v1(root), "132-blame", "composition", "pop_rock", root=os.path.join(root, "s"),
+                rerun=["parts"])
+    sdir, wf = r["session"], W.load("pop_rock")
+    assert "song" in r["ported"] and "melody.phrase_rests" in PT.port_checks(SS.load_state(sdir), "song")
+    _cast_palette(sdir)
+    SS.step_begin(sdir, "parts")
+    lay = _layers(sdir)
+    lay["parts"]["patterns"]["chorus.parts"]["vox"] = "28:E5:4"      # the lead's chorus rest filled in
+    LY.write_layers(os.path.join(sdir, "project"), {"parts": lay["parts"]})
+    L = _ledger(sdir)
+    LG.append(L, LG.new_block(L, "parts", "parts", "opus", 1, ["a pickup into the chorus' second half"], [], [],
+                              {"version": None, "readout": "-"}))
+    LG.save(os.path.join(sdir, "ledger.json"), L)
+    assert SS.step_end(sdir, checks=False)["ok"]
+    st = SS.load_state(sdir)
+    assert "parts" in PT.changed_layers(sdir, st)
+    from v2 import checkrun as CR
+    assert "melody.phrase_rests" in CR.unit_checks(sdir, "song", wf, invalidation=True)["failed"]
+    for gate in (False, True):
+        Q = QU.load(sdir)
+        if gate:
+            Q["items"] = [i for i in Q["items"] if i["unit"] != "parts"]
+            QU.complete_gate(sdir, Q, st, wf)
+        else:
+            rec = QU.invalidate(sdir, Q, st, wf, "form", len(st["steps_run"]), earlier=True)
+            assert rec["blamed"]["song"] == {"parts": ["melody.phrase_rests"]}
+        items = [i for i in Q["items"] if i["unit"] == "parts" and i["kind"] == "invalidation"]
+        assert items and "melody.phrase_rests" in items[0]["spec"] and "since parts changed" in items[0]["spec"]
+        assert not any("melody.phrase_rests" in o["text"] for o in Q["open_items"] if o["unit"] == "song")
+        assert not any("ported composition" in o["text"] and "phrase_rests" in o["text"] for o in Q["open_items"])
 
 
 def test_composition_of_jazz_next_is_the_first_sound_unit(root):

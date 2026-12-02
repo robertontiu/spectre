@@ -485,10 +485,24 @@ def invalidate(sdir, Q, st, wf, unit, run_idx, earlier=False):
                 _sc(sdir, kind="check", id=r["id"], unit=u, step=u, role="tool", result="fail",
                     note=f"invalidation after {unit} {verb}: {r.get('message', '')}"[:300],
                     value=r.get("value"), threshold=r.get("threshold"))
-        if not res["failed"] or u in owed:
+        blame, failed = port_regressions(sdir, st, wf, u, res["failed"], unit)
+        for c, ids in blame.items():   # a kept unit's check that passed at the port: the unit that changed broke it
+            spec = _regression_spec(u, c, ids, res)
+            rec.setdefault("blamed", {})[u] = {c: ids}
+            if c in owed:
+                continue
+            if room(Q, st, wf) >= 1:
+                _item(Q, c, "invalidation", f"run{run_idx}", spec[:400],
+                      f"{c} changed a layer since the port and the kept {u} no longer passes")
+                rec["queued"].append(c)
+                owed.add(c)
+            else:
+                add_open_item(Q, c, f"failing checks, no room to re-run (hard cap): {spec}"[:400], "hard_cap",
+                              f"run{run_idx}", supersede="failing checks, no room to re-run")
+        if not failed or u in owed:
             continue
         msg = "; ".join(f"{r['id']}: {r.get('message', '')}".strip(": ") for r in res["results"]
-                        if r["id"] in res["failed"])
+                        if r["id"] in failed)
         if u in pfrozen:
             add_open_item(Q, u, f"failing checks on the ported composition ({PORT_NOTE}): {msg}"[:400], "port",
                           f"run{run_idx}")
@@ -502,6 +516,53 @@ def invalidate(sdir, Q, st, wf, unit, run_idx, earlier=False):
                           f"run{run_idx}", supersede="failing checks, no room to re-run")
     Q["invalidation"].append(rec)
     return rec
+
+
+NOTE_LAYERS = ("harmony", "melody", "groove", "form", "parts", "performance", "detail")
+
+
+def port_regressions(sdir, st, wf, u, failed, trigger=None):
+    """({culprit unit: [check ids]}, the rest of `failed`). The checks of a unit the port kept that passed on the
+    ported layers and fail now are a regression caused by the unit that changed a layer since, not by the kept unit
+    (030: melody.phrase_rests passed on the v1 lines and failed only after Parts filled the rests; it was filed as an
+    open item on the frozen ported composition and nobody was queued). The culprit is the unit that ran since the port
+    and changed a layer that differs from what the port wrote: `trigger` (the unit whose run led to the check) first,
+    then a unit that changed a note-bearing layer, then the most recent. None found: nothing is blamed."""
+    base = PT.port_checks(st, u)
+    reg = [c for c in failed if c in base]
+    if not reg:
+        return {}, list(failed)
+    c = culprit(sdir, st, wf, u, trigger)
+    if not c:
+        return {}, list(failed)
+    return {c: reg}, [x for x in failed if x not in reg]
+
+
+def culprit(sdir, st, wf, u, trigger=None):
+    """The unit to blame for a kept unit's regression (port_regressions), or None."""
+    changed = set(PT.changed_layers(sdir, st))
+    if not changed:
+        return None
+    last = {}
+    for i, r in enumerate(st.get("steps_run", [])):
+        if not r.get("port") and r.get("result") == "pass":
+            last[r["unit"]] = i
+    ids = W.unit_ids(wf)
+    cands = []
+    for x, i in last.items():
+        if x == u or x not in ids:
+            continue
+        ly = W.unit(wf, x)["layers"]
+        hit = (set(LIB.layers()) if ly == "all" else set(ly)) & changed
+        if hit:
+            cands.append((x == trigger, bool(hit & set(NOTE_LAYERS)), i, x))
+    return max(cands)[3] if cands else None
+
+
+def _regression_spec(u, c, ids, res):
+    msg = "; ".join(f"{r['id']}: {r.get('message', '')}".strip(": ") for r in res["results"] if r["id"] in ids)
+    return (f"checks of {u} (kept by the port) passed on the ported layers and fail since {c} changed them: {msg}; "
+            f"restore what they need in {c}'s layers")
 
 
 def complete_gate(sdir, Q, st, wf):
@@ -538,9 +599,31 @@ def complete_gate(sdir, Q, st, wf):
                 _sc(sdir, kind="check", id=r["id"], unit=u, step=u, role="tool", result="fail",
                     note=f"completion gate: {r.get('message', '')}"[:300], value=r.get("value"),
                     threshold=r.get("threshold"))
+        blame, failed = port_regressions(sdir, st, wf, u, res["failed"])
+        for c, ids in blame.items():   # a kept unit's check that passed at the port: the unit that changed broke it
+            spec = _regression_spec(u, c, ids, res)
+            rec.setdefault("blamed", {})[u] = {c: ids}
+            fresh = [x for x in ids if (u, x) not in seen]
+            if c in owed:
+                continue
+            if fresh and not (pss and c not in pss["units"]) and room(Q, st, wf) >= 1:
+                _item(Q, c, "invalidation", "complete", spec[:400],
+                      "the track is not complete while an error check of the kept composition fails")
+                seen |= {(u, x) for x in ids}
+                queued.append(c)
+                rec["queued"].append(c)
+                owed.add(c)
+                continue
+            why = "still failing after the gate re-ran it" if not fresh else "frozen or no room under the hard cap"
+            text = f"checks fail on the finished layers ({why}): {spec}"[:400]
+            if (c, text) not in have:
+                add_open_item(Q, c, text, "check", "complete", supersede="checks fail on the finished layers")
+                have.add((c, text))
+        if not failed:
+            continue
         msg = "; ".join(f"{r['id']}: {r.get('message', '')}".strip(": ") for r in res["results"]
-                        if r["id"] in res["failed"])
-        new = [c for c in res["failed"] if (u, c) not in seen]
+                        if r["id"] in failed)
+        new = [c for c in failed if (u, c) not in seen]
         frozen = bool(pss) and u not in pss["units"]
         ported = u in pfrozen
         if u in owed:
@@ -548,7 +631,7 @@ def complete_gate(sdir, Q, st, wf):
         if new and not frozen and not ported and room(Q, st, wf) >= 1:
             _item(Q, u, "invalidation", "complete", f"checks fail on the finished layers: {msg}"[:400],
                   "the track is not complete while an error check of this unit fails")
-            seen |= {(u, c) for c in res["failed"]}
+            seen |= {(u, c) for c in failed}
             queued.append(u)
             rec["queued"].append(u)
             continue
@@ -739,11 +822,16 @@ def next_action(sdir):
     say = f"run '{first}' (first run)"
     if pss and first in pss["units"]:
         say = f"run '{first}' (pass {pss['n']}, {pss['kind']} from {pss['unit']}: {pss['reason']})"
-    return {"action": "run_step", "unit": first, "rerun": False,
+    allow = PT.fill_allow(sdir, st, first)
+    if first in PT.port_frozen(st, fill=True):
+        say = (f"run '{first}' (kept by the port, failing {', '.join(PT.fill_units(st)[first])}: it fills in what "
+               "they ask" + ("; its port locks are allowed and retaken at step-end)" if allow else ")"))
+    return {"action": "run_step", "unit": first, "rerun": False, "allow": allow,
             "model": W.model_for(wf, first, override=st.get("creative_model")),
             "say": say,
             "command": f"python3 tools/v2.py step-pack {sess} {first}",
-            "begin": _begin_cmd(sess, first), "end": f"python3 tools/v2.py step-end {sess}"}
+            "begin": _begin_cmd(sess, first),
+            "end": f"python3 tools/v2.py step-end {sess}" + "".join(f" --allow {a}" for a in allow)}
 
 
 def mark_running(sdir, unit):
@@ -757,9 +845,12 @@ def mark_running(sdir, unit):
 
 
 def running_allow(sdir, unit):
+    """The locks the open run of `unit` may change: its running item's, and on a fill-in unit's first run after a
+    port the port locks on its own layers (port.fill_allow)."""
     Q = load(sdir)
     it = next((i for i in Q["items"] if i["status"] == "running" and i["unit"] == unit), None)
-    return list((it or {}).get("allow", []))
+    out = list((it or {}).get("allow", []))
+    return out + [a for a in PT.fill_allow(sdir, _SS().load_state(sdir), unit) if a not in out]
 
 
 def _retro_first(sdir, st, wf, term):

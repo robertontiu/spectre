@@ -632,6 +632,25 @@ def _expand_chords(part, charts):
 
 
 STANDIN = {"type": "piano"}  # the instrument a track plays before palette casts it (genres with Song or Melody first)
+STANDIN_HITS = {"type": "kitsnare"}  # the stand-in of a track whose parts are hit strings ("x...x..."): a drum
+
+
+def _hits(layers, t):
+    """True when track `t` plays hit strings (a drum part: no step:note:len token) in some pattern."""
+    for ly in PATTERN_LAYERS:
+        for pat in ((layers.get(ly) or {}).get("patterns") or {}).values():
+            part = pat.get(t) if isinstance(pat, dict) else None
+            if isinstance(part, str) and part.split() and not any(":" in tok for tok in part.split()):
+                return True
+    return False
+
+
+def standin(layers, t, tr=None):
+    """The stand-in instrument of an uncast track: a drum one for a drum role or hit strings, else STANDIN (030: a
+    ported kit on the piano stand-in raised in every check that schedules notes before Palette cast it)."""
+    if (tr or {}).get("role") in DRUM_ROLES or _hits(layers, t):
+        return dict(STANDIN_HITS)
+    return dict(STANDIN)
 SOUND_KEYS = ("inst", "layers", "preset", "vox")
 
 
@@ -724,7 +743,7 @@ def merge(layers, tempo_layer=None, bass=None, strict=False, guide=False):
     for t, tr in (g("palette").get("tracks") or {}).items():
         tracks[t] = copy.deepcopy(tr)
         if uncast(tr):  # named (a port), not cast yet: a stand-in until palette casts it (validate warns)
-            tracks[t]["inst"] = dict(STANDIN)
+            tracks[t]["inst"] = standin(layers, t, tr)
     for ly in ("groove", "performance", "mix"):
         for t, tr in (g(ly).get("tracks") or {}).items():
             tracks[t].update(copy.deepcopy(tr))
@@ -733,7 +752,7 @@ def merge(layers, tempo_layer=None, bass=None, strict=False, guide=False):
             for pat in (g(ly).get("patterns") or {}).values():
                 for t in pat:
                     if t not in PATTERN_META and not _is_comment(t) and t not in tracks:
-                        tracks[t] = {"inst": dict(STANDIN)}
+                        tracks[t] = {"inst": standin(layers, t)}
                         if ly == "melody":
                             tracks[t]["role"] = "lead"
     P["tracks"] = tracks

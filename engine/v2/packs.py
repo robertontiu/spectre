@@ -88,7 +88,8 @@ def port_info(sdir, st, unit, u):
             "reference": blk.get("reference"), "keeps": blk.get("keeps"), "locked": blk.get("locked"),
             "rerun": rerun, "rerun_here": unit in rerun,
             "ported_here": unit in PT.ported_units(st), "sound": bool(set(u["steps"]) & PT.SOUND_STEPS),
-            "steps": u["steps"]}
+            "steps": u["steps"], "fill": PT.fill_units(st), "fill_here": PT.fill_units(st).get(unit) or [],
+            "fill_allow": PT.fill_allow(sdir, st, unit)}
 
 
 PORT_NOTES = {
@@ -122,6 +123,15 @@ def port_md(pt):
     else:
         if pt.get("locked"):
             L.append(f"Ported (passed by the port, locked): {', '.join(pt['locked'])}.")
+        if pt.get("fill"):
+            L.append(f"Kept but failing their checks at the port (run to fill in): {', '.join(pt['fill'])}.")
+        if pt.get("fill_here"):
+            L.append(f"Your layers hold the v1 track's material, kept and locked by the port, but it fails "
+                     f"{', '.join(pt['fill_here'])} (the check results say why). Keep what the v1 track wrote, fill in "
+                     "only what those checks ask (a missing field, a sketch, a chart) and say in the ledger what you "
+                     "added."
+                     + (f" The port locks on your layers ({', '.join(pt['fill_allow'])}) are allowed on this run and "
+                        "taken again at step-end at their new value." if pt.get("fill_allow") else ""))
         if pt.get("rerun_here"):
             L.append("Your layers hold the v1 track's material as the port kept it: it is your starting point, not "
                      "locked. Upgrade it (keep what makes it work, improve what does not, for the new instruments) "

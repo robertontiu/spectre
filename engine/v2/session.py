@@ -638,7 +638,7 @@ def status(sdir):
     for u in W.units(wf):
         runs = [r for r in st["steps_run"][pass_base(st):] if r["unit"] == u["id"] and not r.get("port")]
         mark = "open" if (st.get("current") or {}).get("unit") == u["id"] else (
-            "ported" if u["id"] in frozen else "passed" if u["id"] in passed else ("ran" if runs else "-"))
+            "ported" if u["id"] in frozen else "fill-in" if u["id"] in PT.port_frozen(st, fill=True) else "passed" if u["id"] in passed else ("ran" if runs else "-"))
         lines.append(f"  {u['id']:12s} {mark:7s} runs {len(runs)}  owns "
                      f"{'all' if u['layers'] == 'all' else ','.join(u['layers'])}")
     edges, total = reopen_stats(st)

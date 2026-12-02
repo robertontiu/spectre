@@ -650,6 +650,8 @@ def cmd_port(a):
     print(f"ported ({r['mode']}) into the new track {r['session']} (the source is untouched)")
     if r["ported"]:
         print(f"  passed and locked by the port: {', '.join(r['ported'])} (locks {', '.join(r['locks'])})")
+    for u, failed in (r.get("fill") or {}).items():
+        print(f"  kept and locked, failing its checks, runs first to fill in: {u} ({', '.join(failed)})")
     if r["rerun"]:
         print(f"  kept as the starting point, run again: {', '.join(r['rerun'])}")
     for d in r["dropped"]:

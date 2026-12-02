@@ -31,9 +31,18 @@ FX and master settings are neither carried over nor used as targets (V2 7.6; pal
       a scorecard `port` entry and v2.json `port`; in composition mode the kept layers and the port's steps_run
       entries ({"port": true, "result": "pass"}), which count as passes but not as runs against the hard cap.
   taken_numbers(root), next_free(root)   the track numbers in use, the next free one ("NNN")
-  ported_units(st)   the units the port marked passed (composition mode)
-  port_frozen(st)    ported units not run since the port: a failing check of theirs becomes an open item, never a
-                     queued run; they change only through a request that names the port lock (--lock), or a ruling
+  ported_units(st)   the units the port marked passed (composition mode): only those whose non-audio checks pass on
+                     the kept layers
+  fill_units(st)     {unit: failed checks}: units whose layers were kept and locked but whose checks failed at the
+                     port (030: Brief and Song were marked passed with fields and sketches missing). They are not
+                     passed: each runs first in workflow order to fill in what its checks ask, with the port locks on
+                     its own layers allowed on that run (fill_allow) and taken again at step-end at the new value
+  port_checks(st, u) the checks of u that passed on the ported layers; changed_layers(sdir, st) the layers that differ
+                     from what the port wrote. A kept unit's check that passed at the port and fails later is blamed
+                     on the unit that changed the layers since (queue.port_regressions), not on the kept unit
+  port_frozen(st, fill=False)  ported units not run since the port: a failing check of theirs becomes an open item,
+                     never a queued run; they change only through a request that names the port lock (--lock), or a
+                     ruling
   is_port_lock(L, lock_id)   the lock was taken by the port's ledger block
 """
 import copy
@@ -369,6 +378,24 @@ def _dest(dest, root, S):
     return name, root
 
 
+def digests(layers):
+    """{layer: sha1 of its JSON}: what the port wrote, so a later change of a layer can be told from the kept one."""
+    import hashlib
+    return {ly: hashlib.sha1(json.dumps(d, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+            for ly, d in layers.items()}
+
+
+def _unit_checks(sdir, wf, units):
+    """{unit: {"failed": [...], "passed": [...]}}: each unit's checks on the ported layers (checkrun.unit_checks)."""
+    from . import checkrun as CR
+    out = {}
+    for u in units:
+        res = CR.unit_checks(sdir, u, wf, audio=False)   # no render yet: the audio checks run after Palette
+        out[u] = {"failed": list(res["failed"]), "registry": res["registry"],
+                  "passed": sorted({r["id"] for r in res["results"] if r["result"] == "pass"} - set(res["failed"]))}
+    return out
+
+
 def port(src, dest, mode, genre, reason=None, root=None, lead_mode="instrument", creative_model=None, rerun=None):
     from . import queue as QU
     from . import session as SS
@@ -426,11 +453,23 @@ def port(src, dest, mode, genre, reason=None, root=None, lead_mode="instrument",
         blk["dropped"] = dropped
         if rerun:
             blk["rerun"] = rerun
+    fill, checked = {}, {}
     if mode == "composition":
         layers["brief"]["port"] = blk
         if title:
             layers["brief"]["title"] = title
         LY.write_layers(P["project"], layers)
+        # a unit is passed only when its checks pass on the ported layers; one that fails is a fill-in unit: not
+        # passed, its kept material locked by path, its step runs to add what the checks ask (030: Brief and Song
+        # were passed with brief.fields, harmony.chart_complete and song.forms_and_sketch failing)
+        checked = _unit_checks(sdir, wf, ported)
+        fill = {u: c["failed"] for u, c in checked.items() if c["failed"]}
+        ported = [u for u in ported if u not in fill]
+        blk["locked"] = ported
+        if fill:
+            blk["fill"] = fill
+            layers["brief"]["port"] = blk
+            LY.write_layers(P["project"], {"brief": layers["brief"]})
     else:
         br = LY.read_layers(P["project"])["brief"]
         br["port"] = blk
@@ -443,7 +482,8 @@ def port(src, dest, mode, genre, reason=None, root=None, lead_mode="instrument",
                   "harmonic colour, the tempo feel, the form idea), as reference, never as notes to copy. Change "
                   f"anything else: recognisable, and new. The reference: {blk['reference']}.")
     else:
-        pr.append(f"Keep the composition as written (the units {', '.join(ported)} are locked by the port); redo "
+        pr.append(f"Keep the composition as written (the units {', '.join(ported) or 'none'} are passed and locked by "
+                  f"the port{'; ' + ', '.join(fill) + ' keep their material locked and run to fill in what their checks ask' if fill else ''}); redo "
                   "every sound: new instruments from the bank or the genre pool, new performance, detail, mix and "
                   "master. The v1 mix, levels, sends, FX and master are neither carried over nor targets.")
         if rerun:
@@ -459,7 +499,7 @@ def port(src, dest, mode, genre, reason=None, root=None, lead_mode="instrument",
     lay = LY.read_layers(P["project"])
     locks = [{"text": "port source, as ported", "layer": "brief", "path": "/port/source"},
              {"text": "port mode, as ported", "layer": "brief", "path": "/port/mode"}]
-    for u in ported:
+    for u in ported + list(fill):
         for ly in W.unit(wf, u)["layers"]:
             if ly in KEPT and lay.get(ly):
                 locks.append({"text": f"ported {ly}, as written in v1", "layer": ly, "path": ""})
@@ -467,7 +507,8 @@ def port(src, dest, mode, genre, reason=None, root=None, lead_mode="instrument",
            f"source: v1 track {srcb.get('id') or '-'} ({srcb.get('session') or srcb.get('project')}), read only: its "
            "folder and its bucket objects stay as they are; this is a new track",
            (f"passed by the port: {', '.join(ported)}" if ported else "nothing locked but the port block; Brief "
-            "starts")] + ([f"kept as written, run again from that starting point: {', '.join(rerun)}"] if rerun else [])
+            "starts")] + ([f"kept as written, run again from that starting point: {', '.join(rerun)}"] if rerun else []) + \
+          ([f"kept and locked but failing their checks, run first to fill in: {', '.join(fill)}"] if fill else [])
     L = LG.load(P["ledger"])
     b = LG.new_block(L, "port", "port", None, None, dec, locks, [], {"version": None,
                      "readout": "no v2 render yet; the v1 render is the reference (port/essence.md)"}, layers=lay)
@@ -482,6 +523,8 @@ def port(src, dest, mode, genre, reason=None, root=None, lead_mode="instrument",
                                 "reason": f"ported from v1 ({mode})", "lock": None, "out_of_order": False,
                                 "result": "pass", "port": True})
     st["port"] = {"source": srcb, "mode": mode, "reason": reason, "units": ported, "rerun": rerun or [],
+                  "fill": fill, "checks": {u: c["passed"] for u, c in checked.items()},
+                  "digests": digests(lay) if mode == "composition" else {},
                   "ledger_block": b["n"], "at": now, "notes": notes}
     SS.save_state(sdir, st)
     Q = QU.load(sdir)
@@ -491,7 +534,7 @@ def port(src, dest, mode, genre, reason=None, root=None, lead_mode="instrument",
     SC.add(S_, kind="port", unit="port", step="port", role="tool", result=mode, reason=reason,
            items=ported or None, note=f"from v1 {_name(srcb)}")
     SC.save(P["scorecard"], S_)
-    return {"session": sdir, "mode": mode, "ported": ported, "rerun": rerun or [], "dropped": dropped,
+    return {"session": sdir, "mode": mode, "ported": ported, "rerun": rerun or [], "fill": fill, "dropped": dropped,
             "notes": notes,
             "locks": [lk["id"] for lk in b["locked"]], "reference": blk["reference"]}
 
@@ -502,10 +545,42 @@ def ported_units(st):
     return list((st.get("port") or {}).get("units") or [])
 
 
-def port_frozen(st):
-    """Ported units that have not run since the port (in any pass)."""
+def fill_units(st):
+    """{unit: [checks that failed at the port]}: units the port kept but could not pass (they run to fill in)."""
+    return dict((st.get("port") or {}).get("fill") or {})
+
+
+def fill_allow(sdir, st, unit):
+    """The port locks a fill-in unit's first run may change (its own kept layers), retaken at step-end at the new
+    value (session._retake_port_locks); [] for any other unit or once the unit has run."""
+    if unit not in fill_units(st) or unit not in port_frozen(st, fill=True):
+        return []
+    from . import session as SS
+    own = set(W.unit(SS.workflow_of(st), unit)["layers"])
+    L = LG.load(os.path.join(sdir, "ledger.json"))
+    return [lk["id"] for b in L.get("blocks", []) if b.get("step") == "port"
+            for lk in b.get("locked") or [] if lk.get("layer") in own and lk.get("path") == ""]
+
+
+def port_checks(st, unit):
+    """The checks of `unit` that passed on the ported layers (empty for a unit the port did not check)."""
+    return set(((st.get("port") or {}).get("checks") or {}).get(unit) or [])
+
+
+def changed_layers(sdir, st):
+    """The layers whose content differs from what the port wrote (a layer the port did not write counts as changed
+    once it holds anything)."""
+    dg = (st.get("port") or {}).get("digests") or {}
+    if not dg:
+        return []
+    now = digests({ly: d for ly, d in LY.read_layers(os.path.join(sdir, "project")).items() if d})
+    return sorted(ly for ly in now if now[ly] != dg.get(ly))
+
+
+def port_frozen(st, fill=False):
+    """Ported units that have not run since the port (in any pass); fill=True: the fill-in units too."""
     ran = {r["unit"] for r in st.get("steps_run", []) if not r.get("port")}
-    return [u for u in ported_units(st) if u not in ran]
+    return [u for u in ported_units(st) + (list(fill_units(st)) if fill else []) if u not in ran]
 
 
 def is_port_lock(L, lock_id):
