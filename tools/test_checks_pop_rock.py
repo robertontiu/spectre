@@ -233,6 +233,86 @@ def test_no_voicings_passes_power_chords():
         assert r["fail"] and r["items"] == [f"A: {tok} (octave-specific)"], r
 
 
+# ---------------------------------------------------------------- 030 retro G8: the breath check on any pop rock lead
+def _lead_layers(notes, inst=None, bars=8):
+    """A pop_rock project at 120 bpm (a sixteenth is 0.125 s): one lead track, a kick and a snare, one section."""
+    inst = inst or {"type": "bank", "role": "guitar_clean", "genre": "pop_rock"}
+    return {"brief": {"genre": "pop_rock", "proposed": {"bpm": 120, "key": "E major"}},
+            "palette": {"tracks": {"lead": {"inst": inst, "role": "lead"},
+                                   "kick": {"inst": {"type": "kick"}, "role": "kick"},
+                                   "snare": {"inst": {"type": "snare"}, "role": "snare"}}},
+            "melody": {"patterns": {"m": {"bars": bars, "lead": notes}}},
+            "form": {"arrangement": [{"name": "a", "bars": bars, "play": ["m"]}]},
+            "harmony": {}, "groove": {}, "parts": {}, "performance": {}, "detail": {}, "mix": {}, "master": {}}
+
+
+def test_g8_breath_measures_any_pop_rock_lead(monkeypatch):
+    """030 retro G8: pop_rock R1 holds the lead to a singer's breath on any instrument. A sampled clean guitar (the
+    pool's guitar_clean, family plucked) sounding 15 s without a 250 ms gap fails at about 15 s; with a 0.5 s gap
+    every 7.5 s it passes; a lead the check leaves out is a skip, never a pass (`na`)."""
+    from checks import music as MU
+    p = CF.effective("performance.breath", "performance", "pop_rock")["params"]
+    br = RG.get("performance.breath").fn
+    # 7 whole notes and a half note, tied end to end: 120 sixteenths = 15 s
+    long_ = " ".join(f"{i * 16}:E4:16" for i in range(7)) + " 112:E4:8"
+    c = Ctx(None, layers=_lead_layers(long_), genre="pop_rock")
+    assert MU.family_of(c, "lead") == "plucked"
+    r = br(c, "performance", p)
+    assert "na" not in r and "skip" not in r, r
+    assert r["fail"] and abs(r["value"] - 15) < 0.6, r
+    # 7.5 s phrases (60 sixteenths), each followed by a 4-sixteenth (0.5 s) rest
+    half = [f"{i * 12}:E4:12" for i in range(5)]
+    breathe = " ".join(half + [f"{64 + i * 12}:E4:12" for i in range(5)])
+    r = br(Ctx(None, layers=_lead_layers(breathe), genre="pop_rock"), "performance", p)
+    assert not r["fail"] and r["value"] <= 8, r
+    for inst in ({"type": "violin"}, {"type": "piano"}, {"type": "organ"}, {"type": "polysynth"}):
+        r = br(Ctx(None, layers=_lead_layers(long_, inst), genre="pop_rock"), "performance", p)
+        assert "na" not in r and "skip" not in r and r["fail"], (inst, r)
+    with monkeypatch.context() as mp:                   # a lead the family table cannot place is measured too
+        mp.setattr(MU, "family_of", lambda ctx, t: None)
+        r = br(Ctx(None, layers=_lead_layers(long_), genre="pop_rock"), "performance", p)
+        assert r["fail"], r
+    # a family's own maximum (max_s_by_family) and the shared default (wind and voice only): a guitar is a skip,
+    # recorded as skip by the registry, not as pass
+    r = br(c, "performance", dict(p, max_s_by_family={"plucked": 16}))
+    assert not r["fail"] and r["threshold"] == {"plucked": 16, "default": 8}, r
+    base = CF.effective("performance.breath", "performance", None)["params"]
+    r = br(c, "performance", base)
+    assert "skip" in r and "plucked" in r["skip"], r
+    assert CK._status({"severity": "error"}, r) == "skip"
+
+
+# ---------------------------------------------------------------- 030 retro G12: front_back where the lead plays
+def test_g12_front_back_skips_a_section_without_a_lead_onset(monkeypatch):
+    """030 retro G12: a lead whose last note starts in section A and rings into section B, which has drums and no
+    lead onset: B is not judged (its tail read -30.6 LU on 030), A is, and the check passes."""
+    import checks.audio as AU
+    monkeypatch.setattr(AU, "need", lambda ctx: None)
+    L = _lead_layers("0:E4:16 16:E4:16", bars=4)
+    L["form"]["arrangement"].append({"name": "b", "bars": 4, "play": []})
+    c = Ctx(None, layers=L, genre="pop_rock")
+    on = [n["t"] for n in c.notes("perf", ["lead"]) if n["midi"] is not None]
+    assert on and max(on) < 8.0, on                         # both notes start in a (0-8 s at 120 bpm)
+    n = 320                                                 # 16 s at a 0.05 s hop
+    lead = [0.2] * 160 + [0.2 * 10 ** (-40 / 20)] * 160     # the tail: 40 dB down over b
+    m = {"sections": [{"name": "a", "start": 0.0, "end": 8.0}, {"name": "b", "start": 8.0, "end": 16.0}],
+         "rms_hop": 0.05,
+         "k_rms": {"tracks": {"lead": lead, "kick": [0.05] * n, "snare": [0.05] * n}, "buses": {}, "returns": {}}}
+    monkeypatch.setattr(c, "meta", lambda: m)
+    p = CF.effective("mix.front_back", "mix", "pop_rock")["params"]
+    r = RG.get("mix.front_back").fn(c, "mix", p)
+    assert list(r["value"]) == ["a"] and not r["fail"], r
+    assert "b" in r["note"], r
+    # with the lead playing in b too, b is judged and fails
+    L2 = _lead_layers("0:E4:16 16:E4:16", bars=4)
+    L2["melody"]["patterns"]["m2"] = {"bars": 4, "lead": "0:E4:4"}
+    L2["form"]["arrangement"].append({"name": "b", "bars": 4, "play": ["m2"]})
+    c2 = Ctx(None, layers=L2, genre="pop_rock")
+    monkeypatch.setattr(c2, "meta", lambda: m)
+    r = RG.get("mix.front_back").fn(c2, "mix", p)
+    assert set(r["value"]) == {"a", "b"} and r["fail"], r
+
+
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))

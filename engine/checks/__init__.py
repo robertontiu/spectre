@@ -27,6 +27,7 @@ for _fn in sorted(os.listdir(HERE)):
     if _fn.startswith("genre_") and _fn.endswith(".py"):
         _il.import_module(f".{_fn[:-3]}", __name__)
 from .ctx import Ctx  # noqa: E402
+from . import ctx as CX, cache as CC, version as VE  # noqa: E402
 
 AUDIO_NEEDS = {"render", "premaster", "master", "listen", "stems"}
 
@@ -85,6 +86,10 @@ def run_one(ctx, cid, step, audio=True):
         base.update(result="skip", note="not registered", message=f"{cid}: skipped, not registered")
         return base
     base["needs"] = list(chk.needs)
+    try:
+        base["version"] = VE.check_version(cid, eff)
+    except Exception:
+        pass
     if eff["severity"] == "off":
         base.update(result="off", message=f"{cid}: off")
         return base
@@ -96,12 +101,26 @@ def run_one(ctx, cid, step, audio=True):
         base.update(result="skip", note="no notes yet: the merged layers render nothing",
                     message=f"{cid}: skipped, no notes yet (the merged layers render nothing)")
         return base
+    prev, deps = ctx.deps, {}
+    ctx.deps = deps
+    CX.ACTIVE.append(deps)
     try:
         r = chk.fn(ctx, step, eff["params"]) or {}
     except Exception as e:  # a broken check reports, never blocks silently
         tb = traceback.format_exc(limit=3).strip().splitlines()[-1]
         r = {"fail": True, "note": f"check raised {type(e).__name__}: {e} [{tb}]",
              "error": True}
+    finally:
+        CX.ACTIVE.pop()
+        ctx.deps = False
+        try:
+            m = VE.method_of(ctx, sorted(deps.get("listen") or []))
+            if m:
+                base["method"] = m
+        except Exception:
+            pass
+        ctx.deps = prev
+    ctx.last_deps = deps
     st = _status(eff, r)
     base.update({k: r[k] for k in ("value", "threshold", "items", "note") if k in r})
     if "skip" in r:
@@ -133,7 +152,57 @@ def run_unit(sdir, unit, steps=None, layers=None, genre=None, ids=None, audio=Tr
         steps.append(unit)
     ctx.steps = steps
     want = list(ids) if ids else config.ids_for(steps, ctx.genre, ctx.strand)
-    return [run_one(ctx, cid, config.step_of(cid, steps, ctx.genre, ctx.strand), audio=audio) for cid in want]
+    res = [run_cached(ctx, cid, config.step_of(cid, steps, ctx.genre, ctx.strand), audio=audio) for cid in want]
+    return mark_changed(sdir, unit, res)
+
+
+def run_cached(ctx, cid, step, audio=True):
+    """run_one through the result cache (engine/checks/cache.py): a stored result whose inputs all match is returned
+    as it was measured; otherwise run_one measures and the result is stored with what it read. Both paths return
+    the result as JSON gives it back."""
+    chk = get(cid)
+    eff = None
+    if chk is not None and ctx.sdir and CC.cacheable(cid, step) and (audio or not AUDIO_NEEDS & set(chk.needs)):
+        eff = config.effective(cid, step, ctx.genre, ctx.strand)
+        if eff["severity"] != "off":
+            hit = CC.lookup(ctx, cid, step, eff)
+            if hit is not None:
+                return dict(hit[0], step=step, source=eff["source"], rules=eff["rules"], reason=eff.get("reason"),
+                            cached=True)
+    ctx.last_deps = None
+    res = run_one(ctx, cid, step, audio=audio)
+    try:
+        res = CC.normal(res)
+    except (TypeError, ValueError):
+        return res
+    if eff is not None and ctx.last_deps is not None and not res.get("raised") and res.get("result") != "off":
+        CC.store(ctx, cid, step, eff, res, ctx.last_deps)
+    return res
+
+
+def mark_changed(sdir, unit, res):
+    """While `unit` is the open step, mark the results whose check changed (code or settings) since its step-begin:
+    `changed_since_begin` (030 retro G11)."""
+    try:
+        from v2 import session as SS
+        cur = (SS.load_state(sdir).get("current") or {}) if sdir else {}
+    except Exception:
+        cur = {}
+    if not unit or cur.get("unit") != unit:
+        return res
+    try:
+        ch = dict(VE.changed(sdir, results=res))
+    except Exception:
+        ch = {}
+    for r in res:
+        if r["id"] in ch:
+            r["changed_since_begin"] = ch[r["id"]]
+    return res
+
+
+def changed_line(results):
+    """One line naming the results' checks that changed since step-begin, or None."""
+    return VE.changed_line([(r["id"], r["changed_since_begin"]) for r in results if r.get("changed_since_begin")])
 
 
 def run_step(sdir, step, **kw):

@@ -1606,7 +1606,8 @@ def applicable(ctx, cid, p, tracks=None):
 
 
 def _not_applicable(cid, out):
-    return na(f"not measured on {', '.join(f'{t} ({f})' for t, f in sorted(out.items()))}: {cid} needs "
+    # a skip, not a pass: nothing was measured (030: four leads of other families were scored as passes)
+    return skip(f"not measured on {', '.join(f'{t} ({f})' for t, f in sorted(out.items()))}: {cid} needs "
               f"{'/'.join(APPLIES.get(cid, {}).get('families', []))}") if out else None
 
 
@@ -1753,25 +1754,35 @@ def articulation_variety(ctx, step, p):
 
 @check("performance.breath")
 def breath(ctx, step, p):
+    """max_s: the longest stretch of continuous lead sound without a gap of gap_ms, per lead of a measured family.
+    max_s_by_family {family: s} sets a family's own maximum (a genre's choice, sourced or marked hand-tuned in its
+    checks.json). A lead the check leaves out is a skip, never a pass (030: four leads of no listed family were
+    scored as passes)."""
     tr, out = applicable(ctx, "performance.breath", p)
     if not tr:
-        return na("no wind or voice lead" + (f" ({', '.join(f'{t}: {f}' for t, f in sorted(out.items()))})" if out
-                                             else ""))
-    worst, where = 0.0, None
+        fams = "/".join(p.get("families") or APPLIES["performance.breath"]["families"])
+        return skip(f"no {fams} lead to measure" + (f" ({', '.join(f'{t}: {f}' for t, f in sorted(out.items()))})"
+                                                     if out else ""))
+    per = p.get("max_s_by_family") or {}
+    worst, where, fail = 0.0, None, False
     for t in tr:
+        lim = per.get(family_of(ctx, t) or "", p["max_s"])
         ns = [n for n in ctx.notes("perf", [t]) if n["midi"] is not None]
         if not ns:
             continue
         st = ns[0]["t"]
+        end = st
         for a, b in zip(ns, ns[1:] + [None]):
-            end = a["t"] + a["dur16"] * ctx.six
+            end = max(end, a["t"] + a["dur16"] * ctx.six)   # a chord or an overlap: the longest note ends the sound
             if b is None or b["t"] - end >= p["gap_ms"] / 1000:
-                if end - st > worst:
-                    worst, where = end - st, f"{t} at {st:.1f} s"
+                run = end - st
+                fail = fail or run > lim
+                if run > worst:
+                    worst, where = run, f"{t} at {st:.1f} s"
                 if b is not None:
-                    st = b["t"]
-    return R(rnd(worst, 2), p["max_s"], fail=worst > p["max_s"], items=[where] if where else None,
-             note=_left_out(out))
+                    st = end = b["t"]
+    thr = dict(per, default=p["max_s"]) if per else p["max_s"]
+    return R(rnd(worst, 2), thr, fail=fail, items=[where] if where else None, note=_left_out(out))
 
 
 @check("performance.long_note_motion")

@@ -205,11 +205,14 @@ def locks_intact(ctx, step, p):
 
 
 def _run_set(ctx, layers, ids, steps, audio):
-    from . import run_one, config
+    """{(cid, step): result} of the checks on one set of layers, through the result cache (engine/checks/cache.py,
+    030 retro G10): the before set is what Mix's step-end (or an earlier check run) measured on the same layers and
+    render, and of the after set only the checks whose inputs the pass changed are measured again."""
+    from . import run_cached, config
     from .ctx import Ctx
-    c = Ctx(ctx.sdir, unit=ctx.unit, steps=steps, layers=layers, genre=ctx.genre)
-    return {(cid, config.step_of(cid, steps, ctx.genre)): run_one(c, cid, config.step_of(cid, steps, ctx.genre),
-                                                                  audio=audio)["result"] for cid in ids}
+    c = Ctx(ctx.sdir, unit=ctx.unit, steps=steps, layers=layers, genre=ctx.genre, wf=ctx.wf)
+    return {(cid, config.step_of(cid, steps, ctx.genre)): run_cached(c, cid, config.step_of(cid, steps, ctx.genre),
+                                                                     audio=audio)["result"] for cid in ids}
 
 
 @check("holistic.no_regression")

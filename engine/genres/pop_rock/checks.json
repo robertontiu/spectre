@@ -207,9 +207,11 @@
   "performance.breath": [
    "error",
    {
-    "max_s": 8
+    "max_s": 8,
+    "families": ["wind", "voice", "bowed", "plucked", "struck", "organ", "bellows", "synth"],
+    "unknown": true
    },
-   "performance.md R1: 8 s, hand-tuned"
+   "performance.md R1: the lead breathes like a singer on any instrument, so every family but drone and drums is measured (a sustained guitar, a bowed line, a held piano phrase) and an unplaced lead too; every family takes the singer's 8 s (no family-specific source found: the sung phrase is the rule's model), hand-tuned under the shared 10 s"
   ],
   "performance.loudness_span": [
    "warn",
