@@ -386,6 +386,30 @@ def test_given_tune_exemption():
     assert abs(r["value"] - 320 / 12) < 0.01
 
 
+
+def test_notes_only_leaves_a_given_lines_glides():
+    """030 retro pass 2 (G2 follow-up): a composition port keeps v1's lead lines as given, and v1 wrote glides into
+    them (`32:E4:8~`); melody.notes_only failed on them, though the melody step may not change a given line. A glide
+    in a declared given line is the source's; anywhere else it is an ornament for the performance step. Other marks,
+    and a `~` inside an articulation (a bank pitch move's length, `/scoop~0.04`), still count."""
+    no = _fn("melody.notes_only")
+    line = "0:C5:4 4:E4:8~ 12:D5:4"
+    mel = {"patterns": {"verse": {"bars": 1, "vox": line}, "own": {"bars": 1, "vox": line}}}
+    r = no(_ctx(_layers(melody=mel)), "melody", {})
+    assert r["fail"] and len(r["items"]) == 2                                # undeclared: a glide is a mark
+    for given in ([{"source": "port/v1-project.json", "pattern": "verse", "track": "vox", "notes": [72, 64, 74],
+                    "port": True}], {"source": "a tune", "pattern": "verse"}):
+        r = no(_ctx(_layers(brief={"given": given}, melody=mel)), "melody", {})
+        assert r["fail"] and [i.split(":")[0] for i in r["items"]] == ["own.vox"], r     # the composed line still fails
+    assert not no(_ctx(_layers(brief={"given": "the tune the user handed over"}, melody=mel)), "melody", {})["fail"]
+    q = {"source": "a tune", "pattern": "verse", "quote": True}            # a quote exempts nothing
+    assert len(no(_ctx(_layers(brief={"given": q}, melody=mel)), "melody", {})["items"]) == 2
+    g = {"source": "a tune", "pattern": "verse", "track": "vox"}
+    for tok in ("4:E4:8!", "4:E4:8~.", "4:E4:8/scoop~0.04", "4:E4:8~/stac"):   # accents, soft, articulations count
+        m2 = {"patterns": {"verse": {"bars": 1, "vox": f"0:C5:4 {tok}"}}}
+        assert no(_ctx(_layers(brief={"given": g}, melody=m2)), "melody", {})["fail"], tok
+
+
 def _perf(lead_inst, role="lead", notes=None, **marks):
     notes = notes or " ".join(f"{i * 16}:C5:16" for i in range(8))     # eight whole notes, no gap
     L = _layers(melody={"patterns": {"m": {"bars": 8, "lead": notes}}},

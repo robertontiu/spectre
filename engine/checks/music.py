@@ -894,13 +894,38 @@ def given_intact(ctx, step, p):
              note=f"{len(g) - len(unread)} given line(s) compared" + (f", {len(unread)} not readable" if unread else ""))
 
 
+def _given_parts(ctx):
+    """(set of (pattern, track or None), whole): the lines a declared given tune (not a quote) names, by pattern and
+    track as written in the melody layer; `whole` when the whole melody is given (a bare source, an entry with no
+    pattern)."""
+    g = _given(ctx)
+    parts, whole = set(), False
+    for x in (g if isinstance(g, list) else [g] if g else []):
+        if isinstance(x, dict):
+            if x.get("quote"):
+                continue
+            pp = x.get("pattern")
+            pp = pp if isinstance(pp, list) else [pp] if pp else []
+            parts |= {(q, x.get("track") or None) for q in pp}
+            whole = whole or not pp
+        elif x:
+            whole = True
+    return parts, whole
+
+
 @check("melody.notes_only")
 def notes_only(ctx, step, p):
     """No non-default velocities (more than one velocity value in a part), no articulations (`/...`), accents
-    (`!`, a trailing `.`), glides (`~`) or per-part fields beyond notes."""
+    (`!`, a trailing `.`), glides (`~` on the length, before any `/`) or per-part fields beyond notes. A glide in a
+    declared given line is the source's (v1 wrote `32:E4:8~`): it is part of the given tune, which the melody step
+    may not change (melody.given_intact), so it does not count there; anywhere else a glide is an ornament the
+    performance step adds. A `~` inside an articulation (`/scoop~0.04`, a bank pitch move's length) is part of the
+    articulation and counts as that."""
     bad = []
+    gparts, gwhole = _given_parts(ctx)
     for pn, pat in (ctx.layer("melody").get("patterns") or {}).items():
         for t in _pat_tracks(pat):
+            given = gwhole or (pn, t) in gparts or (pn, None) in gparts
             part = pat[t]
             spec = part.get("notes") if isinstance(part, dict) else part
             if isinstance(part, dict):
@@ -913,7 +938,8 @@ def notes_only(ctx, step, p):
                 if len(f) > 3:
                     vels.add(f[3])
                 ln = f[2] if len(f) > 2 else ""
-                if any(c in ln for c in "/~!") or ln.endswith("."):
+                num = ln.split("/", 1)[0]
+                if "/" in ln or "!" in num or num.endswith(".") or ("~" in num and not given):
                     marks.append(tok)
             if len(vels) > 1:
                 bad.append(f"{pn}.{t}: {len(vels)} velocity values")
