@@ -27,6 +27,13 @@ time-frequency cells:
               masked, more than four sources within 10 dB at 150-400 Hz, low-mid build-up over +3 dB, EQ map
               deviations. Thresholds are hand-tuned [H], to be tuned against listening verdicts (docs/steps/SOURCES.md (S3)).
 
+Measured once per render (since 2026-12-02): the analysis of every span but its flags (the only part that depends on
+which sections are peaks) is kept in the session's .v2/checks/memo/clarity/ under the render's project file, the
+spans, the method, the genre's map and target and the engine code (stemcache.code_version), so a second run on the
+same render (another --peaks, the masking view, a check run on the snapshot layers, an agent's own listen --clarity
+with the same spans) reads it back instead of rendering again, and returns what a fresh run returns. Off with
+SPECTRE_CHECK_CACHE=0; outside a session (no .v2 beside the render's folder) nothing is kept.
+
 What it cannot do: say that a mix is good (Hafezi and Reiss 2015: objective masking measures are poorly suited to
 quantifying perceived masking). Numbers find the candidates; ears confirm.
 """
@@ -175,9 +182,9 @@ def _db(v):
     return 10 * np.log10(np.asarray(v, dtype=float) + 1e-20)
 
 
-def analyse(stems, roles, mix, target, eqmap, peak, layers=None):
-    """stems: {name: (28, frames) power}; roles: {name: (role, inferred)}; mix: mono premaster of the span;
-    layers: {stack: {layer: (role, (28, frames) power)}} for the stack view."""
+def analyse_core(stems, roles, mix, target, eqmap, layers=None):
+    """Everything analyse() returns but the flags: the census, the masking per stem pair, the crest, the build-up
+    against the target and the stack view, none of which depends on which sections are peaks."""
     names = list(stems)
     tot = np.array([float(stems[n].sum()) for n in names])
     if not names or not tot.max() > 0:   # a section where nothing sounds (a stop, or parts not written yet)
@@ -254,7 +261,19 @@ def analyse(stems, roles, mix, target, eqmap, peak, layers=None):
                                 presence_2k_5k=round(sel(2000, 5000), 1), air_8k_12k=round(sel(8000, 12500), 1))
     if layers:
         out["stacks"] = stack_view(layers, eqmap, tcurve)
-    out["flags"] = flags(out, eqmap, peak)
+    return out
+
+
+def analyse(stems, roles, mix, target, eqmap, peak, layers=None):
+    """stems: {name: (28, frames) power}; roles: {name: (role, inferred)}; mix: mono premaster of the span;
+    layers: {stack: {layer: (role, (28, frames) power)}} for the stack view. -> analyse_core's result and its flags
+    (the only part that depends on `peak`)."""
+    return with_flags(analyse_core(stems, roles, mix, target, eqmap, layers), eqmap, peak)
+
+
+def with_flags(out, eqmap, peak):
+    if "flags" not in out:     # a silent span carries its own
+        out["flags"] = flags(out, eqmap, peak)
     return out
 
 
@@ -411,7 +430,7 @@ def window_capture(ST, P, t0, t1):
     return stems, layers, ((mix[0, a0:a1] + mix[1, a0:a1]) * 0.5).astype(np.float32)
 
 
-def full_capture(ST, P, spans, premaster=None):
+def full_capture(ST, P, spans, premaster=None, keep=None):
     """Every span's stems, stack layers and mix from ONE full render (2026-12-02): the hooks cut each span out of the
     whole signal as it goes into the mix, so only the spans' band powers are kept, never the audio. The render reads
     unchanged tracks from the stem cache (engine/stemcache.py; a stack's layers come from their instrument-stage
@@ -419,7 +438,8 @@ def full_capture(ST, P, spans, premaster=None):
     project it costs the mix and the returns only. Each span is heard in its true context (the reverb tails, the
     compressors' state and the random draws of the render itself), where a window render rebuilds two bars of
     pre-roll and draws its own numbers. -> ([(stems, layers, mix) per span], the cache or None, whether the mix is
-    the `premaster` file's sample for sample: None when there is no such file)."""
+    the `premaster` file's sample for sample: None when there is no such file). `keep` (a dict, optional) gets
+    "mix", the digest of the whole mix, for the memo (run)."""
     import stemcache as SC
     sp = [(int(round(t0 * SR)), int(round(t1 * SR))) for t0, t1 in spans]
     out = [({}, {}) for _ in sp]
@@ -436,6 +456,8 @@ def full_capture(ST, P, spans, premaster=None):
     if cache is not None:
         cache.evict()
     mix = m["_premaster"]
+    if keep is not None:
+        keep["mix"] = _mix_digest(mix)
     same = None
     if premaster and os.path.exists(premaster):
         import soundfile as sf
@@ -457,6 +479,66 @@ def stamp(full):
     """How a clarity.json was measured: "full" (one full render, the spans cut from it) or "window" (a windowed
     render per span), and the code version (030 retro G11)."""
     return {"method": "full" if full else "window", "version": version()}
+
+
+MEMO_FORMAT = 1
+MEMO_KEEP = 12                         # runs kept per session: the last few renders measured
+
+
+def _memo_path(latest, key):
+    """Where a run's analysis is kept: <session>/.v2/checks/memo/clarity/<digest>.json, or None (outside a session,
+    or SPECTRE_CHECK_CACHE=0)."""
+    import hashlib
+    if os.environ.get("SPECTRE_CHECK_CACHE", "1") == "0":
+        return None
+    sdir = os.path.dirname(os.path.dirname(os.path.abspath(latest)))
+    if not os.path.isdir(os.path.join(sdir, ".v2")):
+        return None
+    import stemcache as SC
+    h = hashlib.sha256(json.dumps([MEMO_FORMAT, key, SC.code_version()], sort_keys=True, default=str).encode())
+    return os.path.join(sdir, ".v2", "checks", "memo", "clarity", h.hexdigest()[:24] + ".json")
+
+
+def _memo_read(p):
+    try:
+        with open(p) as f:
+            v = json.load(f)
+        os.utime(p)
+        return v if isinstance(v, dict) and "cores" in v else None
+    except (OSError, ValueError):
+        return None
+
+
+def _memo_write(p, v):
+    try:
+        d = os.path.dirname(p)
+        os.makedirs(d, exist_ok=True)
+        tmp = f"{p}.{os.getpid()}.tmp"
+        with open(tmp, "w") as f:
+            json.dump(v, f)
+        os.replace(tmp, p)
+        old = sorted((os.path.getmtime(os.path.join(d, x)), x) for x in os.listdir(d) if x.endswith(".json"))
+        for _, x in old[:-MEMO_KEEP]:
+            os.remove(os.path.join(d, x))
+    except Exception as ex:                       # the memo never breaks a listen
+        print(f"clarity memo not stored: {type(ex).__name__}: {ex}", file=sys.stderr)
+
+
+def _mix_digest(mix):
+    import hashlib
+    return hashlib.sha256(np.ascontiguousarray(mix, dtype=np.float32).tobytes()).hexdigest()
+
+
+def _premaster_same(premaster, digest):
+    """Whether the premaster file is, sample for sample, the mix whose digest the memo kept (None: no file)."""
+    if not (premaster and os.path.exists(premaster) and digest):
+        return None
+    import soundfile as sf
+    return _mix_digest(sf.read(premaster, dtype="float32", always_2d=True)[0].T) == digest
+
+
+SAME_NOTE = {True: "; its mix is the render's premaster sample for sample", None: "",
+             False: "; its mix differs from the render's premaster (the project or the engine changed since)"}
 
 
 def run(a, renders, latest, meta):
@@ -505,28 +587,48 @@ def run(a, renders, latest, meta):
           + "  (* = role inferred from name/instrument; set \"role\" on the track)")
     results = []
     full = len(spans) > 1 and not getattr(a, "window", False)
-    if full:   # several spans: one full render through the stem cache, every span cut from it (see full_capture)
-        t_r = time.time()
-        caught, cache, same = full_capture(ST, P, [(t0, t1) for _, t0, t1 in spans],
-                                           latest.replace(".wav", ".premaster.wav"))
-        t_r = time.time() - t_r
-        print(f"one full render for {len(spans)} sections ({t_r:.0f} s"
-              + (f"; {cache.summary()}" if cache is not None else "; stem cache off") + ")"
-              + {True: "; its mix is the render's premaster sample for sample", None: "",
-                 False: "; its mix differs from the render's premaster (the project or the engine changed since)"}[same])
-    for i, (label, t0, t1) in enumerate(spans):
-        t_s = time.time()
+    premaster = latest.replace(".wav", ".premaster.wav")
+    import hashlib
+    with open(proj_path, "rb") as f:
+        pdig = hashlib.sha256(f.read()).hexdigest()
+    memo = _memo_path(latest, [pdig, "full" if full else "window", [list(s) for s in spans], genre, gname, target,
+                               eqmap, {n: list(r) for n, r in roles.items()}])
+    kept = _memo_read(memo) if memo else None
+    if kept is not None:
+        cores, secs = kept["cores"], kept["seconds"]
+        print(f"the analysis of this render's project read back from .v2/checks/memo/clarity/ (measured {kept['at']}"
+              f"; listen --clarity measures once per render, SPECTRE_CHECK_CACHE=0 to measure again)")
         if full:
-            stems, layers, mix = caught[i]
-        else:
-            stems, layers, mix = window_capture(ST, P, t0, t1)
+            print(f"one full render for {len(spans)} sections (kept)"
+                  + SAME_NOTE[_premaster_same(premaster, kept.get("mix"))])
+    else:
+        keep = {}
+        if full:   # several spans: one full render through the stem cache, every span cut from it (full_capture)
+            t_r = time.time()
+            caught, cache, same = full_capture(ST, P, [(t0, t1) for _, t0, t1 in spans], premaster, keep=keep)
+            t_r = time.time() - t_r
+            print(f"one full render for {len(spans)} sections ({t_r:.0f} s"
+                  + (f"; {cache.summary()}" if cache is not None else "; stem cache off") + ")" + SAME_NOTE[same])
+        cores, secs = [], []
+        for i, (label, t0, t1) in enumerate(spans):
+            t_s = time.time()
+            if full:
+                stems, layers, mix = caught[i]
+            else:
+                stems, layers, mix = window_capture(ST, P, t0, t1)
+            # the JSON round trip the memo makes, on this path too: a read-back and a fresh run give the same
+            cores.append(json.loads(json.dumps(analyse_core(stems, roles, mix, target, eqmap, layers))))
+            secs.append(round(time.time() - t_s, 1))
+        if memo:
+            _memo_write(memo, {"cores": cores, "seconds": secs, "mix": keep.get("mix"),
+                               "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+    for i, (label, t0, t1) in enumerate(spans):
         if getattr(a, "peaks", None):   # declared peaks (the form's highest energy) over the level rule
             is_peak = label in a.peaks.split(",")
         else:
             is_peak = lv.get(label, top) >= top - 3.0 if label in lv else True
-        r = analyse(stems, roles, mix, target, eqmap, is_peak, layers)
-        r.update(section=label, start_s=round(t0, 1), end_s=round(t1, 1), peak=is_peak,
-                 seconds=round(time.time() - t_s, 1))
+        r = with_flags(dict(cores[i]), eqmap, is_peak)
+        r.update(section=label, start_s=round(t0, 1), end_s=round(t1, 1), peak=is_peak, seconds=secs[i])
         results.append(r)
         report(r)
     json.dump(dict(render=os.path.basename(latest), genre=genre, eqmap=gname, target=target, **stamp(full),
