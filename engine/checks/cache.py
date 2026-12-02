@@ -254,7 +254,8 @@ def render_memo(ctx, name, key, fn):
     For a measurement on an in-process render of the current render's project (a window render the checks run):
     every render starts from a fresh process's state (studio.reset_render_state, 2026-12-02), so the result is a
     function of the project file and the window alone. The key is the project file's digest, the window and the
-    measurement's settings; a later run (step-end, an invalidation run, holistic.no_regression, a re-render of the
+    measurement's settings (or a narrower list of what the measurement reads, as `mix_space.nl_inputs` builds for
+    mix.aliasing); a later run (step-end, an invalidation run, holistic.no_regression, a re-render of the
     same project) reads it back instead of rendering again. Off with SPECTRE_CHECK_CACHE=0; the value goes through a
     JSON round trip on both paths, so a hit and a fresh run return the same thing."""
     if not ctx.sdir or not enabled():
