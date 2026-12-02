@@ -1231,6 +1231,22 @@ def test_review_pack_shows_a_long_layer_whole():
     assert "read the rest in the session's project/palette.json" in PK._layer_text(huge, "palette")[-1]
 
 
+def test_review_pack_keeps_a_long_layer_on_readable_lines():
+    """029: a parts layer packed as one 41,901-character line, which an agent's file reader cuts at 2,000
+    characters. Compact layers now run one member per line and wrap long strings at spaces."""
+    import re
+    from v2 import packs as PK
+    notes = " ".join(f"{i}:Bb2:2:0.86" for i in range(400))      # ~5k characters, a part's note list
+    big = {"patterns": {f"p{i}": {"gtrL": notes, "gtrR": notes + "  x"} for i in range(4)}, "_": "y" * 300}   # under LAYER_CHARS
+    t = "\n".join(PK._layer_text(big, "parts"))
+    assert max(map(len, t.split("\n"))) <= PK.LINE_CHARS
+    assert t.startswith(PK.WRAP_NOTE)
+    body = t.split("\n", 1)[1]
+    assert json.loads(re.sub(r" \\\n *", " ", body)) == big      # joined as the note says, it is the layer exactly
+    one_line = {"tracks": {"a": {"_": "z " * 1200}}}                 # short overall, one line too long: wrapped too
+    assert max(map(len, "\n".join(PK._layer_text(one_line, "palette")).split("\n"))) <= PK.LINE_CHARS
+
+
 def test_holistic_may_move_a_lock_under_its_change_record():
     """docs/steps/holistic.md R4: the holistic pass moves a lock named in the item it closes, recorded in the layer's
     marks.changes with "lock"; step-end's lock gate allows that lock (and only for the holistic unit)."""

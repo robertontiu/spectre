@@ -452,11 +452,54 @@ def holistic_md(p, inline=False):
 LAYER_CHARS = 60000   # a reviewed layer longer than this, even compact, is cut, and the cut says so
 
 
+LINE_CHARS = 1500    # a compact layer's lines stay under this: an agent's file reader cuts long lines (029: a 41,901-character line)
+
+
+def _compact_lines(v, key=None, depth=0, width=LINE_CHARS):
+    """Compact JSON over several lines: a value that fits `width` on one line stays whole, a longer object or array
+    opens one line per member (indented one space per level), and a longer string wraps at its spaces, each wrapped
+    line ending in a backslash: the next line continues the string after one space (WRAP_NOTE says so in the pack)."""
+    pre = " " * depth + (json.dumps(key, ensure_ascii=False) + ":" if key is not None else "")
+    one = json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+    if len(pre) + len(one) <= width or not v:
+        return [pre + one]
+    if isinstance(v, str):
+        # a long string (a part's note list) wraps at spaces; a line ending in " \\" continues on the next, and the
+        # lines joined by one space (without their indent) are the string exactly
+        toks, lines, cur = json.dumps(v, ensure_ascii=False)[1:-1].split(" "), [], []
+        for w in toks:
+            if cur and len(" ".join(cur + [w])) + depth + len(pre) + 3 > width:
+                lines.append(" ".join(cur))
+                cur = []
+            cur.append(w)
+        lines.append(" ".join(cur))
+        ind = " " * (depth + 1)
+        return ([pre + '"' + lines[0] + " \\"] + [ind + x + " \\" for x in lines[1:-1]] + [ind + lines[-1] + '"']
+                if len(lines) > 1 else [pre + one])
+    if not isinstance(v, (dict, list)):
+        return [pre + one]
+    items = list(v.items()) if isinstance(v, dict) else [(None, x) for x in v]
+    out = [pre + ("{" if isinstance(v, dict) else "[")]
+    for i, (k, x) in enumerate(items):
+        sub = _compact_lines(x, k, depth + 1, width)
+        if i < len(items) - 1:
+            sub[-1] += ","
+        out += sub
+    out.append(" " * depth + ("}" if isinstance(v, dict) else "]"))
+    return out
+
+
+WRAP_NOTE = ("(compact: one line per member; a line ending in a backslash continues its string on the next line, "
+             "the two joined by one space)")
+
+
 def _layer_text(data, ly):
     """A reviewed layer whole: indented, or compact when long; never silently cut (a reviewer judges all of it)."""
     t = json.dumps(data, indent=1, ensure_ascii=False)
-    if len(t) > 20000:
-        t = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    if len(t) > 20000 or max(map(len, t.split("\n"))) > LINE_CHARS:
+        t = "\n".join(_compact_lines(data))
+        if " \\\n" in t:
+            t = WRAP_NOTE + "\n" + t
     if len(t) <= LAYER_CHARS:
         return [t]
     return [t[:LAYER_CHARS], f"... cut at {LAYER_CHARS} characters: read the rest in the session's project/{ly}.json"]
