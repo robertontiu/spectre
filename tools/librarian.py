@@ -395,7 +395,9 @@ def _rate(lid, role, verdict_=None, note=None):
 # What `tuning` and `levels` write is applied to projects on engine 2 only (engine/bank.py "measured corrections").
 TUNE_TOL_CENTS = 1.0    # [H] a sample closer than this to equal temperament is left as it is
 TUNE_MAX_CENTS = 60.0   # [H] a reading further off is taken as a misread (a partial, a noise), never corrected
-SUSTAIN_WINDOW = (0.3, 3.0)  # [H] a held sample (a bowed section) is read over this many seconds, not its first second
+PLUCK_WINDOW = (0.0, 0.5)  # [H] a plucked or struck sample is read from its onset to here (030's guitar notes: 0.24-0.96 s,
+#                            10-90%, median 0.24-0.48 per track; G12)
+HELD_WINDOW = (0.0, 1.0)   # [H] a held sample (a bowed section) likewise (030's viola notes: 0.49-1.23 s, 10-90%; G13)
 ZONE_SPREAD_CENTS = 40.0  # [H] a key zone whose samples disagree by more is no stable pitch: left alone (the Headroom
 #                           piano's top key 108 reads -36.9 to +21.5 over its layers and its rendered correction made
 #                           it 51 cents worse; Meatbass pizz C4 -29.5 to +19.3). Real layer-to-layer spreads read up
@@ -403,49 +405,47 @@ ZONE_SPREAD_CENTS = 40.0  # [H] a key zone whose samples disagree by more is no 
 HELD_MAX_CENTS = 15.0   # [H] a held section's reading further off is left alone (a tremolo's bow strokes: VSCO cello
 #                         trem B2 read +41 by YIN, -12 by the FFT peak; every VSCO sustain sample reads within 5)
 SUSTAIN_DB = 12.0       # [H] a sample whose level 2-3 s in is within this of its level 0.4-1 s in is a held one
-PARTIAL_DB = 20.0       # [H] the lowest partial within this of the strongest gives the pitch
+INHARMONIC_CENTS = 30.0  # [H] YIN and the lowest partial further apart than this: no single pitch, left alone (Headroom
+#                          piano A0-C1: YIN +38 to +48, the partial -2 to -8; Emily, Growlybass, Shinyguitar disagree by
+#                          up to 18, 24 and 27 on their forte plucks, where the FFT peak of a gliding note smears)
+PARTIAL_DB = 20.0       # [H] the lowest partial within this of the strongest gives the cross-check's pitch
 SLOPE_VELS = 4          # [H] velocities under a layer's top over which its own rise is read (the step it continues)
 
 
-def f0_cents(x, sr, f_exp, t0=0.4, t1=1.4, track=False):
-    """How many cents a note's pitch sits off f_exp, from the FFT peaks of its first partials near n * f_exp (Hann
-    window over t0-t1 s into the note, zero padded, the peak placed by a parabola through its log magnitude); the
-    lowest partial within PARTIAL_DB of the strongest gives the reading (the higher partials of a string are sharp by
-    its inharmonicity). The method of the 030 retro's reading (an FFT peak 0.4-1.4 s into the note). None when no
-    partial stands 20 dB over the spectrum around it (a noise, a silent sample). A note that has died away by t0 (a
-    pizzicato's top notes) is read over 0.05-0.45 s instead. `track` (a held section): the mean of a YIN pitch track
-    over t0-t1 instead (yin_cents): a section's partials are broad and many-peaked, and its highest FFT bin is not
-    its pitch (030's violin D5 forte read -38.9 cents by the peak over 0.3-3 s, -3.2 over 0.4-1.4 s, +0.6 by YIN)."""
+def f0_cents(x, sr, f_exp, t0=PLUCK_WINDOW[0], t1=PLUCK_WINDOW[1]):
+    """The pitch a note is heard at, cents off f_exp: the energy-weighted mean of its YIN track (engine/intonation.py,
+    the refined YIN of the intonation ear, searched within 2 semitones) over t0-t1 s from the onset, the frames
+    within intonation.FLOOR_DB of the loudest there and within half a semitone of f_exp (retro 030 G12, G13).
+    The pitch listeners match to a changing tone is its mean (Brown & Vaughn, JASA 100, 1996), weighted towards its
+    loud, stable part (Gockel, Moore & Carlyon, JASA 109, 2001): read over the length a note is played for, a plucked
+    string's sharp start (tension modulation: 5-20 cents over its first quarter second on Emily) and a section's
+    first bow strokes (the VSCO viola D3: -5 cents 0.2-0.6 s, -0.5 after) weigh in as they are heard. Until
+    2026-12-02 the reading was the FFT peak over 0.4-1.4 s (plucked) and a librosa YIN trimmed mean over 0.3-3 s
+    (held): short notes, which never reach that part, sounded off by what it missed (030's guitar 5-8 cents sharp,
+    its violas' C#4 and D#4 4-5 flat). None when fewer than 5 frames read."""
+    import intonation as IN
     x = np.asarray(x, dtype=np.float64)
     if x.ndim > 1:
         x = x.mean(axis=1 if x.shape[1] < x.shape[0] else 0)
-    if track:
-        c = yin_cents(x, sr, f_exp, t0, t1)
-        if c is not None:
-            return c
-    c = _f0_window(x, sr, f_exp, t0, t1)
-    if c is None and t0 > 0.05:
-        c = _f0_window(x, sr, f_exp, 0.05, 0.45)
-    return c
+    fl = IN.frame_len(f_exp, sr)
+    t, c, pw = IN.yin_track(x[:int(t1 * sr) + fl], sr, f_exp, fl)
+    w = (t >= t0) & (t <= t1)
+    if not w.any() or not np.any(pw[w] > 0):
+        return None
+    ok = w & np.isfinite(c) & (np.abs(c) <= IN.HEARD_MAX) & (pw > pw[w].max() * 10 ** (-IN.FLOOR_DB / 10))
+    if ok.sum() < 5:
+        return None
+    return float(np.sum(c[ok] * pw[ok]) / np.sum(pw[ok]))
 
 
-def yin_cents(x, sr, f_exp, t0, t1):
-    """The mean pitch of t0-t1 s, cents off f_exp: a YIN track (de Cheveigne & Kawahara, JASA 111, 2002, 1917;
-    librosa.yin, 93 ms frames, a 5.8 ms hop at 44.1 kHz) searched within 2 semitones of f_exp, frames further than
-    TUNE_MAX_CENTS dropped, a 10% trimmed mean. None when fewer than 10 frames are left."""
-    import librosa
-    seg = np.asarray(x[int(t0 * sr):int(t1 * sr)], dtype=np.float64)
-    fl = 4096 if sr > 30000 else 2048
-    if len(seg) < 2 * fl or not np.any(seg):
-        return None
-    f0 = librosa.yin(seg, fmin=f_exp * 2 ** (-2 / 12), fmax=f_exp * 2 ** (2 / 12), sr=sr, frame_length=fl,
-                     hop_length=fl // 16)
-    c = np.sort(1200 * np.log2(f0 / f_exp))
-    c = c[np.abs(c) < TUNE_MAX_CENTS]
-    if len(c) < 10:
-        return None
-    k = len(c) // 10
-    return float(np.mean(c[k:len(c) - k]))
+def lowest_partial_cents(x, sr, f_exp, t0, t1):
+    """The cross-check of f0_cents: the FFT peak of the lowest partial near n * f_exp within PARTIAL_DB of the
+    strongest (Hann window over t0-t1 s, the peak placed by a parabola through its log magnitude); the reading
+    until 2026-12-02. YIN finds the period of the whole waveform: on a strongly inharmonic tone (the piano's lowest
+    strings, whose stretched partials have no common period) it reads 40-50 cents sharp of the fundamental, so a
+    sample where the two disagree by more than INHARMONIC_CENTS has no single pitch to correct to."""
+    x = np.asarray(x, dtype=np.float64)
+    return _f0_window(x, sr, f_exp, max(t0, 0.02), t1)
 
 
 def _f0_window(x, sr, f_exp, t0, t1):
@@ -479,21 +479,14 @@ def _f0_window(x, sr, f_exp, t0, t1):
     return float(next(c for h, m, c in peaks if m >= top - PARTIAL_DB))
 
 
-def _window(x, sr, held=True):
-    """The seconds a sample is read over: its first second after the attack (0.4-1.4 s, the 030 retro's reading: a
-    plucked or struck note is heard at its loudest, and a string's pitch falls as it decays), or SUSTAIN_WINDOW for a
-    held sample, read by its YIN track (a section's FFT peak wanders by 10-20 cents from second to second; 030's
-    violins read up to 17 cents apart between 0.4-1.4 and 1.4-2.4 s by the peak, so a correction from the first
-    second's peak detuned the rest of the note). Only
-    for a definition marked `"intonation": "held"` (a bowed or blown sustain): a clean electric guitar's note also
-    keeps its level for seconds, but its pitch falls as it rings, and it is heard at its attack."""
-    if not held:
-        return (0.4, 1.4)
+def _held(x, sr):
+    """A sample that keeps its level for seconds (its level 2-3 s in within SUSTAIN_DB of 0.4-1 s): of a definition
+    marked `"intonation": "held"`, a sustained note; any other note of it (spiccato, pizzicato) is a short one."""
     def lv(a, b):
         seg = x[int(a * sr):int(b * sr)]
         return 10 * np.log10(np.mean(seg ** 2) + 1e-20) if len(seg) > sr // 10 else None
     a, b = lv(0.4, 1.0), lv(2.0, 3.0)
-    return SUSTAIN_WINDOW if a is not None and b is not None and b > a - SUSTAIN_DB else (0.4, 1.4)
+    return a is not None and b is not None and b > a - SUSTAIN_DB
 
 
 def _def_sfz(did):
@@ -541,7 +534,8 @@ def _write_measured(did, upd):
 
 
 def tuning(did, write=False):
-    """Every played sample of an SFZ definition read for its intonation (f0_cents at its own key, with the region's
+    """Every played sample of an SFZ definition read for its intonation (f0_cents over PLUCK_WINDOW, or HELD_WINDOW
+    for a definition marked `"intonation": "held"`, at its own key, with the region's
     tune and transpose) -> the corrections {sample: cents} for engine/bank_measured/<did>.json."""
     import soundfile as sf
     d, path = _def_sfz(did)
@@ -560,14 +554,17 @@ def tuning(did, write=False):
             seen[smp] = None
             continue
         x = x.mean(axis=1)
-        w = _window(x, sr, held)
-        if held and w != SUSTAIN_WINDOW:
+        if held and not _held(x, sr):
             # a section's short note (spiccato, pizzicato) has no pitch to hold to: its YIN track swings by 30-40
             # cents within 0.1 s (VSCO cello pizzT D4: +17, -20, +27, +35, -10 over its first 0.12 s); left alone
             seen[smp] = None
             short.add(smp)
             continue
-        c = f0_cents(x, sr, 440.0 * 2 ** ((r["sounds"] - 69) / 12), *w, track=held)
+        f, w = 440.0 * 2 ** ((r["sounds"] - 69) / 12), (HELD_WINDOW if held else PLUCK_WINDOW)
+        c = f0_cents(x, sr, f, *w)
+        p = lowest_partial_cents(x, sr, f, *w) if c is not None else None
+        if p is not None and abs(c - p) > INHARMONIC_CENTS:
+            c = None
         if c is None or abs(c) > (HELD_MAX_CENTS if held else TUNE_MAX_CENTS):
             seen[smp] = None
             continue
@@ -590,7 +587,7 @@ def tuning(did, write=False):
         _write_measured(did, {"tune": fix, "tuning_read": {
             "by": "tools/librarian.py tuning", "on": time.strftime("%Y-%m-%d"), "samples": read,
             "not_read": missed, "short_left": len(short), "worst_cents": round(worst[0], 1),
-            "method": "YIN track 0.3-3 s, trimmed mean" if held else "FFT peak 0.4-1.4 s",
+            "method": "YIN, energy-weighted mean %g-%g s from the onset" % (HELD_WINDOW if held else PLUCK_WINDOW),
             "tolerance_cents": TUNE_TOL_CENTS}})
     return 0
 
