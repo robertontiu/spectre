@@ -46,6 +46,8 @@ Ledger (ledger.json)
         append the open step's block (--block: a JSON file holding decisions/locked/open/render instead). A lock
         with @layer:/pointer is machine-checked: its value is captured now (e.g. --lock "tempo 132@harmony:/bpm").
         With no step open, only a ruling may be added: --ruling ID --priority N (>= 1) [--unit UNIT]
+        --dry-run (add or replace): build and check the block and print its size against the cap and its longest
+        fields; nothing is written. A block over the cap is refused with the overage and its longest fields
   ledger show S [--last N] [--json]
   ledger check S                   shape and cap of every block; locks against the current layers (exit 1 on a problem)
 
@@ -62,6 +64,15 @@ Layers
   split PROJECT.json OUTDIR [--genre G | --bass groove|parts|harmony --skip STEP ... --tempo LAYER] [--no-charts]
         cut a v1 project.json into layer files (migration, tests); prints what it had to change
 
+The step agent's loop (engine/v2/loop.py)
+  try S [--section NAME ...] [--id CHECK ...] [--note TEXT] [--no-render] [--no-audio]
+        one iteration of the open step in one call: render (--section passed to render; whole when it has none) and
+        the terse listen in one slot, then the open step's checks (unchanged ones are check-cache hits) and any
+        --id; prints ONE readout: the render id, the listen lines, the checks that are not pass, and what moved
+        since the run's previous try. The agent's layers, the note and the readout are kept in
+        .v2/tries/<unit>/<n>/. Exit 1 when an error-level check fails
+  tries S [--unit U] [--json]      the tries kept; --unit U --project N [-o DIR]: the whole project at try N, to render
+
 Engine passthrough (each waits for a slot first: tools/remix/waitfree.sh, AGENTS.md rule 7; --no-wait skips it)
   render S [--solo T] [--no-cache] [--listen [--detail]]
                                    studio.py render on the merged layers, BEAT_DIR = the session; unchanged tracks
@@ -73,6 +84,12 @@ Engine passthrough (each waits for a slot first: tools/remix/waitfree.sh, AGENTS
 The queue, the caps and the resolver (V2 7; engine/v2/queue.py, resolver.py, packs.py)
   next S [--json]                  what the orchestrator runs now: finish_step, resolve, review, run_step, done or
                                    hard_cap, with the commands (the queue is synced from the steps run first)
+  next S --brief [--out FILE] [--json]   the same, as the filled prompt template (prompts/v2/step.md, reviewer.md,
+                                   holistic.md, resolver.md, retro.md, retro-check.md) with its pack pasted in: a
+                                   header (action, model, template, begin/end commands), a line, then the brief
+  advance S [--allow L<n> ...] [--tokens-in/--tokens-out/--cost/--note] [--begin] [--out FILE]
+                                   step-end for the open step (if any), then `next --brief`; a failing step-end stops
+                                   there (the step stays open). --begin: also step-begin the next step
   request S --from UNIT --to UNIT --spec TEXT --reason TEXT [--lock L<n>] [--rule ID ...] [--no-requeue-self]
         a step agent asks for an earlier unit to re-run (V2 7.1). Queued, or held for the resolver when it closes a
         cycle, repeats an edge (per-edge cap 2) or passes the reopen budget (4); refused (an open item) for a unit
@@ -81,15 +98,17 @@ The queue, the caps and the resolver (V2 7; engine/v2/queue.py, resolver.py, pac
                                    the holistic pass runs again after them if it has passed (no reopen-graph edge)
   queue S [--json]                 requests, items, reviews, open items, rulings, invalidation, barred units
   unit-checks S UNIT [--json]      the unit's mechanical checks against the current layers (smart invalidation's test)
-  step-pack S UNIT [--inline] [--json]    the step agent's input pack (prompts/v2/step.md)
-  review-pack S UNIT [--inline] [--json]  the reviewer's input pack (prompts/v2/reviewer.md, Sonnet): [judge] goals and
-                                   the output, never the producer's reasoning
+  step-pack S UNIT [--no-inline] [--json]    the step agent's input pack (prompts/v2/step.md): its docs pasted whole
+                                   (--no-inline: named only), its own layers as they are now, the latest render's
+                                   readout, the ledger's current blocks (`ledger show` has the history) and the locks
+  review-pack S UNIT [--no-inline] [--json]  the reviewer's input pack (prompts/v2/reviewer.md, Sonnet): [judge] goals
+                                   and the output, never the producer's reasoning
   review S UNIT --verdict pass|fail [--item TEXT ...] [--model M] [--note] [--tokens-in/--tokens-out/--cost]
         record a verdict (scorecard `review`): a fail in round 1 queues a review fix, in round 2 its items become
         open items and the track moves on
   resolve pack S [--inline] [--json]      the resolver's input pack (prompts/v2/resolver.md): only the involved units
   resolve apply S --ruling FILE.json [--model opus|fable]   apply the resolver's ruling (ledger, queue, log)
-  holistic-pack S [--inline] [--json]     the holistic pass's pack (prompts/v2/holistic.md)
+  holistic-pack S [--no-inline] [--json]  the holistic pass's pack (prompts/v2/holistic.md)
   retro-pack S [--json]            the post-delivery retro's pack (prompts/v2/retro.md, V2 7.5)
   retro-end S --report F [--model --tokens-in --tokens-out --cost]   record the retro report (proposals, causes)
   retro-check-pack S [--json]      the creativity check's pack (prompts/v2/retro-check.md)
@@ -381,6 +400,8 @@ def cmd_ledger(a):
     b = LG.new_block(L, step, unit, model, rnd, src.get("decisions", []), src.get("locked", []), src.get("open", []),
                      src.get("render"), layers=LY.read_layers(P["project"]), priority=prio,
                      ruling=a.ruling)
+    if getattr(a, "dry_run", False):
+        return _ledger_dry_run(b, unit, a.action)
     LG.append(L, b)
     LG.save(P["ledger"], L)
     if not cur:
@@ -391,6 +412,20 @@ def cmd_ledger(a):
     print(f"ledger block #{b['n']} {'replaced' if a.action == 'replace' else 'added'} for {unit} (~{LG.tokens(b)} of {LG.CAP} tokens; locks "
           f"{', '.join(lk['id'] for lk in b['locked']) or 'none'})")
     return 0
+
+
+def _ledger_dry_run(b, unit, action):
+    """ledger add|replace --dry-run: the block is built and checked (shape, cap, lock paths) and nothing is written."""
+    n, errs = LG.tokens(b), LG.check_block(b)
+    print(f"dry run, nothing written: the {action} block for {unit} is ~{n} of {LG.CAP} tokens"
+          + (": fits" if not errs else f": {len(errs)} problem(s)"))
+    for e in errs:
+        print(f"  {e}")
+    if not errs:
+        top = LG.field_tokens(b)[:3]
+        if top:
+            print("  longest fields: " + ", ".join(f"{w} ~{t}" for w, t, _ in top))
+    return 1 if errs else 0
 
 
 def cmd_scorecard(a):
@@ -470,6 +505,8 @@ def _out(a, obj, md):
 
 
 def cmd_next(a):
+    if getattr(a, "brief", False):
+        return cmd_next_brief(a)
     r = QU.next_action(_sess(a))
     if a.json:
         print(json.dumps(r, indent=1, ensure_ascii=False))
@@ -530,19 +567,24 @@ def cmd_unit_checks(a):
     return 1 if r["failed"] else 0
 
 
+def _inline(a):
+    """Packs paste their docs by default (the agent read every one whole anyway); --no-inline only names them."""
+    return not getattr(a, "no_inline", False)
+
+
 def cmd_step_pack(a):
-    p = PK.step_pack(_sess(a), a.unit, inline=a.inline)
-    _out(a, p, PK.step_md(p, inline=a.inline))
+    p = PK.step_pack(_sess(a), a.unit, inline=_inline(a))
+    _out(a, p, PK.step_md(p, inline=_inline(a)))
 
 
 def cmd_review_pack(a):
-    p = PK.review_pack(_sess(a), a.unit, inline=a.inline)
-    _out(a, p, PK.review_md(p, inline=a.inline))
+    p = PK.review_pack(_sess(a), a.unit, inline=_inline(a))
+    _out(a, p, PK.review_md(p, inline=_inline(a)))
 
 
 def cmd_holistic_pack(a):
-    p = PK.holistic_pack(_sess(a), inline=a.inline)
-    _out(a, p, PK.holistic_md(p, inline=a.inline))
+    p = PK.holistic_pack(_sess(a), inline=_inline(a))
+    _out(a, p, PK.holistic_md(p, inline=_inline(a)))
 
 
 def cmd_retro_pack(a):
@@ -828,12 +870,195 @@ def cmd_master(a):
     _wait("master", a)
     return _studio(sdir, ["master"] + ([a.version] if a.version else []) + flags + a.rest)
 
+# ---------------------------------------------------------------- the step loop and the orchestrator's briefs
+# (engine/v2/loop.py; docs/v2/speed-plan.md "Fewer agent calls at the same quality")
+
+def _capture(fn):
+    """Run fn() with file descriptors 1 and 2 sent to a temporary file (the subprocesses it starts inherit them);
+    return (its return code, everything written)."""
+    import tempfile
+    sys.stdout.flush()
+    sys.stderr.flush()
+    with tempfile.TemporaryFile(mode="w+") as tmp:
+        o1, o2 = os.dup(1), os.dup(2)
+        os.dup2(tmp.fileno(), 1)
+        os.dup2(tmp.fileno(), 2)
+        py = sys.stdout, sys.stderr   # Python's own writers too, wherever they point (a test's capture)
+        w = open(tmp.fileno(), "w", closefd=False, buffering=1)
+        sys.stdout = sys.stderr = w
+        try:
+            try:
+                rc = fn()
+            except SystemExit as e:   # argparse refusing a flag
+                rc = e.code if isinstance(e.code, int) else 2
+        finally:
+            w.flush()
+            sys.stdout, sys.stderr = py
+            sys.stdout.flush()
+            sys.stderr.flush()
+            os.dup2(o1, 1)
+            os.dup2(o2, 2)
+            os.close(o1)
+            os.close(o2)
+        tmp.seek(0)
+        return rc, tmp.read()
+
+
+def _try_render(a, sdir):
+    """The render and terse listen of one try, in one slot: through `render --listen` itself, with --section passed
+    through when given (a full render when this render command has no --section). Returns (rc, render id, output,
+    the sections rendered)."""
+    from v2 import loop as LP
+    _wait("render", a)
+    base = ["render", a.session, "--listen", "--no-wait"] + (["--root", a.root] if a.root else [])
+    secs = list(a.section or [])
+    note = ""
+    if secs:
+        rc, out = _capture(lambda: main(base + [x for n in secs for x in ("--section", n)]))
+        if rc == 2 and "--section" in out and "unrecognized" in out:
+            note = "note: this render command has no --section: rendered the whole track\n"
+            secs = []
+        else:
+            return rc, LP.render_id(out), out, secs
+    rc, out = _capture(lambda: main(base))
+    return rc, LP.render_id(out), note + out, secs
+
+
+def cmd_try(a):
+    """One iteration of a step agent: render (or --no-render), terse listen, the open step's checks (cached when
+    their inputs did not change) plus --id, one compact readout; the agent's layers are kept as try n."""
+    import time
+    import checks as CK
+    from v2 import loop as LP
+    from v2 import times as TM
+    sdir = _sess(a)
+    st = SS.load_state(sdir)
+    cur = st.get("current")
+    if not cur:
+        raise SS.SessionError("no step is open: `try` iterates the open step (step-begin first)")
+    t0 = time.monotonic()
+    rid, out, secs = None, "", []
+    if not a.no_render:
+        rc, rid, out, secs = _try_render(a, sdir)
+        if rc:
+            tail = "\n".join(out.rstrip().splitlines()[-15:])
+            print(f"try: the render or listen failed (exit {rc}); nothing recorded. Its last lines:\n{tail}")
+            return rc
+    wf = SS.workflow_of(st)
+    with TM.timed(sdir, "cmd", cmd="try-checks"):
+        res = CK.run_unit(sdir, cur["unit"], steps=list(cur["steps"]), audio=not a.no_audio, wf=wf,
+                          genre=wf.get("genre"))
+        extra = [i for i in a.id or [] if i not in {r["id"] for r in res}]
+        if extra:
+            res += CK.run_unit(sdir, cur["unit"], steps=list(cur["steps"]), ids=extra, audio=not a.no_audio, wf=wf,
+                               genre=wf.get("genre"))
+    meta = LP.record_try(sdir, cur, note=a.note, render=rid, listen_lines=LP.parse_listen(out), results=res,
+                         log_text=out, sections=secs)
+    TM.log(sdir, "try", time.monotonic() - t0, n=meta["n"], render=rid)
+    print(meta["readout"])
+    line = CK.changed_line(res)
+    if line:
+        print(line)
+    print(f"(try {meta['n']} kept: {os.path.relpath(os.path.join(LP.tries_dir(sdir, cur['unit']), str(meta['n'])))})")
+    return 1 if any(r["result"] == "fail" for r in res) else 0
+
+
+def cmd_tries(a):
+    from v2 import loop as LP
+    sdir = _sess(a)
+    if a.project is not None:
+        if not a.unit:
+            raise SS.SessionError("--project N needs --unit U")
+        out = a.output or os.path.join(sdir, ".v2", "tries", a.unit, f"{a.project}-project")
+        LP.try_project(sdir, a.unit, a.project, out)
+        print(f"wrote {out}: the whole project at try {a.project} of {a.unit} "
+              f"(render it: BEAT_DIR=<scratch> python3 engine/studio.py render {out})")
+        return 0
+    ms = LP.list_tries(sdir, a.unit)
+    if a.json:
+        print(json.dumps(ms, indent=1, ensure_ascii=False, default=str))
+        return 0
+    if not ms:
+        print("no tries yet (tools/v2.py try <session>)")
+        return 0
+    for m in ms:
+        res = m.get("results") or []
+        f = sum(r["result"] == "fail" for r in res)
+        w = sum(r["result"] == "warn" for r in res)
+        print(f"{m['unit']:<12} try {m['n']:>3}  pass {m.get('pass') or 1}  {m['at']}  {m.get('render') or '-':<5} "
+              f"{f} fail {w} warn" + (f"  {m['note']}" if m.get("note") else ""))
+    return 0
+
+
+def _print_brief(a, sdir, nx=None):
+    """The filled template for what runs now, ready for a sub-agent (engine/v2/loop.py brief); False when the
+    action has no agent."""
+    from v2 import loop as LP
+    b = LP.brief(sdir, nx)
+    if b is None:
+        return False
+    if getattr(a, "json", False):
+        print(json.dumps(b, indent=1, ensure_ascii=False))
+    elif getattr(a, "out", None):
+        with open(a.out, "w") as f:
+            f.write(b["text"])
+        print(LP.brief_header(b).rsplit("\n", 2)[0])
+        print(f"brief written to {a.out} (~{len(b['text']) // 4} tokens): hand it to the sub-agent whole")
+    else:
+        print(LP.brief_header(b))
+        print(b["text"])
+    return True
+
+
+def cmd_next_brief(a):
+    sdir = _sess(a)
+    nx = QU.next_action(sdir)
+    if not _print_brief(a, sdir, nx):
+        print(f"{nx['action']}: {nx['say']} (no agent brief for this action)")
+        for k in ("command", "then"):
+            if nx.get(k):
+                print(f"  {k}: {nx[k]}")
+    return 0
+
+
+def cmd_advance(a):
+    """step-end for the open step (if one is open), then the next brief; --begin also opens the next step."""
+    import shlex
+    sdir = _sess(a)
+    if SS.load_state(sdir).get("current"):
+        argv = ["step-end", a.session] + (["--root", a.root] if a.root else [])
+        for x in a.allow or ():
+            argv += ["--allow", x]
+        for flag, v in (("--tokens-in", a.tokens_in), ("--tokens-out", a.tokens_out), ("--cost", a.cost),
+                        ("--note", a.note)):
+            if v is not None:
+                argv += [flag, str(v)]
+        argv += ["--no-audio"] if a.no_audio else []
+        rc = main(argv)
+        if rc:
+            print("advance: step-end did not pass, so the step stays open and no brief follows: its agent fixes "
+                  "the failures above, then advance again")
+            return rc
+    nx = QU.next_action(sdir)
+    shown = _print_brief(a, sdir, nx)
+    if not shown:
+        print(f"{nx['action']}: {nx['say']}")
+        for k in ("command", "then"):
+            if nx.get(k):
+                print(f"  {k}: {nx[k]}")
+    if a.begin and nx["action"] == "run_step" and nx.get("begin"):
+        argv = shlex.split(nx["begin"])[2:]   # python3 tools/v2.py step-begin <name> UNIT ...
+        argv[1] = a.session                    # the session as given here (a path, or a name under --root)
+        return main(argv + (["--root", a.root] if a.root else []))
+    return 0
+
 
 # Commands that run without the session's state lock: long audio runs (an agent's state-changing commands must not
 # wait minutes on them) and packs and views that only read. Every other command takes it (SS.state_lock).
 NO_LOCK = {"render", "listen", "master", "view", "ledger", "scorecard", "status", "workflow", "validate",
            "unit-checks", "check", "own-check", "lead-check", "export-guide", "holistic-pack", "retro-pack",
-           "retro-check-pack", "rulings", "passes", "retro-gaps", "step-pack", "review-pack"}
+           "retro-check-pack", "rulings", "passes", "retro-gaps", "step-pack", "review-pack",
+           "try", "tries", "advance"}   # advance: its step-end and step-begin take the lock themselves
 
 
 def main(argv=None):
@@ -916,6 +1141,8 @@ def main(argv=None):
     p.add_argument("--unit")
     p.add_argument("--last", type=int)
     p.add_argument("--json", action="store_true")
+    p.add_argument("--dry-run", action="store_true",
+                   help="add/replace: build and check the block, print its token estimate, write nothing")
     p.set_defaults(fn=cmd_ledger)
     p = sub.add_parser("scorecard", help="the scorecard")
     p.add_argument("action", choices=("add", "show"))
@@ -950,6 +1177,8 @@ def main(argv=None):
     p.set_defaults(fn=cmd_split)
     p = sess(sub.add_parser("next", help="what the orchestrator runs now"))
     p.add_argument("--json", action="store_true")
+    p.add_argument("--brief", action="store_true", help="print the filled prompt template for it, pack included")
+    p.add_argument("--out", help="with --brief: write the brief to this file, print only its header")
     p.set_defaults(fn=cmd_next)
     p = sess(sub.add_parser("owner-request", help="the owner asks units to run again (the holistic pass follows)"))
     p.add_argument("--units", required=True, help="units in the order they run, e.g. mix,detail")
@@ -982,11 +1211,13 @@ def main(argv=None):
                           ("review-pack", cmd_review_pack, "the reviewer's input pack")):
         p = sess(sub.add_parser(name, help=hlp))
         p.add_argument("unit")
-        p.add_argument("--inline", action="store_true", help="paste the docs' text into the pack")
+        p.add_argument("--inline", action="store_true", help="paste the docs' text into the pack (the default)")
+        p.add_argument("--no-inline", action="store_true", help="name the docs instead of pasting them")
         p.add_argument("--json", action="store_true")
         p.set_defaults(fn=fn)
     p = sess(sub.add_parser("holistic-pack", help="the holistic pass's input pack"))
-    p.add_argument("--inline", action="store_true")
+    p.add_argument("--inline", action="store_true", help="the default")
+    p.add_argument("--no-inline", action="store_true", help="name the docs instead of pasting them")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_holistic_pack)
     p = sess(sub.add_parser("retro-pack", help="the post-delivery retro's input pack (V2 7.5)"))
@@ -1102,6 +1333,32 @@ def main(argv=None):
     p.add_argument("--no-wait", action="store_true")
     p.add_argument("rest", nargs=argparse.REMAINDER)
     p.set_defaults(fn=cmd_master)
+    p = sess(sub.add_parser("try", help="one iteration of the open step: render, listen, its checks, one readout"))
+    p.add_argument("--section", action="append", help="render only this section (repeat; a full render when the "
+                                                       "render command has no --section)")
+    p.add_argument("--id", action="append", help="also run this check id (repeat)")
+    p.add_argument("--note", help="what this try changed, one line (kept with the try)")
+    p.add_argument("--no-render", action="store_true", help="checks only, on the latest render")
+    p.add_argument("--no-audio", action="store_true", help="skip the checks that read a render")
+    p.add_argument("--no-wait", action="store_true")
+    p.set_defaults(fn=cmd_try)
+    p = sess(sub.add_parser("tries", help="the tries kept by `try`"))
+    p.add_argument("--unit")
+    p.add_argument("--project", type=int, metavar="N", help="with --unit: write the whole project at try N")
+    p.add_argument("-o", "--output", help="with --project: the folder (default .v2/tries/<unit>/<N>-project)")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_tries)
+    p = sess(sub.add_parser("advance", help="step-end for the open step, then the next brief"))
+    p.add_argument("--allow", action="append")
+    p.add_argument("--tokens-in", type=int)
+    p.add_argument("--tokens-out", type=int)
+    p.add_argument("--cost", type=float)
+    p.add_argument("--note")
+    p.add_argument("--no-audio", action="store_true")
+    p.add_argument("--begin", action="store_true", help="also step-begin the next step when it is one")
+    p.add_argument("--out", help="write the brief to this file, print only its header")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_advance)
     a = ap.parse_args(argv)
     if hasattr(a, "rest"):
         rest, a.rest = list(a.rest), []

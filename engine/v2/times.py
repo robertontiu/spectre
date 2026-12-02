@@ -12,6 +12,10 @@ git): {"at", "kind", "secs", "unit", "pass", ...}. The unit and pass are the ste
   cmd       tools/v2.py check / step-end / unit-checks /  cmd
             own-check (the whole command, checks included)
   check     engine/checks run_one / run_cached            id, cached
+  try       tools/v2.py try (the whole iteration; its      n, render
+            render, listen and checks ("cmd" try-checks)
+            are logged apart, so a report counts tries
+            without adding their time twice)
 
   log(sdir, kind, secs, **kw)   append one line; never raises (timing must not break a step)
   session_of(path)              the v2 session folder that holds `path` (it or a parent has v2.json), else None
@@ -120,6 +124,8 @@ def report(sdir, pas=None):
         mine = [e for e in E if e["kind"] != "check" and _in(e, a, b)]
         k = {}
         for e in mine:
+            if e["kind"] == "try":   # a try's parts (render, listen, its checks) are logged on their own
+                continue
             key = e["kind"] if e["kind"] != "cmd" else ("step-end" if e.get("cmd") == "step-end" else "checks")
             k[key] = k.get(key, 0.0) + e["secs"]
         n = {}
@@ -167,6 +173,9 @@ def fmt(rep):
                f"{m(tot('master'))} {m(tot('checks'))} {m(tot('wait'))} {m(tot('step-end')):>7} "
                f"{m(sum(r['rest'] for r in rep['rows']))} {m(sum(r['gap_before'] or 0 for r in rep['rows']))}")
     out.append(f"first step-begin to last step-end: {rep['wall'] / 60:.1f} min")
+    tries = [f"{r['unit']} {r['counts']['try']}" for r in rep["rows"] if r["counts"].get("try")]
+    if tries:
+        out.append("tries per step (tools/v2.py try): " + ", ".join(tries))
     if rep["slow_checks"]:
         out.append(f"slowest checks (measured, not cached; {rep['cache_hits']} results came from the cache):")
         for c in rep["slow_checks"]:
