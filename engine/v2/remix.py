@@ -26,6 +26,10 @@ reviewed and logged in the ledger as in the first make. A v1 track is ported ins
       3. appends the pass to v2.json `passes`: {n, kind, unit, units, reason, base, cap, render, released, brief,
          frozen, by, at}; its hard cap is 2 x its units (the section 12 factor applied to the pass);
       4. records a scorecard `reopen` entry (from: who asked, the reason, the pass in the note).
+      A ported track (composition mode): the units the port passed that have not run since run their error checks
+      again (port.recheck_kept); a failing one becomes a fill-in unit, as at a new port, and runs first in the pass
+      (pass `fill`; the pass's cap counts it). 030 was ported before the port checked its kept units: Brief and Song
+      stayed 'ported, runs 0' with brief.fields, harmony.chart_complete and song.forms_and_sketch failing.
       `tools/v2.py next` then runs the pass's units as first runs of the pass; each is reviewed again, and a request to
       a unit outside the pass becomes an open item (the composition stays frozen).
   kind_of(wf, unit)     remaster | remix | new_version
@@ -36,6 +40,7 @@ import datetime
 
 from . import ledger as LG
 from . import library as LIB
+from . import port as PT
 from . import queue as QU
 from . import scorecard as SC
 from . import workflow as W
@@ -127,6 +132,12 @@ def reopen(sdir, unit, reason, new_version=False, render=None, brief=None, by="o
         with open(bp, "w") as f:
             json.dump(bj, f, indent=1)
         dec.append(f"brief.engine {old_engine} -> {engine}, by {by}: the pass renders on engine {engine}")
+    # a ported track: the units the port kept and passed run their error checks again; a failing one becomes a
+    # fill-in unit that runs first, as at a new port (030 was ported before the port checked them, f3537e3)
+    fill = PT.recheck_kept(sdir, st, wf, skip=units)
+    if fill:
+        dec.append("kept by the port but failing their checks, run first to fill in: "
+                   + "; ".join(f"{u} ({', '.join(c)})" for u, c in fill.items()))
     b = LG.new_block(L, "reopen", f"pass:{n}", by, None, dec, [], [],
                      {"version": render, "readout": f"the version this {kind} starts from"}, released=rel)
     LG.append(L, b)
@@ -137,12 +148,16 @@ def reopen(sdir, unit, reason, new_version=False, render=None, brief=None, by="o
                                        "barred": Q["barred"], "at": _now()})
     Q.update(requests=[], items=[], review={}, invalidation=[], barred=[], resolver=None,
              gate={"run": None, "seen": []}, synced=len(st["steps_run"]))
+    for u in fill:   # its 'failing checks on the ported composition' items: the unit now runs to answer them
+        QU.clear_check_items(Q, u)
     QU.save(sdir, Q)
     rec = {"n": n, "kind": kind, "unit": unit, "units": units, "reason": reason, "base": len(st["steps_run"]),
-           "cap": LIB.lib()["steps_run_cap_factor"] * len(units), "render": render, "released": rel,
+           "cap": LIB.lib()["steps_run_cap_factor"] * (len(units) + len(fill)), "render": render, "released": rel,
            "brief": brief, "frozen": FROZEN[kind], "by": by, "at": _now(), "ledger_block": b["n"]}
     if engine is not None:
         rec["engine"] = {"from": old_engine, "to": engine}
+    if fill:
+        rec["fill"] = fill
     st.setdefault("passes", []).append(rec)
     SS.save_state(sdir, st)
     P = SS.paths(sdir)["scorecard"]

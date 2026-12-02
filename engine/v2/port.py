@@ -43,6 +43,9 @@ FX and master settings are neither carried over nor used as targets (V2 7.6; pal
   port_frozen(st, fill=False)  ported units not run since the port: a failing check of theirs becomes an open item,
                      never a queued run; they change only through a request that names the port lock (--lock), or a
                      ruling
+  recheck_kept(sdir, st, wf, skip)  at a reopening (remix.reopen): the kept units' error checks run again on the
+                     layers as they are; a failing unit becomes a fill-in unit, as at a new port (030 was ported before
+                     the port ran them: Brief and Song stayed passed with their error checks failing)
   is_port_lock(L, lock_id)   the lock was taken by the port's ledger block
 """
 import copy
@@ -583,6 +586,48 @@ def port_frozen(st, fill=False):
     """Ported units that have not run since the port (in any pass); fill=True: the fill-in units too."""
     ran = {r["unit"] for r in st.get("steps_run", []) if not r.get("port")}
     return [u for u in ported_units(st) + (list(fill_units(st)) if fill else []) if u not in ran]
+
+
+def recheck_kept(sdir, st, wf, skip=()):
+    """Run the error checks of the units the port passed that have not run since (port_frozen; not those in `skip`,
+    the units a reopening pass runs anyway) on the layers as they are now; a unit that fails a check is turned into a
+    fill-in unit, as a new port does (fill_units): its port steps_run entry no longer counts as a pass (result
+    "fill"), v2.json port.units and brief.port.locked drop it, port.fill and brief.port.fill name its failing checks.
+    A check that passed at the port (port_checks) and fails now is a regression the queue blames on the unit that
+    changed the layers (queue.port_regressions), so it does not make the kept unit a fill-in. Mutates `st` (the
+    caller saves it) and writes brief.port. Returns {unit: failed checks} of the units turned into fill-in units.
+    030 (ported before the port ran these checks): Brief and Song stayed 'ported, runs 0' with brief.fields,
+    harmony.chart_complete and song.forms_and_sketch failing, re-logged as open items no unit could close."""
+    po = st.get("port") or {}
+    if po.get("mode") != "composition":
+        return {}
+    units = [u for u in port_frozen(st) if u not in set(skip)]
+    if not units:
+        return {}
+    checked = _unit_checks(sdir, wf, units)
+    fill = {}
+    for u in units:
+        bad = [c for c in checked[u]["failed"] if c not in port_checks(st, u)]
+        if bad:
+            fill[u] = bad
+    if not fill:
+        return {}
+    po["units"] = [u for u in po.get("units") or [] if u not in fill]
+    po["fill"] = dict(po.get("fill") or {}, **fill)
+    for r in st["steps_run"]:
+        if r.get("port") and r["unit"] in fill and r.get("result") == "pass":
+            r["result"] = "fill"
+    pdir = os.path.join(sdir, "project")
+    br = LY.read_layers(pdir).get("brief") or {}
+    if isinstance(br.get("port"), dict):
+        old = digests({"brief": br})["brief"]
+        br["port"]["locked"] = [u for u in br["port"].get("locked") or [] if u not in fill]
+        br["port"]["fill"] = dict(br["port"].get("fill") or {}, **fill)
+        LY.write_layers(pdir, {"brief": br})
+        dg = po.get("digests")
+        if dg and dg.get("brief") == old:   # the port's own record changed, not the brief's content
+            dg["brief"] = digests({"brief": br})["brief"]
+    return fill
 
 
 def is_port_lock(L, lock_id):

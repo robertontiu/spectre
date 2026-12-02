@@ -29,7 +29,8 @@ SOUND_KEYS = ("inst", "layers", "preset", "vox", "gain_db", "pan", "fx", "send_r
 
 
 REAL_CHECKS = ("test_the_port_passes_only_units_whose_checks_pass",
-               "test_a_kept_units_regression_is_queued_on_the_unit_that_changed_it")
+               "test_a_kept_units_regression_is_queued_on_the_unit_that_changed_it",
+               "test_reopen_turns_a_kept_unit_failing_its_checks_into_a_fill_in_unit")
 
 
 @pytest.fixture(autouse=True)
@@ -555,3 +556,69 @@ def test_a_kept_unit_that_runs_again_in_a_later_pass_is_a_pass_unit_not_a_fill_i
     assert QU._first_say(st, "groove", pss, []) == "run 'groove' (pass 2, new_version from palette: tune)"
     assert "fills in" in QU._first_say(st, "form", pss, [])
     assert QU._first_say(st, "palette", None, []) == "run 'palette' (first run)"
+
+
+FULL_BRIEF = {"feeling": "the morning after, lighter than it should be.", "wrong_feelings": ["triumph", "despair"],
+              "strand": "indie", "ensemble": "drums, bass, guitars, a lead guitar", "length": "3:00-4:00",
+              "references": ["a dry, close drum sound"], "constraints": ["instrumental"], "key_proposed": "E major"}
+
+
+def _finished_port(root, monkeypatch, name, brief_extra=None):
+    """A composition port of POPROCK made the way 030 was (before the port ran its kept units' checks: every
+    non-sound unit passed by the port, whatever its checks say), then every other unit run once and passed."""
+    real = PT._unit_checks
+    monkeypatch.setattr(PT, "_unit_checks", lambda s, wf, us: {u: {"failed": [], "registry": "t", "passed": []}
+                                                                for u in us})
+    r = PT.port(POPROCK, name, "composition", "pop_rock", root=root)
+    monkeypatch.setattr(PT, "_unit_checks", real)
+    sdir, wf = r["session"], W.load("pop_rock")
+    st = SS.load_state(sdir)
+    for k in ("checks", "fill", "digests"):                              # what a port before f3537e3 recorded
+        st["port"].pop(k, None)
+    for u in W.unit_ids(wf):
+        if u not in r["ported"]:
+            uu = W.unit(wf, u)
+            st["steps_run"].append({"unit": u, "steps": uu["steps"], "layers": uu["layers"], "model": "opus",
+                                    "round": 1, "attempt": 1, "began": "t", "ended": "t", "reopen": False,
+                                    "requested_by": None, "reason": None, "lock": None, "out_of_order": False,
+                                    "result": "pass"})
+    SS.save_state(sdir, st)
+    if brief_extra:
+        b = _layers(sdir)["brief"]
+        b.update(brief_extra)
+        LY.write_layers(os.path.join(sdir, "project"), {"brief": b})
+    Q = QU.load(sdir)
+    QU.add_open_item(Q, "brief", "failing checks on the ported composition (a ported unit): brief.fields", "port")
+    QU.save(sdir, Q)
+    return sdir, wf, r
+
+
+def test_reopen_turns_a_kept_unit_failing_its_checks_into_a_fill_in_unit(root, monkeypatch):
+    """030 retro pass 2 G1: 030 was ported before the port ran its kept units' checks, so Brief and Song stayed
+    'ported, runs 0' with brief.fields, harmony.chart_complete and song.forms_and_sketch failing, re-logged at every
+    invalidation as open items no unit could close. A reopening runs the kept units' error checks again: a failing
+    unit becomes a fill-in unit that runs first, as at a new port; with the fields present Brief stays passed."""
+    from v2 import remix as RM
+    for name, extra in (("141-nofields", None), ("142-fields", FULL_BRIEF)):
+        sdir, wf, r = _finished_port(root, monkeypatch, name, extra)
+        assert "brief" in SS.passed_units(SS.load_state(sdir))
+        with monkeypatch.context() as m:                              # the track is finished (030 at the reopen)
+            m.setattr(QU, "next_action", lambda s: {"action": "done", "say": "done"})
+            rec = RM.reopen(sdir, "palette", "the owner hears the guitar out of tune", new_version=True)
+        st = SS.load_state(sdir)
+        nx = QU.next_action(sdir)
+        if extra is None:
+            assert "brief.fields" in rec["fill"]["brief"] and "brief.fields" in PT.fill_units(st)["brief"]
+            assert "brief" not in SS.passed_units(st) and "brief" not in PT.ported_units(st)
+            assert nx["action"] == "run_step" and nx["unit"] == "brief" and "fills in" in nx["say"], nx
+            assert "fill-in" in SS.status(sdir)
+            assert _layers(sdir)["brief"]["port"]["fill"]["brief"] == rec["fill"]["brief"]
+            assert rec["cap"] == 2 * (len(rec["units"]) + len(rec["fill"]))
+            assert not any(o["unit"] == "brief" and "ported composition" in o["text"]
+                           for o in QU.load(sdir)["open_items"])
+            assert any("fill in" in d for d in _ledger(sdir)["blocks"][-1]["decisions"])
+        else:
+            assert "brief" not in rec.get("fill", {}) and "brief" in SS.passed_units(st)
+            assert nx["unit"] != "brief"
+            order = W.unit_ids(wf)
+            assert order.index(nx["unit"]) < order.index("palette")   # Song (failing its checks) still fills in
