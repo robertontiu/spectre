@@ -117,7 +117,8 @@ def drum_power(ctx, P, sq, m):
 
 @check("mix.front_back", needs=("render",))
 def front_back(ctx, step, p):
-    """min_lu: the lead's loudness over the drums' in every section the lead plays (BS.1770 gated loudness of the
+    """min_lu: the lead's loudness over the drums' in every section the lead plays (a lead note starts in it; a tail
+    ringing over from the section before does not count) (BS.1770 gated loudness of the
     render's K-weighted envelopes; the drums read as their drum-only bus where there is one, so the bus's
     compression and saturation count)."""
     lo = p.get("min_lu")
@@ -142,7 +143,18 @@ def front_back(ctx, step, p):
         return na("no drums")
     hop = meta.get("rms_hop", 0.05)
     val, bad = {}, []
+    # a section counts only where a lead note starts in it (mix.pop_rock.R15 "in every section it plays"): a lead's
+    # tail ringing into a section it does not play is not the lead (030: bridge B read -30.6 LU from the verse
+    # piano's tail). Without a performed schedule (no notes for the lead at all) the loudness gate alone decides.
+    try:
+        onsets = [n["t"] for n in ctx.notes("perf", lead) if n.get("midi") is not None]
+    except Exception:
+        onsets = []
+    tacet = []
     for name, a, b in A.section_spans(ctx):
+        if onsets and not any(a - 1e-6 <= t < b - 1e-6 for t in onsets):
+            tacet.append(name)
+            continue
         x = A.gated_lufs(le, hop, a, b)
         if x is None or x < -70:
             continue
@@ -157,7 +169,8 @@ def front_back(ctx, step, p):
         return skip("the lead and the drums never sound together")
     return R(val, {"min_lu": lo}, fail=bool(bad), items=bad,
              note=f"lead ({', '.join(lead)}) against the drums ({', '.join(names)}): K-weighted gated loudness per "
-                  "section; the drums' own reverb is not counted")
+                  "section; the drums' own reverb is not counted"
+                  + (f"; not judged where no lead note starts: {', '.join(tacet)}" if tacet else ""))
 
 
 # ---------------------------------------------------------------- mix.shared_space
