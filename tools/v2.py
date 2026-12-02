@@ -673,7 +673,10 @@ def cmd_reopen(a):
         if not os.path.isfile(brief):
             raise RM.RemixError(f"no brief file '{brief}'")
         brief = os.path.relpath(os.path.abspath(brief), REPO)
-    r = RM.reopen(sdir, a.unit, a.reason, new_version=a.new_version, render=a.render, brief=brief, by=a.by)
+    r = RM.reopen(sdir, a.unit, a.reason, new_version=a.new_version, render=a.render, brief=brief, by=a.by,
+                  engine=a.engine)
+    if r.get("engine"):
+        print(f"brief.engine {r['engine']['from']} -> {r['engine']['to']}: the pass renders on the new engine")
     print(f"pass {r['n']} ({r['kind']}) opened at {r['unit']}: runs {', '.join(r['units'])} (cap {r['cap']} steps); "
           f"released {', '.join(r['released']) or 'no locks'} (ledger block #{r['ledger_block']})")
     print(r["frozen"])
@@ -1016,6 +1019,8 @@ def main(argv=None):
     p.add_argument("--render", help="the version the pass starts from (the published one, vNNN)")
     p.add_argument("--brief", help="the filled prompts/v2/remix.md")
     p.add_argument("--by", default="owner", help="who asked (default: owner)")
+    p.add_argument("--engine", type=int, help="move the track to this engine version (the owner's call: it changes "
+                                              "its sound; MANUAL \"engine\")")
     p.set_defaults(fn=cmd_reopen)
     p = sub.add_parser("port", help="redo a v1 track in v2: essence or composition (V2 7.6)")
     p.add_argument("source", help="a v1 project.json or v1 session folder")

@@ -647,6 +647,34 @@ def test_reopen_refused_until_the_track_is_finished():
         s.close()
 
 
+def test_reopen_moves_the_track_to_a_later_engine_on_the_owners_call():
+    """030: the owner heard the old engine's mistuned samples; a pass can move the track to the engine that corrects
+    them (brief.engine), recorded in the reopen block. Not on a remaster, and only to a version that exists."""
+    s = _Sess()
+    try:
+        json.dump({"marks": {"master_gain": 0.8}}, open(os.path.join(s.sdir, "project", "mix.json"), "w"))
+        bp = os.path.join(s.sdir, "project", "brief.json")
+        b = json.load(open(bp))
+        b.pop("engine", None)
+        json.dump(b, open(bp, "w"))
+        s.through("master")
+        s.retro_done()
+        for unit, eng, why in (("master", SS.ENGINE_VERSION, "remaster"), ("mix", SS.ENGINE_VERSION + 1, "versions")):
+            try:
+                RM.reopen(s.sdir, unit, "tuning", engine=eng)
+                assert False, (unit, eng)
+            except RM.RemixError as e:
+                assert why in str(e), e
+        r = RM.reopen(s.sdir, "mix", "the guitar sounds out of tune", engine=SS.ENGINE_VERSION)
+        assert r["engine"] == {"from": 1, "to": SS.ENGINE_VERSION}
+        assert json.load(open(bp))["engine"] == SS.ENGINE_VERSION
+        blk = LG.load(os.path.join(s.sdir, "ledger.json"))["blocks"][-1]
+        assert blk["unit"] == "pass:2" and LG.check_block(blk) == []
+        assert any(f"brief.engine 1 -> {SS.ENGINE_VERSION}" in d for d in blk["decisions"]), blk
+    finally:
+        s.close()
+
+
 def test_remix_pass_reopens_mix_and_runs_the_tail_again():
     s = _Sess()
     try:

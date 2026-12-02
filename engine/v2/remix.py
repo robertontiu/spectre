@@ -13,8 +13,9 @@ reviewed and logged in the ledger as in the first make. A v1 track is ported ins
   new_version  any earlier unit (--new-version)         that unit and everything after it; the owner asked for a
                                                         compositional change
 
-  reopen(sdir, unit, reason, new_version=False, render=None, brief=None, by="owner")
-      refuses unless the track is finished (`tools/v2.py next` says done or hard_cap: no open step, no pending review,
+  reopen(sdir, unit, reason, new_version=False, render=None, brief=None, by="owner", engine=None)
+      engine: the owner moves the track to that engine version (brief.engine, MANUAL "engine"; not on a remaster),
+      recorded in the reopen block's decisions and the pass record. Refuses unless the track is finished (`tools/v2.py next` says done or hard_cap: no open step, no pending review,
       resolver or queue item). Then:
       1. releases the locks the pass's units took (their ledger blocks; ruling locks are never released) with one
          ledger block (step "reopen", unit "pass:<n>", `released`: the lock ids), so the re-run units can change
@@ -76,7 +77,7 @@ def passes(sdir):
     return list(SS.load_state(sdir).get("passes") or [])
 
 
-def reopen(sdir, unit, reason, new_version=False, render=None, brief=None, by="owner"):
+def reopen(sdir, unit, reason, new_version=False, render=None, brief=None, by="owner", engine=None):
     from . import session as SS
     st = SS.load_state(sdir)
     wf = SS.workflow_of(st)
@@ -98,6 +99,12 @@ def reopen(sdir, unit, reason, new_version=False, render=None, brief=None, by="o
                          "remix. Only when the owner asked for that: --new-version. A remix reopens mix or holistic, "
                          "a remaster master")
     units = units_from(wf, unit)
+    if engine is not None:  # the owner moves the track to a later engine (MANUAL "engine"): it changes how it sounds
+        if not isinstance(engine, int) or not 1 <= engine <= SS.ENGINE_VERSION:
+            raise RemixError(f"engine {engine!r}: the versions are 1 to {SS.ENGINE_VERSION}")
+        if kind == "remaster":
+            raise RemixError("a remaster changes the master layer only: a new engine changes the instruments' sound, "
+                             "so it needs a pass that renders again from mix (a remix) or earlier")
     L = LG.load(SS.paths(sdir)["ledger"])
     gone = LG.released(L)
     rel = [lk["id"] for b in L["blocks"] if b.get("unit") in units and b.get("step") not in ("resolver", "reopen")
@@ -109,6 +116,17 @@ def reopen(sdir, unit, reason, new_version=False, render=None, brief=None, by="o
     n = len(st.get("passes") or []) + 2
     reason = " ".join(reason.split())
     dec = [f"pass {n}: {kind} from {unit}, by {by}: {reason[:400]}", f"runs again, in order: {', '.join(units)}"]
+    old_engine = None
+    if engine is not None:
+        import json
+        import os
+        bp = os.path.join(SS.paths(sdir)["project"], "brief.json")
+        bj = json.load(open(bp))
+        old_engine = bj.get("engine", 1)
+        bj["engine"] = engine
+        with open(bp, "w") as f:
+            json.dump(bj, f, indent=1)
+        dec.append(f"brief.engine {old_engine} -> {engine}, by {by}: the pass renders on engine {engine}")
     b = LG.new_block(L, "reopen", f"pass:{n}", by, None, dec, [], [],
                      {"version": render, "readout": f"the version this {kind} starts from"}, released=rel)
     LG.append(L, b)
@@ -123,6 +141,8 @@ def reopen(sdir, unit, reason, new_version=False, render=None, brief=None, by="o
     rec = {"n": n, "kind": kind, "unit": unit, "units": units, "reason": reason, "base": len(st["steps_run"]),
            "cap": LIB.lib()["steps_run_cap_factor"] * len(units), "render": render, "released": rel,
            "brief": brief, "frozen": FROZEN[kind], "by": by, "at": _now(), "ledger_block": b["n"]}
+    if engine is not None:
+        rec["engine"] = {"from": old_engine, "to": engine}
     st.setdefault("passes", []).append(rec)
     SS.save_state(sdir, st)
     P = SS.paths(sdir)["scorecard"]
