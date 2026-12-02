@@ -77,3 +77,56 @@ def test_viola_c_sharp_and_d_sharp_are_in_tune():
         t, c, pw = IN.yin_track(x[a:a + int(1.6 * IN.SR)], IN.SR, IN.hz(e["midi"]))
         m = np.isfinite(c) & (t >= 0.4) & (t <= 1.4)
         assert m.sum() > 20 and abs(float(np.median(c[m]))) <= TOL, (e["midi"], float(np.median(c[m])))
+
+
+def test_guitar_notes_hold_their_pitch_from_attack_to_tail():
+    # the drift curve: one fixed correction per sample held one moment of a pluck in tune; Emily's notes start sharp
+    # and fall flat of their half-second mean as they ring (030's long notes read settled -0.2 to -4 and tails -1.7
+    # to -2.1 cents, the -3 cent palette offset taken out). Notes of 1.66 s, attack to tail
+    need("guitar.electric.emily")
+    x, ev = render_notes("guitar_clean", ["E2", "B3", "B4", "C#5", "E5"], 14)
+    for r in readings(x, ev):
+        for k in ("attack", "settled", "tail", "heard"):
+            assert r[k] is not None and abs(r[k]) <= TOL, (k, r)
+
+
+def test_hook_round_robins_and_lengths_are_in_tune():
+    # 030's hook read +3.6 to +5.9 cents heard on its 0.24 s notes (each round robin, the palette offset taken out)
+    # and -0.2 to -0.8 on its 1 s notes: the pluck's sharp start weighs more in a short note than in the half-second
+    # the fixed correction was read over. Three of each note in a row (sfizz picks the round robin), every length
+    # from a sixteenth to a half note, three velocities
+    need("guitar.electric.emily")
+    for vel in (0.5, 0.8, 1.0):
+        for len16 in (1, 2, 8):
+            x, ev = render_notes("guitar_clean", ["B4"] * 3 + ["C#5"] * 3 + ["E5"] * 3, len16, vel)
+            for r in readings(x, ev):
+                assert r["heard"] is not None and abs(r["heard"]) <= TOL, (vel, len16, r)
+
+
+def test_pitch_articulations_compose_with_the_drift_curve():
+    # the curve is the region's pitch envelope and the articulations ride the pitch wheel on top of it: a scoop and a
+    # bend with their own lengths (retro 030 G11) and a written bend land on the written pitch; a vibrato keeps its
+    # swing (20 cents each way) around it
+    need("guitar.electric.emily")
+    for art in ("scoop-1~0.04", "bend-2~0.08", "bend-2", "scoop-0.5"):
+        x, ev = render_notes("guitar_clean", ["E5", "B4"], f"14/{art}")
+        for r in readings(x, ev):
+            assert abs(r["settled"]) <= TOL and abs(r["tail"]) <= TOL, (art, r)
+    x, ev = render_notes("guitar_clean", ["E5"], "14/vib")
+    a = int(round(ev[0]["t"] * IN.SR))
+    t, c, pw = IN.yin_track(x[a:a + int(1.6 * IN.SR)], IN.SR, IN.hz(ev[0]["midi"]))
+    v = c[np.isfinite(c) & (t >= 0.4) & (t <= 1.5)]
+    lo, mid, hi = np.percentile(v, [5, 50, 95])
+    assert abs(mid) <= TOL and hi - lo > 30, (lo, mid, hi)
+
+
+def test_growlybass_forte_and_a2_are_in_tune():
+    # its fortissimo E1 plucks start 80 cents sharp and settle near +30 (every partial agrees: the string's own
+    # glide); the old maps capped a sample's correction at 60 cents on a reading weighted by the attack, so they had
+    # none. 030's bass read A2 +4.2, B1 -13.6 and C#2 -21.9 cents (tail median -10.6)
+    need("bass.electric.growlybass")
+    for vel in (0.5, 1.0):
+        x, ev = render_notes("bass", ["E1", "B1", "C#2", "A2"], 8, vel)   # 0.95 s
+        for r in readings(x, ev):
+            for k in ("settled", "tail", "heard"):
+                assert r[k] is not None and abs(r[k]) <= TOL, (vel, k, r)
