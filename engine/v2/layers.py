@@ -20,7 +20,7 @@ The ownership map. Every key of today's project.json has exactly one owning laye
                       after it, overrides it for a track it places (the lead's placement against the ride)
                       performance may also set swing8 (TRACK_ALSO) for a track it places: the lead's swing derives
                       from the ride and its own push (docs/genres/jazz_swing_combo/performance.md, README open item 2)
-                      mix: gain_db, pan, width, fx, eq, send_reverb, send_delay, reverb_predelay_ms, sends,
+                      mix: gain_db, level_db, pan, width, fx, eq, send_reverb, send_delay, reverb_predelay_ms, sends,
                            sidechain, bus, mute, hpf
   patterns.<p>        the ONE layer that defines it: harmony, melody, groove, parts, performance or detail
                       (a pattern name defined in two layers is an error)
@@ -91,8 +91,8 @@ TOP = {"title": "brief", "about": "brief", "seed": "brief", "seeds": "brief", "e
 TRACK = {}
 for _ly, _ks in {"palette": ("inst", "layers", "preset", "role", "rumble", "choke", "choke_by"),
                  "groove": ("swing", "swing8", "dyn", "roll_pitch"),
-                 "performance": ("push_ms", "humanize_ms", "humanize", "vel_jitter", "legato"),
-                 "mix": ("gain_db", "pan", "width", "fx", "eq", "send_reverb", "send_delay", "reverb_predelay_ms",
+                 "performance": ("push_ms", "humanize_ms", "humanize", "vel_jitter", "legato", "vib_onset", "vib_bloom"),
+                 "mix": ("gain_db", "level_db", "pan", "width", "fx", "eq", "send_reverb", "send_delay", "reverb_predelay_ms",
                          "sends", "sidechain", "bus", "mute", "hpf")}.items():
     TRACK.update({k: _ly for k in _ks})
 TRACK_ALSO = {"groove": ("push_ms", "humanize_ms", "humanize"),   # shared feel keys: groove declares, performance may override

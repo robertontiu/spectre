@@ -910,7 +910,7 @@ def stack_type(tr):
 # shared random stream, the cymbal washes (instruments._wash keeps variants filled from that stream and rotates
 # through them) and the acoustic guitar's named streams. The state each stage leaves is stored with its audio and
 # put back on a hit, so every later track draws exactly what it draws in a fresh render.
-_POST_KEYS = {"gain_db", "pan", "width", "fx", "eq", "role", "send_reverb", "send_delay", "sends",
+_POST_KEYS = {"gain_db", "level_db", "pan", "width", "fx", "eq", "role", "send_reverb", "send_delay", "sends",
               "reverb_predelay_ms", "sidechain", "choke_by", "bus", "mute"}   # never read by the instrument stage
 _TRACK_POST_KEYS = {"send_reverb", "send_delay", "sends", "reverb_predelay_ms", "sidechain", "choke_by", "bus",
                     "mute"}                                                    # read only by render() after the track
@@ -1039,7 +1039,7 @@ def render_stack(name, tr, evs, holds, total_n, bpm):
         st = (st * np.array([[np.cos(a)], [np.sin(a)]]) * np.sqrt(2)).astype(np.float32)
     if tr.get("width"):
         st = widen(st, tr["width"])
-    return apply_fx(st, _role_fx(tr) + list(tr.get("fx") or []), bpm, owner=name)
+    return post_level(apply_fx(st, _role_fx(tr) + list(tr.get("fx") or []), bpm, owner=name), tr)
 
 
 def render_track(name, tr, evs, holds, total_n, bpm):
@@ -1073,7 +1073,15 @@ def render_track(name, tr, evs, holds, total_n, bpm):
     if tr.get("width"):
         st = widen(st, tr["width"])
     st = apply_fx(st, tr.get("fx"), bpm, owner=name)
-    return st
+    return post_level(st, tr)
+
+
+def post_level(st, tr):
+    """A track's `level_db` (mix, since 2026-12-02): its level after the whole chain (the definition's preset, the
+    role EQ, the track's fx), where `gain_db` sets the level into it and so, through a compressor, drive or clip,
+    the drive rather than the level. Absent or 0: the signal untouched."""
+    v = tr.get("level_db")
+    return st * np.float32(db(v)) if v else st
 
 
 def _inst_stage(name, tr, evs, holds, total_n, bpm):
@@ -1751,6 +1759,8 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
                 mix = tapestop(mix, b - int(ts * bt_e * SR), b)
             if ex.get("silence"):
                 mix *= fade_gate(total_n, [(b - int(ex["silence"] * bt_e * SR), b)])
+    if mix_cfg.get("premaster_db"):  # the mix bus trim (since 2026-12-02): after every bus, return and exit move
+        mix = mix * np.float32(db(mix_cfg["premaster_db"]))
     if per_track:
         I.RNG = shared_rng
     _CTX["stem_cache"] = None

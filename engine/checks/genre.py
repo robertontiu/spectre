@@ -1113,9 +1113,16 @@ def space_count(ctx, step, p):
 
 
 def _gain_levels(P, t):
-    """Per section of P's arrangement, the track's gain levels: its static gain_db plus each value of the section's
-    `auto` gain_db (the static gain alone where the section automates none)."""
-    g = ((P.get("tracks") or {}).get(t) or {}).get("gain_db", 0) or 0
+    """Per section of P's arrangement, the track's gain levels: its static level plus each value of the section's
+    `auto` gain_db (the static level alone where the section automates none). The static level is every level the
+    mix sets: `gain_db` (into the chain), `level_db` (after it) and the trailing `gain` fx of the track's chain (the
+    gains after its last other fx, where a mix keeps a level before `level_db` existed: 030)."""
+    tr = (P.get("tracks") or {}).get(t) or {}
+    g = (tr.get("gain_db", 0) or 0) + (tr.get("level_db", 0) or 0)
+    for f in reversed(tr.get("fx") or []):
+        if not isinstance(f, dict) or f.get("type") != "gain":
+            break
+        g += f.get("db", 0) or 0
     out = []
     for a in P.get("arrangement") or []:
         v = ((a.get("auto") or {}).get(t) or {}).get("gain_db")

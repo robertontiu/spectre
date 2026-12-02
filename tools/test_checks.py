@@ -1490,3 +1490,15 @@ def test_chorus_swing_reads_the_engines_chorus():
     assert r.get("fail") and "inst.chorus" in r["items"][0], r
     assert "skip" in _fn("palette.chorus_swing")(_ctx(_layers()), "palette", p)
     assert CF.effective("palette.chorus_swing", "palette")["severity"] == "warn"
+
+
+def test_level_budget_counts_level_db_and_the_trailing_gain():
+    """G5: `mix.level_budget` counts every level the mix sets: gain_db, level_db (after the chain) and the gain fx
+    that end the chain (030 kept its balance in trailing gain fx), not a gain in the middle of the chain."""
+    from checks import genre as GE
+    P = {"arrangement": [{"name": "a"}, {"name": "b", "auto": {"lead": {"gain_db": [0, -2]}}}],
+         "tracks": {"lead": {"gain_db": -1, "level_db": -2,
+                             "fx": [{"type": "gain", "db": 5}, {"type": "comp"}, {"type": "gain", "db": -3},
+                                    {"type": "gain", "db": 1}]}}}
+    assert GE._gain_levels(P, "lead") == [[-5], [-5, -7]]
+    assert GE._gain_levels({"tracks": {}}, "x") == [[0]]
