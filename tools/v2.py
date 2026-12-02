@@ -674,8 +674,11 @@ def cmd_port_given(a):
     st = SS.load_state(sdir)
     if st.get("current"):
         raise PT.PortError(f"step '{st['current']['unit']}' is open: finish it first")
-    g = PT.declare_given(sdir, st)
-    SS.save_state(sdir, st)
+    from v2.atomic import kept_on_error
+    P = SS.paths(sdir)
+    with kept_on_error([os.path.join(P["project"], "brief.json"), P["ledger"], P["state"]]):   # all or nothing
+        g = PT.declare_given(sdir, st)
+        SS.save_state(sdir, st)
     print(f"given (brief.given, locked in ledger block #{g.get('ledger_block', '-')}): "
           f"{', '.join(g['lines']) or 'no line is still as v1 wrote it'}")
     if g["changed"]:
