@@ -48,7 +48,10 @@ v2-only keys (not rendered, read by the workflow):
                     matches every note of the part. A pattern key "<pattern>@<section>" applies only where that
                     section plays the pattern (a head reused in the out-head, played louder): the merge plays a copy
                     of the pattern there, recorded on the merged section as "play_as" {pattern: copy}; "play"
-                    keeps the pattern's own name, so checks that read play lists see the same pattern
+                    keeps the pattern's own name, so checks that read play lists see the same pattern. Every key
+                    names the written note (its step before any shift); a scoped key's changes compose on the
+                    pattern's whole-pattern ones, note by note, whatever they moved. A key that names no note is
+                    reported by validate (an error for the performance unit's v2.layers_complete check)
   master.json       release {genre, strand, dynamics, target, lufs, tp, eq, translate, published, legacy_master}:
                     the release-master settings `tools/v2.py master` passes to `studio.py master`
 
@@ -472,7 +475,7 @@ def validate(layers, tempo_layer=None, bass=None, complete=False):
             elif (s, p) not in plays:
                 (errs if complete else warns).append(f"performance: articulate.{key}: section '{s}' does not play "
                                                      f"pattern '{p}'")
-            for msg in _articulate({key: pats[p]}, {key: by}, charts, dry=True):
+            for msg in _articulate({key: pats[p]}, {key: by}, charts, dry=True, under={key: plain.get(p)}):
                 (errs if complete else warns).append(f"performance: {msg}")
     if bass:
         pal_t = layers.get("palette", {}).get("tracks") or {}
@@ -569,38 +572,52 @@ def _split_articulate(art, patterns):
     return plain, scoped
 
 
-def _articulate(patterns, art, charts=None, dry=False):
-    """Apply performance's articulate overlay to `patterns` in place (dry: only report). Returns problems."""
+def _articulate(patterns, art, charts=None, dry=False, under=None):
+    """Apply performance's articulate overlay to `patterns` in place (dry: only report). Returns problems.
+    Every key is matched on the written note (the pattern as its layer wrote it), never on a note an earlier change
+    moved. under: {pattern: overlay} applied first on the same written notes, its own misses not reported (a
+    section-scoped copy "<p>@<s>" gets the whole-pattern cues of <p> under it, composed note by note, shift
+    included: G4, 030 lost every scoped cue on a shifted note)."""
     probs = []
     for p, by in art.items():
         if p not in patterns:
             probs.append(f"articulate: pattern '{p}' does not exist")
             continue
-        for t, steps in by.items():
+        below = (under or {}).get(p) or {}
+        for t in list(by) + [x for x in below if x not in by]:  # under's tracks too (reported where under is)
+            steps, own = by.get(t) or {}, t in by
             part = patterns[p].get(t)
             if part is None:
-                probs.append(f"articulate: pattern '{p}' has no part for track '{t}'")
+                if own:
+                    probs.append(f"articulate: pattern '{p}' has no part for track '{t}'")
                 continue
             if isinstance(part, dict):
                 if "notes" not in part:
-                    probs.append(f"articulate: '{p}'.'{t}' is not a note part (chords and drum steps are not articulated)")
+                    if own:
+                        probs.append(f"articulate: '{p}'.'{t}' is not a note part (chords and drum steps are not "
+                                     f"articulated)")
                     continue
                 spec = part["notes"]
             elif isinstance(part, str) and ":" in part:
                 spec = part
             else:
-                probs.append(f"articulate: '{p}'.'{t}' is not a note part (chords and drum steps are not articulated)")
+                if own:
+                    probs.append(f"articulate: '{p}'.'{t}' is not a note part (chords and drum steps are not "
+                                 f"articulated)")
                 continue
             toks = spec.split()
             parsed = [parse_token(x) for x in toks]
             cur = list(parsed)
-            for key, ch in steps.items():
+            base = below.get(t) or {}
+            for report, (key, ch) in [(False, kc) for kc in base.items()] + [(True, kc) for kc in steps.items()]:
                 st, _, note = key.partition(":")
                 hits = list(range(len(parsed))) if key == "*" else [
                     i for i, d in enumerate(parsed)
                     if abs(float(d["step"]) - float(st)) < 1e-9 and (not note or d["note"] == note)]
                 if not hits:
-                    probs.append(f"articulate: '{p}'.'{t}' has no note at {key} (stale after a rewrite of the line?)")
+                    if report:
+                        probs.append(f"articulate: '{p}'.'{t}' has no note at {key} (stale after a rewrite of the "
+                                     f"line? keys name the written step, before any shift)")
                     continue
                 for i in hits:  # matched on the written note; changes from several keys ("*" and a step) compose
                     cur[i] = _apply_change(cur[i], ch)
@@ -768,13 +785,14 @@ def merge(layers, tempo_layer=None, bass=None, strict=False, guide=False):
             pats[p] = pat
     art = g("performance").get("articulate") or {}
     plain, scoped = _split_articulate(art, pats)
-    if plain:
-        _articulate(pats, plain, charts)
+    written = {p: copy.deepcopy(pats[p]) for p, _, _ in scoped.values()}
+    probs = _articulate(pats, plain, charts) if plain else []
     swap = {}   # section -> {pattern: its section-scoped copy}
-    for key, (p, s, by) in scoped.items():  # a copy of the (whole-pattern articulated) pattern, played in s only
-        pats[key] = copy.deepcopy(pats[p])
-        _articulate(pats, {key: by}, charts)
+    for key, (p, s, by) in scoped.items():  # a copy of the written pattern, played in s only, with the pattern's
+        pats[key] = copy.deepcopy(written[p])  # whole-pattern cues and its own composed on the written notes
+        probs += _articulate(pats, {key: by}, charts, under={key: plain.get(p)})
         swap.setdefault(s, {})[p] = key
+    notices += [f"performance: {m}" for m in probs if f"performance: {m}" not in notices]  # never silent
     P["patterns"] = pats
     # arrangement: form's sections with groove's and detail's overlays; pending patterns dropped
     gs, ds = g("groove").get("sections") or {}, g("detail").get("sections") or {}
