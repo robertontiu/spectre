@@ -59,3 +59,54 @@ def test_phrase_rests_hand_over_is_two_phrases():
 def test_phrase_rests_one_track_long_line_still_reads():
     r = _phrase(_two_leads(_eighths(1, 8), None))
     assert abs(r["value"] - 8.0) < 1e-6, r
+
+
+# ------------------------------------------------------------------ G5: the seam ear's onset density in a dense section
+def _wall_fixture(sr=44100, bpm=120.0):
+    """8 bars of a sparse verse (kick and snare in quarters, a soft tone), then 8 bars of a full chorus: sustained
+    distorted chords loud over kick, snare and hat in eighths, with one very loud hit at the chorus's start."""
+    import seams as SE
+    bar = 4 * 60 / bpm
+    n = int(16 * bar * sr)
+    t = np.arange(n) / sr
+    rng = np.random.default_rng(7)
+    y = np.zeros(n)
+
+    def hit(t0, kind, amp):
+        i0 = int(t0 * sr)
+        k = np.arange(int(0.25 * sr))
+        if kind == "kick":
+            x = np.sin(2 * np.pi * (50 + 80 * np.exp(-k / sr * 30)) * k / sr) * np.exp(-k / sr * 12)
+        elif kind == "snare":
+            x = rng.standard_normal(len(k)) * np.exp(-k / sr * 25)
+        else:
+            x = np.diff(rng.standard_normal(len(k)) * np.exp(-k / sr * 60), prepend=0)
+        m = min(len(x), n - i0)
+        y[i0:i0 + m] += amp * x[:m]
+    eighth = bar / 8
+    for i in range(0, 64, 2):      # verse: quarters
+        hit(i * eighth, "kick" if i % 4 == 0 else "snare", 0.3)
+    v = t < 8 * bar
+    y += v * 0.02 * np.sin(2 * np.pi * 220 * t)
+    for i in range(64, 128):       # chorus: eighths
+        hit(i * eighth, "kick" if i % 4 == 0 else "snare" if i % 4 == 2 else "hat", 1.0)
+    saw = sum(((f * t) % 1.0) * 2 - 1 for f in (110.0, 164.8, 220.0, 277.2, 329.6))
+    y += (~v) * 0.6 * np.tanh(4 * saw)
+    hit(8 * bar, "snare", 6.0)     # one loud hit sets the track's maximum
+    y = 0.5 * y / np.abs(y).max()
+    return np.stack([y, y]).astype(np.float32), np.arange(17) * bar, SE
+
+
+def test_seams_onsets_in_a_dense_chorus():
+    y, edges, SE = _wall_fixture()
+    F = SE.features(y, edges)
+    assert F["rate_from"] == "audio"
+    assert F["rate"][9:16].mean() >= 3.0, F["rate"]     # bars 10-16 (the loud hit's bar left out)
+
+
+def test_seams_density_from_the_notes():
+    y, edges, SE = _wall_fixture()
+    ev = {"kit": [{"t": float(i * edges[1] / 8), "v": 0.8, "m": None} for i in range(128) if i >= 64 or i % 2 == 0]}
+    F = SE.features(y, edges, {"events": ev})
+    assert F["rate_from"] == "notes"
+    assert abs(F["rate"][12] - 4.0) < 1e-6 and abs(F["rate"][2] - 2.0) < 1e-6, F["rate"]

@@ -140,8 +140,77 @@ def bar_edges(meta):
     return np.array(e)
 
 
-def features(y, edges):
-    """Per-bar features. y: stereo (2, n) at 44.1 kHz."""
+# Onset density (G5, 030 pass 2). librosa's default picker normalises the onset strength by its maximum over the whole
+# track, so one loud hit (030 v084: a crash at 2:29, 40 against a 99th percentile of 8) set the threshold for every
+# section, and a dense full-band chorus, whose log-mel flux is low because sustained distorted chords mask most bands,
+# read 0-1 onsets per bar with kick, snare and ride in eighths (11-12 performed onsets per bar): density then read as
+# rising at chorus 2 > bridge A, a drop-out read as a swap. Two readings replace it:
+# - from the render's notes when the meta has them (`event_rate`): the performed onsets of every track, merged within
+#   40 ms, each weighted by how audible its stem is at that moment (as the harmony reading does, `Notes`: from -30 dB
+#   of the stem's own loud level, full at -6 dB);
+# - from the audio otherwise (`onset_times`): the envelope divided by its own 95th percentile over a 3 s window
+#   (floored at ONSET_FLOOR of the track's 99th percentile, so a quiet tail's noise is not lifted to a groove's level)
+#   and picked with ONSET_DELTA.
+# Hand-tuned 2026-12-02. The audio picker against the performed onsets of 030 v084, 029 v056, 028 v022, 022 v024,
+# 023 v025 and 024 v027, per section: mean |log2(read/performed)| 0.64 before, 0.23 after (sections off by more than
+# x1.74: 21 before, 2 after). The seam calibration set (docs/steps/SOURCES.md 4b, its renders' masters and metas: Redline
+# v025, v041, v043, All Hands v030, v045, The Tide v030, Captive v027, A Beat Early v024) flags the same seams as before
+# (Redline bar 81 in v025, bar 161 in v041, nothing else); the audio picker alone would add The Tide's outro > coda
+# (a quiet arpeggio in the coda counted fully against an outro whose 16th hats the mix masks), the notes do not.
+ONSET_WIN_S, ONSET_Q, ONSET_FLOOR, ONSET_DELTA = 3.0, 95, 0.2, 0.2
+ONSET_MERGE_S = 0.04
+
+
+def onset_times(on):
+    """Onset times (s) from an onset-strength envelope at FSR/HOP, picked against the envelope's local level."""
+    import librosa
+    from scipy.ndimage import percentile_filter
+    on = np.asarray(on, float)
+    if not len(on) or on.max() <= 0:
+        return np.zeros(0)
+    ref = percentile_filter(on, ONSET_Q, size=int(ONSET_WIN_S * FSR / HOP) | 1, mode="nearest")
+    en = on / np.maximum(ref, ONSET_FLOOR * np.percentile(on, 99) + 1e-12)
+    return librosa.onset.onset_detect(onset_envelope=en, sr=FSR, hop_length=HOP, units="time", normalize=False,
+                                      delta=ONSET_DELTA)
+
+
+def event_rate(meta, edges):
+    """Audible performed onsets per second per bar from the render's events (None without events)."""
+    st, hop = (meta or {}).get("stems_rms") or {}, (meta or {}).get("rms_hop", 0.05)
+    T, Wt = [], []
+    for n, xs in ((meta or {}).get("events") or {}).items():
+        if not xs:
+            continue
+        t = np.array([x["t"] for x in xs], float)
+        w = np.ones(len(t))
+        e = np.asarray(st.get(n) or [], float)
+        if len(e) > 8 and (e > 0).any():
+            ref = np.percentile(e[e > 0], 95)
+            i0 = np.clip((t / hop).astype(int), 0, len(e) - 1)
+            lv = np.maximum.reduce([e[np.clip(i0 + k, 0, len(e) - 1)] for k in range(3)])
+            w = np.clip((20 * np.log10(lv / (ref + 1e-12) + 1e-9) + 30) / 24, 0, 1)
+        T.append(t)
+        Wt.append(w)
+    if not T:
+        return None
+    t, w = np.concatenate(T), np.concatenate(Wt)
+    o = np.argsort(t, kind="stable")
+    t, w = t[o], w[o]
+    kt, kw = [], []
+    for ti, wi in zip(t, w):   # one onset per 40 ms cluster, as loud as its loudest note
+        if kt and ti - kt[-1] <= ONSET_MERGE_S:
+            kw[-1] = max(kw[-1], wi)
+        else:
+            kt.append(ti)
+            kw.append(wi)
+    t, w = np.array(kt), np.array(kw)
+    edges = np.asarray(edges, float)
+    return np.array([w[(t >= edges[i]) & (t < edges[i + 1])].sum() / max(edges[i + 1] - edges[i], 1e-9)
+                     for i in range(len(edges) - 1)])
+
+
+def features(y, edges, meta=None):
+    """Per-bar features. y: stereo (2, n) at 44.1 kHz; meta: the render's meta (onset density from its notes)."""
     import librosa
     mono = librosa.resample(y.mean(0).astype(np.float32), orig_sr=SR, target_sr=FSR)
     S = np.abs(librosa.stft(mono, n_fft=2048, hop_length=HOP)) ** 2
@@ -157,7 +226,7 @@ def features(y, edges):
     on = librosa.onset.onset_strength(S=librosa.power_to_db(mel), sr=FSR, hop_length=HOP)
     lowb = (fr >= 30) & (fr < 150)
     lowfl = np.maximum(np.diff(np.sqrt(S[lowb].sum(0)), prepend=0), 0)
-    peaks = librosa.onset.onset_detect(onset_envelope=on, sr=FSR, hop_length=HOP, units="time")
+    peaks = onset_times(on)
     # stereo width per frame (time domain, 44.1 kHz, frames of the same duration)
     mid, side = (y[0] + y[1]) / 2, (y[0] - y[1]) / 2
     nb = len(edges) - 1
@@ -185,6 +254,10 @@ def features(y, edges):
         sa, sb = int(a * SR), int(b * SR)
         F["width"][i] = 10 * np.log10(((side[sa:sb] ** 2).mean() + 1e-12) / ((mid[sa:sb] ** 2).mean() + 1e-12))
         F["silent"][i] = F["level"][i] < -70
+    er = event_rate(meta, edges) if meta else None
+    if er is not None and len(er) == nb:
+        F["rate"] = er
+    F["rate_from"] = "notes" if er is not None and len(er) == nb else "audio"
     return F
 
 
@@ -360,7 +433,7 @@ def run_seams(a, renders, latest, meta, meta_path):
     project = find_project(latest, meta_path, a)
     y = load_audio(latest)
     edges = bar_edges(meta)
-    F = features(y, edges)
+    F = features(y, edges, meta)
     nb = len(F["level"])
     # the track's own timbre spread: MFCC distance between neighbouring 2-bar blocks (median), x3 = one step
     blocks = [F["mfcc"][i:i + 2].mean(0) for i in range(0, nb - 1, 2)]
@@ -602,7 +675,8 @@ def run_seams(a, renders, latest, meta, meta_path):
                          intended=intended, flag=bool(flag and not intended)))
     # print
     print(f"SEAMS: {os.path.basename(latest)}  {len(rows)} seams  genre {genre or '-'}  norm: flag when >= "
-          f"{norm['jumps']} families step (or family score >= {norm['score']}) and prep < {norm['prep']}")
+          f"{norm['jumps']} families step (or family score >= {norm['score']}) and prep < {norm['prep']}; "
+          f"onset density from the {F['rate_from']}")
     print("steps: 1.0 = one audible step (" + ", ".join(f"{d[0]} {d[1]} {d[2]}" for d in DIMS) + ")")
     print(f"{'bar':>4s} {'time':>6s}  {'seam':28s} {'score':>5s} {'#':>2s} {'prep':>5s} {'audio':>5s} {'carry':>5s} {'ret':>5s}  "
           "stepping dimensions / against / devices")
@@ -663,7 +737,7 @@ def run_seams(a, renders, latest, meta, meta_path):
     path = os.path.join(OUT, "seams.png")
     fig.savefig(path, dpi=80)
     plt.close(fig)
-    json.dump(dict(norm=norm, seams=rows), open(os.path.join(OUT, "seams.json"), "w"), indent=1)
+    json.dump(dict(norm=norm, density_from=F["rate_from"], seams=rows), open(os.path.join(OUT, "seams.json"), "w"), indent=1)
     print(f"-> {path}, seams.json")
     return rows
 
@@ -744,7 +818,7 @@ def run_coherence(a, renders, latest, meta, meta_path):
     # timbre from the audio: MFCC + chroma per section, standardized across sections
     y = load_audio(latest)
     edges = bar_edges(meta)
-    F = features(y, edges)
+    F = features(y, edges, meta)
     bar_of = lambda t: int(np.argmin(np.abs(edges - t)))
     X = []
     for s in secs:
