@@ -313,6 +313,184 @@ def test_g12_front_back_skips_a_section_without_a_lead_onset(monkeypatch):
     assert set(r["value"]) == {"a", "b"} and r["fail"], r
 
 
+def _span_ctx(monkeypatch, levels):
+    """Two lead tracks over verse1, chorus1, verse2, chorus2 (8 s each at 120 bpm), one 5 s phrase in each section;
+    `levels` {track: [stem RMS per section]}."""
+    import numpy as np
+    hop, secs = 0.05, [("verse1", 0, 8), ("chorus1", 8, 16), ("verse2", 16, 24), ("chorus2", 24, 32)]
+    c = _ctx()
+    monkeypatch.setattr(A, "need", lambda ctx: None)
+    monkeypatch.setattr(c, "lead_tracks", lambda: list(levels))
+    monkeypatch.setattr(c, "notes", lambda kind="written", tracks=None: [
+        {"t": a + 1.0, "dur16": 40, "midi": 64} for _, a, _b in secs])     # 40 sixteenths at 120 bpm: 5 s
+    env = {t: np.repeat(np.asarray(v, float), int(8 / hop)).tolist() for t, v in levels.items()}
+    meta = {"rms_hop": hop, "stems_rms": env, "sections": [{"name": n, "start": a, "end": b} for n, a, b in secs]}
+    monkeypatch.setattr(c, "meta", lambda: meta)
+    return c
+
+
+def test_loudness_span_reads_each_lead(monkeypatch):
+    """030 (G6): a piano and a guitar 9 dB apart, each flat within 1 dB, read 9.4 LU on the pooled span and passed;
+    each lead's own span is the value now, and pop_rock's chorus-over-verse floor (performance.md R3: the chorus at
+    least 2 LU over the verse) fails a lead that does not rise. A lead that rises 6 dB in its choruses passes both."""
+    p = CF.effective("performance.loudness_span", "performance", "pop_rock")["params"]
+    assert p["min_lu"] == 5 and p["chorus_over_verse_lu"] == 2, p
+    q = 10 ** (-0.9 / 20)                                            # 0.9 dB
+    flat = {"piano": [0.1, 0.1 * q, 0.1, 0.1 * q], "gtr": [0.035, 0.035 / q, 0.035, 0.035 / q]}
+    r = RG.get("performance.loudness_span").fn(_span_ctx(monkeypatch, flat), "performance", p)
+    assert r["fail"] and r["value"] == 0.9, r
+    assert any(i.startswith("piano: 0.9 LU") for i in r["items"]), r["items"]
+    assert any(i.startswith("gtr: 0.9 LU") for i in r["items"]), r["items"]
+    assert any(i.startswith("piano: choruses") for i in r["items"]), r["items"]
+    up = 10 ** (6 / 20)
+    rise = {"piano": [0.05, 0.05 * up, 0.05, 0.05 * up], "gtr": [0.02, 0.02 * up, 0.02, 0.02 * up]}
+    r = RG.get("performance.loudness_span").fn(_span_ctx(monkeypatch, rise), "performance", p)
+    assert not r["fail"] and r["value"] == 6.0 and not r.get("items"), r
+    base = CF.effective("performance.loudness_span", "performance", "jazz_swing_combo")["params"]
+    assert base.get("chorus_over_verse_lu") is None                  # other genres: the span alone
+
+
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))
+
+
+# ---------------------------------------------------------------- retro 030 G7: late vibrato
+def test_vibrato_onset_token_and_track_default():
+    """`vib+35@0.4` holds the pitch for 0.4 s and then reaches its depth; `vib@40%` scales with the note; a track's
+    vib_onset / vib_bloom set a plain `vib`; a plain `vib` with none plays as before (0.12 s, 0.1 s bloom)."""
+    import numpy as np
+    import bank as B
+    t, y = B.pitch_curve(B.pitch_arts(["vib+35@0.4"]), 83, 1.2)
+    assert np.abs(y[t < 0.4]).max() * 100 < 1.0, np.abs(y[t < 0.4]).max()
+    assert np.abs(y[t > 0.6]).max() * 100 >= 30, np.abs(y[t > 0.6]).max()
+    t, y = B.pitch_curve(B.pitch_arts(["vib@40%"]), 83, 2.0)
+    assert np.abs(y[t < 0.8]).max() < 1e-9 and np.abs(y).max() * 100 > 15
+    t, y = B.pitch_curve(B.pitch_arts(["vib"]), 83, 1.2, {"onset": "33%", "bloom": 0.3})
+    assert np.abs(y[t < 0.396]).max() < 1e-9
+    assert B.vib_spec(True, 1.2) == (20.0, 0.12, 0.1) and B.vib_spec("+30", 1.2) == (30.0, 0.12, 0.1)
+    assert B.vib_spec("+30@0.5~0.2", 1.2, 0.3, 0.4) == (30.0, 0.5, 0.2)
+    assert B.pitch_arts(["vib+35@0.4", "g-2", "stac"]) == {"vib": "+35@0.4", "g": "-2"}
+
+
+def test_long_note_motion_reads_the_vibrato_onset(monkeypatch):
+    """pop_rock R2 (onset after a third): on a bank guitar lead (plucked: the share is not measured) a `vib` on a
+    1.2 s note starting at the bank's 0.12 s warns and names the note; `vib@0.4` or the track's vib_onset passes."""
+    fn = RG.get("performance.long_note_motion").fn
+    p = CF.effective("performance.long_note_motion", "performance", "pop_rock")["params"]
+    assert abs(p["onset_share"] - 1 / 3) < 0.01, p
+    tracks = {"gtr": {"inst": {"type": "bank", "def": "guitar.electric.emily"}, "role": "lead"}}
+    L = {"brief": {"genre": "pop_rock", "proposed": {"bpm": 100}}, "palette": {"tracks": tracks}}
+
+    def run(art, **tr):
+        tracks["gtr"].update(tr)
+        c = Ctx(None, layers=L, genre="pop_rock")
+        six = c.six
+        note = {"t": 0.0, "pos16": 32.0, "dur16": 1.2 / six, "midi": 76, "vel": 0.8, "track": "gtr", "art": art,
+                "glide": None, "i": 0, "bar": 2, "sec": "chorus1"}
+        monkeypatch.setattr(c, "notes", lambda kind="written", tracks=None: [note])
+        return fn(c, "performance", p)
+    r = run(["vib+35"])
+    assert r["fail"] and len(r["items"]) == 1 and r["items"][0].startswith("gtr bar 3 (chorus1): vibrato at 0.12"), r
+    assert not run(["vib+35@0.4"])["fail"]
+    assert not run(["vib+35"], vib_onset="35%")["fail"]
+    assert run(["vib+35@0.2"], vib_onset=None)["fail"]
+    p0 = dict(p, onset_share=None)                                   # without the onset condition: as before
+    c = Ctx(None, layers=L, genre="pop_rock")
+    monkeypatch.setattr(c, "notes", lambda kind="written", tracks=None: [])
+    assert "na" in fn(c, "performance", p0)
+
+
+# ---------------------------------------------------------------- retro 030 G14: the quick master's contour
+def test_quick_master_keeps_the_contour_on_the_contour_path():
+    """The render's quick master follows the genre's release dynamics path (retro 030 G14): on a premaster whose
+    choruses sit 7 LU over its verses, the plain quick chain at -8.5 LUFS lifts the verses by about 4 LU and the intro
+    by about 7; on dynamics "contour" every section's loudness relative to the track is within 1.5 LU of the
+    premaster's, under the -1 dB ceiling. The path is chosen by `master.dynamics`, or on engine 2 by the mix genre's
+    release master (rock: contour); a project on engine 1 without the key keeps the plain chain."""
+    import numpy as np
+    import pyloudnorm as pyln
+    import studio as S
+    x, spans = _song(levels=(-30, -24, -17, -24, -17, -28))
+    x = (x * 10 ** ((-16 - pyln.Meter(44100).integrated_loudness(x.T)) / 20)).astype(np.float32)
+    c0 = _contour(x, spans)
+    assert abs((c0["chorus"] - c0["verse"]) - 7.0) < 0.1, c0
+    d = {}
+    for mode in ("normal", "contour"):
+        y = S.master_quick(x.copy(), {"lufs": -8.5}, 2.5, False, mode, x)
+        c = _contour(np.asarray(y, np.float64), spans)
+        d[mode] = {k: c[k] - c0[k] for k in c}
+        assert np.abs(y).max() <= 10 ** (-1 / 20) + 1e-4
+    assert d["normal"]["verse"] > 3.0 and d["normal"]["intro"] > 6.0, d["normal"]    # what 030 heard
+    assert max(abs(v) for v in d["contour"].values()) <= 1.5, d["contour"]
+    assert S.quick_dynamics({"genre": "rock"}) == "normal"                            # engine 1: as before
+    assert S.quick_dynamics({"genre": "rock", "engine": 2}) == "contour"
+    assert S.quick_dynamics({"genre": "trap", "engine": 2}) == "normal"
+    assert S.quick_dynamics({"genre": "trap", "master": {"dynamics": "contour"}}) == "contour"
+    assert S.quick_dynamics({"genre": "rock", "engine": 2, "master": {"dynamics": "normal"}}) == "normal"
+
+
+# ---------------------------------------------------------------- retro 030 gaps: engine 1 keeps its sound
+def test_engine_1_projects_keep_their_sound():
+    """The 030 fixes that change a sound are opt-in (brief "engine": 2, written by init; or a key no earlier project
+    sets), so the example projects and every published track render as before. Held here part by part against the
+    code as it was (f69ed77), on the paths an engine-1 project takes: the quick master's plain chain sample for sample,
+    the plain `vib` curve, a bank instrument's preset with no measured fix, no `level_db`. (Whole renders of
+    examples/poprock-test.json and examples/engine-test.json and a bank-guitar fixture hashed identical before and
+    after, 2026-12-02; too slow for CI.)"""
+    import json
+    import numpy as np
+    import pyloudnorm as pyln
+    import pedalboard as pb
+    import studio as S
+    import bank as B
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for ex in ("poprock-test.json", "engine-test.json"):
+        P = json.load(open(os.path.join(root, "examples", ex)))
+        assert "engine" not in P and S.quick_dynamics(P) == "normal", ex
+        assert not any("level_db" in tr or "vib_onset" in tr for tr in P["tracks"].values()), ex
+        assert not (P.get("mix") or {}).get("premaster_db"), ex
+
+    def old_quick(mix, ms, tail, solo=False):                        # studio.render's quick master at f69ed77
+        chain = [pb.HighpassFilter(25)]
+        if ms.get("glue", True):
+            chain.append(pb.Compressor(ms.get("glue_threshold_db", -14), 2.0, 25, 200))
+        mix = pb.Pedalboard(chain)(mix, S.SR)
+        mix = S.quick_sat(mix, ms)
+        fo = int(min(tail, 2.5) * S.SR)
+        mix[:, -fo:] *= np.linspace(1, 0, fo) ** 2
+        meter = pyln.Meter(S.SR)
+        target = ms.get("lufs", -10.5)
+        src = mix.copy()
+        L0 = meter.integrated_loudness(src.T)
+        if np.isfinite(L0) and not solo:
+            g = target - L0
+            for _ in range(4):
+                mix = S.limit(src * S.db(g), -1.0)
+                L = meter.integrated_loudness(mix.T)
+                if abs(L - target) < 0.3:
+                    break
+                g += target - L
+        return mix
+    x, _ = _song(durs=(2, 3, 3, 3, 3, 2))
+    x = x.astype(np.float32)
+    for ms in ({}, {"lufs": -8.5, "sat": 0.3, "tape": 0.2, "glue": False}):
+        assert np.array_equal(old_quick(x.copy(), ms, 2.0), S.master_quick(x.copy(), ms, 2.0, False, "normal", x))
+    assert np.array_equal(old_quick(x.copy(), {}, 2.0, True), S.master_quick(x.copy(), {}, 2.0, True, "contour", x))
+
+    PI = B.PITCH                                                      # bank.pitch_curve's vibrato at f69ed77
+    rc = lambda v: 0.5 - 0.5 * np.cos(np.pi * np.clip(v, 0.0, 1.0))
+    for tok, cents in (("vib", 20.0), ("vib+30", 30.0)):
+        t, y = B.pitch_curve(B.pitch_arts([tok]), 70, 1.3)
+        old = cents / 100 * rc((t - PI["vib_delay_s"]) / PI["vib_fade_s"]) * np.sin(
+            2 * np.pi * PI["vib_hz"] * np.maximum(t - PI["vib_delay_s"], 0))
+        assert np.array_equal(y, old), tok
+    st = np.ones((2, 8), np.float32)
+    assert S.post_level(st, {"gain_db": -3}) is st
+
+    did = next(k for k, d in B.definitions().items() if B.measured(k) and d.get("kind") == "tonal")
+    P1 = {"genre": "rock", "tracks": {"g": {"inst": {"type": "bank", "def": did}}}}
+    pre1 = B.prepare_project(json.loads(json.dumps(P1)))["tracks"]["g"]["inst"]["_preset"]
+    assert "_fix" not in pre1 and pre1 == B.effective_preset(B.definitions()[did], None, {"type": "bank", "def": did})
+    pre2 = B.prepare_project(dict(json.loads(json.dumps(P1)), engine=2))["tracks"]["g"]["inst"]["_preset"]
+    assert pre2.get("_fix"), did

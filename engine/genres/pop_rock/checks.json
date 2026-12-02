@@ -216,9 +216,17 @@
   "performance.loudness_span": [
    "warn",
    {
-    "min_lu": 5
+    "min_lu": 5,
+    "chorus_over_verse_lu": 2
    },
    "performance.md R3; hand-tuned"
+  ],
+  "performance.long_note_motion": [
+   "warn",
+   {
+    "onset_share": 0.333
+   },
+   "performance.md R2: vibrato (where used) starts after at least a third of a held note; the third is hand-tuned"
   ],
   "song.section_contrast": [
    "warn",

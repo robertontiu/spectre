@@ -129,6 +129,12 @@ def workflow_of(st):
     return W.load(st["genre"])
 
 
+# The engine version a new session starts on (brief "engine"; absent = 1, every project made before 2026-12-02).
+# Version 2 turns on the engine fixes that change how an existing project sounds (docs/MANUAL.md "engine"): the bank's
+# measured velocity levels and tuning corrections, the quick master's contour; earlier sessions keep their sound.
+ENGINE_VERSION = 2
+
+
 def init(name, genre, lead_mode="instrument", creative_model=None, root=None, title=None):
     """Create sessions/<name>/ as a v2 session. Refuses an existing folder (never touches another session)."""
     if not NAME_RE.match(name):
@@ -143,7 +149,8 @@ def init(name, genre, lead_mode="instrument", creative_model=None, root=None, ti
         raise SessionError(f"{sdir} already exists")
     P = paths(sdir)
     os.makedirs(P["project"])
-    brief = {"genre": genre, "lead_mode": lead_mode, "seeds": "per-track"}  # each track its own random streams (MANUAL "Render cache")
+    brief = {"genre": genre, "lead_mode": lead_mode, "seeds": "per-track",  # each track its own random streams (MANUAL "Render cache")
+             "engine": ENGINE_VERSION}  # the engine fixes that change a sound apply to new sessions only (MANUAL "engine")
     if title:
         brief["title"] = title
     LY.write_layers(P["project"], {"brief": brief})

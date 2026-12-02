@@ -1785,12 +1785,42 @@ def breath(ctx, step, p):
     return R(rnd(worst, 2), thr, fail=fail, items=[where] if where else None, note=_left_out(out))
 
 
+def _wheel_vibs(ctx, t, long_ms):
+    """A wheel-played bank lead's long notes that carry `vib`: [(note, onset s, dur s)] (engine/bank.py vib_spec: the
+    token's @onset, else the track's vib_onset, else the bank's 0.12 s)."""
+    import bank as BK
+    tr = ctx.tracks.get(t) or {}
+    if ctx.inst_type(t) not in ("bank",):
+        return []
+    out = []
+    for n in ctx.notes("perf", [t]):
+        dur = n["dur16"] * ctx.six
+        if n["midi"] is None or dur * 1000 < long_ms:
+            continue
+        pa = BK.pitch_arts(n.get("art"))
+        if "vib" in pa:
+            out.append((n, BK.vib_spec(pa["vib"], dur, tr.get("vib_onset"), tr.get("vib_bloom"))[1], dur))
+    return out
+
+
 @check("performance.long_note_motion")
 def long_note_motion(ctx, step, p):
+    """Share of long lead notes that move; with `onset_share` (pop_rock R2: a third), every vibrato on a long note
+    starts after that share of the note, read from the notes on any family of lead whose vibrato the engine plays
+    from a token (a bank instrument's pitch wheel: retro 030 G7, the plucked guitar leads were not measured)."""
     if not ctx.lead_tracks():
         return na("no lead")
     lt, out = applicable(ctx, "performance.long_note_motion", p)
-    if not lt:
+    osh = p.get("onset_share")
+    late, nv = [], 0
+    if osh:
+        for t in ctx.lead_tracks():
+            for n, on, dur in _wheel_vibs(ctx, t, p["long_ms"]):
+                nv += 1
+                if on < osh * dur - 1e-6:
+                    late.append(f"{t} bar {n['bar'] + 1} ({n['sec']}): vibrato at {on:.2f} s of a {dur:.2f} s note "
+                                f"(after {osh:.0%}: {osh * dur:.2f} s)")
+    if not lt and not nv:
         return _not_applicable("performance.long_note_motion", out)
     tot = mv = 0
     for t in lt:  # per instrument: one lead's vibrato does not move another lead's long notes
@@ -1800,10 +1830,12 @@ def long_note_motion(ctx, step, p):
                           ("vib_depth", "vibrato", "vib", "swell", "breath"))
         tot += len(ns)
         mv += sum(1 for n in ns if n.get("art") or n.get("glide") or moving_inst)
-    if not tot:
+    if not tot and not nv:
         return na("no long lead notes")
-    sh = mv / tot
-    return R(rnd(sh), p["share"], fail=sh < p["share"],
+    sh = mv / tot if tot else None
+    val = rnd(sh) if not osh else {"share": rnd(sh) if sh is not None else None, "early_vibrato": len(late)}
+    thr = p["share"] if not osh else {"share": p["share"], "onset_share": osh}
+    return R(val, thr, fail=(sh is not None and sh < p["share"]) or bool(late), items=late,
              note="a long note moves through its articulation (/swell, /vib, glide) or the instrument's vibrato or breath"
              + (f"; {_left_out(out)}" if out else ""))
 

@@ -848,19 +848,67 @@ def _phrase_spans(ctx):
 
 @check("performance.loudness_span", needs=("render", "scorecard"))
 def loudness_span(ctx, step, p):
+    """Per lead track (the 030 retro, G6: pooled, a loud piano and two flat guitars read as one 9.4 LU span): each
+    lead's own span between its quietest and loudest phrase; the value is the flattest lead's. With
+    `chorus_over_verse_lu`, each lead's loudness over its chorus sections less its loudness over its verses, at least
+    that much (a section kind by its name or the form's marks, as in the popscore checks)."""
     n = need(ctx)
     if n:
         return n
-    le, hop = stem_env(ctx, ctx.lead_tracks())
-    if le is None:
+
+    def phrases(t):
+        ns = [x for x in ctx.notes("perf", [t]) if x["midi"] is not None]
+        if not ns:
+            return []
+        out, st, last = [], ns[0]["t"], ns[0]["t"] + ns[0]["dur16"] * ctx.six
+        for a in ns[1:]:
+            if a["t"] - last >= 4 * ctx.six:
+                out.append((st, last))
+                st = a["t"]
+            last = max(last, a["t"] + a["dur16"] * ctx.six)
+        out.append((st, last))
+        return out
+
+    def power_db(e, hop, spans):
+        ws = [(b - a, env_db(e, hop, a, b)) for a, b in spans if b > a]
+        ws = [(w, x) for w, x in ws if x is not None and x > -80]
+        if not ws:
+            return None
+        return float(10 * np.log10(sum(w * 10 ** (x / 10) for w, x in ws) / sum(w for w, _ in ws)))
+
+    cov = p.get("chorus_over_verse_lu")
+    spans, pairs, bad, stemless = {}, {}, [], True
+    for t in ctx.lead_tracks():
+        e, hop = stem_env(ctx, [t])
+        if e is None:
+            continue
+        stemless = False
+        lv = [env_db(e, hop, a, b) for a, b in phrases(t) if b - a >= 1.0]
+        lv = [x for x in lv if x is not None and x > -80]
+        if len(lv) >= 2:
+            spans[t] = max(lv) - min(lv)
+            if spans[t] < p["min_lu"]:
+                bad.append(f"{t}: {spans[t]:.1f} LU between its quietest and loudest phrase (at least {p['min_lu']})")
+        if cov is not None:
+            from .genre_popscore import sec_kind
+            secs = section_spans(ctx)
+            ch = power_db(e, hop, [(a, b) for nm, a, b in secs if sec_kind(ctx, nm).startswith("chorus")])
+            ve = power_db(e, hop, [(a, b) for nm, a, b in secs if sec_kind(ctx, nm).startswith("verse")])
+            if ch is not None and ve is not None:
+                pairs[t] = ch - ve
+                if pairs[t] < cov:
+                    bad.append(f"{t}: choruses {pairs[t]:+.1f} LU over the verses (at least {cov:+g})")
+    if stemless:
         return skip("no lead stem in the render")
-    lv = [env_db(le, hop, a, b) for a, b in _phrase_spans(ctx) if b - a >= 1.0]
-    lv = [x for x in lv if x is not None and x > -80]
-    if len(lv) < 2:
-        return skip("fewer than two lead phrases")
-    span = max(lv) - min(lv)
-    fail = span < p["min_lu"]
-    note = "RMS per phrase of the lead stem's envelope (not K-weighted)"
+    if not spans:
+        return skip("fewer than two phrases on every lead track")
+    span = min(spans.values())
+    fail = bool(bad)
+    note = "per lead track: RMS per phrase of its stem's envelope (not K-weighted); the value is the flattest lead's"
+    if len(spans) > 1:
+        note += " (" + ", ".join(f"{t} {v:.1f}" for t, v in spans.items()) + ")"
+    if pairs:
+        note += "; chorus minus verse " + ", ".join(f"{t} {v:+.1f}" for t, v in pairs.items())
     prev = None
     if step != "performance":
         for e in reversed((ctx.scorecard or {}).get("entries", [])):
@@ -869,10 +917,15 @@ def loudness_span(ctx, step, p):
                 prev = e["value"]
                 break
         if prev:
-            fail = fail or span < p["keep_share"] * prev
+            if span < p["keep_share"] * prev:
+                fail = True
+                bad.append(f"{span:.1f} LU kept of the {prev} the performance recorded (at least "
+                           f"{p['keep_share']:g} of it)")
             note += f"; Performance recorded {prev}"
-    return R(rnd(span, 1), {"min_lu": p["min_lu"], "keep_share": p["keep_share"] if step != "performance" else None},
-             fail=fail, note=note)
+    thr = {"min_lu": p["min_lu"], "keep_share": p["keep_share"] if step != "performance" else None}
+    if cov is not None:
+        thr["chorus_over_verse_lu"] = cov
+    return R(rnd(span, 1), thr, fail=fail, note=note, items=bad or None)
 
 
 # ====================================================================== the premaster

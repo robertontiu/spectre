@@ -139,6 +139,31 @@
    "what": "lead stem level at 700 Hz-4 kHz against its strongest third-octave band",
    "primary": "max_under_db"
   },
+  "palette.chorus_swing": {
+   "steps": [
+    "palette"
+   ],
+   "severity": "warn",
+   "params": {
+    "max_cents": 15,
+    "roles": [
+     "lead",
+     "vocal",
+     "guitar",
+     "acoustic",
+     "keys",
+     "pluck",
+     "strings",
+     "brass"
+    ]
+   },
+   "source": "the swing is computed (a swept delay bends its copy by 1200 log2(1 + 2 pi rate x sweep)) and fitted to measurement of the engine's chorus; 15 cents hand-tuned (retro 030 G9: +-33-40 heard as out of tune, the guitar's own samples within 3)",
+   "rules": [
+    "palette.general.R21"
+   ],
+   "what": "per track of a pitched lead or chord role: every chorus's wet pitch swing in cents (fx chorus: depth x 10 ms sweep; the cleanguitar amp's own chorus)",
+   "primary": "max_cents"
+  },
   "clarity.role_empty": {
    "steps": [
     "palette",
@@ -978,13 +1003,14 @@
      7
     ],
     "families": null,
-    "exempt_insts": []
+    "exempt_insts": [],
+    "onset_share": null
    },
    "source": "Prame 1994 for the rate. Control runs 024-027 (2026-12-01): 0.15 in the weakest, 1.0 in the other three; 0.6 and 600 ms stay hand-tuned",
    "rules": [
     "performance.general.R5"
    ],
-   "what": "long notes with a level curve, delayed vibrato or moving tone"
+   "what": "long notes with a level curve, delayed vibrato or moving tone; with onset_share, every vibrato (a bank lead's wheel vib, any family) starts after that share of its note"
   },
   "performance.ornament_density": {
    "steps": [
@@ -1013,14 +1039,15 @@
    "severity": "warn",
    "params": {
     "min_lu": 4,
-    "keep_share": 0.5
+    "keep_share": 0.5,
+    "chorus_over_verse_lu": null
    },
    "source": "hand-tuned",
    "rules": [
     "performance.general.R7",
     "mix.general.R17"
    ],
-   "what": "short-term loudness span of the lead stem across phrases",
+   "what": "short-term loudness span of each lead track's stem across its phrases (the flattest lead's is the value); with chorus_over_verse_lu, each lead's choruses over its verses",
    "primary": "min_lu"
   },
   "performance.melody_intact": {

@@ -7,20 +7,20 @@ format of docs/MANUAL.md). A v1 session (one project.json, often written by buil
 
 The ownership map. Every key of today's project.json has exactly one owning layer:
 
-  top level           brief: title, about, seed, seeds, voice_defaults (legacy: the engine ignores it), and `_`-comments
+  top level           brief: title, about, seed, seeds, engine, voice_defaults (legacy: the engine ignores it), and `_`-comments
                       TEMPO LAYER: bpm, key (see below)
                       groove: swing                     form: arrangement, form
                       detail: fx_model                  mix: genre (the EQ-map genre), mix, buses
                       master: master
   tracks.<t>.         palette: inst, layers, preset, role, rumble, choke, choke_by
                       groove: swing, swing8, dyn, roll_pitch
-                      performance: push_ms, humanize_ms, humanize, vel_jitter, legato
+                      performance: push_ms, humanize_ms, humanize, vel_jitter, legato, vib_onset, vib_bloom
                       groove may also set push_ms, humanize_ms, humanize (TRACK_ALSO): the feel is declared once,
                       at Groove, for every time-keeping player (docs/steps/groove.md R1); performance's value, merged
                       after it, overrides it for a track it places (the lead's placement against the ride)
                       performance may also set swing8 (TRACK_ALSO) for a track it places: the lead's swing derives
                       from the ride and its own push (docs/genres/jazz_swing_combo/performance.md, README open item 2)
-                      mix: gain_db, pan, width, fx, eq, send_reverb, send_delay, reverb_predelay_ms, sends,
+                      mix: gain_db, level_db, pan, width, fx, eq, send_reverb, send_delay, reverb_predelay_ms, sends,
                            sidechain, bus, mute, hpf
   patterns.<p>        the ONE layer that defines it: harmony, melody, groove, parts, performance or detail
                       (a pattern name defined in two layers is an error)
@@ -85,14 +85,14 @@ TEMPO = "@tempo"
 TEMPO_KEYS = ("bpm", "key")
 MUSICAL = LIB.lib()["musical_layers"]
 
-TOP = {"title": "brief", "about": "brief", "seed": "brief", "seeds": "brief", "voice_defaults": "brief",
+TOP = {"title": "brief", "about": "brief", "seed": "brief", "seeds": "brief", "engine": "brief", "voice_defaults": "brief",
        "bpm": TEMPO, "key": TEMPO, "swing": "groove", "arrangement": "form", "form": "form", "fx_model": "detail",
        "genre": "mix", "mix": "mix", "buses": "mix", "master": "master"}
 TRACK = {}
 for _ly, _ks in {"palette": ("inst", "layers", "preset", "role", "rumble", "choke", "choke_by"),
                  "groove": ("swing", "swing8", "dyn", "roll_pitch"),
-                 "performance": ("push_ms", "humanize_ms", "humanize", "vel_jitter", "legato"),
-                 "mix": ("gain_db", "pan", "width", "fx", "eq", "send_reverb", "send_delay", "reverb_predelay_ms",
+                 "performance": ("push_ms", "humanize_ms", "humanize", "vel_jitter", "legato", "vib_onset", "vib_bloom"),
+                 "mix": ("gain_db", "level_db", "pan", "width", "fx", "eq", "send_reverb", "send_delay", "reverb_predelay_ms",
                          "sends", "sidechain", "bus", "mute", "hpf")}.items():
     TRACK.update({k: _ly for k in _ks})
 TRACK_ALSO = {"groove": ("push_ms", "humanize_ms", "humanize"),   # shared feel keys: groove declares, performance may override
@@ -105,7 +105,7 @@ PATTERN_META = ("bars", "free")
 
 # what each layer file may hold (besides `_`-comments); TEMPO_KEYS are added to the tempo layer
 LAYER_KEYS = {
-    "brief": {"title", "about", "seed", "seeds", "voice_defaults", "genre", "lead_mode", "prompt", "feeling",
+    "brief": {"title", "about", "seed", "seeds", "engine", "voice_defaults", "genre", "lead_mode", "prompt", "feeling",
               "references", "ensemble", "length", "proposed", "wrong_feelings", "strand", "constraints",
               "tempo_proposed", "key_proposed", "deviation", "given", "metre", "tempo_plan", "port"},
     "palette": {"tracks", "marks"},
@@ -733,7 +733,7 @@ def merge(layers, tempo_layer=None, bass=None, strict=False, guide=False):
                 notices.append(f"bpm {P[k]} is brief's proposal: {tempo or 'the tempo layer'} has not locked it")
     if "swing" in g("groove"):
         P["swing"] = g("groove")["swing"]
-    for k in ("seed", "seeds", "voice_defaults"):
+    for k in ("seed", "seeds", "engine", "voice_defaults"):
         if k in br:
             P[k] = br[k]
     if "genre" in g("mix"):

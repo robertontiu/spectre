@@ -21,6 +21,10 @@ catalogue (the library's "bank.ratings" in engine/third_party.json).
     librarian.py verdict <ab folder> --pick A|B|same [--by who]   # record the blind pick and reveal it
     librarian.py rate <library> --role R               # combine measure + A/B into the rating: positive, weak or
                                                        # negative (or --verdict to set it by hand, with --note why)
+    librarian.py tuning <def> [--write]                # every sample's intonation read from its file -> the tuning
+                                                       # corrections in engine/bank_measured/<def>.json (engine 2)
+    librarian.py levels <def> [--rr 4] [--write]       # the velocity layers' joins measured through the player ->
+                                                       # the layer level steps in the same file (engine 2)
 
 Staging lives in $SPECTRE_BANK_STAGING (default <cache>/bank-staging), outside the repo, like the reference
 recordings (analysis only, never in the repo or a track). The licence is verified by the librarian on the source page
@@ -387,6 +391,297 @@ def _rate(lid, role, verdict_=None, note=None):
     return 0
 
 
+# ------------------------------------------------------------------ intonation and velocity layers (engine/bank_measured)
+# What `tuning` and `levels` write is applied to projects on engine 2 only (engine/bank.py "measured corrections").
+TUNE_TOL_CENTS = 1.0    # [H] a sample closer than this to equal temperament is left as it is
+TUNE_MAX_CENTS = 60.0   # [H] a reading further off is taken as a misread (a partial, a noise), never corrected
+SUSTAIN_WINDOW = (0.3, 3.0)  # [H] a held sample (a bowed section) is read over this many seconds, not its first second
+ZONE_SPREAD_CENTS = 40.0  # [H] a key zone whose samples disagree by more is no stable pitch: left alone (the Headroom
+#                           piano's top key 108 reads -36.9 to +21.5 over its layers and its rendered correction made
+#                           it 51 cents worse; Meatbass pizz C4 -29.5 to +19.3). Real layer-to-layer spreads read up
+#                           to 26 (Growlybass Db2), 17 (Shinyguitar Db2), 14 (Emily Db2): those zones are corrected
+HELD_MAX_CENTS = 15.0   # [H] a held section's reading further off is left alone (a tremolo's bow strokes: VSCO cello
+#                         trem B2 read +41 by YIN, -12 by the FFT peak; every VSCO sustain sample reads within 5)
+SUSTAIN_DB = 12.0       # [H] a sample whose level 2-3 s in is within this of its level 0.4-1 s in is a held one
+PARTIAL_DB = 20.0       # [H] the lowest partial within this of the strongest gives the pitch
+SLOPE_VELS = 4          # [H] velocities under a layer's top over which its own rise is read (the step it continues)
+
+
+def f0_cents(x, sr, f_exp, t0=0.4, t1=1.4, track=False):
+    """How many cents a note's pitch sits off f_exp, from the FFT peaks of its first partials near n * f_exp (Hann
+    window over t0-t1 s into the note, zero padded, the peak placed by a parabola through its log magnitude); the
+    lowest partial within PARTIAL_DB of the strongest gives the reading (the higher partials of a string are sharp by
+    its inharmonicity). The method of the 030 retro's reading (an FFT peak 0.4-1.4 s into the note). None when no
+    partial stands 20 dB over the spectrum around it (a noise, a silent sample). A note that has died away by t0 (a
+    pizzicato's top notes) is read over 0.05-0.45 s instead. `track` (a held section): the mean of a YIN pitch track
+    over t0-t1 instead (yin_cents): a section's partials are broad and many-peaked, and its highest FFT bin is not
+    its pitch (030's violin D5 forte read -38.9 cents by the peak over 0.3-3 s, -3.2 over 0.4-1.4 s, +0.6 by YIN)."""
+    x = np.asarray(x, dtype=np.float64)
+    if x.ndim > 1:
+        x = x.mean(axis=1 if x.shape[1] < x.shape[0] else 0)
+    if track:
+        c = yin_cents(x, sr, f_exp, t0, t1)
+        if c is not None:
+            return c
+    c = _f0_window(x, sr, f_exp, t0, t1)
+    if c is None and t0 > 0.05:
+        c = _f0_window(x, sr, f_exp, 0.05, 0.45)
+    return c
+
+
+def yin_cents(x, sr, f_exp, t0, t1):
+    """The mean pitch of t0-t1 s, cents off f_exp: a YIN track (de Cheveigne & Kawahara, JASA 111, 2002, 1917;
+    librosa.yin, 93 ms frames, a 5.8 ms hop at 44.1 kHz) searched within 2 semitones of f_exp, frames further than
+    TUNE_MAX_CENTS dropped, a 10% trimmed mean. None when fewer than 10 frames are left."""
+    import librosa
+    seg = np.asarray(x[int(t0 * sr):int(t1 * sr)], dtype=np.float64)
+    fl = 4096 if sr > 30000 else 2048
+    if len(seg) < 2 * fl or not np.any(seg):
+        return None
+    f0 = librosa.yin(seg, fmin=f_exp * 2 ** (-2 / 12), fmax=f_exp * 2 ** (2 / 12), sr=sr, frame_length=fl,
+                     hop_length=fl // 16)
+    c = np.sort(1200 * np.log2(f0 / f_exp))
+    c = c[np.abs(c) < TUNE_MAX_CENTS]
+    if len(c) < 10:
+        return None
+    k = len(c) // 10
+    return float(np.mean(c[k:len(c) - k]))
+
+
+def _f0_window(x, sr, f_exp, t0, t1):
+    a, b = int(t0 * sr), int(t1 * sr)
+    if len(x) < a + int(0.1 * sr):
+        a = min(int(0.02 * sr), len(x))
+    seg = x[a:b]
+    if len(seg) < int(0.05 * sr):
+        return None
+    n = 1 << int(np.ceil(np.log2(max(len(seg) * 8, 1 << 15))))
+    mag = np.abs(np.fft.rfft(seg * np.hanning(len(seg)), n)) + 1e-12
+    hz = sr / n
+    peaks = []
+    for h in range(1, 7):
+        f = h * f_exp
+        if f * 2 ** (60 / 1200) >= sr / 2:
+            break
+        lo, hi = int(f * 2 ** (-60 / 1200) / hz), int(np.ceil(f * 2 ** (60 / 1200) / hz))
+        w0, w1 = int(f * 2 ** (-150 / 1200) / hz), int(np.ceil(f * 2 ** (150 / 1200) / hz))
+        if hi - lo < 3:
+            continue
+        i = lo + int(np.argmax(mag[lo:hi]))
+        if i <= lo or i >= hi - 1 or mag[i] < 10 * np.median(mag[w0:w1]):
+            continue
+        y0, y1, y2 = np.log(mag[i - 1:i + 2])
+        d = 0.5 * (y0 - y2) / (y0 - 2 * y1 + y2) if (y0 - 2 * y1 + y2) else 0.0
+        peaks.append((h, 20 * np.log10(mag[i]), 1200 * np.log2((i + d) * hz / f)))
+    if not peaks:
+        return None
+    top = max(p[1] for p in peaks)
+    return float(next(c for h, m, c in peaks if m >= top - PARTIAL_DB))
+
+
+def _window(x, sr, held=True):
+    """The seconds a sample is read over: its first second after the attack (0.4-1.4 s, the 030 retro's reading: a
+    plucked or struck note is heard at its loudest, and a string's pitch falls as it decays), or SUSTAIN_WINDOW for a
+    held sample, read by its YIN track (a section's FFT peak wanders by 10-20 cents from second to second; 030's
+    violins read up to 17 cents apart between 0.4-1.4 and 1.4-2.4 s by the peak, so a correction from the first
+    second's peak detuned the rest of the note). Only
+    for a definition marked `"intonation": "held"` (a bowed or blown sustain): a clean electric guitar's note also
+    keeps its level for seconds, but its pitch falls as it rings, and it is heard at its attack."""
+    if not held:
+        return (0.4, 1.4)
+    def lv(a, b):
+        seg = x[int(a * sr):int(b * sr)]
+        return 10 * np.log10(np.mean(seg ** 2) + 1e-20) if len(seg) > sr // 10 else None
+    a, b = lv(0.4, 1.0), lv(2.0, 3.0)
+    return SUSTAIN_WINDOW if a is not None and b is not None and b > a - SUSTAIN_DB else (0.4, 1.4)
+
+
+def _def_sfz(did):
+    d = B.definitions()[did]
+    lib = B.libraries()[d["library"]]
+    path = os.path.join(B.library_dir(lib), d["file"])
+    if lib["bank"]["format"] != "sfz" or not os.path.exists(path):
+        raise SystemExit(f"{did}: an installed SFZ program is needed ({path})")
+    return d, path
+
+
+def _played_regions(d, path):
+    """The regions a note of the definition can play: attack-triggered, pitched, keycenter inside its range."""
+    shift = int(round(float((d.get("preset") or {}).get("transpose", 0))))  # the range is in played notes
+    lo, hi = (B.note_number(x) + shift for x in d.get("range") or ("C-1", "G9"))
+    out = []
+    for r in B.sfz_regions(B.sfz_inline(path), d.get("defines")):
+        op = r["op"]
+        if op.get("trigger", "attack") != "attack" or str(op.get("pitch_keytrack", "100")) == "0":
+            continue
+        k = B.note_number(_sfz_note(op.get("pitch_keycenter", op.get("key", 60))))
+        if lo <= k <= hi:
+            out.append(dict(r, key=k, sounds=k - shift, lovel=int(op.get("lovel", 0)), hivel=int(op.get("hivel", 127)),
+                            lokey=B.note_number(_sfz_note(op.get("lokey", op.get("key", k)))),
+                            hikey=B.note_number(_sfz_note(op.get("hikey", op.get("key", k))))))
+    return out
+
+
+def _sfz_note(v):
+    v = str(v).strip()
+    return int(v) if v.lstrip("-").isdigit() else v[0].upper() + v[1:]
+
+
+def _write_measured(did, upd):
+    os.makedirs(B.MEASURED_DIR, exist_ok=True)
+    f = os.path.join(B.MEASURED_DIR, did + ".json")
+    m = B.measured(did) or {"definition": did}
+    m.update(upd)
+    tmp = f + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(m, fh, indent=1, sort_keys=True)
+        fh.write("\n")
+    os.replace(tmp, f)
+    print(f"wrote {os.path.relpath(f, REPO)}")
+
+
+def tuning(did, write=False):
+    """Every played sample of an SFZ definition read for its intonation (f0_cents at its own key, with the region's
+    tune and transpose) -> the corrections {sample: cents} for engine/bank_measured/<did>.json."""
+    import soundfile as sf
+    d, path = _def_sfz(did)
+    base = os.path.dirname(path)
+    held = d.get("intonation") == "held"
+    seen, zone, short = {}, {}, set()
+    for r in _played_regions(d, path):
+        smp = r["sample"]
+        if smp in seen:
+            continue
+        op = r["op"]
+        zone.setdefault(r["key"], []).append(smp)
+        try:
+            x, sr = sf.read(os.path.join(base, smp), always_2d=True)
+        except Exception:  # noqa: BLE001 - an unreadable sample is reported, never guessed
+            seen[smp] = None
+            continue
+        x = x.mean(axis=1)
+        w = _window(x, sr, held)
+        if held and w != SUSTAIN_WINDOW:
+            # a section's short note (spiccato, pizzicato) has no pitch to hold to: its YIN track swings by 30-40
+            # cents within 0.1 s (VSCO cello pizzT D4: +17, -20, +27, +35, -10 over its first 0.12 s); left alone
+            seen[smp] = None
+            short.add(smp)
+            continue
+        c = f0_cents(x, sr, 440.0 * 2 ** ((r["sounds"] - 69) / 12), *w, track=held)
+        if c is None or abs(c) > (HELD_MAX_CENTS if held else TUNE_MAX_CENTS):
+            seen[smp] = None
+            continue
+        seen[smp] = c + float(op.get("tune", 0) or 0) + 100 * float(op.get("transpose", 0) or 0)
+    # a key zone where fewer than half the samples give a pitch is a noise (a fret squeak, a release): left alone
+    for k, smps in zone.items():
+        smps = [x for x in smps if x not in short]
+        cs = [seen[x] for x in smps if seen[x] is not None]
+        if len(cs) * 2 < len(smps) or (cs and max(cs) - min(cs) > ZONE_SPREAD_CENTS):
+            for x in smps:
+                seen[x] = None
+    good = {x: c for x, c in seen.items() if c is not None}
+    fix = {x: round(-c, 1) for x, c in sorted(good.items()) if abs(c) > TUNE_TOL_CENTS}
+    read, missed = len(good), len(seen) - len(good) - len(short)
+    worst = max(((c, x) for x, c in good.items()), key=lambda t: abs(t[0]), default=(0.0, ""))
+    print(f"{did}: {read} samples read, {len(fix)} more than {TUNE_TOL_CENTS} cents off, worst {worst[0]:+.1f} "
+          f"cents ({worst[1]}); {missed} not read (no clear pitch)" +
+          (f"; {len(short)} short notes of a held definition left alone" if short else ""))
+    if write:
+        _write_measured(did, {"tune": fix, "tuning_read": {
+            "by": "tools/librarian.py tuning", "on": time.strftime("%Y-%m-%d"), "samples": read,
+            "not_read": missed, "short_left": len(short), "worst_cents": round(worst[0], 1),
+            "method": "YIN track 0.3-3 s, trimmed mean" if held else "FFT peak 0.4-1.4 s",
+            "tolerance_cents": TUNE_TOL_CENTS}})
+    return 0
+
+
+def _vel_level(did, key, vels, rr, fix=None):
+    """The player's level (dB, mean power over the first second) of `key` at each MIDI velocity, rr hits each."""
+    d, path = _def_sfz(did)
+    step, note = int(1.4 * SR), int(1.0 * SR)
+    msgs, at, t = [], [], 0
+    for v in vels:
+        for _ in range(rr):
+            msgs += [[t, "on", key, v / 127], [t + note, "off", key, 0.0]]
+            at.append((v, t))
+            t += step
+    msgs.sort(key=lambda m: (m[0], m[1] == "on"))
+    job = dict(player="sfizz", path=path, sr=SR, total_n=t + SR, msgs=msgs, tune_hz=440.0, bank=0, program=0,
+               defines=dict(d.get("defines") or {}), channel=0)
+    if fix:
+        job["fix"] = fix
+    y = B.run_player(job).mean(axis=0)
+    pw = {}
+    for v, a in at:
+        pw.setdefault(v, []).append(float(np.mean(y[a:a + note] ** 2)))
+    return {v: 10 * np.log10(np.mean(p) + 1e-20) for v, p in pw.items()}
+
+
+def levels(did, write=False, rr=4):
+    """The velocity layers of an SFZ definition measured through the player, key zone by key zone: where a layer
+    starts quieter than the layer under it ends (a softer recording of a harder pick), the layers are moved apart by
+    the least step that keeps the level from falling as the velocity rises (the layer's own rise just under its top,
+    SLOPE_VELS, is the step it continues with). The top layer keeps its level (the preset's gain and the pick's peak
+    were set on it); the layers under it go down. -> {sample: dB}."""
+    d, path = _def_sfz(did)
+    zones = {}
+    for r in _played_regions(d, path):
+        zones.setdefault(r["key"], []).append(r)
+    old = (B.measured(did) or {}).get("volume") or {}
+    tune = (B.measured(did) or {}).get("tune")
+    vol, rows = {}, []
+    for k in sorted(zones):
+        layers = sorted({(r["lovel"], r["hivel"]) for r in zones[k]})
+        if len(layers) < 2:
+            continue
+        vels = sorted({v for lo, hi in layers for v in (max(lo, 1), max(hi - SLOPE_VELS, lo, 1), hi)})
+        lv = _vel_level(did, k, vels, rr, {"tune": tune} if tune else None)
+        adds, row = [0.0], []
+        for (alo, ahi), (blo, bhi) in zip(layers, layers[1:]):
+            slope = max(0.0, (lv[ahi] - lv[max(ahi - SLOPE_VELS, alo, 1)]) / SLOPE_VELS)
+            step = lv[max(blo, 1)] - lv[ahi]
+            adds.append(max(0.0, adds[-1] + slope - step))  # the least raise that keeps the join from falling
+            row.append(f"{ahi}|{blo} {step:+.1f}")
+        top = adds[-1]
+        for layer, a in zip(layers, adds):
+            if abs(a - top) > 0.05:
+                for r in zones[k]:
+                    if (r["lovel"], r["hivel"]) == layer:
+                        vol[r["sample"]] = round(a - top, 1)
+        rows.append(f"  key {k}: joins {', '.join(row)} dB -> layers moved {' '.join(f'{a - top:+.1f}' for a in adds)}")
+    print(f"{did}: {len(zones)} key zones")
+    print("\n".join(rows))
+    if old and old != vol:
+        print(f"  (the stored map differs: {len(old)} samples stored, {len(vol)} measured now)")
+    if write:
+        _write_measured(did, {"volume": vol, "levels_read": {
+            "by": "tools/librarian.py levels", "on": time.strftime("%Y-%m-%d"), "zones": len(zones),
+            "round_robins_per_velocity": rr, "slope_vels": SLOPE_VELS}})
+    return 0
+
+
+def velocity_span(did, keys, vels=(0.3, 0.5, 0.7, 0.9, 1.0), engine=2, rr=3):
+    """{key: [dB at each engine velocity]} of a definition played dry through bank.render_track, with the measured
+    corrections when engine >= 2 (what tools/test_bank.py checks)."""
+    import ctypes  # noqa: F401  (the player is a child process; nothing to load here)
+    P = {"engine": engine, "tracks": {"x": {"inst": {"type": "bank", "def": did}}}}
+    inst = B.prepare_project(P)["tracks"]["x"]["inst"]
+    out = {}
+    step, note = 1.4, 1.0
+    for k in keys:
+        evs, t = [], 0.0
+        for v in vels:
+            for _ in range(rr):
+                evs.append(dict(t=t, dur=note, midi=k, vel=v, art=[]))
+                t += step
+        st, _ = B.render_track("x", inst, evs, int((t + 1) * SR), 120)
+        y = st.mean(axis=0)
+        out[k] = [10 * np.log10(np.mean([np.mean(y[int((i * rr + j) * step * SR):int(((i * rr + j) * step + note)
+                                                                                         * SR)] ** 2)
+                                         for j in range(rr)]) + 1e-20) for i in range(len(vels))]
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -431,6 +726,13 @@ def main():
     r.add_argument("--role", required=True)
     r.add_argument("--verdict", choices=["positive", "weak", "negative"])
     r.add_argument("--note")
+    t = sub.add_parser("tuning")
+    t.add_argument("def_")
+    t.add_argument("--write", action="store_true")
+    lv = sub.add_parser("levels")
+    lv.add_argument("def_")
+    lv.add_argument("--rr", type=int, default=4, help="hits per velocity (round robins are drawn at random)")
+    lv.add_argument("--write", action="store_true")
     x = ap.parse_args()
     if x.cmd == "stage":
         return stage(x.id, x.from_manifest, x.urls, x.dir)
@@ -444,6 +746,10 @@ def main():
         return ab(x.def_, x.role, x.against, x.phrase, x.bpm, x.piece, x.art)
     if x.cmd == "verdict":
         return verdict(x.folder, x.pick, x.by)
+    if x.cmd == "tuning":
+        return tuning(x.def_, x.write)
+    if x.cmd == "levels":
+        return levels(x.def_, x.write, x.rr)
     return rate(x.id, x.role, x.verdict, x.note)
 
 

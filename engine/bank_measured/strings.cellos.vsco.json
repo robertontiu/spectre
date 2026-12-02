@@ -1,0 +1,40 @@
+{
+ "definition": "strings.cellos.vsco",
+ "tune": {
+  "Strings/Cello Section/pizzT/pizzT_E1_v2_RR2.wav": 2.7,
+  "Strings/Cello Section/susvib/susvib_B1_v1_1.wav": -1.0,
+  "Strings/Cello Section/susvib/susvib_B3_v3_1.wav": -1.3,
+  "Strings/Cello Section/susvib/susvib_D2_v1_1.wav": -2.5,
+  "Strings/Cello Section/susvib/susvib_D4_v1_1.wav": -1.5,
+  "Strings/Cello Section/susvib/susvib_D4_v3_1.wav": -1.7,
+  "Strings/Cello Section/susvib/susvib_E1_v1_1.wav": 3.0,
+  "Strings/Cello Section/susvib/susvib_E1_v1_2.wav": 1.4,
+  "Strings/Cello Section/susvib/susvib_E1_v3_1.wav": 3.9,
+  "Strings/Cello Section/susvib/susvib_E3_v1_1.wav": 1.4,
+  "Strings/Cello Section/trem/trem_A2_v1_1.wav": 1.6,
+  "Strings/Cello Section/trem/trem_B1_v1_1.wav": -6.0,
+  "Strings/Cello Section/trem/trem_B3_v2_1.wav": 2.6,
+  "Strings/Cello Section/trem/trem_C1_v2_1.wav": 10.0,
+  "Strings/Cello Section/trem/trem_D2_v2_1.wav": 4.5,
+  "Strings/Cello Section/trem/trem_D4_v1_1.wav": -1.9,
+  "Strings/Cello Section/trem/trem_E1_v1_1.wav": -6.7,
+  "Strings/Cello Section/trem/trem_E1_v2_1.wav": 6.7,
+  "Strings/Cello Section/trem/trem_E3_v1_1.wav": -1.7,
+  "Strings/Cello Section/trem/trem_E3_v2_1.wav": 1.0,
+  "Strings/Cello Section/trem/trem_F2_v2_1.wav": 6.1,
+  "Strings/Cello Section/trem/trem_F4_v1_1.wav": 2.0,
+  "Strings/Cello Section/trem/trem_G1_v1_1.wav": 7.4,
+  "Strings/Cello Section/trem/trem_G3_v1_1.wav": 1.2,
+  "Strings/Cello Section/trem/trem_G3_v2_1.wav": 3.4
+ },
+ "tuning_read": {
+  "by": "tools/librarian.py tuning",
+  "method": "YIN track 0.3-3 s, trimmed mean",
+  "not_read": 1,
+  "on": "2026-12-02",
+  "samples": 52,
+  "short_left": 103,
+  "tolerance_cents": 1.0,
+  "worst_cents": -10.0
+ }
+}
