@@ -48,10 +48,30 @@ def declared_peaks(ctx):
     return [s for s in names if decl.get(s) == top]
 
 
-def clarity(ctx):
+def clarity_extra(ctx):
     pk = declared_peaks(ctx)
-    r = ctx.listen("clarity", extra=("--section", "all") + (("--peaks", ",".join(pk)) if pk else ()))
+    return ("--section", "all") + (("--peaks", ",".join(pk)) if pk else ())
+
+
+def clarity(ctx):
+    r = ctx.listen("clarity", extra=clarity_extra(ctx))
     return (r or {}).get("clarity"), r
+
+
+def listen_prefetch(ctx, mode, extra=()):
+    """(output, runner) of a listen the checks will read (a unit run starts it ahead), or None."""
+    from .ctx import run_listen
+    if need(ctx):
+        return None
+    job = ctx.listen_job(mode, extra=extra)
+    if job is None:
+        return None
+    _, out, args = job
+    return os.path.join(out, "done.json"), lambda started: run_listen(out, args, started)
+
+
+def clarity_prefetch(ctx):
+    return listen_prefetch(ctx, "clarity", clarity_extra(ctx))
 
 
 def listen_failed(r, what):
@@ -131,7 +151,7 @@ def _engine_bars_note(ctx):
 
 
 # ====================================================================== listen --events / --loops / --tension / --ring
-@check("events.drought_bars", needs=("render", "listen"))
+@check("events.drought_bars", needs=("render", "listen"), prefetch=("ride",))
 def drought_bars(ctx, step, p):
     n = need(ctx)
     if n:
@@ -184,7 +204,7 @@ def _act_droughts(ctx, events, limits):
     return out
 
 
-@check("events.highlight_drought", needs=("render", "listen"))
+@check("events.highlight_drought", needs=("render", "listen"), prefetch=("ride",))
 def highlight_drought(ctx, step, p):
     n = need(ctx)
     if n:
@@ -217,7 +237,7 @@ def _family(ctx):
         return "default"
 
 
-@check("loops.run_bars", needs=("render", "listen"))
+@check("loops.run_bars", needs=("render", "listen"), prefetch=("ride",))
 def run_bars(ctx, step, p):
     n = need(ctx)
     if n:
@@ -253,7 +273,7 @@ def respiro_rise(ctx, step, p):
     return R(len(bad), 0, fail=bool(bad), items=bad)
 
 
-@check("ring.tone", needs=("render", "listen"))
+@check("ring.tone", needs=("render", "listen"), prefetch=("ride",))
 def ring_tone(ctx, step, p):
     n = need(ctx)
     if n:
@@ -268,7 +288,7 @@ def ring_tone(ctx, step, p):
 
 
 # ====================================================================== listen --seams / --coherence
-@check("seams.unprepared_swap", needs=("render", "listen"))
+@check("seams.unprepared_swap", needs=("render", "listen"), prefetch=("seams",))
 def unprepared_swap(ctx, step, p):
     n = need(ctx)
     if n:
@@ -368,7 +388,7 @@ def _clar(ctx):
     return cl, None
 
 
-@check("clarity.masked_share", needs=("render", "listen", "stems"))
+@check("clarity.masked_share", needs=("render", "listen", "stems"), prefetch=("clarity",))
 def masked_share(ctx, step, p):
     cl, e = _clar(ctx)
     if e:
@@ -423,7 +443,7 @@ def section_soloists(ctx, sec):
     return None
 
 
-@check("clarity.role_empty", needs=("render", "listen", "stems"))
+@check("clarity.role_empty", needs=("render", "listen", "stems"), prefetch=("clarity",))
 def role_empty(ctx, step, p):
     cl, e = _clar(ctx)
     if e:
@@ -462,7 +482,7 @@ def role_empty(ctx, step, p):
     return R(len(bad), 0, fail=bool(bad), soft=bool(wait), items=bad + wait, note=note)
 
 
-@check("clarity.stack_overlap", needs=("render", "listen", "stems"))
+@check("clarity.stack_overlap", needs=("render", "listen", "stems"), prefetch=("clarity",))
 def stack_overlap(ctx, step, p):
     cl, e = _clar(ctx)
     if e:
@@ -483,7 +503,7 @@ def stack_overlap(ctx, step, p):
              note="the transient count of the doc's row is not measured (no onset view per layer yet)")
 
 
-@check("clarity.lowmid_crowd", needs=("render", "listen", "stems"))
+@check("clarity.lowmid_crowd", needs=("render", "listen", "stems"), prefetch=("clarity",))
 def lowmid_crowd(ctx, step, p):
     cl, e = _clar(ctx)
     if e:
@@ -500,7 +520,7 @@ def lowmid_crowd(ctx, step, p):
     return R(worst, p["max_sources"], fail=bool(bad), items=bad)
 
 
-@check("clarity.crest", needs=("render", "listen", "stems"))
+@check("clarity.crest", needs=("render", "listen", "stems"), prefetch=("clarity",))
 def crest(ctx, step, p):
     if p.get("min_db") is None:
         return skip("needs a genre threshold (checks.json clarity.crest min_db)")
@@ -520,7 +540,7 @@ def crest(ctx, step, p):
     return R(val, p["min_db"], fail=bool(bad), items=bad)
 
 
-@check("form.simultaneous_roles", needs=("render", "listen", "stems"))
+@check("form.simultaneous_roles", needs=("render", "listen", "stems"), prefetch=("clarity",))
 def simultaneous_roles(ctx, step, p):
     cl, e = _clar(ctx)
     if e:
@@ -538,7 +558,7 @@ def simultaneous_roles(ctx, step, p):
     return R(worst, p["max_roles"], fail=bool(bad), items=bad)
 
 
-@check("parts.vocal_window", needs=("render", "listen", "stems"))
+@check("parts.vocal_window", needs=("render", "listen", "stems"), prefetch=("clarity",))
 def vocal_window(ctx, step, p):
     from v2 import library as LIB
     try:
@@ -1203,7 +1223,7 @@ def energy_curve(ctx, step, p):
 
 
 # ====================================================================== before against after (detail)
-@check("detail.lead_mask_delta", needs=("render", "listen", "stems", "scorecard"))
+@check("detail.lead_mask_delta", needs=("render", "listen", "stems", "scorecard"), prefetch=("clarity",))
 def lead_mask_delta(ctx, step, p):
     cl, e = _clar(ctx)
     if e:

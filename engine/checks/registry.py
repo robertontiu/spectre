@@ -21,18 +21,21 @@ REGISTRY = {}
 
 
 class Check:
-    def __init__(self, cid, fn, needs, doc):
+    def __init__(self, cid, fn, needs, doc, prefetch=()):
         self.id, self.fn, self.needs, self.doc = cid, fn, tuple(needs), doc
+        self.prefetch = tuple(prefetch)
 
     def __repr__(self):
         return f"<check {self.id}>"
 
 
-def check(cid, needs=("layers",)):
+def check(cid, needs=("layers",), prefetch=()):
+    """`prefetch`: the subprocess runs the check reads (names in engine/checks/__init__.py PREFETCH: "clarity",
+    "trial_master"), which a unit run starts ahead, beside the checks measured in process."""
     def deco(fn):
         if cid in REGISTRY:
             raise ValueError(f"check '{cid}' registered twice")
-        REGISTRY[cid] = Check(cid, fn, needs, (fn.__doc__ or "").strip())
+        REGISTRY[cid] = Check(cid, fn, needs, (fn.__doc__ or "").strip(), prefetch)
         return fn
     return deco
 

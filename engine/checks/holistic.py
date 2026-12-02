@@ -208,11 +208,11 @@ def _run_set(ctx, layers, ids, steps, audio):
     """{(cid, step): result} of the checks on one set of layers, through the result cache (engine/checks/cache.py,
     030 retro G10): the before set is what Mix's step-end (or an earlier check run) measured on the same layers and
     render, and of the after set only the checks whose inputs the pass changed are measured again."""
-    from . import run_cached, config
+    from . import run_many, config
     from .ctx import Ctx
     c = Ctx(ctx.sdir, unit=ctx.unit, steps=steps, layers=layers, genre=ctx.genre, wf=ctx.wf)
-    return {(cid, config.step_of(cid, steps, ctx.genre)): run_cached(c, cid, config.step_of(cid, steps, ctx.genre),
-                                                                     audio=audio)["result"] for cid in ids}
+    pairs = [(cid, config.step_of(cid, steps, ctx.genre)) for cid in ids]
+    return {k: r["result"] for k, r in zip(pairs, run_many(c, pairs, audio=audio))}
 
 
 @check("holistic.no_regression")

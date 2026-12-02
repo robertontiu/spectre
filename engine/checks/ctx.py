@@ -18,6 +18,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 
 import numpy as np
 
@@ -710,34 +711,34 @@ class Ctx:
         r = self.render
         return self._once("meta", lambda: json.load(open(r["meta"]))) if r else None
 
-    def listen(self, mode, wav=None, extra=()):
-        """Run one `studio.py listen --<mode>` on the current render (cached in .v2/checks/<ver>/<mode>/) and return
-        its JSON outputs keyed by file ({"ride": ..., "seams": ..., "coherence": ..., "clarity": ...}) and "_stdout"."""
+    def listen_job(self, mode, wav=None, extra=()):
+        """(tag, out dir, command) of one `studio.py listen --<mode>` on the current render, or None without one."""
         r = self.render
         if not r:
             return None
         wav = wav or r["wav"]
         tag = mode + ("_" + os.path.basename(wav).split(".", 1)[1].replace(".", "_") if wav != r["wav"] else "") + \
             "".join(x.strip("-") for x in extra)
-        self.dep("listen", tag)
         out = os.path.join(self.sdir, ".v2", "checks", r["ver"], tag)
+        args = [sys.executable, os.path.join(ENGINE, "studio.py"), "listen", "--wav", wav]
+        args += [f"--{m}" for m in mode.split("+")] + list(extra)
+        if self.engine_genre and mode in ("clarity", "phone"):
+            args += ["--genre", self.engine_genre]
+        return tag, out, args
+
+    def listen(self, mode, wav=None, extra=()):
+        """Run one `studio.py listen --<mode>` on the current render (cached in .v2/checks/<ver>/<mode>/) and return
+        its JSON outputs keyed by file ({"ride": ..., "seams": ..., "coherence": ..., "clarity": ...}) and "_stdout"."""
+        job = self.listen_job(mode, wav, extra)
+        if job is None:
+            return None
+        tag, out, args = job
+        self.dep("listen", tag)
         key = ("listen", tag)
         if key in self.c:
             return self.c[key]
+        run_listen(out, args)
         done = os.path.join(out, "done.json")
-        if not os.path.exists(done) or _cached_rc(done) != 0:   # a failed run is retried: a crash, or an engine fix since
-            os.makedirs(out, exist_ok=True)
-            args = [sys.executable, os.path.join(ENGINE, "studio.py"), "listen", "--wav", wav]
-            args += [f"--{m}" for m in mode.split("+")] + list(extra)
-            if self.engine_genre and mode in ("clarity", "phone"):
-                args += ["--genre", self.engine_genre]
-            if os.environ.get("SPECTRE_CHECKS_NO_WAIT") != "1":
-                subprocess.run(["bash", os.path.join(REPO, "tools", "remix", "waitfree.sh"), "render"],
-                               check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            p = subprocess.run(args, env=dict(os.environ, BEAT_DIR=out, MPLBACKEND="Agg"), cwd=out,
-                               capture_output=True, text=True)
-            json.dump({"rc": p.returncode, "stdout": p.stdout[-20000:], "stderr": p.stderr[-4000:]},
-                      open(done, "w"))
         d = json.load(open(done))
         res = {"_stdout": d["stdout"], "_rc": d["rc"], "_stderr": d["stderr"], "_dir": out}
         if d["rc"] == 0:
@@ -747,6 +748,55 @@ class Ctx:
                     res[fn.split(".")[0]] = json.load(open(jp))
         self.c[key] = res
         return res
+
+
+# A listen or trial master a unit run started ahead (engine/checks/__init__.py `prefetch`) and a check asking for the
+# same output meet here: the check waits for the run in flight instead of starting a second one, then reads its files.
+_INFLIGHT, _INFLIGHT_LOCK = {}, threading.Lock()
+
+
+def disk_once(path, fn):
+    """fn() (which writes `path`) run by one caller at a time per path: a caller that finds a run in flight waits for
+    it to end; fn itself checks whether `path` is already there."""
+    with _INFLIGHT_LOCK:
+        ev = _INFLIGHT.get(path)
+        owner = ev is None
+        if owner:
+            ev = _INFLIGHT[path] = threading.Event()
+    if not owner:
+        ev.wait()
+        return
+    try:
+        fn()
+    finally:
+        with _INFLIGHT_LOCK:
+            _INFLIGHT.pop(path, None)
+        ev.set()
+
+
+def run_listen(out, args, started=None):
+    """The listen run behind Ctx.listen: done.json in `out` (its exit code and output), unless a good one is there.
+    `started` (optional) is called once the listen process runs (or at once when there is nothing to run)."""
+    done = os.path.join(out, "done.json")
+
+    def go():
+        if os.path.exists(done) and _cached_rc(done) == 0:   # a failed run is retried: a crash, or an engine fix since
+            return
+        os.makedirs(out, exist_ok=True)
+        if os.environ.get("SPECTRE_CHECKS_NO_WAIT") != "1":
+            subprocess.run(["bash", os.path.join(REPO, "tools", "remix", "waitfree.sh"), "render"],
+                           check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        p = subprocess.Popen(args, env=dict(os.environ, BEAT_DIR=out, MPLBACKEND="Agg"), cwd=out,
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        if started:
+            started()
+        so, se = p.communicate()
+        json.dump({"rc": p.returncode, "stdout": so[-20000:], "stderr": se[-4000:]}, open(done, "w"))
+    try:
+        disk_once(done, go)
+    finally:
+        if started:
+            started()
 
 
 def _cached_rc(done):

@@ -161,8 +161,97 @@ def run_unit(sdir, unit, steps=None, layers=None, genre=None, ids=None, audio=Tr
     if errors_only:
         want = [c for c in want if config.effective(c, config.step_of(c, steps, ctx.genre, ctx.strand), ctx.genre,
                                                     ctx.strand)["severity"] == "error"]
-    res = [run_cached(ctx, cid, config.step_of(cid, steps, ctx.genre, ctx.strand), audio=audio) for cid in want]
+    res = run_many(ctx, [(cid, config.step_of(cid, steps, ctx.genre, ctx.strand)) for cid in want], audio=audio)
     return mark_changed(sdir, unit, res)
+
+
+# The subprocess runs a check reads (a listen, the trial master), started ahead by run_many: (output, runner) or None.
+def _clarity_prefetch(ctx):
+    return audio.clarity_prefetch(ctx)
+
+
+def _trial_prefetch(ctx):
+    return master_checks.trial_prefetch(ctx)
+
+
+# In this order: the listens first, the trial master last (a waitfree render waits while a master runs).
+PREFETCH = {"clarity": _clarity_prefetch,
+            "ride": lambda ctx: audio.listen_prefetch(ctx, audio.LISTEN_RIDE),
+            "seams": lambda ctx: audio.listen_prefetch(ctx, audio.LISTEN_SEAMS),
+            "trial_master": _trial_prefetch}
+
+
+def _prefetch_plan(ctx, pairs, audio):
+    """(runs, ids): the prefetch runs the measured checks of `pairs` will read, in PREFETCH order, and the ids of
+    those checks. A check the result cache answers, one that is off, and one that would skip asks for nothing."""
+    kinds, later = [], set()
+    if not audio or os.environ.get("SPECTRE_CHECKS_PREFETCH") == "0":
+        return [], later
+    for cid, step in pairs:
+        chk = get(cid)
+        if chk is None or not chk.prefetch:
+            continue
+        eff = config.effective(cid, step, ctx.genre, ctx.strand)
+        if eff["severity"] == "off" or (AUDIO_NEEDS & set(chk.needs) and not _has_notes(ctx)):
+            continue
+        if ctx.sdir and CC.cacheable(cid, step) and CC.lookup(ctx, cid, step, eff) is not None:
+            continue
+        later.add(cid)
+        kinds += [k for k in chk.prefetch if k not in kinds]
+    runs = []
+    for k in sorted(kinds, key=list(PREFETCH).index):
+        job = PREFETCH[k](ctx)
+        if job is not None:
+            runs.append(job)
+    return runs, later
+
+
+def _start(runs):
+    """One thread per run; each starts once the one before it has its process running (or is done), so every run
+    passes tools/remix/waitfree.sh on its own (a master beside one render where the machine allows it, AGENTS.md
+    rule 7), never two through the same free slot at once."""
+    import threading
+    threads, prev = [], None
+    for _, runner in runs:
+        ev = threading.Event()
+
+        def go(runner=runner, ev=ev, prev=prev):
+            try:
+                if prev is not None:
+                    prev.wait()
+                runner(ev.set)
+            except Exception:
+                pass   # the check runs it again itself and reports what went wrong
+            finally:
+                ev.set()
+        t = threading.Thread(target=go, daemon=True)
+        t.start()
+        threads.append(t)
+        prev = ev
+    return threads
+
+
+def run_many(ctx, pairs, audio=True):
+    """run_cached over [(cid, step), ...], results in that order. The listens and the trial master the measured
+    checks will read run ahead in subprocesses (`prefetch` on @check; SPECTRE_CHECKS_PREFETCH=0 turns it off), while
+    the other checks measure in this process; the checks that read them come last (they render nothing in process,
+    so the in-process window renders see the same process state as in the given order and every value is the same:
+    tools/test_check_prefetch.py). A check asking for a run in flight waits for it (engine/checks/ctx.py disk_once)."""
+    try:
+        runs, later = _prefetch_plan(ctx, pairs, audio)
+    except Exception:
+        runs, later = [], set()
+    threads = _start(runs) if runs else []
+    out = {}
+    for i, (cid, step) in enumerate(pairs):
+        if cid not in later:
+            out[i] = run_cached(ctx, cid, step, audio=audio)
+    for i, (cid, step) in enumerate(pairs):
+        if cid in later:
+            out[i] = run_cached(ctx, cid, step, audio=audio)
+    for t in threads:      # a run no check ended up reading (it skipped after all) still finishes before we return
+        t.join()
+    return [out[i] for i in range(len(pairs))]
 
 
 def run_cached(ctx, cid, step, audio=True):

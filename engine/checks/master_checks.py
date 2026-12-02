@@ -215,41 +215,73 @@ def trial_args(ctx):
 TRIAL_VERSION = 2
 
 
-def trial_master(ctx, g, st, ov):
-    """Run engine/master.py --trial on the render's premaster (after waitfree.sh master), cached per render and
-    settings in .v2/checks/<ver>/trial_master/. Returns (result dict or None, error text or None)."""
+def trial_job(ctx, g, st, ov):
+    """(cache key, output JSON, command) of the trial master of the current render with these settings."""
     import hashlib
     import json
-    import subprocess
     import sys
-    from .ctx import ENGINE, REPO
+    from .ctx import ENGINE
     r = ctx.render
     key = hashlib.sha1(json.dumps([TRIAL_VERSION, g, st, ov], sort_keys=True).encode()).hexdigest()[:10]
-    if ("trial_master", key) in ctx.c:
-        return ctx.c[("trial_master", key)]
-    d = os.path.join(ctx.sdir or "", ".v2", "checks", r["ver"], "trial_master")
-    out = os.path.join(d, key + ".json")
-    res = None
-    if not os.path.exists(out):
-        os.makedirs(d, exist_ok=True)
-        args = [sys.executable, os.path.join(ENGINE, "master.py"), r["premaster"], "--genre", g, "--trial", out]
-        if st:
-            args += ["--strand", st]
-        for k, v in ov.items():
-            args += [TRIAL_FLAGS[k], str(v)]
+    out = os.path.join(ctx.sdir or "", ".v2", "checks", r["ver"], "trial_master", key + ".json")
+    args = [sys.executable, os.path.join(ENGINE, "master.py"), r["premaster"], "--genre", g, "--trial", out]
+    if st:
+        args += ["--strand", st]
+    for k, v in ov.items():
+        args += [TRIAL_FLAGS[k], str(v)]
+    return key, out, args
+
+
+def run_trial(out, args):
+    """The trial master run behind trial_master (after waitfree.sh master), unless its JSON is there. -> error text
+    or None. A run already in flight for the same output (a unit's prefetch) is waited for, not repeated."""
+    import subprocess
+    from .ctx import REPO, disk_once
+    err = []
+
+    def go():
+        if os.path.exists(out):
+            return
+        os.makedirs(os.path.dirname(out), exist_ok=True)
         if os.environ.get("SPECTRE_CHECKS_NO_WAIT") != "1":
             subprocess.run(["bash", os.path.join(REPO, "tools", "remix", "waitfree.sh"), "master"], check=False,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         p = subprocess.run(args, capture_output=True, text=True)
         if p.returncode != 0 or not os.path.exists(out):
-            res = (None, f"the trial master failed: {(p.stderr or p.stdout).strip()[-300:]}")
-    if res is None:
-        res = (json.load(open(out)), None)
+            err.append(f"the trial master failed: {(p.stderr or p.stdout).strip()[-300:]}")
+    disk_once(out, go)
+    return err[0] if err else (None if os.path.exists(out) else "the trial master failed: no output")
+
+
+def trial_master(ctx, g, st, ov):
+    """Run engine/master.py --trial on the render's premaster (after waitfree.sh master), cached per render and
+    settings in .v2/checks/<ver>/trial_master/. Returns (result dict or None, error text or None)."""
+    import json
+    key, out, args = trial_job(ctx, g, st, ov)
+    if ("trial_master", key) in ctx.c:
+        return ctx.c[("trial_master", key)]
+    err = run_trial(out, args)
+    res = (None, err) if err else (json.load(open(out)), None)
     ctx.c[("trial_master", key)] = res
     return res
 
 
-@check("mix.trial_master", needs=("render",))
+def trial_prefetch(ctx):
+    """(output, runner) of the trial master mix.trial_master will read (a unit run starts it ahead), or None."""
+    if ctx.render is None or not os.path.exists(ctx.render["premaster"]):
+        return None
+    g, st, ov = trial_args(ctx)
+    if not g:
+        return None
+    _, out, args = trial_job(ctx, g, st, ov)
+
+    def run(started):
+        started()
+        run_trial(out, args)
+    return out, run
+
+
+@check("mix.trial_master", needs=("render",), prefetch=("trial_master",))
 def trial_master_check(ctx, step, p):
     """The genre's master chain run on the premaster (engine/master.py `trial`): the limiter's gain reduction, the
     EQ bands at their limit and the phone check of the trial's output, judged with the master step's own thresholds

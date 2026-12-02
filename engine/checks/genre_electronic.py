@@ -1594,7 +1594,7 @@ def full_stops(ctx, step, p):
     return R(len(stops), p.get("max", 3), fail=len(stops) > p.get("max", 3), items=stops)
 
 
-@check("events.no_freeze", needs=("render", "listen"))
+@check("events.no_freeze", needs=("render", "listen"), prefetch=("ride",))
 def no_freeze(ctx, step, p):
     n = A.need(ctx)
     if n:
