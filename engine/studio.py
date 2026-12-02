@@ -437,6 +437,87 @@ def quick_sat(mix, ms):
     return mix
 
 
+def quick_dynamics(P):
+    """The dynamics path of the quick master (the one `render` puts on every render): "contour" or "normal".
+    `master.dynamics` in the project names it; without it a project on engine 2 or later (brief "engine", MANUAL
+    "engine") follows its genre's release master (engine/genres.json `master.dynamics`, through the mix layer's
+    `genre`), and a project on engine 1 keeps the plain chain it was made with (retro 030 G14)."""
+    d = (P.get("master") or {}).get("dynamics")
+    if d is None and int(P.get("engine") or 1) >= 2 and P.get("genre"):
+        import master as _m
+        g = _m.load_genres().get(P["genre"])
+        d = ((g or {}).get("master") or {}).get("dynamics")
+    return "contour" if d == "contour" else "normal"
+
+
+def master_quick(mix, ms, tail, solo=False, dynamics="normal", premaster=None):
+    """The quick master: high-pass, glue, tape and saturation, the end fade, then the gain to `ms["lufs"]` through the
+    limiter. On dynamics "contour" (retro 030 G14) a slow gain then puts each moment's short-term loudness back where
+    the premaster had it, as the release master's contour path does (master.py `_restore_contour`, the same window,
+    gate and +-6 dB range), solved through the limiter; a solo render keeps its real level and the plain chain."""
+    chain = [pb.HighpassFilter(25)]
+    if ms.get("glue", True):
+        chain.append(pb.Compressor(ms.get("glue_threshold_db", -14), 2.0, 25, 200))
+    mix = pb.Pedalboard(chain)(mix, SR)
+    mix = quick_sat(mix, ms)
+    # end fade
+    fo = int(min(tail, 2.5) * SR)
+    mix[:, -fo:] *= np.linspace(1, 0, fo) ** 2
+    meter = pyln.Meter(SR)
+    target = ms.get("lufs", -10.5)
+    src = mix.copy()
+    L0 = meter.integrated_loudness(src.T)
+    if np.isfinite(L0) and not solo:  # solo renders keep their real level so tracks can be compared
+        g = target - L0
+        for _ in range(4):
+            mix = limit(src * db(g), -1.0)
+            L = meter.integrated_loudness(mix.T)
+            if abs(L - target) < 0.3:
+                break
+            g += target - L
+    if dynamics == "contour" and premaster is not None and not solo and np.isfinite(L0):
+        mix = _quick_contour(mix, premaster, fo, meter)
+    return mix
+
+
+# The quick master's contour (retro 030 G14): the largest cut it makes, in dB. The release master's +-6 dB
+# (master.CONTOUR_MAX_DB) acts before a clipper and limiter that give back little; this cut acts after the limiter, where
+# a plain chain at the quick master's loudness lifted a quiet intro by up to 7.5 LU on a 7 LU form (the test fixture).
+# Hand-tuned [H].
+QUICK_CONTOUR_MAX_DB = 12.0
+
+
+def _quick_contour(y, premaster, fo, meter):
+    """The quick master's contour (retro 030 G14): the release master's correction loop (master.py
+    `_restore_contour`: 3 s K-weighted short-term envelope, the 20 LU gate, the update smoothed over the window) on
+    the limited quick master. The reference is the premaster's envelope with the same end fade. A limiter cannot lift,
+    so the gain only lowers, after the limiter, measured from the moment the chain lifted least: the loud sections
+    keep the quick master's level, the quieter ones go back down to where the premaster had them, and the track lands
+    under `lufs` by what the plain chain had borrowed from the form."""
+    import master as _m
+    from scipy.ndimage import uniform_filter1d
+    pre = premaster.astype(np.float64).copy()
+    pre[:, -fo:] *= np.linspace(1, 0, fo) ** 2
+    ref = _m._st_env(pre, meter)
+    gate = ref > ref.max() - _m.CONTOUR_GATE_LU
+    corr = np.zeros(len(ref))
+    w = int(_m.CONTOUR_WIN_S / _m.CONTOUR_HOP_S)
+    gf = gate.astype(float)
+    out = y
+    for _ in range(_m.CONTOUR_RUNS):
+        e = _m._st_env(out, meter)[:len(ref)]
+        d = np.zeros(len(ref))
+        d[:len(e)] = e - ref[:len(e)]
+        d -= d[gate].min()
+        d = np.where(gate, d, 0.0)
+        if d.max() <= 0.5:
+            break
+        upd = uniform_filter1d(d * gf, w, mode="nearest") / np.maximum(uniform_filter1d(gf, w, mode="nearest"), 1e-3)
+        corr = np.clip(corr - np.where(gate, upd, 0.0), -QUICK_CONTOUR_MAX_DB, 0.0)
+        out = (y * _m._contour_gain(corr, y.shape[1])).astype(np.float32)
+    return out
+
+
 def tapestop(mix, a, b):
     """Slow playback to a halt over [a, b); silence after until b."""
     n = b - a
@@ -1773,26 +1854,7 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
     premaster = mix.copy()
     # master
     ms = P.get("master", {})
-    chain = [pb.HighpassFilter(25)]
-    if ms.get("glue", True):
-        chain.append(pb.Compressor(ms.get("glue_threshold_db", -14), 2.0, 25, 200))
-    mix = pb.Pedalboard(chain)(mix, SR)
-    mix = quick_sat(mix, ms)
-    # end fade
-    fo = int(min(tail, 2.5) * SR)
-    mix[:, -fo:] *= np.linspace(1, 0, fo) ** 2
-    meter = pyln.Meter(SR)
-    target = ms.get("lufs", -10.5)
-    src = mix.copy()
-    L0 = meter.integrated_loudness(src.T)
-    if np.isfinite(L0) and not solo:  # solo renders keep their real level so tracks can be compared
-        g = target - L0
-        for _ in range(4):
-            mix = limit(src * db(g), -1.0)
-            L = meter.integrated_loudness(mix.T)
-            if abs(L - target) < 0.3:
-                break
-            g += target - L
+    mix = master_quick(mix, ms, tail, solo, quick_dynamics(P), premaster)
     mix = np.clip(mix, -1, 1).astype(np.float32)
     meta = dict(bpm=P["bpm"], sections=sections, duration=total, stems_rms=stems_rms, rms_hop=2205 / SR,
                 events={k: [dict(t=round(e["t"], 4), v=round(e["vel"], 2), m=e.get("midi")) for e in v] for k, v in events.items()},
