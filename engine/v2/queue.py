@@ -111,9 +111,7 @@ def load(sdir):
 
 
 def save(sdir, Q):
-    with open(path(sdir), "w") as f:
-        json.dump(Q, f, indent=1, ensure_ascii=False)
-        f.write("\n")
+    _SS().write_json_atomic(path(sdir), Q, indent=1, ensure_ascii=False)
 
 
 def _SS():

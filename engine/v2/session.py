@@ -44,6 +44,7 @@ The lifecycle of one step (one unit of the genre's workflow: a library step or a
 """
 import datetime
 import hashlib
+import contextlib
 import json
 import os
 import re
@@ -96,9 +97,32 @@ def load_state(sdir):
 
 
 def save_state(sdir, st):
-    with open(paths(sdir)["state"], "w") as f:
-        json.dump(st, f, indent=1)
-        f.write("\n")
+    write_json_atomic(paths(sdir)["state"], st, indent=1)
+
+
+def write_json_atomic(path, obj, **kw):
+    from .atomic import write_json
+    write_json(path, obj, **kw)
+
+
+LOCK_FILE = ".v2.lock"
+
+
+@contextlib.contextmanager
+def state_lock(sdir):
+    """Hold the session's state lock (an exclusive flock on <session>/.v2.lock) for a whole read-modify-write of
+    v2.json and queue.json. tools/v2.py takes it around every state-changing command, so two commands on one
+    session (an agent's `review` while the orchestrator runs `queue`) run one after the other instead of one
+    overwriting the other's save (030: a review's pass was lost that way). One process takes it once: flock is
+    per open file, so taking it again in the same process waits on itself."""
+    import fcntl
+    fd = os.open(os.path.join(sdir, LOCK_FILE), os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        os.close(fd)
 
 
 def workflow_of(st):

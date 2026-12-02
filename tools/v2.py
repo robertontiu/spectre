@@ -777,6 +777,13 @@ def cmd_master(a):
     return _studio(sdir, ["master"] + ([a.version] if a.version else []) + flags + a.rest)
 
 
+# Commands that run without the session's state lock: long audio runs (an agent's state-changing commands must not
+# wait minutes on them) and packs and views that only read. Every other command takes it (SS.state_lock).
+NO_LOCK = {"render", "listen", "master", "view", "ledger", "scorecard", "status", "workflow", "validate",
+           "unit-checks", "check", "own-check", "lead-check", "export-guide", "holistic-pack", "retro-pack",
+           "retro-check-pack", "rulings", "passes", "retro-gaps", "step-pack", "review-pack"}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="tools/v2.py", description=__doc__.split("\n\n")[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
@@ -1050,6 +1057,15 @@ def main(argv=None):
     if getattr(a, "version", None) and a.version.startswith("-"):
         a.rest, a.version = [a.version] + a.rest, None  # `master S -- --lufs -9`: a flag, not a version
     try:
+        sdir = None
+        if a.cmd not in NO_LOCK and getattr(a, "session", None):
+            try:
+                sdir = _sess(a)
+            except SS.SessionError:
+                sdir = None   # a command that creates its session, or a bad name the command itself reports
+        if sdir:
+            with SS.state_lock(sdir):
+                return a.fn(a) or 0
         return a.fn(a) or 0
     except ERRORS as e:
         print(f"error: {e}", file=sys.stderr)

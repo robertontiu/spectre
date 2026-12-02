@@ -45,9 +45,8 @@ def load(path):
 
 
 def save(path, S):
-    with open(path, "w") as f:
-        json.dump(S, f, indent=1, ensure_ascii=False)
-        f.write("\n")
+    from .atomic import write_json
+    write_json(path, S, indent=1, ensure_ascii=False)
 
 
 def add(S, **e):

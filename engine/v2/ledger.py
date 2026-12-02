@@ -64,9 +64,8 @@ def load(path):
 
 
 def save(path, L):
-    with open(path, "w") as f:
-        json.dump(L, f, indent=1, ensure_ascii=False)
-        f.write("\n")
+    from .atomic import write_json
+    write_json(path, L, indent=1, ensure_ascii=False)
 
 
 def block_hash(b):

@@ -1262,3 +1262,28 @@ def test_failing_check_open_items_supersede_per_render():
                          "run9", supersede="failing checks, no room to re-run")
     assert [i["text"] for i in Q["open_items"]] == ["keep me", "failing checks, no room to re-run (hard cap): no "
                                                     "report for v053"]
+
+
+def test_state_changing_commands_wait_for_the_session_lock():
+    """030: an agent's `review` and the orchestrator's `queue` ran at once and one save overwrote the other.
+    tools/v2.py now holds the session's state lock per state-changing command, and state files are written atomically."""
+    import subprocess
+    import time
+    s = _Sess()
+    try:
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        cmd = [sys.executable, os.path.join(root, "tools", "v2.py"), "queue", s.sdir]
+        with SS.state_lock(s.sdir):
+            p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            time.sleep(3)
+            assert p.poll() is None, "queue ran while another process held the session's state lock"
+        out, err = p.communicate(timeout=60)
+        assert p.returncode == 0, err.decode()
+        # a read-only view does not wait on it
+        with SS.state_lock(s.sdir):
+            r = subprocess.run([sys.executable, os.path.join(root, "tools", "v2.py"), "status", s.sdir],
+                               capture_output=True, timeout=60)
+        assert r.returncode == 0, r.stderr.decode()
+        assert not [f for f in os.listdir(s.sdir) if ".tmp" in f], "an atomic write left its temp file"
+    finally:
+        s.close()
