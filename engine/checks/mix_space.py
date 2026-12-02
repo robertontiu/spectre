@@ -418,6 +418,169 @@ def stage_memo(ctx, key, x, nl, fx, run, tail):
     return a, b
 
 
+STATEFUL_TYPES = {"kitride", "kitcrash", "handclap", "acguitar", "toba"}  # carry state to later tracks (_state_key)
+SEND_KEYS = {"send_reverb", "send_delay", "sends", "reverb_predelay_ms"}  # read only for the returns
+
+
+def _types(o, out=None):
+    """Every "type" value in a nested definition."""
+    out = set() if out is None else out
+    if isinstance(o, dict):
+        if isinstance(o.get("type"), str):
+            out.add(o["type"])
+        for v in o.values():
+            _types(v, out)
+    elif isinstance(o, (list, tuple)):
+        for v in o:
+            _types(v, out)
+    return out
+
+
+def _strings(o, out=None):
+    """Every string (keys too) in a nested definition."""
+    out = set() if out is None else out
+    if isinstance(o, str):
+        out.add(o)
+    elif isinstance(o, dict):
+        for k, v in o.items():
+            out.add(k)
+            _strings(v, out)
+    elif isinstance(o, (list, tuple)):
+        for v in o:
+            _strings(v, out)
+    return out
+
+
+def _ns(o):
+    """Times and values to 1e-9: a window shifted to start at 0 carries the absolute time's last bits (t - offset),
+    which move when a section is added before it; no sample position or level the engine computes from them does."""
+    if isinstance(o, float):
+        return round(o, 9)
+    if isinstance(o, dict):
+        return {k: _ns(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return type(o)(_ns(v) for v in o)
+    return o
+
+
+def _role_chain(ST, P, tr):
+    """The role EQ presets a track and its layers run: chains the definition does not spell out."""
+    saved = ST._CTX.get("genre")
+    ST._CTX["genre"] = P.get("genre")
+    try:
+        fx = A.ctx_quiet(lambda: list(ST._role_fx(tr)))
+        for L in tr.get("layers") or []:
+            if L.get("role"):
+                fx += A.ctx_quiet(lambda: list(ST._role_fx(dict(L, eq=L.get("eq", "auto")), L["role"])))
+    finally:
+        ST._CTX["genre"] = saved
+    return fx
+
+
+def nl_inputs(ctx, nl, post_types):
+    """What the capture of mix.aliasing (capture_nl) reads, as a JSON value computed without rendering; None where it
+    cannot be narrowed (the shared random stream or a sampler: every track's draws then depend on the others).
+    The capture plays the loudest section with two bars of pre-roll; by studio.render and the stem cache's own
+    invariant (a track's audio is a function of its own data and the carried state of studio._state_key), a
+    nonlinear stage's input there is a function of:
+      the window (its section, length, pre-roll), the tempo, seeds, genre, engine and the other song-wide keys;
+      every track and bus reaching a bus whose fx hold a `nl` stage (it hears their whole output): the definition
+      but the sends, the performed events and holds inside the window, the automation (entries the window never
+      reaches kept only as present) and the section moves and exits that touch it inside the window;
+      every other track holding a `nl` stage or a `post_types` amp anywhere in its chain (the definition's preset
+      as studio.performed resolves it, the role EQ, its own and its layers' fx): the same but what acts after its
+      chain (level_db, bus, choke, sidechain, section moves);
+      the window events of every track these definitions name (a dyneq key, a choke or sidechain source: the only
+      ways one track reads another outside a bus and a sampler); the windowed sections where a granular runs;
+      the tracks whose instruments carry state to later ones (STATEFUL_TYPES) as their instrument stage reads
+      them; the order of all of these in the project.
+    Anything else (another track's notes, sound, level or sends, the returns, the mix bus, the master, the sections
+    outside the window, where in the song the window sits) leaves the captured signals the same, bit for bit
+    (tools/test_check_speed.py)."""
+    import json
+    import clarity as CL
+    import studio as ST
+    import stemcache as SC
+    import oversample as OS
+    with open(ctx.render["project"]) as f:
+        raw = json.load(f)
+    if not ST.per_track_seeds(raw):
+        return None
+    meta = ctx.meta()
+    lv = CL.section_levels(meta)
+    sx = max(meta["sections"], key=lambda x: lv[x["name"]])
+    t0, t1 = sx["start"], sx["end"]
+    pre = 2 * 4 * 60.0 / raw["bpm"]
+    a0, a1 = int(round((t0 - max(0.0, t0 - pre)) * SR)), int(round((t1 - max(0.0, t0 - pre)) * SR))
+    ST.reset_render_state()
+    P, _hand, (events, holds, sections, total) = A.ctx_quiet(lambda: ST.performed(raw))
+    tracks, buses = P["tracks"], P.get("buses") or {}
+    if any("sampler" in _types(tr) for tr in tracks.values()):
+        return None
+    ev, ho, se, tot, _off = _ns(ST._window(events, holds, sections, total, (t0, t1), pre))
+    total_n = int((tot + 3.0) * SR)
+    want = set(nl) | set(post_types)
+    role = {n: _role_chain(ST, P, tr) for n, tr in tracks.items()}
+    owner = {n for n, tr in tracks.items() if (_types(tr) | _types(role[n])) & want}
+    fbus, member, todo = set(), set(), [b for b, B in buses.items() if _types((B or {}).get("fx")) & set(nl)]
+    while todo:                                        # a nonlinear bus hears its members' whole output
+        b = todo.pop()
+        if b in fbus:
+            continue
+        fbus.add(b)
+        member |= {n for n, tr in tracks.items() if tr.get("bus") == b}
+        todo += [c for c, C in buses.items() if (C or {}).get("bus") == b]
+    feed = owner | member
+    after = SEND_KEYS | {"level_db", "bus", "choke_by", "sidechain"}  # read after a track's chain (studio.render)
+
+    def own(n):
+        return {k: v for k, v in tracks[n].items() if k not in (SEND_KEYS if n in member else after)}
+    defs = [own(n) for n in sorted(feed)] + [role[n] for n in sorted(feed)] + \
+           [{k: v for k, v in (buses[b] or {}).items() if k not in SEND_KEYS} for b in sorted(fbus)]
+    refs = {s for s in _strings(defs) if s in tracks}  # dyneq keys, choke and sidechain sources: their events
+    state = {n for n, tr in tracks.items() if _types(tr) & STATEFUL_TYPES} - feed
+    auto = ST._auto_index(P, se)
+
+    def out(e):                                        # an automation entry no note or sample of the window reaches
+        return ["out", e[2]] if e[1] <= -1.0 or e[0] >= total_n / SR + 1.0 else list(e)
+
+    def autos(n):
+        return sorted([repr(k), [out(e) for e in v]] for k, v in auto.items()
+                      if k[0] in ("inst", "fx") and (k[1] == n or str(k[1]).startswith(n + ".")))
+
+    def moves(n):                                      # studio._section_moves in a window render
+        m = []
+        for sec, S in zip(P["arrangement"], se):
+            a, b = int(S["start"] * SR), int(S["end"] * SR)
+            if b <= 0 or a >= total_n:
+                continue
+            ex = sec.get("exit") or {}
+            cut, xl, au = ex.get("cut"), ex.get("lpf"), (sec.get("auto") or {}).get(n)
+            cut = cut if cut and (cut.get("tracks") in ("all", ["all"]) or n in cut.get("tracks", [])) else None
+            xl = xl if xl and n in xl.get("tracks", []) else None
+            if au or cut or xl:                        # a section that moves nothing of `n` does nothing to it
+                m.append([a, b, S.get("beat_end"), au, cut, xl])
+        return m
+
+    def track(n):
+        tr = tracks[n]
+        if n in feed:
+            d, mv = own(n), moves(n) if n in member else None
+        else:                                          # a stateful instrument: what its instrument stage reads
+            d, mv = {k: v for k, v in tr.items() if k not in ST._POST_KEYS or k == "mute"}, None
+        return [n, n in member, d, ev.get(n), ho.get(n), autos(n), mv, SC.bank_signature(tr, P.get("genre"))]
+    glob = {k: v for k, v in raw.items() if k not in ("title", "tracks", "patterns", "arrangement", "mix", "buses",
+                                                       "master") and not k.startswith("_")}
+    return {"window": [sx["name"], round(t1 - t0, 6), round(pre, 6), a0, a1, round(tot, 6), total_n],
+            "global": glob, "os": OS.factor(),
+            "tracks": [track(n) for n in tracks if n in feed or n in state],
+            "bus_order": [b for b in ST._bus_order(buses) if b in fbus],
+            "buses": [[b, {k: v for k, v in (buses[b] or {}).items() if k not in SEND_KEYS}, autos(b), moves(b)]
+                      for b in sorted(fbus)],
+            "refs": {n: ev.get(n) for n in sorted(refs)},
+            "sections": se if "granular" in _types(defs) else None}
+
+
 def capture_nl(ctx, nl, post_types):
     """A window render of the loudest section with studio.apply_fx and the amps wrapped: the input of every chain
     holding a `nl` stage (by owner) and of every amp in `post_types` (by track). -> (P, a0, a1, chains, amps)"""
@@ -507,11 +670,13 @@ def aliasing(ctx, step, p):
                 out[f"{t} ({typ} amp)"] = r
         return sec, out
 
-    def g():  # the whole result per project file and window (render_memo); each stage per what it reads (stage_memo)
-        from . import cache as CC
-        s = A.window_section(ctx)
-        return CC.render_memo(ctx, "aliasing", [CC.file_digest(ctx.render["project"]), s["start"], s["end"],
-                                                sorted(nl), list(posts), k, p.get("spl", 75)], f)
+    def g():  # the whole result per what the capture reads (nl_inputs; render_memo), each stage per its input
+        from . import cache as CC   # (stage_memo)
+        ins = nl_inputs(ctx, nl, posts) if CC.enabled() and ctx.sdir else None
+        if ins is None:                                # not narrowed: the project file and the window
+            s = A.window_section(ctx)
+            ins = [CC.file_digest(ctx.render["project"]), s["start"], s["end"]]
+        return CC.render_memo(ctx, "aliasing", [ins, sorted(nl), list(posts), k, p.get("spl", 75)], f)
     sec, out = ctx._once(("aliasing", tuple(sorted(nl)), tuple(posts), k, p.get("spl", 75)), g)
     if not out:
         return na("no nonlinear stage sounds in the loudest section")

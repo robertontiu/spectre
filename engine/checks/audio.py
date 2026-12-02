@@ -172,6 +172,8 @@ def _engine_bars_note(ctx):
 # ====================================================================== listen --events / --loops / --tension / --ring
 @check("events.drought_bars", needs=("render", "listen"), prefetch=("ride",))
 def drought_bars(ctx, step, p):
+    """listen --ride's event map: the longest run of bars without any event (fill, entry, drop, freeze, ...); fails
+    over max_bars, and per act over by_act's tighter limits."""
     n = need(ctx)
     if n:
         return n
@@ -225,6 +227,7 @@ def _act_droughts(ctx, events, limits):
 
 @check("events.highlight_drought", needs=("render", "listen"), prefetch=("ride",))
 def highlight_drought(ctx, step, p):
+    """listen --ride's event map: the longest run of bars without a highlight event; fails over max_bars."""
     n = need(ctx)
     if n:
         return n
@@ -238,6 +241,8 @@ def highlight_drought(ctx, step, p):
 
 @check("events.bare_freeze", needs=("render", "listen"))
 def bare_freeze(ctx, step, p):
+    """listen --ride's event map: freezes or kick stops with no approach (no build, fill or riser into them); fails
+    on any."""
     n = need(ctx)
     if n:
         return n
@@ -258,6 +263,8 @@ def _family(ctx):
 
 @check("loops.run_bars", needs=("render", "listen"), prefetch=("ride",))
 def run_bars(ctx, step, p):
+    """listen --ride's loop map: runs of near-identical bars not declared long (form marks loop: long, or intended);
+    fails over max_bars (default 8, 12 for the dj family)."""
     n = need(ctx)
     if n:
         return n
@@ -279,6 +286,8 @@ def run_bars(ctx, step, p):
 
 @check("tension.respiro_rise", needs=("render", "listen"))
 def respiro_rise(ctx, step, p):
+    """In the genres listed: listen --ride's tension map, each respiro's rise into the drop; fails on a flagged one
+    not marked flat (form.marks.sections.<s>.tension)."""
     if ctx.engine_genre not in (p.get("genres") or []):
         return na(f"off outside {p.get('genres')} (genre {ctx.engine_genre})")
     n = need(ctx)
@@ -294,6 +303,8 @@ def respiro_rise(ctx, step, p):
 
 @check("ring.tone", needs=("render", "listen"), prefetch=("ring",))
 def ring_tone(ctx, step, p):
+    """listen --ring on the premaster (else the quick master): narrowband tones 8 dB over their 1/6 octave in half
+    the frames and a third of the 8-bar blocks; fails on any flagged."""
     n = need(ctx)
     if n:
         return n
@@ -310,6 +321,8 @@ def ring_tone(ctx, step, p):
 # ====================================================================== listen --seams / --coherence
 @check("seams.unprepared_swap", needs=("render", "listen"), prefetch=("seams",))
 def unprepared_swap(ctx, step, p):
+    """listen --seams: section boundaries where a broad swap of sound happens with no preparation; fails on any not
+    intended and not marked a cut (form.marks.sections.<s>.seam)."""
     n = need(ctx)
     if n:
         return n
@@ -326,6 +339,8 @@ def unprepared_swap(ctx, step, p):
 
 @check("coherence.two_songs", needs=("render", "listen"))
 def two_songs(ctx, step, p):
+    """listen --seams' coherence split (shared motif cells and best-match link between the track's halves); fails
+    when it flags a split the form did not declare (form.marks.acts intended)."""
     n = need(ctx)
     if n:
         return n
@@ -410,6 +425,10 @@ def _clar(ctx):
 
 @check("clarity.masked_share", needs=("render", "listen", "stems"), prefetch=("clarity",))
 def masked_share(ctx, step, p):
+    """Per stem in each peak section of the clarity analysis of the render (listen --clarity, cached per render):
+    the share of its band energy masked by the other stems (per-band masking, the masking computed once per render).
+    Error over any_max or bass_max (bass roles), warn over lead_max (the lead); with own_only a stem written by
+    another step is a note for its owner. Value: the worst share and the lead/bass shares per section."""
     cl, e = _clar(ctx)
     if e:
         return e
@@ -465,6 +484,10 @@ def section_soloists(ctx, sec):
 
 @check("clarity.role_empty", needs=("render", "listen", "stems"), prefetch=("clarity",))
 def role_empty(ctx, step, p):
+    """Per peak section of the clarity analysis of the render (listen --clarity, cached per render): every core role
+    (alternatives a|b) has a sounding stem or stack layer (role aliases count); without `core`, the analysis's own
+    `role empty` flags. A section the form declares without a lead, or gives to a soloist, is judged on that; a role
+    a later step still owes is a warn."""
     cl, e = _clar(ctx)
     if e:
         return e
@@ -504,6 +527,8 @@ def role_empty(ctx, step, p):
 
 @check("clarity.stack_overlap", needs=("render", "listen", "stems"), prefetch=("clarity",))
 def stack_overlap(ctx, step, p):
+    """Per layered stack in each peak section of the clarity analysis of the render (listen --clarity, cached per
+    render): how many layers carry more than `share` of their energy in one region; fails over max_layers."""
     cl, e = _clar(ctx)
     if e:
         return e
@@ -525,6 +550,9 @@ def stack_overlap(ctx, step, p):
 
 @check("clarity.lowmid_crowd", needs=("render", "listen", "stems"), prefetch=("clarity",))
 def lowmid_crowd(ctx, step, p):
+    """Per section of the clarity analysis of the render (listen --clarity, cached per render): how many stems sit
+    within 10 dB of the loudest in the low-mid region (150-400 Hz census); fails over max_sources. Value: the
+    largest count."""
     cl, e = _clar(ctx)
     if e:
         return e
@@ -542,6 +570,9 @@ def lowmid_crowd(ctx, step, p):
 
 @check("clarity.crest", needs=("render", "listen", "stems"), prefetch=("clarity",))
 def crest(ctx, step, p):
+    """Per region, the crest factor (peak over RMS, dB) in each peak section of the clarity analysis of the render
+    (listen --clarity, cached per render); fails where a region's crest is under min_db (one value, or one per
+    region). Value: the lowest crest per region."""
     if p.get("min_db") is None:
         return skip("needs a genre threshold (checks.json clarity.crest min_db)")
     cl, e = _clar(ctx)
@@ -562,6 +593,8 @@ def crest(ctx, step, p):
 
 @check("form.simultaneous_roles", needs=("render", "listen", "stems"), prefetch=("clarity",))
 def simultaneous_roles(ctx, step, p):
+    """Per section of the clarity analysis of the render (listen --clarity, cached per render): how many distinct
+    roles have a stem within 10 dB of the loudest stem; fails over max_roles."""
     cl, e = _clar(ctx)
     if e:
         return e
@@ -580,6 +613,8 @@ def simultaneous_roles(ctx, step, p):
 
 @check("parts.vocal_window", needs=("render", "listen", "stems"), prefetch=("clarity",))
 def vocal_window(ctx, step, p):
+    """vocal_ready briefs only: in sections the guide melody plays, the occupancy of the mid and presence regions in
+    the clarity analysis of the render (listen --clarity, cached per render); fails over max_occupancy."""
     from v2 import library as LIB
     try:
         lm = LIB.lead_mode(ctx.layer("brief").get("lead_mode") or "instrument")
@@ -656,6 +691,9 @@ def third():
 
 @check("palette.lead_bite", needs=("render", "stems"))
 def lead_bite(ctx, step, p):
+    """From the loudest section's per-stem third-octave bands (stem_bands): each lead stem's strongest band between
+    lo_hz and hi_hz against its strongest band overall; fails where that is more than max_under_db down (leads of
+    skip_roles exempt)."""
     n = need(ctx)
     if n:
         return n
@@ -686,6 +724,9 @@ def lead_bite(ctx, step, p):
 
 @check("clarity.low_end_owner", needs=("render", "stems"))
 def low_end_owner(ctx, step, p):
+    """From the per-stem third-octave bands of the loudest section (stem_bands, cached per render): for every stem
+    whose role is not in low_roles, how far its mean level under sub_hz sits below its strongest band; fails where
+    that is less than min_down_db. Value: the smallest distance."""
     n = need(ctx)
     if n:
         return n
@@ -983,6 +1024,10 @@ def loudness_span(ctx, step, p):
 # ====================================================================== the premaster
 @check("spectrum.target_dev", needs=("render",))
 def target_dev(ctx, step, p):
+    """The premaster's third-octave spectrum against the genre's (or strand's) target curve, laid at 1 kHz: the mean
+    deviation per clarity region (within region_db), the top end above top_from_hz (no deficit beyond
+    top_deficit_db), and an optional genre window window_hz held to window_db (and window_abs_db against 1 kHz). At
+    master with master_top: the master report's top-end deviation against top_db."""
     import master as MA
     from .music import release_settings
     gm = (ctx.genre_cfg or {}).get("master") or {}
@@ -1048,6 +1093,8 @@ def target_dev(ctx, step, p):
 
 @check("phone.top_end", needs=("render",))
 def phone_top_end(ctx, step, p):
+    """The premaster through a phone-speaker model against the genre's target curve (master: the master report's
+    phone notes): air excess and 4-16 kHz flatness; fails on any note."""
     import master as MA
     gm = (ctx.genre_cfg or {}).get("master") or {}
     if step == "master":
@@ -1080,6 +1127,7 @@ def _corr_low(x, hz):
 
 @check("mix.low_end_mono", needs=("render",))
 def low_end_mono(ctx, step, p):
+    """L/R correlation of the premaster low-passed at below_hz; fails under min_corr."""
     n = need(ctx)
     if n:
         return n
@@ -1089,6 +1137,7 @@ def low_end_mono(ctx, step, p):
 
 @check("mix.mono_fold", needs=("render",))
 def mono_fold(ctx, step, p):
+    """Integrated loudness of the premaster in stereo minus folded to mono; fails over max_lu."""
     n = need(ctx)
     if n:
         return n
@@ -1106,6 +1155,8 @@ def mono_fold(ctx, step, p):
 
 @check("mix.headroom", needs=("render",))
 def headroom(ctx, step, p):
+    """The premaster's sample peak (under peak_dbfs) and true peak (at most tp_dbtp), and the unclipped peak of
+    every track, bus and return from the render's meta (each under peak_dbfs)."""
     import master as MA
     n = need(ctx)
     if n:
@@ -1148,6 +1199,7 @@ def width_lu(x):
 
 @check("mix.width", needs=("render",))
 def mix_width(ctx, step, p):
+    """Side minus mid integrated loudness of the premaster (LU); fails outside range_lu."""
     if p.get("range_lu") is None:
         return skip("needs a genre threshold (checks.json mix.width range_lu)")
     n = need(ctx)
@@ -1292,6 +1344,9 @@ def _contour(x, spans):
 
 @check("mix.section_contour", needs=("render",))
 def section_contour(ctx, step, p):
+    """Each section's loudness relative to the whole track, on the premaster minus on the pass's pre-mix render
+    (else a render of the current layers with the mix layer emptied, cached by its project); fails where the mix
+    moved a section more than max_lu."""
     n = need(ctx)
     if n:
         return n
@@ -1326,6 +1381,9 @@ def section_contour(ctx, step, p):
 
 @check("form.energy_curve", needs=("render",))
 def energy_curve(ctx, step, p):
+    """The premaster's integrated loudness per section against the energy each section declares
+    (form.marks.sections.<s>.energy): Spearman rho at least `rho`, loudest minus quietest at least span_lu (and at
+    most span_max_lu where set)."""
     fm = ctx.marks("form").get("sections") or {}
     decl = {s: d.get("energy") for s, d in fm.items() if isinstance(d, dict) and isinstance(d.get("energy"),
                                                                                          (int, float))}
@@ -1352,6 +1410,9 @@ def energy_curve(ctx, step, p):
 # ====================================================================== before against after (detail)
 @check("detail.lead_mask_delta", needs=("render", "listen", "stems", "scorecard"), prefetch=("clarity",))
 def lead_mask_delta(ctx, step, p):
+    """The lead's masked share per section in the clarity analysis of the render (listen --clarity, cached per
+    render), against the last scorecard entry of this check from an earlier step (or its baseline); fails where it
+    rose more than max_points percentage points. The first measure becomes the baseline."""
     cl, e = _clar(ctx)
     if e:
         return e
@@ -1381,6 +1442,8 @@ def lead_mask_delta(ctx, step, p):
 # ====================================================================== the loop merge (producer workflow)
 @check("loop.render_and_balance", needs=("render", "ledger"))
 def render_and_balance(ctx, step, p):
+    """The loop render's length in bars is one of `bars`, and the unit's last ledger block holds a rough-balance
+    entry (mentions balance, level or dB)."""
     bad = []
     rr = ctx.render
     if not rr:

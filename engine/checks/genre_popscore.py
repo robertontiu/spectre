@@ -312,6 +312,8 @@ def timing_marks(ctx, step, p):
 
 @check("form.leadin_drop", needs=("render",))
 def leadin_drop(ctx, step, p):
+    """On the premaster's lo_hz-hi_hz band: the climax act's first bar over the last bar before it; fails under
+    min_db."""
     n = A.need(ctx)
     if n:
         return n
@@ -925,6 +927,8 @@ def sub_fundamental(ctx, step, p):
 
 @check("palette.bass_harmonics", needs=("render", "stems"))
 def bass_harmonics(ctx, step, p):
+    """From the per-stem third-octave bands: each 808 or bass stem's `fund` band level over its `harm` band; fails
+    over max_under_db."""
     g = strand_gate(ctx, p)
     if g:
         return g
@@ -955,6 +959,8 @@ def bass_harmonics(ctx, step, p):
 
 @check("palette.kick_tail", needs=("render",))
 def kick_tail(ctx, step, p):
+    """From the kick stem's RMS envelope: the median drop 150 ms (after_ms) after each hit (first 64); fails under
+    min_db."""
     k = kicks(ctx)
     if not k or not lows(ctx):
         return na("no kick under an 808 or bass")
@@ -1337,6 +1343,9 @@ def dropouts(ctx):
 
 @check("detail.dropout_depth", needs=("render",))
 def dropout_depth(ctx, step, p):
+    """Per declared drop-out (detail.marks.dropouts): each named track's level in the drop-out window against the
+    bar before it, from the render's per-track envelopes after the silence exits (a full drop-out also counts buses
+    and returns); fails under min_db (tracks under floor_db before it are skipped)."""
     ds = dropouts(ctx)
     if not ds:
         return na("no drop-out declared")
@@ -1422,6 +1431,8 @@ def kit_member(ctx, t):
 
 @check("detail.sweetening_level", needs=("render",))
 def sweetening_level(ctx, step, p):
+    """Per section, from the render's stem envelopes: each percussion overdub's level under the snare's; fails under
+    min_under_db."""
     # overdubs: overdub types, or other percussion (role perc) that is not a piece of the drum kit (the kit's fill
     # toms carry role perc in pop_rock's palette; they are Groove's, not sweetening)
     sw = [t for t in ctx.tracks if is_type(ctx, t, OVERDUB_TYPES)
@@ -1510,6 +1521,8 @@ def device_rate(ctx, step, p):
 
 @check("mix.drums_on_top", needs=("render",))
 def drums_on_top(ctx, step, p):
+    """Per hook section, from the render's stem envelopes: every melodic stem (bass, 808 and vocal exempt) at most
+    tol_db over the kick and the snare."""
     n = A.need(ctx)
     if n:
         return n
@@ -1668,6 +1681,10 @@ def lead_distance(ctx):
 
 @check("mix.wet_dry", needs=("render",))
 def wet_dry(ctx, step, p):
+    """Two window renders of the peak section (only the lead's sends, only the band's sends), K-weighted gated
+    loudness: how far the lead's returns sit under its dry signal (within range_db) and how much wetter the lead is
+    than the band (at most max_over_band_db). The range applies when the lead is wetter than the band or the brief
+    asks for distance."""
     lt = [t for t in ctx.lead_tracks()]
     if not lt:
         return skip("no lead")
@@ -1887,6 +1904,7 @@ def loud_section_lufs(ctx, step, p):
 
 @check("master.climax_short_term", needs=("master",))
 def climax_short_term(ctx, step, p):
+    """The master's maximum short-term (3 s) loudness; fails outside `range`."""
     g = strand_gate(ctx, p)
     if g:
         return g
@@ -1903,6 +1921,7 @@ def climax_short_term(ctx, step, p):
 
 @check("master.no_inversion", needs=("master",))
 def no_inversion(ctx, step, p):
+    """Per chorus on the master: its loudness over the verse before it by at least min_lu."""
     x, e = _master_or_fail(ctx)
     if e:
         return e
@@ -1943,6 +1962,8 @@ def dynamic_complexity(x, frame_s=0.2):
 
 @check("master.dynamic_complexity", needs=("master",))
 def dynamic_complexity_check(ctx, step, p):
+    """The master's dynamic complexity (loudness-weighted mean absolute deviation of 0.2 s frame loudness, an
+    approximation of Essentia's); fails under min."""
     x, e = _master_or_fail(ctx)
     if e:
         return e
