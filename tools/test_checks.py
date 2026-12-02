@@ -402,17 +402,17 @@ def test_performance_families():
     br, ln = _fn("performance.breath"), _fn("performance.long_note_motion")
     B, N = _params("performance.breath"), _params("performance.long_note_motion")
     assert br(_ctx(_perf("sax")), "performance", B)["fail"]              # 16 s of sax without a breath
-    assert "na" in br(_ctx(_perf("violin")), "performance", B)           # a bow does not breathe
-    assert "na" in br(_ctx(_perf("kokle")), "performance", B)
+    assert "skip" in br(_ctx(_perf("violin")), "performance", B)         # a bow does not breathe: not measured,
+    assert "skip" in br(_ctx(_perf("kokle")), "performance", B)          # a skip, never a pass (030 retro G8)
     assert br(_ctx(_perf("polysynth", family={"lead": "wind"})), "performance", B)["fail"]   # declared in the palette
-    assert "na" in br(_ctx(_perf("sax")), "performance", dict(B, exempt_insts=["sax"]))
+    assert "skip" in br(_ctx(_perf("sax")), "performance", dict(B, exempt_insts=["sax"]))
     assert br(_ctx(_perf("violin")), "performance", dict(B, families=["wind", "voice", "bowed"]))["fail"]
     assert ln(_ctx(_perf("violin")), "performance", N)["fail"]           # a bowed long note must move
     for struck in ("kokle", "piano", "organ"):                           # plucked, struck, organ: nothing to move
-        assert "na" in ln(_ctx(_perf(struck)), "performance", N), struck
+        assert "skip" in ln(_ctx(_perf(struck)), "performance", N), struck
     vs = _fn("performance.velocity_shape")
-    assert "na" in vs(_ctx(_perf("organ")), "performance", _params("performance.velocity_shape"))
-    assert "na" not in vs(_ctx(_perf("piano")), "performance", _params("performance.velocity_shape"))
+    assert "skip" in vs(_ctx(_perf("organ")), "performance", _params("performance.velocity_shape"))
+    assert "skip" not in vs(_ctx(_perf("piano")), "performance", _params("performance.velocity_shape"))
     # a role alias counts: a track declared `voice` is a vocal lead
     assert MU.family_of(_ctx(_perf("polysynth", role="voice")), "lead") == "synth"
     assert _ctx(_perf("vox2", role="voice")).lead_tracks() == ["lead"]

@@ -955,13 +955,14 @@
     "max_s": 10,
     "gap_ms": 250,
     "families": null,
-    "exempt_insts": []
+    "exempt_insts": [],
+    "max_s_by_family": null
    },
    "source": "calibrated 2026-12-01 on the control runs 024-027 (owner-ranked): 121.9 s and 16.8 s in the two weakest, 6.6 s and 4.6 s in the two best; 10 s separates them. Three published v1 tracks exceed it (24-29 s). The 250 ms gap is hand-tuned",
    "rules": [
     "performance.general.R4"
    ],
-   "what": "longest continuous sound without a gap for wind and voice leads",
+   "what": "longest continuous sound without a gap for wind and voice leads (a genre adds families and may set max_s_by_family); a lead of no measured family is a skip",
    "primary": "max_s"
   },
   "performance.long_note_motion": {
