@@ -214,5 +214,5 @@ All read the performed events (`studio.performed`) against the nominal notes of 
 | `performance.ornament_density` | ornamented notes over lead notes; longest run of one ornament kind | inside the genre's band (shared default 0-25%); at most 2 in a row; warn | genre configs; hand-tuned | R6 |
 | `performance.loudness_span` | short-term loudness of the lead stem per phrase: loudest minus quietest | at least 4 LU; warn | hand-tuned | R7 |
 | `performance.melody_intact` | performed lead, ornaments stripped and snapped, against the melody layer's pitch sequence per composed section (the melody as a subsequence of the performed line; added notes free) | 100% for a given tune; 98% otherwise; error | [R S1, S3] | R8 |
-| `melody.chord_fit` | applied to solo notes | the genre's share; warn | genre configs | R9 |
+| `melody.chord_fit` | applied to solo notes only (`solo_only`): the lead's notes in the sections `performance.marks.solo` names; na where no solo is declared | the genre's share; warn | genre configs | R9 |
 | `performance.vocal_ready` | no sounding `lead` track; guide MIDI exists and matches the melody layer | error (`vocal_ready` only) | [R S1] | R10 |

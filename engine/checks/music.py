@@ -607,8 +607,14 @@ def _drone_for(ctx, sec):
 @check("melody.chord_fit")
 def chord_fit(ctx, step, p):
     lines = ctx.lead_lines()
+    solo = None
+    if p.get("solo_only"):   # e.g. Performance: the composed melody was scored at Melody; only a declared solo is new
+        solo = set(ctx.marks("performance").get("solo") or [])
+        if not solo:
+            return na("no declared solo (performance.marks.solo): the composed melody was measured at Melody")
+        lines = [ln for ln in lines if ln["name"] in solo]
     if not lines:
-        return skip("no lead notes")
+        return skip("no lead notes" + (" in the solo sections " + ", ".join(sorted(solo)) if solo else ""))
     tot = fit = 0
     miss = []
     on = ctx.marks("melody").get("on") or {}
@@ -634,7 +640,8 @@ def chord_fit(ctx, step, p):
     if not tot:
         return skip("no strong-beat lead notes aligned to a chord (melody.marks.on maps a pattern to a chart)")
     sh = fit / tot
-    return R(rnd(sh), p.get("share", 0.7), fail=sh < p.get("share", 0.7), items=miss[:15])
+    return R(rnd(sh), p.get("share", 0.7), fail=sh < p.get("share", 0.7), items=miss[:15],
+             note=("solo sections only: " + ", ".join(sorted(solo))) if solo else None)
 
 
 # ====================================================================== melody

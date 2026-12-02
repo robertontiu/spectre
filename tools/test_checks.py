@@ -1321,6 +1321,29 @@ def test_melody_intact_per_section_subsequence():
     assert r["value"] < 1.0 and r["items"] == ["a2: 83% of the melody's notes kept in order"], r
 
 
+
+def test_chord_fit_solo_only():
+    """030 G13: with solo_only (base.json at Performance) melody.chord_fit scores only the sections named in
+    performance.marks.solo and is na where none is declared; the composed melody was scored at Melody (030 warned
+    at 0.688 on a track with no solo)."""
+    cf = _fn("melody.chord_fit")
+    P = CF.effective("melody.chord_fit", "performance", None)["params"]
+    assert P.get("solo_only") is True, P
+    L = _layers(harmony={"charts": {"C": "C:32"}},
+                melody={"patterns": {"mv": {"bars": 2, "lead": "0:F5:4 8:F5:4 16:F5:4 24:F5:4"},       # none fit
+                                     "ms": {"bars": 2, "lead": "0:C5:4 8:E5:4 16:G5:4 24:F#5:4"}}},   # 3 of 4
+                form={"arrangement": [{"name": "verse", "bars": 2, "play": ["mv"]},
+                                      {"name": "solo", "bars": 2, "play": ["ms"]}],
+                      "marks": {"sections": {"verse": {"chart": "C"}, "solo": {"chart": "C"}}}})
+    r = cf(_ctx(L), "performance", P)
+    assert "na" in r, r
+    L["performance"]["marks"] = {"solo": ["solo"]}
+    r = cf(_ctx(L), "performance", P)
+    assert r["value"] == 0.75 and not r["fail"] and r["items"] == ["solo bar 4: 78 over C"], r
+    r = cf(_ctx(L), "melody", {k: v for k, v in P.items() if k != "solo_only"})   # Melody: every section
+    assert r["value"] == 0.375 and r["fail"], r
+
+
 # ---------------------------------------------------------------- depth, shared space, aliasing (029 feedback)
 
 def _space_layers(lead_sends=None, kokle_sends=None, kit_sends=None):
