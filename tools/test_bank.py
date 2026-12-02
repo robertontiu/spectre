@@ -725,15 +725,16 @@ def velocity_levels_monotone():
 @test
 def measured_maps_correct_the_real_samples():
     """Retro 030 G9: the stored maps (engine/bank_measured) bring the worst samples of the installed instruments to
-    pitch through the player. The Headroom piano's stretched top (A7, key 105: +51.8 cents), Emily's soft low C#
-    (key 37: -17 to -19) and Growlybass's E sample (key 40, the bass's E1 with its +12 transpose: +28.8 on its first round robin) each read
-    off as measured without the fix (engine 1) and within 1 cent with it (engine 2); a held section is read by YIN
-    (a viola A3, +2.2). An instrument that is not installed is skipped."""
+    pitch through the player, read as the bank reads them (librarian.f0_cents: YIN, energy-weighted from the onset;
+    030 retro G12, G13). The Headroom piano's stretched top (A7, key 105: +49 cents), Emily's soft low C# (key 37)
+    and Growlybass's E sample (key 40, the bass's E1 with its +12 transpose: +33 on its first forte round robin) each
+    read off as measured without the fix (engine 1) and within 1 cent with it (engine 2); a held section over its
+    first second (a viola A3, +4.5). An instrument that is not installed is skipped."""
     import librarian as LB
     real_catalogue()
     cases = [("piano.grand.headroom", "Samples/HEADROOM PIANO LEVEL1 CLOSE 105.flac"),
              ("guitar.electric.emily", "notes/db2_p_rr1.wav"),
-             ("bass.electric.growlybass", "sustain/e2_ff_rr1.wav"),
+             ("bass.electric.growlybass", "sustain/e2_f_rr1.wav"),
              ("strings.violas.vsco", "Strings/Viola Section/susvib/ViolaEns_susvib_A3_v2_1.wav")]
     test_bank = os.environ["SPECTRE_BANK"]
     os.environ["SPECTRE_BANK"] = os.path.join(B.cache_root(), "bank")   # the machine's bank, read only
@@ -755,8 +756,8 @@ def measured_maps_correct_the_real_samples():
                        program=0, defines=dict(d.get("defines") or {}), channel=0)
             fix = {k: m[k] for k in ("tune", "volume") if k in m}
             f = 440.0 * 2 ** ((r["sounds"] - 69) / 12)
-            w = LB.SUSTAIN_WINDOW if held else (0.4, 1.4)
-            raw, fixed = (LB.f0_cents(B.run_player(j).mean(axis=0).astype(np.float64), SR, f, *w, track=held)
+            w = LB.HELD_WINDOW if held else LB.PLUCK_WINDOW
+            raw, fixed = (LB.f0_cents(B.run_player(j).mean(axis=0).astype(np.float64), SR, f, *w)
                           for j in (job, dict(job, fix=fix)))
             assert raw is not None and abs(raw + m["tune"][smp]) < 6, (did, raw, m["tune"][smp])  # round robins
             assert fixed is not None and abs(fixed) < 1.0 + abs(raw + m["tune"][smp]), (did, raw, fixed)

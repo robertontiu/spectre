@@ -747,7 +747,7 @@ class Ctx:
         d = json.load(open(done))
         res = {"_stdout": d["stdout"], "_rc": d["rc"], "_stderr": d["stderr"], "_dir": out}
         if d["rc"] == 0 and d.get("render") == ident:
-            for fn in ("ride.json", "seams.json", "coherence.json", "clarity.json"):
+            for fn in ("ride.json", "seams.json", "coherence.json", "clarity.json", "intonation.json"):
                 jp = os.path.join(out, fn)
                 if os.path.exists(jp):
                     res[fn.split(".")[0]] = json.load(open(jp))

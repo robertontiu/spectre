@@ -96,7 +96,8 @@ The control fixed about 90% of this step and only one run of four shaped its sou
 
 V2 6.1 lists no view set for Palette. Proposal, reusing views that exist:
 - the `clarity` stack view (each layer's share per region) for every stack;
-- the spectrum of each audition loop against the genre target (the Mix view), as a first look only.
+- the spectrum of each audition loop against the genre target (the Mix view), as a first look only;
+- `intonation` (since 2026-12-02, 030 retro G14): every pitched track's notes in cents off A4 = 440 by YIN, the attack (first 0.1 s) and the settled part (0.2 s on) apart, and the gap between tracks sounding the same pitch class together; report-only, beside the pitch JND (about 3.5 cents) and a section's tolerated scatter (14 cents sd), docs/steps/SOURCES.md "Intonation". A sampled instrument that sits off, or two that disagree on a shared note, shows here before it is built on.
 
 ## Checks needed
 

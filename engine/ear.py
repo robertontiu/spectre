@@ -122,6 +122,9 @@ def listen(a, renders):
     if not os.path.exists(mp):  # e.g. vNNN.master.wav: use the render's own meta
         mp = latest.replace(".master.wav", ".meta.json").replace(".premaster.wav", ".meta.json")
     meta = json.load(open(mp))
+    if getattr(a, "intonation", False):  # stems, note by note, by YIN (engine/intonation.py)
+        import intonation
+        return intonation.run(a, renders, latest, meta)
     if getattr(a, "clarity", False):  # stems: re-rendered from the render's project file (no audio file needed)
         import clarity
         return clarity.run(a, renders, latest, meta)

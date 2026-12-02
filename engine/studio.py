@@ -10,6 +10,7 @@
   python3 studio.py listen --clarity [--section S] --genre G   stems: layer census, masking, EQ map (engine/clarity.py)
   python3 studio.py listen --seams / --coherence   form: section seams, the through-line (engine/seams.py)
   python3 studio.py listen --tension --events --loops --ring   the ride: tension, events, loops, ringing (engine/tension.py)
+  python3 studio.py listen --intonation [--tracks a,b]   every pitched stem's notes in cents, by YIN (engine/intonation.py)
 """
 import sys, os, json, time, glob, re, argparse, hashlib
 import numpy as np
@@ -2043,6 +2044,12 @@ def main():
     l.add_argument("--ring", action="store_true",
                    help="persistent narrowband tones standing out of the mix, named by stem (a window render) and "
                    "notes; flags a long, loud ring (engine/tension.py)")
+    l.add_argument("--intonation", action="store_true",
+                   help="every pitched track's stem note by note, by YIN, in cents off equal temperament (A4 = 440): "
+                   "the attack (first 0.1 s), the settled part (0.2 s on) and the heard pitch (energy-weighted "
+                   "mean); per track median and 10-90%%; the gap between tracks on the same pitch class together "
+                   "(--section / --bars limit the span; report-only; engine/intonation.py; writes intonation.json)")
+    l.add_argument("--tracks", help="with --intonation: only these tracks, comma-separated")
     l.add_argument("--no-stems", dest="no_stems", action="store_true",
                    help="with --ring: skip the window render that names the stem")
     l.add_argument("--map", help="with --seams/--coherence/--tension/--events/--loops/--ring: the section map (a vNNN.meta.json or a project.json), "
