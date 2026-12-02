@@ -991,7 +991,9 @@ def _uses_sampler(tr):
 def _track_cached(name, tr, evs, holds, total_n, P):
     """render_track through the stem cache (the whole track: instrument, layers, gain, pan, width, role EQ, fx)."""
     C = _CTX.get("stem_cache")
-    if C is None or _uses_sampler(tr):
+    if C is None or _uses_sampler(tr) or (tr.get("layers") and _CTX.get("layer_hook")):
+        # a layer hook (the ears' clarity) must see every layer: a stack then runs its layers' chains, each layer's
+        # instrument stage still read from the cache, exactly as a fresh render makes them
         return render_track(name, tr, evs, holds, total_n, P["bpm"])
     auto = {repr(k): v for k, v in (_CTX.get("auto") or {}).items()
             if k[0] in ("inst", "fx") and (k[1] == name or str(k[1]).startswith(name + "."))}
@@ -1514,14 +1516,16 @@ def performed(P):
 
 
 def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=None, pre_roll=None, layer_hook=None,
-           cache=None):
+           cache=None, quick_master=True):
     """Render a project. `stem_hook(name, st)` (optional) is called with every track's final stereo signal as it goes
     into the mix, and with the returns "(reverb)", "(delay)" and "(fx)"; it must not change them. `window=(t0, t1)`
     (seconds) renders only that span plus a pre-roll (default two bars) for the ears' stem analysis: the result
     starts `meta["window_offset"]` seconds into the track, has no quick master, and its random draws differ from a
     full render (the stems are the same sounds, not the same samples). `cache`: a stemcache.StemCache to read
-    unchanged tracks from and store new ones in (full renders without a layer_hook only; the output is identical
-    either way)."""
+    unchanged tracks from and store new ones in (full renders only; with a layer_hook a stack's layers run their
+    chains from their cached instrument stages, so the hook sees them; the output is identical either way).
+    `quick_master=False` stops at the premaster and returns it as a window render does (meta with `_premaster`, no
+    quick master; the ears' clarity reads the premaster only)."""
     t_start = time.time()
     P, hand, (events, holds, sections, total) = performed(P)
     whole, offset = None, 0.0
@@ -1537,7 +1541,7 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
                              sources={(i or {}).get("source") for tr in P["tracks"].values()
                                       for i in [tr.get("inst")] + [L.get("inst") for L in tr.get("layers") or []]
                                       if (i or {}).get("type") == "sampler"} - {None}))
-    _CTX.update(stem_cache=cache if window is None and layer_hook is None else None)
+    _CTX.update(stem_cache=cache if window is None else None)
     _CTX.update(events=events, genre=P.get("genre"), bpm=P["bpm"], layer_hook=layer_hook,
                 layer_rng=(lambda nm: setattr(I, "RNG", track_rng(P, nm, 1))) if per_track else None)
     tail = 3.0
@@ -1750,7 +1754,7 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
     if per_track:
         I.RNG = shared_rng
     _CTX["stem_cache"] = None
-    if whole is not None:  # window render: the premaster only (no quick master)
+    if whole is not None or not quick_master:  # window render (or asked): the premaster only (no quick master)
         meta = dict(bpm=P["bpm"], sections=sections, duration=total, window_offset=offset, stems_rms=stems_rms,
                     rms_hop=2205 / SR, render_sec=round(time.time() - t_start, 1), solo=solo, _premaster=mix,
                     **meter_.meta())
@@ -1874,6 +1878,9 @@ def main():
                    help="stem analysis of a section (default: the loudest; --section NAME, --section all, --bars): "
                    "layer census, masked and own share per stem, occupancy, low-mid build-up, crest per region, "
                    "flags against the genre's EQ map (engine/eqmaps.json); writes clarity.json")
+    l.add_argument("--window", action="store_true",
+                   help="with --clarity and several sections: one window render per section (two bars of pre-roll, "
+                   "the old way) instead of one full render cut into sections")
     l.add_argument("--peaks", help="with --clarity: the peak sections, comma-separated (default: within 3 dB of the "
                    "loudest; the v2 checks pass the form's highest declared energy, form.marks.sections.<s>.energy)")
     l.add_argument("--seams", action="store_true",

@@ -19,13 +19,21 @@ numpy, scipy, pedalboard, numba and soundfile, the SPECTRE_* environment (bank a
 instrument or impulse response the size and modification time of every file of its library. Whatever the stage
 printed (warnings, the bank player's notes) is stored and printed again on a hit.
 
-What is never cached: the `sampler` (it plays another track's render), window renders and renders with a
-layer_hook (the ears' stem analysis), and every render that does not ask for it (`render(..., cache=...)`: only
-`studio.py render` does, unless --no-cache or SPECTRE_STEM_CACHE=0).
+What is never cached: the `sampler` (it plays another track's render), window renders (the ears' stem analysis of
+one span), and every render that does not ask for it (`render(..., cache=...)`: `studio.py render`
+does, unless --no-cache or SPECTRE_STEM_CACHE=0, and `listen --clarity` of several sections, whose layer_hook makes
+a stack run its layers' chains from their cached instrument stages so the hook hears every layer).
 
 Location: $SPECTRE_STEM_CACHE, else <$SPECTRE_CACHE or ~/.cache/spectre>/stems (outside the repo). Size cap:
-$SPECTRE_STEM_CACHE_GB (default 6); least recently used entries are deleted first. Writes are atomic (temp file,
-then rename), so two renders side by side never read half an entry.
+$SPECTRE_STEM_CACHE_GB (default 12), and a disk floor: $SPECTRE_STEM_CACHE_MIN_FREE_GB (default 6) must stay free on
+the cache's disk; least recently used entries are deleted first until both hold. Measured 2026-12-02 on 030 (pop_rock,
+3:25, 23 tracks, 12 of them stacks): one version's entries (every inst and track stage the render reads) are 4.5 GB in
+97 entries, the largest 80 MB (a stereo track stage); the old 6 GB cap held 1.3 versions, so a render after a revert
+or an A/B between two versions rendered most tracks again. 12 GB holds the working version and about 7.5 GB of
+changed stages: about three versions of a project that size that differ in some tracks (a mix pass), or 2.7 that
+share nothing. The floor keeps room for two sessions' WAVs side by side (about 2.5 GB each, AGENTS.md rule 7) on the
+16 GB the cloud container had free. Writes are atomic (temp file, then rename), so two renders side by side never
+read half an entry.
 """
 import hashlib
 import io
@@ -38,7 +46,8 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FORMAT = 1                      # bump to invalidate every entry when the entry layout changes
-DEFAULT_GB = 6.0
+DEFAULT_GB = 12.0               # measured: about three versions of a 3.5-minute, 23-track project (docstring)
+MIN_FREE_GB = 6.0               # left free on the disk: two sessions' WAVs side by side (docstring)
 MIN_SEC = 0.2                   # stages faster than this are not stored (not worth the disk)
 _CODE = []
 _LIBSIG = {}
@@ -227,7 +236,7 @@ def replay(log):
 
 
 class StemCache:
-    def __init__(self, path=None, cap_gb=None, min_sec=MIN_SEC):
+    def __init__(self, path=None, cap_gb=None, min_sec=MIN_SEC, min_free_gb=None):
         self.path = path or root()
         self.min_sec = min_sec
         if cap_gb is None:
@@ -235,7 +244,13 @@ class StemCache:
                 cap_gb = float(os.environ.get("SPECTRE_STEM_CACHE_GB", DEFAULT_GB))
             except ValueError:
                 cap_gb = DEFAULT_GB
+        if min_free_gb is None:
+            try:
+                min_free_gb = float(os.environ.get("SPECTRE_STEM_CACHE_MIN_FREE_GB", MIN_FREE_GB))
+            except ValueError:
+                min_free_gb = MIN_FREE_GB
         self.cap = int(cap_gb * 1e9)
+        self.min_free = int(min_free_gb * 1e9)
         self.hits, self.misses, self.written = [], [], 0
         os.makedirs(self.path, exist_ok=True)
 
@@ -279,8 +294,15 @@ class StemCache:
             except OSError:
                 pass
 
+    def _free(self):
+        try:
+            return __import__("shutil").disk_usage(self.path).free
+        except OSError:
+            return None
+
     def evict(self):
-        """Delete least recently used entries until the cache fits its cap. -> bytes freed."""
+        """Delete least recently used entries until the cache fits its cap and the disk has min_free left (as far
+        as the cache's own entries can make room). -> bytes freed."""
         ents = []
         for dp, _, fns in os.walk(self.path):
             for fn in fns:
@@ -294,8 +316,9 @@ class StemCache:
                 elif fn.endswith(".npz"):
                     ents.append((st.st_mtime, st.st_size, p))
         total, freed = sum(e[1] for e in ents), 0
+        free = self._free()
         for _, size, p in sorted(ents):
-            if total <= self.cap:
+            if total <= self.cap and (free is None or free + freed >= self.min_free):
                 break
             try:
                 os.remove(p)

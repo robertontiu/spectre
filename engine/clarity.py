@@ -1,8 +1,9 @@
 """Ears for stems: `studio.py listen --clarity` (docs/steps/SOURCES.md section 2, "A clarity analysis for listen").
 
-The engine renders every track separately before summing, so the stems are free: a section is re-rendered in memory
-(a window render, `studio.render(..., window=...)`, with two bars of pre-roll) and every track, plus the reverb,
-delay and transition-fx returns, is caught as it goes into the mix. Each stem's mid signal is cut into 93 ms Hann
+The engine renders every track separately before summing, so the stems are free: one section is re-rendered in
+memory (a window render, `studio.render(..., window=...)`, with two bars of pre-roll), several sections are cut from
+one full render through the stem cache (full_capture), and every track, plus the reverb, delay and transition-fx
+returns, is caught as it goes into the mix. Each stem's mid signal is cut into 93 ms Hann
 frames (hop 46 ms) and summed into the 28 third-octave bands of engine/master.py (31.5 Hz-16 kHz). From those
 time-frequency cells:
 
@@ -386,6 +387,61 @@ def section_levels(meta):
     return out
 
 
+def _mid_power(st, a0, a1):
+    return band_power(((st[0, a0:a1] + st[1, a0:a1]) * 0.5).astype(np.float32))
+
+
+def window_capture(ST, P, t0, t1):
+    """One span's stems, stack layers and mix from a window render (two bars of pre-roll): -> (stems, layers, mix)."""
+    stems, layers = {}, {}
+    pre = 2 * 4 * 60.0 / P["bpm"]
+    off = max(0.0, t0 - pre)
+    a0, a1 = int(round((t0 - off) * SR)), int(round((t1 - off) * SR))
+
+    def hook(name, st):
+        stems[name] = _mid_power(st, a0, a1)
+
+    def lhook(stack, layer, role, st):
+        layers.setdefault(stack, {})[layer] = (role, _mid_power(st, a0, a1))
+    _, m = ST.render(P, window=(t0, t1), stem_hook=hook, pre_roll=pre, layer_hook=lhook)
+    mix = m["_premaster"]
+    return stems, layers, ((mix[0, a0:a1] + mix[1, a0:a1]) * 0.5).astype(np.float32)
+
+
+def full_capture(ST, P, spans, premaster=None):
+    """Every span's stems, stack layers and mix from ONE full render (2026-12-02): the hooks cut each span out of the
+    whole signal as it goes into the mix, so only the spans' band powers are kept, never the audio. The render reads
+    unchanged tracks from the stem cache (engine/stemcache.py; a stack's layers come from their instrument-stage
+    entries and run their own chain, so the layer hook sees what a fresh render makes), so after a render of the same
+    project it costs the mix and the returns only. Each span is heard in its true context (the reverb tails, the
+    compressors' state and the random draws of the render itself), where a window render rebuilds two bars of
+    pre-roll and draws its own numbers. -> ([(stems, layers, mix) per span], the cache or None, whether the mix is
+    the `premaster` file's sample for sample: None when there is no such file)."""
+    import stemcache as SC
+    sp = [(int(round(t0 * SR)), int(round(t1 * SR))) for t0, t1 in spans]
+    out = [({}, {}) for _ in sp]
+
+    def hook(name, st):
+        for (a0, a1), (stems, _) in zip(sp, out):
+            stems[name] = _mid_power(st, a0, a1)
+
+    def lhook(stack, layer, role, st):
+        for (a0, a1), (_, layers) in zip(sp, out):
+            layers.setdefault(stack, {})[layer] = (role, _mid_power(st, a0, a1))
+    cache = SC.StemCache() if SC.enabled_by_env() else None
+    _, m = ST.render(P, stem_hook=hook, layer_hook=lhook, cache=cache, quiet=True, quick_master=False)
+    if cache is not None:
+        cache.evict()
+    mix = m["_premaster"]
+    same = None
+    if premaster and os.path.exists(premaster):
+        import soundfile as sf
+        ref = sf.read(premaster, dtype="float32", always_2d=True)[0].T
+        same = bool(ref.shape == mix.shape and np.array_equal(ref, mix))
+    return [(st, ly, ((mix[0, a0:a1] + mix[1, a0:a1]) * 0.5).astype(np.float32))
+            for (st, ly), (a0, a1) in zip(out, sp)], cache, same
+
+
 def run(a, renders, latest, meta):
     import studio as ST
     t_all = time.time()
@@ -431,26 +487,22 @@ def run(a, renders, latest, meta):
           + (f"  EQ map {gname}" if eqmap else "") + (f"  target {target}" if target else "")
           + "  (* = role inferred from name/instrument; set \"role\" on the track)")
     results = []
-    for label, t0, t1 in spans:
+    full = len(spans) > 1 and not getattr(a, "window", False)
+    if full:   # several spans: one full render through the stem cache, every span cut from it (see full_capture)
+        t_r = time.time()
+        caught, cache, same = full_capture(ST, P, [(t0, t1) for _, t0, t1 in spans],
+                                           latest.replace(".wav", ".premaster.wav"))
+        t_r = time.time() - t_r
+        print(f"one full render for {len(spans)} sections ({t_r:.0f} s"
+              + (f"; {cache.summary()}" if cache is not None else "; stem cache off") + ")"
+              + {True: "; its mix is the render's premaster sample for sample", None: "",
+                 False: "; its mix differs from the render's premaster (the project or the engine changed since)"}[same])
+    for i, (label, t0, t1) in enumerate(spans):
         t_s = time.time()
-        stems = {}
-        span = {}
-
-        def hook(name, st):
-            a0, a1 = span["a0"], span["a1"]
-            stems[name] = band_power(((st[0, a0:a1] + st[1, a0:a1]) * 0.5).astype(np.float32))
-        layers = {}
-
-        def lhook(stack, layer, role, st):
-            a0, a1 = span["a0"], span["a1"]
-            layers.setdefault(stack, {})[layer] = (role, band_power(((st[0, a0:a1] + st[1, a0:a1]) * 0.5)
-                                                                    .astype(np.float32)))
-        pre = 2 * 4 * 60.0 / P["bpm"]
-        off = max(0.0, t0 - pre)
-        span["a0"], span["a1"] = int(round((t0 - off) * SR)), int(round((t1 - off) * SR))
-        _, m = ST.render(P, window=(t0, t1), stem_hook=hook, pre_roll=pre, layer_hook=lhook)
-        mix = m["_premaster"]
-        mix = ((mix[0, span["a0"]:span["a1"]] + mix[1, span["a0"]:span["a1"]]) * 0.5).astype(np.float32)
+        if full:
+            stems, layers, mix = caught[i]
+        else:
+            stems, layers, mix = window_capture(ST, P, t0, t1)
         if getattr(a, "peaks", None):   # declared peaks (the form's highest energy) over the level rule
             is_peak = label in a.peaks.split(",")
         else:

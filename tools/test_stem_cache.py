@@ -144,6 +144,124 @@ def test_master_cache():
         shutil.rmtree(d, ignore_errors=True)
 
 
+def stack_project(seeds):
+    """project() plus a two-layer stack (with its own insert) and a reverb send, for the hooks."""
+    P = project(seeds)
+    P["patterns"]["beatA"]["stk"] = P["patterns"]["beatA"]["kick"]
+    P["patterns"]["beatB"]["stk"] = P["patterns"]["beatB"]["kick"]
+    P["tracks"]["stk"] = {"role": "kick", "send_reverb": 0.1, "fx": [{"type": "eq", "hz": 900, "gain_db": -2, "q": 1}],
+                          "layers": [{"name": "body", "inst": {"type": "kick"}, "role": "kick"},
+                                     {"name": "top", "inst": {"type": "clap"}, "role": "clap", "gain_db": -6,
+                                      "fx": [{"type": "eq", "hz": 3000, "gain_db": 3, "q": 1}]}]}
+    return P
+
+
+def hooked(P, cache=None):
+    """A full render with both hooks: -> (premaster, {stem: array}, {(stack, layer, role): array})."""
+    stems, layers = {}, {}
+    fresh_process()
+    _, m = ST.render(copy.deepcopy(P), cache=cache, quiet=True,
+                     stem_hook=lambda n, st: stems.__setitem__(n, st.copy()),
+                     layer_hook=lambda s, ly, r, st: layers.__setitem__((s, ly, r), st.copy()))
+    return m["_premaster"], stems, layers
+
+
+def test_hooks_see_the_fresh_render_on_cache_hits():
+    """A render with a stem hook and a layer hook (clarity's full render) reads the stem cache, and the hooks get the
+    arrays a fresh, uncached render gives them, sample for sample, on a cold and on a warm cache, in both seed
+    modes; a stack's layers come from their cached instrument stages (no instrument plays again)."""
+    for seeds in ("per-track", "shared"):
+        d = tempfile.mkdtemp(prefix="stemcache-hooks-")
+        try:
+            P = stack_project(seeds)
+            ref = hooked(P)
+            assert {k[:2] for k in ref[2]} == {("stk", "body"), ("stk", "top")} and "stk" in ref[1]
+            for run in ("cold", "warm"):
+                c = SC.StemCache(path=d, min_sec=0.0)
+                got = hooked(P, c)
+                assert np.array_equal(got[0], ref[0]), (seeds, run, "premaster")
+                for i in (1, 2):
+                    assert got[i].keys() == ref[i].keys(), (seeds, run)
+                    for k in ref[i]:
+                        assert np.array_equal(got[i][k], ref[i][k]), (seeds, run, k)
+                if run == "warm":
+                    assert not c.misses, c.misses
+                    assert {("inst", "stk.body"), ("inst", "stk.top")} <= set(c.hits), c.hits
+            same(render(P, SC.StemCache(path=d, min_sec=0.0)), render(P))   # and a plain render still hits right
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+
+def test_eviction_keeps_the_disk_floor():
+    """Under its size cap the cache still gives way when the disk has less than min_free left: oldest first."""
+    d = tempfile.mkdtemp(prefix="stemcache-floor-")
+    try:
+        c = SC.StemCache(path=d, min_sec=0.0)
+        for i in range(3):
+            c.put(f"{i:02d}" + "0" * 62, {"x": np.zeros(1000, np.float32)}, {})
+            os.utime(c._f(f"{i:02d}" + "0" * 62), (1e9 + i, 1e9 + i))   # oldest first: 00, 01, 02
+        size = os.path.getsize(c._f("00" + "0" * 62))
+        c = SC.StemCache(path=d, cap_gb=100.0, min_free_gb=10.0)
+        c._free = lambda: int(10e9) - size                         # one entry short of the floor
+        assert c.evict() == size
+        left = sorted(f for _, _, fs in os.walk(d) for f in fs if f.endswith(".npz"))
+        assert [f[:2] for f in left] == ["01", "02"], left
+        c._free = lambda: int(10e9)                                # floor met, cap met: nothing goes
+        assert c.evict() == 0
+        assert SC.StemCache(path=d, cap_gb=100.0, min_free_gb=1e9).evict() > 0   # an impossible floor: all go
+        assert not [f for _, _, fs in os.walk(d) for f in fs if f.endswith(".npz")]
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def test_clarity_of_several_sections_reads_the_cache_and_matches_the_window_renders(monkeypatch):
+    """listen --clarity of several sections (clarity.full_capture: one full render, cut into the sections) gives the
+    same band powers with the cache off, cold and warm, and its mix is the render's premaster sample for sample.
+    Against the old way (one window render per section, two bars of pre-roll) its analysis stays within what the
+    window renders themselves get wrong on this project: they draw their own performance and miss what lies
+    outside their two bars (measured here: masked share 0.05, stem level 0.3 dB, census share 0.05, crest 2.2 dB
+    in the first section, the second identical; the same stems sounding and the same flags)."""
+    import clarity as CL
+    import soundfile as sf
+    d = tempfile.mkdtemp(prefix="stemcache-clarity-")
+    try:
+        for seeds in ("per-track", "shared"):
+            P = stack_project(seeds)
+            fresh_process()
+            _, m = ST.render(copy.deepcopy(P), quiet=True)
+            pre = os.path.join(d, "v001.premaster.wav")
+            sf.write(pre, m["_premaster"].T, ST.SR, subtype="FLOAT")
+            secs = [(s["start"], s["end"]) for s in m["sections"]]
+            runs = []
+            for env in ("0", d, d):                                  # cache off, cold, warm
+                monkeypatch.setenv("SPECTRE_STEM_CACHE", env)
+                fresh_process()
+                caught, cache, same = CL.full_capture(ST, copy.deepcopy(P), secs, pre)
+                assert same, (seeds, env)
+                runs.append(caught)
+            assert cache.hits, "the warm run read nothing"         # (stages under 0.2 s are not stored)
+            for other in runs[1:]:
+                for (s0, l0, m0), (s1, l1, m1) in zip(runs[0], other):
+                    assert np.array_equal(m0, m1) and s0.keys() == s1.keys() and l0.keys() == l1.keys()
+                    assert all(np.array_equal(s0[k], s1[k]) for k in s0)
+                    assert all(np.array_equal(l0[s][ly][1], l1[s][ly][1]) for s in l0 for ly in l0[s])
+            roles = {n: CL.role_of(n, tr, set(ST.DRUM_TYPES)) for n, tr in ST._presets(P)["tracks"].items()}
+            roles.update({"(reverb)": ("return", False), "(delay)": ("return", False), "(fx)": ("fx", False)})
+            for (t0, t1), (st, ly, mix) in zip(secs, runs[0]):
+                fresh_process()
+                w = CL.window_capture(ST, copy.deepcopy(P), t0, t1)
+                a = CL.analyse(w[0], roles, w[2], None, None, True, w[1])
+                b = CL.analyse(st, roles, mix, None, None, True, ly)
+                assert [x["name"] for x in a["stems"]] == [x["name"] for x in b["stems"]] and a["flags"] == b["flags"]
+                for x, y in zip(a["stems"], b["stems"]):
+                    assert abs(x["masked"] - y["masked"]) <= 0.1 and abs(x["level_db"] - y["level_db"]) <= 1.0, (x, y)
+                for x, y in zip(a["census"], b["census"]):
+                    assert abs(x["share"] - y["share"]) <= 0.1, (x, y)
+                assert all(abs(a["crest_db"][k] - b["crest_db"][k]) <= 3.0 for k in a["crest_db"])
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
