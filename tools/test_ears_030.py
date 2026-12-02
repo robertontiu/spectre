@@ -140,3 +140,47 @@ def test_ring_tone_without_a_premaster_reads_the_quick_master(tmp_path):
     r = RG.get("ring.tone").fn(c, "mix", {})
     assert c.calls == [("ring", None)], c.calls
     assert "quick master" in r["note"], r
+
+
+# ------------------------------------------------------------------ G7: mix.section_contour's reference is this pass's
+def _contour_session(rd, pass2_premix):
+    from checks import audio as AU
+    arr = [{"name": "verse", "bars": 4, "play": ["beat"]}, {"name": "chorus", "bars": 4, "play": ["beat", "tune"]}]
+
+    def proj(mix):
+        P = {"bpm": 120, "tracks": {"snare": {"inst": {"type": "snare"}}}, "patterns": {},
+             "arrangement": [dict(a) for a in arr]}
+        if mix:
+            P["tracks"]["snare"]["gain_db"] = -8.5
+        return P
+    rd.mkdir()
+    # pass 1: v001-v002 before the mix, v003 mixed (the published render); the reopen at v003; pass 2: v004-v006
+    for ver, mix in (("v001", False), ("v002", False), ("v003", True), ("v004", True), ("v005", not pass2_premix),
+                     ("v006", True)):
+        (rd / f"{ver}.project.json").write_text(json.dumps(proj(mix)))
+        (rd / f"{ver}.premaster.wav").write_bytes(b"")
+
+    class C:
+        P = proj(True)
+        render = {"ver": "v006"}
+        state = {"passes": [{"n": 2, "kind": "new_version", "unit": "palette", "render": "v003", "ledger_block": 3}]}
+        ledger = {"blocks": [{"n": 1, "render": {"version": "v002"}}, {"n": 2, "render": {"version": "v003"}},
+                             {"n": 3, "render": {"version": "v003"}}, {"n": 4, "render": {"version": "v005"}}]}
+
+        @staticmethod
+        def renders_dir():
+            return str(rd)
+    return AU, C
+
+
+def test_section_contour_never_reads_an_earlier_pass(tmp_path):
+    AU, C = _contour_session(tmp_path / "renders", pass2_premix=False)
+    assert AU._reference_render(C) is None          # v002 is pass 1's pre-mix render: another cast
+    r = RG.get("mix.section_contour").fn(C, "mix", {"max_lu": 1.5})
+    assert "pass 2" in r["skip"] and "v003" in r["skip"], r
+
+
+def test_section_contour_reads_this_pass_premix_render(tmp_path):
+    AU, C = _contour_session(tmp_path / "renders", pass2_premix=True)
+    assert os.path.basename(AU._reference_render(C)) == "v005.premaster.wav"
+    assert AU.pass_floor(C) == (2, 3)

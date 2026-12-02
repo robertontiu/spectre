@@ -1177,20 +1177,51 @@ def has_mix(P):
     return any(k in mk for tr in ((P or {}).get("tracks") or {}).values() if isinstance(tr, dict) for k in tr)
 
 
+def _vnum(v):
+    try:
+        return int(str(v).lstrip("v"))
+    except ValueError:
+        return None
+
+
+def pass_floor(ctx):
+    """(pass number, the newest render version of the passes before it) for a reopened track (v2.json `passes`,
+    engine/v2/remix.py), or None in the first pass. The floor is the pass's start render and every render the ledger
+    named up to the reopen block: a render numbered above it was made in the current pass (G7, 030 pass 2)."""
+    ps = (getattr(ctx, "state", None) or {}).get("passes") or []
+    if not ps:
+        return None
+    last = ps[-1]
+    vs = [_vnum(last.get("render"))]
+    upto = last.get("ledger_block")
+    for b in (getattr(ctx, "ledger", None) or {}).get("blocks") or []:
+        if upto is None or b.get("n", 0) <= upto:
+            r = b.get("render")
+            vs.append(_vnum(r.get("version") if isinstance(r, dict) else r))
+    vs = [v for v in vs if v is not None]
+    return last.get("n"), (max(vs) if vs else 0)
+
+
 def _reference_render(ctx):
     """The pre-mix render: the latest render of this session made before the mix layer had content (no mix key in
     its project) whose arrangement has the current form (name, bars and play of every section; Detail's overlays
-    may differ: a detail re-run that only changes `auto` keeps the reference). Never a render with the mix set."""
+    may differ: a detail re-run that only changes `auto` keeps the reference). Never a render with the mix set, and
+    in a reopened track never a render of an earlier pass (pass_floor): the reference is the current pass's own
+    layers before its mix, or there is none (G7: 030 pass 2 was compared with pass 1's v018, another cast on another
+    engine)."""
     import glob
     import json
     cur = ctx.render
     want = form_shape(ctx.P)
+    fl = pass_floor(ctx)
     for pj in sorted(glob.glob(os.path.join(ctx.renders_dir(), "v[0-9][0-9][0-9].project.json")), reverse=True):
         try:
             Rj = json.load(open(pj))
         except Exception:
             continue
         ver = os.path.basename(pj).split(".")[0]
+        if fl and (_vnum(ver) or 0) <= fl[1]:
+            break                       # sorted newest first: every render from here on is an earlier pass's
         if ver == cur["ver"] or has_mix(Rj) or form_shape(Rj) != want:
             continue
         pm = pj.replace(".project.json", ".premaster.wav")
@@ -1218,8 +1249,12 @@ def section_contour(ctx, step, p):
         return n
     ref = _reference_render(ctx)
     if not ref:
+        fl = pass_floor(ctx)
         return skip("no pre-mix render of the current form (a render with the mix layer empty and the same "
-                    "sections, bars and play lists) to compare with")
+                    "sections, bars and play lists) to compare with" +
+                    (f" in pass {fl[0]} (renders after v{fl[1]:03d}; an earlier pass's renders are another "
+                     "cast and are not used; a reopened pass's renders carry the earlier mix layer unless it "
+                     "is emptied)" if fl else ""))
     import seams as SM
     spans = section_spans(ctx)
     a = _contour(audio(ctx, "premaster"), spans)
