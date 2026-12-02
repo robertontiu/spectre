@@ -100,6 +100,43 @@ def test_tracks_on_the_same_pitch_class_are_compared():
     assert abs(g["a|b"]["worst"][0]["gap"] - 10.0) < 1.0
 
 
+def _organ_line(fx):
+    """16 bars of an engine organ bass line of eighths, in tune by construction (sines at the note's frequency, an
+    80 ms release under the next note), through `fx`."""
+    seq = "E2 E2 E2 E2 A2 A2 B2 B2 E2 E2 D2 D2 E2 E2 G2 A2".split()
+    return {"title": "t", "bpm": 122, "seed": 1, "mix": {}, "master": {},
+            "tracks": {"bass": {"inst": {"type": "organ", "drawbars": [1, 0.5, 0.33, 0.25, 0.2, 0.17, 0.14, 0.12]},
+                                "fx": fx}},
+            "patterns": {"b": {"bars": 2, "bass": " ".join(f"{2 * i}:{n}:2" for i, n in enumerate(seq))}},
+            "arrangement": [{"name": "a", "bars": 16, "play": ["b"]}]}
+
+
+# track 030's bass inserts, the static ones: shelves and peaks that lift the fundamental, notches on harmonics
+EQ_030 = [{"type": "lowshelf", "hz": 100, "gain_db": 9}, {"type": "lowshelf", "hz": 130, "gain_db": 6},
+          {"type": "eq", "hz": 115, "gain_db": 4, "q": 0.9}, {"type": "eq", "hz": 240, "gain_db": -3, "q": 1.0},
+          {"type": "eq", "hz": 280, "gain_db": 4, "q": 0.9}, {"type": "eq", "hz": 329.6, "gain_db": -5, "q": 6},
+          {"type": "eq", "hz": 493.9, "gain_db": -6, "q": 14}]
+
+
+def test_a_track_is_read_before_its_inserts():
+    # an EQ does not move a pitch, but where a release overlaps the next note it moves YIN's reading (track 030's
+    # bass eighths read 3-7 cents off through their inserts): the ear reads the instrument's output, so the
+    # readings are the same with the inserts as without, and the in-tune line reads in tune
+    import studio as ST
+    wet = {}
+
+    def hook(name, st):
+        wet["rows"] = IN.read_stem(st, SR, ST._CTX["events"][name])[0]
+    ST.render(_organ_line(EQ_030), solo="bass", stem_hook=hook, quiet=True, quick_master=False)
+    off = [r["heard"] for r in wet["rows"] if r["heard"] is not None and abs(r["heard"]) > 3]
+    assert len(off) >= 3, off  # the signal after the inserts misreads (why the ear does not read there)
+    eq, _ = IN.read_tracks(_organ_line(EQ_030), ["bass"])
+    plain, _ = IN.read_tracks(_organ_line([]), ["bass"])
+    a = [r["heard"] for r in eq["bass"]]
+    assert len(a) == 128 and a == [r["heard"] for r in plain["bass"]]
+    assert max(abs(v) for v in a) < 3.0, max(abs(v) for v in a)
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

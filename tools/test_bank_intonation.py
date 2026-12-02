@@ -130,3 +130,31 @@ def test_growlybass_forte_and_a2_are_in_tune():
         for r in readings(x, ev):
             for k in ("settled", "tail", "heard"):
                 assert r[k] is not None and abs(r[k]) <= TOL, (vel, k, r)
+
+
+def test_growlybass_eighths_are_read_in_tune_through_their_eq():
+    # 030's bass eighths (0.24 s, each previous note's release under the next) read 3-7 cents off `heard` on about
+    # 20% of its notes: through the track's EQ inserts (low shelves and peaks lifting the fundamental, notches on
+    # harmonics) YIN misreads two overlapping voices that are in tune (an exactly in-tune synthetic line: 1 of 494
+    # notes over 3 cents dry, 183 through those inserts). The ear reads a track before its inserts (this line read
+    # after them: 9 of 32 notes over 3 cents, to -4.7 and +4.4). These keys play samples that read within 1.5 cents as
+    # isolated 0.24 s notes (B1-C#2 and B2 have one each that reads +3.1 to +3.3: not asserted here)
+    need("bass.electric.growlybass")
+    # 030's bass chain (v084): the instrument's inserts, then the track's (its kick-keyed dynamic EQ and gain left out)
+    inst_fx = [{"type": "hpf", "hz": 35, "slope": 12}, {"type": "lowshelf", "hz": 100, "gain_db": 9},
+               {"type": "eq", "hz": 240, "gain_db": -3, "q": 1.0}, {"type": "eq", "hz": 900, "gain_db": 2, "q": 0.9},
+               {"type": "sat", "amount": 0.25}, {"type": "lpf", "hz": 3400}]
+    fx = [{"type": "lowshelf", "hz": 130, "gain_db": 6}, {"type": "eq", "hz": 115, "gain_db": 4, "q": 0.9},
+          {"type": "eq", "hz": 280, "gain_db": 4, "q": 0.9}, {"type": "eq", "hz": 600, "gain_db": -4, "q": 1.0},
+          {"type": "eq", "hz": 493.9, "gain_db": -6, "q": 14}, {"type": "eq", "hz": 329.6, "gain_db": -5, "q": 6}]
+    seq = ["E2"] * 8 + ["A2"] * 8 + ["D#2"] * 4 + ["E2", "A2"] * 4 + ["E2"] * 4
+    toks = " ".join(f"{2 * i}:{n}:2:0.85" for i, n in enumerate(seq))
+    bars = len(seq) // 8 + 1
+    P = {"title": "t", "bpm": 122, "seed": 1, "engine": 2, "genre": "pop_rock",
+         "tracks": {"x": {"inst": {"type": "bank", "genre": "pop_rock", "role": "bass", "fx": inst_fx},
+                          "humanize_ms": 0, "fx": fx}},
+         "patterns": {"p": {"bars": bars, "x": toks}}, "arrangement": [{"name": "a", "bars": bars, "play": ["p"]}],
+         "mix": {"reverb": {"amount": 0}}, "master": {"glue": False, "sat": 0}}
+    rows, _ = IN.read_tracks(P, ["x"])
+    h = [r["heard"] for r in rows["x"]]
+    assert len(h) == len(seq) and all(v is not None and abs(v) <= TOL for v in h), h

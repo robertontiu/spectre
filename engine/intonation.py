@@ -5,7 +5,12 @@ against each other.
   python3 studio.py listen --intonation [--tracks a,b] [--section S | --bars 17-24]
 
 The stems come from one full render of the render's project (the stem cache makes it cheap after a render), each
-track's signal as it goes into the mix (its inserts included, the returns not). Per note of a monophonic stretch (a
+track's instrument output before its inserts (read_tracks, studio.render's dry_hook: the definition's processing preset,
+the role EQ and the track's fx not yet applied; a stack's summed signal as it goes into the mix). A filter does not
+move a pitch, but it moves YIN's reading where two voices overlap: an exactly in-tune synthetic bass line on track
+030's eighths, each previous note's release (a 30 ms time constant) ringing under the next, read 1 of 494 notes more
+than 3 cents off dry and 183 through the bass's static EQ inserts (low shelves and peaks that lift the fundamental,
+notches on harmonics), where notes 1.5 s apart through the same EQ read none. Per note of a monophonic stretch (a
 note another note of its own track overlaps by more than OVERLAP_S is a chord note: YIN reads one pitch, so it is
 counted and left), from a YIN track (de Cheveigne & Kawahara, JASA 111, 2002; `yin` here, refined so it reads a
 sine within 0.1 cent where librosa.yin reads 2-15 cents sharp; the frame 2.2 periods of the lowest pitch searched,
@@ -269,6 +274,25 @@ def _pitched(ST, P):
     return out
 
 
+def read_tracks(P, names, t0=0.0, t1=None, cache=None):
+    """Render project P once and read the named tracks note by note -> ({track: rows}, {track: chord notes}). Each
+    track is read from its instrument's output before its inserts (studio.render's dry_hook), a stack from its
+    signal as it goes into the mix; the notes are the render's own performed events (studio._CTX)."""
+    import studio as ST
+    readings, chords, dry = {}, {}, {}
+
+    def dry_hook(name, st):
+        if name in names:
+            dry[name] = np.array(st, dtype=np.float32)
+
+    def hook(name, st):
+        events = ST._CTX.get("events") or {}
+        if name in names and events.get(name):
+            readings[name], chords[name] = read_stem(dry.pop(name, st), SR, events[name], t0, t1)
+    ST.render(P, stem_hook=hook, dry_hook=dry_hook, cache=cache, quiet=True, quick_master=False)
+    return readings, chords
+
+
 def run(a, renders, latest, meta):
     import studio as ST
     t_all = time.time()
@@ -300,15 +324,9 @@ def run(a, renders, latest, meta):
         return int(t // (240.0 / bpm)) + 1
     want = set((getattr(a, "tracks", None) or "").split(",")) - {""}
     names = [n for n in _pitched(ST, P) if not want or n in want]
-    readings, chords = {}, {}
-
-    def hook(name, st):  # the render's own performed events (studio._CTX), so the notes are the ones it played
-        events = ST._CTX.get("events") or {}
-        if name in names and events.get(name):
-            readings[name], chords[name] = read_stem(st, SR, events[name], t0, t1)
     import stemcache as SC
     cache = SC.StemCache() if SC.enabled_by_env() else None
-    ST.render(P, stem_hook=hook, cache=cache, quiet=True, quick_master=False)
+    readings, chords = read_tracks(P, names, t0, t1, cache)
     if cache is not None:
         cache.evict()
     tracks = {}

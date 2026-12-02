@@ -1107,7 +1107,7 @@ def _uses_sampler(tr):
 def _track_cached(name, tr, evs, holds, total_n, P):
     """render_track through the stem cache (the whole track: instrument, layers, gain, pan, width, role EQ, fx)."""
     C = _CTX.get("stem_cache")
-    if C is None or _uses_sampler(tr) or (tr.get("layers") and _CTX.get("layer_hook")):
+    if C is None or _uses_sampler(tr) or (tr.get("layers") and _CTX.get("layer_hook")) or _CTX.get("dry_hook"):
         # a layer hook (the ears' clarity) must see every layer: a stack then runs its layers' chains, each layer's
         # instrument stage still read from the cache, exactly as a fresh render makes them
         return render_track(name, tr, evs, holds, total_n, P["bpm"])
@@ -1188,6 +1188,8 @@ def render_track(name, tr, evs, holds, total_n, bpm):
         st = st + (st_buf * db(gain) * np.array([[np.cos(a)], [np.sin(a)]]) * np.sqrt(2)).astype(np.float32)
     if tr.get("width"):
         st = widen(st, tr["width"])
+    if _CTX.get("dry_hook") and not tr.get("_stack"):
+        _CTX["dry_hook"](name, st)
     st = apply_fx(st, tr.get("fx"), bpm, owner=name)
     return post_level(st, tr)
 
@@ -1641,7 +1643,7 @@ def performed(P):
 
 
 def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=None, pre_roll=None, layer_hook=None,
-           cache=None, quick_master=True):
+           cache=None, quick_master=True, dry_hook=None):
     """Render a project. `stem_hook(name, st)` (optional) is called with every track's final stereo signal as it goes
     into the mix, and with the returns "(reverb)", "(delay)" and "(fx)"; it must not change them. `window=(t0, t1)`
     (seconds) renders only that span plus a pre-roll (default two bars) for the ears' stem analysis: the result
@@ -1650,7 +1652,10 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
     unchanged tracks from and store new ones in (full renders only; with a layer_hook a stack's layers run their
     chains from their cached instrument stages, so the hook sees them; the output is identical either way).
     `quick_master=False` stops at the premaster and returns it as a window render does (meta with `_premaster`, no
-    quick master; the ears' clarity reads the premaster only)."""
+    quick master; the ears' clarity reads the premaster only). `dry_hook(name, st)` (optional) is called with a
+    track's instrument output before its inserts (the definition's preset, the role EQ, the track's fx; not for a
+    stack): the ears' intonation reads pitch there, where no filter has shaped it; a track's whole-chain cache is
+    skipped while it is set (the instrument stage is still read from the cache)."""
     t_start = time.time()
     reset_render_state()
     P, hand, (events, holds, sections, total) = performed(P)
@@ -1668,7 +1673,7 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
                                       for i in [tr.get("inst")] + [L.get("inst") for L in tr.get("layers") or []]
                                       if (i or {}).get("type") == "sampler"} - {None}))
     _CTX.update(stem_cache=cache if window is None else None)
-    _CTX.update(events=events, genre=P.get("genre"), bpm=P["bpm"], layer_hook=layer_hook,
+    _CTX.update(events=events, genre=P.get("genre"), bpm=P["bpm"], layer_hook=layer_hook, dry_hook=dry_hook,
                 layer_rng=(lambda nm: setattr(I, "RNG", track_rng(P, nm, 1))) if per_track else None)
     tail = 3.0
     total_n = int((total + tail) * SR)
