@@ -178,6 +178,7 @@ def _trial_prefetch(ctx):
 PREFETCH = {"clarity": _clarity_prefetch,
             "ride": lambda ctx: audio.listen_prefetch(ctx, audio.LISTEN_RIDE),
             "seams": lambda ctx: audio.listen_prefetch(ctx, audio.LISTEN_SEAMS),
+            "ring": lambda ctx: audio.listen_prefetch(ctx, audio.LISTEN_RING, wav=audio.ring_wav(ctx)),
             "trial_master": _trial_prefetch}
 
 

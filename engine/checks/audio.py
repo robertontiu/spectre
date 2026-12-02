@@ -15,8 +15,13 @@ from .registry import check
 from .music import R, skip, na, rnd
 
 NO_RENDER = "no render of the current layers (render, then run the checks again)"
-LISTEN_RIDE = "tension+events+loops+ring"
+LISTEN_RIDE = "tension+events+loops"
 LISTEN_SEAMS = "seams+coherence"
+# ring.tone reads its own listen on the premaster (G6, 030 pass 2): the quick master's contour corrects only what is
+# within 20 LU of the loudest 3 s, so a louder peak anywhere moved the intro's lift and with it the ring reading
+# (E5 -3.46 on the premaster, -2.9 on the quick master after a 1.1 dB louder hook note in bar 86). The steps that run
+# ring.tone (palette, groove, mix) own the mix, not the master: they read what they own.
+LISTEN_RING = "ring"
 
 
 def need(ctx):
@@ -27,6 +32,19 @@ def need(ctx):
 
 def ride(ctx):
     r = ctx.listen(LISTEN_RIDE)
+    return (r or {}).get("ride"), r
+
+
+def ring_wav(ctx):
+    """The file ring.tone listens to: the render's premaster (the mix bus), the quick master only when a render has
+    no premaster."""
+    r = ctx.render
+    pm = (r or {}).get("premaster")
+    return pm if pm and os.path.exists(pm) else None
+
+
+def ring(ctx):
+    r = ctx.listen(LISTEN_RING, wav=ring_wav(ctx))
     return (r or {}).get("ride"), r
 
 
@@ -59,12 +77,12 @@ def clarity(ctx):
     return (r or {}).get("clarity"), r
 
 
-def listen_prefetch(ctx, mode, extra=()):
+def listen_prefetch(ctx, mode, extra=(), wav=None):
     """(output, runner) of a listen the checks will read (a unit run starts it ahead), or None."""
     from .ctx import run_listen
     if need(ctx):
         return None
-    job = ctx.listen_job(mode, extra=extra)
+    job = ctx.listen_job(mode, wav=wav, extra=extra)
     if job is None:
         return None
     _, out, args, ident = job
@@ -274,18 +292,19 @@ def respiro_rise(ctx, step, p):
     return R(len(bad), 0, fail=bool(bad), items=bad)
 
 
-@check("ring.tone", needs=("render", "listen"), prefetch=("ride",))
+@check("ring.tone", needs=("render", "listen"), prefetch=("ring",))
 def ring_tone(ctx, step, p):
     n = need(ctx)
     if n:
         return n
-    rd, r = ride(ctx)
+    rd, r = ring(ctx)
     if not rd or "ring" not in rd:
         return listen_failed(r, "ring")
     bad = [f"{x['hz']} Hz {x.get('note')}: excess {x.get('excess_db')} dB, {x.get('span')}" for x in rd["ring"]
            if x.get("flag")]
-    return R(len(bad), 0, fail=bool(bad), items=bad, note="listen --ring thresholds (8 dB over 1/6 octave, half "
-             "the frames, a third of the 8-bar blocks)")
+    return R(len(bad), 0, fail=bool(bad), items=bad, note="listen --ring on the " +
+             ("premaster" if ring_wav(ctx) else "quick master (no premaster)") + " thresholds (8 dB over 1/6 octave, "
+             "half the frames, a third of the 8-bar blocks)")
 
 
 # ====================================================================== listen --seams / --coherence

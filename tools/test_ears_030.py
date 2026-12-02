@@ -110,3 +110,33 @@ def test_seams_density_from_the_notes():
     F = SE.features(y, edges, {"events": ev})
     assert F["rate_from"] == "notes"
     assert abs(F["rate"][12] - 4.0) < 1e-6 and abs(F["rate"][2] - 2.0) < 1e-6, F["rate"]
+
+
+# ------------------------------------------------------------------ G6: ring.tone reads the premaster
+class _ListenCtx:
+    """A context with one render on disk whose listen runs are recorded, not run."""
+    def __init__(self, d, premaster=True):
+        self.render = {"ver": "v001", "wav": str(d / "v001.wav"), "premaster": str(d / "v001.premaster.wav"),
+                       "meta": str(d / "v001.meta.json"), "project": str(d / "v001.project.json")}
+        for k in ("wav", "meta", "project") + (("premaster",) if premaster else ()):
+            open(self.render[k], "w").close()
+        self.calls = []
+
+    def listen(self, mode, wav=None, extra=()):
+        self.calls.append((mode, wav))
+        return {"ride": {"ring": [{"hz": 659.5, "note": "E5", "excess_db": -2.9, "span": "x", "flag": True}]}}
+
+
+def test_ring_tone_listens_to_the_premaster(tmp_path):
+    c = _ListenCtx(tmp_path)
+    r = RG.get("ring.tone").fn(c, "mix", {})
+    assert c.calls == [("ring", c.render["premaster"])], c.calls
+    assert r["fail"] and "premaster" in r["note"], r
+    assert "ring" in RG.get("ring.tone").prefetch and "ring" in CK.PREFETCH
+
+
+def test_ring_tone_without_a_premaster_reads_the_quick_master(tmp_path):
+    c = _ListenCtx(tmp_path, premaster=False)
+    r = RG.get("ring.tone").fn(c, "mix", {})
+    assert c.calls == [("ring", None)], c.calls
+    assert "quick master" in r["note"], r
