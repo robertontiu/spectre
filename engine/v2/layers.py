@@ -808,7 +808,7 @@ class SplitError(ValueError):
     pass
 
 
-def _part_layer(t, part, tr, bass, skip):
+def _part_layer(t, part, tr, bass, skip, lead=()):
     role = tr.get("role")
     typ = _inst_type(tr)
     if role in BASS_ROLES or (role is None and typ in BASS_TYPES):
@@ -821,21 +821,22 @@ def _part_layer(t, part, tr, bass, skip):
             return "groove"
     if isinstance(part, dict) and "chords" in part:
         return "parts"
-    if role in LEAD_ROLES:
+    if role in LEAD_ROLES or t in lead:
         return "melody"
     if role in DETAIL_ROLES and "detail" not in skip:
         return "detail"
     return "parts"
 
 
-def split(P, bass="parts", skip=(), tempo_layer="harmony", charts=True):
+def split(P, bass="parts", skip=(), tempo_layer="harmony", charts=True, lead=()):
     """(layers, notices): a v1 project dict cut into layers by the ownership map. Parts go by their track: drums to
     groove, the bass to the bass home, chord parts to parts (their chord string becomes a harmony chart unless
     harmony is skipped or charts=False), lead and vocal lines to melody, fx to detail, everything else to parts;
-    a fill pattern goes whole to groove. A pattern whose parts land in several layers becomes one pattern per layer
+    a fill pattern goes whole to groove. `lead` names further tracks whose lines are the melody although their v1
+    track carries no lead role (a port finds them by name or instrument: port._lead_tracks). A pattern whose parts land in several layers becomes one pattern per layer
     (`<name>.<layer>`) played in its place: with shared seeds ("seeds" absent or "shared") that changes the order
     of random draws, so the render may differ (a notice says so). Raises SplitError on a key no layer owns."""
-    skip = set(skip)
+    skip, lead = set(skip), set(lead or ())
     L = {ly: {} for ly in LAYERS}
     notices = []
     for k, v in P.items():
@@ -875,7 +876,7 @@ def split(P, bass="parts", skip=(), tempo_layer="harmony", charts=True):
                 continue
             if t not in tracks:
                 raise SplitError(f"pattern '{p}' uses unknown track '{t}'")
-            ly = "groove" if p in fills else _part_layer(t, part, tracks[t], bass, skip)
+            ly = "groove" if p in fills else _part_layer(t, part, tracks[t], bass, skip, lead)
             groups.setdefault(ly, {})[t] = copy.deepcopy(part)
         if not groups:
             groups = {"parts": {}}
@@ -883,7 +884,7 @@ def split(P, bass="parts", skip=(), tempo_layer="harmony", charts=True):
         if len(order) > 1:
             names = [f"{p}.{ly}" for ly in order]
             rename[p] = names
-            seq = [("groove" if p in fills else _part_layer(t, part, tracks[t], bass, skip))
+            seq = [("groove" if p in fills else _part_layer(t, part, tracks[t], bass, skip, lead))
                    for t, part in pat.items() if t not in meta]
             runs = [x for i, x in enumerate(seq) if i == 0 or seq[i - 1] != x]
             contiguous = len(runs) == len(set(runs))

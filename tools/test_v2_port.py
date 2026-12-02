@@ -67,7 +67,7 @@ def test_composition_locks_the_composition_and_starts_at_palette(root):
     assert lay["palette"]["tracks"]["bass"] == {"role": "bass"}    # a role kept as the hint
     # the composition is kept as written
     v1 = json.load(open(POPROCK))
-    assert lay["harmony"]["bpm"] == v1["bpm"] and "verse" in lay["parts"]["patterns"]
+    assert lay["harmony"]["bpm"] == v1["bpm"] and "verse.parts" in lay["parts"]["patterns"]
     assert [s["name"] for s in lay["form"]["arrangement"]] == [s["name"] for s in v1["arrangement"]]
     # the port block
     assert lay["brief"]["seeds"] == "per-track"                   # each track its own random streams (render cache)
@@ -91,6 +91,32 @@ def test_composition_locks_the_composition_and_starts_at_palette(root):
     assert any("no instrument yet" in e for e in errs)            # from mix on, every track must be cast
     proj, _ = LY.merge(lay, tempo_layer=W.tempo_layer(wf), bass=wf["bass"])
     assert proj["tracks"]["kick"]["inst"] == LY.STANDIN
+
+
+
+def test_a_roleless_vox_lands_in_melody_and_is_locked(root):
+    """030 G2: the v1 lead line on a track named 'vox' with no role goes to the melody layer (not parts), the palette
+    hint gives it the lead role, the port's ledger block locks the melody layer, and performance.melody_intact
+    measures it instead of skipping 'no melody layer'."""
+    v1 = json.load(open(POPROCK))
+    assert "role" not in v1["tracks"]["vox"]
+    r = PT.port(POPROCK, "105-vox", "composition", "pop_rock", root=root)
+    sdir = r["session"]
+    lay = _layers(sdir)
+    mel = lay["melody"]["patterns"]
+    assert {p for p, pat in mel.items() if "vox" in pat} == {f"{p}.melody" for p, pat in v1["patterns"].items()
+                                                             if "vox" in pat}
+    assert not any("vox" in pat for pat in lay["parts"]["patterns"].values())
+    assert lay["palette"]["tracks"]["vox"] == {"role": "lead"}
+    assert "melody" in {lk["layer"] for lk in _ledger(sdir)["blocks"][0]["locked"]}
+    import checks  # noqa: F401  (registers the checks)
+    from checks import registry as RG
+    from checks.ctx import Ctx
+    cast = {t: dict(tr, inst=v1["tracks"][t]["inst"]) for t, tr in lay["palette"]["tracks"].items()}   # Palette ran
+    c = Ctx(sdir, unit="performance", steps=["performance"], layers=dict(lay, palette={"tracks": cast}))
+    assert c.lead_tracks() == ["vox"]
+    r = RG.get("performance.melody_intact").fn(c, "performance", {"share": 0.9})
+    assert "skip" not in r and r["value"] == 1.0, r
 
 
 def test_composition_of_jazz_next_is_the_first_sound_unit(root):
@@ -128,7 +154,7 @@ def test_a_ported_part_changes_through_a_request_and_its_lock_is_retaken(root):
     SS.step_begin(sdir, "parts", requested_by="palette", reason="range", lock=plock)
     QU.mark_running(sdir, "parts")
     lay = _layers(sdir)
-    lay["parts"]["patterns"]["verse"]["clean"]["register"] = "D4"
+    lay["parts"]["patterns"]["verse.parts"]["clean"]["register"] = "D4"
     LY.write_layers(os.path.join(sdir, "project"), {"parts": lay["parts"]})
     L = _ledger(sdir)
     LG.append(L, LG.new_block(L, "parts", "parts", "opus", 1, ["clean arp up an octave"], [], [],
@@ -138,7 +164,7 @@ def test_a_ported_part_changes_through_a_request_and_its_lock_is_retaken(root):
     assert rep["ok"], rep
     L = _ledger(sdir)
     new = [lk for lk in L["blocks"][-1]["locked"] if lk["layer"] == "parts" and lk["path"] == ""]
-    assert len(new) == 1 and new[0]["value"]["patterns"]["verse"]["clean"]["register"] == "D4"
+    assert len(new) == 1 and new[0]["value"]["patterns"]["verse.parts"]["clean"]["register"] == "D4"
     assert LG.check_locks(L, _layers(sdir))[0] == []              # the changed part binds the later units
     assert "parts" not in PT.port_frozen(SS.load_state(sdir))
 
@@ -353,7 +379,7 @@ def test_composition_keeps_the_arrangement_and_rerun_units_upgrade_it(root):
     assert {"brief", "song", "groove"} <= set(r["ported"])
     lay = _layers(sdir)
     v1 = json.load(open(POPROCK))
-    assert "verse" in lay["parts"]["patterns"]
+    assert "verse.parts" in lay["parts"]["patterns"]
     assert [s["name"] for s in lay["form"]["arrangement"]] == [s["name"] for s in v1["arrangement"]]
     assert lay["brief"]["port"]["rerun"] == ["parts", "form"]
     assert not {lk["layer"] for lk in _ledger(sdir)["blocks"][0]["locked"]} & {"parts", "form"}

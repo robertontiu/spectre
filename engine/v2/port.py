@@ -6,7 +6,9 @@
                (and port/essence.json) holds the v1 brief text, key, tempo, a form outline, the hook motif and the
                chord loop as reference notation, and where to listen to the v1 track. The agents rewrite the song.
   composition  the full composition is kept: the v1 project is split into layers (layers.split, with the genre's
-               bass home, skipped steps and tempo layer), and harmony, melody, groove, form and parts stay as written;
+               bass home, skipped steps and tempo layer, and the lead tracks split_leads finds by role, name or
+               instrument, so a roleless `vox` lands in melody), and harmony, melody, groove, form and parts stay as
+               written;
                every unit that holds none of the sound steps (palette, performance, detail, mix, holistic, master)
                is marked passed by the port, and its layers are locked whole in the port's ledger block. `next` then
                starts at the first sound unit (Palette, or a merge holding it) and runs everything downstream.
@@ -141,6 +143,21 @@ def _lead_tracks(P):
     return out
 
 
+def split_leads(P):
+    """The tracks whose lines are the melody: a lead or vocal role, or (no role) a lead name or a voice instrument
+    (_lead_tracks), never a bass or a drum. The split sends their lines to the melody layer and the port's palette
+    hint gives them the lead role (030: the vox and lead tracks of 008 had no role and stayed in parts)."""
+    import instruments as I
+    out = []
+    for t in _lead_tracks(P):
+        tr = P["tracks"][t] if isinstance(P["tracks"][t], dict) else {}
+        typ = LY._inst_type(tr)
+        if tr.get("role") in LY.LEAD_ROLES or (tr.get("role") is None and typ not in LY.BASS_TYPES and
+                                                typ not in I.DRUMS):
+            out.append(t)
+    return out
+
+
 def hook(P):
     """The hook motif as reference: the lead line of the pattern that sounds longest, or None."""
     w = _weights(P)
@@ -248,9 +265,11 @@ def _ported(wf):
 
 def composition_layers(P, wf, genre, lead_mode):
     """(layers, notes, dropped): the v1 project split for the genre, sound content dropped."""
+    leads = split_leads(P)
     try:
         layers, notes = LY.split(dict(P, seeds="per-track"), bass=wf["bass"] or "parts", skip=wf["skip"],
-                                 tempo_layer=W.tempo_layer(wf))  # the port is per-track (below): no shared-seed notices
+                                 tempo_layer=W.tempo_layer(wf),  # the port is per-track (below): no shared-seed notices
+                                 lead=leads)
     except LY.SplitError as e:
         raise PortError(f"the v1 project does not split: {e}")
     dropped = []
@@ -271,7 +290,7 @@ def composition_layers(P, wf, genre, lead_mode):
     pal = {}
     for t, tr in (layers.get("palette", {}).get("tracks") or {}).items():
         typ = LY._inst_type(tr)
-        role = tr.get("role") or ("bass" if typ in LY.BASS_TYPES else None)
+        role = tr.get("role") or ("bass" if typ in LY.BASS_TYPES else "lead" if t in leads else None)
         pal[t] = {"role": role} if role else {}
     layers["palette"] = {"_port": "track names (and roles) kept from the v1 track as a hint; no instrument is: cast "
                                   "every track fresh from the bank or the genre pool (palette.general.R1, R20)",
