@@ -57,6 +57,23 @@ Slowest checks over the pass: `mix.aliasing` 25.4 min (7 runs), `clarity.masked_
 
 Not worth doing: rewriting the tools in Rust. The hot loops are numba, numpy and sfizz already; the time is in how often whole renders run, and on how many cores, not in Python overhead.
 
+## Compute saved, stacked (estimate)
+
+Machine time in pass 2 was 208 min. Each row applies after the rows above it, so nothing is counted twice. Estimates, not measurements: suggestion 1 is measured first, since every other row depends on it.
+
+| Change | Saves | Left |
+|---|---|---|
+| Pass 2 | | 208 |
+| Already fixed (stale results 11, intonation ear in place of Palette's pitch scripts about 20, aliasing memo about 4) | ~35 | ~173 |
+| 1. Four cores (about 125 render-bound min at 2-2.5x) | ~75 | ~98 |
+| 2. Mix-only re-render | ~9 | ~89 |
+| 3. Section renders while iterating | ~18 | ~71 |
+| 4. Built-in measurements (mostly saves model time) | ~3 | ~68 |
+| 5. `mix.aliasing` only when its inputs change | ~4 | ~64 |
+| 6. Shared masking measurement | ~5 | ~59 |
+
+Range: 50-80 min of machine time per pass, down from 208. Suggestions 7 and 8 save orchestrator and agent time, not compute. With model time unchanged (about 46), overhead about 15 and the orchestrator about 10, a pass comes to about 120-140 min.
+
 ## Targets
 
 | Step | Pass 2 | Target |
@@ -71,7 +88,7 @@ Not worth doing: rewriting the tools in Rust. The hot loops are numba, numpy and
 | Holistic | 11 | 6 |
 | Master | 7 | 4-5 |
 | Between steps | 58 | 10-15 |
-| **Pass** | **312** | **about 110-130** |
+| **Pass** | **312** | **about 120-140** |
 
 Model time (about 46 min) does not change; the rest is machine time.
 
