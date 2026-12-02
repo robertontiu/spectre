@@ -156,6 +156,23 @@ def passed(st):
     return _SS().passed_units(st)
 
 
+# the open items the check runs write (invalidation, the completion gate, a capped step-end, a port): one per unit, the
+# newest result; clear_check_items drops a unit's older ones whenever its checks run again
+CHECK_ITEM_PREFIXES = ("failing checks, no room to re-run", "checks fail on the finished layers",
+                       "failing checks on the last run", "failing checks on the ported composition")
+
+
+def clear_check_items(Q, unit):
+    """Drop `unit`'s failing-check open items (CHECK_ITEM_PREFIXES): its checks just ran again, so the caller writes
+    one for what still fails (029: four stale 'no master report for v031/v050/v053' items outlived the runs that
+    answered them). Returns how many were dropped."""
+    keep = [i for i in Q["open_items"] if not (i.get("unit") == unit
+                                               and str(i.get("text", "")).startswith(CHECK_ITEM_PREFIXES))]
+    n = len(Q["open_items"]) - len(keep)
+    Q["open_items"] = keep
+    return n
+
+
 def add_open_item(Q, unit, text, source, ref=None, supersede=None):
     """`supersede`: a text prefix; an earlier item of this unit and source that starts with it is the same finding on an
     older render, so the new one replaces it (the failing-check items would otherwise pile up, one per render)."""
@@ -464,6 +481,7 @@ def invalidate(sdir, Q, st, wf, unit, run_idx, earlier=False):
         res = CR.unit_checks(sdir, u, wf, invalidation=True)
         rec["registry"] = res["registry"]
         rec["checked"][u] = res["failed"]
+        clear_check_items(Q, u)
         for r in res["results"]:
             if r["result"] in ("fail", "error"):
                 _sc(sdir, kind="check", id=r["id"], unit=u, step=u, role="tool", result="fail",
@@ -513,6 +531,8 @@ def complete_gate(sdir, Q, st, wf):
         res = CR.unit_checks(sdir, u, wf, invalidation=True)
         rec["registry"] = res["registry"]
         rec["checked"][u] = res["failed"]
+        if clear_check_items(Q, u):
+            have = {(o["unit"], o["text"]) for o in Q["open_items"]}
         if not res["failed"]:
             continue
         for r in res["results"]:

@@ -735,11 +735,12 @@ def test_last_run_failing_its_checks_closes_capped():
     step-end kept the step open with no exit (no run left, nothing to hand off to). The last run under the hard cap
     closes as 'capped', its failures become an open item, and the pass ends so a remix pass can fix them."""
     state = {"fail": False}
+    real = SS.run_checks
 
-    def reg(sdir, unit, steps, layers):
-        if unit != "master" or not state["fail"]:
-            return []
-        return [{"id": "phone.top_end", "result": "fail", "severity": "error", "message": "tag 1 +7.1 dB"}]
+    def fake(sdir, unit, wf, layers, S, base, rep, audio=True):    # the registry needs a render: stubbed
+        if state["fail"]:
+            rep["failures"].append("phone.top_end: fail, tag 1 +7.1 dB")
+        return {}
 
     def block(s):
         L = LG.load(os.path.join(s.sdir, "ledger.json"))
@@ -748,10 +749,16 @@ def test_last_run_failing_its_checks_closes_capped():
         LG.append(L, b)
         LG.save(os.path.join(s.sdir, "ledger.json"), L)
 
-    s = _Sess(registry=reg)
+    SS.run_checks = fake
+    s = _Sess()
     try:
         s.through("master")
         s.retro_done()
+        Q = s.Q()                                              # pass-1 leftovers (029: four stale ones)
+        QU.add_open_item(Q, "master", "failing checks, no room to re-run (hard cap): no report for v031", "hard_cap")
+        QU.add_open_item(Q, "master", "checks fail on the finished layers (x): no report for v050", "check")
+        QU.add_open_item(Q, "master", "a reviewer's note", "review")
+        QU.save(s.sdir, Q)
         RM.reopen(s.sdir, "master", "too loud", render="v009")
         state["fail"] = True
         SS.step_begin(s.sdir, "master")
@@ -765,14 +772,42 @@ def test_last_run_failing_its_checks_closes_capped():
         assert rep.get("capped") and not rep["ok"], rep
         st = SS.load_state(s.sdir)
         assert st["current"] is None and st["steps_run"][-1]["result"] == "capped"
-        assert any(o["unit"] == "master" and o["source"] == "hard_cap" and "phone.top_end" in o["text"]
-                   for o in s.Q()["open_items"])
+        mine = [o["text"] for o in s.Q()["open_items"] if o["unit"] == "master"]
+        assert len(mine) == 2 and "phone.top_end" in mine[1] and mine[0] == "a reviewer's note", mine   # G2
         nx = QU.next_action(s.sdir)
         assert nx["action"] == "retro" and nx["terminal"]["action"] == "hard_cap", nx
         s.retro_done()
         r = RM.reopen(s.sdir, "holistic", "fix tag 1's top end")   # the fix's route is open
         assert r["kind"] == "remix" and r["units"] == ["holistic", "master"]
     finally:
+        SS.run_checks = real
+        s.close()
+
+
+def test_check_open_items_clear_when_the_unit_passes_again():
+    """029 retro G2: a unit's failing-check open items (invalidation, completion gate, capped step-end) outlived the
+    runs that answered them; when the unit's checks run again and pass, none is left."""
+    real = SS.run_checks
+    SS.run_checks = lambda *a, **k: {}                         # the registry needs a render: stubbed, passing
+    s = _Sess()
+    try:
+        s.through("master")
+        s.retro_done()
+        RM.reopen(s.sdir, "master", "too loud", render="v009")
+        Q = s.Q()
+        QU.add_open_item(Q, "master", "failing checks, no room to re-run (hard cap): no report for v031", "hard_cap")
+        QU.add_open_item(Q, "mix", "failing checks, no room to re-run (hard cap): x", "hard_cap")
+        QU.save(s.sdir, Q)
+        SS.step_begin(s.sdir, "master")
+        L = LG.load(os.path.join(s.sdir, "ledger.json"))
+        LG.append(L, LG.new_block(L, "master", "master", "opus", 1, ["remaster"], [], [],
+                                  {"version": "v009", "readout": "-"}, layers={}))
+        LG.save(os.path.join(s.sdir, "ledger.json"), L)
+        rep = SS.step_end(s.sdir)
+        assert rep["ok"], rep["failures"]
+        assert [o["unit"] for o in s.Q()["open_items"]] == ["mix"]   # master's is answered; mix's stays
+    finally:
+        SS.run_checks = real
         s.close()
 
 

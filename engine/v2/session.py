@@ -514,6 +514,12 @@ def step_end(sdir, allow=(),tokens_in=None, tokens_out=None, cost_usd=None, note
     # itself: it closes as "capped" and its failures become an open item (as the hard cap does for invalidation),
     # so the pass can end and a later pass can fix them where they can be fixed (029: a remaster's last master run
     # failed phone.top_end, which only the frozen holistic pass could fix, and the step stayed open with no exit)
+    if checks and audio and layers and not errs:
+        # the unit's checks ran whole: its older failing-check open items are answered (queue.clear_check_items)
+        from . import queue as QU
+        Q = QU.load(sdir)
+        if QU.clear_check_items(Q, cur["unit"]):
+            QU.save(sdir, Q)
     capped = False
     if not rep["ok"] and not handed and n_before_checks == 0 and runs_used(st) + 1 >= run_cap(st, wf):
         capped = True
