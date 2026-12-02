@@ -1148,3 +1148,24 @@ def test_review_pack_shows_a_long_layer_whole():
     assert json.loads(t) == big                                     # compact, whole, no silent cut
     huge = {"x": "y" * (PK.LAYER_CHARS + 10)}
     assert "read the rest in the session's project/palette.json" in PK._layer_text(huge, "palette")[-1]
+
+
+def test_holistic_may_move_a_lock_under_its_change_record():
+    """docs/steps/holistic.md R4: the holistic pass moves a lock named in the item it closes, recorded in the layer's
+    marks.changes with "lock"; step-end's lock gate allows that lock (and only for the holistic unit)."""
+    from v2 import session as SS
+    L = {"blocks": []}
+    layers = copy.deepcopy(JAZZ_LAYERS)
+    LG.append(L, LG.new_block(L, "form", "form", "fable", 1, ["sections"],
+                              [{"text": "sections", "layer": "form", "path": "/arrangement"}], [],
+                              {"version": None, "readout": "-"}, layers=layers))
+    layers = copy.deepcopy(layers)
+    layers["form"]["arrangement"][0]["play"].append("extra")
+    lid = L["blocks"][0]["locked"][0]["id"]
+    assert SS._holistic_record_locks(layers) == ()
+    layers["form"].setdefault("marks", {})["changes"] = [{"layer": "form", "item": "x", "what": "y", "before": "a",
+                                                          "after": "b", "lock": lid}]
+    allow = SS._holistic_record_locks(layers)
+    assert allow == (lid,)
+    bad, ok = LG.check_locks(L, layers, allow=allow)
+    assert bad == [] and len(ok) == 1

@@ -402,6 +402,13 @@ def _retake_port_locks(path, L, n_old, cur, allowed, rep):
         LG.save(path, L)
 
 
+def _holistic_record_locks(layers):
+    """Locks the holistic pass moved under a change record (docs/steps/holistic.md R4: a lock named in the item being
+    closed may move, recorded). holistic.change_has_cause and holistic.locks_intact check the records themselves."""
+    return tuple(sorted({str(r["lock"]) for d in (layers or {}).values() if isinstance(d, dict)
+                         for r in ((d.get("marks") or {}).get("changes") or []) if isinstance(r, dict) and r.get("lock")}))
+
+
 def step_end(sdir, allow=(),tokens_in=None, tokens_out=None, cost_usd=None, note=None, abort=False, checks=True,
              audio=True):
     st = load_state(sdir)
@@ -450,6 +457,7 @@ def step_end(sdir, allow=(),tokens_in=None, tokens_out=None, cost_usd=None, note
     L = LG.load(P["ledger"])
     man = _manifest(sdir)
     old = man["blocks"]
+    allow = tuple(allow) + (_holistic_record_locks(layers) if cur["unit"] == "holistic" else ())
     bad, allowed = LG.check_locks({"blocks": L["blocks"][:len(old)]}, layers, allow=allow) if layers else ([], [])
     bad, retaken = _own_locks_retaken(L, len(old), cur["unit"], bad)
     for v in retaken:
@@ -460,7 +468,8 @@ def step_end(sdir, allow=(),tokens_in=None, tokens_out=None, cost_usd=None, note
                                f"{json.dumps(lk.get('value'))[:60]}, now {json.dumps(v['now'])[:60]}); a lock changes "
                                "only through a queued request (step-end --allow " + lk["id"] + ")")
     for v in allowed:
-        rep["warnings"].append(f"lock {v['lock']['id']} changed, allowed by a queued request")
+        rep["warnings"].append(f"lock {v['lock']['id']} changed, allowed by a queued request or a holistic change "
+                               "record")
     _retake_port_locks(P["ledger"], L, len(old), cur, allowed, rep)
     SC.add(S, kind="check", id="ledger.locks", role="tool", result="fail" if bad else "pass",
            items=[v["lock"]["id"] for v in bad] or None,
