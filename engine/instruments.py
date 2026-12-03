@@ -6,8 +6,11 @@ Tonal: f(params, freq, vel, dur_sec) -> array (includes release tail)
 import numpy as np
 from scipy import signal
 
+import oversample as OS
+
 SR = 44100
-RNG = np.random.default_rng(1234)
+RNG_SEED = 1234  # the shared stream's seed: studio.reset_render_state() restarts RNG from it before every render
+RNG = np.random.default_rng(RNG_SEED)
 
 
 def _t(n):
@@ -39,10 +42,10 @@ def noise(n):
 
 
 def soft(x, drive):
+    """tanh(k x) / tanh(k), k = 1 + 6 drive, oversampled (engine/oversample.py) so it does not alias."""
     if drive <= 0:
         return x
-    k = 1 + drive * 6
-    return (np.tanh(x * k) / np.tanh(k)).astype(np.float32)
+    return OS.tanh_norm(np.asarray(x, np.float32), 1 + drive * 6)
 
 
 def polyblep_saw(freq, n, phase0=None):
@@ -1130,9 +1133,13 @@ def guitar_amp(p, x):
     x = hp(x, 110, 2)
     x = x + bp(x, 500, 1500) * (0.25 * drive)  # overdrive mid hump before the clipping
     g = 10 ** ((6 + 40 * drive) / 20)
-    y = np.tanh(g * x + 0.08) - np.tanh(0.08)
+    # the two clipping stages run oversampled (engine/oversample.py); the filters around them stay at the engine rate.
+    # The first stage (up to 46 dB of gain, the hottest shaper in the engine) runs at 16x: at 8x with ADAA1 a half-scale
+    # 6.5 kHz sine at drive 1.0 still read +39 dB ANMR after the lp; at 16x it is under the line (MANUAL "Oversampled
+    # distortion").
+    y = OS.tanh_gain(x, g, 0.08, k=16)
     y = lp(y, 7000)
-    y = np.tanh(y * (1 + 3 * drive)) / np.tanh(1 + 3 * drive)
+    y = OS.tanh_norm(y, 1 + 3 * drive)
     y = peq(y, 750, -3 * p.get("scoop", 0.3), 0.8)
     y = _cab(y, p.get("dark", 0.4))
     return (y * 0.5).astype(np.float32)
@@ -1153,7 +1160,7 @@ def chorus_stereo(x, rate=0.8, depth_ms=2.2, base_ms=7.0, mix=0.5):
 def clean_amp(p, x):
     """Clean amp for a summed `cleanguitar` track: slight tube compression, a bright cab, stereo chorus."""
     x = hp(x, 90, 2)
-    y = np.tanh(x * (1.5 + 4 * p.get("drive", 0.1))) / np.tanh(1.5 + 4 * p.get("drive", 0.1))
+    y = OS.tanh_norm(x, 1.5 + 4 * p.get("drive", 0.1))  # oversampled (engine/oversample.py); filters at the engine rate
     y = peq(y, 3000, 2.0, 0.9)
     y = peq(y, 220, 3.0, 0.7)
     y = lp(y, 9000, 2)
@@ -1187,7 +1194,7 @@ def ebass(p, f, vel, dur):
 def bass_amp(p, x):
     y = hp(x, 35, 2)
     dr = p.get("drive", 0.2)
-    y = np.tanh(y * (1 + 4 * dr)) / np.tanh(1 + 4 * dr)
+    y = OS.tanh_norm(y, 1 + 4 * dr)  # oversampled (engine/oversample.py); filters at the engine rate
     y = peq(y, 180, 4.0, 0.7)  # the growl of the 2nd/3rd harmonics that carries a bass on small speakers
     y = lp(y, p.get("tone", 3500), 2)
     return y.astype(np.float32)
@@ -1356,7 +1363,7 @@ ROUND_ROBIN = {"kitkick", "kitsnare", "kittom", "kithat", "kitride", "kitcrash"}
 # own generator (seeded per hit from its params, velocity, pitch and variant number), so adding it changes
 # nothing in projects that don't use it and a track's claps don't depend on any other track.
 #
-# Model (sources in docs/MANUAL.md and docs/TRANCE.md):
+# Model (sources in docs/MANUAL.md and docs/genres/trance/):
 # - one hand clap is a ~5 ms burst: an air pulse squeezed out between the hands, coloured by the cavity between
 #   them, a second-order resonance whose centre and bandwidth depend on how the hands meet (Repp 1987; Peltola,
 #   Erkut, Cook & Valimaki 2007, Table 1: 0.5-1.6 kHz, bandwidths 90-375 Hz, i.e. Q 4-8, so it never rings),
@@ -1488,7 +1495,7 @@ def handclap(p, vel, ps=0.0):
 
 
 # Model 2 (default since 2026-11-24): fitted to recorded hand claps. Measured against real claps (four tight claps and
-# one looser group-like clap, 1/3-octave spectra and 5 ms envelopes; docs/TRANCE.md "Claps in trance"), model 1 decayed
+# one looser group-like clap, 1/3-octave spectra and 5 ms envelopes; docs/genres/trance/palette.md (claps)), model 1 decayed
 # 40 dB in ~19 ms where real claps take 70-115 ms (soloed it read as "a clock ticking"), was ~5 dB too bright at
 # 3-8 kHz and had almost no low body. Model 2 keeps the hands of model 1 (Peltola cavity resonances, a little narrower)
 # and adds what the recordings show: the hands bunch in the first ~20 ms with later ones quieter, a dense tail that
@@ -1562,37 +1569,33 @@ DRUMS["handclap"] = handclap
 ROUND_ROBIN = ROUND_ROBIN | {"handclap"}
 
 
-# ---------------------------------------------------------------- singer (a voice that sings words)
-# Additive block: lives in engine/singer.py (`singer` dispatches to engine/svs.py; imported only when a project uses
-# it, so projects without a voice don't need its models). It draws from its own random generators, so it changes
-# nothing elsewhere.
+# ---------------------------------------------------------------- vox2 (the improved wordless voice)
+# Additive block: lives in engine/vox2.py (pure synthesis, no model; imported only when a project uses it). It draws
+# from its own random generators, so it changes nothing elsewhere.
 _mono_voice_vox = mono_voice
 
 
-def mono_voice(kind, p, notes, total_n):  # noqa: F811  (extends the chain with "singer")
-    if kind == "singer":
-        import singer as _singer
-        return _singer.sing(p, notes, total_n)
-    if kind == "vox2":  # the improved wordless voice (pure synthesis; also in engine/singer.py)
-        import singer as _singer
-        return _singer.vox2_line(p, notes, total_n)
+def mono_voice(kind, p, notes, total_n):  # noqa: F811  (extends the chain with "vox2")
+    if kind == "vox2":
+        import vox2 as _vox2
+        return _vox2.vox2_line(p, notes, total_n)
     return _mono_voice_vox(kind, p, notes, total_n)
 
 
-MONO.update({"singer", "vox2"})
+MONO.update({"vox2"})
 
 
 # ---------------------------------------------------------------- lăutar band: violin, acoustic guitar, tobă
-# Additive block (2026-11-24, for the joc țigănesc session; docs/JOC_TIGANESC.md). Each new sound draws from its own
+# Additive block (2026-11-24, for the joc țigănesc session; docs/genres/joc_tiganesc/README.md). Each new sound draws from its own
 # seeded generators, never from the module RNG, so projects that don't use them render exactly as before.
-_mono_voice_singer = mono_voice
+_mono_voice_vox2 = mono_voice
 
 
 def mono_voice(kind, p, notes, total_n):  # noqa: F811  (extends the chain with "violin")
     if kind == "violin":
         import violin as _violin
         return _violin.violin_line(p, notes, total_n)
-    return _mono_voice_singer(kind, p, notes, total_n)
+    return _mono_voice_vox2(kind, p, notes, total_n)
 
 
 def _violin_body(p, x):
@@ -1749,7 +1752,7 @@ ROUND_ROBIN = ROUND_ROBIN | {"toba"}
 
 
 # ---------------------------------------------------------------- chamber score: celesta, glockenspiel, vibraphone, strings
-# Additive block (2026-11-24, for the chamber-score session; docs/CHAMBER_SCORE.md, code in engine/chamber.py).
+# Additive block (2026-11-24, for the chamber-score session; docs/genres/chamber_score/README.md, code in engine/chamber.py).
 # Each new sound draws from its own seeded generators, never from the module RNG, and `bell` plays exactly as before
 # unless a track asks for `"clean": true`, so existing projects render bit for bit as before.
 _mono_voice_violin = mono_voice
@@ -1854,7 +1857,7 @@ ROUND_ROBIN = ROUND_ROBIN | {"metalhat"}
 
 
 # ---------------------------------------------------------------- modern strands: acid voice, 909 snare, clap, ride
-# Additive block (2026-11-25, docs/TRANCE.md "Modern trance production" G and I; code in engine/acid.py and
+# Additive block (2026-11-25, docs/genres/trance/palette.md; code in engine/acid.py and
 # engine/tr909.py; docs/MANUAL.md "Acid voice" and "909 drums"). Used only when a track names them; the 909 drums
 # draw from the module RNG at call time, `acid` draws nothing.
 _mono_voice_sub = mono_voice
@@ -1881,7 +1884,7 @@ ROUND_ROBIN = ROUND_ROBIN | {"snare909", "clap909"}
 
 
 # ---------------------------------------------------------------- bass music: FM growl, wavetable, sampler
-# Additive block (2026-11-25, docs/DUBSTEP.md "Engine mapping"; code in engine/bass.py, fx in engine/bassfx.py;
+# Additive block (2026-11-25, docs/genres/dubstep/palette.md; code in engine/bass.py, fx in engine/bassfx.py;
 # docs/MANUAL.md "Bass music"). Used only when a track names them.
 def _bass(kind):
     def f(p, fr, vel, dur):
@@ -1896,7 +1899,7 @@ TONAL.update(fmgrowl=_bass("fmgrowl"), wavetable=_bass("wavetable"), sampler=_ba
 
 
 # ---------------------------------------------------------------- orchestra and trailer
-# Additive block (2026-11-26, docs/CINEMATIC_HYBRID.md "Engine mapping"; code in engine/orchestra.py, docs/MANUAL.md
+# Additive block (2026-11-26, docs/genres/cinematic_hybrid/README.md; code in engine/orchestra.py, docs/MANUAL.md
 # "Orchestra and trailer"). Used only when a track names them; they draw from generators seeded per note.
 def _orch(kind):
     def f(*a):
@@ -1923,7 +1926,7 @@ DRUMS.update({k: _orch(k) for k in ("bassdrum", "taiko", "impact")})
 
 
 # ---------------------------------------------------------------- techno: 909 kick, hats, toms, rim; conga, bongo
-# Additive block (2026-11-26, docs/TECHNO.md "Engine mapping"; code in engine/techno.py, docs/MANUAL.md "Techno,
+# Additive block (2026-11-26, docs/genres/techno/palette.md; code in engine/techno.py, docs/MANUAL.md "Techno,
 # fitted"). Used only when a track names them; they draw from the module RNG at call time.
 def _techno(kind):
     def f(p, vel, ps=0.0):
@@ -1938,7 +1941,7 @@ ROUND_ROBIN = ROUND_ROBIN | {"tom909", "rim909", "conga", "bongo"}
 
 
 # ---------------------------------------------------------------- psytrance: sleigh bells, pitch-dive zap
-# Additive block (2026-11-26, docs/PSYTRANCE.md "Engine mapping"; code in engine/psy.py, docs/MANUAL.md "Psytrance").
+# Additive block (2026-11-26, docs/genres/psytrance/palette.md; code in engine/psy.py, docs/MANUAL.md "Psytrance").
 # Used only when a track names them; they draw from the module RNG at call time.
 def _psy(kind):
     def f(p, vel, ps=0.0):

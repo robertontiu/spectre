@@ -1,4 +1,4 @@
-"""Techno sounds fitted to recordings (2026-11-26; docs/TECHNO.md "Engine mapping" gaps 1-7; docs/MANUAL.md "Techno,
+"""Techno sounds fitted to recordings (2026-11-26; docs/genres/techno/palette.md; docs/MANUAL.md "Techno,
 fitted"; fits and numbers in examples/production/techno/). Everything here is opt-in, so every earlier project renders
 bit-identically: the drums run only when a track names them, the rumble only when a project has a `rumble` return or a
 track with a `"rumble"` key, the presets (engine/techno_presets.json) only when a track names one, free-running
@@ -22,6 +22,7 @@ import numpy as np
 from scipy import signal
 
 import instruments as I
+import oversample as OS
 from hand import note_to_midi, midi_to_hz
 
 SR = I.SR
@@ -294,7 +295,7 @@ GAIN = {"kick909": -1, "hat909": -12, "openhat909": -14, "tom909": -6, "rim909":
 
 
 # ------------------------------------------------------------------ the rumble
-# Every source builds it the same way (docs/TECHNO.md "Sound design"): the kick into a reverb, 100% wet (Futureproof:
+# Every source builds it the same way (docs/genres/techno/palette.md): the kick into a reverb, 100% wet (Futureproof:
 # 3-5 s), then distortion, then a low-pass (MusicRadar 96.6 Hz; Bonedo about 250; Computer Music 800 at 48 dB/oct;
 # Futureproof and MusicRadar 2023 150-200), mono, high-passed 20-30 Hz, sidechained to the dry kick so it ducks on every
 # hit and swells between them; the chain about 8 dB under the dry kick (Bonedo). Defaults fitted to recorded
@@ -302,7 +303,7 @@ GAIN = {"kick909": -1, "hat909": -12, "openhat909": -14, "tom909": -6, "rim909":
 # hit and swells back over the beat, low-passed near 390 Hz, 9.5 dB under the kick.
 RUMBLE = dict(decay=0.67, predelay_ms=0.0, damp_hz=1800.0, drive_db=24.0, bias=0.15, lpf=390.0, slope=48, hpf=28.0,
               notch_hz=0.0, duck_db=60.0, attack_ms=2.0, release=1.43, curve=0.92, level_db=-9.5, seed=31)
-# the low-pass by the sources (docs/TECHNO.md "Sound design", the rumble row): `tone` names one; "hard" is the fit
+# the low-pass by the sources (docs/genres/techno/palette.md, the rumble row): `tone` names one; "hard" is the fit
 RUMBLE_LPF = {"sub": 96.6, "deep": 150.0, "warm": 250.0, "hard": 390.0, "grit": 800.0}
 _IR_CACHE = {}
 
@@ -379,7 +380,7 @@ def rumble(x, cfg, beat, times):
     wet /= np.abs(wet).max() + 1e-12
     g = 10 ** (float(q["drive_db"]) / 20)
     b = float(q["bias"])
-    wet = (np.tanh(g * wet + b) - np.tanh(b)) / (1 + abs(np.tanh(b)))
+    wet = OS.tanh_gain(wet, g, b) / (1 + abs(np.tanh(b)))  # oversampled with ADAA1 (engine/oversample.py)
     order = int(np.clip(round(float(q["slope"]) / 6), 1, 16))
     sos = signal.butter(order, float(q["lpf"]), btype="low", fs=SR, output="sos")
     wet = signal.sosfiltfilt(sos, wet) if order > 8 else signal.sosfilt(sos, wet)

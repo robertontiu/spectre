@@ -2,10 +2,9 @@
 # Wait for a free slot before a heavy job, sized to this machine's memory (AGENTS.md rule 7).
 #   waitfree.sh render   a render or listen: no master running, fewer than MAX_RENDERS renders running,
 #                        and RENDER_MB available
-#   waitfree.sh master   a master: no other master and no Whisper, at most MAX_RENDERS-1 renders (so on a
+#   waitfree.sh master   a master: no other master, at most MAX_RENDERS-1 renders (so on a
 #                        14 GB machine a master may run beside one render, and a busy lane cannot starve it),
 #                        and MASTER_MB available
-#   waitfree.sh whisper  a Whisper check: no other Whisper and no master running, and WHISPER_MB available
 #   waitfree.sh          (no argument) the old rule: nothing heavy running and RENDER_MB available
 # MAX_RENDERS defaults from total memory: 2 on a machine with at least 14 GB, else 1 (the old one-at-a-time
 # rule of the 8 GB server). Memory figures are the measured peaks plus a margin (AGENTS.md rule 7): a 6-7 minute electronic
@@ -32,28 +31,31 @@ if [ -z "${MAX_RENDERS:-}" ]; then
 fi
 RENDER_MB=${RENDER_MB:-${MIN_FREE_MB:-9000}}
 MASTER_MB=${MASTER_MB:-9000}
-WHISPER_MB=${WHISPER_MB:-5000}
 # On a smaller machine (under about 12 GB) the 7 GB margin could never be free: wait for 60% of the total instead,
 # so the script cannot wait forever (one heavy job at a time still holds there: MAX_RENDERS is 1).
 if [ "$TOTAL_MB" -gt 0 ]; then
   CAP=$(( TOTAL_MB * 60 / 100 ))
-  for v in RENDER_MB MASTER_MB WHISPER_MB; do
+  for v in RENDER_MB MASTER_MB; do
     if [ "${!v}" -gt "$CAP" ]; then eval "$v=$CAP"; fi
   done
 fi
 # Real python processes only (the first word of the command line is a python binary), so waiting shell wrappers
-# whose command lines contain "studio.py" never count. `ps -eo args=` works on Linux and macOS.
-procs() { ps -eo args= 2>/dev/null | awk '{n=$1; sub(/.*\//,"",n)} n ~ /^python[0-9.]*$/' ; }
+# whose command lines contain "studio.py" never count; and one per job: a render's worker processes (forked, with
+# the same command line; engine/studio.py "parallel track render") and any python child of a studio.py process are
+# left out, so a render on four workers counts as one render. `ps -eo pid=,ppid=,args=` works on Linux and macOS.
+procs() {
+  ps -eo pid=,ppid=,args= 2>/dev/null | awk '{pid=$1; pp=$2; $1=""; $2=""; sub(/^ +/, ""); n=$1; sub(/.*\//, "", n)
+    if (n ~ /^python[0-9.]*$/) {cmd[pid]=$0; par[pid]=pp}}
+    END {for (p in cmd) if (!((par[p] in cmd) && cmd[par[p]] ~ /studio\.py/)) print cmd[p]}'
+}
 count() { procs | grep -cE "$1" ; }
 renders() { count 'studio\.py (render|listen)' ; }
 masters() { count 'studio\.py master|master\.py' ; }
-whispers() { count 'whisper' ; }
 memok() { local need=$1 a; a=$(avail); [ -z "$a" ] && return 0; [ "$a" -ge "$need" ] ; }
 ok() {
   case "$KIND" in
     render)  [ "$(masters)" = 0 ] && [ "$(renders)" -lt "$MAX_RENDERS" ] && memok "$RENDER_MB" ;;
-    master)  [ "$(masters)" = 0 ] && [ "$(renders)" -lt "$MAX_RENDERS" ] && [ "$(whispers)" = 0 ] && memok "$MASTER_MB" ;;
-    whisper) [ "$(whispers)" = 0 ] && [ "$(masters)" = 0 ] && memok "$WHISPER_MB" ;;
+    master)  [ "$(masters)" = 0 ] && [ "$(renders)" -lt "$MAX_RENDERS" ] && memok "$MASTER_MB" ;;
     *)       [ "$(masters)" = 0 ] && [ "$(renders)" = 0 ] && memok "$RENDER_MB" ;;
   esac
 }
@@ -62,7 +64,7 @@ while true; do
   if ok; then sleep 1; ok && break; fi
   sleep 1; WAITED=$((WAITED + 1))
   if [ $((WAITED % 60)) = 0 ]; then
-    echo "waitfree: still waiting ($KIND) after ${WAITED} s: renders $(renders), masters $(masters), whisper $(whispers), available MB $(avail)" >&2
+    echo "waitfree: still waiting ($KIND) after ${WAITED} s: renders $(renders), masters $(masters), available MB $(avail)" >&2
   fi
 done
 echo "available MB $(avail)"

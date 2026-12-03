@@ -1,0 +1,20 @@
+{
+ "genre": "caroling_crooner",
+ "about": "The crooner Christmas record with a rhythm section: a lead instrument in front of a small rhythm section (piano or guitar, upright bass, drums on brushes) with an orchestra laid over it (strings, brass or woodwinds, celesta, sleigh bells, a wordless chorus). Christmas standards in the Tin Pan Alley idiom and carols arranged that way. Split out of `caroling` (its `crooner` strand) on 2026-12-01.",
+ "source": "docs/genres/caroling_crooner/workflow.md: B -> (P) -> Song[H+M] -> F -> G -> A -> X, then Mix -> Holistic -> Master; D skipped. A new row (docs/V2.md 2.2, added with the split): the song is a lead sheet (tune and changes together, given or written), the routine is planned before it is scored (Mossman; scoredchanges.com, via docs/genres/jazz_bigband/workflow.md), the rhythm section and the lead exist before the orchestra (the King Cole Trio's 1946 recording, then the same arrangement with strings and in 1953 and 1961 with a full orchestra: Wikipedia 'The Christmas Song'; the mix is built vocal, rhythm, horns, strings: Gatica, Sound On Sound), and the orchestra fills between the lead's phrases ('The horns fill in the gaps': Sound On Sound, Top Brass part 4). Palette is light and placed before Song because the lead's range sets the key. Bass in Parts (a two-feel or walking upright line written from the changes, V2 2.1). Priority: the tune and the lead's phrasing first (V2 7.3: melody and lead beat mix concerns); the other steps are unranked.",
+ "steps": ["brief", "palette", "song", "form", "groove", "parts", "performance", "mix", "holistic", "master"],
+ "merge": [{"id": "song", "steps": ["harmony", "melody"]}],
+ "light": ["palette"],
+ "either_order": [],
+ "skip": ["detail"],
+ "loops_back": [
+  {"from": "parts", "to": "song", "why": "reharmonisation: a string line, a passing chord or the key lift wants a different chord under the tune"},
+  {"from": "performance", "to": "parts", "mutual": true, "why": "the orchestra answers the lead: a fill that lands on a back-phrased entry moves, or the phrase does"},
+  {"from": "parts", "to": "form", "why": "the routine changes while scoring: a longer interlude, a second ending"},
+  {"from": "mix", "to": "parts", "why": "balance by orchestration: who plays under the lead, in which register"}
+ ],
+ "priority": [["melody", "performance"], ["mix"], ["master"]],
+ "bass": "parts",
+ "tempo_key": "harmony",
+ "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
+}

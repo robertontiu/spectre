@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The dubstep master test (docs/DUBSTEP.md "Engine mapping" gap 8): does a clip-first master land a dubstep drop at
+"""The dubstep master test (docs/genres/dubstep/palette.md): does a clip-first master land a dubstep drop at
 -6.5 to -6 LUFS short-term with a sane true peak, and does `--lufs -8.5` behave on a track with a long quiet outro?
 
     bash tools/remix/waitfree.sh master && python3 examples/production/dubstep/mastertest.py

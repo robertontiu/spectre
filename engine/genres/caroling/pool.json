@@ -1,0 +1,66 @@
+{
+ "genre": "caroling",
+ "_about": "The caroling pool (docs/genres/caroling/palette.md; librarian: docs/v2/instrument-research.md, caroling row). The four parts are cast on one family (palette.caroling.R4): brass, strings, organ or bells. Sampled where the librarian rated the candidate positive (V2 8.4: by measurement, or by hand with the reason; the numbers are each library's `bank.ratings` in engine/third_party.json, 2026-12-01), with the own synth as `fallback`: trumpet (trumpet.vsco.open), horn (horn.vsco.sus), tuba (tuba.wartuba), strings (strings.ensemble.vsco), organ (organ.pipe.vcsl), glockenspiel (glockenspiel.vcsl), sleigh_bells (perc.sleighbells.vcsl), piano (piano.grand.headroom), lead_flute (flute.vsco), lead_oboe (oboe.vsco), harp (harp.vcsl). Own synths: trombone, violin, viola, cello, handbells, tubular_bells, celesta, guitar (the solo violin was rated negative, the solo trombone and the hand chimes weak; the celesta stays own by the librarian's ranking). The weak, unmeasured and missing candidates are under `wanted` with the measured reason or the search. The church is a measured response: `church_reverb` is ir.church.air.aula (T20 3.37 s), played as a return of type `ir` (docs/MANUAL.md \"Bank instruments\"). Wordless voices are instruments (owner decision 2026-12-01) but not cast as the parts by default.",
+ "instruments": [
+  {"role": "trumpet", "def": "trumpet.vsco.open", "fallback": "synth.brass", "override": {"synth": {"section": "trumpets", "players": 1}}},
+  {"role": "horn", "def": "horn.vsco.sus", "fallback": "synth.brass", "override": {"synth": {"section": "horns", "players": 1}}},
+  {
+   "role": "trombone",
+   "def": "synth.brass",
+   "override": {
+    "synth": {
+     "section": "trombones",
+     "players": 1
+    }
+   }
+  },
+  {"role": "tuba", "def": "tuba.wartuba", "fallback": "synth.brass", "override": {"synth": {"section": "tuba"}}},
+  {
+   "role": "violin",
+   "def": "synth.violin"
+  },
+  {
+   "role": "viola",
+   "def": "synth.viola"
+  },
+  {
+   "role": "cello",
+   "def": "synth.cello"
+  },
+  {"role": "strings", "def": "strings.ensemble.vsco", "fallback": "synth.strings"},
+  {"role": "organ", "def": "organ.pipe.vcsl", "fallback": "synth.organ"},
+  {
+   "role": "handbells",
+   "def": "synth.bell"
+  },
+  {
+   "role": "tubular_bells",
+   "def": "synth.bell"
+  },
+  {
+   "role": "celesta",
+   "def": "synth.celesta"
+  },
+  {"role": "glockenspiel", "def": "glockenspiel.vcsl", "fallback": "synth.glockenspiel"},
+  {
+   "role": "sleigh_bells",
+   "def": "perc.sleighbells.vcsl",
+   "fallback": "synth.sleighbellskit"
+  },
+  {"role": "piano", "def": "piano.grand.headroom", "fallback": "synth.piano"},
+  {
+   "role": "guitar",
+   "def": "synth.acguitar"
+  },
+  {"role": "lead_flute", "def": "flute.vsco", "fallback": "synth.woodwind", "override": {"synth": {"instrument": "flute"}}},
+  {"role": "lead_oboe", "def": "oboe.vsco", "fallback": "synth.woodwind", "override": {"synth": {"instrument": "oboe"}}},
+  {"role": "harp", "def": "harp.vcsl", "fallback": "synth.pluck"},
+  {"role": "church_reverb", "def": "ir.church.air.aula"}
+ ],
+ "wanted": [
+  {"role": "trombone", "why": "weak", "note": "vsco2ce (definition trombone.vsco.sus; trombone.vsco.stac for short notes) rated weak as a solo trombone: far closer in spectrum than the own brass on single notes against the Iowa MIS and Philharmonia references (5.57 dB, own 12.52) and the blind phrase picked it, but its sustains speak slowly (rise 0.32 s against the references' 0.06 s), which fails the envelope measure; no legato, slides, falls or plunger. iowa_mis cannot be a bank library: its terms are not an SPDX licence on engine/bank.json's allowed list (the owner's decision)"},
+  {"role": "euphonium", "why": "missing", "note": "no cornet, euphonium or flugelhorn library under an allowed licence (searched: the vsco2ce and vcsl trees and the FreePats catalogue; the librarian research lists none elsewhere): the sampled trumpet and the trombone stand in (palette.caroling.R5)"},
+  {"role": "violin", "why": "weak", "note": "the SATB string lines. vsco2ce (definition violin.solo.vsco) rated negative: closer than the own violin on single notes against the Iowa MIS violin references (4.17 dB, own 5.41), but it fails the attack measure and the blind phrase went to the own synth (5.22 against 6.30 dB); a classical solo violin with no legato, slides, graces or trills. The sampled sections are rated positive and can be named by definition for a section line (strings.violins.vsco, strings.cellos.vsco; strings.violas.vsco failed the attack measure); the role `strings` plays the sampled ensemble (ratings: engine/third_party.json bank.ratings, 2026-12-01)"},
+  {"role": "handbells", "why": "weak", "note": "vcsl (definition handchimes.vcsl, CC0) rated weak: hand chimes (tuned tubes), not cast handbells, one dynamic, and no legal reference recording of either was found to measure against (Iowa MIS and VSCO 2 CE have none). The own `bell` stays: a generic bell, no hand-chime model"}
+ ]
+}

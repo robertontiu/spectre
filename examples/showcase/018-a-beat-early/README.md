@@ -1,6 +1,6 @@
 # 018 "A Beat Early": the Ode to Joy, built to earn one syncopation
 
-**Listen:** [spectre.robertontiu.com/track/018-a-beat-early](https://spectre.robertontiu.com/track/018-a-beat-early) · Cinematic hybrid, 100 bpm, 4:08 · produced by Claude Opus 5.5 working as Spectre · no sung voice (a wordless choir from the engine's own synthesized voices)
+**Listen:** [spectre.robertontiu.com/v1/018-a-beat-early](https://spectre.robertontiu.com/v1/018-a-beat-early) · Cinematic hybrid, 100 bpm, 4:08 · produced by Claude Opus 5.5 working as Spectre · no sung voice (a wordless choir from the engine's own synthesized voices)
 
 Why this one: the whole track grows from one musical observation, and the journal shows the ears catching two things the producer would otherwise have shipped: a string motor that existed in the score but not in the audio, and a key change that was a surprise only on paper.
 

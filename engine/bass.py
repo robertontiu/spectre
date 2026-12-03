@@ -1,4 +1,4 @@
-"""Bass-music voices for the modern dubstep strands (docs/DUBSTEP.md "Engine mapping", gaps 1-4; docs/MANUAL.md "Bass
+"""Bass-music voices for the modern dubstep strands (docs/genres/dubstep/palette.md; docs/MANUAL.md "Bass
 music"). Additive: used only when a track names `fmgrowl` or `wavetable` (polyphonic, stereo), or a `vowel` fx;
 the module RNG (instruments.RNG) is drawn at call time, so per-track seeds give each track its own stream.
 
@@ -19,6 +19,7 @@ import numpy as np
 from scipy import signal
 
 import instruments as I
+import oversample as OS
 
 SR = I.SR
 TWO_PI = 2 * np.pi
@@ -386,6 +387,31 @@ def _core(kind, p, fr, n, mods, rng):
     return _wt_kernel(_table(table, nh), fr, pos, rng.random())
 
 
+
+def waveshape(x, fold, drive):
+    """The voice's wavefolder (sin(pi/2 (1 + 6 fold) x) (1 - 0.3 fold)) then its drive (tanh(k x) / tanh(k),
+    k = 1 + 9 drive), both in one oversampled pass (engine/oversample.py), each with ADAA1 at the fast rate (in
+    one pass the drive sees the folder's whole spectrum, not a copy filtered to 20 kHz between them, so it shapes the
+    same signal as before; one up and one down instead of two), its two half-sample ADAA1 delays taken back. fold and
+    drive: scalars or per-sample arrays 0-1; a stage that is 0 everywhere is skipped. It runs at 16x: the folder
+    multiplies the input's bandwidth by up to 11 (w = 3.5 pi at fold 1.0) before the drive, and at 8x fold 1.0 into
+    drive 1.0 read +53 dB ANMR on a half-scale 6.5 kHz sine and +10 on a full-scale 3.5 kHz one; at 16x both are under
+    the line (MANUAL "Oversampled distortion")."""
+    use_f, use_d = bool(np.any(np.asarray(fold) > 0)), bool(np.any(np.asarray(drive) > 0))
+    if not (use_f or use_d):
+        return x
+
+    def ws(u, fo, dr):
+        if use_f:
+            w = np.pi / 2 * (1 + 6 * fo)
+            u = OS.adaa1(u, lambda v, w, fo: np.sin(w * v) * (1 - 0.3 * fo),
+                         lambda v, w, fo: -np.cos(w * v) * (1 - 0.3 * fo) / w, (w, fo))
+        if use_d:
+            k = 1 + 9 * dr
+            u = OS.adaa1(u, lambda v, k: np.tanh(v * k) / np.tanh(k), lambda v, k: OS.lncosh(v * k) / (k * np.tanh(k)), (k,))
+        return u
+    return OS.shape(x, ws, fold, drive, k=16, delay=0.5 * (use_f + use_d))
+
 def bass_voice(kind, p, f, vel, dur):
     """One note of `fmgrowl` or `wavetable`. Returns stereo (2, n)."""
     q = dict(DEFAULTS)
@@ -418,13 +444,8 @@ def bass_voice(kind, p, f, vel, dur):
     out = []
     for x in (L, R):
         fold = np.clip(float(q["fold"]) + mods.get("fold", 0.0), 0, 1)
-        if np.any(fold > 0):
-            g = 1 + 6 * fold
-            x = np.sin(np.pi / 2 * g * x) * (1 - 0.3 * fold)
         dr = np.clip(float(q["drive"]) + mods.get("drive", 0.0), 0, 1)
-        if np.any(dr > 0):
-            k = 1 + 9 * dr
-            x = np.tanh(x * k) / np.tanh(k)
+        x = waveshape(x, fold, dr)
         bits = int(q["bits"])
         if bits > 0:
             lv = 2 ** (bits - 1)

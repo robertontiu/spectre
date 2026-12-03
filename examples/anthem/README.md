@@ -1,6 +1,6 @@
 # Anthem melody check: "Deșteaptă-te, române!"
 
-The verified melody of Romania's national anthem (melody attributed to Anton Pann, 1839; words Andrei Mureșanu, 1848; both public domain), checked on 2026-11-24 for Session 011. The transcription, the sources and how it was verified are in `docs/ROMANIAN.md`, "Anthem" > "Verified melody". This folder holds the material behind it.
+The verified melody of Romania's national anthem (melody attributed to Anton Pann, 1839; words Andrei Mureșanu, 1848; both public domain), checked on 2026-11-24 for Session 011. The transcription, the sources and how it was verified are in `docs/genres/romanian/anthem.md`, "Verified melody". This folder holds the material behind it.
 
 - `project.json`: a tiny engine project that plays the verified melody (G minor, engine notation from the doc) on `piano` at 104 bpm: pickup + period a + period b (second ending). Render it in a scratch folder: `mkdir -p /tmp/anthem && cp project.json /tmp/anthem/ && cd /tmp/anthem && BEAT_DIR=$PWD python3 <repo>/engine/studio.py render`.
 - `anthem-check.mp3`: that render (v001), mono 64 kbps.

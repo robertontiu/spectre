@@ -1,0 +1,75 @@
+{
+ "genre": "ukrainian",
+ "_about": "The Ukrainian folk-trap pool (docs/genres/ukrainian/palette.md; librarian: docs/v2/instrument-research.md, ukrainian row). The trap side uses the own kit and the `808` type directly (Groove); the folk side is own synths, most of them declared stand-ins (palette.ukrainian.R5): the librarian's search (2026-12-01) found no clean-licence tsymbaly, bandura, trembita or lira, and the candidates that exist (VCSL soprano recorder, the button accordion, FreePats bagpipe and jaw harp, VCSL frame drums, the VSCO solo violin) were rated weak or negative or could not be measured; the reasons are under `wanted`. Wordless voices (`vox2`, `choir`) are instruments (owner decision 2026-12-01) played through the singer types, not bank definitions.",
+ "instruments": [
+  {
+   "role": "sopilka",
+   "def": "synth.nai"
+  },
+  {
+   "role": "violin",
+   "def": "synth.violin"
+  },
+  {
+   "role": "tsymbaly",
+   "def": "synth.cimbalom"
+  },
+  {
+   "role": "bandura",
+   "def": "synth.cimbalom"
+  },
+  {
+   "role": "kobza",
+   "def": "synth.pluck"
+  },
+  {
+   "role": "trembita",
+   "def": "synth.trembita"
+  },
+  {
+   "role": "lira",
+   "def": "synth.lira"
+  },
+  {
+   "role": "duda",
+   "def": "synth.dudas"
+  },
+  {
+   "role": "accordion",
+   "def": "synth.accordion"
+  },
+  {
+   "role": "kit",
+   "def": "synth.kit"
+  },
+  {
+   "role": "pluck",
+   "def": "synth.pluck"
+  },
+  {
+   "role": "keys",
+   "def": "synth.piano"
+  },
+  {
+   "role": "pad",
+   "def": "synth.strings"
+  },
+  {"role": "808", "def": "synth.808"}
+ ],
+ "wanted": [
+  {"role": "tsymbaly", "why": "weak", "note": "no clean-licence cimbalom (tambal, tsymbaly) samples exist: searched 2026-12-01 (the librarian research, a web search, VCSL, VSCO 2 CE, FreePats, the sfzinstruments folk index): only paid libraries (Detunized, Spitfire) and Pianobook packs under their EULA. The GM dulcimer (musescore_general) is a weak stand-in the research ranks under the own synth. The own `cimbalom` stays; it has never been ear-tested against a recording"},
+  {"role": "bandura", "why": "missing", "note": "no clean-licence bandura samples exist: searched 2026-12-01 (the librarian research, a web search, VCSL, FreePats, the sfzinstruments folk index): a paid Kontakt library and performance recordings only. There is no bandura model either: the own `cimbalom` damped 0.5-0.8 or `pluck` stands in. harp.vcsl (a concert harp, now a bank definition) and VCSL's psaltery are the nearest sampled stand-ins, not rated for this role"},
+  {"role": "sopilka", "why": "weak", "note": "vcsl soprano recorder (CC0, definition recorder.soprano.vcsl) rated weak: 9.05 dB against the FreePats wooden recorder references (the own generic wind model 8.43), the blind phrase could not tell them apart, and it rises in 0.29 s against 0.02 s; a Baroque recorder, not a sopilka (no recording of one under a usable licence was found). The generic wind model stands in: no overblown register, no telenka"},
+  {"role": "trembita", "why": "weak", "note": "own synth only: no trembita (or alphorn) library under an allowed licence (searched: the vsco2ce and vcsl trees and the FreePats catalogue; the librarian research lists none elsewhere); play only its natural harmonics (palette.ukrainian.R6)"},
+  {"role": "lira", "why": "weak", "note": "librarian: own_synth only. Search 2026-12-01: no hurdy-gurdy library under an allowed licence (none in VCSL, VSCO 2 CE, Karoryfer, FreePats or the sfzinstruments lists; Sonokinetic's free Hurdy Gurdy is a Kontakt instrument under its own terms)"},
+  {"role": "drymba", "why": "weak", "note": "freepats_misc's jaw harp (jawharp.freepats, CC0) is in the bank and plays: one Nivkh jaw harp, 48 recorded strokes on 48 keys (the key picks the stroke, not a pitch), one dynamic, a field recording. Not rated positive: no legal reference recording of a jaw harp was found and there is no own model to A/B with, so it could not be measured. It is the only clean-licence jaw harp found (librarian, 2026-12-01)"},
+  {"role": "violin", "why": "weak", "note": "vsco2ce (definition violin.solo.vsco) rated negative: closer than the own violin on single notes against the Iowa MIS violin references (4.17 dB, own 5.41), but it fails the attack measure and the blind phrase went to the own synth (5.22 against 6.30 dB); a classical solo violin with no legato, slides, graces or trills. No Hutsul-style fiddle anywhere; the own violin stays (ratings: engine/third_party.json bank.ratings, 2026-12-01)"},
+  {"role": "accordion", "why": "weak", "note": "freepats_accordion (definition accordion.hn, Button Accordion HN, CC0) rated weak: closer than the own accordion to a General MIDI accordion preset's notes (3.46 dB against 4.25) and the blind phrase picked it (8.19 against 9.95), but the measure fails on the attack (62 ms against the preset's 162 ms, own 160 ms); one dynamic, looped, 18-24 cents flat on three notes. No legal recording of an accordion could be fetched as the reference, which is the weak point of this rating. musescore_general is a GM preset, ranked under it. The own accordion stays (bayan)"},
+  {"role": "duda", "why": "weak", "note": "freepats bagpipe (CC0, definition bagpipe.freepats: chanter E4-A5, two drones) is in the bank but rated weak without a measurement: no legally usable reference recording of this instrument was found, and it is a French-Flemish bagpipe in G with one dynamic and no ornaments, a stand-in of the family. Not tried: musescore_general's GM bagpipe preset (a GM filler). The own `dudas` stands in"},
+  {
+   "role": "frame_drum",
+   "why": "weak",
+   "note": "buben with jingles: vcsl's frame drums (perc.framedrum.vcsl: two drums, stick, muted and hand strokes) are defined and play, but could not be measured: no legal reference recording of a frame drum was found and there is no own instrument, so they are not rated positive (librarian, 2026-12-01). vcsl's tambourine (perc.tambourine.vcsl, a headed tambourine with jingles, the nearer instrument) rated weak: 10.7 dB from the tambourine references"
+  }
+ ]
+}

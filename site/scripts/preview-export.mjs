@@ -6,8 +6,9 @@
  *  - moves out/_next/ to out/assets/ and rewrites the root-relative /_next/ and icon
  *    URLs in the HTML and RSC payloads to relative ./assets/ and ./ URLs;
  *  - points Turbopack's chunk loader (TURBOPACK_CHUNK_BASE_PATH) at ./assets/;
- *  - keeps only the home page: drops the track pages (their links need the real
- *    domain), the RSC payloads for client-side navigation, the 404 route, robots,
+ *  - keeps only the home page (the v2 playlist): drops the v1 archive, the track and
+ *    credits pages (their links need the real domain), the RSC payloads for client-side
+ *    navigation, the 404 route, robots,
  *    sitemap and the build-id manifests.
  *
  * Run it through `npm run export:preview`, which also builds with
@@ -26,7 +27,7 @@ const out = path.join(path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 
 const routeOnly = (entry) =>
   (entry.startsWith("_") && entry !== "_next") ||
-  ["404.html", "track", "robots.txt", "sitemap.xml"].includes(entry) ||
+  ["404.html", "track", "v1", "v1.html", "credits", "credits.html", "robots.txt", "sitemap.xml"].includes(entry) ||
   entry.endsWith(".txt");
 for (const entry of await readdir(out)) {
   if (routeOnly(entry)) await rm(path.join(out, entry), { recursive: true });

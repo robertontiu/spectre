@@ -1,0 +1,614 @@
+{
+ "extends": "base",
+ "engine_genre": "trance",
+ "_about": "Check settings of docs/genres/trance/*.md ('Checks needed' tables, overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. Genre checks: engine/checks/genre_electronic.py.",
+ "_targets": {
+  "era": {
+   "2015-2017 (and the modern period pooled)": "trance_2015",
+   "2018-2026, the new school and the bleeding edge (measured 2018-2021, extrapolated 2022-2026)": "trance_2018"
+  },
+  "by_strand": {
+   "progressive": "trance_2018",
+   "mainfloor": "trance_2018",
+   "hard": "trance_2018",
+   "melodic_techno": "trance_2018",
+   "era_2015": "trance_2015"
+  },
+  "default": "trance_2015",
+  "note": "from engine/genres.json trance era_targets and master_by_strand (read by the master and spectrum.target_dev through engine_genre)"
+ },
+ "checks": {
+  "brief.fields": [
+   "error",
+   {
+    "strands": [
+     "era_2015",
+     "mainfloor",
+     "progressive",
+     "hard",
+     "melodic_techno"
+    ],
+    "values": {
+     "cut": [
+      "extended",
+      "radio"
+     ]
+    }
+   },
+   "brief.md R1: strand from the list; cut extended or radio (strand_detail: brief.strand_detail)"
+  ],
+  "brief.in_genre_range": [
+   "error",
+   {
+    "tempo_classes": [
+     [
+      136,
+      140
+     ]
+    ],
+    "length": "3:00-7:30"
+   },
+   "brief.md R2: the strand's tempo (no strand or era_2015: 136-140; the others in their blocks); the length here covers both cuts, brief.cut_length reads the cut's own range. A strand_detail tempo outside its host strand's range (raw from 120, deep 120-128) takes a deviation entry for tempo_proposed"
+  ],
+  "harmony.phrase_grid": [
+   "warn",
+   {
+    "unit": 4
+   },
+   "harmony.md R1: chord loops of 4 or 8 bars"
+  ],
+  "clarity.role_empty": [
+   "error",
+   {
+    "core": [
+     "sub"
+    ]
+   },
+   "palette.md R2: role sub where bass sounds"
+  ],
+  "clarity.low_end_owner": [
+   "warn",
+   {
+    "sub_hz": 150,
+    "min_down_db": 12
+   },
+   "palette.md R2, parts.md R1: sub line 150 Hz; 12 dB hand-tuned"
+  ],
+  "spectrum.target_dev": [
+   "warn",
+   {
+    "region_db": 4,
+    "window_hz": [
+     50,
+     80
+    ],
+    "window_db": [
+     -4,
+     4
+    ],
+    "window_abs_db": [
+     5,
+     9
+    ]
+   },
+   "mix.md R3: within ±4 dB of the target per region and at 50-80 Hz; there the mean third octave lies +5 to +9 dB against 1 kHz"
+  ],
+  "mix.low_end_mono": [
+   "error",
+   {
+    "below_hz": 120,
+    "min_corr": 0.9
+   },
+   "mix.md R4"
+  ],
+  "master.limiter_gr": [
+   "warn",
+   {
+    "normal_db": 3
+   },
+   "master.md R2: 3 dB (error in `hard`: its strand block)"
+  ],
+  "groove.four_on_floor": [
+   "error",
+   null,
+   "groove.md R1"
+  ],
+  "groove.kick_slot_clear": [
+   "error",
+   null,
+   "groove.md R2"
+  ],
+  "groove.tempo_constant": [
+   "error",
+   null,
+   "groove.md R3; form.md R5"
+  ],
+  "melody.theme_length": [
+   "warn",
+   {
+    "bars": [
+     8,
+     16
+    ]
+   },
+   "melody.md R1"
+  ],
+  "palette.kick_tuning": [
+   "error",
+   {
+    "range_hz": [
+     45,
+     60
+    ],
+    "on": "scale"
+   },
+   "palette.md R1: 45-60 Hz on a scale tone (the EQ clause reads in mix.eq_extreme)"
+  ],
+  "palette.motion_declared": [
+   "error",
+   {
+    "roles": [
+     "lead",
+     "pad"
+    ]
+   },
+   "palette.md R3"
+  ],
+  "form.dj_ends": [
+   "error",
+   {
+    "bars": [
+     16,
+     32
+    ],
+    "roles": [
+     "kick",
+     "sub",
+     "bass",
+     "hats",
+     "hat",
+     "perc",
+     "clap",
+     "snare",
+     "ride",
+     "drums"
+    ],
+    "intro_second_half_roles": [
+     "lead",
+     "pad",
+     "arp",
+     "pluck"
+    ],
+    "by_cut": {
+     "radio": {
+      "dj": false,
+      "intro_max_bars": 8
+     }
+    }
+   },
+   "form.md R1: extended DJ ends with drums and bass (a filtered theme hint in the intro's second half); radio intro at most 8 bars"
+  ],
+  "form.break_routine": [
+   "error",
+   {
+    "breakdown_bars": [
+     16,
+     64
+    ],
+    "build_bars": [
+     8,
+     16
+    ],
+    "drop_min_bars": 32,
+    "exempt_detail": [
+     "hypnotic"
+    ],
+    "by_cut": {
+     "radio": {
+      "breakdown_bars": [
+       16,
+       24
+      ],
+      "build_bars": [
+       8,
+       8
+      ]
+     }
+    }
+   },
+   "form.md R2"
+  ],
+  "form.radio_shape": [
+   "warn",
+   {
+    "first_drop_s": [
+     40,
+     65
+    ],
+    "drops": 2,
+    "breakdowns": 1
+   },
+   "form.md R3"
+  ],
+  "detail.build_gap": [
+   "warn",
+   {
+    "beats": [
+     1,
+     8
+    ]
+   },
+   "detail.md R1: a gap of 1 beat to 2 bars, or a declared widening"
+  ],
+  "performance.grid_locked": [
+   "error",
+   {
+    "max_ms": {
+     "kick": 1,
+     "bass": 1,
+     "sub": 1,
+     "clap": 1,
+     "hats": 1,
+     "hat": 1,
+     "lead": 5,
+     "*": null
+    }
+   },
+   "performance.md R1"
+  ],
+  "performance.statement_contrast": [
+   "warn",
+   {
+    "min": 2
+   },
+   "performance.md R2; hand-tuned"
+  ],
+  "performance.timing_feel": [
+   "off",
+   null,
+   "performance.md: performance.general.R2 off; a grid-tight genre"
+  ],
+  "mix.clap_level": [
+   "error",
+   {
+    "under_db": [
+     6,
+     10
+    ]
+   },
+   "mix.md R1: error if the clap peaks above the kick, warn outside 6-10 dB (soft)"
+  ],
+  "mix.sidechain_present": [
+   "warn",
+   {
+    "roles": [
+     "bass",
+     "pad",
+     "chords"
+    ]
+   },
+   "mix.md R2"
+  ],
+  "master.loud_section": [
+   "warn",
+   {
+    "band": [
+     -9.0,
+     -7.5
+    ]
+   },
+   "master.md R1; band edges hand-tuned"
+  ],
+  "brief.strand_detail": [
+   "error",
+   {
+    "details": {
+     "uplifting": {
+      "strands": [
+       "mainfloor"
+      ],
+      "tempo": [
+       138,
+       142
+      ]
+     },
+     "vocal": {
+      "strands": [
+       "mainfloor"
+      ],
+      "tempo": [
+       136,
+       140
+      ]
+     },
+     "tech": {
+      "strands": [
+       "mainfloor"
+      ],
+      "tempo": [
+       140,
+       145
+      ]
+     },
+     "raw": {
+      "strands": [
+       "hard"
+      ],
+      "tempo": [
+       120,
+       160
+      ]
+     },
+     "deep": {
+      "strands": [
+       "melodic_techno"
+      ],
+      "tempo": [
+       120,
+       128
+      ]
+     },
+     "hypnotic": {
+      "strands": null,
+      "tempo": null
+     }
+    }
+   },
+   "brief.md strand table: the details of each strand and their tempi; hypnotic has no measured tempo"
+  ],
+  "brief.cut_length": [
+   "error",
+   {
+    "cuts": {
+     "extended": "6:00-7:30",
+     "radio": "3:00-4:00"
+    }
+   },
+   "brief.md R1, R2; form.md R2: extended 6:00-7:30, radio 3:00-4:00"
+  ]
+ },
+ "steps": {
+  "groove": {
+   "groove.four_on_floor": [
+    "error",
+    null,
+    "groove.md R1"
+   ],
+   "groove.kick_slot_clear": [
+    "error",
+    null,
+    "groove.md R2"
+   ],
+   "groove.tempo_constant": [
+    "error",
+    null,
+    "groove.md R3"
+   ],
+   "clarity.masked_share": [
+    "warn",
+    {
+     "bass_max": 0.45
+    },
+    "groove.md R4: bass against kick 45%; hand-tuned"
+   ],
+   "bass.follows_chart": [
+    "warn",
+    {
+     "share": 0.9
+    },
+    "groove.md groove.general.R9: 90%; hand-tuned"
+   ]
+  },
+  "melody": {
+   "melody.theme_length": [
+    "warn",
+    null,
+    "melody.md R1"
+   ]
+  },
+  "palette": {
+   "palette.kick_tuning": [
+    "error",
+    null,
+    "palette.md R1"
+   ],
+   "palette.motion_declared": [
+    "error",
+    null,
+    "palette.md R3"
+   ]
+  },
+  "form": {
+   "form.dj_ends": [
+    "error",
+    null,
+    "form.md R1"
+   ],
+   "form.break_routine": [
+    "error",
+    null,
+    "form.md R2"
+   ],
+   "form.radio_shape": [
+    "warn",
+    null,
+    "form.md R3"
+   ],
+   "groove.tempo_constant": [
+    "error",
+    null,
+    "form.md R5"
+   ],
+   "tension.respiro_rise": [
+    "warn",
+    null,
+    "form.md R4: warn at Form, error after Detail"
+   ]
+  },
+  "detail": {
+   "detail.build_gap": [
+    "warn",
+    null,
+    "detail.md R1"
+   ]
+  },
+  "performance": {
+   "performance.grid_locked": [
+    "error",
+    null,
+    "performance.md R1"
+   ],
+   "performance.statement_contrast": [
+    "warn",
+    null,
+    "performance.md R2"
+   ]
+  },
+  "mix": {
+   "mix.clap_level": [
+    "error",
+    null,
+    "mix.md R1"
+   ],
+   "mix.sidechain_present": [
+    "warn",
+    null,
+    "mix.md R2"
+   ]
+  },
+  "master": {
+   "master.loud_section": [
+    "warn",
+    null,
+    "master.md R1"
+   ]
+  },
+  "brief": {
+   "brief.strand_detail": [
+    "error",
+    null,
+    "brief.md strand table"
+   ],
+   "brief.cut_length": [
+    "error",
+    null,
+    "brief.md R1, R2"
+   ]
+  }
+ },
+ "strands": {
+  "mainfloor": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        136,
+        145
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the mainfloor strand's tempo 136-145"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -8.2,
+       -7.0
+      ]
+     },
+     "reason": "master.md R1: the strand's band (mainfloor)"
+    }
+   }
+  },
+  "progressive": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        128,
+        138
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the progressive strand's tempo 128-138"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -9.0,
+       -7.8
+      ]
+     },
+     "reason": "master.md R1: the strand's band (progressive)"
+    }
+   }
+  },
+  "hard": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        142,
+        158
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the hard strand's tempo 142-158"
+    },
+    "master.limiter_gr": {
+     "severity": "error",
+     "reason": "master.md R2: error in hard"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -8.2,
+       -6.5
+      ]
+     },
+     "reason": "master.md R1: the strand's band (hard)"
+    }
+   }
+  },
+  "melodic_techno": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        124,
+        126
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the melodic_techno strand's tempo 124-126"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -11.5,
+       -9.2
+      ]
+     },
+     "reason": "master.md R1: the strand's band (melodic_techno)"
+    }
+   }
+  },
+  "era_2015": {
+   "checks": {
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -9.0,
+       -7.5
+      ]
+     },
+     "reason": "master.md R1: the strand's band (era_2015)"
+    }
+   }
+  }
+ }
+}

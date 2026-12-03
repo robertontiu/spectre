@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A/B of the dynamic mastering path (`dynamics` keep, 2026-11-26; docs/MASTERING.md "Dynamics") on session 015
+"""A/B of the dynamic mastering path (`dynamics` keep, 2026-11-26; docs/agents/mastering.md "Dynamics") on session 015
 "Again, Again": the same premaster through `master.py --genre chamberscore` with `--dynamics normal` (the glue,
 multiband and soft clipper every master had) and `--dynamics keep` (the chamberscore default since 2026-11-26),
 same target, loudness and true peak. Writes a 45 s excerpt of each (mp3) and the short-term loudness of both whole

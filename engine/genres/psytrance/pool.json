@@ -1,0 +1,82 @@
+{
+ "genre": "psytrance",
+ "_about": "The psytrance pool (docs/genres/psytrance/palette.md; librarian: docs/v2/instrument-research.md, psytrance). Every electronic role is an own-synth definition (engine/bank.json `synth.*`): the librarian found no drum-machine or synth sample set with a clean licence, and rates synthesis the right source for every electronic role. One accent is sampled, rated positive (2026-12-01), own synth as `fallback`: darbuka (perc.darbuka.vcsl); the jaw harp plays (jawharp.freepats) but could not be measured and stays under `wanted`. A role filled by an own-synth definition renders as that engine instrument (engine/bank.py), so a track may name the role or the engine type directly; the pool names the sound the genre doc describes and its preset defaults. Layered kicks (a `kit` definition with one piece per layer) and per-strand variants (distorted kicks, 6-bit hats) are set on the track, not here. The kick is the `kicksub` + `kickpunch` + `kickclick` stack of palette.md, one kit piece per layer; the bass is `trancebass` with its own sub on (there is no `sub` role, palette.psytrance.R2).",
+ "instruments": [
+  {
+   "role": "kick",
+   "def": "synth.psykick"
+  },
+  {
+   "role": "bass",
+   "def": "synth.trancebass",
+   "override": {
+    "synth": {
+     "sub": 0.85
+    }
+   }
+  },
+  {
+   "role": "lead",
+   "def": "synth.acid"
+  },
+  {
+   "role": "acid",
+   "def": "synth.acid"
+  },
+  {
+   "role": "fm",
+   "def": "synth.fmgrowl"
+  },
+  {
+   "role": "stab",
+   "def": "synth.polysynth"
+  },
+  {
+   "role": "pad",
+   "def": "synth.supersaw",
+   "override": {
+    "synth": {
+     "model": 2
+    }
+   }
+  },
+  {
+   "role": "hats",
+   "def": "synth.metalhat"
+  },
+  {
+   "role": "drum_machine",
+   "def": "synth.drummachine909"
+  },
+  {
+   "role": "fx",
+   "def": "synth.zap"
+  },
+  {
+   "role": "riser",
+   "def": "synth.whoosh"
+  },
+  {
+   "role": "seasoning",
+   "def": "synth.bell"
+  },
+  {
+   "role": "darbuka",
+   "def": "perc.darbuka.vcsl",
+   "fallback": "synth.darbukakit"
+  }
+ ],
+ "wanted": [
+  {
+   "role": "perc",
+   "why": "weak",
+   "note": "ethnic percussion accents: the darbuka is now a pool role (vcsl, rated positive against FreePats' darbuka recordings: doum 5.69 dB against the own 17.62, tek 6.95 against 21.63; blind phrases picked it). Congas and bongos: vcsl congas (perc.congas.vcsl) rated weak: 9.17 dB from the conga references against the own conga's 7.57, the blind phrase went to the own synth (5.54 against 7.18); vcsl bongos (perc.bongos.vcsl) weak: closer on single hits (6.42 dB, own bongo 13.14) but the blind phrase went to the own synth (5.38 against 6.79). The references are the recordings the own `conga` and `bongo` were fitted to, which favours them (librarian, 2026-12-01). freepats_world_perc and gogodze1 not tried"
+  },
+  {"role": "jaw_harp", "why": "weak", "note": "freepats_misc's jaw harp (jawharp.freepats, CC0) is in the bank and plays: one Nivkh jaw harp, 48 recorded strokes on 48 keys (the key picks the stroke, not a pitch), one dynamic, a field recording. Not rated positive: no legal reference recording of a jaw harp was found and there is no own model to A/B with, so it could not be measured. It is the only clean-licence jaw harp found (librarian, 2026-12-01)"},
+  {
+   "role": "vocal",
+   "why": "missing",
+   "note": "spoken samples and chants (palette.md role `vocal`): the own wordless `vox2` (pure synthesis) or a chopped print; no definition here"
+  }
+ ]
+}

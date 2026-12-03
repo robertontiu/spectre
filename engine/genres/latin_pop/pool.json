@@ -1,0 +1,75 @@
+{
+ "genre": "latin_pop",
+ "_about": "The Latin pop pool (docs/genres/latin_pop/palette.md; librarian: docs/v2/instrument-research.md, latin_pop row). Sampled where the librarian rated the candidate positive (V2 8.4: by measurement, or by hand with the reason; the numbers are each library's `bank.ratings` in engine/third_party.json, 2026-12-01), with the own synth as `fallback`: piano_montuno (piano.grand.headroom), bass (bass.electric.growlybass), trombones (trombone.vsco.sus), flute (flute.vsco), strings (strings.ensemble.vsco), cowbell (perc.cowbells.vcsl), shaker (perc.shaker.vcsl), nylon_guitar (guitar.nylon.freepats). Own synths: baby_bass, trumpets, pad, pluck, kit, accordion, congas, bongos (the requinto, the güira and the dembow machine are own synth types played directly; the vcsl congas and bongos and the sampled trumpet section rated weak). The weak, unmeasured and missing candidates are under `wanted` with the measured reason or the search.",
+ "instruments": [
+  {"role": "piano_montuno", "def": "piano.grand.headroom", "fallback": "synth.piano"},
+  {"role": "bass", "def": "bass.electric.growlybass", "fallback": "synth.ebass"},
+  {
+   "role": "baby_bass",
+   "def": "synth.upright"
+  },
+  {
+   "role": "trumpets",
+   "def": "synth.brass",
+   "override": {
+    "synth": {
+     "section": "trumpets",
+     "players": 2
+    }
+   }
+  },
+  {"role": "trombones", "def": "trombone.vsco.sus", "fallback": "synth.brass", "override": {"synth": {"section": "trombones", "players": 2}}},
+  {"role": "flute", "def": "flute.vsco", "fallback": "synth.woodwind", "override": {"synth": {"instrument": "flute"}}},
+  {"role": "strings", "def": "strings.ensemble.vsco", "fallback": "synth.strings"},
+  {
+   "role": "pad",
+   "def": "synth.pad"
+  },
+  {
+   "role": "pluck",
+   "def": "synth.pluck"
+  },
+  {
+   "role": "kit",
+   "def": "synth.kit"
+  },
+  {
+   "role": "accordion",
+   "def": "synth.accordion"
+  },
+  {
+   "role": "cowbell",
+   "def": "perc.cowbells.vcsl",
+   "fallback": "synth.cowbellkit"
+  },
+  {
+   "role": "shaker",
+   "def": "perc.shaker.vcsl",
+   "fallback": "synth.shakerkit"
+  },
+  {"role": "nylon_guitar", "def": "guitar.nylon.freepats", "fallback": "synth.acguitar"},
+  {"role": "congas", "def": "synth.conga"},
+  {"role": "bongos", "def": "synth.bongo"}
+ ],
+ "wanted": [
+  {
+   "role": "hand_percussion",
+   "why": "weak",
+   "note": "congas, bongós, timbales: vcsl congas (perc.congas.vcsl) rated weak: 9.17 dB from the conga references against the own conga's 7.57, the blind phrase went to the own synth (5.54 against 7.18); vcsl bongos (perc.bongos.vcsl) weak: closer on single hits (6.42 dB, own bongo 13.14) but the blind phrase went to the own synth (5.38 against 6.79). The references are the recordings the own `conga` and `bongo` were fitted to, which favours them (librarian, 2026-12-01). The own `bongo` and `conga` types are played directly. Timbales: no candidate (vcsl has none; virtuosity_drums, freepats_world_perc not tried for them)"
+  },
+  {
+   "role": "small_percussion",
+   "why": "weak",
+   "note": "güira, güiro, claves, cowbell, maracas: cowbell and shaker are now pool roles (vcsl, rated positive: cowbell 3.94 dB against the own 11.34, shaker 9.87 against 15.82). measured 2026-12-01 (vcsl, no own instrument to A/B with; Iowa MIS and Philharmonia references): claves weak (perc.claves.vcsl, 6.91 dB, decay -57 dB/s against the references' -10), güiro weak (perc.guiro.vcsl, 5.43 dB, the scrape's rise 0.43 s against 0.13 s), cabasa weak (perc.cabasa.vcsl, 14.9 dB against two Philharmonia phrases), tambourine weak (perc.tambourine.vcsl, 10.7 dB). The definitions exist and play; none is rated positive. Güira and maracas: no vcsl samples; freepats_world_perc (maracas) not tried"
+  },
+  {
+   "role": "dembow_machine",
+   "why": "missing",
+   "note": "librarian (docs/v2/instrument-research.json `pools`): own synth only (the `808` type and kit pieces, played directly)"
+  },
+  {"role": "baby_bass", "why": "weak", "note": "ergo_eub (bass.eub.ergo.pizz, an electric upright) rated weak: against the Iowa MIS pizzicato references it ties the own `upright` on single notes (11.61 dB, own 10.66) and loses the blind phrase (10.68 against 5.27). The reference is an acoustic double bass, the recordings the own upright was fitted to, not a baby bass: no legal recording of an Ampeg Baby Bass was found. meatbass (bass.upright.meatbass.pizz) is rated positive as an upright bass, not as a baby bass. The own `upright` stays (librarian, 2026-12-01)"},
+  {"role": "bass", "why": "weak", "note": "growlybass (bass.electric.growlybass, a Jazz Bass recorded direct) fills the role, rated positive by measurement: 14.55 dB from the reference against the own ebass's 20.76, blind phrase 13.56 against 18.90. The only legal reference found is the other candidate's raw samples (FreePats Finger Bass YR, a second DI'd electric bass, E1-E2), so both numbers are large and the rating says only that the sampled bass is the nearer of the two to a recorded electric bass. freepats_ebass rated negative: twelve samples, nothing above A2. black_blue_basses not tried (librarian, 2026-12-01)"},
+  {"role": "trumpets", "why": "weak", "note": "vsco2ce (definition trumpet.vsco.open) rated weak as a section: one solo trumpet against the own multi-player section, 5.30 dB against the Iowa MIS and Philharmonia references (own section 6.70), blind phrase the same, but its rise (0.33 s) fails the envelope measure against the section synth. No section recordings exist under an allowed licence: a section is several tracks of the solo definition, or the own synth"},
+  {"role": "accordion", "why": "weak", "note": "freepats_accordion (definition accordion.hn, Button Accordion HN, CC0) rated weak: closer than the own accordion to a General MIDI accordion preset's notes (3.46 dB against 4.25) and the blind phrase picked it (8.19 against 9.95), but the measure fails on the attack (62 ms against the preset's 162 ms, own 160 ms); one dynamic, looped, 18-24 cents flat on three notes. No legal recording of an accordion could be fetched as the reference, which is the weak point of this rating. musescore_general is a GM preset, ranked under it. The own accordion stays (mexicano strand)"}
+ ]
+}

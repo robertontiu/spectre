@@ -43,6 +43,15 @@ const cultureRank = (g: string) => CULTURE_RANK[g] ?? 0;
 
 export type Family = (typeof FAMILIES)[number];
 
+/**
+ * Which playlist a track belongs to. "v1": the tracks made with the v1 workflow (one producer,
+ * `project.json`), kept as an archive at /v1 and /v1/<slug>. "v2": tracks from the v2 step
+ * workflow (a session with `v2.json`), the playlist at the root, each at /track/<slug>.
+ * `tools/upload_track.py` writes it when a track is first published.
+ */
+export const ERAS = ["v1", "v2"] as const;
+export type Era = (typeof ERAS)[number];
+
 /** The family's URL value for `?genre=`, e.g. "hip-hop". */
 export const familySlug = (f: Family) => f.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
@@ -70,6 +79,8 @@ export type Track = {
    * key prefix in the S3 bucket, `<uuid>/rendition.mp3` (the master) and `<uuid>/log.md`.
    */
   uuid: string;
+  /** The playlist it is in: "v1" (the archive under /v1) or "v2" (the root playlist). */
+  era: Era;
   artist: string;
   title: string;
   /**
@@ -118,11 +129,18 @@ function checkCredits(id: string, credits: unknown): Credit[] | undefined {
 }
 
 /**
- * JSON imports type strings as `string`, so `family` and `credits` are checked here: a track
- * whose family is not in `FAMILIES`, or whose credits are malformed, stops the build (every
+ * JSON imports type strings as `string`, so `era`, `family` and `credits` are checked here: a
+ * track whose era is not in `ERAS`, whose family is not in `FAMILIES`, or whose credits are
+ * malformed, stops the build (every
  * page imports this list while prerendering).
  */
-function checkTrack(t: Omit<Track, "family" | "credits"> & { family: string; credits?: unknown }): Track {
+function checkTrack(
+  t: Omit<Track, "family" | "credits" | "era"> & { family: string; credits?: unknown; era?: unknown },
+): Track {
+  const era = ERAS.find((e) => e === t.era);
+  if (!era) {
+    throw new Error(`data/tracks.json: track ${t.id} has era ${JSON.stringify(t.era)}, not one of ${ERAS.join(", ")}`);
+  }
   const family = FAMILIES.find((f) => f === t.family);
   if (!family) {
     throw new Error(
@@ -131,14 +149,15 @@ function checkTrack(t: Omit<Track, "family" | "credits"> & { family: string; cre
   }
   const { credits: raw, ...rest } = t;
   const credits = checkCredits(t.id, raw);
-  return credits ? { ...rest, family, credits } : { ...rest, family };
+  return credits ? { ...rest, era, family, credits } : { ...rest, era, family };
 }
 
 /**
  * Every track in the playlist's order: grouped by family in `FAMILIES` order, then by genre in
  * `GENRE_ORDER` within a family, then by `CULTURE_RANK` (more globally popular cultures first),
  * newest first otherwise (the higher session number first). The player's queue
- * and a filtered view follow this order, so a filtered view is newest first.
+ * and a filtered view follow this order, so a filtered view is newest first. Both eras;
+ * each playlist takes its own with `eraTracks`.
  */
 export const tracks: readonly Track[] = data
   .map(checkTrack)
@@ -153,3 +172,6 @@ export const tracks: readonly Track[] = data
 /** The families that have at least one track, in `FAMILIES` order. */
 export const familiesInUse = (list: readonly Track[]): Family[] =>
   FAMILIES.filter((f) => list.some((t) => t.family === f));
+
+/** One playlist's tracks, in the playlist's order: "v2" at the root, "v1" under /v1. */
+export const eraTracks = (era: Era): readonly Track[] => tracks.filter((t) => t.era === era);

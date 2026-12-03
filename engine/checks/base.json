@@ -1,0 +1,2322 @@
+{
+ "_about": "The shared base of the check registry (engine/checks/, docs/V2.md 6 and 12; tables in docs/steps/*.md 'Checks needed'). Per check: steps, severity (error | warn | off), params (primary: the one a bare value sets), threshold source (hand-tuned values say so), rules, what. `steps`: per-step settings of the base. A genre extends this in engine/genres/<genre>/checks.json (engine/checks/config.py). Built-in checks run in engine/v2/session.py.",
+ "checks": {
+  "scope.layer_ownership": {
+   "steps": [
+    "*"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "V2 5",
+   "rules": [],
+   "what": "a step changed only its own layers",
+   "builtin": true
+  },
+  "ledger.block_shape": {
+   "steps": [
+    "*"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "V2 4",
+   "rules": [],
+   "what": "one new ledger block of the fixed shape under the cap",
+   "builtin": true
+  },
+  "brief.fields": {
+   "steps": [
+    "brief"
+   ],
+   "severity": "error",
+   "params": {
+    "required": [
+     "feeling",
+     "wrong_feelings",
+     "genre",
+     "strand",
+     "lead_mode",
+     "ensemble",
+     "length",
+     "tempo_proposed",
+     "key_proposed",
+     "references",
+     "constraints"
+    ],
+    "wrong_feelings_min": 2,
+    "strands": null,
+    "constraints_lines": null,
+    "ensemble": null,
+    "metres": null
+   },
+   "source": "V2 2.1 and 9; 'at least 2' hand-tuned; metre and tempo_plan are optional fields, checked for form when present",
+   "rules": [
+    "brief.general.R1",
+    "brief.general.R2",
+    "brief.general.R16",
+    "brief.general.R17"
+   ],
+   "what": "every brief field present and well-formed; a stated metre or tempo plan parses"
+  },
+  "brief.in_genre_range": {
+   "steps": [
+    "brief"
+   ],
+   "severity": "error",
+   "params": {
+    "tempo": null,
+    "tempo_classes": null,
+    "length": null,
+    "length_by_strand": null
+   },
+   "source": "each genre's measured ranges (engine/genres.json tempo and length, or the genre's checks.json)",
+   "rules": [
+    "brief.general.R4"
+   ],
+   "what": "tempo_proposed and length inside the genre's ranges, or a matching deviation"
+  },
+  "ledger.tempo_key_lock": {
+   "steps": [
+    "brief",
+    "harmony",
+    "melody",
+    "groove",
+    "loop"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "V2 2.1",
+   "rules": [
+    "brief.general.R5",
+    "groove.general.R11",
+    "harmony.general.R7",
+    "loop.general.R6",
+    "melody.general.R20"
+   ],
+   "what": "tempo and key locked first in the block of the workflow's first musical step, not before"
+  },
+  "palette.in_pool": {
+   "steps": [
+    "palette"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "V2 8.2, 12",
+   "rules": [
+    "palette.general.R1"
+   ],
+   "what": "every instrument in the genre's pool.json, resolving to a bank entry with an allowed licence"
+  },
+  "palette.roles_declared": {
+   "steps": [
+    "palette"
+   ],
+   "severity": "error",
+   "params": {
+    "extra": null,
+    "forbidden": null,
+    "counts": null
+   },
+   "source": "docs/steps/SOURCES.md; the shared vocabulary is engine/eqmaps.json _roles and _role_aliases. Calibrated 2026-12-01 on sessions 016-027: accepting only the genre map's rows failed 5 of 12 (perc, bells, texture in maps without those rows); those are now a warn",
+   "rules": [
+    "palette.general.R2"
+   ],
+   "what": "every track has a role from the shared vocabulary or the genre's map; forbidden roles and role counts where the genre sets them"
+  },
+  "palette.lead_bite": {
+   "steps": [
+    "palette"
+   ],
+   "severity": "warn",
+   "params": {
+    "max_under_db": 12,
+    "lo_hz": 700,
+    "hi_hz": 4000
+   },
+   "source": "hand-tuned",
+   "rules": [
+    "palette.general.R6"
+   ],
+   "what": "lead stem level at 700 Hz-4 kHz against its strongest third-octave band",
+   "primary": "max_under_db"
+  },
+  "palette.chorus_swing": {
+   "steps": [
+    "palette"
+   ],
+   "severity": "warn",
+   "params": {
+    "max_cents": 15,
+    "roles": [
+     "lead",
+     "vocal",
+     "guitar",
+     "acoustic",
+     "keys",
+     "pluck",
+     "strings",
+     "brass"
+    ]
+   },
+   "source": "the swing is computed (a swept delay bends its copy by 1200 log2(1 + 2 pi rate x sweep)) and fitted to measurement of the engine's chorus; 15 cents hand-tuned (retro 030 G9: +-33-40 heard as out of tune, the guitar's own samples within 3)",
+   "rules": [
+    "palette.general.R21"
+   ],
+   "what": "per track of a pitched lead or chord role: every chorus's wet pitch swing in cents (fx chorus: depth x 10 ms sweep; the cleanguitar amp's own chorus)",
+   "primary": "max_cents"
+  },
+  "clarity.role_empty": {
+   "steps": [
+    "palette",
+    "parts",
+    "mix"
+   ],
+   "severity": "error",
+   "params": {
+    "core": null
+   },
+   "source": "docs/steps/SOURCES.md 2; core roles per genre (engine/eqmaps.json)",
+   "rules": [
+    "palette.general.R3",
+    "parts.general.R6",
+    "mix.general.R3"
+   ],
+   "what": "a core role with no source in a peak section",
+   "primary": "core"
+  },
+  "clarity.stack_overlap": {
+   "steps": [
+    "palette"
+   ],
+   "severity": "warn",
+   "params": {
+    "share": 0.35,
+    "max_layers": 1
+   },
+   "source": "hand-tuned",
+   "rules": [
+    "palette.general.R4"
+   ],
+   "what": "layers of one stack over the share in the same region"
+  },
+  "clarity.low_end_owner": {
+   "steps": [
+    "palette"
+   ],
+   "severity": "warn",
+   "params": {
+    "sub_hz": 150,
+    "min_down_db": 12,
+    "low_roles": [
+     "bass",
+     "sub",
+     "upper-bass",
+     "808",
+     "kick"
+    ],
+    "kick_under_bass_db": null
+   },
+   "source": "sources name the principle; values hand-tuned",
+   "rules": [
+    "palette.general.R5"
+   ],
+   "what": "energy below the sub line of stems whose role is not a low-end role",
+   "primary": "min_down_db"
+  },
+  "ring.tone": {
+   "steps": [
+    "palette",
+    "groove",
+    "mix"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "docs/steps/SOURCES.md 4c, calibrated (listen --ring)",
+   "rules": [
+    "palette.general.R7",
+    "groove.general.R7",
+    "mix.general.R8"
+   ],
+   "what": "persistent narrowband tones (listen --ring flags)"
+  },
+  "phone.top_end": {
+   "steps": [
+    "palette",
+    "detail",
+    "mix",
+    "master"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "MANUAL.md; docs/steps/SOURCES.md (S3) (listen --phone)",
+   "rules": [
+    "palette.general.R8",
+    "detail.general.R7",
+    "mix.general.R8",
+    "master.general.R8"
+   ],
+   "what": "top end and hiss against the genre curve on a phone speaker model"
+  },
+  "harmony.chart_complete": {
+   "steps": [
+    "harmony"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "V2 2.1",
+   "rules": [
+    "harmony.general.R1"
+   ],
+   "what": "every bar of each declared section form covered; key and mode per section; lengths sum"
+  },
+  "harmony.symbols_valid": {
+   "steps": [
+    "harmony"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "MANUAL.md",
+   "rules": [
+    "harmony.general.R2"
+   ],
+   "what": "every symbol parses with the engine's chord parser"
+  },
+  "harmony.no_voicings": {
+   "steps": [
+    "harmony"
+   ],
+   "severity": "error",
+   "params": {
+    "bass_voice": null
+   },
+   "source": "V2 2.1",
+   "rules": [
+    "harmony.general.R3"
+   ],
+   "what": "no octave-specific chords, per-instrument fields or notes in the harmony layer; one monophonic bass voice where the genre's bass home is Harmony"
+  },
+  "harmony.rhythm": {
+   "steps": [
+    "harmony"
+   ],
+   "severity": "error",
+   "params": {
+    "strong": [
+     0,
+     8
+    ],
+    "onset_share": 1.0,
+    "max_changes_per_bar": 2,
+    "strong_by_metre": null
+   },
+   "source": "sourced tendency, hand-tuned values; in a metre other than 4/4 the strong positions are the metre's group starts",
+   "rules": [
+    "harmony.general.R4"
+   ],
+   "what": "unmarked chord onsets on strong positions (error); changes per bar (warn)",
+   "primary": "max_changes_per_bar"
+  },
+  "harmony.phrase_grid": {
+   "steps": [
+    "harmony"
+   ],
+   "severity": "warn",
+   "params": {
+    "unit": 4
+   },
+   "source": "hand-tuned",
+   "rules": [
+    "harmony.general.R5"
+   ],
+   "what": "each section form's bar count a multiple of the phrase unit",
+   "primary": "unit"
+  },
+  "melody.chord_fit": {
+   "steps": [
+    "harmony",
+    "melody",
+    "performance"
+   ],
+   "severity": "warn",
+   "params": {
+    "share": 0.7,
+    "strong": [
+     0,
+     8
+    ],
+    "tensions": null,
+    "strong_by_metre": null
+   },
+   "source": "hand-tuned; allowed tensions per quality hand-tuned. Sessions 016-027 (2026-12-01): the 9 measurable tracks reach 0.73-0.97, none under 0.70",
+   "rules": [
+    "harmony.general.R6",
+    "melody.general.R4",
+    "performance.general.R9"
+   ],
+   "what": "strong-beat notes that are chord tones or allowed tensions",
+   "primary": "share"
+  },
+  "melody.range": {
+   "steps": [
+    "melody"
+   ],
+   "severity": "error",
+   "params": {
+    "lo": null,
+    "hi": null,
+    "span": 19
+   },
+   "source": "pool definitions; span hand-tuned",
+   "rules": [
+    "melody.general.R1"
+   ],
+   "what": "notes inside the lead's range (error); span (warn)",
+   "primary": "span"
+  },
+  "melody.interval_profile": {
+   "steps": [
+    "melody"
+   ],
+   "severity": "warn",
+   "params": {
+    "steps_min": 0.5,
+    "over_octave_max": 0.03
+   },
+   "source": "sourced tendency, hand-tuned values. Sessions 016-027 (2026-12-01): 5 of 12 reach 0.5; the four control runs measure 0.40-0.46 with solos counted: stays a warn, not calibrated",
+   "rules": [
+    "melody.general.R2"
+   ],
+   "what": "share of 0-2 semitone intervals; share over 12"
+  },
+  "melody.leap_recovery": {
+   "steps": [
+    "melody"
+   ],
+   "severity": "warn",
+   "params": {
+    "share": 0.7,
+    "leap": 7
+   },
+   "source": "von Hippel & Huron; value hand-tuned. Sessions 016-027 (2026-12-01): 7 of 10 measurable tracks reach 0.8-1.0 (all jazz and trance); 018-020 measure 0-0.58",
+   "rules": [
+    "melody.general.R3"
+   ],
+   "what": "leaps into the outer third followed by motion toward the median",
+   "primary": "share"
+  },
+  "melody.phrase_rests": {
+   "steps": [
+    "melody"
+   ],
+   "severity": "error",
+   "params": {
+    "max_bars": 8,
+    "rest16": 4,
+    "given_exempt": true
+   },
+   "source": "hand-tuned (the v1 runs-of-notes check). Sessions 016-027 (2026-12-01): the four control runs measure 8.0, 8.0, 7.9, 2.4 bars (the limit does not separate the weakest run; performance.breath does); four published v1 tracks exceed it (11-40 bars, arps and solos counted as lead): not calibrated",
+   "rules": [
+    "melody.general.R5"
+   ],
+   "what": "longest run without a rest of the minimum length, in bars",
+   "primary": "max_bars"
+  },
+  "melody.motif_recurrence": {
+   "steps": [
+    "melody"
+   ],
+   "severity": "warn",
+   "params": {
+    "share": 0.4
+   },
+   "source": "hand-tuned. Sessions 016-027 (2026-12-01): all 11 measurable tracks reach 0.60-1.0",
+   "rules": [
+    "melody.general.R6"
+   ],
+   "what": "share of the theme's 4-note cells occurring at least twice",
+   "primary": "share"
+  },
+  "melody.given_intact": {
+   "steps": [
+    "melody"
+   ],
+   "severity": "error",
+   "params": {
+    "share": 1.0
+   },
+   "source": "docs/steps/SOURCES.md S3, session 021",
+   "rules": [
+    "melody.general.R7"
+   ],
+   "what": "note-for-note equality with the parsed source",
+   "primary": "share"
+  },
+  "melody.notes_only": {
+   "steps": [
+    "melody"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "V2 2.1",
+   "rules": [
+    "melody.general.R8"
+   ],
+   "what": "no velocities, offsets, articulation or ornaments in the melody layer"
+  },
+  "melody.climax": {
+   "steps": [
+    "melody"
+   ],
+   "severity": "warn",
+   "params": {
+    "max_count": 2,
+    "after": 0.25,
+    "where": null,
+    "given_exempt": true
+   },
+   "source": "hand-tuned; not measurable on v1 sessions (no theme marks)",
+   "rules": [
+    "melody.general.R9"
+   ],
+   "what": "count and position of the highest pitch per theme statement",
+   "primary": "max_count"
+  },
+  "groove.feel_declared": {
+   "steps": [
+    "groove"
+   ],
+   "severity": "error",
+   "params": {
+    "fields": [
+     "swing8|swing",
+     "push_ms",
+     "humanize_ms|humanize"
+    ],
+    "ranges": null
+   },
+   "source": "genre configs (for jazz: measured, docs/genres/jazz_*/README.md)",
+   "rules": [
+    "groove.general.R1"
+   ],
+   "what": "each rhythm track declares swing, placement and humanizing, inside the genre's ranges"
+  },
+  "groove.microtiming_range": {
+   "steps": [
+    "groove"
+   ],
+   "severity": "error",
+   "params": {
+    "sd_ms": 15,
+    "max_ms": 40
+   },
+   "source": "sourced direction, hand-tuned values. Sessions 016-027 (2026-12-01): the largest SD is 7.9 ms and the largest single deviation 14.7 ms; no track near the limits",
+   "rules": [
+    "groove.general.R2"
+   ],
+   "what": "per voice SD and max of performed onset minus declared position",
+   "primary": "sd_ms"
+  },
+  "groove.humanize_structure": {
+   "steps": [
+    "groove"
+   ],
+   "severity": "warn",
+   "params": {
+    "autocorr": 0.2
+   },
+   "source": "Hennig et al.; calibrated 2026-12-01 on the control runs 024-027 (owner-ranked): the weakest measures 0.01-0.09 per voice, the other three 0.27-0.87; 0.2 separates them",
+   "rules": [
+    "groove.general.R3"
+   ],
+   "what": "lag-1 autocorrelation of onset deviations per humanized voice",
+   "primary": "autocorr"
+  },
+  "groove.velocity_levels": {
+   "steps": [
+    "groove"
+   ],
+   "severity": "warn",
+   "params": {
+    "levels": 3,
+    "ghost": [
+     0.15,
+     0.45
+    ],
+    "min_hits_per_bar": 8
+   },
+   "source": "docs/steps/SOURCES.md 'Beat craft'; hand-tuned",
+   "rules": [
+    "groove.general.R4"
+   ],
+   "what": "distinct velocity levels per busy voice; ghost notes in range",
+   "primary": "levels"
+  },
+  "groove.syncopation_index": {
+   "steps": [
+    "groove"
+   ],
+   "severity": "warn",
+   "params": {
+    "min": 0.0,
+    "max": null
+   },
+   "source": "Witek et al. 2014 (4/4 only: not measured in another metre); band per genre, hand-tuned. Sessions 016-027 (2026-12-01): 5 of 12 measure exactly 0 (four-on-the-floor and ride patterns): the genre sets the band",
+   "rules": [
+    "groove.general.R5"
+   ],
+   "what": "Longuet-Higgins and Lee syncopation of the combined drum pattern per bar",
+   "primary": "max"
+  },
+  "groove.roll_rate": {
+   "steps": [
+    "groove",
+    "detail"
+   ],
+   "severity": "error",
+   "params": {
+    "min16": 1.0,
+    "roles": [
+     "clap"
+    ],
+    "warn_roles": [
+     "snare"
+    ]
+   },
+   "source": "docs/steps/SOURCES.md S3, session 019 (a clap at 32nds). Calibrated 2026-12-01 on sessions 016-027: every clap is at a sixteenth or slower; three published tracks roll or flam a snare faster (019 sixteenth triplets, 020 64ths in the builds, 022 a ruff): the snare is a warn",
+   "rules": [
+    "groove.general.R6",
+    "detail.general.R6"
+   ],
+   "what": "shortest inter-onset interval of clap voices (error) and snare voices (warn) against a sixteenth"
+  },
+  "clarity.masked_share": {
+   "steps": [
+    "groove",
+    "parts",
+    "mix",
+    "loop"
+   ],
+   "severity": "error",
+   "params": {
+    "lead_max": null,
+    "any_max": 0.9,
+    "bass_max": null,
+    "exempt": [],
+    "own_only": false
+   },
+   "source": "Aichinger et al. via docs/steps/SOURCES.md 2; per-step values hand-tuned",
+   "rules": [
+    "groove.general.R8",
+    "parts.general.R6",
+    "mix.general.R2",
+    "loop.general.R4"
+   ],
+   "what": "masked share per stem"
+  },
+  "bass.follows_chart": {
+   "steps": [
+    "groove",
+    "parts"
+   ],
+   "severity": "warn",
+   "params": {
+    "share": 0.8,
+    "drone_ok": true
+   },
+   "source": "hand-tuned",
+   "rules": [
+    "groove.general.R9",
+    "parts.general.R4"
+   ],
+   "what": "chord onsets where the bass plays the root, the chart's bass note or a drone's pitch class",
+   "primary": "share"
+  },
+  "loops.run_bars": {
+   "steps": [
+    "form",
+    "groove"
+   ],
+   "severity": "error",
+   "params": {
+    "max_bars": null
+   },
+   "source": "docs/steps/SOURCES.md 4c, calibrated (listen --loops: over 12 bars DJ genres, 8 song genres)",
+   "rules": [
+    "form.general.R6",
+    "groove.general.R10"
+   ],
+   "what": "runs of near-identical bars",
+   "primary": "max_bars"
+  },
+  "form.bar_counts": {
+   "steps": [
+    "form"
+   ],
+   "severity": "error",
+   "params": {
+    "unit": 4,
+    "group": 3,
+    "free_ending": true,
+    "sections": null
+   },
+   "source": "genre configs; the brief. Calibrated 2026-12-01 on sessions 016-027: a per-section multiple of 4 failed 8 of 12 (6+2, 7+1, 30+2, 3+1 bar groups); every off-unit section returns to the unit within 3 consecutive sections except the ending (12 of 12 pass)",
+   "rules": [
+    "form.general.R1"
+   ],
+   "what": "section lengths in bars of their metre: on the phrase unit, or back on it within a group of sections; the ending free; total duration inside the brief's length",
+   "primary": "unit"
+  },
+  "form.references_resolve": {
+   "steps": [
+    "form"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "V2 5",
+   "rules": [
+    "form.general.R2"
+   ],
+   "what": "every referenced section form, theme, pattern and track exists"
+  },
+  "form.energy_curve": {
+   "steps": [
+    "form"
+   ],
+   "severity": "warn",
+   "params": {
+    "rho": 0.7,
+    "span_lu": 4,
+    "span_max_lu": null,
+    "lift_lu": null
+   },
+   "source": "hand-tuned",
+   "rules": [
+    "form.general.R3"
+   ],
+   "what": "Spearman of declared energy vs section loudness; loudest minus quietest",
+   "primary": "rho"
+  },
+  "seams.unprepared_swap": {
+   "steps": [
+    "form",
+    "detail",
+    "mix"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "docs/steps/SOURCES.md 4b, calibrated on 6 tracks (listen --seams)",
+   "rules": [
+    "form.general.R4",
+    "detail.general.R1",
+    "mix.general.R26"
+   ],
+   "what": "a broad swap at a boundary with no preparation"
+  },
+  "coherence.two_songs": {
+   "steps": [
+    "form"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "docs/steps/SOURCES.md 4c, calibrated (listen --coherence)",
+   "rules": [
+    "form.general.R5"
+   ],
+   "what": "the track splits into two songs (shared cells, best-match motif)"
+  },
+  "events.drought_bars": {
+   "steps": [
+    "form",
+    "detail",
+    "mix"
+   ],
+   "severity": "error",
+   "params": {
+    "max_bars": 16
+   },
+   "source": "docs/steps/SOURCES.md 4c, calibrated",
+   "rules": [
+    "form.general.R6",
+    "detail.general.R4",
+    "mix.general.R33"
+   ],
+   "what": "bars without any event",
+   "primary": "max_bars"
+  },
+  "events.highlight_drought": {
+   "steps": [
+    "form",
+    "detail",
+    "mix"
+   ],
+   "severity": "error",
+   "params": {
+    "max_bars": 32
+   },
+   "source": "docs/steps/SOURCES.md 4c, calibrated",
+   "rules": [
+    "form.general.R6",
+    "detail.general.R4",
+    "mix.general.R33"
+   ],
+   "what": "bars without a highlight",
+   "primary": "max_bars"
+  },
+  "tension.respiro_rise": {
+   "steps": [
+    "form",
+    "detail"
+   ],
+   "severity": "error",
+   "params": {
+    "genres": [
+     "trance",
+     "trance_radio",
+     "techno",
+     "psytrance",
+     "dubstep"
+    ]
+   },
+   "source": "docs/steps/SOURCES.md 4c; off by default outside DJ genres",
+   "rules": [
+    "form.general.R7",
+    "detail.general.R5"
+   ],
+   "what": "a respiro's rise into the drop (listen --tension)"
+  },
+  "form.simultaneous_roles": {
+   "steps": [
+    "form"
+   ],
+   "severity": "warn",
+   "params": {
+    "max_roles": 5
+   },
+   "source": "Owsinski; value hand-tuned",
+   "rules": [
+    "form.general.R8"
+   ],
+   "what": "distinct roles within 10 dB of the loudest per section (clarity census)",
+   "primary": "max_roles"
+  },
+  "parts.range": {
+   "steps": [
+    "parts"
+   ],
+   "severity": "error",
+   "params": {
+    "ranges": null
+   },
+   "source": "pool definitions",
+   "rules": [
+    "parts.general.R1"
+   ],
+   "what": "every note inside its instrument's range"
+  },
+  "parts.low_interval_limit": {
+   "steps": [
+    "parts"
+   ],
+   "severity": "warn",
+   "params": {
+    "fifth_from": 48,
+    "third_from": 53
+   },
+   "source": "Plomp & Levelt; Pease & Pullig; values hand-tuned. Control runs 024-027 (2026-12-01): 15 cases in the weakest, 0 in the other three; three published jazz and cinematic tracks have 20-49",
+   "rules": [
+    "parts.general.R2"
+   ],
+   "what": "close intervals of sustained notes only above the low limits"
+  },
+  "parts.chart_fidelity": {
+   "steps": [
+    "parts"
+   ],
+   "severity": "error",
+   "params": {
+    "share": 0.95,
+    "tensions": null,
+    "min16": 4
+   },
+   "source": "Levine; share hand-tuned. Not calibrated: v1 sessions carry no `passing` marks, and all 9 measurable ones fall under it (0.37-0.86)",
+   "rules": [
+    "parts.general.R3"
+   ],
+   "what": "per chord span defining tones present, no undeclared pitch class",
+   "primary": "share"
+  },
+  "parts.lead_clearance": {
+   "steps": [
+    "parts"
+   ],
+   "severity": "warn",
+   "params": {
+    "share": 0.2,
+    "semitones": 2
+   },
+   "source": "calibrated 2026-12-01 on the control runs: the two best-ranked measure 0.13 and 0.15, so the hand-tuned 0.10 failed them; 0.20 is hand-tuned above that (four published tracks measure 0.32-0.52)",
+   "rules": [
+    "parts.general.R5"
+   ],
+   "what": "lead time with a sustained accompaniment note within 2 semitones in the same octave",
+   "primary": "share"
+  },
+  "clarity.lowmid_crowd": {
+   "steps": [
+    "parts",
+    "mix"
+   ],
+   "severity": "warn",
+   "params": {
+    "max_sources": 4
+   },
+   "source": "docs/steps/SOURCES.md 6 (hand-tuned there)",
+   "rules": [
+    "parts.general.R6",
+    "mix.general.R3"
+   ],
+   "what": "sources within 10 dB at 150-400 Hz",
+   "primary": "max_sources"
+  },
+  "parts.voice_motion": {
+   "steps": [
+    "parts"
+   ],
+   "severity": "warn",
+   "params": {
+    "max_mean": 3.5
+   },
+   "source": "calibrated 2026-12-01 on sessions 016-027: the best-ranked control run measures 3.1 semitones, so the hand-tuned 2.5 failed it; 3.5 is hand-tuned above that (a trance pad measures 3.9)",
+   "rules": [
+    "parts.general.R7"
+   ],
+   "what": "mean semitones moved per voice between chords in sustained harmony parts",
+   "primary": "max_mean"
+  },
+  "parts.vocal_window": {
+   "steps": [
+    "parts"
+   ],
+   "severity": "warn",
+   "params": {
+    "max_occupancy": 1.5
+   },
+   "source": "hand-tuned",
+   "rules": [
+    "parts.general.R8"
+   ],
+   "what": "clarity occupancy at 300 Hz-3 kHz in guide-melody sections (vocal_ready)",
+   "primary": "max_occupancy"
+  },
+  "parts.parallels": {
+   "steps": [
+    "parts"
+   ],
+   "severity": "off",
+   "params": {},
+   "source": "traditional rule; Huron 2001",
+   "rules": [
+    "parts.general.R9"
+   ],
+   "what": "consecutive perfect fifths or octaves between a texture's top and bottom voices"
+  },
+  "performance.velocity_shape": {
+   "steps": [
+    "performance"
+   ],
+   "severity": "error",
+   "params": {
+    "range": 0.05,
+    "share": 0.7,
+    "autocorr": 0.1,
+    "families": null,
+    "exempt_insts": []
+   },
+   "source": "calibrated 2026-12-01 on sessions 022-027: the hand-tuned range of 0.15 was reached in 18-25% of the phrases of the three best-ranked control runs; at 0.05 the shaped leads measure 0.83-1.0. The correlation is taken over the whole line (controls 0.70-0.86; a flat published lead -0.12); 0.1 and the 70% share stay hand-tuned",
+   "rules": [
+    "performance.general.R1"
+   ],
+   "what": "per lead phrase velocity range; lag-1 autocorrelation"
+  },
+  "performance.timing_feel": {
+   "steps": [
+    "performance"
+   ],
+   "severity": "error",
+   "params": {
+    "sd_ms": [
+     4,
+     25
+    ],
+    "max_ms": 60,
+    "autocorr": 0.2,
+    "placement_ms": null,
+    "rubato_exempt": true,
+    "placement_min_ms": 1.0
+   },
+   "source": "sourced direction; values hand-tuned. Control runs 024-027 (2026-12-01): the autocorrelation of 0.2 separates the weakest run (0.08) from the others (0.60-0.81); two of those have an SD under 4 ms and pass by their declared placement",
+   "rules": [
+    "performance.general.R2"
+   ],
+   "what": "lead onsets minus nominal positions: SD, max, autocorrelation, or a declared placement"
+  },
+  "performance.articulation_variety": {
+   "steps": [
+    "performance"
+   ],
+   "severity": "warn",
+   "params": {
+    "classes": 2,
+    "share": 0.1,
+    "families": null,
+    "exempt_insts": []
+   },
+   "source": "hand-tuned. Sessions 016-027 (2026-12-01): 10 of 12 pass; the two that fail are a trance arp and a techno stab",
+   "rules": [
+    "performance.general.R3"
+   ],
+   "what": "lengths in three classes (>0.95, 0.6-0.95, <0.6)"
+  },
+  "performance.breath": {
+   "steps": [
+    "performance"
+   ],
+   "severity": "error",
+   "params": {
+    "max_s": 10,
+    "gap_ms": 250,
+    "families": null,
+    "exempt_insts": [],
+    "max_s_by_family": null
+   },
+   "source": "calibrated 2026-12-01 on the control runs 024-027 (owner-ranked): 121.9 s and 16.8 s in the two weakest, 6.6 s and 4.6 s in the two best; 10 s separates them. Three published v1 tracks exceed it (24-29 s). The 250 ms gap is hand-tuned",
+   "rules": [
+    "performance.general.R4"
+   ],
+   "what": "longest continuous sound without a gap for wind and voice leads (a genre adds families and may set max_s_by_family); a lead of no measured family is a skip",
+   "primary": "max_s"
+  },
+  "performance.long_note_motion": {
+   "steps": [
+    "performance"
+   ],
+   "severity": "warn",
+   "params": {
+    "share": 0.6,
+    "long_ms": 600,
+    "vibrato_hz": [
+     4.5,
+     7
+    ],
+    "families": null,
+    "exempt_insts": [],
+    "onset_share": null
+   },
+   "source": "Prame 1994 for the rate. Control runs 024-027 (2026-12-01): 0.15 in the weakest, 1.0 in the other three; 0.6 and 600 ms stay hand-tuned",
+   "rules": [
+    "performance.general.R5"
+   ],
+   "what": "long notes with a level curve, delayed vibrato or moving tone; with onset_share, every vibrato (a bank lead's wheel vib, any family) starts after that share of its note"
+  },
+  "performance.ornament_density": {
+   "steps": [
+    "performance"
+   ],
+   "severity": "warn",
+   "params": {
+    "band": [
+     0,
+     0.25
+    ],
+    "max_run": 2,
+    "rubato_exempt": true
+   },
+   "source": "genre configs; hand-tuned",
+   "rules": [
+    "performance.general.R6"
+   ],
+   "what": "ornamented lead notes over lead notes; longest run of one kind"
+  },
+  "performance.loudness_span": {
+   "steps": [
+    "performance",
+    "mix"
+   ],
+   "severity": "warn",
+   "params": {
+    "min_lu": 4,
+    "keep_share": 0.5,
+    "chorus_over_verse_lu": null
+   },
+   "source": "hand-tuned",
+   "rules": [
+    "performance.general.R7",
+    "mix.general.R17"
+   ],
+   "what": "short-term loudness span of each lead track's stem across its phrases (the flattest lead's is the value); with chorus_over_verse_lu, each lead's choruses over its verses",
+   "primary": "min_lu"
+  },
+  "performance.melody_intact": {
+   "steps": [
+    "performance"
+   ],
+   "severity": "error",
+   "params": {
+    "share": 0.98,
+    "given_share": 1.0,
+    "paraphrase_shift16": 4
+   },
+   "source": "V2 5; docs/steps/SOURCES.md S3, session 021",
+   "rules": [
+    "performance.general.R8"
+   ],
+   "what": "performed lead against the melody layer's pitch sequence in composed sections",
+   "primary": "share"
+  },
+  "performance.vocal_ready": {
+   "steps": [
+    "performance"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "V2 9, 12",
+   "rules": [
+    "performance.general.R10"
+   ],
+   "what": "vocal_ready: no sounding lead; guide melody exists and matches"
+  },
+  "seams.carried_jump": {
+   "steps": [
+    "detail"
+   ],
+   "severity": "warn",
+   "params": {
+    "octaves": 1,
+    "db": 6
+   },
+   "source": "hand-tuned",
+   "rules": [
+    "detail.general.R2"
+   ],
+   "what": "a carried sound's filter/gain step at a boundary"
+  },
+  "events.bare_freeze": {
+   "steps": [
+    "detail"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "docs/steps/SOURCES.md 4c, calibrated",
+   "rules": [
+    "detail.general.R3"
+   ],
+   "what": "a freeze or kick stop with no approach"
+  },
+  "detail.lead_mask_delta": {
+   "steps": [
+    "detail"
+   ],
+   "severity": "warn",
+   "params": {
+    "max_points": 10
+   },
+   "source": "hand-tuned",
+   "rules": [
+    "detail.general.R8"
+   ],
+   "what": "lead masked share per section after minus before this step",
+   "primary": "max_points"
+  },
+  "detail.in_key": {
+   "steps": [
+    "detail"
+   ],
+   "severity": "warn",
+   "params": {},
+   "source": "[I]",
+   "rules": [
+    "detail.general.R9"
+   ],
+   "what": "tuned detail events in the chord or key at their landing"
+  },
+  "spectrum.target_dev": {
+   "steps": [
+    "mix",
+    "master",
+    "loop"
+   ],
+   "severity": "warn",
+   "params": {
+    "region_db": 4,
+    "top_deficit_db": 2,
+    "top_from_hz": 5000,
+    "min_hz": 20,
+    "window_hz": null,
+    "window_db": null,
+    "window_abs_db": null
+   },
+   "source": "derived from the master's limits; hand-tuned",
+   "rules": [
+    "mix.general.R1",
+    "master.general.R4",
+    "loop.general.R4"
+   ],
+   "what": "deviation per region from the genre target; optionally a genre window `window_hz` [lo, hi] whose mean deviation must lie in `window_db` [under, over] (uneven bounds) and whose level against the 1 kHz third octave in `window_abs_db`",
+   "primary": "region_db"
+  },
+  "mix.low_end_mono": {
+   "steps": [
+    "mix"
+   ],
+   "severity": "error",
+   "params": {
+    "min_corr": 0.9,
+    "below_hz": 120
+   },
+   "source": "docs/agents/mastering.md; value hand-tuned",
+   "rules": [
+    "mix.general.R4"
+   ],
+   "what": "L/R correlation of the premaster below the mono point",
+   "primary": "min_corr"
+  },
+  "mix.mono_fold": {
+   "steps": [
+    "mix"
+   ],
+   "severity": "warn",
+   "params": {
+    "max_lu": 3,
+    "lead_db": 2
+   },
+   "source": "hand-tuned",
+   "rules": [
+    "mix.general.R5"
+   ],
+   "what": "stereo minus mono loudness; lead-vs-rest level change in mono",
+   "primary": "max_lu"
+  },
+  "mix.headroom": {
+   "steps": [
+    "mix"
+   ],
+   "severity": "error",
+   "params": {
+    "peak_dbfs": 0,
+    "tp_dbtp": -1
+   },
+   "source": "docs/steps/SOURCES.md S3, session 007; value hand-tuned",
+   "rules": [
+    "mix.general.R6"
+   ],
+   "what": "unclipped peaks per track and return; premaster true peak"
+  },
+  "mix.lead_level": {
+   "steps": [
+    "mix"
+   ],
+   "severity": "warn",
+   "params": {
+    "range_db": null,
+    "range_by_kind": null,
+    "comp_range_db": null
+   },
+   "source": "Gerdes & Siedenburg for voices; per genre otherwise",
+   "rules": [
+    "mix.general.R7"
+   ],
+   "what": "lead loudness minus the rest of the mix, per section: BS.1770 gated loudness of the render's K-weighted envelopes (rest = tracks on no bus, top-level buses less the lead, returns); range_by_kind {kind: range} by the section's form kind, range_db for the others (range_for voice: only a voice lead); comp_range_db: the lead minus the comper (stem RMS) where both sound and no soloist is declared",
+   "primary": "range_db"
+  },
+  "mix.section_contour": {
+   "steps": [
+    "mix"
+   ],
+   "severity": "warn",
+   "params": {
+    "max_lu": 1.5
+   },
+   "source": "docs/steps/SOURCES.md S4 (remix pass); hand-tuned",
+   "rules": [
+    "mix.general.R9"
+   ],
+   "what": "per-section loudness relative to the track, premaster minus the pre-mix render",
+   "primary": "max_lu"
+  },
+  "mix.returns_filtered": {
+   "steps": [
+    "mix"
+   ],
+   "severity": "warn",
+   "params": {
+    "hpf_min": 150,
+    "lpf": true
+   },
+   "source": "Houghton; White (via the repo docs)",
+   "rules": [
+    "mix.general.R10"
+   ],
+   "what": "each return's high-pass and low-pass",
+   "primary": "hpf_min"
+  },
+  "mix.width": {
+   "steps": [
+    "mix"
+   ],
+   "severity": "warn",
+   "params": {
+    "range_lu": null
+   },
+   "source": "docs/agents/mastering.md; per genre",
+   "rules": [
+    "mix.general.R11"
+   ],
+   "what": "side minus mid integrated loudness of the premaster",
+   "primary": "range_lu"
+  },
+  "clarity.crest": {
+   "steps": [
+    "mix"
+   ],
+   "severity": "warn",
+   "params": {
+    "min_db": null
+   },
+   "source": "docs/steps/SOURCES.md 2; per genre",
+   "rules": [
+    "mix.general.R12"
+   ],
+   "what": "per-region crest in the peak section",
+   "primary": "min_db"
+  },
+  "mix.eq_extreme": {
+   "steps": [
+    "mix"
+   ],
+   "severity": "warn",
+   "params": {
+    "max_db": 6
+   },
+   "source": "hand-tuned. Sessions 016-027 (2026-12-01): 11 of 12 stay at or under 5 dB; one has a 7 dB cut",
+   "rules": [
+    "mix.general.R13"
+   ],
+   "what": "largest static EQ gain or cut per band per track",
+   "primary": "max_db"
+  },
+  "mix.trial_master": {
+   "steps": [
+    "mix"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "the master step's own limits: master.eq_at_limit and master.limiter_gr as the genre sets them (docs/agents/mastering.md); the trial runs the master chain with its closed EQ loop capped at one run (docs/agents/mastering.md 'Trial master', measured on 028)",
+   "rules": [
+    "mix.general.R1"
+   ],
+   "what": "a trial master of the premaster with the genre's (release's) settings: EQ bands at their limit, limiter gain reduction and the phone check of its output, judged by the master checks' thresholds and severities (master.eq_at_limit, master.limiter_gr, phone.top_end)"
+  },
+  "holistic.change_budget": {
+   "steps": [
+    "holistic"
+   ],
+   "severity": "error",
+   "params": {
+    "layers": 3,
+    "events": 0.05,
+    "params": 0.1
+   },
+   "source": "hand-tuned",
+   "rules": [
+    "holistic.general.R1"
+   ],
+   "what": "layers changed; share of events and parameters changed per layer"
+  },
+  "holistic.change_has_cause": {
+   "steps": [
+    "holistic"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "V2 4, 7.3",
+   "rules": [
+    "holistic.general.R2"
+   ],
+   "what": "every changed layer has change records resolving to a pre-pass item"
+  },
+  "holistic.no_regression": {
+   "steps": [
+    "holistic"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "V2 7.1",
+   "rules": [
+    "holistic.general.R3"
+   ],
+   "what": "no check that passed before the pass fails after it"
+  },
+  "holistic.locks_intact": {
+   "steps": [
+    "holistic"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "V2 4",
+   "rules": [
+    "holistic.general.R4"
+   ],
+   "what": "locked values in all ledger blocks against the layers after the pass"
+  },
+  "holistic.contour_delta": {
+   "steps": [
+    "holistic"
+   ],
+   "severity": "warn",
+   "params": {
+    "max_lu": 1.0
+   },
+   "source": "docs/steps/SOURCES.md S4 (remix pass)",
+   "rules": [
+    "holistic.general.R5"
+   ],
+   "what": "per-section loudness relative to the track, after minus before",
+   "primary": "max_lu"
+  },
+  "master.settings_from_genre": {
+   "steps": [
+    "master"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "docs/agents/mastering.md",
+   "rules": [
+    "master.general.R1"
+   ],
+   "what": "genre (and strand) present; each setting from genres.json or an override with a reason"
+  },
+  "master.lufs": {
+   "steps": [
+    "master"
+   ],
+   "severity": "error",
+   "params": {
+    "tol": 0.5
+   },
+   "source": "BS.1770; tolerance hand-tuned",
+   "rules": [
+    "master.general.R2"
+   ],
+   "what": "integrated loudness against the target",
+   "primary": "tol"
+  },
+  "master.true_peak": {
+   "steps": [
+    "master"
+   ],
+   "severity": "error",
+   "params": {
+    "ceiling": null
+   },
+   "source": "Spotify, via docs/agents/mastering.md",
+   "rules": [
+    "master.general.R3"
+   ],
+   "what": "true peak of WAV and MP3 at most the ceiling",
+   "primary": "ceiling"
+  },
+  "master.eq_at_limit": {
+   "steps": [
+    "master"
+   ],
+   "severity": "error",
+   "params": {
+    "min_hz": 0
+   },
+   "source": "docs/agents/mastering.md",
+   "rules": [
+    "master.general.R4"
+   ],
+   "what": "no master EQ band at its limit",
+   "primary": "min_hz"
+  },
+  "master.plr": {
+   "steps": [
+    "master"
+   ],
+   "severity": "warn",
+   "params": {
+    "min": null
+   },
+   "source": "genre configs; docs/agents/mastering.md",
+   "rules": [
+    "master.general.R5"
+   ],
+   "what": "peak-to-loudness ratio",
+   "primary": "min"
+  },
+  "master.lra": {
+   "steps": [
+    "master"
+   ],
+   "severity": "warn",
+   "params": {
+    "range": null
+   },
+   "source": "genre configs; EBU Tech 3342",
+   "rules": [
+    "master.general.R5"
+   ],
+   "what": "loudness range",
+   "primary": "range"
+  },
+  "master.contour_delta": {
+   "steps": [
+    "master"
+   ],
+   "severity": "warn",
+   "params": {
+    "max_lu": 1.5
+   },
+   "source": "docs/steps/SOURCES.md S4 (remix pass); hand-tuned",
+   "rules": [
+    "master.general.R6"
+   ],
+   "what": "per-section loudness relative to the track, master minus premaster",
+   "primary": "max_lu"
+  },
+  "master.low_end_mono": {
+   "steps": [
+    "master"
+   ],
+   "severity": "error",
+   "params": {
+    "min_corr": 0.9
+   },
+   "source": "docs/agents/mastering.md; value hand-tuned",
+   "rules": [
+    "master.general.R7"
+   ],
+   "what": "low-end L/R correlation (report)",
+   "primary": "min_corr"
+  },
+  "master.laptop_loss": {
+   "steps": [
+    "master"
+   ],
+   "severity": "warn",
+   "params": {
+    "max_lu": 3
+   },
+   "source": "hand-tuned",
+   "rules": [
+    "master.general.R8"
+   ],
+   "what": "loudness lost through a 180 Hz high-pass",
+   "primary": "max_lu"
+  },
+  "master.width": {
+   "steps": [
+    "master"
+   ],
+   "severity": "warn",
+   "params": {
+    "range_lu": null
+   },
+   "source": "docs/agents/mastering.md; per genre",
+   "rules": [
+    "master.general.R9"
+   ],
+   "what": "side minus mid loudness (report)",
+   "primary": "range_lu"
+  },
+  "master.head_tail": {
+   "steps": [
+    "master"
+   ],
+   "severity": "warn",
+   "params": {
+    "head_s": 0.5,
+    "tail_dbfs": -60
+   },
+   "source": "hand-tuned",
+   "rules": [
+    "master.general.R10"
+   ],
+   "what": "silence before the first sound; level of the last 100 ms"
+  },
+  "master.limiter_gr": {
+   "steps": [
+    "master"
+   ],
+   "severity": "warn",
+   "params": {
+    "normal_db": 3,
+    "keep_db": 7
+   },
+   "source": "docs/agents/mastering.md 'Measured on 015'; hand-tuned",
+   "rules": [
+    "master.general.R11"
+   ],
+   "what": "largest limiter gain reduction (report's GR trace)"
+  },
+  "song.section_contrast": {
+   "steps": [
+    "song"
+   ],
+   "severity": "warn",
+   "params": {
+    "semitones": 2,
+    "length_ratio": 0.25
+   },
+   "source": "Perricone; values hand-tuned",
+   "rules": [
+    "song.general.R3"
+   ],
+   "what": "the peak section higher in pitch or different in note length"
+  },
+  "loop.render_and_balance": {
+   "steps": [
+    "loop"
+   ],
+   "severity": "error",
+   "params": {
+    "bars": [
+     4,
+     8,
+     16
+    ]
+   },
+   "source": "producer-workflow.md 7",
+   "rules": [
+    "loop.general.R3"
+   ],
+   "what": "a loop render of the genre's length and a rough-balance entry in the block"
+  },
+  "loop.internal_motion": {
+   "steps": [
+    "loop"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "hand-tuned",
+   "rules": [
+    "loop.general.R5"
+   ],
+   "what": "one bar of the loop differs; one declared moving parameter"
+  },
+  "form.chorus_grid": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 1.0
+   },
+   "source": "docs/genres/jazz_*/README.md; Wikipedia [V]",
+   "rules": [],
+   "what": "each section between intro and tag maps to whole sections of the declared chorus form, in order",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "form.chorus_change": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "min_fields": 1,
+    "fields": [
+     "lead",
+     "drum_tools",
+     "bass_feel",
+     "statement",
+     "play"
+    ]
+   },
+   "source": "docs/genres/jazz_*/README.md",
+   "rules": [],
+   "what": "per pair of successive choruses, the number of declared fields that differ",
+   "genre_check": true,
+   "primary": "min_fields"
+  },
+  "form.hook_has_theme": {
+   "steps": [],
+   "severity": "off",
+   "params": {},
+   "source": "[I] (folk genre docs)",
+   "rules": [],
+   "what": "each hook section references the main theme and has a folk lead (or the guide melody) in its in/out map",
+   "genre_check": true
+  },
+  "form.tempo_plan": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "range": [
+     130,
+     160
+    ]
+   },
+   "source": "brief range (folk genre docs)",
+   "rules": [],
+   "what": "per-section tempo against the genre range, unless a tempo plan is declared",
+   "genre_check": true,
+   "primary": "range"
+  },
+  "harmony.chorus_form": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "lengths": [
+     12,
+     16,
+     32
+    ]
+   },
+   "source": "Wikipedia [V]; docs/genres/jazz_*/README.md",
+   "rules": [],
+   "what": "a declared chorus form with section letters; its bar count against the table, or irregular with a reason",
+   "genre_check": true,
+   "primary": "lengths"
+  },
+  "harmony.given_roots": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.9
+   },
+   "source": "docs/genres/jazz_*/README.md; hand-tuned",
+   "rules": [],
+   "what": "per bar, the root on beat 1 against the given source (equal, or a tritone away on a dominant)",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "harmony.sub_count": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max": 2
+   },
+   "source": "docs/genres/jazz_*/README.md; hand-tuned",
+   "rules": [],
+   "what": "chords marked tritone_sub per chorus",
+   "genre_check": true,
+   "primary": "max"
+  },
+  "harmony.colour_share": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.8
+   },
+   "source": "docs/genres/jazz_*/README.md; hand-tuned",
+   "rules": [],
+   "what": "share of chords with a 6th, 7th or extension",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "harmony.chord_count": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max": 4
+   },
+   "source": "hand-tuned",
+   "rules": [],
+   "what": "distinct chords per section form (a drone counts as one), unless functional",
+   "genre_check": true,
+   "primary": "max"
+  },
+  "harmony.mode_fit": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.95
+   },
+   "source": "hand-tuned",
+   "rules": [],
+   "what": "share of chord tones inside the melody's declared mode (borrowed chords exempt)",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "melody.mode_fit": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.9
+   },
+   "source": "hand-tuned",
+   "rules": [],
+   "what": "share of the theme's notes that are tones of the declared mode",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "melody.eighth_run": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max": 8,
+    "bebop": 16
+   },
+   "source": "the control brief; hand-tuned",
+   "rules": [],
+   "what": "the longest run of consecutive eighths (or shorter) with no rest",
+   "genre_check": true,
+   "primary": "max"
+  },
+  "melody.section_rhythm_match": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.75
+   },
+   "source": "the control brief; hand-tuned",
+   "rules": [],
+   "what": "per repeated head, the share of bars whose onset pattern equals the first statement's",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "melody.sounding_share": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "head": 0.85,
+    "solo": 0.9
+   },
+   "source": "control runs, measured; lines hand-tuned",
+   "rules": [],
+   "what": "the lead's sounding time over section time, per head and per 8 bars of a solo",
+   "genre_check": true
+  },
+  "groove.swing_spread": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "min_spread": 0.04,
+    "lead_max": 0.64,
+    "medium_bpm": [
+     100,
+     170
+    ]
+   },
+   "source": "sourced direction; values hand-tuned",
+   "rules": [],
+   "what": "ride swing8 minus lead swing8; the lead's value; hat push_ms minus ride push_ms",
+   "genre_check": true,
+   "primary": "min_spread"
+  },
+  "groove.backbeat": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_vel": 0.5,
+    "max_db_over": 3
+   },
+   "source": "sessions 026, 027; hand-tuned",
+   "rules": [],
+   "what": "mean snare/tap velocity on 2 and 4; snare/tap level against the ride or sweep, per section",
+   "genre_check": true,
+   "primary": "max_vel"
+  },
+  "groove.feathered_kick": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_vel": 0.35
+   },
+   "source": "Riley; hand-tuned",
+   "rules": [],
+   "what": "kick velocities outside marked kicks",
+   "genre_check": true,
+   "primary": "max_vel"
+  },
+  "groove.tools_match_form": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "stick_types": [
+     "jazzride",
+     "jazzsnare"
+    ]
+   },
+   "source": "docs/genres/jazz_*/README.md",
+   "rules": [],
+   "what": "drum voices sounding per section against the form's drum_tools",
+   "genre_check": true
+  },
+  "groove.fill_rate": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "per8": 1
+   },
+   "source": "the control brief; hand-tuned",
+   "rules": [],
+   "what": "fills per 8 bars; at phrase lines; none in the valley",
+   "genre_check": true,
+   "primary": "per8"
+  },
+  "groove.pattern_variety": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "patterns": 3,
+    "levels": 4
+   },
+   "source": "control runs; hand-tuned",
+   "rules": [],
+   "what": "distinct bar patterns and velocity levels of the time-keeping voices per 16 bars",
+   "genre_check": true
+  },
+  "groove.backbeat_position": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.8
+   },
+   "source": "docs/steps/SOURCES.md 'Beat craft' 2; share hand-tuned",
+   "rules": [],
+   "what": "share of kit bars with a snare or clap onset on beat 3",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "groove.cell_present": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.5,
+    "accent_ratio": 0.85
+   },
+   "source": "hand-tuned",
+   "rules": [],
+   "what": "share of hook bars in which a voice's accents match the declared cell",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "groove.bass_pitch_variety": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "min": 2
+   },
+   "source": "docs/steps/SOURCES.md S3, session 005; hand-tuned",
+   "rules": [],
+   "what": "distinct 808 pitch classes per 8 bars",
+   "genre_check": true,
+   "primary": "min"
+  },
+  "groove.even_quarters": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_bars": 4
+   },
+   "source": "docs/steps/SOURCES.md S3, session 005, 006; hand-tuned",
+   "rules": [],
+   "what": "longest run of bars in which one low voice hits all four quarters at one velocity",
+   "genre_check": true,
+   "primary": "max_bars"
+  },
+  "palette.ensemble_size": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "players": [
+     3,
+     5
+    ],
+    "max_leads": 2,
+    "max_compers": 2
+   },
+   "source": "docs/genres/jazz_*/README.md; hand-tuned",
+   "rules": [],
+   "what": "instruments by role (the kit counts as one)",
+   "genre_check": true
+  },
+  "palette.no_stacks": {
+   "steps": [],
+   "severity": "off",
+   "params": {},
+   "source": "docs/genres/jazz_swing_combo/README.md (census)",
+   "rules": [],
+   "what": "no track has layers or a declared double",
+   "genre_check": true
+  },
+  "palette.static_guard": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "own_synth": [
+     "brushes",
+     "jazzhat",
+     "jazzride"
+    ],
+    "limits": {
+     "sweep": {
+      "lpf": 3000,
+      "slope": 24,
+      "hpf": 250
+     },
+     "tap": {
+      "lpf": 6500
+     },
+     "hat": {
+      "lpf": 7000
+     },
+     "ride": {
+      "lpf": 10000
+     }
+    }
+   },
+   "source": "sessions 022, 023; hand-tuned",
+   "rules": [],
+   "what": "filter settings on own-synth brush, hat and ride tracks",
+   "genre_check": true
+  },
+  "bass.walking": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "quarters": 0.9,
+    "chord_tones": 0.6,
+    "skips": 1
+   },
+   "source": "the control brief; hand-tuned",
+   "rules": [],
+   "what": "per section by bass_feel: quarter values and chord tones on 1 and 3 (walk); skips per bar (two)",
+   "genre_check": true
+  },
+  "parts.comp_density": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_four": 0.1,
+    "min_sparse": 0.125
+   },
+   "source": "control runs; hand-tuned",
+   "rules": [],
+   "what": "share of bars with comp onsets on all four beats; share of bars silent or one stab",
+   "genre_check": true
+  },
+  "parts.lead_doubling": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max": 0.1
+   },
+   "source": "the control brief; hand-tuned",
+   "rules": [],
+   "what": "share of lead notes doubled at the onset by the comper's top voice",
+   "genre_check": true,
+   "primary": "max"
+  },
+  "parts.comp_below_lead": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.9
+   },
+   "source": "control runs; hand-tuned",
+   "rules": [],
+   "what": "share of comp onsets under a sounding lead whose top note is at or under it",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "parts.one_comper": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max": 1
+   },
+   "source": "docs/genres/jazz_*/README.md",
+   "rules": [],
+   "what": "chord instruments sounding per chorus outside shout",
+   "genre_check": true,
+   "primary": "max"
+  },
+  "parts.kicks_aligned": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 1.0
+   },
+   "source": "docs/genres/jazz_*/README.md",
+   "rules": [],
+   "what": "comp onsets at the form's marked kicks",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "performance.offbeat_lock": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "bands": [
+     {
+      "bpm": [
+       100,
+       170
+      ],
+      "push_ms": [
+       20,
+       40
+      ]
+     },
+     {
+      "bpm": [
+       200,
+       400
+      ],
+      "push_ms": [
+       10,
+       20
+      ]
+     }
+    ],
+    "within_ms": 12
+   },
+   "source": "published measurements via docs/genres/jazz_*/README.md; edges hand-tuned",
+   "rules": [],
+   "what": "the lead's push_ms against the tempo band; performed lead offbeats against the ride's",
+   "genre_check": true
+  },
+  "performance.solo_peak": {
+   "steps": [],
+   "severity": "off",
+   "params": {},
+   "source": "the control brief",
+   "rules": [],
+   "what": "the solo's highest note and loudest phrase inside its solo_peak; notes inside the instrument's range",
+   "genre_check": true
+  },
+  "coherence.lead_on_head": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "min": null
+   },
+   "source": "docs/steps/SOURCES.md S3, session 021; uncalibrated",
+   "rules": [],
+   "what": "share of each solo chorus's lead cells that occur in the head",
+   "genre_check": true,
+   "primary": "min"
+  },
+  "mix.bus_comp": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_ratio": 2,
+    "max_gr_db": 4
+   },
+   "source": "Senior; White",
+   "rules": [],
+   "what": "sidechains between tracks; bus compressor ratio (gain reduction not measured)",
+   "genre_check": true
+  },
+  "mix.track_comp": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_ratio": 4,
+    "max_gr_db": 4
+   },
+   "source": "Senior; White",
+   "rules": [],
+   "what": "per-track compressor ratio (gain reduction not measured)",
+   "genre_check": true
+  },
+  "mix.space_count": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_returns": 2
+   },
+   "source": "docs/genres/jazz_*/README.md",
+   "rules": [],
+   "what": "number of returns; every instrument but a voice sends to a space",
+   "genre_check": true,
+   "primary": "max_returns"
+  },
+  "mix.level_budget": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_db": 3
+   },
+   "source": "the control brief; control-run1-analysis.md",
+   "rules": [],
+   "what": "per track and section: gain plus section automation against the mix's starting balance (its first balanced render, or mix.marks.start_balance), unless named",
+   "genre_check": true,
+   "primary": "max_db"
+  },
+  "mix.peak_outlier": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_db": 3
+   },
+   "source": "sessions 023, 027; hand-tuned",
+   "rules": [],
+   "what": "highest bar peak of the premaster against the 95th percentile of bar peaks",
+   "genre_check": true,
+   "primary": "max_db"
+  },
+  "mix.duck_keys": {
+   "steps": [],
+   "severity": "off",
+   "params": {},
+   "source": "docs/steps/SOURCES.md S4 ('Remix pass')",
+   "rules": [],
+   "what": "every kick track keys the 808's duck or dynamic EQ",
+   "genre_check": true
+  },
+  "clarity.noise_bed": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "min_db_under": 12,
+    "max_top_share": 0.3
+   },
+   "source": "measured on 023; line hand-tuned",
+   "rules": [],
+   "what": "sweep stem level under the lead per section; the tap never the loudest stem (mix)",
+   "genre_check": true,
+   "primary": "min_db_under"
+  },
+  "mix.front_back": {
+   "steps": [
+    "mix"
+   ],
+   "severity": "warn",
+   "params": {
+    "min_lu": null
+   },
+   "source": "De Man, Leonard, King & Reiss 2014, ISMIR (64 mixes of 8 songs: lead vocal -2.65 LU, kick -13.2, snare -16.8, other drums -12.7 against the mix, so the vocal about 6.4 LU over the drums' sum); Kolarik et al. 2016 (level is the most accurate single distance cue); thresholds per genre",
+   "rules": [
+    "mix.general.R27"
+   ],
+   "what": "per section the lead plays: the lead's K-weighted gated loudness minus the drums' (their drum-only bus where there is one)",
+   "primary": "min_lu"
+  },
+  "mix.shared_space": {
+   "steps": [
+    "mix"
+   ],
+   "severity": "warn",
+   "params": {
+    "rrl_lu": [
+     -20,
+     -9
+    ],
+    "min_share": 0.6,
+    "lead_in_common": false,
+    "exempt_roles": [
+     "bass",
+     "sub",
+     "808"
+    ]
+   },
+   "source": "De Man, McNally & Reiss 2017, JAES 65(1/2) (relative reverb loudness: every mix at -9 LU or over judged too reverberant, -14 LU desirable; DRR JND 5-6 dB, so -20 is -14 less one JND); Senior, SOS 2008 (a shared send 'to reconnect tracks that have no inherent connection'); Heimer, SOS 2025 (the whole kit in one room); the 0.6 share hand-tuned",
+   "rules": [
+    "mix.general.R28"
+   ],
+   "what": "the reverb returns' relative loudness against the dry mix; the band's power share in the most shared reverb; optionally the lead in it",
+   "primary": "rrl_lu"
+  },
+  "mix.aliasing": {
+   "steps": [
+    "palette",
+    "mix"
+   ],
+   "severity": "warn",
+   "params": {
+    "max_nmr_db": -10,
+    "oversample": 32,
+    "nl_types": [
+     "drive",
+     "sat"
+    ],
+    "post_types": [
+     "eguitar",
+     "cleanguitar",
+     "ebass"
+    ],
+    "spl": 75
+   },
+   "source": "Kahles, Esqueda & Valimaki 2019, JAES 67(6) (A-weighted noise-to-mask ratio, -10 dB separates audible from inaudible aliasing); the engine runs every shaper oversampled since 2026-12-01 (engine/oversample.py, 8x-16x with ADAA1), so the reference runs them at 32x, where nothing measured folds (tools/test_oversample.py); Johnston 1988 and Schroeder et al. 1979 (masking offset and spreading); the 75 dB SPL listening level hand-tuned",
+   "rules": [
+    "palette.general.R19",
+    "mix.general.R29"
+   ],
+   "what": "each non-oversampled nonlinear stage (drive, sat, the guitar and bass amps) on its real input in the loudest section: engine rate against 8x oversampled, as an A-weighted noise-to-mask ratio",
+   "primary": "max_nmr_db"
+  }
+ },
+ "steps": {
+  "groove": {
+   "clarity.masked_share": [
+    "warn",
+    {
+     "bass_max": 0.45,
+     "any_max": null,
+     "own_only": true
+    }
+   ]
+  },
+  "parts": {
+   "clarity.masked_share": [
+    "error",
+    {
+     "any_max": 0.9,
+     "own_only": true
+    }
+   ]
+  },
+  "mix": {
+   "clarity.masked_share": [
+    "error",
+    {
+     "lead_max": 0.35,
+     "any_max": 0.9
+    }
+   ]
+  },
+  "loop": {
+   "clarity.masked_share": [
+    "warn",
+    {
+     "bass_max": 0.45,
+     "any_max": null
+    }
+   ],
+   "spectrum.target_dev": [
+    "warn",
+    {
+     "regions": [
+      "sub",
+      "bass"
+     ]
+    }
+   ]
+  },
+  "master": {
+   "spectrum.target_dev": [
+    "warn",
+    {
+     "master_top": true,
+     "top_db": 2,
+     "top_band": [
+      1000,
+      16000
+     ]
+    }
+   ]
+  },
+  "performance": {
+   "melody.chord_fit": [
+    "warn",
+    {
+     "solo_only": true
+    }
+   ]
+  },
+  "detail": {
+   "groove.roll_rate": "error"
+  }
+ }
+}

@@ -1,4 +1,4 @@
-"""Space and tone effects for the modern strands (docs/TRANCE.md "Modern trance production", G and I; docs/MANUAL.md
+"""Space and tone effects for the modern strands (docs/genres/trance/palette.md; docs/MANUAL.md
 "Space: shimmer, granular, resonance suppressor"). Additive: studio.py calls into this module only when a project
 names one of these effects, so every earlier project renders bit for bit as before.
 
@@ -572,7 +572,7 @@ def suppress(x, cfg, curves=None):
 # rated halls have a mid-frequency RT60 (occupied) of 1.8-2.2 s, an initial-time-delay gap (direct sound to the first
 # reflection) near 20 ms, and a bass ratio (RT at 125-250 Hz over 500-1000 Hz) of 1.1-1.25; the early reflections
 # arrive mostly within the first 80 ms. The cinematic brief asks for more than a concert hall: a 2.5-3.5 s tail with
-# pre-delay, early reflections at 15-35 ms for choirs (docs/CINEMATIC_HYBRID.md gap 5, docs/voice/MIXING.md), so
+# pre-delay, early reflections at 15-35 ms for choirs (docs/genres/cinematic_hybrid/README.md; docs/genres/cinematic_hybrid/mix.md), so
 # `decay` defaults to 2.8 s, the middle of that range (measured: Schroeder T20 2.4 s at 125 Hz-1 kHz at decay 2.4,
 # shorter above 2 kHz as in halls).
 HALL = dict(decay=2.8, size=0.85, damping=0.35, itdg_ms=20.0, er_ms=80.0, er_level=0.7, taps=14, er_lpf=6000.0,

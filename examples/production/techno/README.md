@@ -1,6 +1,6 @@
 # Techno, fitted: 909 kick, hats, toms, rim; congas and bongos; the rumble; hard kick and hoover; free-running loops; the loud master
 
-Built 2026-11-26 for queue item 14 ("Fast & Furious": hard techno at 150 bpm, hard-groove percussion, a distorted acid line), standing rule 19: docs/TECHNO.md "Engine mapping" gaps 1-7, each fitted to openly licensed recordings as examples/production/dubstep-v2/ did for bass music. Everything is opt-in (docs/MANUAL.md "Techno, fitted"; code `engine/techno.py`, presets `engine/techno_presets.json`): a project that names none of it renders exactly as before (below, "Bit-identity").
+Built 2026-11-26 for queue item 14 ("Fast & Furious": hard techno at 150 bpm, hard-groove percussion, a distorted acid line), standing rule 19: docs/genres/techno/palette.md, each fitted to openly licensed recordings as examples/production/dubstep-v2/ did for bass music. Everything is opt-in (docs/MANUAL.md "Techno, fitted"; code `engine/techno.py`, presets `engine/techno_presets.json`): a project that names none of it renders exactly as before (below, "Bit-identity").
 
 ## 1. The references
 
@@ -42,7 +42,7 @@ CC BY credits: Cyclez "Hard Techno Schranz Rumble Kick Loop 150 BPM Wav" and "SC
 | (test) | 1 other 909 rim | 6.46 / 0.48 | `rim` 10.1 / 0.53 |
 | `conga` (open) | 8 congas | 9.95 / 0.99 | `darbuka` doum 12.4 / 1.68; `tom` 14.3 / 2.07 |
 | `bongo` (open) | 8 bongos | 9.74 / 1.08 | `darbuka` tek 14.6 / 1.37, slap 12.3 / 1.04 |
-| `hardkick` | 15 hard-techno kicks | third-octave RMS 7.0 dB (13.3 before the curve); crest 3.8-4.1 dB (refs 7.0); density -9.3 to -10.1 LUFS (-8.6); low band -20 dB in 173-191 ms (192) | TECHNO.md's workaround (kicksub + punch + click, asym, hard clip, transient): crest 6.8, density -9.0, its low band rings for seconds (an asym offset) |
+| `hardkick` | 15 hard-techno kicks | third-octave RMS 7.0 dB (13.3 before the curve); crest 3.8-4.1 dB (refs 7.0); density -9.3 to -10.1 LUFS (-8.6); low band -20 dB in 173-191 ms (192) | the techno research's workaround (kicksub + punch + click, asym, hard clip, transient): crest 6.8, density -9.0, its low band rings for seconds (an asym offset) |
 | `hoover` | 6 hoovers | third-octave RMS 6.2 dB (13.9 before the curve); crest 17 dB (refs 12.4) | a polysynth patch by hand: crest 17.0 |
 | rumble | 8 kick-and-rumble loops | pump 3.99 dB RMS, spectrum 4.92; level between kicks -6.8 dB (refs -6.1) | the parts by hand (reverb return size 1, asym, three 150 Hz low-passes, follower duck): 4.24 / 5.22, between -10.0; the kick alone: 18.97 / 5.13, -20.0 |
 
@@ -57,7 +57,7 @@ Numbers: 909-numbers.json, hand-numbers.json, rumble-numbers.json, numbers.json;
 | Case | A | B | Picture | What changes |
 |---|---|---|---|---|
 | Rumble | [rumble-A.mp3](rumble-A.mp3) | [rumble-B.mp3](rumble-B.mp3) | [rumble.png](rumble.png) | the same hardkick and 909 hats; A the parts by hand, B `"rumble": true`. B's rumble pumps (silent on the kick, swells to the next), denser (crest 13.8 to 9.1 dB), and stops with the kick; A's washes on (its low band takes 742 ms to fall 20 dB) |
-| Hard kick | [hardkick-A.mp3](hardkick-A.mp3) | [hardkick-B.mp3](hardkick-B.mp3) | [hardkick.png](hardkick.png) | A TECHNO.md's workaround, B `hardkick`: a brighter, harder top (mix 2-5 kHz -28.7 to -23.2 dB), a body that ends (A's low rings) |
+| Hard kick | [hardkick-A.mp3](hardkick-A.mp3) | [hardkick-B.mp3](hardkick-B.mp3) | [hardkick.png](hardkick.png) | A the techno research's workaround, B `hardkick`: a brighter, harder top (mix 2-5 kHz -28.7 to -23.2 dB), a body that ends (A's low rings) |
 | 909 kick | [kick909-A.mp3](kick909-A.mp3) | [kick909-B.mp3](kick909-B.mp3) | [kick909.png](kick909.png) | `clubkick` against `kick909`: the recorded 909's shape (a fast pitch fall, a click, less 150-500 Hz: -10.1 to -18.3 dB of the mix) |
 | 909 hats | [hats909-A.mp3](hats909-A.mp3) | [hats909-B.mp3](hats909-B.mp3) | [hats909.png](hats909.png) | `metalhat` (808 tones, centroid 8.2 kHz) against `hat909` / `openhat909` (6-bit grain, centroid 4.9 / 6.8 kHz, the closed hat's highs gone in 46 ms against 119) |
 | Groove | [groove-A.mp3](groove-A.mp3) | [groove-B.mp3](groove-B.mp3) | [groove.png](groove.png) | darbuka, `tom`, `rim` against `conga`, `bongo` (open and slap), `tom909` on a free-running 3-step loop, `rim909`; swung 54% |
@@ -66,9 +66,9 @@ Numbers: 909-numbers.json, hand-numbers.json, rumble-numbers.json, numbers.json;
 
 **Which I would pick:** B in the excerpt, the rumble, the hard kick, the hats and the groove: the rumble is the change a listener hears first (it breathes with the kick instead of washing under it), the hard kick ends instead of ringing, and the percussion has pitch and skin instead of a darbuka's. For the 909 kick alone the choice is closer: `kick909` follows the recorded machine, `clubkick` is as close to other 909 recordings and denser; for hard techno the kick is `hardkick` anyway. The hoover is a colour, not a fit I would trust far (6 mixed references; peakier than they are). All by the numbers and the spectrograms: the owner's ear decides.
 
-## 5. Master test (docs/TECHNO.md gap 4)
+## 5. Master test (docs/genres/techno/master.md)
 
-`mastertest.py`: the excerpt's fitted sounds in TECHNO.md's DJ form at 150 bpm, 176 bars (4:45): intro 32 bars of kick and rumble (hats from bar 17), main 48 (percussion, acid), breakdown 16 without the kick, peak 48 (the hoover), outro 32; and a version with 8-bar ends (3:28). Each premaster through engine/master.py; short-term loudness (3 s windows, 1 s hop) read over the loudest 2 minutes and per section (numbers.json, "master").
+`mastertest.py`: the excerpt's fitted sounds in the techno DJ form (docs/genres/techno/form.md) at 150 bpm, 176 bars (4:45): intro 32 bars of kick and rumble (hats from bar 17), main 48 (percussion, acid), breakdown 16 without the kick, peak 48 (the hoover), outro 32; and a version with 8-bar ends (3:28). Each premaster through engine/master.py; short-term loudness (3 s windows, 1 s hop) read over the loudest 2 minutes and per section (numbers.json, "master").
 
 | Track, flags | Integrated | Loudest 2 min: integrated / short-term median / max | Main / peak (median short-term) | Intro / breakdown | True peak | PLR | Limiter max GR |
 |---|---|---|---|---|---|---|---|
@@ -79,7 +79,7 @@ Numbers: 909-numbers.json, hand-numbers.json, rumble-numbers.json, numbers.json;
 | short ends, `--strand hard --lufs -8` | -8.2 | -8.2 / -7.7 / -7.6 | -7.7 / -7.8 | -9.2 / -10.6 | -1.03 | 7.1 | 1.6 dB |
 | short ends, `--genre techno` | -9.5 | -9.5 / -9.1 / -9.0 | -9.1 / -9.1 | -10.7 / -12.0 | -1.03 | 8.5 | 1.3 dB |
 
-Reading it: the researched hard-strand level (-8.5) lands the loud sections 0.5 dB under TECHNO.md's aim (-7.5 to -7, Hard Techno previews -7.3); `--lufs -8` lands them at -7.4 to -7.5 short-term (max -7.3) with the true peak at -1.03 dBTP, the limiter reducing at most 1.7 dB and PLR 7.1: the drive comes from the mix (the hard kick, the driven rumble, the clipped drum bus), not from the limiter. So the `hard` strand now masters at **-8** (engine/genres.json, measured here). The default `--genre techno` (-9.5) behaves with long DJ ends: the intro with kick and rumble is only 1.4-1.6 dB under the main sections (a rumble intro is loud), so the integrated level follows the loud sections closely and they read -8.8 to -8.9 (Peak Time / Driving previews -8.6); with short ends the same. The breakdown without the kick sits 3 dB under. Not tested: a track much sparser in its intro than this one (kick alone, no rumble), where the long ends would pull the integrated level down and push the loud section up by a few tenths more.
+Reading it: the researched hard-strand level (-8.5) lands the loud sections 0.5 dB under the techno research's aim (docs/genres/techno/master.md) (-7.5 to -7, Hard Techno previews -7.3); `--lufs -8` lands them at -7.4 to -7.5 short-term (max -7.3) with the true peak at -1.03 dBTP, the limiter reducing at most 1.7 dB and PLR 7.1: the drive comes from the mix (the hard kick, the driven rumble, the clipped drum bus), not from the limiter. So the `hard` strand now masters at **-8** (engine/genres.json, measured here). The default `--genre techno` (-9.5) behaves with long DJ ends: the intro with kick and rumble is only 1.4-1.6 dB under the main sections (a rumble intro is loud), so the integrated level follows the loud sections closely and they read -8.8 to -8.9 (Peak Time / Driving previews -8.6); with short ends the same. The breakdown without the kick sits 3 dB under. Not tested: a track much sparser in its intro than this one (kick alone, no rumble), where the long ends would pull the integrated level down and push the loud section up by a few tenths more.
 
 ## Bit-identity
 

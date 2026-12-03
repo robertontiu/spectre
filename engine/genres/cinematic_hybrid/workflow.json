@@ -1,0 +1,21 @@
+{
+ "genre": "cinematic_hybrid",
+ "about": "The score model with an electronic front end (docs/genres/cinematic_hybrid/workflow.md): the template first, a short Song (theme and chord plan per act), three acts, orchestration and the percussion sections as one step, the mockup performance, the edit-point devices.",
+ "source": "docs/genres/cinematic_hybrid/workflow.md 'The verified order': B -> P -> Song[H+M] -> F -> [A+G] -> X -> D -> Mix -> Holistic -> Master, the docs/V2.md 2.2 row unchanged. Loop-backs: [A+G] -> F and D -> F (V2), Mix -> [A+G] and [A+G] -> H (added in the doc). Bass in Parts (a voice of the orchestra).",
+ "_note": "strand sounddesign runs Song minimal and Parts light (workflow.md 'Strands and what changes'); the schema has no per-strand weights, so the default row is written here.",
+ "steps": ["brief", "palette", "song", "form", "parts_groove", "performance", "detail", "mix", "holistic", "master"],
+ "merge": [{"id": "song", "steps": ["harmony", "melody"]}, {"id": "parts_groove", "steps": ["parts", "groove"]}],
+ "light": [],
+ "either_order": [],
+ "skip": [],
+ "loops_back": [
+  {"from": "mix", "to": "detail", "why": "a section ride Mix needs (a level lift, a contour, a throw window) is Detail's automation, not a static mix value (docs/steps/mix.md; 031 retro G22)"},
+  {"from": "parts_groove", "to": "form", "why": "orchestration shows an act needs more or fewer bars to grow"},
+  {"from": "detail", "to": "form", "why": "stops, cut points, a bar of silence"},
+  {"from": "mix", "to": "parts_groove", "why": "a crowded 150-400 Hz in the tutti, a motor not in the audio: fixed by orchestration and register, not EQ"},
+  {"from": "parts_groove", "to": "harmony", "why": "a harmonic turn must be taken by every part on its beat; a part that cannot turn asks for the chart to change"}
+ ],
+ "priority": [["melody"], ["form"], ["parts", "groove"], ["performance"], ["detail"], ["harmony"], ["palette"], ["mix"], ["master"]],
+ "bass": "parts",
+ "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
+}

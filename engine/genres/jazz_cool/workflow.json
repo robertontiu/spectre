@@ -1,0 +1,19 @@
+{
+ "genre": "jazz_cool",
+ "about": "Cool jazz: the swing combo's order of steps with a full Palette (casting is an arranging decision), a light Groove and Parts as the main, written step (counterpoint, paired horns, backgrounds); short solos are created in Performance after the written parts. Oral-tradition family plus a written arrangement.",
+ "source": "docs/genres/jazz_cool/workflow.md (drafted from sources 2026-11-30; V2 2.2 has no row: the genre was split off in V2 2.3 on docs/v2/producer-workflow.md 8). B -> P -> H -> M -> F -> (G) -> A -> X, then Mix -> Holistic -> Master; D skipped; loop-backs A -> F, A -> H, X -> A, M -> H. Priority: Melody, Parts, Harmony, Performance, Form and Groove, Mix, Master (ranks 1 and 6 sourced, the middle inferred). Bass in Parts.",
+ "steps": ["brief", "palette", "harmony", "melody", "form", "groove", "parts", "performance", "mix", "holistic", "master"],
+ "merge": [],
+ "light": ["groove"],
+ "either_order": [],
+ "skip": ["detail"],
+ "loops_back": [
+  {"from": "parts", "to": "form", "why": "the arrangement asks for a bar the roadmap does not have (interlude, pickup, shorter solo)"},
+  {"from": "parts", "to": "harmony", "why": "an inner line or the counter-line wants a different chord colour or a passing chord"},
+  {"from": "performance", "to": "parts", "why": "a solo needs its background thinned, moved or delayed; a written line cannot be played in one breath"},
+  {"from": "melody", "to": "harmony", "why": "reharmonisation under the head"}
+ ],
+ "priority": [["melody"], ["parts"], ["harmony"], ["performance"], ["form", "groove"], ["mix"], ["master"]],
+ "bass": "parts",
+ "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
+}

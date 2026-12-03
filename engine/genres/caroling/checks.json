@@ -1,0 +1,87 @@
+{
+ "extends": "base",
+ "engine_genre": "caroling",
+ "_about": "Check settings of docs/genres/caroling/*.md (tool rules, 'Checks needed', overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. checks.json cannot key a setting by strand, metre or lead mode: where the docs do, the default (no strand, instrument mode) is set and the reason says what is read in review.",
+ "checks": {
+  "brief.fields": ["error", {"metres": ["3/4", "6/8", "4/4"], "strands": ["street", "handbells", "choir", "brass", "crooner", "midcentury_era"]}, "brief.md R1, R2: metre one of three; strand from genres.json caroling.master_by_strand (null = the genre's master). The acappella strand (no instruments) is retired with voice work (2026-12-01); its measured master stays in genres.json as data"],
+  "brief.in_genre_range": ["error", {"tempo_classes": [[75, 90], [84, 112]], "length": "2:00-3:30", "length_by_strand": {"choir": "2:00-4:00", "crooner": "2:00-4:00", "handbells": "2:00-4:00"}}, "brief.md brief.general.R4: 6/8 dotted quarter 50-60 (engine bpm 75-90), 3/4 and 4/4 quarter 84-112; 2:00-3:30, up to 4:00 for choir, crooner, handbells (strands-and-masters.md). The tempo band is not keyed by metre: either passes"],
+  "palette.roles_declared": ["error", {"forbidden": ["808", "sub", "kick", "snare", "clap", "hats", "cymbals"]}, "palette.md R2: no drum kit voice, no sub or 808 (strands-and-masters.md). A brief that asks for a rhythm section belongs to caroling_crooner (palette.caroling.R2)"],
+  "clarity.role_empty": ["error", {"core": ["alto", "tenor", "bass"]}, "palette.md palette.general.R3: the four-part core; the lead is required outside vocal_ready but not keyable by lead mode (the tune is checked by parts.melody_on_top). A polyphonic instrument covering the parts takes the roles in its track's role list"],
+  "clarity.low_end_owner": ["warn", {"sub_hz": 120, "low_roles": ["bass", "low-strings", "organ"]}, "palette.md palette.general.R5: sub line 120 Hz; only the bass instrument below it (strands-and-masters.md)"],
+  "melody.range": ["error", {"span": 14}, "melody.md melody.general.R1: at most 14 semitones (hymnal range D4-E5); hand-tuned as a limit. The vocal range of vocal_ready is read in review"],
+  "melody.phrase_rests": ["warn", {"max_bars": 16, "rest16": 0, "given_exempt": true}, "melody.md override of melody.general.R5: off for a given tune; for an original tune the minimum rest is zero and the limit one verse (16 carol bars); the breath is made in Performance (performance.phrase_lift)"],
+  "melody.climax": ["warn", {"given_exempt": true}, "melody.md override of melody.general.R9: off for a given tune (CAROL's highest note falls on its first downbeat)"],
+  "melody.chord_fit": ["warn", {"share": 0.8, "strong": [0, 4, 8, 12], "strong_by_metre": {"3/4": [0, 4, 8], "6/8": [0, 6]}}, "harmony.md harmony.general.R6: at least 80% of the tune's beat notes are chord tones; hand-tuned"],
+  "harmony.rhythm": ["warn", {"strong": [0, 4, 8, 12], "strong_by_metre": {"3/4": [0, 4, 8], "6/8": [0, 6]}, "max_changes_per_bar": 4}, "harmony.md harmony.general.R4: onsets on every beat of the metre, at most one change per beat (tradition.md). The chart is read in its own metre (music.metre_of); every change must sit on a strong beat of strong_by_metre, so a 3/4 bar holds at most 3 and a 6/8 bar 2 (an `anticipation` mark aside); max_changes_per_bar 4 is the 4/4 limit"],
+  "harmony.phrase_grid": ["warn", {"unit": 4}, "harmony.md harmony.general.R5: 4 carol bars, counted in the metre's bars"],
+  "form.bar_counts": ["error", {"unit": 4}, "form.md form.general.R1: sections modulo 4 carol bars"],
+  "loops.run_bars": ["error", {"max_bars": 12}, "form.md form.general.R6: one verse of 16 carol bars is 12 engine bars in 3/4 or 6/8 (in 4/4, 12 of its 16); the repeat of a verse must differ; hand-tuned"],
+  "events.drought_bars": ["error", {"max_bars": 16}, "form.md form.general.R6: 16 engine bars (calibrated, shared)"],
+  "tension.respiro_rise": ["off", null, "form.md form.general.R7: off (for DJ genres)"],
+  "parts.range": ["error", {"ranges": {"bass": ["E2", "C4"], "alto": ["G3", "D5"], "tenor": ["C3", "G4"]}}, "harmony.md R2 (bass E2-C4), parts.md R3 (alto G3-D5, tenor C3-G4): choral ranges (Aldwell & Schachter); hand-tuned"],
+  "parts.parallels": ["error", null, "harmony.md R3, parts.md parts.general.R9: no consecutive perfect fifths or octaves (Huron 2001) inside one track's chords; the voices on separate tracks are compared by parts.voice_parallels"],
+  "clarity.lowmid_crowd": ["warn", 4, "parts.md parts.general.R6: at most 4 sources within 10 dB at 150-400 Hz (shared)"],
+  "performance.timing_feel": ["error", {"sd_ms": [4, 15], "max_ms": 40, "placement_ms": null}, "performance.md performance.general.R2: lead SD 4-15 ms around the beat, no placement, max 40 ms; hand-tuned"],
+  "performance.ornament_density": ["warn", {"band": [0, 0.05]}, "performance.md performance.general.R6: 0-5% of lead notes ('plain'); a descant's 10% is read in review; hand-tuned"],
+  "performance.breath": ["error", {"max_s": 10, "gap_ms": 150, "families": ["wind", "voice", "bowed", "plucked", "struck", "organ", "bellows", "synth"]}, "performance.md performance.general.R4: every lead breathes, at most 10 s, gap 150 ms (shared; 'phrases end with breaths')"],
+  "performance.melody_intact": ["error", {"given_share": 1.0}, "performance.md performance.general.R8: 100% for a given tune [R S7]"],
+  "performance.loudness_span": ["warn", {"min_lu": 4}, "performance.md performance.general.R7: at least 4 LU (shared)"],
+  "performance.long_note_motion": ["warn", {"exempt_insts": ["organ", "bells", "handbell", "celesta", "glockenspiel", "piano"]}, "performance.md override of performance.general.R5: off for organ, handbell, celesta, glockenspiel and piano leads (they cannot change a note after its attack)"],
+  "mix.eq_extreme": ["warn", {"max_db": 3}, "mix.md R1, mix.general.R13: 3 dB per band on the parts ('gentle, broad moves of 1-3 dB'). The 'no boost below 200 Hz' limit is mix.low_boost's (the master's max_low_boost_db 0 is checked by master.settings_from_genre)"],
+  "spectrum.target_dev": ["warn", {"region_db": 4, "top_deficit_db": 4}, "mix.md mix.general.R1, master.md master.general.R4: warn only, 4 dB at the top (the reference albums differ by 15-18 dB at both ends); hand-tuned"],
+  "mix.lead_level": ["warn", {"range_db": [1.2, 4.2]}, "mix.md mix.general.R7: the tune +1.2 to +4.2 LU against the rest; converted from hand-tuned (0-3 under the unweighted stem reading; the K-weighted gated reading is 1.2 LU higher on the published session 012, median of the sections where the tune sounds through, 0.6-3.7)"],
+  "mix.low_end_mono": ["error", {"below_hz": 120, "min_corr": 0.9}, "mix.md mix.general.R4: mono below 120 Hz"],
+  "mix.returns_filtered": ["warn", {"hpf_min": 200}, "mix.md mix.general.R10: high-pass at least 200 Hz (EQ map, reverb return)"],
+  "clarity.crest": ["off", null, "mix.md mix.general.R12: no minimum (unmeasured)"],
+  "master.settings_from_genre": ["error", null, "master.md R1, R2: genres.json caroling and the strand; max_low_boost_db 0 is part of the strand's settings"],
+  "master.lufs": ["error", {"tol": 0.5}, "master.md master.general.R2: the strand's value within 0.5 LU"],
+  "master.true_peak": ["error", {"ceiling": -1.0}, "master.md master.general.R3: -1 dBTP"],
+  "master.lra": ["warn", {"range": [6, 30]}, "master.md master.general.R5: at least 6 LU (Holiday 100 LRA 7.0 average, via iZotope); the doc sets no upper bound (30 stands for none)"],
+  "master.plr": ["warn", {"min": 12}, "master.md master.general.R5: at least 12 dB on the normal path (012 measured 12.9); the keep path's 14 dB is the strands block's (handbells, choir, brass); hand-tuned"],
+  "master.low_end_mono": ["error", {"min_corr": 0.9}, "master.md master.general.R7: mono below 120 Hz"]
+ },
+ "steps": {
+  "melody": {
+   "ledger.tempo_key_lock": ["error", null, "melody.md R1: the first musical step locks tempo and key (V2 2.1)"],
+   "melody.given_source_verified": ["error", {"verified": ["CAROL", "THE FIRST NOWELL"]}, "melody.md R2: the verified list of carols.md"],
+   "melody.syncopation": ["warn", {"max": 0}, "melody.md R3: no syncopation in an original tune (tradition.md); slurred pairs exempt (hand-tuned)"]
+  },
+  "harmony": {
+   "ledger.tempo_key_lock": ["off", null, "harmony.md harmony.general.R7: does not apply, Melody locked tempo and key"],
+   "harmony.no_voicings": ["error", {"bass_voice": true}, "harmony.md R1 (replaces harmony.general.R3): exactly one monophonic bass voice, written with the chart"],
+   "bass.follows_chart": ["error", {"share": 1.0}, "harmony.md R1: the bass voice's note at each chord onset is a tone of the chord (root or stated inversion); 100%"],
+   "parts.range": ["error", null, "harmony.md R2: the bass voice E2-C4"],
+   "parts.parallels": ["error", null, "harmony.md R3: no parallels inside one track's chords"],
+   "parts.voice_parallels": ["error", {"outer_only": true}, "harmony.md R3: the melody against the bass voice (separate tracks)"],
+   "harmony.vocabulary": ["error", {"allowed": ["maj", "min", "dim", "dom7", "dim7", "sus4", "sus2", "7sus4"], "reharmonised": ["maj7", "min7", "m7b5"]}, "harmony.md R4: triads, dominant sevenths, diminished triads and sevenths, suspensions; a section marked reharmonised adds sevenths on other degrees (tradition.md); the closed list is hand-tuned"]
+  },
+  "form": {
+   "form.strophic": ["error", {"count": [2, 4], "count_by_strand": {"choir": [2, 5], "crooner": [2, 5]}}, "form.md R1: two to four verses, five for choir and crooner (Configuration, Form)"],
+   "form.final_rit": ["warn", {"min_bars": 2}, "form.md R2: a held, slowed final cadence (carol books); the two carol bars are hand-tuned"]
+  },
+  "parts": {
+   "parts.satb_texture": ["error", {"max_gap": 12}, "parts.md R1: four monophonic lines, adjacent upper parts within an octave, no crossing (chorale practice)"],
+   "parts.melody_on_top": ["warn", 0.95, "parts.md R2: the tune on top 95% of its sounding time (tradition.md); share hand-tuned"],
+   "bass.follows_chart": ["off", null, "parts.md parts.general.R4: not applied here; the bass is checked in Harmony"],
+   "parts.voice_parallels": ["error", {"outer_only": false}, "parts.md parts.general.R9: all voice pairs on separate tracks (the bass from the harmony layer); the outer pair error, an inner pair warn (soft)"]
+  },
+  "performance": {
+   "performance.phrase_lift": ["error", {"gap_s": 0.15, "window_s": 0.1}, "performance.md R1: 150 ms lift after each phrase end, the parts' lift (a gap, or a 6 dB dip read from the render's stem envelopes) warn only; hand-tuned"],
+   "performance.ensemble_spread": ["warn", {"median_ms": [5, 25], "max_ms": 40}, "performance.md R2: median 5-25 ms, maximum 40 ms (voice research; hand-tuned)"]
+  },
+  "mix": {
+   "mix.dynamics_light": ["warn", {"part_max_ratio": 2, "bus_max_ratio": 2, "bus_max_gr_db": 6}, "mix.md R2: at most 2:1 per part, no multiband, clipper or ott (Sound On Sound via reference); the bus's gain reduction is mix.bus_gr's"],
+   "mix.bus_gr": ["warn", {"max_db": 6}, "mix.md R2: about 6 dB off the ensemble bus's peaks (Sound On Sound via reference); measured on a window render of the loudest section"],
+   "mix.low_boost": ["error", {"below_hz": 200, "max_db": 0}, "mix.md R1: no boost below 200 Hz on any track, bus or the mix, no sub layer ('no low-end boosts', max_low_boost_db 0)"],
+   "mix.one_space": ["warn", {"max_returns": 1, "max_spread": 0.1}, "mix.md R3: one return per section, the four parts' sends within 0.1; hand-tuned"]
+  },
+  "master": {
+   "spectrum.target_dev": ["warn", {"top_deficit_db": 4}, "master.md master.general.R4: 4 dB instead of 2 at 1-16 kHz; hand-tuned"]
+  }
+ },
+ "strands": {
+  "handbells": {"checks": {"master.plr": ["warn", {"min": 14}, "master.md master.general.R5: at least 14 dB on the keep path of this strand (master.md 'Settings per strand'); hand-tuned"]}},
+  "choir": {"checks": {"master.plr": ["warn", {"min": 14}, "master.md master.general.R5: at least 14 dB on the keep path of this strand (master.md 'Settings per strand'); hand-tuned"]}},
+  "brass": {"checks": {"master.plr": ["warn", {"min": 14}, "master.md master.general.R5: at least 14 dB on the keep path of this strand (master.md 'Settings per strand'); hand-tuned"]}}
+ }
+}

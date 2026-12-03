@@ -1,8 +1,25 @@
 {
-  "_about": "Per-genre EQ maps for `studio.py listen --clarity` (engine/clarity.py): for each role, the high-pass point (`hp`: [lo, hi] Hz, the range the map gives), optional low-pass (`lp`), regions to cut or control (`cut`) and regions the role owns (`own`), all in Hz, with the source of each map in `source` (the genre doc's 'Layering and EQ carving' section, where every row has its own citation). Ranges are starting points ('there are no specific frequencies that will always work', Mike Senior, Sound On Sound 2008). `core` lists the roles a peak section is expected to fill (alternatives joined by |); `tolerance_db` is how far a stem's level per 1/3 octave in a cut region may exceed its level in its own region before it is flagged (hand-tuned: 6 dB where the genre carves, 9 dB in acoustic genres, where orchestration and balance come first and EQ moves are light); `inherit` borrows the map of another genre for roles this one does not list. Roles: sub, 808, kick, bass, upper-bass, lead, support, air, pluck, arp, pad, keys, organ, strings, low-strings, choir, vocal, guitar, acoustic, bells, brass, snare, clap, hats, cymbals, perc, texture, fx, return.",
-  "_aliases": {"trance_radio": "trance", "trap": "hiphop", "hiphop_golden": "hiphop", "boombap": "hiphop"},
+  "_about": "Per-genre EQ maps for `studio.py listen --clarity` (engine/clarity.py): for each role, the high-pass point (`hp`: [lo, hi] Hz, the range the map gives), optional low-pass (`lp`), regions to cut or control (`cut`) and regions the role owns (`own`), all in Hz, with the source of each map in `source` (the genre doc's 'Layering and EQ carving' section, where every row has its own citation). Ranges are starting points ('there are no specific frequencies that will always work', Mike Senior, Sound On Sound 2008). `core` lists the roles a peak section is expected to fill (alternatives joined by |); `tolerance_db` is how far a stem's level per 1/3 octave in a cut region may exceed its level in its own region before it is flagged (hand-tuned: 6 dB where the genre carves, 9 dB in acoustic genres, where orchestration and balance come first and EQ moves are light); `inherit` borrows the map of another genre for roles this one does not list. Roles: the shared vocabulary is `_roles`, its accepted other names `_role_aliases`.",
+  "_roles": {
+    "_about": "The shared role vocabulary: what a track supplies in the mix (`tracks.<t>.role`, docs/steps/palette.md 'The role vocabulary', docs/MANUAL.md `role`). A role is not an instrument: a pool role (pool.json, `inst.role`) names an instrument slot such as tenor_sax, the track's `role` names its job. A genre map lists rows only for the roles it has an EQ source for; a role of this list without a row in the genre's map is still valid (it gets no EQ check and no `eq: auto` preset).",
+    "sub": "the lowest octave alone (a sine or the 808's fundamental)", "808": "a tuned 808 bass", "kick": "the kick drum",
+    "bass": "the bass line (acoustic, electric or synthesized)", "upper-bass": "a mid-bass layer an octave up",
+    "lead": "the line the listener follows",
+    "support": "supporting saws, stabs, gated chords", "air": "a thin bright layer", "pluck": "plucked or hammered figures (cobza, kokle, cimbalom, synth plucks)",
+    "arp": "an arpeggio", "pad": "sustained harmony or a drone", "keys": "piano, electric piano and other chordal keyboards (the comping instrument)",
+    "organ": "organ", "strings": "upper strings", "low-strings": "violas, cellos, basses as a section", "choir": "a choir or a wordless voice pad",
+    "vocal": "a sung or spoken voice", "guitar": "driven or comping guitar", "acoustic": "clean or acoustic guitar", "bells": "bells and mallets",
+    "brass": "brass", "snare": "snare drum and brushes", "clap": "claps and snaps", "hats": "hi-hats and shakers", "cymbals": "ride and crash cymbals",
+    "perc": "other percussion", "texture": "noise beds (vinyl, tape, rain)", "fx": "risers, impacts, sweeps", "return": "an effect return", "other": "none of these (checked for presence only)"
+  },
+  "_role_aliases": {
+    "_about": "Names the genre docs and pools use for a role of `_roles`: accepted on a track, and read as the role on the right wherever the genre's map has no row of that name (clarity.load_eqmap, mixbus.load_map). They are synonyms only: a role with a job of its own (a second horn beside the lead) is a row the genre adds to its own map.",
+    "voice": "vocal", "piano": "keys", "ep": "keys", "comp": "keys", "chords": "keys", "ride": "cymbals",
+    "brush": "snare", "brushes": "snare", "drone": "pad"
+  },
+  "_aliases": {"trance_radio": "trance", "trap": "hiphop", "hiphop_golden": "hiphop", "boombap": "hiphop", "romanian": "hiphop", "latvian": "hiphop", "ukrainian": "hiphop"},
   "trance": {
-    "source": "docs/TRANCE.md 'Modern trance production', B: the professional trance producer's EQ map [P], checked against iZotope, Attack Magazine, Sound On Sound, NI, Cold Rush",
+    "source": "docs/genres/trance/mix.md: the professional trance producer's EQ map [P], checked against iZotope, Attack Magazine, Sound On Sound, NI, Cold Rush",
     "tolerance_db": 6,
     "core": ["kick", "sub", "bass|upper-bass", "lead", "pad|support|strings|choir", "clap|snare", "hats", "air"],
     "roles": {
@@ -29,7 +46,7 @@
     }
   },
   "hiphop": {
-    "source": "docs/HIPHOP.md 'Layering and EQ carving': iZotope EQ cheat sheet and 'How to mix 808s', Sound On Sound, [P] where shared",
+    "source": "docs/genres/hiphop/README.md: iZotope EQ cheat sheet and 'How to mix 808s', Sound On Sound, [P] where shared",
     "tolerance_db": 6,
     "core": ["kick", "808|sub|bass", "snare|clap", "hats", "keys|lead|pluck|pad|strings|choir"],
     "roles": {
@@ -53,7 +70,7 @@
     }
   },
   "rock": {
-    "source": "docs/POP_ROCK.md 'Layering and EQ carving': iZotope EQ cheat sheet, Houghton (Sound On Sound 2022), [P] where shared",
+    "source": "docs/genres/pop_rock/README.md: iZotope EQ cheat sheet, Houghton (Sound On Sound 2022), [P] where shared",
     "tolerance_db": 6,
     "core": ["kick", "snare", "bass", "guitar|acoustic", "hats|cymbals", "vocal|lead"],
     "roles": {
@@ -75,7 +92,7 @@
     }
   },
   "joc": {
-    "source": "docs/JOC_TIGANESC.md 'Layering and EQ carving': general acoustic-instrument guidance (iZotope, Beat Kitchen, Thinkspace) applied to the band [H]; light moves",
+    "source": "docs/genres/joc_tiganesc/mix.md: general acoustic-instrument guidance (iZotope, Beat Kitchen, Thinkspace) applied to the band [H]; light moves",
     "tolerance_db": 9,
     "core": ["lead", "acoustic|guitar", "bass", "kick|perc"],
     "roles": {
@@ -95,7 +112,7 @@
     }
   },
   "caroling": {
-    "source": "docs/CAROLING.md 'Layering and EQ carving': iZotope EQ cheat sheet, Rossing (bells), Thinkspace (acoustic ensembles), [P] where it applies; gentle, broad moves",
+    "source": "docs/genres/caroling/README.md 'Layering and EQ carving': iZotope EQ cheat sheet, Rossing (bells), Thinkspace (acoustic ensembles), [P] where it applies; gentle, broad moves",
     "tolerance_db": 9,
     "core": ["choir|vocal", "bells|organ|brass|keys"],
     "roles": {
@@ -114,7 +131,7 @@
     }
   },
   "latinpop": {
-    "source": "docs/LATIN_POP.md 'Layering and EQ carving': iZotope EQ cheat sheet (guitars, bass), Sound On Sound 2006 (Latin percussion), Houghton 2022, [P] where it applies; the dembow kit from the hip hop map",
+    "source": "docs/genres/latin_pop/README.md: iZotope EQ cheat sheet (guitars, bass), Sound On Sound 2006 (Latin percussion), Houghton 2022, [P] where it applies; the dembow kit from the hip hop map",
     "tolerance_db": 9,
     "inherit": "hiphop",
     "core": ["lead|acoustic|keys|vocal", "guitar|acoustic", "bass", "perc|hats"],
@@ -133,7 +150,7 @@
     }
   },
   "chamberscore": {
-    "source": "docs/CHAMBER_SCORE.md 'Layering and EQ carving': iZotope EQ cheat sheet, Beat Kitchen and Thinkspace (orchestral mixing), [P] where it applies; the lightest map: broad 1-2 dB moves, orchestration first",
+    "source": "docs/genres/chamber_score/README.md: iZotope EQ cheat sheet, Beat Kitchen and Thinkspace (orchestral mixing), [P] where it applies; the lightest map: broad 1-2 dB moves, orchestration first",
     "tolerance_db": 9,
     "core": ["keys|lead|bells", "strings|low-strings|acoustic"],
     "roles": {
@@ -150,7 +167,7 @@
     }
   },
   "dubstep": {
-    "source": "docs/DUBSTEP.md 'Layering and EQ carving': Cymatics, EDMProd, Futureproof mixing, iZotope (Skrillex 2011), Mixgraph; lead/pluck/pad rows from the trance and hip-hop maps [H]",
+    "source": "docs/genres/dubstep/mix.md: Cymatics, EDMProd, Futureproof mixing, iZotope (Skrillex 2011), Mixgraph; lead/pluck/pad rows from the trance and hip-hop maps [H]",
     "tolerance_db": 6,
     "inherit": "hiphop",
     "core": ["kick", "sub|808", "upper-bass|bass", "snare|clap", "hats|cymbals|perc"],
@@ -170,7 +187,7 @@
     }
   },
   "cinematic": {
-    "source": "docs/CINEMATIC_HYBRID.md 'Layering and EQ carving': epicomposer 2026 (bass band 20-80 Hz, brass vs percussion, high-pass only where needed), docs/voice/MIXING.md (choir), the chamberscore, dubstep and hip-hop maps for the orchestral, sub and drum rows; points marked [H] in the doc; light moves, orchestration first",
+    "source": "docs/genres/cinematic_hybrid/README.md: epicomposer 2026 (bass band 20-80 Hz, brass vs percussion, high-pass only where needed), the former docs/voice/MIXING.md (choir; removed 2026-12-01, in git history), the chamberscore, dubstep and hip-hop maps for the orchestral, sub and drum rows; points marked [H] in the doc; light moves, orchestration first",
     "tolerance_db": 8,
     "core": ["sub", "low-strings", "strings", "brass|lead", "choir"],
     "roles": {
@@ -187,7 +204,7 @@
     }
   },
   "techno": {
-    "source": "docs/TECHNO.md 'Layering and EQ carving': MusicRadar 2023, Attack (dark techno rumble, reverb kick), Futureproof hard techno, MusicRadar rumble (10 steps), Bonedo; clap, perc, lead, pad rows from the trance and dubstep maps [H]",
+    "source": "docs/genres/techno/mix.md: MusicRadar 2023, Attack (dark techno rumble, reverb kick), Futureproof hard techno, MusicRadar rumble (10 steps), Bonedo; clap, perc, lead, pad rows from the trance and dubstep maps [H]",
     "tolerance_db": 6,
     "inherit": "dubstep",
     "core": ["kick", "sub|bass|upper-bass", "hats|cymbals", "clap|snare|perc"],
@@ -210,7 +227,7 @@
     }
   },
   "psytrance": {
-    "source": "docs/PSYTRANCE.md 'Layer roles and EQ map': the trance map, except the rolling bass, which carries its own sub between the kicks (bonedo.de psytrance workshop 1: a saw through a low-pass, no separate sub; kick no longer than an 8th) [S]; the bass's high-pass is the 18-30 Hz phase trim the workshop names, not trance's 90-150 Hz; leads and acid lines high-passed so the low end is kick and bass only (workshop 4) [S]",
+    "source": "docs/genres/psytrance/mix.md: the trance map, except the rolling bass, which carries its own sub between the kicks (bonedo.de psytrance workshop 1: a saw through a low-pass, no separate sub; kick no longer than an 8th) [S]; the bass's high-pass is the 18-30 Hz phase trim the workshop names, not trance's 90-150 Hz; leads and acid lines high-passed so the low end is kick and bass only (workshop 4) [S]",
     "inherit": "trance",
     "tolerance_db": 6,
     "core": ["kick", "bass|sub", "lead|support|arp|pluck", "clap|snare", "hats", "fx|texture|air"],
@@ -221,7 +238,7 @@
     }
   },
   "jazz": {
-    "source": "docs/JAZZ.md 'Layer roles and the EQ map': Senior, Sound On Sound Mix Rescue jazz trio 2008 (bass, kick, overheads, return); White, Sound On Sound Mix Rescue 2019 (voice, bass, guitar, return); the engine voice chain (MANUAL blend-d); band edges [H]; gentle, broad moves",
+    "source": "docs/genres/jazz_cool/README.md 'EQ map': Senior, Sound On Sound Mix Rescue jazz trio 2008 (bass, kick, overheads, return); White, Sound On Sound Mix Rescue 2019 (voice, bass, guitar, return); the engine voice chain (MANUAL blend-d); band edges [H]; gentle, broad moves",
     "tolerance_db": 9,
     "core": ["vocal|lead", "bass", "guitar|keys", "cymbals|hats"],
     "roles": {
@@ -235,6 +252,73 @@
       "guitar": {"hp": [75, 100], "lp": [2600, 5000], "cut": [[200, 300]], "own": [[200, 2000]]},
       "keys": {"hp": [60, 80], "cut": [[200, 400]], "own": [[500, 4000]]},
       "return": {"hp": [200, 200], "lp": [4800, 8000], "cut": [[300, 500]]}
+    }
+  },
+  "jazz_cool": {
+    "source": "docs/genres/jazz_cool/mix.md 'EQ map': the rhythm section and the return as the jazz map (Senior, Sound On Sound Mix Rescue 2008; White, Sound On Sound Mix Rescue 2019; via reference.md); `lead` (horn, vibraphone) and `horn` (supporting winds) hand-tuned, no source read for horn EQ; no chordal role in the core (a pianoless group is the genre's own format); band edges [H]; gentle, broad moves",
+    "tolerance_db": 9,
+    "inherit": "jazz",
+    "core": ["lead", "bass", "cymbals|hats"],
+    "roles": {
+      "lead": {"hp": [100, 150], "cut": [[200, 400]], "own": [[400, 3000]]},
+      "horn": {"hp": [40, 150], "cut": [[200, 400]], "own": [[300, 2000]]}
+    }
+  },
+  "jazz_contemporary": {
+    "source": "docs/genres/jazz_contemporary/mix.md 'EQ map': the upright bass, snare, cymbals and return as the jazz map (Senior, Sound On Sound Mix Rescue 2008; White, Sound On Sound Mix Rescue 2019; via reference.md); a fuller kick that owns its 50-80 Hz and beater, the electric bass, piano, guitar, `lead`, `ep`, `pad` and `perc` hand-tuned; band edges [H]; gentle, broad moves",
+    "tolerance_db": 9,
+    "inherit": "jazz",
+    "core": ["lead|keys", "bass", "cymbals|hats"],
+    "roles": {
+      "bass": {"hp": [30, 40], "cut": [[300, 400], [1800, 2200]], "own": [[50, 200], [700, 1500]]},
+      "kick": {"hp": [35, 40], "cut": [[90, 110]], "own": [[50, 80], [2000, 4000]]},
+      "keys": {"hp": [40, 80], "cut": [[200, 400]], "own": [[80, 4000]]},
+      "guitar": {"hp": [75, 100], "cut": [[200, 300]], "own": [[200, 3000]]},
+      "lead": {"hp": [100, 150], "cut": [[200, 400]], "own": [[400, 4000]]},
+      "ep": {"hp": [80, 100], "cut": [[200, 400]], "own": [[300, 3000]]},
+      "pad": {"hp": [150, 200], "cut": [[200, 400]]},
+      "perc": {"hp": [200, 200], "own": [[2000, 10000]]},
+      "return": {"hp": [150, 200], "lp": [4800, 8000], "cut": [[300, 500]]}
+    }
+  },
+  "caroling_crooner": {
+    "source": "docs/genres/caroling_crooner/mix.md 'The EQ map': the rhythm section, the lead and the return as the jazz map (Senior, Sound On Sound Mix Rescue 2008; White, Sound On Sound Mix Rescue 2019; via docs/genres/jazz_*/README.md); bells, brass and the wordless chorus as the caroling map (iZotope EQ cheat sheet, Rossing; via docs/genres/caroling/README.md); no sourced row for a string section; band edges [H]; gentle, broad moves",
+    "tolerance_db": 9,
+    "core": ["vocal|lead", "bass", "guitar|keys", "strings|brass|pad|choir"],
+    "roles": {
+      "vocal": {"hp": [100, 140], "cut": [[200, 400]], "own": [[1000, 4000], [7000, 10000]]},
+      "lead": {"hp": [100, 140], "cut": [[200, 400]], "own": [[1000, 4000]]},
+      "bass": {"hp": [35, 40], "cut": [[300, 400], [1800, 2200]], "own": [[50, 200], [800, 1500]]},
+      "kick": {"hp": [40, 40], "cut": [[90, 110]], "own": [[60, 80]]},
+      "snare": {"hp": [100, 100], "cut": [[300, 500]], "own": [[150, 250], [2000, 5000]]},
+      "cymbals": {"hp": [150, 200], "cut": [[160, 190]], "own": [[3000, 12000]]},
+      "hats": {"hp": [150, 200], "cut": [[160, 190]], "own": [[3000, 12000]]},
+      "guitar": {"hp": [75, 100], "lp": [2600, 5000], "cut": [[200, 300]], "own": [[200, 2000]]},
+      "keys": {"hp": [60, 80], "cut": [[200, 400]], "own": [[500, 4000]]},
+      "bells": {"hp": [300, 500], "cut": [[3000, 5000]]},
+      "brass": {"hp": [150, 150], "cut": [[500, 800]]},
+      "choir": {"hp": [100, 250], "cut": [[200, 400], [500, 1200], [5000, 8000]], "own": [[2000, 5000]]},
+      "return": {"hp": [200, 200], "lp": [4800, 8000], "cut": [[300, 500]]}
+    }
+  },
+  "fanfare": {
+    "source": "no source on mixing a village brass band was read (docs/genres/fanfare/mix.md): the joc map (general acoustic-instrument guidance, docs/genres/joc_tiganesc/README.md) for the lead horn or reed, the tuba as bass and the big drum as kick; the brass row of the caroling map (iZotope EQ cheat sheet, via docs/genres/caroling/README.md) for the afterbeat horns. All rows hand-tuned [H]; light moves",
+    "tolerance_db": 9,
+    "inherit": "joc",
+    "core": ["lead", "brass", "bass", "kick|perc"],
+    "roles": {
+      "lead": {"hp": [140, 180], "cut": [[200, 500]], "own": [[1500, 4000]]},
+      "brass": {"hp": [100, 150], "cut": [[500, 800]], "own": [[200, 500]]}
+    }
+  },
+  "transylvania_strings": {
+    "source": "no source on mixing a village string band was read: the joc map (general acoustic-instrument guidance, docs/genres/joc_tiganesc/README.md) for the fiddle and the bass; the kontra (role keys or strings) takes the joc acoustic row, its high-pass under its lowest string G3 (196 Hz, Arendas 2018). All rows hand-tuned [H]; light moves",
+    "tolerance_db": 9,
+    "inherit": "joc",
+    "core": ["lead", "keys|strings|pad", "bass"],
+    "roles": {
+      "strings": {"hp": [100, 120], "cut": [[200, 400]], "own": [[1500, 2500]]},
+      "keys": {"hp": [100, 120], "cut": [[200, 400]], "own": [[1500, 2500]]}
     }
   }
 }

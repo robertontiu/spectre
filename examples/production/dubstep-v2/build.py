@@ -105,7 +105,7 @@ def case_reese():
     line = "0:F1:14 16:F1:6 24:Ab1:8 32:Eb1:14 48:F1:16"
     A, B, s = bass_case(DB.T(reese, role="upper-bass", eq="auto"), {"preset": "reese"}, {"bars": 4, "bass": line},
                         P17["patterns"]["dA"], 8, line)
-    return A, B, s, "reese", ("A: the reese as docs/DUBSTEP.md's mapping builds it (detuned saws, a detune LFO); B: "
+    return A, B, s, "reese", ("A: the reese as the earlier dubstep mapping builds it (detuned saws, a detune LFO); B: "
                               "the `reese` preset (asym, OTT, mono below 250 Hz, clip, fitted tone)")
 
 

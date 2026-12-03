@@ -1,0 +1,579 @@
+{
+ "extends": "base",
+ "engine_genre": "psytrance",
+ "_about": "Check settings of docs/genres/psytrance/*.md ('Checks needed' tables, overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. Genre checks: engine/checks/genre_electronic.py.",
+ "_targets": {
+  "era": {
+   "2015-2026, the modern era (measured 2015-2021, extrapolated 2022-2026)": "psytrance_2015",
+   "progressive psy (artist set 2000-2021)": "psytrance_prog"
+  },
+  "by_strand": {
+   "default": "psytrance_2015",
+   "fullon": "psytrance_2015",
+   "progressive": "psytrance_prog",
+   "night": "psytrance_2015",
+   "hitech": "psytrance_2015"
+  },
+  "default": "psytrance_2015",
+  "note": "from engine/genres.json psytrance era_targets and master_by_strand (read by the master and spectrum.target_dev through engine_genre)"
+ },
+ "checks": {
+  "brief.fields": [
+   "error",
+   {
+    "strands": [
+     "default",
+     "fullon",
+     "progressive",
+     "night",
+     "hitech"
+    ]
+   },
+   "brief.md R1"
+  ],
+  "brief.in_genre_range": [
+   "error",
+   {
+    "tempo_classes": [
+     [
+      138,
+      145
+     ]
+    ],
+    "length": "7:00-9:00"
+   },
+   "brief.md R2: the strand's tempo (no strand: default 138-145; the others in their blocks); 7-9 min (hitech 6-8 min, hand-tuned, its block)"
+  ],
+  "harmony.rhythm": [
+   "error",
+   {
+    "max_changes_per_bar": 0
+   },
+   "harmony.md R1: no changes (the breakdown's form at most 1 per 2 bars: reads in review)"
+  ],
+  "bass.follows_chart": [
+   "warn",
+   {
+    "share": 0.8
+   },
+   "harmony.md R2: the bass on the root 80% (`fullon` 60%: its strand block); hand-tuned"
+  ],
+  "clarity.role_empty": [
+   "error",
+   {
+    "core": [
+     "kick",
+     "bass",
+     "hats"
+    ]
+   },
+   "loop.md R1"
+  ],
+  "clarity.low_end_owner": [
+   "warn",
+   {
+    "sub_hz": 150,
+    "min_down_db": 12,
+    "low_roles": [
+     "kick",
+     "bass"
+    ]
+   },
+   "palette.md R2, parts.md R1: sub line 150 Hz; low-end roles kick, bass; 12 dB hand-tuned"
+  ],
+  "spectrum.target_dev": [
+   "error",
+   {
+    "region_db": 4,
+    "window_hz": [
+     40,
+     63
+    ],
+    "window_db": [
+     -2,
+     3
+    ]
+   },
+   "loop.md R2, mix.md R2 and mix.general.R1: ±4 dB per region; 40-63 Hz within -2 to +3 dB (window hand-tuned)"
+  ],
+  "mix.low_end_mono": [
+   "error",
+   {
+    "below_hz": 120,
+    "min_corr": 0.9
+   },
+   "mix.md R3"
+  ],
+  "performance.articulation_variety": [
+   "warn",
+   {
+    "classes": 2,
+    "share": 0.1
+   },
+   "performance.md R3; share hand-tuned"
+  ],
+  "groove.four_on_floor": [
+   "error",
+   null,
+   "groove.md R1"
+  ],
+  "groove.kick_slot_clear": [
+   "error",
+   null,
+   "groove.md R2"
+  ],
+  "groove.bass_roll_accent": [
+   "warn",
+   {
+    "range": [
+     0.7,
+     0.9
+    ]
+   },
+   "groove.md R3; window hand-tuned"
+  ],
+  "groove.tempo_constant": [
+   "error",
+   null,
+   "groove.md R4; form.md R5"
+  ],
+  "palette.kick_tuning": [
+   "error",
+   {
+    "range_hz": [
+     45,
+     60
+    ],
+    "on": "root"
+   },
+   "palette.md R1; harmony.md R2"
+  ],
+  "palette.kick_length": [
+   "error",
+   {
+    "below_hz": 150,
+    "drop_db": 20
+   },
+   "palette.md R1; 20 dB hand-tuned"
+  ],
+  "palette.sub_sources": [
+   "error",
+   {
+    "max_tracks": 0,
+    "bass_hpf_max": 30
+   },
+   "palette.md R2: no sub track; the bass high-passed at most at 30 Hz"
+  ],
+  "palette.bass_decay": [
+   "error",
+   {
+    "min_db": 20
+   },
+   "palette.md R3; hand-tuned"
+  ],
+  "melody.hook_length": [
+   "warn",
+   {
+    "motif_bars": [
+     1,
+     4
+    ],
+    "theme_bars": [
+     8,
+     16
+    ]
+   },
+   "melody.md R1; hand-tuned"
+  ],
+  "form.dj_ends": [
+   "error",
+   {
+    "bars": [
+     16,
+     32
+    ],
+    "roles": [
+     "kick",
+     "bass",
+     "hats",
+     "hat"
+    ]
+   },
+   "form.md R1: kick and bass (hats allowed)"
+  ],
+  "form.break_routine": [
+   "error",
+   {
+    "drops": [
+     2,
+     3
+    ],
+    "breakdown_bars": [
+     32,
+     64
+    ],
+    "position": [
+     0.5,
+     0.75
+    ],
+    "other_breaks_max": 16,
+    "silent": [
+     "kick",
+     "bass"
+    ]
+   },
+   "form.md R2; the 50-75% window hand-tuned"
+  ],
+  "detail.build_gap": [
+   "error",
+   {
+    "beats": [
+     2,
+     8
+    ],
+    "freeze_max_beats": 4
+   },
+   "detail.md R1: 2-8 beats before a drop; R2: a freeze or stop inside a drop at most 4 beats; limits hand-tuned"
+  ],
+  "performance.ride_coverage": [
+   "error",
+   {
+    "sections": [
+     "drive",
+     "drop",
+     "main"
+    ],
+    "cutoff_oct": 0.5,
+    "rel": 0.1
+   },
+   "performance.md R1; thresholds hand-tuned"
+  ],
+  "performance.grid_locked": [
+   "error",
+   {
+    "max_ms": {
+     "*": 1.0
+    }
+   },
+   "performance.md R2: at most 1 ms on any voice"
+  ],
+  "mix.foundation_leads": [
+   "warn",
+   {
+    "leaders": [
+     [
+      "kick"
+     ],
+     [
+      "bass"
+     ]
+    ],
+    "sections": [
+     "drive",
+     "drop",
+     "main"
+    ]
+   },
+   "mix.md R1: kick and bass the two loudest stems"
+  ],
+  "mix.sidechain_present": [
+   "warn",
+   {
+    "roles": [
+     "pad"
+    ],
+    "returns": true,
+    "bass_band_only": true
+   },
+   "mix.md R4: pads and long returns ducked; the bass none or sub-band only"
+  ],
+  "master.loud_section": [
+   "warn",
+   {
+    "band": [
+     -8.8,
+     -7.2
+    ]
+   },
+   "master.md R1; edges hand-tuned"
+  ]
+ },
+ "steps": {
+  "palette": {
+   "palette.kick_tuning": [
+    "error",
+    null,
+    "palette.md R1"
+   ],
+   "palette.kick_length": [
+    "error",
+    null,
+    "palette.md R1"
+   ],
+   "palette.sub_sources": [
+    "error",
+    null,
+    "palette.md R2"
+   ],
+   "palette.bass_decay": [
+    "error",
+    null,
+    "palette.md R3"
+   ]
+  },
+  "groove": {
+   "groove.four_on_floor": [
+    "error",
+    null,
+    "groove.md R1"
+   ],
+   "groove.kick_slot_clear": [
+    "error",
+    null,
+    "groove.md R2"
+   ],
+   "groove.bass_roll_accent": [
+    "warn",
+    null,
+    "groove.md R3"
+   ],
+   "groove.tempo_constant": [
+    "error",
+    null,
+    "groove.md R4"
+   ]
+  },
+  "harmony": {
+   "palette.kick_tuning": [
+    "error",
+    null,
+    "harmony.md R2"
+   ]
+  },
+  "melody": {
+   "melody.hook_length": [
+    "warn",
+    null,
+    "melody.md R1"
+   ],
+   "melody.interval_profile": [
+    "off",
+    null,
+    "melody.md: melody.general.R2 off for acid, FM and stab voices (on for the breakdown theme: not expressible per voice, read in review)"
+   ],
+   "melody.leap_recovery": [
+    "off",
+    null,
+    "melody.md: melody.general.R3 off for acid, FM and stab voices"
+   ],
+   "melody.climax": [
+    "off",
+    null,
+    "melody.md: melody.general.R9 off for motifs (on for the breakdown theme: read in review)"
+   ]
+  },
+  "parts": {
+   "parts.voice_motion": [
+    "off",
+    null,
+    "parts.md: parts.general.R7 off; pads hold one harmony"
+   ]
+  },
+  "form": {
+   "form.dj_ends": [
+    "error",
+    null,
+    "form.md R1"
+   ],
+   "form.break_routine": [
+    "error",
+    null,
+    "form.md R2"
+   ],
+   "detail.build_gap": [
+    "warn",
+    null,
+    "form.md R3: warn at Form, error after Detail"
+   ],
+   "groove.tempo_constant": [
+    "error",
+    null,
+    "form.md R5"
+   ]
+  },
+  "detail": {
+   "detail.build_gap": [
+    "error",
+    null,
+    "detail.md R1, R2"
+   ]
+  },
+  "performance": {
+   "performance.ride_coverage": [
+    "error",
+    null,
+    "performance.md R1"
+   ],
+   "performance.grid_locked": [
+    "error",
+    null,
+    "performance.md R2"
+   ]
+  },
+  "mix": {
+   "mix.foundation_leads": [
+    "warn",
+    null,
+    "mix.md R1"
+   ],
+   "mix.sidechain_present": [
+    "warn",
+    null,
+    "mix.md R4"
+   ]
+  },
+  "master": {
+   "master.loud_section": [
+    "warn",
+    null,
+    "master.md R1"
+   ]
+  }
+ },
+ "strands": {
+  "fullon": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        140,
+        148
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the fullon strand's tempo 140-148"
+    },
+    "bass.follows_chart": {
+     "params": {
+      "share": 0.6
+     },
+     "reason": "harmony.md R2: fullon 60%; hand-tuned"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -8.8,
+       -7.2
+      ]
+     },
+     "reason": "master.md R1: the strand's band (fullon)"
+    }
+   }
+  },
+  "progressive": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        134,
+        140
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the progressive strand's tempo 134-140"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -9.5,
+       -8.2
+      ]
+     },
+     "reason": "master.md R1: the strand's band (progressive)"
+    },
+    "form.break_routine": {
+     "params": {
+      "breakdown_bars": [
+       16,
+       32
+      ]
+     },
+     "reason": "form.md R2: the strand's main breakdown length (progressive)"
+    }
+   }
+  },
+  "night": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        145,
+        150
+       ]
+      ]
+     },
+     "reason": "brief.md R2: the night strand's tempo 145-150"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -8.8,
+       -7.2
+      ]
+     },
+     "reason": "master.md R1: the strand's band (night)"
+    },
+    "form.break_routine": {
+     "params": {
+      "breakdown_bars": [
+       16,
+       32
+      ]
+     },
+     "reason": "form.md R2: the strand's main breakdown length (night)"
+    }
+   }
+  },
+  "hitech": {
+   "checks": {
+    "brief.in_genre_range": {
+     "params": {
+      "tempo_classes": [
+       [
+        170,
+        200
+       ]
+      ],
+      "length": "6:00-8:00"
+     },
+     "reason": "brief.md R2: hitech 170-200; 6-8 min, hand-tuned"
+    },
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -8.8,
+       -7.2
+      ]
+     },
+     "reason": "master.md R1: the strand's band (hitech)"
+    }
+   }
+  },
+  "default": {
+   "checks": {
+    "master.loud_section": {
+     "params": {
+      "band": [
+       -8.8,
+       -7.2
+      ]
+     },
+     "reason": "master.md R1: the strand's band (default)"
+    }
+   }
+  }
+ }
+}

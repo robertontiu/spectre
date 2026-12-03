@@ -1,0 +1,26 @@
+{
+ "genre": "trance",
+ "about": "Song-first trance: the theme and its chords are the track; sounds are chosen for a theme that exists, the pulse and the bass between the kicks follow, and the release is made by the break routine.",
+ "source": "docs/genres/trance/workflow.md (the V2 2.2 row B -> Song[H+M] -> P -> G -> A -> F -> D -> (X), unchanged; added loop-backs Mix -> A, Mix -> P, F -> A, D -> F, Master -> Mix). Sources: Sound On Sound 2009 (van Buuren), Magnetic 2024 (Scorch Felix), Native Instruments 2023.",
+ "_note": "Variant cut=radio: the same steps; brief.md and form.md switch to the radio values (the brief's `cut`).",
+ "steps": ["brief", "song", "palette", "groove", "parts", "form", "detail", "performance", "mix", "holistic", "master"],
+ "merge": [
+  {"id": "song", "steps": ["harmony", "melody"]}
+ ],
+ "light": ["performance"],
+ "either_order": [],
+ "skip": [],
+ "loops_back": [
+  {"from": "mix", "to": "detail", "why": "a section ride Mix needs (a level lift, a contour, a throw window) is Detail's automation, not a static mix value (docs/steps/mix.md; 031 retro G22)"},
+  {"from": "palette", "to": "song", "mutual": true, "why": "the lead sound changes the line, and a line the lead cannot speak sends Palette back for another sound"},
+  {"from": "mix", "to": "parts", "why": "a crowded midrange is fixed by an octave, a rhythm or a mute, not by EQ"},
+  {"from": "mix", "to": "palette", "why": "a kick or bass that misses the target at 31-80 Hz is retuned or relayered, not carved"},
+  {"from": "form", "to": "parts", "why": "a section needs a bloom or a thinner texture that no existing part gives"},
+  {"from": "detail", "to": "form", "why": "a build needs a bar, a gap or a cut point"},
+  {"from": "master", "to": "mix", "why": "the loud section misses its band; the kick bus is not clipped for the hard strand"}
+ ],
+ "priority": [["song"], ["form", "detail"], ["palette", "performance"], ["groove"], ["parts"], ["mix"]],
+ "bass": "groove",
+ "brief_keys": {"cut": "brief.trance.R1: extended (default) or radio; read by brief.fields, brief.cut_length and the by_cut params (form.dj_ends, form.break_routine)", "strand_detail": "brief.md strand table: uplifting, vocal, tech, raw, deep, hypnotic; read by brief.strand_detail and form.break_routine (hypnotic exempt)"},
+ "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
+}

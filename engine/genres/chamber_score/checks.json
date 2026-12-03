@@ -1,0 +1,286 @@
+{
+ "extends": "base",
+ "engine_genre": "chamberscore",
+ "_about": "Check settings of docs/genres/chamber_score/*.md (tool rules, 'Checks needed', overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. Settings that differ by strand are in the `strands` block (picked by brief.strand; null reads as default). Bars are counted in musical bars of the declared metre (music.metre_of).",
+ "checks": {
+  "brief.fields": [
+   "error",
+   {
+    "strands": [
+     "default",
+     "score",
+     "piano",
+     null
+    ],
+    "required": [
+     "feeling",
+     "wrong_feelings",
+     "genre",
+     "strand",
+     "lead_mode",
+     "ensemble",
+     "length",
+     "tempo_proposed",
+     "key_proposed",
+     "references",
+     "constraints",
+     "metre"
+    ],
+    "metres": [
+     "3/4",
+     "4/4",
+     "2/4"
+    ]
+   },
+   "brief.md R1, R2: null reads as default; the brief states its metre (brief.metre: 3/4, 4/4 or 2/4)"
+  ],
+  "brief.in_genre_range": [
+   "error",
+   {
+    "tempo_classes": [
+     [
+      150,
+      180
+     ],
+     [
+      72,
+      104
+     ]
+    ],
+    "tempo_by_metre": {
+     "3/4": [
+      [
+       150,
+       180
+      ]
+     ],
+     "4/4": [
+      [
+       72,
+       104
+      ]
+     ],
+     "2/4": [
+      [
+       72,
+       104
+      ]
+     ]
+    },
+    "length": "3:00-4:30",
+    "length_by_strand": {
+     "piano": "3:00-4:45"
+    }
+   },
+   "brief.md R2: the pocket of the brief's metre (3/4: 150-180; 4/4, 2/4: 72-104; analysed cues, edges hand-tuned as limits); length 3:00-4:30 (piano to 4:45)"
+  ],
+  "form.energy_curve": [
+   "warn",
+   {
+    "span_lu": 8
+   },
+   "form.md R3; hand-tuned"
+  ],
+  "master.plr": [
+   "warn",
+   {
+    "min": 13
+   },
+   "master.md R2; hand-tuned"
+  ],
+  "master.lra": [
+   "warn",
+   {
+    "range": [
+     9,
+     30
+    ]
+   },
+   "master.md R2: at least 9 LU; hand-tuned"
+  ],
+  "melody.range": [
+   "warn",
+   {
+    "span": 14
+   },
+   "melody.md R1; hand-tuned"
+  ],
+  "mix.eq_extreme": [
+   "warn",
+   {
+    "max_db": 3
+   },
+   "mix.md R1; hand-tuned"
+  ],
+  "mix.returns_filtered": [
+   "warn",
+   {
+    "hpf_min": 200
+   },
+   "mix.md R5 (and a low-pass at or below 10 kHz)"
+  ],
+  "mix.low_end_mono": [
+   "warn",
+   {
+    "below_hz": 80
+   },
+   "mix.md R6: 80 Hz (off in piano: strands block)"
+  ],
+  "parts.voice_motion": [
+   "warn",
+   {
+    "max_mean": 2.5
+   },
+   "parts.md R3"
+  ],
+  "parts.parallels": [
+   "warn",
+   null,
+   "parts.md R3: [I], warn only"
+  ],
+  "performance.loudness_span": [
+   "warn",
+   {
+    "min_lu": 8
+   },
+   "performance.md R1; hand-tuned"
+  ],
+  "performance.articulation_variety": [
+   "warn",
+   {
+    "share": 0.15
+   },
+   "performance.md R2; hand-tuned"
+  ],
+  "performance.timing_feel": [
+   "error",
+   {
+    "sd_ms": [
+     4,
+     30
+    ],
+    "max_ms": 60
+   },
+   "performance.md R3; hand-tuned"
+  ],
+  "phone.top_end": [
+   "warn",
+   null,
+   "palette.md: palette.general.R8 warn only; struck leads misread by register"
+  ],
+  "mix.lead_level": [
+   "off",
+   null,
+   "mix.md: mix.general.R7 off; no measured level for an instrumental narrator"
+  ],
+  "mix.width": [
+   "off",
+   null,
+   "mix.md: mix.general.R11 off; no width data, a natural stage"
+  ],
+  "clarity.crest": [
+   "off",
+   null,
+   "mix.md: mix.general.R12 off; no crest minimum measured"
+  ],
+  "form.bar_counts": [
+   "error",
+   {
+    "unit": 4
+   },
+   "form.md R1: multiples of 4 musical bars of the declared metre (3/4: 3 engine bars), unless marked irregular; the total from the tempo map (each section's bpm, ramps included) inside the brief's length"
+  ],
+  "harmony.phrase_grid": [
+   "warn",
+   {
+    "unit": 4,
+    "lengths": [
+     8,
+     16
+    ]
+   },
+   "harmony.md R1: section forms of 8 or 16 musical bars, a multiple of 4 when marked irregular"
+  ]
+ },
+ "steps": {
+  "form": {
+   "form.tempo_map": [
+    "error",
+    null,
+    "form.md R2"
+   ]
+  },
+  "melody": {
+   "melody.diatonic_share": [
+    "warn",
+    null,
+    "melody.md R2; hand-tuned"
+   ]
+  },
+  "palette": {
+   "parts.range": [
+    "error",
+    null,
+    "palette.md R3: re-run against the chosen definitions"
+   ],
+   "clarity.low_end_owner": [
+    "off",
+    null,
+    "palette.md: palette.general.R5 off; an acoustic genre, the low side image kept"
+   ],
+   "palette.lead_bite": [
+    "warn",
+    {
+     "skip_roles": [
+      "bells"
+     ]
+    },
+    "palette.md: palette.general.R6 applies except for leads whose role is bells (n/a for them: high by register)"
+   ]
+  },
+  "parts": {
+   "parts.kit_absent": [
+    "error",
+    null,
+    "parts.md R1"
+   ]
+  },
+  "mix": {
+   "mix.bus_compression": [
+    "warn",
+    null,
+    "mix.md R3 (Beat Kitchen)"
+   ],
+   "mix.fx_allowed": [
+    "error",
+    null,
+    "mix.md R4"
+   ]
+  },
+  "master": {
+   "master.dynamic_complexity": [
+    "warn",
+    null,
+    "master.md R2: 5.0 measured (Essentia); the engine's figure is uncalibrated"
+   ],
+   "master.low_end_mono": [
+    "warn",
+    {
+     "below_hz": 80
+    },
+    "master.md: 0.9 below the master's mono point (80 Hz; 60 Hz in piano, set by genres.json master_by_strand: the check reads the master's own figure); warn"
+   ]
+  }
+ },
+ "strands": {
+  "piano": {
+   "checks": {
+    "mix.low_end_mono": [
+     "off",
+     null,
+     "mix.md R6: off in piano (the piano's bass strings are on one side)"
+    ]
+   }
+  }
+ }
+}

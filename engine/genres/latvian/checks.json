@@ -1,0 +1,442 @@
+{
+ "extends": "base",
+ "engine_genre": "latvian",
+ "_about": "Check settings of docs/genres/latvian/*.md (tool rules, 'Checks needed', overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. checks.json cannot key a setting by strand, lead mode or brief style: the default strand (folk_trap, 808-led) is configured and the reason says what is read in review.",
+ "checks": {
+  "brief.in_genre_range": [
+   "error",
+   {
+    "tempo": [
+     130,
+     160
+    ],
+    "length": "2:30-3:30"
+   },
+   "brief.md brief.latvian.R1: 130-160 bpm, 2:30-3:30 (genres.json trap, hiphop); an acoustic strand carries a deviation"
+  ],
+  "brief.fields": [
+   "error",
+   {
+    "strands": [
+     "folk_trap",
+     "folkpop_band"
+    ]
+   },
+   "brief.md brief.latvian.R2: the strand list of master.md (null = folk_trap)"
+  ],
+  "clarity.role_empty": [
+   "error",
+   {
+    "core": [
+     "kick",
+     "808|sub",
+     "snare|clap",
+     "hats",
+     "lead",
+     "pluck|keys|pad"
+    ]
+   },
+   "palette.md palette.latvian.R1 (palette.general.R3): eqmaps hiphop; folk roles [I]. vocal_ready mode (no folk lead) and acoustic strands (no kit) are not keyable: read in review"
+  ],
+  "clarity.low_end_owner": [
+   "warn",
+   {
+    "sub_hz": 150,
+    "min_down_db": 12,
+    "low_roles": [
+     "kick",
+     "808",
+     "sub"
+    ]
+   },
+   "palette.md palette.latvian.R3, parts.md parts.latvian.R1: below 150 Hz only kick and 808; at least 12 dB down; hand-tuned (shared)"
+  ],
+  "melody.range": [
+   "warn",
+   {
+    "span": 14
+   },
+   "melody.md melody.general.R1: 14 semitones (the sung style can exceed an octave); the recited style's 7 is not keyable by brief: read in review; hand-tuned"
+  ],
+  "melody.climax": [
+   "off",
+   null,
+   "melody.md: melody.general.R9 off; a cell of three to five tones states its top tone in every bar (melody.md; README research)"
+  ],
+  "melody.motif_recurrence": [
+   "warn",
+   0.5,
+   "melody.md melody.general.R6: at least 50% (repetition with variation); hand-tuned"
+  ],
+  "harmony.rhythm": [
+   "warn",
+   {
+    "max_changes_per_bar": 1,
+    "strong": [
+     0,
+     8
+    ]
+   },
+   "harmony.md harmony.latvian.R1 (harmony.general.R4): changes on beat 1 or 3, at most 1 per bar; hand-tuned"
+  ],
+  "groove.feel_declared": [
+   "error",
+   {
+    "ranges": {
+     "kick": {
+      "swing": [
+       0.5,
+       0.52
+      ],
+      "swing8": [
+       0.5,
+       0.52
+      ]
+     },
+     "snare": {
+      "swing": [
+       0.5,
+       0.52
+      ],
+      "swing8": [
+       0.5,
+       0.52
+      ]
+     },
+     "clap": {
+      "swing": [
+       0.5,
+       0.52
+      ],
+      "swing8": [
+       0.5,
+       0.52
+      ]
+     },
+     "808": {
+      "swing": [
+       0.5,
+       0.52
+      ],
+      "swing8": [
+       0.5,
+       0.52
+      ]
+     },
+     "hats": {
+      "swing": [
+       0.5,
+       0.52
+      ]
+     },
+     "perc": {
+      "push_ms": [
+       0,
+       30
+      ]
+     },
+     "pluck": {
+      "push_ms": [
+       0,
+       30
+      ]
+     }
+    }
+   },
+   "groove.md groove.latvian.R1: kit and 808 straight (swing 50-52%, the v1 beat-craft notes); folk percussion and plucked afterbeats 0-30 ms late (tested tracks; ceiling hand-tuned)"
+  ],
+  "clarity.masked_share": [
+   "warn",
+   {
+    "bass_max": 0.45,
+    "lead_max": 0.35
+   },
+   "groove.md groove.latvian.R4, mix.md mix.latvian.R2, mix.md mix.latvian.R3: 808 against kick at most 45%, the lead at most 35% (a tested remix); hand-tuned"
+  ],
+  "loops.run_bars": [
+   "error",
+   {
+    "max_bars": 8
+   },
+   "groove.general.R10, form.general.R6: over 8 bars (the v1 production notes)"
+  ],
+  "form.bar_counts": [
+   "error",
+   {
+    "unit": 4
+   },
+   "form.md form.general.R1: multiples of 4 (the v1 beat-craft notes)"
+  ],
+  "tension.respiro_rise": [
+   "off",
+   null,
+   "form.md form.general.R7, detail.md detail.general.R5: off (not a DJ genre)"
+  ],
+  "clarity.lowmid_crowd": [
+   "warn",
+   4,
+   "parts.md parts.latvian.R1: at most 4 sources within 10 dB at 150-400 Hz (the v1 production notes, hand-tuned)"
+  ],
+  "parts.chart_fidelity": [
+   "error",
+   0.95,
+   "parts.md parts.latvian.R2: 95% of spans; the mode from Melody"
+  ],
+  "performance.ornament_density": [
+   "warn",
+   {
+    "band": [
+     0,
+     0.2
+    ],
+    "max_run": 2
+   },
+   "performance.md performance.general.R6: 0-20% of lead notes, at most 2 of one kind in a row (the old layer is syllabic and restrained); hand-tuned"
+  ],
+  "performance.timing_feel": [
+   "error",
+   {
+    "sd_ms": [
+     4,
+     25
+    ],
+    "max_ms": 60,
+    "autocorr": 0.2,
+    "placement_ms": [
+     5,
+     30
+    ]
+   },
+   "performance.md performance.latvian.R2: SD 4-25 ms or a declared placement 5-30 ms late; max 60 ms; autocorrelation 0.2 (tested tracks; shared defaults)"
+  ],
+  "performance.breath": [
+   "error",
+   {
+    "max_s": 10,
+    "gap_ms": 250,
+    "exempt_insts": [
+     "dudas",
+     "drone"
+    ]
+   },
+   "performance.md performance.latvian.R3: wind leads at most 10 s, gaps 250 ms (hand-tuned, shared); the dūdas and a drone sound continuously"
+  ],
+  "performance.melody_intact": [
+   "error",
+   {
+    "share": 0.98,
+    "given_share": 1.0
+   },
+   "performance.md performance.general.R8: 98% (shared default); a given tune 100%"
+  ],
+  "performance.long_note_motion": [
+   "warn",
+   {
+    "vibrato_hz": [
+     4.5,
+     7
+    ]
+   },
+   "performance.md performance.general.R5: vibrato 4.5-7 Hz (engine/instruments.py v1 values)"
+  ],
+  "spectrum.target_dev": [
+   "warn",
+   {
+    "region_db": 4,
+    "window_hz": [280, 355],
+    "window_db": [-4, 3]
+   },
+   "mix.md mix.latvian.R1: within 4 dB of the strand's target; the 315 Hz third octave (window 280-355 Hz) at most +3 dB over it (the fixed case measured +2.9 dB, the boxy one +6.7 dB; a tested track)"
+  ],
+  "mix.lead_level": [
+   "warn",
+   {
+    "range_db": [
+     -6.4,
+     -0.4
+    ]
+   },
+   "mix.md mix.latvian.R3: -6.4 to -0.4 LU against the rest; converted from hand-tuned (-8 to -2 under the unweighted stem reading; the K-weighted gated reading is 1.6 LU higher on the same renders, median of the published folk trap sessions 004, 005 and 006, IQR 0.8-2.2); the published hooks read -6.3 to -4.6 (004's fiddle) and -5.7 to -3.9 (006's choir lead)"
+  ],
+  "clarity.crest": [
+   "warn",
+   {
+    "min_db": {
+     "mid": 5
+    }
+   },
+   "mix.md 'Shared rules, configured' mix.general.R12: mid crest at least 5 dB in the peak sections; measured [M, 2026-12-01]: the lowest peak-section mid crest of the three published folk-trap tracks (006 hook2 5.0 dB; 004 at least 7.2, 005 at least 7.4), above the 4.5 dB heard as a fault [M S138]"
+  ],
+  "mix.width": [
+   "warn",
+   {
+    "range_lu": [
+     -16,
+     -8.5
+    ]
+   },
+   "mix.md mix.latvian.R4: -16 to -8.5 LU [R S123, S124]; lower bound hand-tuned"
+  ],
+  "mix.low_end_mono": [
+   "error",
+   {
+    "below_hz": 120,
+    "min_corr": 0.9
+   },
+   "mix.md mix.latvian.R4: mono below 120 Hz (genres.json hiphop)"
+  ],
+  "mix.returns_filtered": [
+   "warn",
+   {
+    "hpf_min": 200
+   },
+   "mix.md mix.general.R10: high-pass at 200 Hz or above (eqmaps.json hiphop, return)"
+  ],
+  "master.settings_from_genre": [
+   "error",
+   null,
+   "master.md master.latvian.R1: the strand table; engine/genres.json `latvian` names each strand of master.md and the genre and strand that masters it (resolved by engine/master.py resolve_settings)"
+  ],
+  "master.lufs": [
+   "error",
+   {
+    "tol": 0.5
+   },
+   "master.md master.latvian.R2: the strand's value within 0.5 LU (default -10.5)"
+  ],
+  "master.true_peak": [
+   "error",
+   {
+    "ceiling": -1.0
+   },
+   "master.md master.latvian.R2: at most -1 dBTP [R S132]"
+  ],
+  "master.plr": [
+   "warn",
+   {
+    "min": 8
+   },
+   "master.md master.latvian.R3: at least 8 dB on the default strand (docs/genres/hiphop/README.md S3, S9: PLR about 9.3 dB and LRA mostly 3.7-6.8 LU in current rap and pop; hand-tuned); on folk strands read as a report"
+  ],
+  "master.lra": [
+   "warn",
+   {
+    "range": [
+     3,
+     8
+    ]
+   },
+   "master.md master.latvian.R3: 3-8 LU on the default strand (docs/genres/hiphop/README.md S3, S9: PLR about 9.3 dB and LRA mostly 3.7-6.8 LU in current rap and pop; hand-tuned); on folk strands read as a report"
+  ],
+  "master.laptop_loss": [
+   "warn",
+   {
+    "max_lu": 3
+   },
+   "master.md master.latvian.R4: at most 3 LU (sessions 004-006 measured 1.8-2.1)"
+  ],
+  "master.low_end_mono": [
+   "error",
+   {
+    "min_corr": 0.9
+   },
+   "master.md master.latvian.R4"
+  ],
+  "master.width": [
+   "warn",
+   {
+    "range_lu": [
+     -16,
+     -8.5
+    ]
+   },
+   "master.md master.latvian.R4: -16 to -8.5 LU; lower bound hand-tuned"
+  ]
+ },
+ "steps": {
+  "harmony": {
+   "harmony.chord_count": [
+    "warn",
+    null,
+    "harmony.md harmony.latvian.R1; hand-tuned"
+   ],
+   "harmony.mode_fit": [
+    "warn",
+    null,
+    "harmony.md harmony.latvian.R2: at least 95% of chord tones in the mode; hand-tuned"
+   ],
+   "ledger.tempo_key_lock": [
+    "off",
+    null,
+    "harmony.md: harmony.general.R7 off; Melody is the first musical step and locks tempo and key (melody.md melody.latvian.R1)"
+   ]
+  },
+  "melody": {
+   "melody.mode_fit": [
+    "warn",
+    0.9,
+    "melody.md melody.latvian.R2: at least 90% of the theme in the declared mode; hand-tuned"
+   ],
+   "ledger.tempo_key_lock": [
+    "error",
+    null,
+    "melody.md melody.latvian.R1: the first musical step locks tempo and key (V2 2.1)"
+   ]
+  },
+  "groove": {
+   "groove.backbeat_position": [
+    "warn",
+    null,
+    "groove.md groove.latvian.R2; share hand-tuned"
+   ],
+   "groove.cell_present": [
+    "warn",
+    null,
+    "groove.md groove.latvian.R3; hand-tuned"
+   ],
+   "groove.bass_pitch_variety": [
+    "warn",
+    null,
+    "groove.md groove.latvian.R4; hand-tuned"
+   ],
+   "groove.even_quarters": [
+    "warn",
+    null,
+    "groove.md groove.latvian.R5; hand-tuned"
+   ],
+   "ledger.tempo_key_lock": [
+    "off",
+    null,
+    "groove.md: groove.general.R11 off; Melody locks tempo and key; Groove may queue Melody to move the tempo inside 130-160"
+   ]
+  },
+  "form": {
+   "form.hook_has_theme": [
+    "error",
+    null,
+    "form.md form.latvian.R1"
+   ],
+   "form.tempo_plan": [
+    "warn",
+    null,
+    "form.md form.latvian.R2; brief range"
+   ]
+  },
+  "mix": {
+   "mix.duck_keys": [
+    "warn",
+    null,
+    "mix.md mix.latvian.R2"
+   ]
+  },
+  "parts": {
+   "clarity.low_end_owner": [
+    "warn",
+    {
+     "sub_hz": 100
+    },
+    "parts.md parts.latvian.R1: sustained energy below 100 Hz in parts other than a declared bass, at least 12 dB down; hand-tuned (shared)"
+   ]
+  }
+ }
+}

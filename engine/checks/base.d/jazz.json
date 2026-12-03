@@ -1,0 +1,821 @@
+{
+ "_about": "Base entries of the check ids engine/checks/genre_jazz.py adds (docs/genres/jazz_cool, jazz_bigband, jazz_contemporary 'Checks needed'; form.section_share also for joc_tiganesc). Off here; each genre's checks.json switches them on.",
+ "checks": {
+  "form.section_share": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "select": "solo",
+    "measure": "bars",
+    "max": 0.5,
+    "min": null,
+    "max_choruses": 2,
+    "max_choruses_blues": 3
+   },
+   "source": "solo choruses: the Weimar Jazz Database measurement in docs/genres/jazz_cool/README.md (median 2 choruses); the 50% share is hand-tuned. joc_tiganesc's 70% at dance tempo is hand-tuned",
+   "rules": [
+    "form.jazz_cool.R1",
+    "form.joc_tiganesc.R2"
+   ],
+   "what": "share of the track (bars, or seconds with measure duration) in the selected sections (select 'solo', or {field, values} on the form's section marks); for solos also choruses per solo (declared chorus n, else bars over the chorus form)",
+   "genre_check": true,
+   "primary": "max"
+  },
+  "form.high_point": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "textures": [
+     "tutti",
+     "shout"
+    ],
+    "start_min": 0.6
+   },
+   "source": "the shout chorus as the chart's peak late in the form (docs/genres/jazz_bigband/form.md R2, three sources [V]); the 60% start is hand-tuned",
+   "rules": [
+    "form.jazz_bigband.R2",
+    "holistic.jazz_bigband.R1"
+   ],
+   "what": "the section marked high_point: texture tutti or shout, the highest declared energy, starts at start_min of the track or later and before the coda; with a render also the loudest section (that part soft)",
+   "genre_check": true,
+   "primary": "start_min"
+  },
+  "form.recap_partial": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_sections": 3
+   },
+   "source": "the recap after the shout restates part of the head (scoredchanges.com via docs/genres/jazz_bigband/form.md R5); the limit is hand-tuned",
+   "rules": [
+    "form.jazz_bigband.R5"
+   ],
+   "what": "chorus sections (letters of the declared chorus coverage times n) the recap covers, unless it is marked reharmonised or modulated",
+   "genre_check": true,
+   "primary": "max_sections"
+  },
+  "groove.swing_kit_roles": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "hat_share": 0.9,
+    "kick_max": 0.35,
+    "backbeat_share": 0.1,
+    "comp_vel": 0.45,
+    "loud_margin": 0.1
+   },
+   "source": "ride carries the time, foot hi-hat on 2 and 4, bass drum feathered, snare comps (Riley via docs/genres/jazz_cool/README.md); the values are hand-tuned",
+   "rules": [
+    "groove.jazz_cool.R1"
+   ],
+   "what": "in swing 4/4 sections: share of ride bars with the foot hi-hat on 2 and 4; loudest time-keeping bass-drum quarter outside figures and fills; share of bars with a loud snare (above the median of the comping snare by loud_margin) on both 2 and 4",
+   "genre_check": true,
+   "primary": "hat_share"
+  },
+  "groove.accent_density": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "vel": 0.7,
+    "max_per_8": 4
+   },
+   "source": "hand-tuned (docs/genres/jazz_cool/groove.md R2)",
+   "rules": [
+    "groove.jazz_cool.R2"
+   ],
+   "what": "kick and snare strokes at velocity vel or more per 8 bars, outside marked fills and outside 4 16ths of a marked figure or kick",
+   "genre_check": true,
+   "primary": "max_per_8"
+  },
+  "groove.figures_caught": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.9,
+    "tol16": 0.5
+   },
+   "source": "the drummer sets up and catches the ensemble figures (Yamaha [V] via docs/genres/jazz_bigband/groove.md R2); the share is hand-tuned",
+   "rules": [
+    "groove.jazz_bigband.R2"
+   ],
+   "what": "share of marked ensemble figures (parts.marks.figures, form kicks) with a kick, snare or crash hit within tol16",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "groove.time_continues": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_gap_beats": 1
+   },
+   "source": "the time never stops under solos and backgrounds (Yamaha [V] via docs/genres/jazz_bigband/groove.md R3)",
+   "rules": [
+    "groove.jazz_bigband.R3"
+   ],
+   "what": "longest gap in the ride or brush sweep in solo and backgrounds sections, in beats",
+   "genre_check": true,
+   "primary": "max_gap_beats"
+  },
+  "groove.meter_grouping": {
+   "steps": [],
+   "severity": "off",
+   "params": {},
+   "source": "odd meters are heard through their grouping (Orco; Schumann via docs/genres/jazz_contemporary/groove.md R1)",
+   "rules": [
+    "groove.jazz_contemporary.R1"
+   ],
+   "what": "per section (or groove pattern before Form): a declared meter and grouping (groove.marks.meter) whose groups sum to the bar or the cycle in pulses",
+   "genre_check": true
+  },
+  "groove.grouping_cued": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.8,
+    "tol16": 0.5
+   },
+   "source": "bass and drums cue the grouping (Orco via docs/genres/jazz_contemporary/groove.md R2); the share is hand-tuned",
+   "rules": [
+    "groove.jazz_contemporary.R2"
+   ],
+   "what": "share of metric bars (counted from the section start in pulses) in which the bass or the kick has an onset on every group start; broken or floating sections are left out",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "groove.cycle_alignment": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_bars": 8,
+    "max_pulses": 64
+   },
+   "source": "layered cycles realign within a phrase (Schumann via docs/genres/jazz_contemporary/groove.md R3); the limit is hand-tuned",
+   "rules": [
+    "groove.jazz_contemporary.R3"
+   ],
+   "what": "for declared layers: their least common multiple against the declared realign point and the phrase limit, or an incomplete mark with its cut pulse",
+   "genre_check": true
+  },
+  "harmony.cycle_fit": {
+   "steps": [],
+   "severity": "off",
+   "params": {},
+   "source": "a section form holds whole metric cycles (Schumann via docs/genres/jazz_contemporary/harmony.md R1)",
+   "rules": [
+    "harmony.jazz_contemporary.R1"
+   ],
+   "what": "each chart's length in pulses modulo its declared metric cycle (4/4 assumed when no meter is declared), unless marked incomplete",
+   "genre_check": true
+  },
+  "harmony.modal_clean": {
+   "steps": [],
+   "severity": "off",
+   "params": {},
+   "source": "keep out the chords that would turn the mode into a key (Levine 1995 via harmony.general.R18)",
+   "rules": [
+    "harmony.jazz_contemporary.R2"
+   ],
+   "what": "in charts declared modal (harmony.marks.sections[chart].modal or a modal form section): dominant seventh chords on the fifth degree of the declared mode",
+   "genre_check": true
+  },
+  "melody.matches_form": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "mode": "chorus"
+   },
+   "source": "V2 2.1: the melody is written for the section form it plays over",
+   "rules": [
+    "melody.jazz_cool.R2",
+    "melody.jazz_contemporary.R1"
+   ],
+   "what": "chorus mode: the head's bars (melody.marks.head, minus marked pickups) against the chorus form; cycle mode: each theme's pulses against the metric cycle of its section form",
+   "genre_check": true
+  },
+  "melody.tessitura": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.8,
+    "scope": "head",
+    "bands": {
+     "trumpet": [
+      "C4",
+      "E5"
+     ],
+     "flugelhorn": [
+      "C4",
+      "E5"
+     ],
+     "alto_sax": [
+      "Bb3",
+      "Eb5"
+     ],
+     "tenor_sax": [
+      "F3",
+      "C5"
+     ],
+     "bari_sax": [
+      "Db3",
+      "F#4"
+     ],
+     "trombone": [
+      "E3",
+      "F4"
+     ],
+     "french_horn": [
+      "C3",
+      "C5"
+     ],
+     "tuba": [
+      "F2",
+      "F3"
+     ],
+     "flute": [
+      "C5",
+      "C6"
+     ]
+    }
+   },
+   "source": "the saxophone and trumpet bands are the measured central 80% of 49 cool solos (Weimar Jazz Database via docs/genres/jazz_cool/README.md), widened; trombone, French horn, tuba and flute hand-tuned from instrument ranges; the shares are hand-tuned",
+   "rules": [
+    "melody.jazz_cool.R1",
+    "parts.jazz_cool.R4",
+    "performance.jazz_cool.R3"
+   ],
+   "what": "share of notes inside the instrument's middle band (sounding): the head's lead notes (scope head), non-lead wind parts (winds) or each wind solo (solos)",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "palette.cast": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "players": [
+     3,
+     9
+    ],
+    "max_compers": 1,
+    "chordal": null,
+    "forbid": [],
+    "forbid_strand": "acoustic"
+   },
+   "source": "three to eight players and the nonet (Carnegie Hall; Birth of the Cool); one comper (Levine via docs/genres/jazz_cool/README.md); the contemporary limits are hand-tuned",
+   "rules": [
+    "palette.jazz_cool.R1",
+    "palette.jazz_cool.R2",
+    "palette.jazz_contemporary.R1"
+   ],
+   "what": "players (a kit counts one), a bass and a drum kit (waived by the brief's deviation); compers (function comp); the declared chordal value; a second chordal instrument declared a line; types or roles forbidden in a strand unless the brief names them",
+   "genre_check": true,
+   "primary": "players"
+  },
+  "palette.section_spread": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "spread_ms": [
+     5,
+     20
+    ]
+   },
+   "source": "no true section recordings exist, so chairs are layered singles (docs/v2/instrument-research.md); the spread is hand-tuned",
+   "rules": [
+    "palette.jazz_bigband.R2"
+   ],
+   "what": "per horn section: chairs with the same instrument, definition, voice and tuning (copies), and the declared timing spread (palette.marks.sections spread_ms, else the chairs' push_ms range)",
+   "genre_check": true,
+   "primary": "spread_ms"
+  },
+  "parts.bass_style": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.75
+   },
+   "source": "walking and two-feel bass (docs/genres/jazz_cool/README.md); the share is hand-tuned",
+   "rules": [
+    "parts.jazz_cool.R1"
+   ],
+   "what": "share of bars in sections with bass_feel walk/walking with onsets on all four beats, and two/two_feel with onsets on 1 and 3",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "parts.counter_independence": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_coincide": 0.5,
+    "min_contrary": 0.5
+   },
+   "source": "hand-tuned (docs/genres/jazz_cool/parts.md R2)",
+   "rules": [
+    "parts.jazz_cool.R2"
+   ],
+   "what": "for parts declared counter (parts.marks.counter): share of onsets with a lead onset; share of contrary or oblique motion among joint moves",
+   "genre_check": true
+  },
+  "parts.block_voicing": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "together": 0.9,
+    "max_gap": 12
+   },
+   "source": "hand-tuned (docs/genres/jazz_cool/parts.md R3)",
+   "rules": [
+    "parts.jazz_cool.R3"
+   ],
+   "what": "for passages declared harmonised (parts.marks.harmonised): share of voice onsets with the melody, voices above the melody (unless crossing is declared), the largest gap between adjacent voices",
+   "genre_check": true,
+   "primary": "together"
+  },
+  "parts.concerted": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.9,
+    "textures": [
+     "tutti",
+     "shout",
+     "soli"
+    ]
+   },
+   "source": "concerted writing (Wikipedia; Rogers [V] via docs/genres/jazz_bigband/parts.md R1); the share is hand-tuned",
+   "rules": [
+    "parts.jazz_bigband.R1"
+   ],
+   "what": "in sections with these textures: share of lower-chair onsets with their section's lead chair",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "parts.lead_on_top": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "textures": [
+     "tutti",
+     "shout",
+     "soli"
+    ],
+    "tutti": [
+     "tutti",
+     "shout"
+    ]
+   },
+   "source": "the lead chair on top; the lead trumpet tops a tutti (Rogers [V] via docs/genres/jazz_bigband/parts.md R2)",
+   "rules": [
+    "parts.jazz_bigband.R2"
+   ],
+   "what": "chairs sounding above their section lead in concerted sections; in tutti/shout sections, any horn above the lead trumpet",
+   "genre_check": true
+  },
+  "parts.horn_rest": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_bars": 16,
+    "min_tacet": 8,
+    "rest_beats": 2
+   },
+   "source": "horn players need air (scoredchanges.com [V] via docs/genres/jazz_bigband/parts.md R3); the values are hand-tuned",
+   "rules": [
+    "parts.jazz_bigband.R3"
+   ],
+   "what": "per chair: the longest stretch without a rest of rest_beats, and the bars it is tacet",
+   "genre_check": true,
+   "primary": "max_bars"
+  },
+  "parts.background_density": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_share": 0.6,
+    "min_len16": 4,
+    "free_bars": 4
+   },
+   "source": "backgrounds stay behind the soloist (Mossman [V] via docs/genres/jazz_bigband/parts.md R4); the values are hand-tuned",
+   "rules": [
+    "parts.jazz_bigband.R4"
+   ],
+   "what": "in solo sections: the horns' (not the soloist's) sounding share, mean note length in 16ths, and the first bar they enter (send_off sections exempt)",
+   "genre_check": true,
+   "primary": "max_share"
+  },
+  "parts.doubling_exact": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.95,
+    "tol16": 0.25
+   },
+   "source": "hand-tuned (docs/genres/jazz_contemporary/parts.md R1)",
+   "rules": [
+    "parts.jazz_contemporary.R1"
+   ],
+   "what": "for parts declared doubles (parts.marks.doubles or tracks[t].doubles): share of notes with the source's pitch class and onset",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "parts.low_register_clear": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "below": 48
+   },
+   "source": "the bass and the piano's left hand share a register (parts.general.R14; docs/steps/SOURCES.md 2); C3 is hand-tuned as a register line",
+   "rules": [
+    "parts.jazz_contemporary.R2"
+   ],
+   "what": "notes below `below` (MIDI) in parts that are not the bass or a declared doubling, sounding while the bass sounds",
+   "genre_check": true,
+   "primary": "below"
+  },
+  "performance.swing_recipe": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "tol": 0.02,
+    "straight_max": null
+   },
+   "source": "the soloist's swing ratio below the ride's, with the lead laid back (Friberg & Sundstrom; Nelias et al. via docs/genres/jazz_cool/README.md); the tolerances are hand-tuned",
+   "rules": [
+    "performance.jazz_cool.R1",
+    "performance.jazz_contemporary.R1"
+   ],
+   "what": "the lead's swing8 against the ride's swing8 minus the lead's push_ms over the beat length, never above the ride's; in all-straight sections at most straight_max",
+   "genre_check": true,
+   "primary": "tol"
+  },
+  "performance.solo_density": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "chorus_max": 5.0,
+    "solo_range": [
+     2.0,
+     5.0
+    ]
+   },
+   "source": "the Weimar Jazz Database measurement (docs/genres/jazz_cool/README.md); the quantile choice is hand-tuned",
+   "rules": [
+    "performance.jazz_cool.R2",
+    "performance.jazz_contemporary.R2"
+   ],
+   "what": "notes per second of the soloist per solo section and per chorus of it",
+   "genre_check": true,
+   "primary": "solo_range"
+  },
+  "performance.section_together": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "textures": [
+     "tutti",
+     "shout",
+     "soli"
+    ],
+    "spread_ms": [
+     3,
+     25
+    ],
+    "len_tol": 0.2
+   },
+   "source": "hand-tuned (docs/genres/jazz_bigband/performance.md R2)",
+   "rules": [
+    "performance.jazz_bigband.R2"
+   ],
+   "what": "in concerted sections: onset spread across chairs on the same written position (performed against written), and chair note lengths against the lead's",
+   "genre_check": true,
+   "primary": "spread_ms"
+  },
+  "performance.figure_lock": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "placement_ms": [
+     0,
+     10
+    ],
+    "figure_ms": 15
+   },
+   "source": "hand-tuned (docs/genres/jazz_bigband/performance.md R3)",
+   "rules": [
+    "performance.jazz_bigband.R3"
+   ],
+   "what": "per horn section: mean placement of on-beat notes against the written grid; on marked figures, the largest offset from the drum hit",
+   "genre_check": true,
+   "primary": "placement_ms"
+  },
+  "performance.section_dynamics": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "min_range": 0.15
+   },
+   "source": "hand-tuned (docs/genres/jazz_bigband/performance.md R6)",
+   "rules": [
+    "performance.jazz_bigband.R6"
+   ],
+   "what": "per horn section: mean velocity per form section, its range, and where it peaks (the high_point section)",
+   "genre_check": true,
+   "primary": "min_range"
+  },
+  "mix.bus_dynamics": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "sidechain": "drums",
+    "max_ratio": 2,
+    "max_gr_db": 4,
+    "limiter": null,
+    "limiter_max_db": 1,
+    "drum_bus_ok": false,
+    "strands": {}
+   },
+   "source": "no pumping in acoustic jazz (Senior; White via docs/genres/jazz_cool/README.md; Tape Op 91; SonicScoop via docs/genres/jazz_contemporary/README.md); values hand-tuned",
+   "rules": [
+    "mix.jazz_cool.R1",
+    "mix.jazz_contemporary.R1"
+   ],
+   "what": "sidechain or ducking keys (from drums, or any with sidechain any); bus compressor ratios (a drum bus exempt with drum_bus_ok); a bus limiter where the strand wants it bypassed; strands {strand: params} override by the brief's strand. Gain reduction is not measured",
+   "genre_check": true,
+   "primary": "max_ratio"
+  },
+  "mix.timing_untouched": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_ms": 1
+   },
+   "source": "timing belongs to Performance (docs/genres/jazz_cool/README.md)",
+   "rules": [
+    "mix.jazz_cool.R4",
+    "mix.jazz_contemporary.R3"
+   ],
+   "what": "per track: push_ms, offset_ms, delay_ms, align_ms or nudge_ms changed by the mix layer, and align/nudge or full-wet delay inserts",
+   "genre_check": true,
+   "primary": "max_ms"
+  },
+  "mix.section_balance": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "textures": [
+     "tutti",
+     "shout",
+     "soli"
+    ],
+    "max_db_over": 4
+   },
+   "source": "hand-tuned (docs/genres/jazz_bigband/mix.md R3)",
+   "rules": [
+    "mix.jazz_bigband.R3"
+   ],
+   "what": "in concerted sections: each chair's stem level against its lead chair's (needs a render)",
+   "genre_check": true,
+   "primary": "max_db_over"
+  },
+  "brief.ensemble": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "players": null,
+    "one_bass": false,
+    "one_drummer": false,
+    "sections": null,
+    "lines_marked": false,
+    "chordal": null,
+    "constraints": null
+   },
+   "source": "the genres' brief.md line-up rules: docs/genres/jazz_bigband/README.md (census) and; Wikipedia 'Big band' [V]; Carnegie Hall [V]; reference lists (trios to sextets); bounds hand-tuned",
+   "rules": [
+    "brief.jazz_swing_combo.R2",
+    "brief.jazz_swing_combo.R3",
+    "brief.jazz_bigband.R2",
+    "brief.jazz_cool.R1",
+    "brief.jazz_contemporary.R1"
+   ],
+   "what": "the brief's ensemble (a list, a dict or a comma-separated line) and constraints lines: player count, exactly one bass and one drummer, the named sections, line instruments marked, the chordal value; constraints {key: allowed values}",
+   "genre_check": true,
+   "primary": "players"
+  },
+  "harmony.tension_limit": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_tensions": 1,
+    "when_chordal": [
+     "none"
+    ]
+   },
+   "source": "hand-tuned (docs/genres/jazz_cool/harmony.md R3, from the pianoless texture [V: Wikipedia 'Gerry Mulligan'])",
+   "rules": [
+    "harmony.jazz_cool.R3"
+   ],
+   "what": "with the declared chordal in when_chordal: tensions beyond the seventh per chord symbol (intervals of 12 or more in its quality)",
+   "genre_check": true,
+   "primary": "max_tensions"
+  },
+  "form.head_statements": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "first_within": 0.34,
+    "last_within": 0.34,
+    "last_min_share": 0.5
+   },
+   "source": "the head arrangement [B: Berliner 1994; R: docs/genres/jazz_cool/README.md]; the thirds are hand-tuned (docs/genres/jazz_cool/form.md R2)",
+   "rules": [
+    "form.jazz_cool.R2"
+   ],
+   "what": "a complete head (adjacent head sections covering the chorus form's bars) starting in the first third of the track, and a head of at least half the form ending in the last third",
+   "genre_check": true,
+   "primary": "first_within"
+  },
+  "palette.section_chairs": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "sections": [
+     "sax",
+     "trumpet",
+     "trombone"
+    ],
+    "min_chairs": 3,
+    "max_chord_share": 0.2
+   },
+   "source": "Wikipedia 'Big band' [V]; docs/genres/jazz_bigband/README.md; the bounds are hand-tuned (docs/genres/jazz_bigband/palette.md R1)",
+   "rules": [
+    "palette.jazz_bigband.R1"
+   ],
+   "what": "each named horn section (palette.marks.sections, else grouped by instrument) has at least min_chairs chairs, each chair a single-voice track",
+   "genre_check": true,
+   "primary": "min_chairs"
+  },
+  "parts.chart_fidelity_by_chordal": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.95,
+    "share_none": 0.7,
+    "tensions": null,
+    "min16": 4
+   },
+   "source": "hand-tuned (docs/genres/jazz_cool/parts.md: three pitched voices cannot hold every defining tone [I])",
+   "rules": [
+    "parts.general.R3",
+    "parts.jazz_cool.R9"
+   ],
+   "what": "parts.chart_fidelity at share with a chordal instrument; with chordal none the third or suspension in share_none of chord spans (lead, parts and bass together), no undeclared pitch class",
+   "genre_check": true,
+   "primary": "share_none"
+  },
+  "bass.chart_by_chordal": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "share": 0.6,
+    "share_none": 0.75,
+    "beat13_share": 0.85,
+    "drone_ok": true
+   },
+   "source": "chord tones on 1 and 3 [R: docs/genres/jazz_cool/README.md, from Wikipedia 'Walking bass']; the shares are hand-tuned",
+   "rules": [
+    "parts.general.R4"
+   ],
+   "what": "bass.follows_chart at share (share_none with chordal none), and a chord tone on at least beat13_share of the bass notes on beats 1 and 3",
+   "genre_check": true,
+   "primary": "share"
+  },
+  "performance.ornament_kinds": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "allowed": null,
+    "forbidden": [],
+    "fall_phrase_max": null,
+    "rough_kinds": [
+     "growl",
+     "honk"
+    ],
+    "rough_phrases_max": null,
+    "rest16": 4
+   },
+   "source": "control-run1-analysis.md 4 (45 falls against one); Carnegie Hall [V] for the cool kinds; limits hand-tuned",
+   "rules": [
+    "performance.jazz_swing_combo.R7",
+    "performance.general.R6"
+   ],
+   "what": "the lead's ornament kinds (note art: scoop, fall, grace, growl, ...): none outside allowed, none forbidden; falls ending at most fall_phrase_max of the phrases; growl or honk in at most rough_phrases_max phrases outside sections marked crowd: true",
+   "genre_check": true,
+   "primary": "fall_phrase_max"
+  },
+  "mix.return_count": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "max_returns": 3
+   },
+   "source": "hand-tuned (docs/genres/jazz_contemporary/mix.md, mix.general.R10 row)",
+   "rules": [
+    "mix.general.R10"
+   ],
+   "what": "the number of named returns (mix.returns); no send requirement",
+   "genre_check": true,
+   "primary": "max_returns"
+  },
+  "mix.solo_backgrounds": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "min_db": 6
+   },
+   "source": "Mossman; scoredchanges.com [V]; the 6 dB is hand-tuned (docs/genres/jazz_bigband/mix.md R4)",
+   "rules": [
+    "mix.jazz_bigband.R4"
+   ],
+   "what": "in solo sections: the soloist's stem level over the sum of the other horn stems (needs a render)",
+   "genre_check": true,
+   "primary": "min_db"
+  },
+  "clarity.kick_under_bass": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "sub_hz": 100,
+    "lo_hz": 20,
+    "min_db": 6,
+    "sections": "peak"
+   },
+   "source": "docs/genres/jazz_cool/README.md 'Low end and top end'; docs/genres/jazz_cool/README.md; the 6 dB is hand-tuned",
+   "rules": [
+    "palette.jazz_swing_combo.R5",
+    "mix.jazz_swing_combo.R5",
+    "palette.jazz_bigband.R4",
+    "mix.jazz_cool.R3"
+   ],
+   "what": "the kick stems' level between lo_hz and sub_hz against the bass stems' (sections peak: the loudest section; all: every section; needs a render)",
+   "genre_check": true,
+   "primary": "min_db"
+  },
+  "spectrum.strand_target_dev": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "release_strand": {},
+    "region_db": 4,
+    "top_deficit_db": 2,
+    "top_from_hz": 5000,
+    "min_hz": 20,
+    "window_hz": null,
+    "window_db": null,
+    "window_abs_db": null
+   },
+   "source": "the strands' measured curves (docs/agents/genre-research.md 'Era targets'); limits as spectrum.target_dev",
+   "rules": [
+    "mix.general.R1",
+    "master.general.R4"
+   ],
+   "what": "spectrum.target_dev against the curve of the master strand the genre maps the brief's strand to (release_strand {brief strand or _: master strand}), when the master layer names none",
+   "genre_check": true,
+   "primary": "region_db"
+  },
+  "master.locked_settings": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "release_strand": null,
+    "locked": {},
+    "lufs_range": null,
+    "no_boost_above_hz": null,
+    "boost_tol_db": 0
+   },
+   "source": "docs/genres/jazz_*/master.md R1 (docs/genres/jazz_swing_combo/master.md; reference.md tonal balance); ranges hand-tuned",
+   "rules": [
+    "master.jazz_swing_combo.R1",
+    "master.jazz_bigband.R1",
+    "master.jazz_cool.R1",
+    "master.jazz_contemporary.R1"
+   ],
+   "what": "the master's release strand is the genre's for the brief's strand; locked settings (dynamics keep: no clipper, no multiband) whatever the overrides; level inside lufs_range; no EQ boost at or above no_boost_above_hz in the master report",
+   "genre_check": true,
+   "primary": "locked"
+  },
+  "holistic.genre_locks": {
+   "steps": [],
+   "severity": "off",
+   "params": {
+    "locks": []
+   },
+   "source": "the priority order of the genre's workflow.md; holistic.general.R4",
+   "rules": [
+    "holistic.jazz_cool.R1",
+    "holistic.jazz_contemporary.R1"
+   ],
+   "what": "the genre's extra locks unchanged since the snapshot (head: melody notes; head_parts: parts declared counter or harmonised in head sections; ostinato: the groove layer's bass; meter: groove.marks.meter) unless a change record names the lock",
+   "genre_check": true,
+   "primary": "locks"
+  }
+ }
+}

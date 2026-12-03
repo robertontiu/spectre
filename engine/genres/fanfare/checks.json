@@ -1,0 +1,303 @@
+{
+ "extends": "base",
+ "engine_genre": "fanfare",
+ "_about": "Check settings of docs/genres/fanfare/*.md ('Shared rules, configured', 'Shared rules, overridden', 'Checks needed'). Reasons name the doc rule; values the docs mark hand-tuned stay hand-tuned here. The master settings and the target curve come from engine/genres.json `fanfare` (target fanfare_band, measured: docs/genres/fanfare/README.md).",
+ "checks": {
+  "brief.in_genre_range": [
+   "error",
+   {
+    "tempo": [
+     100,
+     200
+    ],
+    "length": "2:00-4:00"
+   },
+   "brief.md brief.fanfare.R1: tempo range hand-tuned (the estimates are unreliable); length from the measured middle half 2:12-3:54"
+  ],
+  "clarity.stack_overlap": [
+   "off",
+   null,
+   "palette.md: palette.general.R4 off; a unison section's layers share one band by construction"
+  ],
+  "clarity.low_end_owner": [
+   "warn",
+   {
+    "sub_hz": 150,
+    "low_roles": [
+     "bass",
+     "kick"
+    ]
+   },
+   "palette.md palette.fanfare.R2: the tuba and the big drum are the only low sources; the 150 Hz line is the shared default"
+  ],
+  "clarity.role_empty": [
+   "error",
+   {
+    "core": [
+     "lead",
+     "brass",
+     "bass",
+     "kick"
+    ]
+   },
+   "palette.md palette.general.R3: core roles lead horn, accompaniment horns, tuba, the big drum"
+  ],
+  "harmony.phrase_grid": [
+   "warn",
+   {
+    "unit": 1
+   },
+   "harmony.md harmony.general.R5: periods of 4, 6 and 8 bars of 2/4 are 2, 3 and 4 pattern bars (Toledo 2013)"
+  ],
+  "form.bar_counts": [
+   "error",
+   {
+    "unit": 1
+   },
+   "form.md form.general.R1: strains of 2, 3 and 4 pattern bars (4, 6 and 8 bars of 2/4; Toledo 2013)"
+  ],
+  "loops.run_bars": [
+   "error",
+   {
+    "max_bars": 8
+   },
+   "groove.md groove.general.R10 and form.md form.general.R6: something changes every strain; 8 pattern bars is one long strain with its repeat; hand-tuned"
+  ],
+  "events.drought_bars": [
+   "error",
+   {
+    "max_bars": 16
+   },
+   "form.md form.general.R6: the shared default"
+  ],
+  "groove.microtiming_range": [
+   "error",
+   {
+    "sd_ms": 10,
+    "max_ms": 30
+   },
+   "groove.md groove.general.R2: the accompanying pulse is 'always clear and fixed' (Toledo 2013); values hand-tuned"
+  ],
+  "performance.timing_feel": [
+   "error",
+   {
+    "sd_ms": [
+     2,
+     12
+    ],
+    "max_ms": 40
+   },
+   "performance.md performance.general.R2: 'I always try to play clean' (Toledo 2013); values hand-tuned"
+  ],
+  "performance.ornament_density": [
+   "warn",
+   {
+    "band": [
+     0.08,
+     0.4
+    ],
+    "max_run": 3
+   },
+   "performance.md performance.general.R6: ornaments 'whenever there is space'; the band is hand-tuned"
+  ],
+  "performance.breath": [
+   "error",
+   {
+    "max_s": 10
+   },
+   "performance.md performance.general.R4: every lead is a wind instrument; the shared default"
+  ],
+  "mix.low_end_mono": [
+   "error",
+   {
+    "below_hz": 120
+   },
+   "mix.md mix.general.R4: mono below 120 Hz (engine/genres.json fanfare, carried over from joc; hand-tuned)"
+  ],
+  "master.lra": [
+   "warn",
+   {
+    "range": [
+     3,
+     10
+    ]
+   },
+   "master.md master.general.R5: unmeasured for the genre; hand-tuned (the records measure a low dynamic complexity, 3.2)"
+  ],
+  "master.plr": [
+   "warn",
+   {
+    "min": 8
+   },
+   "master.md master.general.R5: unmeasured; hand-tuned"
+  ],
+  "master.width": [
+   "warn",
+   {
+    "range_lu": [
+     -16,
+     -8
+    ]
+   },
+   "master.md master.general.R9: unmeasured (AcousticBrainz has no width data); hand-tuned"
+  ],
+  "mix.width": [
+   "warn",
+   {
+    "range_lu": [
+     -16,
+     -8
+    ]
+   },
+   "mix.md mix.general.R11: as the master; hand-tuned"
+  ],
+  "spectrum.target_dev": [
+   "warn",
+   {
+    "min_hz": 40
+   },
+   "mix.md mix.fanfare.R1: the curve under 40 Hz rests on the smoothness term (about 3 dB uncertain)"
+  ]
+ },
+ "steps": {
+  "palette": {
+   "palette.brass_band_cast": [
+    "error",
+    null,
+    "palette.md palette.fanfare.R1"
+   ]
+  },
+  "melody": {
+   "melody.wide_leaps": [
+    "warn",
+    null,
+    "melody.md melody.fanfare.R1; share hand-tuned, warn until calibrated"
+   ],
+   "melody.period_close": [
+    "error",
+    null,
+    "melody.md melody.fanfare.R2"
+   ],
+   "melody.mode_fit": [
+    "warn",
+    {
+     "share": 0.9
+    },
+    "melody.md melody.fanfare.R3; hand-tuned"
+   ]
+  },
+  "harmony": {
+   "harmony.chord_count": [
+    "warn",
+    {
+     "max": 4
+    },
+    "harmony.md harmony.fanfare.R1; hand-tuned"
+   ],
+   "harmony.solo_vamp": [
+    "warn",
+    null,
+    "harmony.md harmony.fanfare.R2; hand-tuned"
+   ],
+   "harmony.mode_fit": [
+    "warn",
+    {
+     "share": 0.7
+    },
+    "harmony.md harmony.fanfare.R3; hand-tuned"
+   ],
+   "ledger.tempo_key_lock": [
+    "off",
+    null,
+    "harmony.md: harmony.general.R7 off; Melody holds the lock"
+   ]
+  },
+  "groove": {
+   "groove.duple_pulse": [
+    "error",
+    null,
+    "groove.md groove.fanfare.R1"
+   ],
+   "clarity.masked_share": [
+    "off",
+    null,
+    "groove.md: groove.general.R8 off here; the tuba is in Parts, and the same unit runs the check at Parts"
+   ],
+   "bass.follows_chart": [
+    "off",
+    null,
+    "groove.md: groove.general.R9 off here; parts.general.R4 applies instead"
+   ],
+   "ledger.tempo_key_lock": [
+    "off",
+    null,
+    "groove.md: groove.general.R11 off; Melody holds the lock"
+   ]
+  },
+  "parts": {
+   "groove.duple_pulse": [
+    "error",
+    null,
+    "parts.md parts.fanfare.R1 (the afterbeat share is the warn part)"
+   ],
+   "bass.follows_chart": [
+    "warn",
+    {
+     "share": 0.8
+    },
+    "parts.md parts.general.R4: the tuba on the root at chord onsets; the shared default"
+   ]
+  },
+  "form": {
+   "form.tempo_plan": [
+    "warn",
+    {
+     "range": [
+      100,
+      200
+     ]
+    },
+    "form.md form.fanfare.R1; the brief's range"
+   ]
+  },
+  "performance": {
+   "performance.ornament_on_long": [
+    "error",
+    null,
+    "performance.md performance.fanfare.R1; share hand-tuned"
+   ],
+   "performance.detached_runs": [
+    "warn",
+    null,
+    "performance.md performance.fanfare.R2; hand-tuned, warn until calibrated"
+   ]
+  },
+  "mix": {
+   "clarity.low_end_owner": [
+    "warn",
+    {
+     "sub_hz": 150,
+     "low_roles": [
+      "bass",
+      "kick"
+     ]
+    },
+    "mix.md mix.fanfare.R2"
+   ]
+  },
+  "master": {
+   "spectrum.target_dev": [
+    "warn",
+    {
+     "master_top": true,
+     "top_db": 4,
+     "top_band": [
+      1000,
+      16000
+     ]
+    },
+    "master.md master.general.R4: the reference set spreads 5-8 dB from 3 kHz up; hand-tuned"
+   ]
+  }
+ }
+}

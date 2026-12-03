@@ -1,0 +1,21 @@
+{
+ "genre": "chamber_score",
+ "about": "The score model (docs/genres/chamber_score/workflow.md): one theme with its chart, form with the tempo map, orchestration as the main step, the sources chosen lightly after the parts, a heavy performance. No Groove, no Detail.",
+ "source": "docs/genres/chamber_score/workflow.md 'The verified order': B -> Song[H+M] -> F -> A -> (P) -> X -> Mix -> Holistic -> Master, G and D skipped, the docs/V2.md 2.2 row unchanged. Loop-backs: A -> H and X -> A (V2), Mix -> A, X -> F and P -> A (added in the doc). Bass in Parts.",
+ "_note": "strand piano runs Palette full and right after the Brief (workflow.md 'Strands and what changes', [I]); the schema has no per-strand order, so the default row is written here. The ensemble (family of instruments) is chosen in the Brief's `ensemble` field.",
+ "steps": ["brief", "song", "form", "parts", "palette", "performance", "mix", "holistic", "master"],
+ "merge": [{"id": "song", "steps": ["harmony", "melody"]}],
+ "light": ["palette"],
+ "either_order": [],
+ "skip": ["groove", "detail"],
+ "loops_back": [
+  {"from": "parts", "to": "harmony", "why": "voice leading: an inner line wants a different chord tone or inversion"},
+  {"from": "performance", "to": "parts", "why": "a phrase needs a different articulation set, a doubling removed, a line re-registered"},
+  {"from": "mix", "to": "parts", "why": "a crowded 150-400 Hz or an empty top octave is fixed by orchestration, not EQ"},
+  {"from": "performance", "to": "form", "why": "a ritardando or a held chord needs the tempo map changed; Form owns tempo"},
+  {"from": "palette", "to": "parts", "why": "the chosen instrument cannot play the part as written (a 6 s note ceiling, no legato)"}
+ ],
+ "priority": [["melody"], ["form"], ["parts"], ["performance"], ["harmony"], ["palette"], ["mix"], ["master"]],
+ "bass": "parts",
+ "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
+}

@@ -21,7 +21,10 @@ Uploads that leave the audio as it is (journal, README, project files) need no f
 
 Publishing a track (by session id, slug or uuid from tracks.json):
   1. gives it a uuid (v4) in site/data/tracks.json if it has none (made once, never
-     changed; commit tracks.json in the normal delivery step);
+     changed; commit tracks.json in the normal delivery step), and its playlist, "era":
+     "v2" for a session of the v2 step workflow (its folder has v2.json: the site's root
+     playlist, /track/<slug>), "v1" otherwise (the archive, /v1/<slug>). An entry that
+     already names an era must match its session, or the tool refuses;
   2. uploads every new or changed publishable file of its session to <uuid>/... (MD5
      compared with the bucket; unchanged files are skipped);
   3. verifies each upload (Content-MD5 on the way in, then size and ETag).
@@ -38,6 +41,10 @@ route uses RENDITION too: site/src/lib/s3.ts, TRACK_OBJECTS):
     <uuid>/master-tonal-balance.png master-tonal-balance.png
     <uuid>/ear-overview.png         ear-overview.png
     <uuid>/tools/<path>             build and helper scripts, path in the folder kept
+    <uuid>/v2/<path>                a v2 session's state (v2.json, project/<layer>.json, ledger.json,
+                                    scorecard.json, queue.json, retro.json, original_prompt.md; a ported
+                                    track's port/ reference, engine/v2/port.py), so --fetch
+                                    restores a layered project that can be reopened (docs/V2.md 7.4)
 
 What is publishable (only what belongs in the showcase, as the repo used to hold it):
 the files git tracks in the session folder (the sessions from before the move), plus
@@ -87,6 +94,8 @@ NAMED = {  # session file -> object name under <uuid>/
     "ear-overview.png": "ear-overview.png",
 }
 TOOLS = "tools/"
+V2 = "v2/"
+V2_STATE = ("v2.json", "ledger.json", "scorecard.json", "queue.json", "retro.json", "original_prompt.md")
 REQUIRED = (RENDITION, "journal.md", "readme.md", "project.json")
 HELPERS = (".py", ".sh")
 NEVER = re.compile(r"(^|/)(renders|__pycache__)/|\.wav$", re.I)
@@ -118,6 +127,7 @@ CORS_RULE = {
     "ExposeHeaders": ["Accept-Ranges", "Content-Range", "Content-Length"],
     "MaxAgeSeconds": 86400,
 }
+ERAS = ("v1", "v2")  # the site's playlists (site/src/lib/tracks.ts, ERAS)
 UUID4 = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
 
 
@@ -204,6 +214,8 @@ def load_tracks():
             raise Refused(f"tracks.json: track {t.get('id')} has no valid 'file' ({f!r})")
         if "uuid" in t and not UUID4.match(t["uuid"]):
             raise Refused(f"tracks.json: track {t.get('id')} has an invalid 'uuid' (a UUID v4, lower case)")
+        if "era" in t and t["era"] not in ERAS:
+            raise Refused(f"tracks.json: track {t.get('id')} has era {t['era']!r}, not one of {', '.join(ERAS)}")
     ids = [t["uuid"] for t in tracks if "uuid" in t]
     if len(set(ids)) != len(ids):
         raise Refused("tracks.json: two tracks share a uuid")
@@ -258,6 +270,40 @@ def assign_uuids(tracks, chosen):
     os.replace(tmp, CANONICAL)
 
 
+def session_era(t):
+    """The playlist a track belongs in: "v2" when its session ran the v2 step workflow (the folder
+    has v2.json), "v1" otherwise. Refuses an entry whose "era" says otherwise."""
+    era = "v2" if os.path.isfile(os.path.join(session_dir(t), "v2.json")) else "v1"
+    if t.get("era", era) != era:
+        raise Refused(f"tracks.json: track {t['id']} says era {t['era']!r}, but its session is {era} "
+                      f"({'has' if era == 'v2' else 'has no'} v2.json); fix the entry")
+    return era
+
+
+def assign_eras(chosen):
+    """Writes "era" into tracks.json for the chosen tracks without one (after "id" and "uuid",
+    in place, like assign_uuids)."""
+    new = [(t, session_era(t)) for t in chosen if "era" not in t]
+    if not new:
+        return
+    text = open(CANONICAL, encoding="utf-8").read()
+    for t, era in new:
+        pattern = re.compile(r'(\{\s*"id"\s*:\s*"%s"\s*,(?:\s*"uuid"\s*:\s*"[^"]*"\s*,)?)' % re.escape(t["id"]))
+        if len(pattern.findall(text)) != 1:
+            raise Refused(f"tracks.json: cannot place the era for {t['id']} (expected one line starting with its id)")
+        text = pattern.sub(lambda m: f'{m.group(1)}"era":"{era}",', text)
+        t["era"] = era
+        print(f"  {t['id']} {t['title']}: era {era} (the site's {'root' if era == 'v2' else 'v1'} playlist; "
+              "written to site/data/tracks.json; commit it)")
+    by_id = {x["id"]: x.get("era") for x in json.loads(text)}
+    if any(by_id.get(t["id"]) != t["era"] for t, _ in new):
+        raise Refused("tracks.json: the era did not land where expected; nothing written")
+    tmp = CANONICAL + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    os.replace(tmp, CANONICAL)
+
+
 # ---- session folders ---------------------------------------------------------------
 
 
@@ -283,6 +329,9 @@ def object_name(rel):
     """The object name under <uuid>/ for a file in the session folder."""
     if "/" not in rel and rel.endswith("-mastered.mp3"):
         return RENDITION
+    if rel in V2_STATE or (rel.startswith("project/") and rel.count("/") == 1 and rel.endswith(".json")) \
+            or (rel.startswith("port/") and rel.count("/") == 1 and rel.endswith((".json", ".md"))):
+        return V2 + rel
     return NAMED.get(rel, TOOLS + rel)
 
 
@@ -290,11 +339,14 @@ def publishable(t):
     """(folder, {object name: (absolute path, path in the session folder)})."""
     folder = session_dir(t)
     rels = set(git_tracked(folder))
+    v2 = os.path.isfile(os.path.join(folder, "v2.json"))  # a v2 session: its layered project and state too
     for base, dirs, files in os.walk(folder):
         dirs[:] = [d for d in dirs if d not in ("renders", "__pycache__") and not d.startswith(".")]
         for f in files:
             rel = os.path.relpath(os.path.join(base, f), folder).replace(os.sep, "/")
             if rel in NAMED or ("/" not in rel and rel.endswith("-mastered.mp3")) or rel.endswith(HELPERS):
+                rels.add(rel)
+            elif v2 and object_name(rel).startswith(V2):
                 rels.add(rel)
     files = {}
     for rel in sorted(rels):
@@ -460,7 +512,7 @@ def fetch(s3, cfg, t, force=False, dry_run=False):
         if name == RENDITION:
             fallback = f"{short}-mastered.mp3"
         else:
-            fallback = reverse.get(name) or (name[len(TOOLS) :] if name.startswith(TOOLS) else name)
+            fallback = reverse.get(name) or next((name[len(p) :] for p in (TOOLS, V2) if name.startswith(p)), name)
         rel = unquote(meta.get("path", "")) or fallback
         base = os.path.realpath(os.path.join(SESSIONS, folder))
         dest = os.path.realpath(os.path.join(base, rel))
@@ -509,6 +561,9 @@ def check(s3, cfg, tracks):
             print(f"  PROBLEM  {t['id']} has no uuid (not published)")
             problems += 1
             continue
+        if "era" not in t:
+            print(f"  PROBLEM  {t['id']} has no era (the site's build refuses it: publish it, or add \"era\")")
+            problems += 1
         u = t["uuid"]
         names = {k[len(u) + 1 :] for k in present if k.startswith(u + "/")}
         if not names:
@@ -566,11 +621,13 @@ def main():
             chosen = [find_track(tracks, n) for n in a.tracks]
             for t in chosen:
                 publishable(t)  # every local check, before tracks.json is touched
+                session_era(t)
             if not chosen:
                 return 0
             if not a.dry_run:
                 gate(chosen, a.owner_approved)
                 assign_uuids(tracks, chosen)
+                assign_eras(chosen)
             print("No S3 bucket configured: nothing uploaded. Deliver these files to the user in the chat:")
             for t in chosen:
                 deliver_locally(t)
@@ -579,6 +636,7 @@ def main():
         fetching = [find_track(tracks, n) for n in a.fetch]
         for t in chosen:
             publishable(t)  # refuse before touching tracks.json or the bucket
+            session_era(t)
         cfg = config()
         s3 = client(cfg)
         if a.cors:
@@ -586,6 +644,7 @@ def main():
         if not a.dry_run:
             gate(chosen, a.owner_approved, s3, cfg)
             assign_uuids(tracks, chosen)
+            assign_eras(chosen)
         for t in chosen:
             publish(s3, cfg, t, a.dry_run)
         for t in fetching:

@@ -1,0 +1,1980 @@
+{
+ "about": "The instrument bank (docs/V2.md section 8; docs/MANUAL.md \"Bank instruments\"). LIBRARIES are recorded once, in engine/third_party.json (licence, author, source, sha256 per file, size, ratings per role); this file holds the licences a library may carry and the INSTRUMENT DEFINITIONS: a source (a library's .sfz/.sf2 file, or one of our synths), an articulation set and a processing preset. Genre pools (engine/genres/<genre>/pool.json) name definitions by role. Validate with `python3 tools/engine_assets.py bank check`.",
+ "default_active": ["jazz_swing_combo"],
+ "default_active_about": "The active genres of a machine where `engine_assets.py bank activate` was never run: tools/setup.sh installs their pools' libraries and players, and `engine_assets.py status` counts those as required. The genres in work whose pools play sampled instruments (docs/V2.md 8.6); `bank activate` on a machine replaces the list there.",
+ "licences": {
+  "about": "The only licences a bank library may carry. Anything not listed (CC-BY-SA, GPL, a custom licence, terms not recorded) counts as unclear and is NOT allowed until the owner adds it here; a non-commercial (NC) licence is never allowed. attribution: the credits page and the track's credits must name it; redistribute: the private mirror may hold a copy.",
+  "allowed": {
+   "CC0-1.0": {
+    "name": "CC0 1.0 Universal (public domain dedication)",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attribution": false,
+    "redistribute": true
+   },
+   "CC-PDDC": {
+    "name": "Public domain",
+    "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "attribution": false,
+    "redistribute": true
+   },
+   "CC-BY-3.0": {
+    "name": "Creative Commons Attribution 3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/",
+    "attribution": true,
+    "redistribute": true
+   },
+   "CC-BY-4.0": {
+    "name": "Creative Commons Attribution 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": true,
+    "redistribute": true
+   },
+   "MIT": {
+    "name": "MIT License",
+    "url": "https://opensource.org/license/mit",
+    "attribution": true,
+    "redistribute": true
+   },
+   "BSD-2-Clause": {
+    "name": "BSD 2-Clause License",
+    "url": "https://opensource.org/license/bsd-2-clause",
+    "attribution": true,
+    "redistribute": true
+   },
+   "BSD-3-Clause": {
+    "name": "BSD 3-Clause License",
+    "url": "https://opensource.org/license/bsd-3-clause",
+    "attribution": true,
+    "redistribute": true
+   },
+   "ISC": {
+    "name": "ISC License",
+    "url": "https://opensource.org/license/isc-license-txt",
+    "attribution": true,
+    "redistribute": true
+   },
+   "Zlib": {
+    "name": "zlib License",
+    "url": "https://opensource.org/license/zlib",
+    "attribution": false,
+    "redistribute": true
+   },
+   "Unlicense": {
+    "name": "The Unlicense",
+    "url": "https://unlicense.org/",
+    "attribution": false,
+    "redistribute": true
+   },
+   "Apache-2.0": {
+    "name": "Apache License 2.0",
+    "url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "attribution": true,
+    "redistribute": true
+   }
+  }
+ },
+ "instruments": {
+  "test.ocarina.vcsl.small": {
+   "title": "Small ocarina (VCSL), sustain and staccato by keyswitch",
+   "test": true,
+   "library": "vcsl-ocarina-small",
+   "file": "Aerophones/Edge-blown Aerophones/Ocarina, Small - Keyswitch.sfz",
+   "kind": "tonal",
+   "range": [
+    "A5",
+    "C#7"
+   ],
+   "articulations": {
+    "sustain": {
+     "keyswitch": "C3"
+    },
+    "stac": {
+     "keyswitch": "C#3"
+    }
+   },
+   "preset": {
+    "articulation": "sustain",
+    "gain_db": -12,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.25,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "lead"
+   ],
+   "about": "The end-to-end test instrument (tools/test_bank.py): small, CC0, two articulations on keyswitches. Its range is the SFZ's own (keys 81-97, which this engine calls A5-C#7: C4 = 60). Preset values hand-tuned for the test, not rated."
+  },
+  "bass.upright.meatbass.pizz": {
+   "title": "Upright bass, pizzicato (Karoryfer Meatbass: a 1958 Otto Rubner double bass, 4 velocity layers x 4 round robins)",
+   "library": "meatbass",
+   "file": "Programs/04_pizz.sfz",
+   "kind": "tonal",
+   "range": ["C1", "F4"],
+   "preset": {"gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0, "levels": [[1,-63.1],[2,-57.4],[3,-53.8],[4,-51.8],[5,-49.6],[6,-47.9],[7,-46.6],[8,-45.7],[9,-44.5],[10,-43.5],[11,-42.7],[12,-41.9],[13,-41.3],[14,-40.7],[15,-39.9],[16,-39.3],[17,-38.7],[18,-38.1],[20,-37.3],[21,-37.1],[22,-36.5],[23,-36.0],[24,-35.7],[25,-35.6],[26,-35.3],[27,-35.1],[28,-34.5],[29,-34.2],[31,-33.7],[32,-33.3],[41,-33.3],[42,-32.8],[44,-32.7],[45,-32.5],[47,-31.9],[48,-31.8],[50,-31.7],[51,-31.3],[52,-31.0],[53,-30.7],[55,-30.7],[57,-30.6],[58,-30.0],[60,-29.7],[61,-29.6],[63,-29.4],[69,-29.2],[70,-29.2],[71,-29.1],[72,-29.0],[73,-28.6],[75,-28.5],[76,-28.5],[77,-28.2],[80,-28.1],[81,-27.9],[83,-27.6],[86,-27.4],[88,-27.0],[91,-26.9],[92,-26.8],[93,-26.6],[96,-26.5],[116,-26.3],[118,-26.2],[119,-26.0],[120,-25.9],[121,-25.7],[122,-25.6],[123,-25.5],[124,-25.3],[126,-25.0],[127,-24.7]]}, "fx": [{"type": "lowshelf", "hz": 300, "gain_db": 6}, {"type": "highshelf", "hz": 2000, "gain_db": -8}]},
+   "roles": ["bass", "upright_bass"],
+   "about": "The library's pizzicato program in its default poly mapping (the SFZ's Voices control at 0). Range: the bass's low C string (fifths tuning) to the top of the samples; keys 72-79 hold the library's percussive noises. Preset: the two shelves are fitted to the Iowa MIS pizzicato references (refs-jazz-iowa; the library is close-miked on steel strings, 8 dB lighter under 300 Hz and 8 dB brighter over 2.5 kHz than those; with them the 1/3-octave distance falls from 4.8 to 2.2 dB); values hand-tuned (librarian, 2026-12-01). `velocity.levels`: the velocities at which the level reaches a new maximum, measured through sfizz (RMS of the first 300 ms, A1, D2, G2 and C3, four round robins each, 2026-12-01): the four velocity layers overlap in level, and vl4 starts 3 dB under the top of vl3 (MIDI 96 to 97), so without the map velocity 0.55-0.72 gave no level control; with it the level rises evenly in dB with velocity (vl4 is used from 116; measured on A1, G2 and C3: velocity 0.55 to 0.72 rises 1.3, 1.1 and 1.3 dB, 0.3 to 1.0 by 7.4, 7.4 and 5.7 dB, never falling more than 0.1 dB from one step to the next)."
+  },
+  "guitar.archtop.shinyguitar": {
+   "title": "Archtop jazz guitar (Karoryfer Shinyguitar: magnetic pickup and microphone signals, 4 velocity layers x 4 round robins)",
+   "library": "shinyguitar",
+   "file": "Programs/main.sfz",
+   "defines": {"sample_dir": "../Samples"},
+   "kind": "tonal",
+   "range": ["A1", "G6"],
+   "articulations": {"pickup": {"cc": [100, 0]}, "blend": {"cc": [100, 64]}, "mic": {"cc": [100, 127]}},
+   "preset": {"articulation": "pickup", "gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["guitar", "archtop_guitar"],
+   "about": "The library's main program. Articulations set its Blend control (CC 100): `pickup` is the magnetic pickup alone (the electric jazz-guitar sound, the default), `mic` the microphone on the body, `blend` half of each. Range: the SFZ's keys 33-91. Bends, scoops, grace notes and vibrato play on the pitch wheel (MANUAL, bank Articulations), its range read from the SFZ at render time. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "piano.grand.salamander": {
+   "title": "Grand piano (Salamander Grand Piano V3: a Yamaha C5, 16 velocity layers, string resonance and hammer releases)",
+   "library": "salamander-grand",
+   "file": "Salamander Grand Piano V3.sfz",
+   "kind": "tonal",
+   "range": ["A0", "C8"],
+   "articulations": {"natural": {"keyswitch": "C0"}, "retuned": {"keyswitch": "C#0"}},
+   "preset": {"gain_db": 0, "velocity": {"curve": 1.0, "min": 0.25, "max": 1.0}, "fx": [{"type": "eq", "hz": 3000, "gain_db": -6, "q": 1}]},
+   "roles": ["piano"],
+   "about": "The sfzinstruments build (one SFZ; `natural` is the piano as recorded, the SFZ's default, `retuned` Markus Fiedler's retuning). The sustain pedal is the preset key `pedal`. Preset: the 3 kHz dip answers the measurement against the Iowa MIS piano references (the close AB pair is 7-15 dB brighter than those at 2-4 kHz); values hand-tuned (librarian, 2026-12-01). sfizz holds the whole library in memory: about 2.5 GB while a piano track renders."
+  },
+  "piano.grand.headroom": {
+   "title": "Grand piano (Headroom Piano: a Yamaha C3, close and Decca tree microphones, 5 velocity layers)",
+   "library": "headroom-piano",
+   "file": "Headroom Piano (NoFX).sfz",
+   "files": ["Headroom Piano (NoFX).sfz", "Data/*", "Samples/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["A0", "C8"],
+   "preset": {"gain_db": 18, "velocity": {"curve": 1.0, "min": 0.25, "max": 1.0}, "fx": [{"type": "eq", "hz": 2800, "gain_db": -7, "q": 0.7}]},
+   "roles": ["piano"],
+   "about": "The library's program without its own effects (the engine's room and reverb do that job). The sustain pedal is the preset key `pedal`. Preset: the gain brings it to the own jazzpiano's level (the SFZ plays 18 dB under it); the 2.8 kHz dip answers the measurement against the Iowa MIS piano references (7-11 dB brighter than those at 1.6-4 kHz; with it the 1/3-octave distance falls from 5.7 to 4.7 dB); values hand-tuned (librarian, 2026-12-01)."
+  },
+  "vibraphone.vcsl": {
+   "title": "Vibraphone (VCSL: hard mallets, soft mallets and bowed, by keyswitch)",
+   "library": "vcsl-vibraphone",
+   "file": "Idiophones/Struck Idiophones/Vibraphone - Keyswitch.sfz",
+   "kind": "tonal",
+   "range": ["A3", "F6"],
+   "articulations": {"hard": {"keyswitch": "C#2"}, "soft": {"keyswitch": "D2"}, "bowed": {"keyswitch": "C2"}},
+   "preset": {"articulation": "soft", "gain_db": 5, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["vibraphone", "lead"],
+   "about": "Motor off (no tremolo in the samples). The SFZ maps the mallets down to F3, but F3-G#3 play as short, dead notes with almost no fundamental (measured: 40 dB/s decay against 4-12 above), so the usable range starts at A3: a line that needs the bottom fourth takes the own `vibraphone`. Preset values hand-tuned to the own synth's level (librarian, 2026-12-01)."
+  },
+  "strings.violins.vsco": {
+   "title": "Violin section (VSCO 2 CE): sustain with vibrato, tremolo, spiccato and pizzicato by keyswitch",
+   "library": "vsco2ce-strings",
+   "file": "ViolinEns-KS.sfz",
+   "files": ["ViolinEns-KS.sfz", "Strings/Violin Section/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "intonation": "held",
+   "range": ["G3", "D6"],
+   "articulations": {"sustain": {"keyswitch": "C2"}, "trem": {"keyswitch": "C#2"}, "spic": {"keyswitch": "D2"}, "pizz": {"keyswitch": "D#2"}},
+   "preset": {"articulation": "sustain", "gain_db": 10, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["violins", "strings_high", "strings"],
+   "about": "A small violin section in a room, two dynamics on the sustains, two round robins on the short notes; no legato, no portamento. Range: the SFZ's keys 55-86. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "strings.violas.vsco": {
+   "title": "Viola section (VSCO 2 CE): sustain with vibrato, tremolo, spiccato and pizzicato by keyswitch",
+   "library": "vsco2ce-strings",
+   "file": "ViolaEns-KS.sfz",
+   "files": ["ViolaEns-KS.sfz", "Strings/Viola Section/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "intonation": "held",
+   "range": ["C3", "D6"],
+   "articulations": {"sustain": {"keyswitch": "C2"}, "trem": {"keyswitch": "C#2"}, "spic": {"keyswitch": "D2"}, "pizz": {"keyswitch": "D#2"}},
+   "preset": {"articulation": "sustain", "gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["violas", "strings"],
+   "about": "See strings.violins.vsco. Range: the SFZ's keys 48-86. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "strings.cellos.vsco": {
+   "title": "Cello section (VSCO 2 CE): sustain with vibrato, tremolo, spiccato and pizzicato by keyswitch",
+   "library": "vsco2ce-strings",
+   "file": "CelloEns-KS.sfz",
+   "files": ["CelloEns-KS.sfz", "Strings/Cello Section/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "intonation": "held",
+   "range": ["C2", "F5"],
+   "articulations": {"sustain": {"keyswitch": "C6"}, "trem": {"keyswitch": "C#6"}, "spic": {"keyswitch": "D6"}, "pizz": {"keyswitch": "D#6"}},
+   "preset": {"articulation": "sustain", "gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["cellos", "strings_low", "strings"],
+   "about": "See strings.violins.vsco. Range: the SFZ's keys 36-77. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "violin.solo.vsco": {
+   "title": "Solo violin (VSCO 2 CE): sustain with vibrato, tremolo, spiccato and pizzicato by keyswitch",
+   "library": "vsco2ce-strings",
+   "file": "SViolin-KS.sfz",
+   "files": ["SViolin-KS.sfz", "Strings/Solo Violin/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["G3", "C7"],
+   "articulations": {"sustain": {"keyswitch": "C2"}, "trem": {"keyswitch": "C#2"}, "spic": {"keyswitch": "D2"}, "pizz": {"keyswitch": "D#2"}},
+   "preset": {"articulation": "sustain", "gain_db": 12, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["violin", "solo_violin", "lead"],
+   "about": "A classical solo violin, two dynamics: no legato, portamento, slides, graces or trills (the own `violin` plays those). Range: the SFZ's keys 55-96. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "contrabass.vsco": {
+   "title": "Solo contrabass, bowed (VSCO 2 CE): sustain with and without vibrato, tremolo, spiccato and pizzicato by keyswitch",
+   "library": "vsco2ce-strings",
+   "file": "Contrabass-KS.sfz",
+   "files": ["Contrabass-KS.sfz", "Strings/Solo Contrabass/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "intonation": "held",
+   "range": ["C1", "C4"],
+   "articulations": {"nv": {"keyswitch": "C6"}, "sustain": {"keyswitch": "C#6"}, "trem": {"keyswitch": "D6"}, "spic": {"keyswitch": "D#6"}, "pizz": {"keyswitch": "E6"}},
+   "preset": {"articulation": "sustain", "gain_db": 10, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["contrabass", "double_bass", "bass"],
+   "about": "A bowed orchestral double bass, two dynamics; `nv` is the sustain without vibrato. Range: the SFZ's keys 24-60. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "harp.vcsl": {
+   "title": "Concert harp (VCSL: plucked, 2 dynamics crossfaded, sampled in thirds)",
+   "library": "vcsl-harp",
+   "file": "Chordophones/Composite Chordophones/Concert Harp.sfz",
+   "kind": "tonal",
+   "range": ["E1", "F#7"],
+   "preset": {"gain_db": 10, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["harp"],
+   "about": "A concert (pedal) harp, plucked: two dynamics crossfaded by velocity, sampled every third or fourth semitone, no glissando samples (a glissando is written as fast single notes). Range: the SFZ's keys 28-102. Preset values hand-tuned to the level of the own `pluck`, the stand-in (there is no own harp) (librarian, 2026-12-01)."
+  },
+  "glockenspiel.vcsl": {
+   "title": "Glockenspiel (VCSL: 3 dynamics crossfaded)",
+   "library": "vcsl-glockenspiel",
+   "file": "Idiophones/Struck Idiophones/Glockenspiel.sfz",
+   "kind": "tonal",
+   "range": ["G4", "C#7"],
+   "preset": {"gain_db": 12, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "transpose": -12},
+   "roles": ["glockenspiel", "bells"],
+   "about": "Three dynamics crossfaded by velocity. The SFZ sounds an octave above its keys (key C5 plays 1054 Hz), so the preset transposes down an octave and a note sounds at its written name, like the own `glockenspiel`: playable G5-C#8. `range` is in the SFZ's own keys (G4-C#7), which the engine checks after the transposition. The bars are 12-24 cents sharp of A 440 (measured). Preset values hand-tuned to the own synth's level (librarian, 2026-12-01)."
+  },
+  "handchimes.vcsl": {
+   "title": "Hand chimes (VCSL: one dynamic)",
+   "library": "vcsl-hand-chimes",
+   "file": "Idiophones/Struck Idiophones/Hand Chimes.sfz",
+   "kind": "tonal",
+   "range": ["C4", "C#7"],
+   "preset": {"gain_db": 3, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["handbells", "bells"],
+   "about": "Hand chimes (tuned tubes with a clapper), one dynamic: a nearly pure tone with a soft 35-50 ms rise, not the partials of a cast handbell. Louder below G5 than above (about 6 dB, measured). Rated weak for the handbells role (no reference recording to measure against). Preset values hand-tuned to the own synth's level (librarian, 2026-12-01)."
+  },
+  "chimes.vcsl": {
+   "title": "Tubular bells (VCSL Tubular Bells 1: 2 dynamics)",
+   "library": "vcsl-tubular-bells",
+   "file": "Idiophones/Struck Idiophones/Tubular Bells 1.sfz",
+   "kind": "tonal",
+   "range": ["C4", "F5"],
+   "preset": {"gain_db": 9, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["chimes", "tubular_bells", "bells"],
+   "about": "Orchestral chimes (tubular bells), two dynamics switched at velocity 84, a whole-tone apart in the samples. Range: the SFZ's keys 60-77, the instrument's own C4-F5. Preset values hand-tuned to the own synth's level (librarian, 2026-12-01)."
+  },
+  "organ.pipe.vcsl": {
+   "title": "Pipe organ (VCSL: loud and quiet manual stops, loud and quiet pedal stops, by keyswitch)",
+   "library": "vcsl-pipe-organ",
+   "file": "Aerophones/Edge-blown Aerophones/Pipe Organ - Keyswitch.sfz",
+   "kind": "tonal",
+   "range": ["C2", "C7"],
+   "articulations": {"loud": {"keyswitch": "E7"}, "quiet": {"keyswitch": "F7"}, "loud_pedal": {"keyswitch": "F#7"}, "quiet_pedal": {"keyswitch": "G7"}},
+   "preset": {"articulation": "loud", "gain_db": 2, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["organ"],
+   "about": "A small pipe organ: `loud` and `quiet` are two manual registrations (the loud one speaks with 8' and 4' ranks), `loud_pedal` and `quiet_pedal` the pedal stops (keys C2-G3 only). No velocity: an organ's level is its registration. A pipe organ for the caroling pool; a drawbar (Hammond) organ stays the own `organ`. Preset values hand-tuned to the own synth's level (librarian, 2026-12-01)."
+  },
+  "strings.ensemble.vsco": {
+   "title": "String ensemble on one track (VSCO 2 CE): contrabass, cello, viola and violin sections split by key; sustain, tremolo, spiccato and pizzicato",
+   "library": "vsco2ce-strings",
+   "file": "ViolaEns-KS.sfz",
+   "files": ["ViolinEns-KS.sfz", "ViolaEns-KS.sfz", "CelloEns-KS.sfz", "Contrabass-KS.sfz", "Strings/Violin Section/*", "Strings/Viola Section/*", "Strings/Cello Section/*", "Strings/Solo Contrabass/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["C1", "D6"],
+   "parts": [
+    {"def": "contrabass.vsco", "range": ["C1", "B1"]},
+    {"def": "strings.cellos.vsco", "range": ["C2", "A3"]},
+    {"def": "strings.violas.vsco", "range": ["A#3", "A4"]},
+    {"def": "strings.violins.vsco", "range": ["A#4", "D6"]}
+   ],
+   "articulations": {"sustain": {"keyswitch": "C2"}, "trem": {"keyswitch": "C#2"}, "spic": {"keyswitch": "D2"}, "pizz": {"keyswitch": "D#2"}},
+   "preset": {"articulation": "sustain", "gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["strings", "strings_section", "strings_pad", "pad"],
+   "about": "The library has one program per section and none for the whole ensemble, so this definition is made of `parts`: each note is played by the section whose key span holds it (the solo contrabass under C2, cellos to A3, violas to A4, violins above), with that section's own keyswitches; `file` and the keyswitches here only name the set. A chord track or a pad plays it like one instrument. Split points and levels hand-tuned (librarian, 2026-12-01)."
+  },
+  "cello.solo.bigcat": {
+   "title": "Solo cello, bowed (Karoryfer x bigcat cello): sustain, legato, marcato and staccato",
+   "library": "bigcat-cello",
+   "file": "Programs/01- Bowed (velocity layer).sfz",
+   "files": ["Programs/01- Bowed (velocity layer).sfz", "Programs/vc_arco_*", "Samples/sus/*", "Samples/staccato/*", "Samples/noises/*", "LICENSE", "readme.txt"],
+   "kind": "tonal",
+   "range": ["C1", "B4"],
+   "articulations": {"sustain": {"cc": [107, 0]}, "legato": {"cc": [107, 20]}, "marcato": {"cc": [107, 32]}, "stac": {"cc": [107, 77]}},
+   "preset": {"articulation": "marcato", "gain_db": 10, "transpose": -12, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "fx": [{"type": "lowshelf", "hz": 300, "gain_db": 6}, {"type": "highshelf", "hz": 1500, "gain_db": -6}]},
+   "roles": ["cello", "solo_cello"],
+   "about": "The library's velocity-layer program; articulations set its Voices control (CC 107): `sustain` polyphonic, `legato` monophonic with slides between overlapping notes, `marcato` a staccato attack on the sustain, `stac` short notes. Vibrato is the library's own LFO at its default (none until CC 111 is raised: the samples carry the player's). The SFZ is mapped an octave under concert pitch (its key 24 sounds the open C string, 65 Hz), so the preset transposes by -12 and a written C2 sounds C2; `range` is in the SFZ's keys (24-83: sounding C2 to B5), the keys above hold harmonics and noises. Preset: `marcato` is the default because the plain sustain swells for 0.67 s before it speaks (measured), against 0.18 s in the Iowa MIS cello references and 0.17 s with the marcato attack; the two shelves are fitted to those references (the library is close and bright: 5-18 dB lighter at 80-160 Hz and 6-13 dB brighter over 1.6 kHz; with them the 1/3-octave distance falls from 5.9 to 3.0 dB); values hand-tuned (librarian, 2026-12-01)."
+  },
+  "cello.solo.bigcat.pizz": {
+   "title": "Solo cello, plucked (Karoryfer x bigcat cello)",
+   "library": "bigcat-cello",
+   "file": "Programs/03- Plucked.sfz",
+   "files": ["Programs/03- Plucked.sfz", "Programs/vc_pizz_*", "Samples/pizzcato/*", "Samples/noises/*", "LICENSE", "readme.txt"],
+   "kind": "tonal",
+   "range": ["C1", "B4"],
+   "preset": {"gain_db": 14, "transpose": -12, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["cello", "solo_cello"],
+   "about": "The library's plucked program in its default polyphonic mapping; transposed like cello.solo.bigcat. Not measured or rated (no pizzicato A/B was run). Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "bass.upright.meatbass.arco": {
+   "title": "Double bass, bowed (Karoryfer Meatbass: a 1958 Otto Rubner bass, five dynamics, up and down bows)",
+   "library": "meatbass-arco",
+   "file": "Programs/03_arco_5vel.sfz",
+   "kind": "tonal",
+   "range": ["C1", "C5"],
+   "articulations": {"sustain": {"cc": [107, 0]}, "legato": {"cc": [107, 20]}},
+   "preset": {"articulation": "sustain", "gain_db": 8, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["bass", "double_bass", "contrabass", "upright_bass"],
+   "about": "The library's five-dynamics bowed program; articulations set its Voices control (CC 107): `sustain` polyphonic, `legato` monophonic with portamento between overlapping notes. A folk and pop bass more than a classical one (the publisher's words): steel strings, close microphone, bow changes audible. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "piano.upright.kw": {
+   "title": "Upright piano (FreePats Upright Piano KW: a Kawai upright in a living room, 2 velocity layers)",
+   "library": "upright-piano-kw",
+   "file": "UprightPianoKW-20220221.sfz",
+   "kind": "tonal",
+   "range": ["A0", "C8"],
+   "preset": {"gain_db": 10, "velocity": {"curve": 1.0, "min": 0.25, "max": 1.0}},
+   "roles": ["piano", "piano_upright"],
+   "about": "A Kawai upright recorded with a handheld recorder where the player's head would be, in a living room: two velocity layers (switched at velocity 80), looped bass notes, room and all. The lo-fi upright of a hip hop loop or a dubstep intro, not a studio grand (that is piano.grand.headroom or piano.grand.salamander). Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "accordion.hn": {
+   "title": "Button accordion (FreePats Button Accordion HN: a Hohner, one dynamic, looped)",
+   "library": "button-accordion-hn",
+   "file": "PRESET Button Accordion HN tuned.sfz",
+   "kind": "tonal",
+   "range": ["A2", "C6"],
+   "preset": {"gain_db": 2, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["accordion"],
+   "about": "A Hohner button accordion, one reed registration, one dynamic (velocity scales the level only), looped sustains with a release sample. Samples cover B2-G5; the keys outside are stretched. G3, C4 and G4 play 18-24 cents flat (measured). Rated weak: the own `accordion` stays first. Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "guitar.nylon.freepats": {
+   "title": "Nylon-string guitar (FreePats Spanish Classical Guitar: one layer)",
+   "library": "freepats-nylon-guitar",
+   "file": "SpanishClassicalGuitar-20190618.sfz",
+   "kind": "tonal",
+   "range": ["F1", "E6"],
+   "preset": {"gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["guitar", "nylon_guitar"],
+   "about": "A Spanish classical guitar, one layer, no round robins. The source page says the recording conditions were far from ideal and noise filters were applied; rated positive against the Iowa MIS guitar notes all the same. Range: the SFZ's keys 29-88. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "guitar.electric.fsbs.clean": {
+   "title": "Clean electric guitar (FreePats FSBS: a Fender, bridge pickups, through a clean amplifier; 2 velocity layers x 4 round robins)",
+   "library": "freepats-eguitar-clean",
+   "file": "EGuitarFSBS-clean bridge 20260807.sfz",
+   "kind": "tonal",
+   "range": ["B1", "D6"],
+   "preset": {"gain_db": -7, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["guitar", "guitar_clean", "electric_guitar_clean"],
+   "about": "Recorded through a clean amplifier and effects rack (baked in). Rated negative against the own `cleanguitar`: in no pool; kept as a definition for a brief that asks for this sound. Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "ep.rhodes.jrhodes3d": {
+   "title": "Electric piano (jRhodes3d: a 1977 Rhodes Mark I Stage 73, 5 velocity layers, stereo)",
+   "library": "jrhodes3d",
+   "file": "jRhodes3d-st.sfz",
+   "kind": "tonal",
+   "range": ["E1", "E7"],
+   "preset": {"gain_db": 1, "velocity": {"curve": 1.0, "min": 0.25, "max": 1.0}},
+   "roles": ["electric_piano", "keys"],
+   "about": "The stereo mapping: a mild chorus baked into the samples by mid-side, so it sums to mono cleanly; CC 1 is its stereo width. Five velocity layers crossfaded, 73 keys (E1-E7; the SFZ stretches below and above). The sustain pedal is the preset key `pedal`. No tremolo or amplifier: the engine's fx do that. Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "guitar.electric.emily": {
+   "title": "Electric guitar recorded direct (Karoryfer Emilyguitar: 4 velocity layers x 3 round robins)",
+   "library": "emilyguitar",
+   "file": "emily_clean.sfz",
+   "files": ["emily_clean.sfz", "notes/*", "noises/*", "release/*", "LICENSE", "readme.txt"],
+   "kind": "tonal",
+   "range": ["A1", "F6"],
+   "preset": {"gain_db": 2, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["guitar", "guitar_clean", "guitar_distorted"],
+   "about": "An Epiphone with flatwound strings, both pickups, recorded direct (no amplifier, no cabinet): the `clean` mapping, without the string-muting release samples. A clean guitar as it is; the bank has no amplifier stage for a bank track, so it is not a distorted guitar (the own `eguitar` keeps that role). Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "choir.aahs.msgeneral": {
+   "title": "Choir aahs (MuseScore General, General MIDI program 53)",
+   "library": "musescore-general",
+   "file": "MuseScore_General.sf3",
+   "program": 52,
+   "kind": "tonal",
+   "range": ["C2", "C6"],
+   "preset": {"gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["choir", "wordless_chorus"],
+   "about": "A General MIDI choir pad: one looped layer, no words, no dynamics beyond level. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "choir.oohs.msgeneral": {
+   "title": "Voice oohs (MuseScore General, General MIDI program 54)",
+   "library": "musescore-general",
+   "file": "MuseScore_General.sf3",
+   "program": 53,
+   "kind": "tonal",
+   "range": ["C2", "C6"],
+   "preset": {"gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["choir", "wordless_chorus"],
+   "about": "A General MIDI 'ooh' pad: one looped layer. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "guitar.electric.fsbs.dist": {
+   "title": "Distorted electric guitar (FreePats FSBS dist1: a Fender, bridge pickups, through an overdriven amplifier)",
+   "library": "freepats-eguitar-dist1",
+   "file": "EGuitarFSBS-dist1 bridge 20220911.sfz",
+   "kind": "tonal",
+   "range": ["B1", "D6"],
+   "preset": {"gain_db": 9, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["guitar", "guitar_distorted"],
+   "about": "Every sample is already distorted, each note alone: chords do not intermodulate as through one amplifier. Rated negative against the own `eguitar`: in no pool; kept as a definition for a brief that asks for this sound. Preset: the gain brings it to the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "trumpet.vsco.sus": {
+   "title": "Solo trumpet, sustained without vibrato (VSCO 2 CE; 2 dynamics, sampled in minor thirds)",
+   "library": "vsco2ce-trumpet",
+   "file": "TrumpetSus.sfz",
+   "files": ["TrumpetSus.sfz", "Brass/Trumpet/sus/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["E3", "C6"],
+   "preset": {"gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["trumpet", "lead_trumpet"],
+   "about": "An orchestral solo trumpet: no legato, falls, scoops or half-valve. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "trumpet.vsco.vib": {
+   "title": "Solo trumpet, sustained with vibrato (VSCO 2 CE)",
+   "library": "vsco2ce-trumpet",
+   "file": "TrumpetSusVib.sfz",
+   "files": ["TrumpetSusVib.sfz", "Brass/Trumpet/susvib/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["E3", "C6"],
+   "preset": {"gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["trumpet", "lead_trumpet"],
+   "about": "See trumpet.vsco.sus. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "trumpet.vsco.harmon": {
+   "title": "Solo trumpet with a harmon mute, sustained (VSCO 2 CE)",
+   "library": "vsco2ce-trumpet",
+   "file": "TrumpetHarmonMuteSus.sfz",
+   "files": ["TrumpetHarmonMuteSus.sfz", "Brass/Trumpet/harmonM-sus/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["E3", "C6"],
+   "preset": {"gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["trumpet", "muted_trumpet"],
+   "about": "See trumpet.vsco.sus. Not measured or rated (no reference recording of a harmon mute). Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "kit.jazz.virtuosity": {
+   "title": "Jazz kit played with sticks (Virtuosity Drums, basic kit: kick, snare and overhead microphones)",
+   "library": "virtuosity-drums",
+   "file": "Programs/01-basic-kit.sfz",
+   "kind": "kit",
+   "pieces": {
+    "kick": {"note": "C2", "articulations": {"snares_off": "B1"}},
+    "snare": {"note": "D2", "articulations": {"offcenter": "D#2", "rimshot": "E2", "stickshot": "C#2"}},
+    "xstick": {"note": "C#2"},
+    "rimshot": {"note": "E2"},
+    "ride": {"note": "D#3", "articulations": {"bell": "F3", "flat": "B3"}},
+    "hat": {"note": "G#2"},
+    "hatstick": {"note": "F#2", "articulations": {"open": "A#2"}},
+    "tom": {"note": "F2", "articulations": {"offcenter": "G2", "rimshot": "A2", "high": "C3", "high_offcenter": "D3"}},
+    "crash": {"note": "C#3", "articulations": {"sizzle": "A3", "flat": "G3"}}
+   },
+   "preset": {"gain_db": 0, "hold_s": 2.0, "velocity": {"curve": 1.0, "min": 0.2, "max": 1.0}},
+   "roles": ["kit"],
+   "about": "Piece names follow the own jazz kit (synth.jazzkit) so a track plays either: kick, snare, xstick, rimshot, ride, hat (the pedal), hatstick (closed, with the stick), tom, plus crash. The basic kit has no snare cross-stick: `xstick` plays its stickshot (a stick struck on the other stick lying on the head), louder and brighter than a cross-stick. No brushes: those are kit.brushes.swirly. The cymbals are as quiet as the overheads heard them (the ride peaks about 15 dB under the snare): balance with each track's gain_db. A hi-hat pedal hit on the very first step of a render is silent (the library plays the pedal's travel before the clash). sfizz holds the kit in memory, about 1 GB while a kit track renders. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "kit.brushes.swirly": {
+   "title": "Jazz kit played with brushes (Karoryfer Swirly Drums, basic kit: hits, digs, stirs and flutters)",
+   "library": "swirly-drums",
+   "file": "Programs/Basic_kit.sfz",
+   "kind": "kit",
+   "pieces": {
+    "sweep": {"note": "C4", "articulations": {"fast": "E4", "mute": "D4", "flutter": "C#4", "flutter_fast": "D#4"}},
+    "tap": {"note": "D2", "articulations": {"edge": "E2"}},
+    "slap": {"note": "D#2"},
+    "kick": {"note": "C2"},
+    "hat": {"note": "G#2"},
+    "hatstick": {"note": "F#2", "articulations": {"closed": "A#2", "splash": "F#3"}},
+    "ride": {"note": "D#3"},
+    "crash": {"note": "C#3"},
+    "tom": {"note": "F2", "articulations": {"mid": "A2", "high": "B2"}}
+   },
+   "preset": {"gain_db": 0, "hold_s": 2.0, "velocity": {"curve": 1.0, "min": 0.2, "max": 1.0}},
+   "roles": ["kit", "kit_brushes"],
+   "about": "Everything is played with brushes. Piece names follow the own jazz kit's brush pieces: sweep (a stir on the snare head, slow; `fast`, `flutter`), tap (a brush hit; `edge`), slap (the library's dig, the brush pressed into the head), plus kick, hat (the pedal), hatstick (tight), ride, crash, tom. The stirs are as quiet as they were played, about 30 dB under a tap: raise the sweep track's gain_db. sfizz holds the kit in memory, about 2.5 GB while a kit track renders. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "horn.vsco.sus": {
+   "title": "Solo French horn, sustained (VSCO 2 CE; up to 3 dynamics, sampled in minor thirds)",
+   "library": "vsco2ce-horn",
+   "file": "FHornSus.sfz",
+   "files": ["FHornSus.sfz", "Brass/F Horn/sus/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["A1", "F5"],
+   "preset": {"gain_db": 3, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "fx": [{"type": "eq", "hz": 320, "gain_db": -6, "q": 0.7}, {"type": "highshelf", "hz": 4500, "gain_db": 4}]},
+   "roles": ["horn", "french_horn"],
+   "about": "An orchestral solo horn in a small room: no legato, no rips. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01). The preset EQ answers the measured 1/3-octave residual against the Iowa MIS and Philharmonia references (capped at 6 dB, hand-tuned)."
+  },
+  "horn.vsco.stac": {
+   "title": "Solo French horn, staccato (VSCO 2 CE)",
+   "library": "vsco2ce-horn",
+   "file": "FHornStac.sfz",
+   "files": ["FHornStac.sfz", "Brass/F Horn/stac/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["A1", "F5"],
+   "preset": {"gain_db": 3, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "fx": [{"type": "eq", "hz": 320, "gain_db": -6, "q": 0.7}, {"type": "highshelf", "hz": 4500, "gain_db": 4}]},
+   "roles": ["horn", "french_horn"],
+   "about": "The short notes of horn.vsco.sus, for afterbeats and stabs. Not rated on its own. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01). The preset EQ answers the measured 1/3-octave residual against the Iowa MIS and Philharmonia references (capped at 6 dB, hand-tuned)."
+  },
+  "trombone.vsco.sus": {
+   "title": "Solo tenor trombone, sustained (VSCO 2 CE; 3 dynamics)",
+   "library": "vsco2ce-trombone",
+   "file": "TromboneSus.sfz",
+   "files": ["TromboneSus.sfz", "Brass/Tenor Trombone/sus/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["A#1", "F4"],
+   "preset": {"gain_db": 16, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "fx": [{"type": "lowshelf", "hz": 300, "gain_db": -6}, {"type": "highshelf", "hz": 2500, "gain_db": 6}]},
+   "roles": ["trombone"],
+   "about": "An orchestral solo tenor trombone: no legato, slides, falls or plunger. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01). The preset EQ answers the measured 1/3-octave residual against the Iowa MIS and Philharmonia references (capped at 6 dB, hand-tuned)."
+  },
+  "trombone.vsco.stac": {
+   "title": "Solo tenor trombone, staccato (VSCO 2 CE)",
+   "library": "vsco2ce-trombone",
+   "file": "TromboneStac.sfz",
+   "files": ["TromboneStac.sfz", "Brass/Tenor Trombone/stac/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["A#1", "A#4"],
+   "preset": {"gain_db": 8, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "fx": [{"type": "lowshelf", "hz": 300, "gain_db": -6}, {"type": "highshelf", "hz": 2500, "gain_db": 6}]},
+   "roles": ["trombone"],
+   "about": "The short notes of trombone.vsco.sus, for stabs and afterbeats. Not rated on its own. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01). The preset EQ answers the measured 1/3-octave residual against the Iowa MIS and Philharmonia references (capped at 6 dB, hand-tuned)."
+  },
+  "tuba.vsco": {
+   "title": "Tuba (VSCO 2 CE: sustain and staccato by keyswitch; the staccato has 4 round robins)",
+   "library": "vsco2ce-tuba",
+   "file": "Tuba-KS.sfz",
+   "files": ["Tuba-KS.sfz", "Brass/Tuba/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["F1", "D4"],
+   "articulations": {"sustain": {"keyswitch": "C6"}, "stac": {"keyswitch": "C#6"}},
+   "preset": {"articulation": "sustain", "gain_db": 13, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["tuba"],
+   "about": "An orchestral tuba. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "flute.vsco": {
+   "title": "Flute (VSCO 2 CE: vibrato, non-vibrato, expressive vibrato and staccato by keyswitch)",
+   "library": "vsco2ce-flute",
+   "file": "Flute-KS.sfz",
+   "files": ["Flute-KS.sfz", "Woodwinds/Flute/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["C4", "C7"],
+   "articulations": {"nv": {"keyswitch": "C2"}, "vib": {"keyswitch": "C#2"}, "expvib": {"keyswitch": "D2"}, "stac": {"keyswitch": "D#2"}},
+   "preset": {"articulation": "vib", "gain_db": 9, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["flute", "lead_flute"],
+   "about": "A concert flute, two dynamics on the sustains; the staccato starts at F4. No legato, flutter or jazz inflections. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "clarinet.vsco": {
+   "title": "Clarinet (VSCO 2 CE: sustain and staccato by keyswitch)",
+   "library": "vsco2ce-clarinet",
+   "file": "Clarinet-KS.sfz",
+   "files": ["Clarinet-KS.sfz", "Woodwinds/Clarinet/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["D3", "F6"],
+   "articulations": {"sustain": {"keyswitch": "C2"}, "stac": {"keyswitch": "C#2"}},
+   "preset": {"articulation": "sustain", "gain_db": 6, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "fx": [{"type": "lowshelf", "hz": 250, "gain_db": -5}]},
+   "roles": ["clarinet"],
+   "about": "An orchestral B-flat clarinet, three dynamics: no legato, graces, trills or glissando; a round classical tone, not the loud thin reed of the Moldavian and Balkan players. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01). The preset EQ answers the measured 1/3-octave residual against the Iowa MIS and Philharmonia references (capped at 6 dB, hand-tuned)."
+  },
+  "oboe.vsco": {
+   "title": "Oboe, sustained with vibrato (VSCO 2 CE)",
+   "library": "vsco2ce-oboe",
+   "file": "OboeSusVib.sfz",
+   "files": ["OboeSusVib.sfz", "Woodwinds/Oboe/Vib/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["A#3", "F6"],
+   "preset": {"gain_db": 13, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "fx": [{"type": "hpf", "hz": 200}, {"type": "highshelf", "hz": 2000, "gain_db": 5}]},
+   "roles": ["oboe", "lead_oboe"],
+   "about": "An orchestral oboe, two dynamics, no legato. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01). The preset EQ answers the measured 1/3-octave residual against the Iowa MIS and Philharmonia references (capped at 6 dB, hand-tuned)."
+  },
+  "bassoon.vsco": {
+   "title": "Bassoon, sustained (VSCO 2 CE)",
+   "library": "vsco2ce-bassoon",
+   "file": "BassoonSus.sfz",
+   "files": ["BassoonSus.sfz", "Woodwinds/Bassoon/sus/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["A#1", "D#5"],
+   "preset": {"gain_db": 9, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["bassoon"],
+   "about": "An orchestral bassoon, two dynamics, no legato. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "ir.room.air.meeting": {
+   "title": "Meeting room, 1.9 m from the source (Aachen AIR database: dummy-head pair, T20 0.24 s)",
+   "library": "aachen-air",
+   "kind": "ir",
+   "file": "air_binaural_meeting_1_1_3.mat",
+   "right": "air_binaural_meeting_0_1_3.mat",
+   "preset": {"gain_db": 0},
+   "roles": ["room_reverb", "reverb"],
+   "about": "A small dry room, the direct sound 6.5-7 dB over the reflections: the close room around a combo that the engine's own reverb cannot make (it does not go under 0.7 s). T20 and the direct-to-reverberant ratio measured from the file (librarian, 2026-12-01)."
+  },
+  "ir.room.air.office": {
+   "title": "Office room, 2 m from the source (Aachen AIR database: dummy-head pair, T20 0.5 s)",
+   "library": "aachen-air",
+   "kind": "ir",
+   "file": "air_binaural_office_1_1_2.mat",
+   "right": "air_binaural_office_0_1_2.mat",
+   "preset": {"gain_db": 0},
+   "roles": ["room_reverb", "reverb"],
+   "about": "A livelier small room (direct sound 2.6-3 dB over the reflections). Measured from the file (librarian, 2026-12-01)."
+  },
+  "ir.room.air.lecture": {
+   "title": "Lecture room, 5.6 m from the source (Aachen AIR database: dummy-head pair, T20 0.85 s)",
+   "library": "aachen-air",
+   "kind": "ir",
+   "file": "air_binaural_lecture_1_1_3.mat",
+   "right": "air_binaural_lecture_0_1_3.mat",
+   "preset": {"gain_db": 0},
+   "roles": ["room_reverb", "hall_reverb", "reverb"],
+   "about": "A medium room heard from the middle rows (reflections 1.3-2 dB over the direct sound): a rehearsal room or a small studio floor. Measured from the file (librarian, 2026-12-01)."
+  },
+  "ir.church.air.aula": {
+   "title": "Aula Carolina, Aachen (a former church), 3 m from the source (Aachen AIR database: dummy-head pair, T20 3.2-3.5 s)",
+   "library": "aachen-air",
+   "kind": "ir",
+   "file": "air_binaural_aula_carolina_1_1_3_90_3.mat",
+   "right": "air_binaural_aula_carolina_0_1_3_90_3.mat",
+   "preset": {"gain_db": 0, "length_s": 6.0, "fade_ms": 500},
+   "roles": ["church_reverb", "hall_reverb"],
+   "about": "The stone nave heard from the front (direct sound and reflections about level): singers or a consort close to the listener, the church behind them. The 10 s file is cut to 6 s. Measured from the file (librarian, 2026-12-01)."
+  },
+  "ir.church.air.aula.far": {
+   "title": "Aula Carolina, Aachen (a former church), 10 m from the source (Aachen AIR database: dummy-head pair, T20 5.0 s)",
+   "library": "aachen-air",
+   "kind": "ir",
+   "file": "air_binaural_aula_carolina_1_1_5_90_3.mat",
+   "right": "air_binaural_aula_carolina_0_1_5_90_3.mat",
+   "preset": {"gain_db": 0, "length_s": 8.0, "fade_ms": 500},
+   "roles": ["church_reverb", "hall_reverb"],
+   "about": "The same nave from the middle (reflections 4-8 dB over the direct sound): a choir heard down the church. Measured from the file (librarian, 2026-12-01)."
+  },
+  "perc.congas.vcsl": {
+   "title": "Congas: conga, quinto and tumba, open and muted strokes (VCSL; 2-4 dynamics x 2 round robins)",
+   "library": "vcsl-percussion",
+   "file": "Membranophones/Struck Membranophones/Conga.sfz",
+   "files": [
+    "Membranophones/Struck Membranophones/Conga.sfz",
+    "Membranophones/Struck Membranophones/Conga/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "conga": {
+     "note": "C#4",
+     "articulations": {
+      "mute": "C4"
+     }
+    },
+    "quinto": {
+     "note": "D#4",
+     "articulations": {
+      "mute": "D4"
+     }
+    },
+    "tumba": {
+     "note": "F4",
+     "articulations": {
+      "mute": "E4"
+     }
+    }
+   },
+   "preset": {
+    "gain_db": 4,
+    "hold_s": 1.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "congas",
+    "hand_percussion",
+    "perc",
+    "aux_percussion"
+   ],
+   "about": "Three drums, each an open tone and a muted stroke (the library's HitN and HitFM). No slaps, heel-toe or bass tones: a tumbao written with those takes the own `conga`. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.bongos.vcsl": {
+   "title": "Bongos: high and low drum, open, muted and roll (VCSL; 3 dynamics x 2 round robins)",
+   "library": "vcsl-percussion",
+   "file": "Membranophones/Struck Membranophones/Bongos.sfz",
+   "files": [
+    "Membranophones/Struck Membranophones/Bongos.sfz",
+    "Membranophones/Struck Membranophones/Bongos/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "high": {
+     "note": "C4",
+     "articulations": {
+      "mute": "C#4",
+      "roll": "D4"
+     }
+    },
+    "low": {
+     "note": "D#4",
+     "articulations": {
+      "mute": "E4",
+      "roll": "F4"
+     }
+    }
+   },
+   "preset": {
+    "gain_db": 6,
+    "hold_s": 1.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "bongos",
+    "hand_percussion",
+    "perc"
+   ],
+   "about": "The macho (`high`) and hembra (`low`), each open, muted and as a recorded roll. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.darbuka.vcsl": {
+   "title": "Darbuka: five strokes (VCSL; 2 dynamics x 2 round robins)",
+   "library": "vcsl-percussion",
+   "file": "Membranophones/Struck Membranophones/Darbuka.sfz",
+   "files": [
+    "Membranophones/Struck Membranophones/Darbuka.sfz",
+    "Membranophones/Struck Membranophones/Darbuka/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "doum": {
+     "note": "C4"
+    },
+    "tek": {
+     "note": "C#4",
+     "articulations": {
+      "soft": "D4"
+     }
+    },
+    "slap": {
+     "note": "D#4"
+    },
+    "tap": {
+     "note": "E4"
+    }
+   },
+   "preset": {
+    "gain_db": 8,
+    "hold_s": 1.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "darbuka",
+    "perc"
+   ],
+   "about": "The library numbers its five strokes without naming them; the piece names are read from the measurement: `doum` the low open stroke (0.75 s, centroid 0.9 kHz), `tek` and `tek`/`soft` the short rim strokes (0.2 s, 1.7-2.2 kHz), `slap` and `tap` the brighter, quieter ones. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.framedrum.vcsl": {
+   "title": "Frame drums, large and small: stick hit, muted hit and hand stroke (VCSL)",
+   "library": "vcsl-percussion",
+   "file": "Membranophones/Struck Membranophones/Frame Drum.sfz",
+   "files": [
+    "Membranophones/Struck Membranophones/Frame Drum.sfz",
+    "Membranophones/Struck Membranophones/Frame Drum/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "large": {
+     "note": "C#4",
+     "articulations": {
+      "mute": "D4",
+      "hand": "C4"
+     }
+    },
+    "small": {
+     "note": "E4",
+     "articulations": {
+      "mute": "F4",
+      "hand": "D#4"
+     }
+    }
+   },
+   "preset": {
+    "gain_db": 3,
+    "hold_s": 1.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "frame_drum",
+    "perc"
+   ],
+   "about": "Two frame drums without jingles. The hand strokes have one sample each. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.bassdrum.vcsl": {
+   "title": "Concert bass drum (VCSL Bass Drum 1; 4 dynamics x 2 round robins)",
+   "library": "vcsl-percussion",
+   "file": "Membranophones/Struck Membranophones/Bass Drum 1.sfz",
+   "files": [
+    "Membranophones/Struck Membranophones/Bass Drum 1.sfz",
+    "Membranophones/Struck Membranophones/Bass Drum 1/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "hit": {
+     "note": "C4"
+    }
+   },
+   "preset": {
+    "gain_db": 4,
+    "hold_s": 3.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "bass_drum",
+    "toba",
+    "drum"
+   ],
+   "about": "An orchestral bass drum struck with a soft beater. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.snare.vcsl": {
+   "title": "Concert snare drum: snares on and off, rolls, stick click and taps (VCSL Snare Drum, Modern 1)",
+   "library": "vcsl-percussion",
+   "file": "Membranophones/Struck Membranophones/Snare Drum, Modern 1.sfz",
+   "files": [
+    "Membranophones/Struck Membranophones/Snare Drum, Modern 1.sfz",
+    "Membranophones/Struck Membranophones/Snare Drum, Modern 1/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "snare": {
+     "note": "C#4",
+     "articulations": {
+      "off": "C4",
+      "roll": "D#4",
+      "roll_off": "D4",
+      "taps": "F4"
+     }
+    },
+    "stick": {
+     "note": "E4"
+    }
+   },
+   "preset": {
+    "gain_db": 6,
+    "hold_s": 1.5,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "snare",
+    "concert_snare"
+   ],
+   "about": "A concert snare, not a kit snare: `snare` is the hit with the snares on (`off`: snares off; `roll`, `roll_off`: recorded rolls; `taps`), `stick` the stick click. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.sleighbells.vcsl": {
+   "title": "Sleigh bells: hit and shake, two sets (VCSL)",
+   "library": "vcsl-percussion",
+   "file": "Idiophones/Struck Idiophones/Sleigh Bells.sfz",
+   "files": [
+    "Idiophones/Struck Idiophones/Sleigh Bells.sfz",
+    "Idiophones/Struck Idiophones/Sleigh Bells/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "hit": {
+     "note": "C4",
+     "articulations": {
+      "loud": "D4",
+      "second": "D#4"
+     }
+    },
+    "shake": {
+     "note": "C#4",
+     "articulations": {
+      "second": "E4"
+     }
+    }
+   },
+   "preset": {
+    "gain_db": 10,
+    "hold_s": 3.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "sleigh_bells"
+   ],
+   "about": "`hit` is one stroke of the strap (two round robins; `loud` and `second` are the second set's), `shake` a recorded shake (one sample; `second` the other set's). Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.tambourine.vcsl": {
+   "title": "Tambourine: hit, roll and shake (VCSL Tambourine 1)",
+   "library": "vcsl-percussion",
+   "file": "Idiophones/Struck Idiophones/Tambourine 1.sfz",
+   "files": [
+    "Idiophones/Struck Idiophones/Tambourine 1.sfz",
+    "Idiophones/Struck Idiophones/Tambourine 1/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "hit": {
+     "note": "C4"
+    },
+    "roll": {
+     "note": "C#4"
+    },
+    "shake": {
+     "note": "D4"
+    }
+   },
+   "preset": {
+    "gain_db": 6,
+    "hold_s": 2.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "tambourine",
+    "tambourine_shaker"
+   ],
+   "about": "A headed tambourine: `hit` (2 dynamics), `roll` (a recorded thumb roll, 3 dynamics), `shake` (2 round robins). Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.shaker.vcsl": {
+   "title": "Shaker: down and up strokes at two speeds, slap and roll (VCSL Shaker, Small)",
+   "library": "vcsl-percussion",
+   "file": "Idiophones/Struck Idiophones/Shaker, Small.sfz",
+   "files": [
+    "Idiophones/Struck Idiophones/Shaker, Small.sfz",
+    "Idiophones/Struck Idiophones/Shaker, Small/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "down": {
+     "note": "E4",
+     "articulations": {
+      "low": "F#4",
+      "double": "D4"
+     }
+    },
+    "up": {
+     "note": "F4",
+     "articulations": {
+      "low": "G4",
+      "double": "D#4"
+     }
+    },
+    "slap": {
+     "note": "C#4"
+    },
+    "roll": {
+     "note": "C4"
+    }
+   },
+   "preset": {
+    "gain_db": 6,
+    "hold_s": 1.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "shaker",
+    "tambourine_shaker",
+    "small_percussion"
+   ],
+   "about": "A sixteenth line alternates `down` and `up`. One sample per stroke and channel layout as the library has it. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.cabasa.vcsl": {
+   "title": "Cabasa: hit and rub (VCSL)",
+   "library": "vcsl-percussion",
+   "file": "Idiophones/Struck Idiophones/Cabasa.sfz",
+   "files": [
+    "Idiophones/Struck Idiophones/Cabasa.sfz",
+    "Idiophones/Struck Idiophones/Cabasa/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "hit": {
+     "note": "C4"
+    },
+    "rub": {
+     "note": "C#4"
+    }
+   },
+   "preset": {
+    "gain_db": 6,
+    "hold_s": 1.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "cabasa",
+    "small_percussion"
+   ],
+   "about": "`rub` has two dynamics. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.claves.vcsl": {
+   "title": "Claves, two pairs (VCSL; 3 dynamics)",
+   "library": "vcsl-percussion",
+   "file": "Idiophones/Struck Idiophones/Claves.sfz",
+   "files": [
+    "Idiophones/Struck Idiophones/Claves.sfz",
+    "Idiophones/Struck Idiophones/Claves/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "clave": {
+     "note": "C4",
+     "articulations": {
+      "second": "C#4"
+     }
+    }
+   },
+   "preset": {
+    "gain_db": 8,
+    "hold_s": 1.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "claves",
+    "small_percussion"
+   ],
+   "about": "`second` is the other pair. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.cowbells.vcsl": {
+   "title": "Cowbells, two bells: open, muted and on the mouth (VCSL; 2-3 dynamics)",
+   "library": "vcsl-percussion",
+   "file": "Idiophones/Struck Idiophones/Cowbells.sfz",
+   "files": [
+    "Idiophones/Struck Idiophones/Cowbells.sfz",
+    "Idiophones/Struck Idiophones/Cowbells/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "cowbell": {
+     "note": "D4",
+     "articulations": {
+      "mute": "C#4",
+      "hit": "C4"
+     }
+    },
+    "cowbell2": {
+     "note": "F4",
+     "articulations": {
+      "mute": "E4",
+      "double": "D#4"
+     }
+    }
+   },
+   "preset": {
+    "gain_db": 10,
+    "hold_s": 1.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "cowbell",
+    "small_percussion"
+   ],
+   "about": "`cowbell` and `cowbell2` are the library's Normal strokes of each bell; `hit` and `double` are its other open strokes. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.guiro.vcsl": {
+   "title": "Güiro: tap and scrapes at three speeds (VCSL)",
+   "library": "vcsl-percussion",
+   "file": "Idiophones/Struck Idiophones/Guiro.sfz",
+   "files": [
+    "Idiophones/Struck Idiophones/Guiro.sfz",
+    "Idiophones/Struck Idiophones/Guiro/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "scrape": {
+     "note": "D4",
+     "articulations": {
+      "fast": "C4",
+      "slow": "D#4"
+     }
+    },
+    "tap": {
+     "note": "C#4"
+    }
+   },
+   "preset": {
+    "gain_db": 18,
+    "hold_s": 1.5,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "guiro",
+    "small_percussion"
+   ],
+   "about": "One sample per scrape. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "cymbal.suspended.vcsl": {
+   "title": "Suspended cymbal: mallet hits, bell, stick, rolls and swells (VCSL Suspended Cymbal 1)",
+   "library": "vcsl-percussion",
+   "file": "Idiophones/Struck Idiophones/Suspended Cymbal 1.sfz",
+   "files": [
+    "Idiophones/Struck Idiophones/Suspended Cymbal 1.sfz",
+    "Idiophones/Struck Idiophones/Suspended Cymbal 1/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "hit": {
+     "note": "G#4",
+     "articulations": {
+      "bell": "A4",
+      "stick": "A#4",
+      "scrape": "C5"
+     }
+    },
+    "roll": {
+     "note": "B4"
+    },
+    "swell": {
+     "note": "F#4",
+     "articulations": {
+      "short": "E4",
+      "medium": "F4",
+      "long": "G4"
+     }
+    },
+    "bow": {
+     "note": "C4"
+    }
+   },
+   "preset": {
+    "gain_db": 0,
+    "hold_s": 8.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "cymbals",
+    "cymbals_gong",
+    "suspended_cymbal"
+   ],
+   "about": "`hit` has four dynamics; `swell` is a recorded crescendo roll of 4 s (`short` 1.5 s, `medium` 2 s, `long` 7.5 s): place it so that it ends on the downbeat. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "cymbal.clash.vcsl": {
+   "title": "Clash cymbals (a pair): crash and short crash (VCSL Clash Cymbals 1; 4 dynamics)",
+   "library": "vcsl-percussion",
+   "file": "Idiophones/Struck Idiophones/Clash Cymbals 1.sfz",
+   "files": [
+    "Idiophones/Struck Idiophones/Clash Cymbals 1.sfz",
+    "Idiophones/Struck Idiophones/Clash Cymbals 1/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "crash": {
+     "note": "C4",
+     "articulations": {
+      "short": "C#4"
+     }
+    }
+   },
+   "preset": {
+    "gain_db": 8,
+    "hold_s": 8.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "clash_cymbals",
+    "cymbals_gong"
+   ],
+   "about": "Orchestral piatti. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "gong.vcsl": {
+   "title": "Tam-tam: hits and a scrape (VCSL Gong 1; 4 dynamics)",
+   "library": "vcsl-percussion",
+   "file": "Idiophones/Struck Idiophones/Gong 1.sfz",
+   "files": [
+    "Idiophones/Struck Idiophones/Gong 1.sfz",
+    "Idiophones/Struck Idiophones/Gong 1/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "hit": {
+     "note": "C4",
+     "articulations": {
+      "second": "C#4",
+      "scrape": "D4"
+     }
+    }
+   },
+   "preset": {
+    "gain_db": 6,
+    "hold_s": 12.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "gong",
+    "tam_tam",
+    "cymbals_gong"
+   ],
+   "about": "The library calls it a gong; it is unpitched. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "timpani.vcsl": {
+   "title": "Timpani: hits and rolls by keyswitch (VCSL Timpani 1; five drums, 3 dynamics x 2 round robins)",
+   "library": "vcsl-percussion",
+   "file": "Membranophones/Struck Membranophones/Timpani 1 - Keyswitch.sfz",
+   "files": [
+    "Membranophones/Struck Membranophones/Timpani 1 - Keyswitch.sfz",
+    "Membranophones/Struck Membranophones/Timpani 1/*",
+    "README.md"
+   ],
+   "kind": "tonal",
+   "range": [
+    "F2",
+    "G3"
+   ],
+   "articulations": {
+    "hit": {
+     "keyswitch": "C2"
+    },
+    "roll": {
+     "keyswitch": "C#2"
+    }
+   },
+   "preset": {
+    "articulation": "hit",
+    "gain_db": 0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "timpani"
+   ],
+   "about": "Five drums stretched over F2-G3 (the SFZ's keys 41-55). Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "tuba.wartuba": {
+   "title": "Tuba (Karoryfer War Tuba: staccato, staccatissimo and sustain by keyswitch; velocity layers and round robins on the short notes)",
+   "library": "war-tuba",
+   "file": "Programs/2-solo-poly.sfz",
+   "kind": "tonal",
+   "range": ["D#1", "C4"],
+   "articulations": {"stac": {"keyswitch": "C#1"}, "staccatissimo": {"keyswitch": "C1"}, "sustain": {"keyswitch": "D1"}},
+   "preset": {"articulation": "sustain", "gain_db": 6, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["tuba"],
+   "about": "A folk-punk tuba, close and direct. The sustains take their dynamic from MIDI CC 1, which the player leaves at the program's default (63): one dynamic, scaled by velocity; the short notes have true velocity layers. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "sax.baritone.bear": {
+   "title": "Baritone saxophone (Karoryfer Bear Sax, a 1926 Conn: sustain, marcato, staccato, growl and subtone by keyswitch)",
+   "library": "bear-sax",
+   "file": "Programs/2-solo-poly.sfz",
+   "kind": "tonal",
+   "range": ["C2", "G#4"],
+   "articulations": {"sustain": {"keyswitch": "C1"}, "marcato": {"keyswitch": "C#1"}, "stac": {"keyswitch": "D1"}, "growl": {"keyswitch": "D#1"}, "sub": {"keyswitch": "E1"}},
+   "preset": {"articulation": "sustain", "gain_db": 16, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["baritone_sax"],
+   "about": "The sustains take their dynamic from MIDI CC 1, which the player leaves at the program's default (64). Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "sax.alto.mtg": {
+   "title": "Alto saxophone (MTG Solo Saxophones: 2 velocity layers, 3 round robins from neighbour keys)",
+   "library": "mtg-solo-sax",
+   "file": "MTG Solo Saxophones/MTG Alto Sax.sfz",
+   "kind": "tonal",
+   "range": ["C#3", "A5"],
+   "preset": {"gain_db": 20, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["alto_sax"],
+   "about": "Classical-style single notes without vibrato (the SFZ's vibrato sits on CC 1, left at 0): a section chair, not a lead. No legato, scoops, falls or subtone. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "sax.tenor.mtg": {
+   "title": "Tenor saxophone (MTG Solo Saxophones)",
+   "library": "mtg-solo-sax",
+   "file": "MTG Solo Saxophones/MTG Tenor Sax.sfz",
+   "kind": "tonal",
+   "range": ["G#2", "E5"],
+   "preset": {"gain_db": 23, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["tenor_sax"],
+   "about": "See sax.alto.mtg. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "sax.baritone.mtg": {
+   "title": "Baritone saxophone (MTG Solo Saxophones; 3 velocity layers)",
+   "library": "mtg-solo-sax",
+   "file": "MTG Solo Saxophones/MTG Baritone Sax.sfz",
+   "kind": "tonal",
+   "range": ["C2", "A4"],
+   "preset": {"gain_db": 25, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["baritone_sax"],
+   "about": "See sax.alto.mtg. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "bagpipe.freepats": {
+   "title": "Bagpipe in G (FreePats: chanter E4-A5, the two drones on octaves 2 and 3)",
+   "library": "freepats-bagpipe",
+   "file": "Bagpipe 20260806.sfz",
+   "kind": "tonal",
+   "range": ["C2", "A5"],
+   "preset": {"gain_db": -7, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["bagpipe", "dudas", "duda", "cimpoi", "drone"],
+   "about": "A French-Flemish bagpipe (a Rémy Dubois design), not a Latvian dūdas, a Ukrainian duda or a Romanian cimpoi: a stand-in of the same family. The chanter plays E4-A5 in this engine's note names (C4 = 60; the library's readme calls it F4-G6); G2 is the low drone and G3 the high one, other keys of octaves 2-3 transpose them. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "recorder.soprano.vcsl": {
+   "title": "Baroque soprano recorder (VCSL: sustain and staccato by keyswitch)",
+   "library": "vcsl-recorder",
+   "file": "Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder - Keyswitch.sfz",
+   "files": ["Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder - Keyswitch.sfz", "Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/*", "README.md"],
+   "kind": "tonal",
+   "range": ["C5", "D7"],
+   "articulations": {"sustain": {"keyswitch": "C3"}, "stac": {"keyswitch": "C#3"}},
+   "preset": {"articulation": "sustain", "gain_db": 8, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["recorder", "sopilka", "fluier", "stabule"],
+   "about": "A duct flute of the same family as the fluier, sopilka and stabule, not one of them: a stand-in. No overblown register breaks, no half-holing. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "recorder.alto.vcsl": {
+   "title": "Baroque alto recorder (VCSL: sustain, vibrato and staccato by keyswitch)",
+   "library": "vcsl-recorder",
+   "file": "Aerophones/Edge-blown Aerophones/Baroque Alto Recorder - Keyswitch.sfz",
+   "files": ["Aerophones/Edge-blown Aerophones/Baroque Alto Recorder - Keyswitch.sfz", "Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/*", "README.md"],
+   "kind": "tonal",
+   "range": ["F4", "G6"],
+   "articulations": {"sustain": {"keyswitch": "C3"}, "vib": {"keyswitch": "C#3"}, "stac": {"keyswitch": "D3"}},
+   "preset": {"articulation": "sustain", "gain_db": 8, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["recorder", "sopilka", "fluier", "stabule"],
+   "about": "See recorder.soprano.vcsl. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "recorder.tenor.vcsl": {
+   "title": "Baroque tenor recorder (VCSL: sustain, vibrato and staccato by keyswitch)",
+   "library": "vcsl-recorder",
+   "file": "Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder - Keyswitch.sfz",
+   "files": ["Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder - Keyswitch.sfz", "Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder/*", "README.md"],
+   "kind": "tonal",
+   "range": ["C4", "D6"],
+   "articulations": {"sustain": {"keyswitch": "C3"}, "vib": {"keyswitch": "C#3"}, "stac": {"keyswitch": "D3"}},
+   "preset": {"articulation": "sustain", "gain_db": 14, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["recorder", "fluier", "stabule"],
+   "about": "See recorder.soprano.vcsl. Preset: the gain brings it near the own synth's level; values hand-tuned (librarian, 2026-12-01)."
+  },
+  "bass.electric.growlybass": {
+   "title": "Electric bass (Karoryfer Growlybass: a Squier Jazz Bass with roundwound strings, recorded direct; 4 velocity layers x 4 round robins, release samples)",
+   "library": "growlybass",
+   "file": "growlybass_dirty.sfz",
+   "kind": "tonal",
+   "range": [
+    "C#1",
+    "G4"
+   ],
+   "preset": {
+    "gain_db": 3,
+    "transpose": 12,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.3,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "bass",
+    "electric_bass"
+   ],
+   "about": "The library's Dirty program (its basic mapping: sustained notes with release samples; the name is the program's, the signal is a clean direct recording). The SFZ sounds an octave under its keys, so the preset transposes by 12: a written E1 sounds 41 Hz. Range: the low string tuned down to C#1 up to the top of the samples; keys above hold pick scrapes and are left out. Preset values hand-tuned to the own `ebass` level (librarian, 2026-12-01)."
+  },
+  "bass.electric.freepats.finger": {
+   "title": "Electric bass, fingerstyle (FreePats Finger Bass YR: a Yamaha RBX recorded direct)",
+   "library": "freepats-electric-bass",
+   "file": "FingerBassYR 20190930.sfz",
+   "files": [
+    "FingerBassYR 20190930.sfz",
+    "samples/*",
+    "LICENSE.txt",
+    "README.txt"
+   ],
+   "kind": "tonal",
+   "range": [
+    "D1",
+    "A2"
+   ],
+   "preset": {
+    "gain_db": 0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.3,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "bass",
+    "electric_bass"
+   ],
+   "about": "A small bank: twelve samples (E1-E2, one dynamic, no round robins) mapped D1-A2 only; nothing sounds above A2. Rated negative for a bass role for that reason (librarian, 2026-12-01)."
+  },
+  "bass.electric.freepats.picked": {
+   "title": "Electric bass, played with a pick (FreePats Picked Bass YR: a Yamaha RBX recorded direct)",
+   "library": "freepats-electric-bass",
+   "file": "PickedBassYR 20190930.sfz",
+   "files": [
+    "PickedBassYR 20190930.sfz",
+    "samples/*",
+    "LICENSE.txt",
+    "README.txt"
+   ],
+   "kind": "tonal",
+   "range": [
+    "D1",
+    "A#2"
+   ],
+   "preset": {
+    "gain_db": 0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.3,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "bass",
+    "electric_bass"
+   ],
+   "about": "A small bank: twelve samples (E1-E2, one dynamic, no round robins) mapped D1-A2 only; nothing sounds above A2. Rated negative for a bass role for that reason (librarian, 2026-12-01)."
+  },
+  "bass.eub.ergo.pizz": {
+   "title": "Electric upright bass, pizzicato (Karoryfer Ergo EUB)",
+   "library": "ergo-eub",
+   "file": "ergo_pizz.sfz",
+   "kind": "tonal",
+   "range": [
+    "E1",
+    "A3"
+   ],
+   "preset": {
+    "gain_db": 6,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.3,
+     "max": 1.0
+    }
+   },
+   "roles": [
+    "baby_bass",
+    "upright_bass",
+    "bass"
+   ],
+   "about": "An electric upright (a stick bass with a piezo pickup), plucked: the sustaining, woody-electric tone that salsa's baby bass has. Range: the open E string to the top of the SFZ's mapping (the SFZ stretches its lowest samples further down). Preset values hand-tuned to the own `upright` level (librarian, 2026-12-01)."
+  },
+  "jawharp.freepats": {
+   "title": "Jaw harp (FreePats Jaw Harp: 48 recorded strokes of one instrument, one per key)",
+   "library": "freepats-jaw-harp",
+   "file": "JawHarp-20200606.sfz",
+   "kind": "tonal",
+   "range": ["C2", "B5"],
+   "preset": {"gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["jaw_harp", "drymba", "vargans"],
+   "about": "A jaw harp has one pitch: the 48 keys C2-B5 are 48 different recorded strokes (mouth shapes, single and repeated twangs, 0.1-2 s long), not 48 pitches, so the written note picks the stroke and the line's key is the instrument's own (tune with `cents` or `transpose` to taste: the samples are not retuned). One dynamic, a field recording made with school equipment (the author's note). Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "kit.rock.naked": {
+   "title": "Acoustic rock and pop kit (Wilkinson Audio Naked Drums: a Yamaha Recording Custom kit, direct, overhead and room microphones; 10 round robins, up to 5 velocity layers)",
+   "library": "naked-drums",
+   "file": "Wilkinson Audio/Naked Drums/Stereo/Naked Drums.sfz",
+   "kind": "kit",
+   "pieces": {
+    "kick": {
+     "note": "C2"
+    },
+    "snare": {
+     "note": "D2",
+     "articulations": {
+      "second": "E2"
+     }
+    },
+    "rim": {
+     "note": "C#2"
+    },
+    "hat": {
+     "note": "F#2",
+     "articulations": {
+      "tight": "D#2",
+      "half": "A#2",
+      "pedal": "G#2"
+     }
+    },
+    "openhat": {
+     "note": "C#3"
+    },
+    "ride": {
+     "note": "D#3",
+     "articulations": {
+      "bell": "F3"
+     }
+    },
+    "crash": {
+     "note": "G3",
+     "articulations": {
+      "bell": "A#3",
+      "second": "A3",
+      "splash": "F#3",
+      "splash2": "G#3",
+      "china": "D3",
+      "china2": "E3"
+     }
+    },
+    "tom": {
+     "note": "A2",
+     "articulations": {
+      "high": "C3",
+      "midhigh": "B2",
+      "low": "G2",
+      "floor": "F2"
+     }
+    }
+   },
+   "preset": {
+    "gain_db": 8,
+    "hold_s": 2.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 0.97
+    }
+   },
+   "roles": [
+    "kit",
+    "snare"
+   ],
+   "about": "The library's stereo program with every microphone layer at its default level (direct, overheads, close room, far rooms, mid-side, wide overheads): a kit already in its room. Piece names follow the own kit (synth.kit) so a track plays either: kick, snare (`second`: the other snare drum), rim (the side stick), hat (closed; `tight`, `half`, `pedal`), openhat, ride (`bell`), crash (`bell`, `second`, `splash`, `splash2`, `china`, `china2`), tom (the middle of five: `high`, `midhigh`, `low`, `floor`); the own kit's `clap` has no piece here. The velocity range stops at 0.97: at full MIDI velocity the closed hat plays almost nothing (measured -56 dBFS against -32). The hats and cymbals sit 10-15 dB under the kick and snare, as the microphones heard them: balance them with the track's `gain_db`. Cost: sfizz loads the whole 1.3 GB library for every kit track, about 2.4 GB of memory and 20-30 s each, one after the other. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "synth.tridksnis": {"title": "Own synth: trideksnis, the Latvian jingle rattle (engine/instruments.py `tridksnis`)", "synth": {"type": "tridksnis"}, "roles": ["tridekšnis"]},
+  "synth.bongo": {"title": "Own synth: bongo (engine/techno.py `bongo`, fitted to recorded bongos)", "synth": {"type": "bongo"}, "roles": ["bongos", "perc"]},
+  "synth.conga": {"title": "Own synth: conga (engine/techno.py `conga`, fitted to recorded congas)", "synth": {"type": "conga"}, "roles": ["congas", "perc"]},
+  "synth.timpani": {"title": "Own synth: timpani (engine/orchestra.py `timpani`)", "synth": {"type": "timpani"}, "roles": ["timpani"]},
+  "synth.taiko": {"title": "Own synth: taiko (engine/orchestra.py `taiko`)", "synth": {"type": "taiko"}, "roles": ["taiko"]},
+  "synth.808": {"title": "Own synth: 808 bass (engine/instruments.py `808`: the long tuned sub-kick of trap and hip hop)", "synth": {"type": "808"}, "roles": ["808"]},
+  "synth.sleighbellskit": {"title": "Own synth: sleigh bells as a kit (the fallback of perc.sleighbells.vcsl: the same piece names)", "kind": "kit", "synth": {"pieces": {"hit": {"type": "sleighbells"}, "shake": {"type": "sleighbells"}}}, "roles": ["sleigh_bells"]},
+  "synth.darbukakit": {"title": "Own synth: darbuka as a kit, one piece per stroke (the fallback of perc.darbuka.vcsl: the same piece names)", "kind": "kit", "synth": {"pieces": {"doum": {"type": "darbuka", "stroke": "doum"}, "tek": {"type": "darbuka", "stroke": "tek"}, "slap": {"type": "darbuka", "stroke": "slap"}, "tap": {"type": "darbuka", "stroke": "ka"}}}, "roles": ["darbuka"]},
+  "synth.shakerkit": {"title": "Own synth: shaker as a kit (the fallback of perc.shaker.vcsl: the same piece names)", "kind": "kit", "synth": {"pieces": {"down": {"type": "shaker"}, "up": {"type": "shaker"}, "slap": {"type": "shaker"}, "roll": {"type": "shaker"}}}, "roles": ["shaker"]},
+  "synth.cowbellkit": {"title": "Own synth: cowbell as a kit (the fallback of perc.cowbells.vcsl: the same piece names)", "kind": "kit", "synth": {"pieces": {"cowbell": {"type": "cowbell"}, "cowbell2": {"type": "cowbell"}}}, "roles": ["cowbell"]},
+  "trumpet.vsco.open": {
+   "title": "Solo trumpet, sustained, with a brightening preset (VSCO 2 CE; the samples of trumpet.vsco.sus)",
+   "library": "vsco2ce-trumpet",
+   "file": "TrumpetSus.sfz",
+   "files": ["TrumpetSus.sfz", "Brass/Trumpet/sus/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["E3", "C6"],
+   "preset": {"gain_db": -4, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "fx": [{"type": "hpf", "hz": 180}, {"type": "highshelf", "hz": 1500, "gain_db": 6}]},
+   "roles": ["trumpet", "trumpets", "brass"],
+   "about": "trumpet.vsco.sus for the orchestral, carol and folk pools: the preset EQ answers the measured 1/3-octave residual against the Iowa MIS and Philharmonia trumpet references (the library is a soft, distant trumpet; the shelf is capped at 6 dB, with it the distance falls from 6.9 to 5.3 dB). Two dynamics, no legato, tonguing marks, falls or shakes. Values hand-tuned (librarian, 2026-12-01)."
+  },
+  "trumpet.vsco.stac": {
+   "title": "Solo trumpet, staccato (VSCO 2 CE)",
+   "library": "vsco2ce-trumpet",
+   "file": "TrumpetStac.sfz",
+   "files": ["TrumpetStac.sfz", "Brass/Trumpet/stac/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["E3", "C6"],
+   "preset": {"gain_db": -4, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}, "fx": [{"type": "hpf", "hz": 180}, {"type": "highshelf", "hz": 1500, "gain_db": 6}]},
+   "roles": ["trumpet", "brass_stabs"],
+   "about": "The short notes of the VSCO trumpet, for stabs and afterbeats, with trumpet.vsco.open's preset. Values hand-tuned (librarian, 2026-12-01)."
+  },
+  "trumpet.vsco.straight": {
+   "title": "Solo trumpet with a straight mute, sustained (VSCO 2 CE)",
+   "library": "vsco2ce-trumpet",
+   "file": "TrumpetStraightMuteSus.sfz",
+   "files": ["TrumpetStraightMuteSus.sfz", "Brass/Trumpet/straightM-sus/*", "LICENSE", "README.md"],
+   "kind": "tonal",
+   "range": ["A#3", "C6"],
+   "preset": {"gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["trumpet", "trumpet_muted"],
+   "about": "See trumpet.vsco.sus. Not measured (no reference recording of a muted trumpet). Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "synth.piano": {
+   "title": "Own synth: piano (engine/instruments.py)",
+   "synth": {
+    "type": "piano"
+   },
+   "roles": [
+    "piano"
+   ]
+  },
+  "synth.ep": {
+   "title": "Own synth: electric piano",
+   "synth": {
+    "type": "ep"
+   },
+   "roles": [
+    "keys"
+   ]
+  },
+  "synth.strings": {
+   "title": "Own synth: strings",
+   "synth": {
+    "type": "strings"
+   },
+   "roles": [
+    "strings",
+    "pad"
+   ]
+  },
+  "synth.pluck": {
+   "title": "Own synth: pluck",
+   "synth": {
+    "type": "pluck"
+   },
+   "roles": [
+    "lead",
+    "pluck"
+   ]
+  },
+  "synth.bass": {
+   "title": "Own synth: bass",
+   "synth": {
+    "type": "bass"
+   },
+   "roles": [
+    "bass"
+   ]
+  },
+  "synth.kit": {
+   "title": "Own synths: rock/pop kit (engine/instruments.py)",
+   "kind": "kit",
+   "synth": {
+    "pieces": {
+     "kick": {
+      "type": "kitkick"
+     },
+     "snare": {
+      "type": "kitsnare"
+     },
+     "hat": {
+      "type": "kithat"
+     },
+     "openhat": {
+      "type": "openhat"
+     },
+     "ride": {
+      "type": "kitride"
+     },
+     "crash": {
+      "type": "kitcrash"
+     },
+     "tom": {
+      "type": "kittom"
+     },
+     "clap": {
+      "type": "clap"
+     },
+     "rim": {
+      "type": "rim"
+     }
+    }
+   },
+   "roles": [
+    "kit"
+   ]
+  },
+   "synth.brass": {
+    "title": "Own synth: brass (engine/instruments.py `brass`: section horns, trumpets, trombones, bass_trombone or tuba; set `section` and `players` in the pool's override)",
+    "synth": {
+     "type": "brass"
+    },
+    "roles": [
+     "brass",
+     "trumpet",
+     "horn",
+     "trombone",
+     "tuba"
+    ]
+   },
+   "synth.woodwind": {
+    "title": "Own synth: woodwind (`woodwind`: instrument flute, oboe, clarinet or bassoon; set `instrument` in the pool's override)",
+    "synth": {
+     "type": "woodwind"
+    },
+    "roles": [
+     "woodwind",
+     "clarinet",
+     "flute",
+     "oboe",
+     "bassoon"
+    ]
+   },
+   "synth.sax": {
+    "title": "Own synth: solo saxophone (engine/sax.py: voice tenor or alto; graces, slurs, tongued notes)",
+    "synth": {
+     "type": "sax"
+    },
+    "roles": [
+     "sax",
+     "lead"
+    ]
+   },
+   "synth.toba": {
+    "title": "Own synth: tobă mare, the big double-headed drum of village bands and fanfares with its cymbal (one piece per stroke)",
+    "kind": "kit",
+    "synth": {
+     "pieces": {
+      "boom": {
+       "type": "toba",
+       "stroke": "boom"
+      },
+      "both": {
+       "type": "toba",
+       "stroke": "both"
+      },
+      "cinel": {
+       "type": "toba",
+       "stroke": "cinel"
+      },
+      "rim": {
+       "type": "toba",
+       "stroke": "rim"
+      }
+     }
+    },
+    "roles": [
+     "kit",
+     "toba"
+    ]
+   },
+   "synth.violin": {
+    "title": "Own synth: violin, bowed solo (engine/violin.py `violin`; never ear-tested against a lăutar or folk fiddle recording)",
+    "synth": {"type": "violin"},
+    "roles": ["violin", "lead", "fiddle"]
+   },
+   "synth.fiddle": {
+    "title": "Own synth: folk fiddle, a lighter bowed voice (engine/instruments.py `fiddle`)",
+    "synth": {"type": "fiddle"},
+    "roles": ["fiddle", "lead"]
+   },
+   "synth.viola": {
+    "title": "Own synth: viola (engine/instruments.py `viola`)",
+    "synth": {"type": "viola"},
+    "roles": ["viola", "contra"]
+   },
+   "synth.cello": {
+    "title": "Own synth: cello (engine/instruments.py `cello`)",
+    "synth": {"type": "cello"},
+    "roles": ["cello", "bass"]
+   },
+   "synth.cimbalom": {
+    "title": "Own synth: cimbalom (tambal, tsymbaly) (engine/instruments.py `cimbalom`; never ear-tested)",
+    "synth": {"type": "cimbalom"},
+    "roles": ["cimbalom", "keys"]
+   },
+   "synth.kokle": {
+    "title": "Own synth: kokle, the Latvian box zither (engine/instruments.py `kokle`)",
+    "synth": {"type": "kokle"},
+    "roles": ["kokle", "zither", "lead"]
+   },
+   "synth.accordion": {
+    "title": "Own synth: accordion (engine/instruments.py `accordion`)",
+    "synth": {"type": "accordion"},
+    "roles": ["accordion"]
+   },
+   "synth.nai": {
+    "title": "Own synth: nai, a setting of the generic wind model shared with `ney` (engine/instruments.py; a stand-in, not a pan-flute model)",
+    "synth": {"type": "nai"},
+    "roles": ["nai", "lead"]
+   },
+   "synth.dudas": {
+    "title": "Own synth: bagpipe chanter and drone (dūdas, duda, cimpoi) (engine/instruments.py `dudas`)",
+    "synth": {"type": "dudas"},
+    "roles": ["bagpipe", "drone", "lead"]
+   },
+   "synth.lira": {
+    "title": "Own synth: hurdy-gurdy (lira) (engine/instruments.py `lira`)",
+    "synth": {"type": "lira"},
+    "roles": ["lira", "drone", "lead"]
+   },
+   "synth.trembita": {
+    "title": "Own synth: trembita, the long wooden horn (engine/instruments.py `trembita`)",
+    "synth": {"type": "trembita"},
+    "roles": ["horn", "lead"]
+   },
+   "synth.organ": {
+    "title": "Own synth: organ (engine/instruments.py `organ`)",
+    "synth": {"type": "organ"},
+    "roles": ["organ", "keys"]
+   },
+   "synth.acguitar": {
+    "title": "Own synth: acoustic guitar (engine/instruments.py `acguitar`)",
+    "synth": {"type": "acguitar"},
+    "roles": ["guitar"]
+   },
+   "synth.celesta": {
+    "title": "Own synth: celesta (engine/instruments.py `celesta`)",
+    "synth": {"type": "celesta"},
+    "roles": ["celesta", "bells"]
+   },
+   "synth.glockenspiel": {
+    "title": "Own synth: glockenspiel (engine/instruments.py `glockenspiel`)",
+    "synth": {"type": "glockenspiel"},
+    "roles": ["glockenspiel", "bells"]
+   },
+   "synth.bell": {
+    "title": "Own synth: bell (engine/instruments.py `bell`; handbells and tubular bells stand-in)",
+    "synth": {"type": "bell"},
+    "roles": ["bells", "handbells"]
+   },
+   "synth.sleighbells": {
+    "title": "Own synth: sleigh bells (engine/instruments.py `sleighbells`)",
+    "synth": {"type": "sleighbells"},
+    "roles": ["percussion"]
+   },
+   "synth.tobastroke": {
+    "title": "Own synth: tobă mare played as one track (engine/instruments.py `toba`; set `stroke` boom, both, cinel or rim on the track)",
+    "synth": {"type": "toba"},
+    "roles": ["drum", "toba"]
+   },
+   "synth.kitsnare": {
+    "title": "Own synth: snare drum (engine/instruments.py `kitsnare`; the tobă mică stand-in)",
+    "synth": {"type": "kitsnare"},
+    "roles": ["snare", "drum"]
+   },
+   "synth.handclap": {
+    "title": "Own synth: handclaps (engine/instruments.py `handclap`)",
+    "synth": {"type": "handclap"},
+    "roles": ["clap", "dancers"]
+   },
+   "synth.snap": {
+    "title": "Own synth: finger snaps (engine/instruments.py `snap`)",
+    "synth": {"type": "snap"},
+    "roles": ["snap", "dancers"]
+   },
+   "synth.vox2": {
+    "title": "Own voice: engine/vox2.py `vox2`, a wordless synthesised voice (vowels and soft onsets; a sung call, not a shout)",
+    "synth": {"type": "vox2"},
+    "roles": ["voice", "calls"]
+   },
+   "synth.darbuka": {
+    "title": "Own synth: darbuka (engine/instruments.py `darbuka`)",
+    "synth": {"type": "darbuka"},
+    "roles": ["percussion"]
+   },
+   "synth.upright": {
+    "title": "Own synth: upright (double) bass, pizzicato (engine/jazz.py `upright`)",
+    "synth": {"type": "upright"},
+    "roles": ["bass"]
+   },
+   "synth.jazzpiano": {
+    "title": "Own synth: jazz grand piano (engine/jazz.py `jazzpiano`)",
+    "synth": {"type": "jazzpiano"},
+    "roles": ["piano"]
+   },
+   "synth.archtop": {
+    "title": "Own synth: archtop jazz guitar (engine/jazz.py `archtop`)",
+    "synth": {"type": "archtop"},
+    "roles": ["guitar"]
+   },
+   "synth.vibraphone": {
+    "title": "Own synth: vibraphone (engine/instruments.py `vibraphone`)",
+    "synth": {"type": "vibraphone"},
+    "roles": ["vibraphone", "lead"]
+   },
+   "synth.ebass": {
+    "title": "Own synth: electric bass, fingered (engine/instruments.py `ebass`)",
+    "synth": {"type": "ebass"},
+    "roles": ["bass"]
+   },
+   "synth.cleanguitar": {
+    "title": "Own synth: clean electric guitar (engine/instruments.py `cleanguitar`)",
+    "synth": {"type": "cleanguitar"},
+    "roles": ["guitar"]
+   },
+   "synth.eguitar": {
+    "title": "Own synth: distorted electric guitar through the engine's amp (engine/instruments.py `eguitar`, `guitar_amp`)",
+    "synth": {"type": "eguitar"},
+    "roles": ["guitar"]
+   },
+   "synth.pad": {
+    "title": "Own synth: pad (engine/instruments.py `pad`)",
+    "synth": {"type": "pad"},
+    "roles": ["pad"]
+   },
+   "synth.jazzkit": {
+    "title": "Own synths: jazz kit, sticks and brushes (engine/jazz.py; one piece per voice or stroke)",
+    "kind": "kit",
+    "synth": {
+     "pieces": {
+      "kick": {"type": "jazzkick"},
+      "snare": {"type": "jazzsnare", "stroke": "stick"},
+      "xstick": {"type": "jazzsnare", "stroke": "xstick"},
+      "rimshot": {"type": "jazzsnare", "stroke": "rimshot"},
+      "ride": {"type": "jazzride"},
+      "hat": {"type": "jazzhat", "stroke": "foot"},
+      "hatstick": {"type": "jazzhat", "stroke": "stick"},
+      "tom": {"type": "jazztom"},
+      "sweep": {"type": "brushes", "stroke": "sweep"},
+      "tap": {"type": "brushes", "stroke": "tap"},
+      "slap": {"type": "brushes", "stroke": "slap"}
+     }
+    },
+    "roles": ["kit"]
+   },
+   "synth.drummachine909": {"title": "Own synths: 909-style drum machine (engine/techno.py, engine/instruments.py `*909`; one piece per voice)", "kind": "kit", "synth": {"pieces": {"kick": {"type": "kick909"}, "snare": {"type": "snare909"}, "clap": {"type": "clap909"}, "hat": {"type": "hat909"}, "openhat": {"type": "openhat909"}, "ride": {"type": "ride909"}, "tom": {"type": "tom909"}, "rim": {"type": "rim909"}}}, "roles": ["kit", "drum_machine"]},
+   "synth.clubkick": {"title": "Own synth: club kick (engine/instruments.py `clubkick`)", "synth": {"type": "clubkick"}, "roles": ["kick"]},
+   "synth.psykick": {"title": "Own synths: layered psytrance kick, sub + punch + click (engine/instruments.py; one layer per piece)", "kind": "kit", "synth": {"pieces": {"sub": {"type": "kicksub"}, "punch": {"type": "kickpunch"}, "click": {"type": "kickclick"}}}, "roles": ["kick"]},
+   "synth.sub": {"title": "Own synth: sine sub bass (engine/instruments.py `sub`)", "synth": {"type": "sub"}, "roles": ["sub"]},
+   "synth.trancebass": {"title": "Own synth: trance / psytrance bass (engine/instruments.py `trancebass`)", "synth": {"type": "trancebass"}, "roles": ["bass"]},
+   "synth.acid": {"title": "Own synth: acid line, 303-style (engine/acid.py)", "synth": {"type": "acid"}, "roles": ["acid", "upper-bass", "lead"]},
+   "synth.supersaw": {"title": "Own synth: supersaw (engine/instruments.py `supersaw`)", "synth": {"type": "supersaw"}, "roles": ["lead", "pad"]},
+   "synth.polysynth": {"title": "Own synth: polysynth for stabs, plucks, pads and leads (engine/synth.py `polysynth`)", "synth": {"type": "polysynth"}, "roles": ["stab", "pluck", "pad", "lead"]},
+   "synth.fmgrowl": {"title": "Own synth: FM growl mid-bass (engine/bass.py `fmgrowl`)", "synth": {"type": "fmgrowl"}, "roles": ["midbass", "lead"]},
+   "synth.wavetable": {"title": "Own synth: wavetable mid-bass and lead (engine/bass.py `wavetable`)", "synth": {"type": "wavetable"}, "roles": ["midbass", "lead"]},
+   "synth.metalhat": {"title": "Own synth: metallic hats (engine/synth.py `metalhat`)", "synth": {"type": "metalhat"}, "roles": ["hats"]},
+   "synth.air": {"title": "Own synth: air / noise bed (engine/synth.py `air`)", "synth": {"type": "air"}, "roles": ["fx", "air"]},
+   "synth.whoosh": {"title": "Own synth: whoosh riser (engine/orchestra.py `whoosh`)", "synth": {"type": "whoosh"}, "roles": ["fx", "riser"]},
+   "synth.zap": {"title": "Own synth: zap (engine/psy.py `zap`)", "synth": {"type": "zap"}, "roles": ["fx"]},
+   "synth.impact": {"title": "Own synth: impact hit (engine/instruments.py `impact`)", "synth": {"type": "impact"}, "roles": ["fx"]}
+ }
+}

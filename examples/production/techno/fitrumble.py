@@ -137,7 +137,7 @@ def check():
 
 
 def old_parts():
-    """What a producer could build before this pass (docs/TECHNO.md 'Engine mapping', the rumble row): the kick sent to
+    """What a producer could build before this pass (docs/genres/techno/palette.md): the kick sent to
     a named reverb return (size 1, 100% wet, mono), asym distortion and a 48 dB/oct low-pass at 150 Hz in its fx, ducked
     by a level follower on the kick."""
     tr = {"preset": "hardkick", "inst": {"note": "A1"}, "sends": {"rum": 1.0}}

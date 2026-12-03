@@ -1,0 +1,583 @@
+{
+ "extends": "base",
+ "engine_genre": "rock",
+ "_about": "Check settings of docs/genres/pop_rock/*.md (tool rules, 'Checks needed', overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. Settings that differ by strand are in the `strands` block (picked by brief.strand); older by_strand / skip_strands params still work. brief.period is a genre brief key (workflow.json brief_keys) and keys master.plr through by_brief.",
+ "checks": {
+  "brief.in_genre_range": [
+   "error",
+   {
+    "tempo_classes": [
+     [
+      95,
+      135
+     ],
+     [
+      123,
+      185
+     ],
+     [
+      60,
+      100
+     ]
+    ],
+    "length_by_strand": {
+     "arena": "3:00-4:00",
+     "punk": "2:35-3:55",
+     "indie": "2:56-4:01",
+     "folkpop": "3:00-4:00",
+     "ballad": "3:00-4:00"
+    }
+   },
+   "brief.md R1: the strand table; the genre's bands here, each measured strand's own band in the strands block (altpop and folkpop not measured: the genre's bands); ballad hand-tuned"
+  ],
+  "form.simultaneous_roles": ["warn", {"max_roles": 6}, "form.md form.general.R8: cap 6 roles (kit, bass, two guitars, keys, lead); hand-tuned"],
+  "form.bar_counts": [
+   "error",
+   {
+    "unit": 4,
+    "lengths": [
+     4,
+     8,
+     16
+    ],
+    "marked": {
+     "keys": [
+      "tag",
+      "dropout"
+     ],
+     "range": [
+      1,
+      4
+     ]
+    },
+    "min_kinds": {
+     "chorus": 2
+    }
+   },
+   "form.md R1: sections of 4, 8 or 16 bars, a tag or drop-out 1-4 bars marked (form.marks.sections[sec].tag or .dropout), at least two choruses, the total inside the brief's length"
+  ],
+  "form.energy_curve": [
+   "warn",
+   {
+    "span_lu": 5,
+    "lift_lu": 2
+   },
+   "form.md R2: each chorus at least 2 LU over the verse before it, span at least 5 LU (ballad 8: strands block); hand-tuned"
+  ],
+  "groove.feel_declared": [
+   "warn",
+   {
+    "ranges": {
+     "snare": {
+      "push_ms": [
+       0,
+       15
+      ]
+     }
+    },
+    "ranges_if_marked": {
+     "behind": {
+      "snare": {
+       "push_ms": [
+        0,
+        30
+       ]
+      }
+     }
+    }
+   },
+   "groove.md R2: snare 0 to +15 ms, up to +30 ms when a section is declared behind (form.marks.sections[sec].behind; push is per track, so the wider band holds for the track)"
+  ],
+  "groove.microtiming_range": [
+   "error",
+   {
+    "sd_ms": 8
+   },
+   "groove.md R2: 3-8 ms SD"
+  ],
+  "master.plr": [
+   "warn",
+   {
+    "min": 7.0,
+    "by_brief": {
+     "period": {
+      "1990s": {
+       "min": 10
+      }
+     }
+    }
+   },
+   "master.md R2: 7.0 dB (period 1990s: 10 dB, hand-tuned under 12.6)"
+  ],
+  "master.lra": [
+   "warn",
+   {
+    "range": [
+     4,
+     8
+    ]
+   },
+   "master.md R3: 4-8 LU (ballad 6-17: strands block); upper bounds hand-tuned"
+  ],
+  "master.eq_at_limit": [
+   "error",
+   {
+    "min_hz": 50
+   },
+   "master.md 'Shared rules, configured' master.general.R4: measured (refit of rock_2015 from its catalogue, tools/refcurve.py): the curve's 31.5 and 40 Hz move by 7.3 and 4.2 dB (lossless files; 8.6 and 5.0 on all 442) with the weight of the unreliable under-32 Hz Bark band (targets.json fit note), more than the master EQ's +4 dB boost limit; 50 Hz moves 1.4 dB. Counted from 50 Hz; also read by mix.trial_master"
+  ],
+  "spectrum.target_dev": [
+   "warn",
+   {
+    "min_hz": 50
+   },
+   "mix.md and master.md 'Shared rules, configured' (mix.general.R1, master.general.R4): measured (refit of rock_2015 from its catalogue, tools/refcurve.py): the curve's 31.5 and 40 Hz move by 7.3 and 4.2 dB (lossless files; 8.6 and 5.0 on all 442) with the weight of the unreliable under-32 Hz Bark band (targets.json fit note), more than the master EQ's +4 dB boost limit; 50 Hz moves 1.4 dB. Counted from 50 Hz"
+  ],
+  "melody.range": [
+   "warn",
+   {
+    "span": 16,
+    "span_by_kind": {
+     "verse": 9
+    }
+   },
+   "melody.md R1: the whole melody at most a tenth (16), each verse at most 9 semitones; hand-tuned"
+  ],
+  "melody.phrase_rests": [
+   "error",
+   {
+    "max_bars": 4,
+    "rest16": 4
+   },
+   "melody.md R2; 4 bars hand-tuned"
+  ],
+  "mix.lead_level": [
+   "warn",
+   {
+    "range_db": null,
+    "range_by_kind": {
+     "chorus": [
+      -3,
+      1
+     ],
+     "verse": [
+      -4,
+      2
+     ]
+    }
+   },
+   "mix.md R1: the instrument lead (no measured source for a lead guitar; Nail The Mix: treat it like a lead vocal, so the measured vocal figures): choruses -3 to +1 LU (Ward et al. 2017, BS.1770 on 62 pop/rock multitracks: the voice -1.1 LU against the rest, -3.2 to +1.6 within one SD; Gerdes & Siedenburg's rock +0.2 dB A-weighted reads about -2.8 LU K; the published session 009 -0.4 to +0.1), verses -4 to +2 (009's verses -3.7 to -1.4; the top Ward's +1 SD); other kinds not judged; the solo strands in the strands block"
+  ],
+  "clarity.crest": [
+   "warn",
+   {
+    "min_db": {
+     "mid": 6
+    }
+   },
+   "mix.md 'Shared rules, configured' mix.general.R12: mid crest at least 6 dB in the chorus (the peak section); hand-tuned (4.5 dB was heard as a fault, README M4)"
+  ],
+  "master.width": [
+   "warn",
+   {
+    "range_lu": [
+     -11,
+     -7
+    ]
+   },
+   "master.md 'Shared rules, configured' master.general.R9: width -11 to -7 LU (README S8)"
+  ],
+  "mix.width": [
+   "warn",
+   {
+    "range_lu": [
+     -11,
+     -7
+    ]
+   },
+   "mix.md R2"
+  ],
+  "parts.lead_clearance": [
+   "warn",
+   {
+    "share": 0.1,
+    "semitones": 2
+   },
+   "parts.md R5"
+  ],
+  "performance.breath": [
+   "error",
+   {
+    "max_s": 8,
+    "families": ["wind", "voice", "bowed", "plucked", "struck", "organ", "bellows", "synth"],
+    "unknown": true
+   },
+   "performance.md R1: the lead breathes like a singer on any instrument, so every family but drone and drums is measured (a sustained guitar, a bowed line, a held piano phrase) and an unplaced lead too; every family takes the singer's 8 s (no family-specific source found: the sung phrase is the rule's model), hand-tuned under the shared 10 s"
+  ],
+  "performance.loudness_span": [
+   "warn",
+   {
+    "min_lu": 5,
+    "chorus_over_verse_lu": 2
+   },
+   "performance.md R3; hand-tuned"
+  ],
+  "performance.long_note_motion": [
+   "warn",
+   {
+    "onset_share": 0.333
+   },
+   "performance.md R2: vibrato (where used) starts after at least a third of a held note; the third is hand-tuned"
+  ],
+  "song.section_contrast": [
+   "warn",
+   {
+    "semitones": 3,
+    "length_ratio": 0.5
+   },
+   "song.md R2: a third up, phrase ends 1.5 times; hand-tuned"
+  ],
+  "performance.timing_feel": [
+   "warn",
+   {
+    "placement_ms": [
+     -10,
+     30
+    ],
+    "placement_by_mark": {
+     "behind": [
+      20,
+      30
+     ]
+    }
+   },
+   "performance.md R4: mean placement -10 to +30 ms, +20 to +30 in a section declared behind; hand-tuned"
+  ],
+  "brief.fields": [
+   "error",
+   {
+    "strands": [
+     "arena",
+     "punk",
+     "indie",
+     "altpop",
+     "folkpop",
+     "ballad"
+    ],
+    "values": {
+     "period": [
+      "1990s",
+      "2000s",
+      "2010s",
+      "2020s",
+      "newest"
+     ]
+    }
+   },
+   "brief.md R1: strand is one of the six values (null reads as arena, the default); period, when given, one of the five"
+  ]
+ },
+ "steps": {
+  "song": {
+   "song.forms_and_sketch": [
+    "error",
+    null,
+    "song.md R1"
+   ],
+   "song.first_chorus_time": [
+    "warn",
+    {
+     "skip_strands": [
+      "ballad"
+     ]
+    },
+    "song.md R3; hand-tuned; off for ballad"
+   ]
+  },
+  "harmony": {
+   "harmony.forms_differ": [
+    "warn",
+    null,
+    "harmony.md R2"
+   ]
+  },
+  "palette": {
+   "palette.guitar_pair": [
+    "warn",
+    {
+     "skip_strands": [
+      "ballad"
+     ]
+    },
+    "palette.md R1; ±0.7 hand-tuned; off for ballad"
+   ],
+   "palette.kick_sub_tuning": [
+    "warn",
+    {
+     "min_semitones": 3,
+     "min_dur16": 4
+    },
+    "palette.md R2: at least a minor third from the bass's sustained notes"
+   ],
+   "palette.low_reach": [
+    "warn",
+    null,
+    "palette.md R10: the kick's hit and the bass's lowest octave against rock_2015 from 50 Hz (the master's floor); 4 dB is the master EQ's boost limit"
+   ]
+  },
+  "groove": {
+   "groove.backbeat_share": [
+    "error",
+    null,
+    "groove.md R1; 85% hand-tuned"
+   ],
+   "groove.section_patterns": [
+    "warn",
+    null,
+    "groove.md R3"
+   ],
+   "groove.playable_kit": [
+    "error",
+    null,
+    "groove.md R4"
+   ],
+   "groove.fill_density": [
+    "warn",
+    null,
+    "groove.md R5; hand-tuned"
+   ],
+   "ledger.tempo_key_lock": [
+    "off",
+    null,
+    "groove.md: groove.general.R11 off; Song locks tempo and key"
+   ]
+  },
+  "parts": {
+   "parts.pair_differs": [
+    "warn",
+    null,
+    "parts.md R1; half hand-tuned"
+   ],
+   "parts.bass_kick_lock": [
+    "warn",
+    null,
+    "parts.md R2; 80% hand-tuned"
+   ],
+   "clarity.masked_share": [
+    "error",
+    {
+     "bass_max": 0.45,
+     "any_max": 0.9
+    },
+    "parts.md R3, R4; 45% hand-tuned"
+   ],
+   "palette.kick_sub_tuning": [
+    "warn",
+    {
+     "min_semitones": 1,
+     "min_dur16": 4,
+     "sections": [
+      "verse"
+     ]
+    },
+    "parts.md R3: no sustained verse bass note within a semitone of the kick"
+   ]
+  },
+  "form": {
+   "form.timing_marks": [
+    "warn",
+    {
+     "by_strand": {
+      "ballad": {
+       "intro_max_s": 30
+      }
+     }
+    },
+    "form.md R3; hand-tuned"
+   ]
+  },
+  "detail": {
+   "detail.dropout_depth": [
+    "warn",
+    null,
+    "detail.md R1; 30 dB hand-tuned"
+   ],
+   "detail.sweetening_level": [
+    "warn",
+    null,
+    "detail.md R2; 6 dB hand-tuned"
+   ]
+  },
+  "mix": {
+   "detail.dropout_depth": [
+    "warn",
+    null,
+    "detail.md R1 kept at Mix (docs/steps/mix.md mix.general.R33): the mix's levels and tails must not fill a declared drop-out (031 G17); 30 dB hand-tuned"
+   ],
+   "mix.stage": [
+    "warn",
+    null,
+    "mix.md R2"
+   ],
+   "mix.lead_slot": [
+    "warn",
+    null,
+    "mix.md R3"
+   ],
+   "mix.wet_dry": [
+    "warn",
+    null,
+    "mix.md R4; measured (window renders with and without sends); the 12-15 dB range from a sung lead (session 009), held for an instrument lead by De Man, McNally & Reiss 2017 (-9 LU too reverberant, -14 preferred, for any source); warn: a listening preference, and the 10 dB bound is hand-tuned"
+   ],
+   "mix.bus_compression": [
+    "warn",
+    {
+     "max_ratio": 2,
+     "max_gr_db": 3,
+     "by_kind": {
+      "drums": {
+       "max_ratio": 4,
+       "max_gr_db": 5
+      }
+     }
+    },
+    "mix.md R6, R10: bus and mix-bus compression 2:1 taking 2-3 dB (README S15, S16); a drum bus up to 4:1 moving 4-5 dB (README S27)"
+   ],
+   "mix.front_back": [
+    "warn",
+    {
+     "min_lu": 3
+    },
+    "mix.md R15: the lead at least 3 LU over the drums in every section it plays; De Man et al. 2014 (64 mixes: the lead vocal about 6.4 LU over the drums' sum, SD 1.5 for the vocal), the mean less about two SD, rounded down; measured on sung leads, applied to an instrument lead [I]"
+   ],
+   "mix.shared_space": [
+    "warn",
+    {
+     "lead_in_common": true
+    },
+    "mix.md R16: one shared room carries the band and the lead (a small send; the lead's front comes from level and pre-delay: Heimer, SOS 2025; Senior, SOS 2008); RRL -20 to -9 LU as shared (De Man et al. 2017)"
+   ],
+   "mix.aliasing": [
+    "warn",
+    null,
+    "mix.md R17: as shared (-10 dB ANMR, Kahles et al. 2019)"
+   ]
+  },
+  "master": {
+   "master.no_inversion": [
+    "error",
+    null,
+    "master.md R4 (iZotope 2025)"
+   ]
+  }
+ },
+ "strands": {
+  "arena": {
+   "checks": {
+    "brief.in_genre_range": [
+     "error",
+     {
+      "tempo_classes": [
+       [
+        95,
+        135
+       ]
+      ]
+     },
+     "brief.md R1: arena 95-135"
+    ]
+   }
+  },
+  "indie": {
+   "checks": {
+    "brief.in_genre_range": [
+     "error",
+     {
+      "tempo_classes": [
+       [
+        95,
+        135
+       ]
+      ]
+     },
+     "brief.md R1: indie uses arena's 95-135"
+    ]
+   }
+  },
+  "punk": {
+   "checks": {
+    "brief.in_genre_range": [
+     "error",
+     {
+      "tempo_classes": [
+       [
+        123,
+        185
+       ]
+      ]
+     },
+     "brief.md R1: punk 123-185"
+    ]
+   }
+  },
+  "altpop": {
+   "checks": {
+    "mix.lead_level": [
+     "warn",
+     {
+      "range_db": [
+       -1,
+       2
+      ],
+      "range_by_kind": null
+     },
+     "mix.md R1: a solo-artist strand's instrument lead -1 to +2 LU in every section (the vocal figures, as for R1's main range: Gerdes & Siedenburg 2023: pop +2.7 dB, solo artists 1.5-3.5 dB over bands, A-weighted; about 2.8 dB lower read K-weighted, measured on sessions 009 and 014; 014's voice -0.3 to +1.9)"
+    ]
+   }
+  },
+  "ballad": {
+   "checks": {
+    "brief.in_genre_range": [
+     "error",
+     {
+      "tempo_classes": [
+       [
+        60,
+        100
+       ]
+      ]
+     },
+     "brief.md R1: ballad 60-100, hand-tuned"
+    ],
+    "mix.lead_level": [
+     "warn",
+     {
+      "range_db": [
+       -1,
+       2
+      ],
+      "range_by_kind": null
+     },
+     "mix.md R1: a solo-artist strand's instrument lead -1 to +2 LU in every section (the vocal figures, as for R1's main range: Gerdes & Siedenburg 2023: pop +2.7 dB, solo artists 1.5-3.5 dB over bands, A-weighted; about 2.8 dB lower read K-weighted, measured on sessions 009 and 014; 014's voice -0.3 to +1.9)"
+    ],
+    "master.lra": [
+     "warn",
+     {
+      "range": [
+       6,
+       17
+      ]
+     },
+     "master.md R3: ballad 6-17 LU (a whispered-to-full ballad 17)"
+    ],
+    "form.energy_curve": [
+     "warn",
+     {
+      "span_lu": 8
+     },
+     "form.md R2: ballad span at least 8 LU; hand-tuned"
+    ]
+   }
+  }
+ }
+}

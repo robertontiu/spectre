@@ -2,7 +2,7 @@
 
 Moved from AGENTS.md (section 8). Back to the router: [AGENTS.md](../../AGENTS.md). The delivery procedure around publishing is [docs/ORCHESTRATION.md](../ORCHESTRATION.md), "Delivering a finished session".
 
-Every published track's files live in an S3-compatible bucket configured through environment variables, not in the repo. `site/data/tracks.json` is the showcase list: each track has a fixed `uuid` (v4, made once when it is first published, never changed), and that uuid is the key prefix of all its files. The names are the same for every track and defined once, in `tools/upload_track.py` (`RENDITION`, `NAMED`, `TOOLS`; the site's audio route reads `TRACK_OBJECTS` in `site/src/lib/s3.ts`):
+Every published track's files live in an S3-compatible bucket configured through environment variables, not in the repo. `site/data/tracks.json` is the showcase list: each track has a fixed `uuid` (v4, made once when it is first published, never changed), and that uuid is the key prefix of all its files. Each track also has an `era`, the site playlist it is in: `v2` (a session with `v2.json`: the root playlist, `/track/<slug>`) or `v1` (the archive, `/v1/<slug>`); publishing writes it from the session and refuses an entry that says otherwise ([site/README.md](../../site/README.md), "Two playlists"). The names are the same for every track and defined once, in `tools/upload_track.py` (`RENDITION`, `NAMED`, `TOOLS`; the site's audio route reads `TRACK_OBJECTS` in `site/src/lib/s3.ts`):
 
 | Object | From the session folder |
 |---|---|
@@ -15,8 +15,9 @@ Every published track's files live in an S3-compatible bucket configured through
 | `<uuid>/master-tonal-balance.png` | `master-tonal-balance.png` |
 | `<uuid>/ear-overview.png` | `ear-overview.png` |
 | `<uuid>/tools/<path>` | every other published file (build and helper scripts), its path in the folder kept |
+| `<uuid>/v2/<path>` | a v2 session's state: `v2.json`, `project/<layer>.json`, `ledger.json`, `scorecard.json`, `queue.json`, `original_prompt.md` (so `--fetch` restores a layered project that can be reopened, docs/V2.md 7.4) |
 
-**What is published, and nothing else:** the named files above and helper scripts (`*.py`, `*.sh`) anywhere in the folder. (Before 2026-11-25 every file git tracked in a session folder was published too; those objects stay in the bucket, and `--check` lists them as objects no longer in the local session, not as problems.) Never `renders/`, WAVs, `__pycache__`, listen dumps, trial masters, A/B excerpts or other scratch: they stay local and are cleaned up (ORCHESTRATION.md, standing rule 12). A session must have exactly one `*-mastered.mp3`, `journal.md`, `README.md` and `project.json`. The tool takes tracks by id, slug or uuid from `tracks.json`, never by file path, and refuses anything else.
+**What is published, and nothing else:** the named files above, helper scripts (`*.py`, `*.sh`) anywhere in the folder, and a v2 session's state files. (Before 2026-11-25 every file git tracked in a session folder was published too; those objects stay in the bucket, and `--check` lists them as objects no longer in the local session, not as problems.) Never `renders/`, WAVs, `__pycache__`, listen dumps, trial masters, A/B excerpts or other scratch: they stay local and are cleaned up (ORCHESTRATION.md, standing rule 12). A session must have exactly one `*-mastered.mp3`, `journal.md`, `README.md` and `project.json`. The tool takes tracks by id, slug or uuid from `tracks.json`, never by file path, and refuses anything else.
 
 ## Workflow
 
@@ -24,7 +25,7 @@ Work happens locally in `sessions/<id>-<name>/`. Publishing a track, or a new ve
 
 ```bash
 python3 tools/upload_track.py <id> --owner-approved   # only after the owner approved this master by ear (standing rule 21)
-                                          # 1. a uuid in tracks.json if the track is new
+                                          # 1. a uuid and an era in tracks.json if the track is new
                                           # 2. upload every new or changed file (MD5 compared; unchanged skipped)
                                           # 3. verify (Content-MD5 on upload, then size and ETag)
 python3 tools/upload_track.py --check     # the bucket against tracks.json and the local sessions

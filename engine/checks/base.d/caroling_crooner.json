@@ -1,0 +1,62 @@
+{
+ "_about": "Base entries of the check ids engine/checks/genre_caroling_crooner.py adds (docs/genres/caroling_crooner/*.md 'Checks needed'). Off here; engine/genres/caroling_crooner/checks.json switches them on.",
+ "checks": {
+  "palette.crooner_cast": {
+   "steps": [],
+   "severity": "off",
+   "params": {"max_leads": 1, "comp_roles": ["keys", "guitar", "acoustic", "organ"], "orchestra_roles": ["strings", "low-strings", "brass", "choir", "pad"], "min_orchestra": 1},
+   "source": "the cast of the reference records: a lead in front of a rhythm section (piano, guitar, bass, drums) with an orchestra laid over the same arrangement (Wikipedia 'The Christmas Song', the four Cole recordings; Sound On Sound, Inside Track: Michael Buble); the counts are hand-tuned",
+   "rules": ["palette.caroling_crooner.R1"],
+   "what": "the cast by role: one bass, drums, at least one comper, one lead, at least one orchestral family",
+   "genre_check": true
+  },
+  "palette.seasonal_colour": {
+   "steps": [],
+   "severity": "off",
+   "params": {"count": [1, 3]},
+   "primary": "count",
+   "source": "sleigh bells, celeste, glockenspiel and a choir signal the holiday (Hodgers, Trinity College Dublin); bells of all kinds (Mental Floss on Bennett's analysis); the 1 to 3 band is hand-tuned",
+   "rules": ["palette.caroling_crooner.R2"],
+   "what": "tracks that are a seasonal colour (sleigh bells, celesta, glockenspiel, chimes, harp; `colour: true`, the role `bells`, or the instrument's name)",
+   "genre_check": true
+  },
+  "form.chorus_total": {
+   "steps": [],
+   "severity": "off",
+   "params": {"range": [1.0, 3.0]},
+   "primary": "range",
+   "source": "docs/genres/caroling_crooner/README.md 'Catalogue measurements' (track lengths against a 32-bar chorus at the measured tempos); the edges are hand-tuned",
+   "rules": ["form.caroling_crooner.R2"],
+   "what": "the number of choruses the form states: the chorus-form letters its sections cover, over the form's length",
+   "genre_check": true
+  },
+  "form.key_lift": {
+   "steps": [],
+   "severity": "off",
+   "params": {"max": 1, "steps": [1, 2], "after": 0.4},
+   "source": "a late step up (Wikipedia \"Modulation (music)\": a phrase modulation at or near the end, a whole step in its example); the semitone, the count and the 40% line are hand-tuned",
+   "rules": ["form.caroling_crooner.R3"],
+   "what": "key changes between sections (the section charts' declared keys): how many, by how many semitones upward, and how far into the track",
+   "genre_check": true
+  },
+  "form.lead_handover": {
+   "steps": [],
+   "severity": "off",
+   "params": {"bars": [4, 16], "from_choruses": 1.5, "lead_returns": true},
+   "source": "the reference records hand a passage to the band or a second voice (Crosby whistles the second chorus and the chorus sings its second half: Wikipedia 'White Christmas', Classic FM); the bar range is hand-tuned",
+   "rules": ["form.caroling_crooner.R4"],
+   "what": "a chorus-mapped section whose declared `lead` is not the main lead (or is marked `interlude`), its length, and the lead's return for the last statement",
+   "genre_check": true
+  },
+  "parts.fills_in_gaps": {
+   "steps": [],
+   "severity": "off",
+   "params": {"max_under": 0.4, "long16": 8, "tail16": 1, "min_notes": 8, "doubling_ok": true, "roles": ["strings", "low-strings", "brass", "choir", "bells", "pad", "support", "pluck", "arp"]},
+   "primary": "max_under",
+   "source": "'The horns fill in the gaps ... in between vocal entries'; under a vocal 'it's usually long-note or pad-based material' (Sound On Sound, Top Brass part 4); the 40% line and the half-note length are hand-tuned",
+   "rules": ["parts.caroling_crooner.R3"],
+   "what": "share of the orchestra's moving notes (shorter than a half note) that start while the lead sounds; unison and octave doublings of the lead are left out",
+   "genre_check": true
+  }
+ }
+}

@@ -1,0 +1,339 @@
+{
+ "extends": "base",
+ "engine_genre": "cinematic",
+ "_about": "Check settings of docs/genres/cinematic_hybrid/*.md (tool rules, 'Checks needed', overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. Settings that differ by strand are in the `strands` block (picked by brief.strand; null reads as default and runs the genre's settings); older strands / null_strand params still work.",
+ "checks": {
+  "brief.fields": [
+   "error",
+   {
+    "strands": [
+     "default",
+     "newest",
+     "choir",
+     "score",
+     "sounddesign",
+     "pop",
+     "anthem",
+     null
+    ]
+   },
+   "brief.md R1: null reads as default"
+  ],
+  "brief.in_genre_range": [
+   "error",
+   {
+    "tempo_classes": [
+     [
+      90,
+      130
+     ],
+     [
+      100,
+      130
+     ],
+     [
+      85,
+      110
+     ],
+     [
+      80,
+      110
+     ],
+     [
+      60,
+      120
+     ],
+     [
+      100,
+      125
+     ]
+    ],
+    "length_by_strand": {
+     "default": "3:00-4:30",
+     "newest": "3:00-4:30",
+     "choir": "2:30-3:45",
+     "score": "3:00-5:30",
+     "sounddesign": "2:00-2:40",
+     "pop": "3:30-4:30",
+     "anthem": "3:00-4:30"
+    },
+    "length": "3:00-4:30"
+   },
+   "brief.md R2: the strand table"
+  ],
+  "harmony.rhythm": [
+   "warn",
+   {
+    "max_changes_per_bar": 1,
+    "cadence_max": 2
+   },
+   "harmony.md R1: at most one change per bar, two in a bar marked as a cadence (harmony.marks.sections[chart].cadence_bars); hand-tuned"
+  ],
+  "form.energy_curve": [
+   "warn",
+   {
+    "span_lu": 8
+   },
+   "form.md R2: at least 8 LU (choir 6, pop 5: strands block); hand-tuned"
+  ],
+  "events.drought_bars": [
+   "warn",
+   {
+    "max_bars": 16,
+    "by_act": {
+     "build": 8
+    }
+   },
+   "form.md R4: 16 bars without an event at most, 8 inside a build act (the section's act); hand-tuned"
+  ],
+  "master.plr": [
+   "warn",
+   {
+    "min": 8
+   },
+   "master.md R4: 8 dB in the trailer strands (score 12: strands block); hand-tuned"
+  ],
+  "melody.range": [
+   "warn",
+   {
+    "span": 14
+   },
+   "melody.md R1; hand-tuned"
+  ],
+  "mix.low_end_mono": [
+   "error",
+   {
+    "below_hz": 120
+   },
+   "mix.md R2: 120 Hz (score 80 Hz: strands block); hand-tuned"
+  ],
+  "mix.lead_level": [
+   "warn",
+   {
+    "range_db": [
+     -4.3,
+     4.7
+    ]
+   },
+   "mix.md R4: the theme-carrying stems -4.3 to +4.7 LU against the rest; converted from hand-tuned (-6 to +3 under the unweighted stem reading; the K-weighted gated reading is 1.7 LU higher on the published session 018, median over its sections, IQR 0.3-3.0); 018 itself reads -16.8 to +3.2, mostly under the range, as its lesson says (the theme 'felt more than heard')"
+  ],
+  "mix.width": [
+   "warn",
+   {
+    "range_lu": [
+     -12,
+     -5
+    ]
+   },
+   "mix.md R5; hand-tuned"
+  ],
+  "performance.loudness_span": [
+   "warn",
+   {
+    "min_lu": 8
+   },
+   "performance.md R1: 8 LU (choir 6, pop 5: strands block); hand-tuned"
+  ],
+  "performance.long_note_motion": [
+   "warn",
+   {
+    "share": 0.7
+   },
+   "performance.md R3; hand-tuned"
+  ],
+  "groove.syncopation_index": [
+   "off",
+   null,
+   "groove.md: groove.general.R5 off; no kit (on in pop: strands block)"
+  ],
+  "song.section_contrast": [
+   "off",
+   null,
+   "song.md: song.general.R3 off; one theme in several sizes (on in pop: strands block)"
+  ]
+ },
+ "steps": {
+  "palette": {
+   "clarity.low_end_owner": [
+    "warn",
+    {
+     "sub_hz": 60,
+     "low_roles": [
+      "sub",
+      "kick",
+      "low-strings"
+     ]
+    },
+    "palette.md R1"
+   ]
+  },
+  "form": {
+   "form.section_types": [
+    "error",
+    {
+     "key": "act",
+     "types": [
+      "setup",
+      "build",
+      "climax",
+      "coda"
+     ],
+     "required": [
+      "setup",
+      "build",
+      "climax"
+     ],
+     "ordered": true,
+     "alt_ok": true
+    },
+    "form.md R1"
+   ],
+   "form.leadin_drop": [
+    "warn",
+    null,
+    "form.md R3; hand-tuned"
+   ]
+  },
+  "parts": {
+   "parts.register_overlap": [
+    "warn",
+    null,
+    "parts.md R2; hand-tuned"
+   ],
+   "groove.stack_scatter": [
+    "warn",
+    null,
+    "parts.md R3 (epicomposer 2026)"
+   ],
+   "clarity.lowmid_crowd": [
+    "warn",
+    {
+     "max_sources": 6
+    },
+    "parts.md R4; hand-tuned"
+   ],
+   "groove.feel_declared": [
+    "error",
+    null,
+    "parts.md R6"
+   ]
+  },
+  "performance": {
+   "groove.velocity_levels": [
+    "warn",
+    {
+     "levels": 3
+    },
+    "performance.md R2"
+   ],
+   "groove.feel_declared": [
+    "warn",
+    null,
+    "performance.md R2"
+   ]
+  },
+  "detail": {
+   "detail.device_rate": [
+    "warn",
+    null,
+    "detail.md R2; hand-tuned"
+   ]
+  },
+  "master": {
+   "master.climax_short_term": [
+    "warn",
+    {
+     "strands": [
+      "default",
+      "newest",
+      "choir",
+      "anthem",
+      "sounddesign"
+     ],
+     "null_strand": "default"
+    },
+    "master.md R2; derived"
+   ]
+  }
+ },
+ "strands": {
+  "sounddesign": {
+   "checks": {
+    "melody.interval_profile": [
+     "off",
+     null,
+     "melody.md: melody.general.R2 off in sounddesign (the line is a pulse or one repeated note)"
+    ],
+    "melody.motif_recurrence": [
+     "off",
+     null,
+     "melody.md: melody.general.R6 off in sounddesign"
+    ]
+   }
+  },
+  "score": {
+   "checks": {
+    "master.plr": [
+     "warn",
+     {
+      "min": 12
+     },
+     "master.md R4: score at least 12 dB; hand-tuned"
+    ],
+    "mix.low_end_mono": [
+     "error",
+     {
+      "below_hz": 80
+     },
+     "mix.md R2: score 80 Hz; hand-tuned"
+    ]
+   }
+  },
+  "choir": {
+   "checks": {
+    "form.energy_curve": [
+     "warn",
+     {
+      "span_lu": 6
+     },
+     "form.md R2: choir at least 6 LU; hand-tuned"
+    ],
+    "performance.loudness_span": [
+     "warn",
+     {
+      "min_lu": 6
+     },
+     "performance.md R1: choir 6 LU; hand-tuned"
+    ]
+   }
+  },
+  "pop": {
+   "checks": {
+    "form.energy_curve": [
+     "warn",
+     {
+      "span_lu": 5
+     },
+     "form.md R2: pop at least 5 LU; hand-tuned"
+    ],
+    "performance.loudness_span": [
+     "warn",
+     {
+      "min_lu": 5
+     },
+     "performance.md R1: pop 5 LU; hand-tuned"
+    ],
+    "groove.syncopation_index": [
+     "warn",
+     null,
+     "groove.md: groove.general.R5 on in pop (a kit and a backbeat)"
+    ],
+    "song.section_contrast": [
+     "warn",
+     null,
+     "song.md: song.general.R3 on in pop (song form)"
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "genre": "banktest",
+ "test": true,
+ "about": "The bank's test pool (tools/test_bank.py, SPECTRE_GENRES_DIR=examples/bank-test/genres): a sampled lead, own-synth keys and an own-synth kit. Not a genre.",
+ "instruments": [
+  {"role": "lead", "def": "test.ocarina.vcsl.small", "fallback": "synth.pluck", "override": {"gain_db": -10}},
+  {"role": "keys", "def": "synth.ep", "override": {"synth": {"bright": 0.6}}},
+  {"role": "kit", "def": "synth.kit"}
+ ],
+ "wanted": [
+  {"role": "bass", "why": "missing", "note": "example of a role the librarian is asked to fill"}
+ ]
+}

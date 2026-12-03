@@ -1,0 +1,92 @@
+{
+  "genre": "ukrainian",
+  "about": "Folk for trap (oral tradition feeding a loop-first beat): the folk material is found or given first (Melody locks key and tempo), then the trap beat is built around it. Harmony and Detail are light. The bass splits by kind: the 808 (and a sub) is built with the drums in Groove; an acoustic bass voice of the folk band (double bass, basolia, a drone) is a part.",
+  "source": "docs/genres/ukrainian/workflow.md (2026-11-30): V2 2.2 row B > M > P > (H) > G > F > A > X > D with these precisions: Detail light, the 808 in Groove (V2 2.1 says Parts), loop-backs G > P, Mix > A and F > G added. The order after Melody is [I].",
+  "steps": [
+    "brief",
+    "melody",
+    "palette",
+    "harmony",
+    "groove",
+    "form",
+    "parts",
+    "performance",
+    "detail",
+    "mix",
+    "holistic",
+    "master"
+  ],
+  "merge": [],
+  "light": [
+    "harmony",
+    "detail"
+  ],
+  "either_order": [],
+  "skip": [],
+  "loops_back": [
+    {
+      "from": "mix",
+      "to": "detail",
+      "why": "a section ride Mix needs (a level lift, a contour, a throw window) is Detail's automation, not a static mix value (docs/steps/mix.md; 031 retro G22)"
+    },
+    {
+      "from": "groove",
+      "to": "melody",
+      "mutual": true,
+      "why": "the folk cell against the trap grid: the tune's accents and the beat are fitted to each other; the tempo Melody locked may move inside 130-160"
+    },
+    {
+      "from": "groove",
+      "to": "palette",
+      "why": "a sound that does not sit is replaced or re-tuned, not carved: the kick against the 808's fundamental"
+    },
+    {
+      "from": "mix",
+      "to": "parts",
+      "why": "a low-mid crowd is an arrangement problem: an octave, a voicing or a part changes before any EQ"
+    },
+    {
+      "from": "form",
+      "to": "groove",
+      "why": "the dance band's accelerando and a kit-out section need pattern variants that survive the tempo ramp"
+    }
+  ],
+  "priority": [
+    [
+      "melody",
+      "performance"
+    ],
+    [
+      "groove"
+    ],
+    [
+      "form",
+      "parts"
+    ],
+    [
+      "palette",
+      "harmony",
+      "detail"
+    ],
+    [
+      "mix"
+    ]
+  ],
+  "bass": {
+    "default": "parts",
+    "by_role": {
+      "808": "groove",
+      "sub": "groove"
+    },
+    "by_type": {
+      "808": "groove",
+      "sub": "groove"
+    }
+  },
+  "models": {
+    "creative": "opus",
+    "reviewer": "sonnet",
+    "resolver": "opus",
+    "per_step": {}
+  }
+}

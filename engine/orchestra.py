@@ -1,4 +1,4 @@
-"""Orchestral and trailer sounds for the cinematic hybrid genre (docs/CINEMATIC_HYBRID.md "Engine mapping"; docs/MANUAL.md
+"""Orchestral and trailer sounds for the cinematic hybrid genre (docs/genres/cinematic_hybrid/README.md; docs/MANUAL.md
 "Orchestra and trailer"). Additive: used only when a track names one of these instruments or the `hall` return.
 Random draws come from generators seeded per call (the module RNG of instruments.py at call time), so per-track seeds
 give each track its own stream.
@@ -26,6 +26,7 @@ import numpy as np
 from scipy import signal
 
 import instruments as I
+import oversample as OS
 
 SR = I.SR
 TWO_PI = 2 * np.pi
@@ -446,7 +447,7 @@ def braam(p, f, vel, dur):
     swell = 0.6 + 0.4 * np.clip(t / max(dur, 0.1), 0, 1)
     rng = _rng("braam", round(f, 2), round(vel, 3), round(dur, 3))
     saw = sum(I.polyblep_saw(f * 2 ** (c / 1200), n, rng.random()) for c in (-12, 0, 12)).astype(np.float64) / 3
-    saw = np.tanh(3 * saw) * env * swell
+    saw = OS.tanh_gain(saw, 3.0) * env * swell
     saw = I.lp(saw.astype(np.float32), 1800).astype(np.float64)
     sub = np.sin(TWO_PI * f / 2 * t) * env
     s = float(p.get("synth", 0.5))
@@ -467,7 +468,7 @@ def impact(p, vel, ps=0.0):
     boom = np.sin(TWO_PI * np.cumsum(fr) / SR) * np.exp(-t / (tail / 5)) * np.clip(t / 0.002, 0, 1)
     crack = I.bp(rng.standard_normal(n).astype(np.float32), 300, 9000) * np.exp(-t / 0.03)
     rumble = I.lp(rng.standard_normal(n).astype(np.float32), 150) * np.exp(-t / (tail / 3)) * 0.6
-    y = np.tanh(1.5 * (boom + 0.5 * crack + rumble))
+    y = OS.tanh_gain(boom + 0.5 * crack + rumble, 1.5)
     return (y * vel * 0.8).astype(np.float32)
 
 
@@ -515,7 +516,7 @@ def vox2choir(p, notes, total_n):
     `spread_ms` (18, on the vowel onsets), `detune_cents` (8) and a place in the section (`width` 0.6); vibrato a
     little narrower per voice (`vibrato` 0.2 by default: ensembles narrow vibrato for blend). Every `vox2` key works
     (voice, vowels, onset, rd, breath...)."""
-    import singer as _s
+    import vox2 as _s
     V = int(p.get("voices", 4))
     spread = float(p.get("spread_ms", 18.0))
     cents = float(p.get("detune_cents", 8.0))

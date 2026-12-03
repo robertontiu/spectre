@@ -14,6 +14,8 @@ and a search hint for when the link fails.
     python3 tools/engine_assets.py import <file.zip>      # install a zip you downloaded yourself
     python3 tools/engine_assets.py pull                   # optional mirror: fetch what is still missing
     python3 tools/engine_assets.py push [--dry-run]       # optional mirror: upload the official files
+    python3 tools/engine_assets.py bank <command>         # the instrument bank: install the active genres' pools,
+                                                          # trim, budget, players, credits (tools/bank_assets.py)
 
 `status` exits 1 while a required resource is missing. When a link fails: search for the official
 source (the entry's search_hint), check that the licence and the files match (size, sha256, the
@@ -25,8 +27,9 @@ SPECTRE_S3_REGION, SPECTRE_S3_ACCESS_KEY_ID and SPECTRE_S3_SECRET_ACCESS_KEY. Wi
 skipped. It holds the official files exactly as downloaded (object names in the manifest's
 "mirror" section) and is never part of a distributed package.
 
-Locations: $SPECTRE_CACHE (default ~/.cache/spectre) and, for the Whisper models, $HF_HOME
-(default ~/.cache/spectre/svs/hf, which the Whisper scripts set themselves).
+Locations: $SPECTRE_CACHE (default ~/.cache/spectre), and for the instrument bank's libraries
+$SPECTRE_BANK (default <cache>/bank). Bank libraries (entries with a "bank" block)
+are not installed by plain `install`: only the active genres' pools are, by `bank install`.
 Standard library only (boto3 for the mirror).
 """
 import argparse
@@ -47,13 +50,15 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = os.path.join(REPO, "engine", "third_party.json")
 ROOTS = {
     "cache": os.path.expanduser(os.environ.get("SPECTRE_CACHE", "~/.cache/spectre")),
-    "hf": os.path.expanduser(os.environ.get("HF_HOME", "~/.cache/spectre/svs/hf")),
 }
+ROOTS["bank"] = os.path.expanduser(os.environ.get("SPECTRE_BANK", os.path.join(ROOTS["cache"], "bank")))
 UA = "spectre-setup/1.0 (python urllib)"
 
 
 def load():
-    return json.load(open(MANIFEST, encoding="utf-8"))
+    sys.path.insert(0, os.path.join(REPO, "engine"))
+    import manifest  # bank libraries' file lists live in engine/bank_files/ (engine/manifest.py)
+    return manifest.load(MANIFEST)
 
 
 def pick(m, ids):
@@ -79,10 +84,6 @@ def sha256(path):
     return h.hexdigest()
 
 
-def hf_snapshot(r):
-    return os.path.join(where(r), "snapshots", r["revision"])
-
-
 def file_ok(path, spec, verify):
     if not os.path.isfile(path) or os.path.getsize(path) != spec["size"]:
         return False
@@ -97,15 +98,6 @@ def state(r, verify=False):
     if k == "zip":
         d = where(r)
         return "ok" if os.path.isdir(d) and os.listdir(d) else "missing"
-    if k == "hf_model":
-        snaps = os.path.join(where(r), "snapshots")
-        names = [f["name"] for f in r["files"]]
-        for s in sorted(os.listdir(snaps)) if os.path.isdir(snaps) else []:
-            if all(os.path.isfile(os.path.join(snaps, s, n)) for n in names):
-                if not verify or s != r["revision"]:
-                    return "ok"
-                return "ok" if all(file_ok(os.path.join(snaps, s, f["name"]), f, True) for f in r["files"]) else "partial"
-        return "missing"
     have = [file_ok(where(r, f["path"]), f, verify) for f in r["files"]]
     return "ok" if all(have) else "partial" if any(have) else "missing"
 
@@ -115,8 +107,6 @@ def source(r):
         return f"fetched on demand by `{r['command']}`"
     if r["kind"] == "api":
         return "queried from the APIs on demand: " + ", ".join(r["endpoints"])
-    if r["kind"] == "hf_model":
-        return f"Hugging Face {r['repo']}@{r['revision'][:7]}"
     if r.get("url"):
         return r["url"]
     if r["kind"] == "files" and all(f.get("url") for f in r["files"]):
@@ -126,21 +116,28 @@ def source(r):
 
 def status(ids, verify):
     m = load()
-    print(f"cache {ROOTS['cache']}   hf {ROOTS['hf']}")
+    print(f"cache {ROOTS['cache']}")
     ff = shutil.which("ffmpeg")
     print(f"{'ok     ' if ff else 'MISSING'} {'ffmpeg':22} required  {ff or 'apt-get install -y ffmpeg (or brew install ffmpeg)'}")
     py = sys.version_info >= (3, 11)
     print(f"{'ok     ' if py else 'MISSING'} {'python 3.11+':22} required  {sys.version.split()[0]}")
     missing = [] if ff and py else ["system"]
     for r in pick(m, ids):
+        if r.get("bank") and not ids:
+            continue  # the bank's libraries: summarised below
         s = state(r, verify)
         req = "required" if r["required"] else "optional"
         flag = {"ok": "ok     ", "on demand": "demand "}.get(s, "MISSING" if r["required"] else "missing")
         print(f"{flag} {r['id']:22} {req:9} {r['path'] if s == 'ok' else source(r)}")
         if s in ("missing", "partial") and r["required"]:
             missing.append(r["id"])
+    if not ids:
+        import bank_assets
+        print()
+        missing += bank_assets.status()
     if missing:
-        print(f"\nrequired and missing: {', '.join(missing)}. Run `python3 tools/engine_assets.py install`; if a link "
+        print(f"\nrequired and missing: {', '.join(missing)}. Run `python3 tools/engine_assets.py install` (bank: "
+              "`engine_assets.py bank install`, players: `bank players`); if a link "
               "fails, find the official source (search_hint in engine/third_party.json), verify it, install it and "
               "update the manifest; the optional mirror (`pull`) is the last resort.")
         return 1
@@ -256,21 +253,6 @@ def install_files(r):
     print(f"ok    {r['id']} ({len(r['files'])} files in {where(r)})")
 
 
-def install_hf(r):
-    """Hugging Face cache layout (snapshots/<revision>/<file> plus refs/main), so faster-whisper finds the model."""
-    snap = hf_snapshot(r)
-    os.makedirs(snap, exist_ok=True)
-    for f in r["files"]:
-        dst = os.path.join(snap, f["name"])
-        os.makedirs(os.path.dirname(dst), exist_ok=True)  # a file in a subfolder (onnx/model.onnx)
-        if not file_ok(dst, f, False):
-            fetch(f"https://huggingface.co/{r['repo']}/resolve/{r['revision']}/{f['name']}", dst, f["size"], f["sha256"])
-    os.makedirs(os.path.join(where(r), "refs"), exist_ok=True)
-    with open(os.path.join(where(r), "refs", "main"), "w") as fh:
-        fh.write(r["revision"])
-    print(f"ok    {r['id']} -> {snap}")
-
-
 def explain(r, why, what):
     """what: 'transient' (retry later), 'nolink' (find and record the link), 'dead' or 'changed' (find the source again)."""
     print(f"todo  {r['id']}: {why}")
@@ -293,6 +275,14 @@ def install(ids, required_only):
     for r in pick(m, ids):
         if required_only and not r["required"]:
             continue
+        if r.get("bank"):
+            if ids:
+                import bank_assets
+                if bank_assets.install([r["id"]]):
+                    failed.append(r["id"])
+            else:
+                print(f"skip  {r['id']} (bank library: installed per active genre pool by `engine_assets.py bank install`)")
+            continue
         if not ids and r.get("auto") is False:
             print(f"skip  {r['id']} (only on request: engine_assets.py install {r['id']})")
             continue
@@ -301,7 +291,7 @@ def install(ids, required_only):
                   + (f" ({r['note']})" if r["kind"] in ("tool", "api") else ""))
             continue
         try:
-            {"zip": install_zip, "files": install_files, "hf_model": install_hf}[r["kind"]](r)
+            {"zip": install_zip, "files": install_files}[r["kind"]](r)
         except LookupError:
             explain(r, "no direct link recorded yet", "nolink")
             failed.append(r["id"])
@@ -451,8 +441,11 @@ def pull(ids):
 
 
 def main():
+    if sys.argv[1:2] == ["bank"]:
+        import bank_assets
+        return bank_assets.main(sys.argv[2:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("action", choices=["status", "install", "import", "push", "pull"])
+    ap.add_argument("action", choices=["status", "install", "import", "push", "pull", "bank"])
     ap.add_argument("args", nargs="*", help="ids from engine/third_party.json (import: the zip file)")
     ap.add_argument("--required", action="store_true", help="install: only the required entries")
     ap.add_argument("--verify", action="store_true", help="status: check sha256 of every file")

@@ -1,0 +1,20 @@
+{
+ "genre": "fanfare",
+ "about": "The Romanian village brass band (Moldavian fanfară). Oral-tradition dance band: the brief names the dance and the starting key, Palette builds the band (a full step: the sections are built from single-player instruments), Melody writes the plain strains and locks key and tempo, Harmony lays light chords under them, one merged Groove + Parts agent writes the band's accompaniment (the big drum, the tubas on the beat, the horns' afterbeat) as one formula, Form chains the strains, the cue and the improvisation section, Performance is the lead horns' playing (tonguing, graces, trills, mordents, the improvisation). Detail is skipped.",
+ "source": "docs/genres/fanfare/workflow.md (2026-12-01). Seeded from the joc țigănesc row of docs/V2.md 2.2 (B > M > H > [G+A] > F > X, skipped D) and verified against Toledo 2013 (fieldwork in Zece Prăjini): the dance style and the starting tonality are all the players agree on, the tunes are pre-composed melodies developed by the performer, the complexity lies in the melodic line and harmonisation plays a lesser role, the accompaniment keeps its rhythmic and harmonic groove under an improvisation, ornaments are added to or taken from the line. Changed against the joc row: Palette is a full step; Harmony is light.",
+ "steps": ["brief", "palette", "melody", "harmony", "ga", "form", "performance", "mix", "holistic", "master"],
+ "merge": [{"id": "ga", "steps": ["groove", "parts"]}],
+ "light": ["harmony"],
+ "either_order": [],
+ "skip": ["detail"],
+ "loops_back": [
+  {"from": "performance", "to": "melody", "mutual": true, "why": "a repeat that changes a strain's pitches, not only its ornaments and tonguing, is Melody's declared variant strain"},
+  {"from": "performance", "to": "ga", "why": "the improvisation section runs as long as the soloist needs and may move to another tonal centre: the band's held groove under it is the accompaniment's (Toledo 2013)"},
+  {"from": "ga", "to": "palette", "why": "a section that cannot play the afterbeat or the bass line as written (range, attack time) is recast"}
+ ],
+ "priority": [["melody", "performance"], ["groove", "parts"], ["harmony"], ["form"], ["mix"], ["master"]],
+ "_priority_note": "workflow.md: a conflict about time is settled for Groove and Parts (the accompanying pulse is always clear and fixed, Toledo 2013); a conflict about notes for the lead. The tier order cannot express that split; the resolver applies it.",
+ "bass": "parts",
+ "tempo_key": "melody",
+ "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
+}

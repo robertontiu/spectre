@@ -122,6 +122,12 @@ def listen(a, renders):
     if not os.path.exists(mp):  # e.g. vNNN.master.wav: use the render's own meta
         mp = latest.replace(".master.wav", ".meta.json").replace(".premaster.wav", ".meta.json")
     meta = json.load(open(mp))
+    import meters
+    if meters.wanted(a):  # the agents' hand measurements: levels, peak bars, contour, ring at a frequency
+        return meters.run(a, renders, latest, meta)
+    if getattr(a, "intonation", False):  # stems, note by note, by YIN (engine/intonation.py)
+        import intonation
+        return intonation.run(a, renders, latest, meta)
     if getattr(a, "clarity", False):  # stems: re-rendered from the render's project file (no audio file needed)
         import clarity
         return clarity.run(a, renders, latest, meta)
@@ -202,12 +208,17 @@ def listen(a, renders):
         print(f"EAR: {os.path.basename(latest)}  length {int(m)}:{s_:04.1f}  integrated {L:.1f} LUFS  peak {peak:.1f} dBFS  "
               f"L/R corr {corr:.2f}  key~{key} (conf {kc})  tempo~{float(np.atleast_1d(tempo)[0]):.0f} (project {meta['bpm']})")
         rows = section_stats(st, sections, meter)
-        print("section        bars     LUFS  centroid  onsets/s  width   bands[sub,low,lowmid,high,air] dB")
+        terse = getattr(a, "terse", False)
+        if terse:  # one line for the sections (LUFS each); the full table with plain `listen` (--detail in tools/v2.py)
+            print("sections LUFS: " + "  ".join(f"{rw['name'][:13]} {rw['lufs']:.1f}" for rw in rows))
+        else:
+            print("section        bars     LUFS  centroid  onsets/s  width   bands[sub,low,lowmid,high,air] dB")
         prev = None
         warns = []
         for rw in rows:
-            print(f"{rw['name'][:13]:13s}  {rw['bars']:7s} {rw['lufs']:6.1f}  {rw['centroid']:7d}  {rw['onsets_per_s']:7.1f}  "
-                  f"{rw['width']:5.2f}   {rw['bands']}")
+            if not terse:
+                print(f"{rw['name'][:13]:13s}  {rw['bars']:7s} {rw['lufs']:6.1f}  {rw['centroid']:7d}  "
+                      f"{rw['onsets_per_s']:7.1f}  {rw['width']:5.2f}   {rw['bands']}")
             if prev is not None:
                 diff = np.abs(np.array(rw["bands"]) - np.array(prev["bands"])).mean()
                 if diff < 0.8 and abs(rw["lufs"] - prev["lufs"]) < 0.8 and abs(rw["onsets_per_s"] - prev["onsets_per_s"]) < 0.5:

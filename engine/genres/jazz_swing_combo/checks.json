@@ -1,0 +1,104 @@
+{
+ "extends": "base",
+ "engine_genre": "jazz",
+ "_about": "Check settings of docs/genres/jazz_swing_combo/*.md ('Values' tables, overrides, 'Checks needed'). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here.",
+ "checks": {
+  "brief.fields": ["error", {"strands": ["xmas", "classic"]}, "brief.md R2: strand null, xmas or classic (the constraints lines and the ensemble: brief.ensemble)"],
+  "brief.in_genre_range": ["error", {"tempo_by_class": {"ballad": [[60, 90]], "medium": [[100, 170]], "up": [[200, 300]]}, "default_class": "medium", "length": "3:15-4:30", "length_by_strand": {"xmas": "3:15-4:40", "classic": "2:25-3:15"}}, "brief.md R1: tempo by the brief's tempo class (ballad 60-90, medium 100-170, up 200-300), length by strand; measured, class edges hand-tuned"],
+  "tension.respiro_rise": ["off", null, "form.md: form.general.R7 off; a jazz valley is a quiet chorus, not a breakdown that must rise"],
+  "groove.syncopation_index": ["off", null, "groove.md: groove.general.R5 off; the time-keeping pattern is unsyncopated by design"],
+  "clarity.stack_overlap": ["off", null, "palette.md: palette.general.R4 off; the genre has no stacks"],
+  "coherence.two_songs": ["warn", null, "form.md form.general.R5 changed to warn: the two-feel-then-walk bass fired it in 4 of 4 control runs (control-run1-analysis.md)"],
+  "events.drought_bars": ["warn", {"max_bars": 16}, "form.md form.general.R6 changed to warn: over 16 bars; improvised choruses do not loop (sessions 023, 024, 027)"],
+  "events.highlight_drought": ["warn", {"max_bars": 32}, "form.md form.general.R6 changed to warn: over 32 bars; fired in 023, 024, 027 (control-run1-analysis.md)"],
+  "master.limiter_gr": ["warn", {"keep_db": 6}, "master.md R3: 6 dB instead of the keep path's 7 (sessions 022-027)"],
+  "master.plr": ["warn", {"min": 11}, "master.md master.general.R5"],
+  "master.lra": ["warn", {"range": [4, 10]}, "master.md master.general.R5"],
+  "master.width": ["warn", {"range_lu": [-16, -8]}, "master.md master.general.R9; hand-tuned"],
+  "master.eq_at_limit": ["error", {"min_hz": 40}, "master.md master.general.R4: counted from 40 Hz up"],
+  "mix.width": ["warn", {"range_lu": [-16, -8]}, "mix.md mix.general.R11; hand-tuned"],
+  "clarity.crest": ["warn", {"min_db": {"mid": 5}}, "mix.md 'Shared rules, configured' mix.general.R12: mid crest at least 5 dB in the peak sections; measured [M, 2026-12-01]: the published 021's peak sections (the tenor solo) read 5.0-6.2 dB; above the 4.5 dB heard as a fault"],
+  "mix.low_end_mono": ["error", {"below_hz": 80}, "mix.md mix.general.R4: mono below 80 Hz (docs/genres/jazz_swing_combo/README.md)"],
+  "mix.returns_filtered": ["warn", {"hpf_min": 200}, "mix.md mix.general.R10 (Senior; White)"],
+  "spectrum.target_dev": ["warn", {"min_hz": 40}, "mix.md mix.general.R1: regions under 40 Hz not counted"],
+  "groove.microtiming_range": ["error", {"sd_ms": 10, "max_ms": 30}, "groove.md groove.general.R2; hand-tuned"],
+  "groove.velocity_levels": ["warn", {"ghost": [0.15, 0.3]}, "groove.md groove.general.R4 (docs/genres/jazz_swing_combo/README.md, hand-tuned)"],
+  "groove.roll_rate": ["warn", null, "groove.md groove.general.R6: press and brush rolls are vocabulary"],
+  "melody.phrase_rests": ["error", {"max_bars": 4, "rest16": 4}, "melody.md melody.general.R5"],
+  "performance.timing_feel": ["error", {"sd_ms": [0, 6], "max_ms": 60}, "performance.md performance.general.R2: SD at most 6 ms; max 60 (docs/genres/jazz_swing_combo/README.md)"],
+  "form.energy_curve": ["warn", {"span_lu": 4, "span_max_lu": 8}, "form.md form.general.R3: span 4-8 LU; hand-tuned"]
+ },
+ "steps": {
+  "palette": {
+   "palette.ensemble_size": ["error", null, "palette.md R1"],
+   "palette.no_stacks": ["error", null, "palette.md R2"],
+   "palette.static_guard": ["warn", null, "palette.md R3; hand-tuned"],
+   "clarity.noise_bed": ["error", null, "palette.md R4; measured on 023"],
+   "clarity.low_end_owner": ["warn", {"sub_hz": 100}, "palette.md R5: others at least 12 dB down below the 100 Hz sub line; hand-tuned"],
+   "clarity.kick_under_bass": ["warn", {"sub_hz": 100, "lo_hz": 20, "min_db": 6, "sections": "peak"}, "palette.md R5: below 100 Hz the kick at least 6 dB under the bass (docs/genres/jazz_swing_combo/README.md); hand-tuned"]
+  },
+  "harmony": {
+   "harmony.chorus_form": ["error", null, "harmony.md R1"],
+   "harmony.given_roots": ["error", null, "harmony.md R2; hand-tuned"],
+   "harmony.sub_count": ["warn", null, "harmony.md R3; hand-tuned"],
+   "harmony.colour_share": ["warn", null, "harmony.md R4; hand-tuned"]
+  },
+  "melody": {
+   "melody.eighth_run": ["error", null, "melody.md R2"],
+   "melody.section_rhythm_match": ["warn", null, "melody.md R3"],
+   "melody.sounding_share": ["warn", null, "melody.md R13; warn until calibrated"]
+  },
+  "form": {
+   "form.chorus_grid": ["error", null, "form.md R1"],
+   "form.chorus_change": ["error", null, "form.md R2"]
+  },
+  "groove": {
+   "groove.swing_spread": ["error", null, "groove.md R2; before Performance only the hat part runs"],
+   "groove.backbeat": ["warn", null, "groove.md R3; hand-tuned"],
+   "groove.feathered_kick": ["warn", null, "groove.md R4; hand-tuned"],
+   "groove.tools_match_form": ["error", null, "groove.md R5"],
+   "groove.fill_rate": ["warn", null, "groove.md R6; hand-tuned"],
+   "groove.pattern_variety": ["warn", null, "groove.md R7; warn until calibrated"],
+   "clarity.noise_bed": ["warn", null, "groove.md R8"],
+   "clarity.masked_share": ["off", null, "groove.md: groove.general.R8 off; the bass is in Parts"],
+   "bass.follows_chart": ["off", null, "groove.md: groove.general.R9 off; parts.general.R4 applies instead"],
+   "ledger.tempo_key_lock": ["off", null, "groove.md: groove.general.R11 off; Harmony holds the lock"]
+  },
+  "parts": {
+   "bass.walking": ["warn", null, "parts.md R1; hand-tuned"],
+   "parts.comp_density": ["warn", null, "parts.md R3; hand-tuned"],
+   "parts.lead_doubling": ["warn", null, "parts.md R4; hand-tuned"],
+   "parts.comp_below_lead": ["warn", null, "parts.md R5; hand-tuned"],
+   "parts.one_comper": ["error", null, "parts.md R6"],
+   "parts.kicks_aligned": ["warn", null, "parts.md R7"],
+   "bass.follows_chart": ["warn", {"share": 0.95}, "parts.md parts.general.R4: root on beat 1 at 95%; hand-tuned"]
+  },
+  "performance": {
+   "performance.offbeat_lock": ["error", null, "performance.md R1; edges hand-tuned"],
+   "groove.swing_spread": ["error", null, "performance.md R2"],
+   "melody.sounding_share": ["warn", null, "performance.md R3; warn until calibrated"],
+   "melody.eighth_run": ["error", null, "performance.md R4"],
+   "performance.solo_peak": ["error", null, "performance.md R5"],
+   "coherence.lead_on_head": ["warn", null, "performance.md R6; uncalibrated"],
+   "performance.ornament_kinds": ["warn", {"fall_phrase_max": 0.25, "rough_phrases_max": 2}, "performance.md R7: falls end at most 25% of phrases; growl or honk in at most 2 phrases outside sections marked crowd (control-run1-analysis.md 4); hand-tuned"]
+  },
+  "mix": {
+   "palette.static_guard": ["warn", null, "palette.md R3, checked again at Mix: track fx (the guard filters) belong to the Mix layer, and own synths have no instrument fx; hand-tuned"],
+   "mix.bus_comp": ["error", null, "mix.md R1"],
+   "mix.space_count": ["warn", null, "mix.md R2"],
+   "clarity.noise_bed": ["error", null, "mix.md R3"],
+   "mix.level_budget": ["error", null, "mix.md R6"],
+   "mix.lead_level": ["warn", {"comp_range_db": [6, 10], "range_db": [1, 3], "range_for": "voice"}, "mix.md R4: the lead 6-10 dB over the comper, where both sound and no soloist is declared (docs/genres/jazz_swing_combo/README.md \"Mixing\", Levels: hand-tuned; matched by sessions 026 and 027, horn 7-10 dB over the comp); a voice lead 1-3 dB over the sum of the rest (Gerdes & Siedenburg 2023)"],
+   "mix.peak_outlier": ["warn", null, "mix.md R7; hand-tuned"],
+   "mix.track_comp": ["warn", null, "mix.md R8"],
+   "clarity.masked_share": ["error", {"lead_max": 0.35, "exempt": ["(room)", "sweep"]}, "mix.md mix.general.R2: room return and sweep left out of the 90% test"],
+   "clarity.kick_under_bass": ["warn", {"sub_hz": 120, "lo_hz": 40, "min_db": 6, "sections": "all"}, "mix.md R5: at 40-120 Hz the kick at least 6 dB under the bass in every section (docs/genres/jazz_swing_combo/README.md); hand-tuned"]
+  },
+  "brief": {
+   "brief.ensemble": ["warn", {"players": [3, 5], "one_bass": true, "one_drummer": true, "constraints": {"tempo_class": ["ballad", "medium", "up"], "harmony": ["functional", "modal"], "tune": ["original", "given"]}}, "brief.md R2, R3 (docs/genres/jazz_swing_combo/README.md); warn in the pilot until it has read real briefs (the doc says error)"]
+  },
+  "master": {
+   "master.locked_settings": ["warn", {"release_strand": {"_": null, "xmas": "xmas", "classic": "classic"}, "locked": {"dynamics": "keep"}, "lufs_range": [-18, -12]}, "master.md R1: the strand's row; level -18 to -12 with a reason; dynamics not overridable (docs/genres/jazz_swing_combo/README.md); warn in the pilot (the doc says error)"]
+  }
+ }
+}

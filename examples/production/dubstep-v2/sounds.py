@@ -86,7 +86,7 @@ def old_sounds():
     reese = {"type": "polysynth", "osc": [{"shape": "saw", "voices": 2, "detune": 25},
                                           {"shape": "saw", "voices": 2, "detune": 9}],
              "cutoff": 2500, "sustain_level": 1, "release": 0.1, "lfo": [{"dest": "detune", "rate": "1/16d", "depth": 0.3}]}
-    S["reese: polysynth detuned saws (DUBSTEP.md mapping), held F1, 2 bars"] = ("reese", one(
+    S["reese: polysynth detuned saws (the earlier dubstep mapping), held F1, 2 bars"] = ("reese", one(
         DB.T(reese, role="upper-bass", eq="auto"), "0:F1:32", 2))
     S["sub: 017 sub, held F#1, 1 bar"] = ("sub", one(t17("sub"), "0:F#1:16"))
     S["sub: sub harmonics 0.35 (A/B drop), held F1"] = ("sub", one(DB.T({"type": "sub", "harmonics": 0.35}, role="sub",

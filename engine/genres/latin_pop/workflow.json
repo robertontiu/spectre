@@ -1,0 +1,21 @@
+{
+ "genre": "latin_pop",
+ "about": "Track-and-hook over a genre-defining rhythm (docs/genres/latin_pop/workflow.md): the strand's cell per instrument with a short progression, the lead line in either order, form in 8-bar sections, casting and arranging the band as one decision, the lead, light detail.",
+ "source": "docs/genres/latin_pop/workflow.md 'The verified order': B -> [G+H] <-> M -> F -> [P+A] -> X -> D -> Mix -> Holistic -> Master, the docs/V2.md 2.2 row unchanged. Loop-backs: M <-> [G+H] (V2), [P+A] -> G and Mix -> [P+A] and X -> M (added in the doc). Bass in Groove (one of the cell's instruments in every strand).",
+ "_note": "The orchestrator starts with [G+H] unless the prompt hands over or describes a melody first. Groove renders on the pool's first-ranked cast, recorded as provisional; [P+A] confirms or replaces it (the palette_parts -> groove loop-back, workflow.md 'Model notes').",
+ "steps": ["brief", "groove_harmony", "melody", "form", "palette_parts", "performance", "detail", "mix", "holistic", "master"],
+ "merge": [{"id": "groove_harmony", "steps": ["groove", "harmony"]}, {"id": "palette_parts", "steps": ["palette", "parts"]}],
+ "light": ["detail"],
+ "either_order": [["groove_harmony", "melody"]],
+ "skip": [],
+ "loops_back": [
+  {"from": "mix", "to": "detail", "why": "a section ride Mix needs (a level lift, a contour, a throw window) is Detail's automation, not a static mix value (docs/steps/mix.md; 031 retro G22)"},
+  {"from": "melody", "to": "groove_harmony", "mutual": true, "why": "either may start; the line wants another chord, or the cell wants the phrase moved"},
+  {"from": "palette_parts", "to": "groove", "why": "the cast changes how bass and percussion sit; Groove ran on a provisional cast"},
+  {"from": "mix", "to": "palette_parts", "why": "a masked lead is fixed by the requinto's register or the guira's level, not by EQ"},
+  {"from": "performance", "to": "melody", "why": "a phrase leaves no gap for the answer"}
+ ],
+ "priority": [["melody", "performance"], ["groove"], ["harmony"], ["form"], ["parts", "palette"], ["detail"], ["mix"], ["master"]],
+ "bass": "groove",
+ "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
+}

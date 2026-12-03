@@ -1,0 +1,78 @@
+{
+ "genre": "latvian",
+ "_about": "The Latvian folk-trap pool (docs/genres/latvian/palette.md; librarian: docs/v2/instrument-research.md, latvian row). The trap side uses the own kit and the `808` type directly (Groove); the folk side is own synths, several declared stand-ins (palette.latvian.R5): the librarian's search (2026-12-01) found no clean-licence kokle, and the candidates that exist (FreePats bagpipe, VCSL recorders, the button accordion, the FreePats jaw harp, VCSL frame drums) were rated weak or negative or could not be measured; the reasons are under `wanted`. Wordless `choir` and `vox2` for the drone and the group are instruments (owner decision 2026-12-01), played through the singer types, not bank definitions.",
+ "instruments": [
+  {
+   "role": "kokle",
+   "def": "synth.kokle"
+  },
+  {
+   "role": "dudas",
+   "def": "synth.dudas"
+  },
+  {
+   "role": "drone",
+   "def": "synth.dudas"
+  },
+  {
+   "role": "stabule",
+   "def": "synth.nai"
+  },
+  {
+   "role": "violin",
+   "def": "synth.violin"
+  },
+  {
+   "role": "giga",
+   "def": "synth.lira"
+  },
+  {
+   "role": "taure",
+   "def": "synth.trembita"
+  },
+  {
+   "role": "accordion",
+   "def": "synth.accordion"
+  },
+  {
+   "role": "toba",
+   "def": "synth.toba"
+  },
+  {
+   "role": "kit",
+   "def": "synth.kit"
+  },
+  {
+   "role": "pluck",
+   "def": "synth.pluck"
+  },
+  {
+   "role": "keys",
+   "def": "synth.piano"
+  },
+  {
+   "role": "pad",
+   "def": "synth.strings"
+  },
+  {"role": "808", "def": "synth.808"},
+  {"role": "tridekšnis", "def": "synth.tridksnis"}
+ ],
+ "wanted": [
+  {"role": "kokle", "why": "weak", "note": "no clean-licence kokle (or kantele) samples exist: searched 2026-12-01 (the librarian research, a web search, VCSL, FreePats, the sfzinstruments folk index): a Pianobook kantele under its EULA only. VCSL's plucked psaltery and a folk harp are the nearest stand-ins; the research ranks them under the own `kokle`, so they were not recorded. One kokle type only (no second type)"},
+  {"role": "dudas", "why": "weak", "note": "freepats bagpipe (CC0, definition bagpipe.freepats: chanter E4-A5, two drones) is in the bank but rated weak without a measurement: no legally usable reference recording of this instrument was found, and it is a French-Flemish bagpipe in G with one dynamic and no ornaments, a stand-in of the family. Not tried: musescore_general's GM bagpipe preset (a GM filler). The own `dudas` stays"},
+  {"role": "stabule", "why": "weak", "note": "vcsl recorders (CC0, definitions recorder.soprano/alto/tenor.vcsl) rated negative for this role: the alto measures 12.66 dB against the FreePats wooden recorder references (the own generic wind model 9.91), rises in 0.17 s against 0.02 s, and the blind phrase went to the own synth. No stabule recording under a usable licence was found; freepats recorder (CC0) is published only as a 7z archive, which the bank cannot record. The generic wind model stands in"},
+  {"role": "accordion", "why": "weak", "note": "freepats_accordion (definition accordion.hn, Button Accordion HN, CC0) rated weak: closer than the own accordion to a General MIDI accordion preset's notes (3.46 dB against 4.25) and the blind phrase picked it (8.19 against 9.95), but the measure fails on the attack (62 ms against the preset's 162 ms, own 160 ms); one dynamic, looped, 18-24 cents flat on three notes. No legal recording of an accordion could be fetched as the reference, which is the weak point of this rating. musescore_general is a GM preset, ranked under it. The own accordion stays (garmoška)"},
+  {
+   "role": "tridekšnis",
+   "why": "weak",
+   "note": "librarian: own_synth (`tridksnis`) > vcsl. vcsl has no trideksnis (its sleigh bells and bell tree are other instruments); no clean-licence samples of one were found, so the own type stays, played directly"
+  },
+  {
+   "role": "frame_drum",
+   "why": "weak",
+   "note": "bungas and tree-trunk drums have no model. vcsl's frame drums (perc.framedrum.vcsl: two drums, stick, muted and hand strokes) are defined and play, but could not be measured: no legal reference recording of a frame drum was found and there is no own instrument, so they are not rated positive (librarian, 2026-12-01)"
+  },
+  {"role": "vargans", "why": "weak", "note": "freepats_misc's jaw harp (jawharp.freepats, CC0) is in the bank and plays: one Nivkh jaw harp, 48 recorded strokes on 48 keys (the key picks the stroke, not a pitch), one dynamic, a field recording. Not rated positive: no legal reference recording of a jaw harp was found and there is no own model to A/B with, so it could not be measured. It is the only clean-licence jaw harp found (librarian, 2026-12-01)"},
+  {"role": "half_part_voice", "why": "missing", "note": "no hard, penetrating high folk voice: the own wordless `vox2` is soft and synthesised. Librarian search 2026-12-01: no sampled folk voice of this kind under an allowed licence."}
+ ]
+}

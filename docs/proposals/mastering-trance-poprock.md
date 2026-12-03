@@ -1,6 +1,6 @@
 # Proposal: industry-aimed mastering for trance and pop rock (2026-11-24)
 
-Standing rule 8 (docs/ORCHESTRATION.md): master each genre like the industry does, with sources. This file proposes new `engine/genres.json` entries for `trance` and `rock`. It is a proposal only: engine/master.py and engine/genres.json were left untouched, because another agent is fixing the top-end bug in master.py at the moment. The research behind every value is in docs/TRANCE.md and docs/POP_ROCK.md, under "Mastering (industry practice)".
+Standing rule 8 (docs/ORCHESTRATION.md): master each genre like the industry does, with sources. This file proposes new `engine/genres.json` entries for `trance` and `rock`. It is a proposal only: engine/master.py and engine/genres.json were left untouched, because another agent is fixing the top-end bug in master.py at the moment. The research behind every value is in docs/TRANCE.md and docs/genres/pop_rock/README.md, under "Mastering (industry practice)".
 
 Labels used below: **[M]** measured (a published measurement), **[E]** engineer or platform guidance (an opinion or a policy, not a measurement), **[T]** tested on Spectre's engine (this file, section "Engine tests"), **[H]** hand-tuned or estimated (no published number exists).
 
@@ -75,7 +75,7 @@ Method: a copy of `engine/` in /tmp rendered `examples/trance-test.json` and `ex
 n/m: not measured in that run. "Clipper shaves" is the drive-scaled input peak above the clipper ceiling. Most of it is kick and snare transients.
 
 **Findings**
-1. **The "-9.5 LUFS engine limit" in docs/MASTERING.md is out of date for these examples.** The true-peak guard only trims about 0.2 dB, and both genres reach -8 and even -7 LUFS while staying at or under -1 dBTP. The limiter does little (at most 0.7-1.9 dB of reduction); the **soft clipper does the work**.
+1. **The "-9.5 LUFS engine limit" in docs/agents/mastering.md is out of date for these examples.** The true-peak guard only trims about 0.2 dB, and both genres reach -8 and even -7 LUFS while staying at or under -1 dBTP. The limiter does little (at most 0.7-1.9 dB of reduction); the **soft clipper does the work**.
 2. **Trance's cost is the clubkick's crest.** Even at today's -10 the clipper shaves 6.8 dB off the kick peaks, and every extra LU adds about 0.7-0.8 dB more. Working mastering engineers keep clipping to about 1-2 dB per stage (Nihil Young, NI 2024) and split the work over several stages. Spectre is already past that at -10, so trance gets -9 rather than the chart -8.3. The fix belongs in the mix: tame the kick's peak with a clipper or saturator on the kick or drum bus. Mix-bus clipping is common EDM practice. As a rule of thumb, once the premaster's kick peaks sit within about 4-5 dB of the loud passages, `--lufs -8.5` is fine.
 3. **Rock is clean down to about -8.5.** The clipper shaves 5 dB of peaks (1.1% of samples), LRA holds at 4.0 (the verse-chorus contrast survives) and PLR is 7.5, close to the 2010-2020 hit average of 9.3 minus the loudness difference. -8 is still plausible (PLR 7.0, but the engine warns under 7). -8.5 is the recommended value.
 4. **MP3 safety.** At -1 dBTP, the 320 kbps MP3 decodes peaked 0.1-0.5 dB higher than the WAV but stayed at or under -0.5 dBTP. Overshoot grows with loudness (trance -0.69 at -10 to -0.51 at -8). No clipping in the website's files.

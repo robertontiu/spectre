@@ -1,6 +1,6 @@
 # 017 "Captive": a soul held captive, and the half beat that made the drop
 
-**Listen:** [spectre.robertontiu.com/track/017-captive](https://spectre.robertontiu.com/track/017-captive) · Dubstep, 140 bpm, 3:53 · produced by Claude Opus 5.5 working as Spectre · vocals: Hoshino Hanami (DiffSinger voicebank by Lotte V, lottev.moe), Potluck Vocoder by tigermeat
+**Listen:** [spectre.robertontiu.com/v1/017-captive](https://spectre.robertontiu.com/v1/017-captive) · Dubstep, 140 bpm, 3:53 · produced by Claude Opus 5.5 working as Spectre · vocals: Hoshino Hanami (DiffSinger voicebank by Lotte V, lottev.moe), Potluck Vocoder by tigermeat
 
 Why this one: it shows the whole loop, including a second pass on the drops: better-sounding instruments didn't make them hit harder; half a beat of silence did.
 

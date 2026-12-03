@@ -1,0 +1,57 @@
+{
+ "genre": "dubstep",
+ "_about": "The dubstep pool (docs/genres/dubstep/palette.md; librarian: docs/v2/instrument-research.md, dubstep). Every electronic role is an own-synth definition (engine/bank.json `synth.*`): the librarian found no drum-machine or synth sample set with a clean licence, and rates synthesis the right source for every electronic role. The acoustic roles are sampled where rated positive (2026-12-01), own synth as `fallback`: piano (piano.grand.headroom), strings (strings.ensemble.vsco), acoustic_snare (the naked_drums snare, kit.rock.naked, under the machine snare of palette.dubstep.R6; the kit as a whole rated weak). A role filled by an own-synth definition renders as that engine instrument (engine/bank.py), so a track may name the role or the engine type directly; the pool names the sound the genre doc describes and its preset defaults. Layered kicks (a `kit` definition with one piece per layer) and per-strand variants (distorted kicks, 6-bit hats) are set on the track, not here. The mid-bass is a chain declared on the track (palette.dubstep.R8): the pool names its core (FM growl or wavetable), never the whole chain.",
+ "instruments": [
+  {
+   "role": "sub",
+   "def": "synth.sub"
+  },
+  {
+   "role": "upper-bass",
+   "def": "synth.fmgrowl"
+  },
+  {
+   "role": "midbass",
+   "def": "synth.wavetable"
+  },
+  {
+   "role": "kick",
+   "def": "synth.drummachine909"
+  },
+  {
+   "role": "drum_machine",
+   "def": "synth.drummachine909"
+  },
+  {
+   "role": "snare",
+   "def": "synth.kitsnare"
+  },
+  {
+   "role": "hats",
+   "def": "synth.metalhat"
+  },
+  {
+   "role": "lead",
+   "def": "synth.polysynth"
+  },
+  {
+   "role": "pad",
+   "def": "synth.pad"
+  },
+  {"role": "piano", "def": "piano.grand.headroom", "fallback": "synth.piano"},
+  {"role": "strings", "def": "strings.ensemble.vsco", "fallback": "synth.strings"},
+  {
+   "role": "fx",
+   "def": "synth.impact"
+  },
+  {
+   "role": "riser",
+   "def": "synth.whoosh"
+  },
+  {"role": "808", "def": "synth.808"},
+  {"role": "acoustic_snare", "def": "kit.rock.naked", "fallback": "synth.kit"}
+ ],
+ "wanted": [
+  {"role": "snare", "why": "weak", "note": "the acoustic layer under the machine snare (palette.dubstep.R6) is now the pool role `acoustic_snare`: naked_drums' snare (`{\"type\": \"bankkit\", \"role\": \"acoustic_snare\", \"piece\": \"snare\"}`), rated positive (4.89 dB from a second recorded kit's snare samples against the own kitsnare's 9.66; the blind phrase picked it). vcsl's concert snare (perc.snare.vcsl) rated weak. The machine snare itself stays the own synth (librarian, 2026-12-01)"}
+ ]
+}

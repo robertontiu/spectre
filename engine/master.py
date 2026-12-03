@@ -8,7 +8,8 @@ Chain (each stage measured, every move bounded):
                   high-mid band tames harshness)
   4. Translation  harmonics generated from the bass (60-150 Hz) so the low end reads on laptop/phone speakers
   5. Glue         2:1 slow-attack bus compression, about 1-2 dB of reduction
-  6. Clip + limit soft clipper then a true-peak limiter running 4x oversampled; ceiling in dBTP
+  6. Clip + limit soft clipper (oversampled with ADAA1, engine/oversample.py) then a true-peak limiter running 4x
+                   oversampled; ceiling in dBTP
   7. Loudness     the limiter's drive is solved so integrated loudness hits the target
   8. QC           LUFS, true peak, PLR, loudness range, tonal deviation, mono-bass check, laptop simulation,
                   before/after picture
@@ -17,7 +18,7 @@ Chain (each stage measured, every move bounded):
   python3 master.py ... --legacy-master   # master version 1: reproduces the masters released before 2026-11-24
 
 Version 2 (default) lays the target over the mix at its level around 1 kHz, cuts excess top end at full strength and
-closes the loop on the finished master (see the comment above MASTER_VERSION and docs/MASTERING.md, "Top end").
+closes the loop on the finished master (see the comment above MASTER_VERSION and docs/agents/mastering.md, "Top end").
 The report also carries a phone-speaker check (`phone`; see phone_check).
 
 A genre (engine/genres.json) sets the target curve and every mastering setting; explicit flags override it.
@@ -29,6 +30,8 @@ import soundfile as sf
 import pyloudnorm as pyln
 from scipy import signal
 from scipy.ndimage import minimum_filter1d, uniform_filter1d
+
+import oversample as OS
 
 SR = 44100
 THIRD = np.array([31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600,
@@ -43,7 +46,7 @@ def db(x):
     return 10 ** (x / 20)
 
 
-# Tonal target curves (dB relative to 1 kHz per 1/3 octave; see docs/MASTERING.md for each derivation).
+# Tonal target curves (dB relative to 1 kHz per 1/3 octave; see docs/agents/mastering.md for each derivation).
 # Only the shape matters: the EQ aligns each curve to the mix on 200 Hz-5 kHz.
 # beat / trap: hand-tuned for 808 beats; the curve of sessions 001-006, kept exactly so their masters reproduce.
 # hiphop, trance, rock: measured. Average spectra of 772 US/UK #1 singles 1950-2010 by genre (Pestana, Ma, Reiss,
@@ -79,7 +82,7 @@ TARGETS = {
 
 GENRES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "genres.json")
 SETTINGS = ("target", "lufs", "tp", "eq", "translate", "mono_below", "max_low_boost_db", "dynamics")
-DYNAMICS = ("normal", "keep")
+DYNAMICS = ("normal", "keep", "contour")
 # the dynamics path of the current master() call (set by master(); "normal" unless a genre or --dynamics asks for "keep")
 _DYN = {"mode": "normal"}
 
@@ -152,7 +155,7 @@ def resolve_settings(genre=None, target=None, published=False, strand=None, **ov
     genres = load_genres()
     if genre is None and target is None:
         raise SystemExit("master: no genre given. Use --genre " + "|".join(genres) +
-                         " (see engine/genres.json and docs/ORCHESTRATION.md, Genre conventions).")
+                         " (see engine/genres.json and docs/GENRE-CONVENTIONS.md).")
     if genre is None:
         genre = genre_for_target(target, genres)
         if genre is None:
@@ -169,10 +172,15 @@ def resolve_settings(genre=None, target=None, published=False, strand=None, **ov
                              + (", ".join(ok) if ok else "(none: this genre has no strands)"))
         st = mb[strand]
         if st.get("genre"):  # a strand that is mastered as another genre (hip hop's boom-bap strands)
-            genre = st["genre"]
-            if genre not in genres:
-                raise SystemExit(f"master: strand {strand!r} points to unknown genre {genre!r}")
-        s = dict(genres[genre]["master"])
+            if st["genre"] not in genres:
+                raise SystemExit(f"master: strand {strand!r} points to unknown genre {st['genre']!r}")
+            if st.get("strand"):  # ... or as a strand of another genre (romanian `fusion` = joc `fusion`)
+                genre, s = resolve_settings(st["genre"], strand=st["strand"])
+            else:
+                genre = st["genre"]
+                s = dict(genres[genre]["master"])
+        else:
+            s = dict(genres[genre]["master"])
         s.update({k: v for k, v in st.items() if k in SETTINGS})
     else:
         s = dict(genres[genre]["master"])
@@ -284,18 +292,19 @@ def _up4(ch):
     return signal.resample_poly(ch, 4, 1)
 
 
-def tp_limit(x, ceiling_db, look_ms=1.5, release_ms=80):
+def tp_limit(x, ceiling_db, look_ms=1.5, release_ms=80, trace=None, trace_hop_s=0.1):
     """True-peak limiter: detect and apply gain at 4x, then return to SR. Channels are oversampled one at a time
-    (identical numbers to a 2-D resample, about half the peak memory)."""
+    (identical numbers to a 2-D resample), once: the 4x signals of the detection are the ones the gain is applied to
+    (speed pass 2026-12-01: they were computed twice; 8 bytes x 4 x SR per second of audio and channel held, 70 MB
+    each for 3:20). `trace` (a list, optional) is filled with the
+    gain reduction in dB (positive), the largest per `trace_hop_s` window: the limiter trace of the master report
+    (`limiter_gr_trace`, the `master.limiter_gr` check). It only reads the gain curve; the audio is unchanged."""
     n = x.shape[1]
     sr4 = SR * 4
     c = db(ceiling_db)
-    u0 = _up4(x[0])
-    pk = np.abs(u0)
-    del u0
-    u1 = _up4(x[1])
-    np.maximum(pk, np.abs(u1), out=pk)
-    del u1
+    ups = [_up4(x[0]), _up4(x[1])]
+    pk = np.abs(ups[0])
+    np.maximum(pk, np.abs(ups[1]), out=pk)
     need = np.minimum(1.0, c / (pk + 1e-12))
     del pk
     w = max(1, int(look_ms / 1000 * sr4))
@@ -312,9 +321,17 @@ def tp_limit(x, ceiling_db, look_ms=1.5, release_ms=80):
     g2 = np.minimum(np.repeat(gd, D)[:len(g)], g)
     del g
     g2 = uniform_filter1d(g2, w)
+    if trace is not None:
+        hop = max(1, int(trace_hop_s * sr4))
+        m = len(g2) // hop * hop
+        gmin = g2[:m].reshape(-1, hop).min(1)
+        if m < len(g2):
+            gmin = np.append(gmin, g2[m:].min())
+        trace[:] = [round(float(-20 * np.log10(v + 1e-12)), 2) for v in gmin]
     y = np.empty((2, n))
     for i in range(2):
-        u = _up4(x[i])
+        u = ups[i]
+        ups[i] = None
         u *= g2
         y[i] = signal.resample_poly(u, 1, 4)[:n]
         del u
@@ -322,27 +339,17 @@ def tp_limit(x, ceiling_db, look_ms=1.5, release_ms=80):
 
 
 def soft_clip(x, ceiling_db=-0.5, amount=0.5):
-    """Gentle oversampled clipper that shaves the top few dB of transients (one channel at a time)."""
+    """Gentle clipper that shaves the top few dB of transients: oversampled with ADAA1 (engine/oversample.py; 4x with
+    scipy's default filter until 2026-12)."""
     c = db(ceiling_db)
     knee = c * (1 - 0.35 * amount)
-    y = np.empty_like(x)
-    for i in range(x.shape[0]):
-        up = _up4(x[i])
-        a = np.abs(up)
-        over = a > knee
-        vals = np.sign(up[over]) * (knee + (c - knee) * np.tanh((a[over] - knee) / (c - knee)))
-        del a
-        up[over] = vals
-        del vals, over
-        y[i] = signal.resample_poly(up, 1, 4)[:x.shape[1]]
-        del up
-    return y
+    return OS.knee_clip(np.asarray(x, np.float64), knee, c)
 
 
 # ---------------------------------------------------------------- master version 2 (2026-11-24)
 # Version 1 (sessions 001-006 as first released) aligned the target on the median deviation over 200 Hz-5 kHz and
 # moved every band by `eq` (0.7) of its deviation, with a [1/4, 1/2, 1/4] smoothing over the bands. Measured on the
-# released masters, that left the top octaves 1-5 dB above the target (docs/MASTERING.md, "Top end"). Version 2:
+# released masters, that left the top octaves 1-5 dB above the target (docs/agents/mastering.md, "Top end"). Version 2:
 #   - reference level: the mean deviation over 500 Hz-2 kHz (the mix's level around 1 kHz, where every curve is
 #     normalised), so a dip or a note peak in one band no longer shifts the whole curve, and the presence region that
 #     is being judged no longer sets its own reference;
@@ -383,7 +390,7 @@ def _v2_limits(total, max_low_boost=None):
     return np.where(THIRD >= 5000, np.minimum(total, 2.0), total)
 
 
-def _master_v2(x, rep, meter, tgt, lufs, tp, translate, eq_strength, max_low_boost=None):
+def _master_v2(x, rep, meter, tgt, lufs, tp, translate, eq_strength, max_low_boost=None, closed_runs=4):
     hf = THIRD >= 2000
     total = np.zeros(len(THIRD))
     xe = x
@@ -403,14 +410,14 @@ def _master_v2(x, rep, meter, tgt, lufs, tp, translate, eq_strength, max_low_boo
         total = new
         xe = eq_filter(x, total)
     loops = []
-    for run in range(4):  # closed loop on the finished master
+    for run in range(closed_runs):  # closed loop on the finished master
         rep.pop("tp_guard_db", None)
         y, pre = _dynamics(xe, rep, meter, lufs, tp, translate)
         dev = third_octave(y.mean(0)) - tgt
         dev -= ref_offset(dev, 2)
         res = np.where(CHECK_BANDS, dev, 0.0)
         loops.append(round(float(np.abs(res).max()), 2))
-        if np.abs(res).max() <= 1.25 or run == 3:
+        if np.abs(res).max() <= 1.25 or run == closed_runs - 1:
             break
         step = -np.sign(res) * np.maximum(np.abs(res) - 1.0, 0.0)
         new = _v2_limits(total + np.clip(step, -4.0, 4.0), max_low_boost)
@@ -552,6 +559,76 @@ PHONE_FLAT_NOTE = 0.35
 
 
 
+def _drive(pre, meter, lufs, tp, keep, gr_trace, drive=None):
+    """Stages 6-7: the drive that lands clip + true-peak limiter on the loudness target. (y, limiter gain, drive)."""
+    if drive is None:
+        drive = lufs - meter.integrated_loudness(pre.T)
+    y = None
+    for it in range(6):
+        del y
+        y = pre * db(drive)
+        if not keep:  # the dynamic path has no clipper: the true-peak limiter alone
+            y = soft_clip(y, tp + 0.5, 0.5)
+        y, lim_gr = tp_limit(y, tp - 0.1, trace=gr_trace)
+        L = meter.integrated_loudness(y.T)
+        if abs(L - lufs) < 0.15:
+            break
+        drive += lufs - L
+    return y, lim_gr, drive
+
+
+# dynamics "contour" (2026-12-01, docs/agents/mastering.md "Dynamics"): the normal chain, then a slow gain on the
+# pre-limiter signal that puts each moment's short-term loudness (3 s, K-weighted, relative to the track) back where
+# the master's input had it, solved again through the clipper and limiter (CONTOUR_RUNS times). Measured on track
+# 029's premaster: the normal chain moved sections by -1.06 to +2.61 LU, of which the multiband 1.0, the glue 0.75,
+# clip and limiter 0.4 and the EQ 0.5 LU (docs/genres/pop_rock/master.md).
+CONTOUR_WIN_S, CONTOUR_HOP_S, CONTOUR_GATE_LU, CONTOUR_MAX_DB, CONTOUR_RUNS = 3.0, 0.1, 20.0, 6.0, 4
+
+
+def _st_env(x, meter):
+    """Short-term loudness envelope (dB, K-weighted channel sum, CONTOUR_WIN_S centred, every CONTOUR_HOP_S)."""
+    pw = np.zeros(x.shape[1])
+    for ch in x:
+        k = ch
+        for f in meter._filters.values():
+            k = signal.lfilter(f.b, f.a, k)
+        pw += k ** 2
+    m = uniform_filter1d(pw, int(CONTOUR_WIN_S * SR), mode="nearest")[::int(CONTOUR_HOP_S * SR)]
+    return 10 * np.log10(np.maximum(m, 1e-12))
+
+
+def _contour_gain(env, n):
+    """A per-sample gain (linear) from a correction envelope in dB at CONTOUR_HOP_S."""
+    t = np.arange(len(env)) * CONTOUR_HOP_S * SR
+    return db(np.interp(np.arange(n), t, env))
+
+
+def _restore_contour(pre, y, lim_gr, drive, rep, meter, lufs, tp, gr_trace):
+    ref = _DYN["ref_env"]
+    gate = ref > ref.max() - CONTOUR_GATE_LU
+    corr = np.zeros(len(ref))
+    res = []
+    for run in range(CONTOUR_RUNS):
+        e = _st_env(y, meter)[:len(ref)]
+        d = np.zeros(len(ref))
+        d[:len(e)] = e - ref[:len(e)]
+        d -= np.median(d[gate])
+        d = np.where(gate, d, 0.0)
+        res.append(round(float(np.abs(d[gate]).max()), 2))
+        if res[-1] <= 0.5:
+            break
+        # the update is smoothed over the same window the envelope is measured with: a gain change at one frame
+        # moves every frame within the window, so an unsmoothed update overshoots where the input falls off a cliff
+        w = int(CONTOUR_WIN_S / CONTOUR_HOP_S)
+        g = gate.astype(float)
+        upd = uniform_filter1d(d * g, w, mode="nearest") / np.maximum(uniform_filter1d(g, w, mode="nearest"), 1e-3)
+        corr = np.clip(corr - np.where(gate, upd, 0.0), -CONTOUR_MAX_DB, CONTOUR_MAX_DB)
+        y, lim_gr, drive = _drive(pre * _contour_gain(corr, pre.shape[1]), meter, lufs, tp, False, gr_trace, drive)
+    rep["contour"] = dict(runs=len(res), residual_db=res, gain_db=[round(float(corr.min()), 1),
+                                                                    round(float(corr.max()), 1)])
+    return y, lim_gr, drive
+
+
 def _dynamics(x, rep, meter, lufs, tp, translate):
     """Stages 3-7 (multiband, translation, glue, clip + limit, loudness). Returns the master and the
     pre-limiter signal. Shared by every master version."""
@@ -581,7 +658,10 @@ def _dynamics(x, rep, meter, lufs, tp, translate):
         bass = lin_lowpass(x.mean(0), 150, 8193)
         bass = bass - lin_lowpass(bass, 55, 8193)
         pk = np.abs(bass).max() + 1e-9
-        harm = np.tanh(bass / pk * 4) * pk
+        # oversampled like every engine shaper (engine/oversample.py); 2x is plenty here: the input is band-limited
+        # to 55-150 Hz, so the tanh's harmonics that reach 22 kHz are of order 147 and more (measured: no aliasing
+        # above the threshold in quiet even at 1x; tools/test_oversample.py)
+        harm = OS.shape(bass / pk, lambda u: np.tanh(4 * u), k=2) * pk
         sos = signal.butter(4, [160, 700], "band", fs=SR, output="sos")
         harm = signal.sosfiltfilt(sos, harm)
         x = x + np.stack([harm, harm]) * translate * 0.35
@@ -601,20 +681,13 @@ def _dynamics(x, rep, meter, lufs, tp, translate):
     # 6-7. solve drive so clip + true-peak limiter lands on the loudness target
     pre = x  # never modified below
     del x
-    L0 = meter.integrated_loudness(pre.T)
-    drive = lufs - L0
-    y = None
-    for it in range(6):
-        del y
-        y = pre * db(drive)
-        if not keep:  # the dynamic path has no clipper: the true-peak limiter alone
-            y = soft_clip(y, tp + 0.5, 0.5)
-        y, lim_gr = tp_limit(y, tp - 0.1)
-        L = meter.integrated_loudness(y.T)
-        if abs(L - lufs) < 0.15:
-            break
-        drive += lufs - L
+    gr_trace = []
+    y, lim_gr, drive = _drive(pre, meter, lufs, tp, keep, gr_trace)
+    if _DYN["mode"] == "contour" and _DYN.get("ref_env") is not None:
+        y, lim_gr, drive = _restore_contour(pre, y, lim_gr, drive, rep, meter, lufs, tp, gr_trace)
     rep["limiter_max_gr_db"] = round(-lim_gr, 1)
+    # the limiter's gain reduction over time (dB, the largest per 100 ms) of the final drive pass
+    rep["limiter_gr_trace"] = {"hop_s": 0.1, "gr_db": gr_trace}
     rep["drive_db"] = round(drive, 1)
     y = np.clip(y, -1, 1)
     over = true_peak_db(y) - tp
@@ -626,14 +699,16 @@ def _dynamics(x, rep, meter, lufs, tp, translate):
 
 
 def master(x, lufs=-11.0, tp=-1.0, mono_below=120.0, eq_strength=0.7, translate=0.5, report=None, target="beat",
-           genre=None, version=MASTER_VERSION, phone=True, max_low_boost=None, dynamics="normal"):
+           genre=None, version=MASTER_VERSION, phone=True, max_low_boost=None, dynamics="normal", closed_runs=4):
     """version 1 reproduces the masters released before 2026-11-24 sample for sample; version 2 is the default.
     dynamics "keep" (opt-in per genre or strand, or --dynamics keep): no multiband peak riding, a light 1.5:1 glue
-    and no soft clipper, only the true-peak limiter: for the acoustic genres, whose records move more (docs/MASTERING.md
-    "Dynamics")."""
+    and no soft clipper, only the true-peak limiter: for the acoustic genres, whose records move more (docs/agents/mastering.md
+    "Dynamics"). dynamics "contour" (opt-in, pop_rock): the normal chain, then a slow gain before the clipper and
+    limiter that keeps each section's loudness relative to the track as the input had it (_restore_contour)."""
     if dynamics not in DYNAMICS:
         raise SystemExit(f"master: dynamics must be one of {DYNAMICS}, not {dynamics!r}")
     _DYN["mode"] = dynamics
+    _DYN["ref_env"] = None
     rep = report if report is not None else {}
     rep["master_version"] = version
     rep["genre"] = genre
@@ -655,6 +730,8 @@ def master(x, lufs=-11.0, tp=-1.0, mono_below=120.0, eq_strength=0.7, translate=
     M, S = (x[0] + x[1]) / 2, (x[0] - x[1]) / 2
     S = S - lin_lowpass(S, mono_below, 8193)
     x = np.stack([M + S, M - S])
+    if dynamics == "contour":  # the input's short-term loudness, for the contour the dynamics put back
+        _DYN["ref_env"] = _st_env(x, meter)
 
     tgt = target_curve(THIRD, target)
     if version == 1:
@@ -678,7 +755,7 @@ def master(x, lufs=-11.0, tp=-1.0, mono_below=120.0, eq_strength=0.7, translate=
         rep["eq_db"] = {f"{int(f) if f >= 100 else f}": round(float(g), 1) for f, g in zip(THIRD, total) if abs(g) >= 0.5}
         y, pre = _dynamics(x, rep, meter, lufs, tp, translate)
     else:
-        y, pre = _master_v2(x, rep, meter, tgt, lufs, tp, translate, eq_strength, max_low_boost)
+        y, pre = _master_v2(x, rep, meter, tgt, lufs, tp, translate, eq_strength, max_low_boost, closed_runs)
 
     # 8. QC
     st = short_term_lufs(y, meter)
@@ -719,6 +796,81 @@ def master(x, lufs=-11.0, tp=-1.0, mono_below=120.0, eq_strength=0.7, translate=
     return y.astype(np.float32), rep
 
 
+# The trial master's closed EQ loop runs once instead of up to four times: the loop only trims the 1-16 kHz bands by
+# the residual over 1 dB, while the readings the mix needs come from the open-loop EQ (the low bands that sit at their
+# limit) and the limiter. Measured on track 028's premasters (2026-12-01, jazz settings): see docs/agents/mastering.md
+# "Trial master".
+TRIAL_CLOSED_RUNS = 1
+
+
+def eq_at_limit(eq_db, version=MASTER_VERSION):
+    """The bands (report keys) whose total tonal EQ move sits at its limit: the -8 dB cut (-12 at 12.5-16 kHz in
+    version 2) or the +4 dB boost. The mix and the target disagree there."""
+    cut_lim = {f"{int(f) if f >= 100 else f}": (V2_MAX_CUT[i] if version >= 2 else -8.0) for i, f in enumerate(THIRD)}
+    return [k for k, v in eq_db.items() if v <= cut_lim[k] + 0.05 or v >= 3.95]
+
+
+def trial(x, genre, strand=None, closed_runs=TRIAL_CLOSED_RUNS, **overrides):
+    """A trial master of a premaster `x` ((2, n) float) with the genre's (strand's) settings, as a measurement for the
+    mix (checks `mix.trial_master`): the same chain as `master`, without the picture or a WAV.
+    Returns the numbers the master checks read: limiter gain reduction (largest of the trace), the EQ moves and the
+    bands at their limit, loudness and true peak, and `phone`: the phone check of the trial's output (the master
+    report's `phone.out`, which the master step's `phone.top_end` judges; the trial's EQ boost at 5-8 kHz can push a
+    premaster's loudest-hiss moment over the limit, 029). `overrides` are the release's settings (lufs, tp, target,
+    dynamics, ...; the master layer's `release`). `closed_runs` caps the closed EQ loop (TRIAL_CLOSED_RUNS)."""
+    genre, s = resolve_settings(genre, strand=strand, **overrides)
+    rep = {}
+    y, rep = master(x, s["lufs"], s["tp"], s["mono_below"], s["eq"], s["translate"], rep, s["target"], genre,
+                    MASTER_VERSION, phone=False, max_low_boost=s.get("max_low_boost_db"),
+                    dynamics=s.get("dynamics", "normal"), closed_runs=closed_runs)
+    tr = (rep.get("limiter_gr_trace") or {}).get("gr_db") or []
+    ph = phone_check(y.astype(np.float64), s["target"])   # the output only: the premaster is the mix's phone.top_end
+    del y
+    return dict(phone=ph, genre=genre, strand=strand, settings=rep["settings"], dynamics=rep.get("dynamics"),
+                limiter_max_gr_db=rep.get("limiter_max_gr_db"), limiter_gr_trace=rep.get("limiter_gr_trace"),
+                limiter_gr_db=round(float(max(tr)), 2) if tr else rep.get("limiter_max_gr_db"),
+                eq_db=rep["eq_db"], eq_at_limit=eq_at_limit(rep["eq_db"]), multiband=rep.get("multiband"),
+                glue=rep.get("glue"), drive_db=rep.get("drive_db"), out={k: rep["out"].get(k) for k in (
+                    "lufs", "true_peak", "plr", "loudness_range")})
+
+
+# ---------------------------------------------------------------- the shipped MP3
+# The 320 kbps encoder adds inter-sample overshoot (0.2-0.7 dB, docs/agents/mastering.md "MP3 true peak"). The MP3 must land
+# at least MP3_MARGIN_DB under the ceiling, compared unrounded: the margin the trim always aimed for (overshoot plus
+# 0.05 dB). Before 2026-12-01 the measured peak was rounded to 0.01 dB before the comparison and only a peak over the
+# ceiling was trimmed, so 028's MP3 shipped at -1.005 dBTP against -1.0, a margin of 0.005 dB.
+MP3_MARGIN_DB = 0.05
+MP3_MAX_TRIM_DB = 1.0
+
+
+def mp3_next_trim(tp_mp3, trim, ceiling, margin=MP3_MARGIN_DB, max_trim=MP3_MAX_TRIM_DB):
+    """The encoder-input trim (dB, positive = quieter) for the next encode, or None when the MP3 at `tp_mp3` (dBTP,
+    unrounded) is done: at least `margin` under `ceiling`, or the trim is at its maximum."""
+    aim = ceiling - margin
+    if tp_mp3 <= aim + 1e-9 or trim >= max_trim:
+        return None
+    return round(min(max_trim, trim + (tp_mp3 - aim) + 0.005), 3)  # 0.005: the trim is written to 0.001 dB
+
+
+def encode_mp3(wav, mp3, ceiling, margin=MP3_MARGIN_DB, tries=4):
+    """Encode `wav` to a 320 kbps `mp3`, decode the file that ships, measure its true peak (4x) and, while it is not
+    `margin` under `ceiling`, trim the encoder's input by the excess and encode again (at most `tries` encodes, at
+    most MP3_MAX_TRIM_DB). The WAV is untouched. Returns (true peak of the shipped MP3 in dBTP, trim in dB)."""
+    import subprocess
+    trim, nxt = 0.0, 0.0
+    for _ in range(tries):
+        trim = nxt
+        af = ["-af", f"volume={-trim:.3f}dB"] if trim else []
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav] + af + ["-b:a", "320k", mp3], check=True)
+        dec = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", mp3, "-f", "f32le", "-ac", "2", "-"],
+                             capture_output=True, check=True).stdout
+        tp_mp3 = true_peak_db(np.frombuffer(dec, dtype=np.float32).reshape(-1, 2).T.astype(np.float64))
+        nxt = mp3_next_trim(tp_mp3, trim, ceiling, margin)
+        if nxt is None:
+            break
+    return round(float(tp_mp3), 3), round(float(trim), 3)
+
+
 def picture(rep, path):
     import matplotlib
     matplotlib.use("Agg")
@@ -743,22 +895,23 @@ def picture(rep, path):
     plt.close(fig)
 
 
-def main():
+def _parser():
     ap = argparse.ArgumentParser()
     ap.add_argument("premaster")
     ap.add_argument("--genre", help="genre configuration from engine/genres.json (sets every setting below): "
                     + ", ".join(load_genres()))
     ap.add_argument("--target", choices=sorted(TARGETS),
                     help="tonal target curve (default: the genre's); beat is the trap curve; era targets (measured, "
-                    "with provenance) are listed in engine/targets.json and docs/MASTERING.md")
+                    "with provenance) are listed in engine/targets.json and docs/agents/mastering.md")
     ap.add_argument("--published", action="store_true",
                     help="the genre's settings from before its era target (genres.json `master_published`): what its "
                     "already released tracks were mastered with")
     ap.add_argument("--strand", help="the genre's strand (genres.json `master_by_strand`: target, lufs, eq, dynamics...; "
                     "explicit flags still override). Strands by genre: " + strand_help())
     ap.add_argument("--dynamics", choices=DYNAMICS, help="normal: multiband peak riding, 2:1 glue, soft clipper, "
-                    "true-peak limiter; keep: no multiband, light 1.5:1 glue, no clipper, the limiter only (default: the "
-                    "genre's or strand's)")
+                    "true-peak limiter; keep: no multiband, light 1.5:1 glue, no clipper, the limiter only; contour: the "
+                    "normal chain, then a slow gain that puts the input's short-term loudness contour back (default: "
+                    "the genre's or strand's)")
     ap.add_argument("--lufs", type=float, help="integrated loudness target (default: the genre's)")
     ap.add_argument("--tp", type=float, help="true-peak ceiling dBTP (default: the genre's)")
     ap.add_argument("--mono-below", type=float)
@@ -768,7 +921,78 @@ def main():
                     help="mastering chain version (default %(default)s); 1 reproduces the masters released before 2026-11-24")
     ap.add_argument("--legacy-master", action="store_true", help="same as --master-version 1")
     ap.add_argument("--out")
-    a = ap.parse_args()
+    ap.add_argument("--trial", metavar="JSON", help="a trial master as a measurement (the mix's `mix.trial_master`): "
+                    "the genre's (--strand's) chain with the phone check of its output, writing only this JSON (no WAV, no MP3)")
+    ap.add_argument("--no-cache", dest="no_cache", action="store_true",
+                    help="master even when this premaster (same samples) was mastered before with the same settings "
+                    "and engine (the outputs are otherwise restored from the cache, identical; engine/stemcache.py)")
+    return ap
+
+
+def _outputs(a):
+    """The files a run writes: the trial JSON, or the master WAV, its report and its picture."""
+    if a.trial:
+        return [a.trial]
+    out = a.out or a.premaster.replace(".premaster.wav", ".master.wav")
+    return [out, out.replace(".wav", ".report.json"), out.replace(".wav", ".png")]
+
+
+def _cache_key(a):
+    """The premaster's bytes (its samples), every setting of the run and the engine's source (stemcache.digest)."""
+    import hashlib
+    import stemcache as SC
+    h = hashlib.sha256()
+    with open(a.premaster, "rb") as f:
+        for b in iter(lambda: f.read(1 << 22), b""):
+            h.update(b)
+    opts = {k: v for k, v in vars(a).items() if k not in ("premaster", "out", "trial", "no_cache")}
+    return SC.digest("master", h.hexdigest(), opts, bool(a.trial))
+
+
+def main():
+    """A premaster mastered before with the same settings and engine is not mastered again: its outputs (byte for
+    byte) and printout come back from the cache (speed pass 2026-12-01; --no-cache or SPECTRE_STEM_CACHE=0 to run)."""
+    import stemcache as SC
+    a = _parser().parse_args()
+    C = key = None
+    if not a.no_cache and SC.enabled_by_env():
+        C, key = SC.StemCache(), _cache_key(a)
+        hit = C.get(key)
+        if hit is not None:
+            arrays, meta = hit
+            outs = _outputs(a)
+            for i, f in enumerate(outs):
+                with open(f, "wb") as fh:
+                    fh.write(arrays[f"f{i}"].tobytes())
+            SC.replay([(t, x.replace(meta["outs"][0], outs[0])) for t, x in meta["log"]])
+            print("master: this premaster was mastered before with the same settings and engine; outputs restored "
+                  "from the cache (--no-cache to master again)")
+            return
+    with SC.Capture() as cap:
+        _run(a)
+    if C is not None:
+        outs = _outputs(a)
+        if all(os.path.isfile(f) for f in outs):
+            arrays = {}
+            for i, f in enumerate(outs):
+                with open(f, "rb") as fh:
+                    arrays[f"f{i}"] = np.frombuffer(fh.read(), np.uint8)
+            C.put(key, arrays, {"outs": outs, "log": cap.log})
+            C.evict()
+
+
+def _run(a):
+    if a.trial:
+        x, sr = sf.read(a.premaster, always_2d=True)
+        assert sr == SR
+        res = trial(x.T.astype(np.float64), a.genre, a.strand, target=a.target, lufs=a.lufs, tp=a.tp, eq=a.eq,
+                    translate=a.translate, mono_below=a.mono_below, dynamics=a.dynamics)
+        json.dump(res, open(a.trial, "w"), indent=1)
+        print(f"trial master ({res['genre']}{', ' + a.strand if a.strand else ''}): limiter {res['limiter_gr_db']} dB, "
+              f"EQ at limit {res['eq_at_limit'] or 'none'}, {res['out']['lufs']} LUFS, TP {res['out']['true_peak']}, "
+              f"phone 6-12 kHz {res['phone'].get('air_excess_db'):+} dB vs target, worst 3 s at "
+              f"{res['phone']['worst_window']['start_s']} s {res['phone']['worst_window']['air_excess_db']:+} dB")
+        return
     version = 1 if a.legacy_master else a.master_version
     if a.strand and a.published:
         raise SystemExit("master: --strand and --published don't combine (published settings have no strands)")
@@ -807,8 +1031,7 @@ def main():
           f"short-term max {o['short_term_max']}  low-end L/R corr {o['low_end_corr']}  laptop loss {o['laptop_loss_db']} dB  "
           f"width (side-mid) {o['width_side_minus_mid_lu']} LU")
     print("tonal EQ moves (dB):", rep["eq_db"])
-    cut_lim = {f"{int(f) if f >= 100 else f}": (V2_MAX_CUT[i] if version >= 2 else -8.0) for i, f in enumerate(THIRD)}
-    at_limit = [k for k, v in rep["eq_db"].items() if v <= cut_lim[k] + 0.05 or v >= 3.95]
+    at_limit = eq_at_limit(rep["eq_db"], version)
     rep["eq_at_limit"] = at_limit
     if at_limit:
         print("NOTE: tonal EQ at its limit (-8/+4 dB; -12 at 12.5-16 kHz in version 2) at", ", ".join(at_limit), "Hz: the mix and the target disagree there")

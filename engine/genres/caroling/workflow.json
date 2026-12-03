@@ -1,0 +1,73 @@
+{
+  "genre": "caroling",
+  "about": "A given (or original) carol harmonised in four parts: Palette casts the parts on instruments right after Brief, then the tune comes first (a given tune is locked and never changed), Harmony writes the chart and the bass voice, Parts the inner voices. No drums: Groove and Detail are skipped (a crooner rhythm section is the caroling_crooner genre's matter).",
+  "source": "docs/genres/caroling/workflow.md (2026-11-30): V2 2.2 row B > M (given) > H > F > A > X, skipped G, D, (P), loop-back H <> A; changed: Palette placed light right after Brief, Melody not always given (H > M allowed for an original tune only), X > A added.",
+  "steps": [
+    "brief",
+    "palette",
+    "melody",
+    "harmony",
+    "form",
+    "parts",
+    "performance",
+    "mix",
+    "holistic",
+    "master"
+  ],
+  "merge": [],
+  "light": [
+    "palette"
+  ],
+  "either_order": [],
+  "skip": [
+    "groove",
+    "detail"
+  ],
+  "loops_back": [
+    {
+      "from": "parts",
+      "to": "harmony",
+      "mutual": true,
+      "why": "an inner voice that cannot be led without parallels or a bad spacing is fixed by changing the chord position or the bass"
+    },
+    {
+      "from": "harmony",
+      "to": "melody",
+      "why": "original tune only: a line wants to bend for a cadence. A given tune is never reopened (melody.given_intact)"
+    },
+    {
+      "from": "performance",
+      "to": "parts",
+      "why": "a phrase cannot be breathed or bowed as written"
+    }
+  ],
+  "priority": [
+    [
+      "melody"
+    ],
+    [
+      "harmony",
+      "parts"
+    ],
+    [
+      "performance"
+    ],
+    [
+      "form"
+    ],
+    [
+      "mix"
+    ],
+    [
+      "master"
+    ]
+  ],
+  "bass": "harmony",
+  "tempo_key": "melody",
+  "models": {
+    "creative": "opus",
+    "reviewer": "sonnet",
+    "resolver": "opus",
+    "per_step": {}
+  }
+}

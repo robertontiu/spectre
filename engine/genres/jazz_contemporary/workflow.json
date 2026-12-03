@@ -1,0 +1,21 @@
+{
+ "genre": "jazz_contemporary",
+ "about": "Contemporary small-group jazz composition (since about 2000): odd and layered meters, ostinati, straight eighths, written rhythm-section parts. Composition-first: the rhythmic cell and its chord cycle are one merged step (cycle = Groove + Harmony) that holds the bass; the theme may come before or after it; solos are created in Performance over the composition's cycles.",
+ "source": "docs/genres/jazz_contemporary/workflow.md (drafted from sources 2026-11-30; V2 2.2 has no row: the genre was split off in V2 2.3 on docs/v2/producer-workflow.md 8). B -> (P) -> [G+H] <-> M -> F -> A -> X, then Mix -> Holistic -> Master; D skipped; loop-backs M <-> [G+H], F -> [G+H], X -> F, Mix -> A (Orco 2025; Schumann, MTO). Bass in Groove (the ostinato with the kick).",
+ "_note": "priority: the doc ranks Melody first when the tune is given and third (below the cycle) when it is an original theme. A step can sit in one tier only, so melody and cycle share the top tier: a conflict between them goes to the resolver, which reads the brief (given or original). Form, Parts, Performance, Mix, Master follow in the doc's order.",
+ "steps": ["brief", "palette", "cycle", "melody", "form", "parts", "performance", "mix", "holistic", "master"],
+ "merge": [{"id": "cycle", "steps": ["groove", "harmony"]}],
+ "light": ["palette"],
+ "either_order": [["cycle", "melody"]],
+ "skip": ["detail"],
+ "loops_back": [
+  {"from": "melody", "to": "cycle", "mutual": true, "why": "the theme wants a different grouping, or the cell has to change to let the theme breathe"},
+  {"from": "form", "to": "cycle", "why": "a new section needs its own cycle, a reduced return, or a metric modulation (Schumann 2.7; Orco)"},
+  {"from": "performance", "to": "form", "why": "a solo over a vamp needs more or fewer bars than the form gave it"},
+  {"from": "mix", "to": "parts", "why": "masking fixed by re-registering a part (piano left hand and bass share a register)"}
+ ],
+ "priority": [["melody", "cycle"], ["form"], ["parts"], ["performance"], ["mix"], ["master"]],
+ "bass": "groove",
+ "brief_keys": {"feel": "brief.md R1: the feel, straight (default), swing or mixed", "meter_idea": "brief.md R1: the meter and grouping proposed, or 4/4; the cycle step designs and locks it"},
+ "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
+}

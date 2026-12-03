@@ -1,4 +1,4 @@
-"""Psytrance additions (docs/PSYTRANCE.md "Engine mapping"; docs/MANUAL.md "Psytrance"): `sleighbells`, a modal
+"""Psytrance additions (docs/genres/psytrance/palette.md; docs/MANUAL.md "Psytrance"): `sleighbells`, a modal
 model of a strap of jingle bells, and `zap`, the pitch-dive (or pitch-rise) laser of psy sound design. Additive: used
 only when a track names them; both are drums (one hit, no pitch from the pattern) and draw from the module generator
 `instruments.RNG` at call time, so per-track seeds give each track its own stream.

@@ -41,7 +41,7 @@ GENRE, TARGET = "trance", "trance_2015"
 
 def kick_stack(note, fx_bus=None, sub_gain=-2):
     """Sub/body tuned to the key, a short punch, a click; the bus soft-clips (trance: clip the kick or drum bus in
-    the mix so the master does not have to, docs/TRANCE.md 'Mastering')."""
+    the mix so the master does not have to, docs/genres/trance/master.md)."""
     return {"role": "kick", "humanize_ms": 0, "vel_jitter": 0.02,
             "fx": fx_bus or [{"type": "clip", "drive_db": 2, "ceiling_db": -1.5, "knee": 0.4}],
             "layers": [
@@ -56,7 +56,7 @@ def kick_stack(note, fx_bus=None, sub_gain=-2):
 
 def bass_stack(sidechain, sub_gain=0):
     """Sub (a clean sine, the only thing under ~120 Hz besides the kick), the rolling bass high-passed with its body
-    at 150-250 Hz and bite at 0.7-2 kHz, an upper bass an octave up speaking at 0.8-3 kHz (docs/TRANCE.md B)."""
+    at 150-250 Hz and bite at 0.7-2 kHz, an upper bass an octave up speaking at 0.8-3 kHz (docs/genres/trance/palette.md)."""
     return {"role": "bass", "humanize_ms": 0, "vel_jitter": 0.03, "sidechain": sidechain,
             "fx": [{"type": "comp", "threshold_db": -20, "ratio": 2, "attack_ms": 10, "release_ms": 80},
                    {"type": "sat", "amount": 0.15}],

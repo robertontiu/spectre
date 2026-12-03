@@ -19,15 +19,15 @@ After that the tool applies what the render applies on top of the events:
     next note's onset;
   - articulations that are pitches: grace notes (`g`, `g-1`, `g=C5`) become a short note (sax: at the onset, 55 ms,
     the main note after it; violin and others: before the onset, 45 ms, as `grace_at: "before"`), the violin's
-    mordent (`m`) three notes, its double stop (`d`) a second note;
-  - singer tracks carry their syllables as lyric meta events.
+    mordent (`m`) three notes, its double stop (`d`) a second note.
 
 The file: one MIDI track per Spectre track (track 0 holds the tempo map, time signature 4/4 and the title), named
 after it. Tempo from `bpm` (and the sections' `bpm`, a ramp as one tempo per beat). 960 ticks per quarter.
 Velocity = vel x 127, clamped to 1-127. A General MIDI program per instrument type (GM_PROGRAM, fallback 0, piano;
 tenor sax 66, alto 65), a channel per tonal track (10 skipped), pan as CC10. Drum tracks go on channel 10 with
-the GM drum map (DRUM_NOTE: kick 36, snare 38, side stick 37, closed hat 42, pedal hat 44, open hat 46, ride 51,
-crash 49, toms 41-50 ...; a track named "crash", "china" or "splash" plays that cymbal). More than 15 tonal tracks
+the GM drum map (DRUM_NOTE: kick 36, snare 38, side stick 37, closed hat 42, pedal hat 44 (also a hat track's
+pedal steps `p`/`P`), open hat 46, ride 51, crash 49, toms 41-50 ...; a track named "crash", "china" or "splash"
+plays that cymbal). More than 15 tonal tracks
 share channels in turn.
 
 What MIDI does not carry (and this file leaves out): glides and slides (`~`, sl, fall, doit, scoop: no pitch bend
@@ -60,7 +60,7 @@ GM_PROGRAM = {
     # strings
     "violin": 40, "fiddle": 40, "viola": 41, "cello": 42, "strings_section": 48, "strings": 48,
     # voices
-    "choir": 52, "vox": 53, "vox2": 53, "vox2choir": 52, "singer": 53,
+    "choir": 52, "vox": 53, "vox2": 53, "vox2choir": 52,
     # winds
     "brass": 61, "woodwind": 71, "ney": 77, "nai": 75, "dudas": 109, "trembita": 60,
     # synths
@@ -90,16 +90,26 @@ DRUM_FALLBACK = 38
 CYMBAL_BY_NAME = {"crash": 49, "china": 52, "splash": 55}
 
 
+PEDAL_HAT = 44                                                    # GM pedal hi-hat
+
+
 def drum_note(name, inst):
     """The GM drum note of a drum track (one kit piece per Spectre track)."""
     typ, stroke = inst["type"], inst.get("stroke")
     low = name.lower()
+    if typ == "bankkit":  # a bank kit piece (engine/bank.py): the GM note of its piece name, else the kit's own key
+        if inst.get("piece") in DRUM_NOTE:
+            return DRUM_NOTE[inst["piece"]]
+        import bank as BK
+        return BK.note_number(BK.definitions()[inst["def"]]["pieces"][inst["piece"]]["note"])
     if typ in ("jazzride", "ride909", "kitride", "crash", "kitcrash"):
         for k, n in CYMBAL_BY_NAME.items():
             if k in low:
                 return n
     if typ == "jazzhat":
-        return 44 if stroke == "foot" else 42                     # pedal hi-hat / closed
+        return PEDAL_HAT if stroke == "foot" else 42              # pedal hi-hat / closed
+    if typ == "kithat" and inst.get("pedal"):
+        return PEDAL_HAT
     if typ == "jazzsnare":
         return {"xstick": 37, "rimshot": 40}.get(stroke, 38)     # side stick / (electric snare as rimshot) / snare
     if typ == "brushes":
@@ -186,7 +196,7 @@ def performance(P):
     sec_by = {s["name"]: s for s in sections}
     out = []
     for name, tr in P2["tracks"].items():
-        row = dict(name=name, notes=[], lyrics=[], skipped=None)
+        row = dict(name=name, notes=[], skipped=None)
         out.append(row)
         if tr.get("mute"):
             row["skipped"] = "muted"
@@ -234,15 +244,14 @@ def performance(P):
             vf = 1.0
             if typ == "brushes" and inst.get("stroke") == "sweep":
                 dur, vf = float(inst.get("beats", 1)) * 60.0 / P2["bpm"], 0.5
-            row["notes"] = [(e["t"], dur, row["note"], e["vel"] * vf) for e in evs]
+            row["notes"] = [(e["t"], dur, PEDAL_HAT if e.get("art") == "pedal" else row["note"], e["vel"] * vf)
+                            for e in evs]                     # pedal-hat steps (p/P): GM 44
         else:
             row["drum"] = False
             row["program"] = program_of(inst)
             notes = []
             for e in sorted(evs, key=lambda e: e["t"]):
                 notes += expand_note(e, typ, inst)
-                if "syl" in e and e["syl"]:
-                    row["lyrics"].append((e["t"], str(e["syl"])))
             if typ in I.MONO:  # monophonic: a note ends where the next begins (sax.py, mono_voice)
                 notes.sort(key=lambda n: n[0])
                 for i in range(len(notes) - 1):
@@ -374,8 +383,6 @@ def build(P, ppq=960):
             ev.append((b, 2, bytes([0x80 | ch, m, 0])))
             open_[m] = (a, b, len(ev) - 1)
             rng = [min(rng[0], m), max(rng[1], m)]
-        for t, syl in row["lyrics"]:
-            ev.append((clock.tick(t), 1, meta(0x05, syl.encode("utf-8"))))
         row["range"] = rng
         row["count"] = sum(1 for n in notes if 0 <= n[2] <= 127)
         row["end_s"] = max(t + d for t, d, m, v in notes)
@@ -413,8 +420,7 @@ def main():
         what = (f"drums ch10 note {r['note']}" if r["drum"] else
                 f"ch{r['channel']:<2} program {r['program']:<3} {nm(r['range'][0])}-{nm(r['range'][1])}")
         extra = f" (layer {r['layer']}; left out: {', '.join(r['layers_left_out'])})" if r.get("layer") else ""
-        lyr = f", {len(r['lyrics'])} syllables" if r["lyrics"] else ""
-        print(f"  {r['name']:<10} {r.get('type', ''):<11} {r['count']:>5} notes{lyr}  {what}{extra}")
+        print(f"  {r['name']:<10} {r.get('type', ''):<11} {r['count']:>5} notes  {what}{extra}")
 
 
 if __name__ == "__main__":

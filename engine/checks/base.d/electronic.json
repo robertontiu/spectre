@@ -1,0 +1,865 @@
+{
+ "_about": "Base entries of the checks in engine/checks/genre_electronic.py (techno, trance, psytrance, dubstep). Off here; engine/genres/<genre>/checks.json switches them on with the doc's thresholds. Sources and rules: docs/genres/<genre>/*.md 'Checks needed'. Three ids the dubstep docs name are registered in genre_popscore.py and only configured here: bass.sub_fundamental, palette.kick_sub_tuning and master.loud_section_lufs (its `band` form).",
+ "checks": {
+  "groove.tempo_constant": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {},
+   "source": "techno reference.md 'Characteristic imperfection' [S]; trance and psytrance [I] (long DJ tracks hold one tempo)",
+   "rules": [
+    "groove.techno.R2",
+    "form.techno.R5",
+    "groove.trance.R3",
+    "form.trance.R5",
+    "groove.psytrance.R4",
+    "form.psytrance.R5"
+   ],
+   "what": "one tempo: no arrangement entry, layer or tempo map changes the project bpm"
+  },
+  "groove.four_on_floor": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": "fill_bar_every",
+   "params": {
+    "fill_bar_every": 8
+   },
+   "source": "techno, trance, psytrance reference.md 'Configuration' / 1 [S]; the allowance for the last bar of an 8-bar phrase (a fill or stop) is hand-tuned",
+   "rules": [
+    "groove.techno.R1",
+    "groove.trance.R1",
+    "groove.psytrance.R1"
+   ],
+   "what": "every bar with a kick has kick onsets on all four quarters (the last bar of each 8-bar phrase may break it; 0 switches that off)"
+  },
+  "groove.kick_slot_clear": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": "max_share",
+   "params": {
+    "roles": [
+     "bass",
+     "upper-bass"
+    ],
+    "max_share": 0.0,
+    "ducked_ok": true
+   },
+   "source": "techno reference.md 'Sound design', trance 'Bass' [H], psytrance 1 [S]",
+   "rules": [
+    "groove.techno.R3",
+    "groove.trance.R2",
+    "groove.psytrance.R2"
+   ],
+   "what": "share of bass onsets on a kick onset (a sub ducked by the kick is exempt)"
+  },
+  "groove.bass_roll_accent": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "range": [
+     0.7,
+     0.9
+    ],
+    "share": 1.0
+   },
+   "source": "psytrance reference.md 2, 8 [S]; the window is hand-tuned",
+   "rules": [
+    "groove.psytrance.R3"
+   ],
+   "what": "in K-B-B-B beats: the first bass note's velocity over the mean of the next two"
+  },
+  "groove.halftime_backbeat": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": "share",
+   "params": {
+    "share": 0.85
+   },
+   "source": "dubstep shared core (reference.md); the share is hand-tuned",
+   "rules": [
+    "groove.dubstep.R1",
+    "holistic.dubstep.R1"
+   ],
+   "what": "share of drop bars (not marked halftime: false) with a snare or clap on beat 3 and none on 2 or 4"
+  },
+  "bass.sub_follows_riff": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": "share",
+   "params": {
+    "share": 0.9
+   },
+   "source": "dubstep Cymatics, EDMProd via reference.md; the share is hand-tuned",
+   "rules": [
+    "groove.dubstep.R3"
+   ],
+   "what": "share of sub onsets on a mid-bass onset of the same pitch class (sections marked sub_only exempt)"
+  },
+  "bass.rate_in_palette": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": "share",
+   "params": {
+    "share": 1.0
+   },
+   "source": "dubstep groove.md (consistency)",
+   "rules": [
+    "groove.dubstep.R4"
+   ],
+   "what": "each riff note's r=<rate> token is among the rates its sound declares (mod/lfo rates or `rates`)"
+  },
+  "bass.riff_gaps": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": "min_bars",
+   "params": {
+    "rest16": 2,
+    "min_bars": 4
+   },
+   "source": "dubstep groove.md; hand-tuned",
+   "rules": [
+    "groove.dubstep.R5"
+   ],
+   "what": "per 8-bar drop half: bars in which the mid-bass rests at least an 8th note (riddim long-loop drops exempt)"
+  },
+  "brief.strand_detail": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "details": {}
+   },
+   "source": "techno brief.md strand table and 'Two schools' (acid 130-150 [H]); trance brief.md strand table [M, S]",
+   "rules": [
+    "brief.techno.R1",
+    "brief.trance.R1"
+   ],
+   "what": "each `strand_detail` (a word or a list) is one of the genre's `details`, allowed in the brief's strand (`strands`, null = any) and, where the detail has its own `tempo`, the proposed tempo lies in it (a deviation entry for strand_detail waives the tempo)"
+  },
+  "brief.cut_length": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "cuts": {}
+   },
+   "source": "trance reference.md 'Configuration', 'Radio edit' [M, S]",
+   "rules": [
+    "brief.trance.R1",
+    "brief.trance.R2"
+   ],
+   "what": "`cut` (absent: extended) is one of the genre's `cuts`, and the proposed `length` lies in that cut's range (a deviation entry for length waives it)"
+  },
+  "brief.sub_root_range": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "range_hz": [
+     40,
+     60
+    ],
+    "tol_hz": 2.0
+   },
+   "source": "dubstep sub guides via reference.md 'Configuration'; E1-B1 is arithmetic on 40-60 Hz",
+   "rules": [
+    "brief.dubstep.R2"
+   ],
+   "what": "the proposed key's tonic, in octave 1 or 2, lies at 40-60 Hz"
+  },
+  "palette.kick_tuning": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "range_hz": [
+     45,
+     60
+    ],
+    "on": "root",
+    "per_section": false,
+    "cents": 35
+   },
+   "source": "techno reference.md 'Sound design' [S]; trance 'What this changes' [S, M]; psytrance 3 [S]; the 35-cent tolerance is hand-tuned",
+   "rules": [
+    "palette.techno.R1",
+    "harmony.techno.R2",
+    "palette.trance.R1",
+    "palette.psytrance.R1",
+    "harmony.psytrance.R2"
+   ],
+   "what": "the kick rendered alone: its body's fundamental in Hz, on a note, and its pitch class the key's root (on: scale for any scale tone)"
+  },
+  "palette.kick_length": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": "drop_db",
+   "params": {
+    "below_hz": 150,
+    "drop_db": 20
+   },
+   "source": "psytrance reference.md 1 [S]; 20 dB is hand-tuned",
+   "rules": [
+    "palette.psytrance.R1"
+   ],
+   "what": "the kick rendered alone: time for its band under 150 Hz to fall 20 dB, against an 8th note"
+  },
+  "palette.snare_body": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "range_hz": [
+     180,
+     250
+    ]
+   },
+   "source": "dubstep iZotope / Skrillex via reference.md",
+   "rules": [
+    "palette.dubstep.R6"
+   ],
+   "what": "the snare rendered alone: its strongest third-octave band below 1 kHz"
+  },
+  "clarity.sub_purity": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "above": 3,
+    "upto": 10,
+    "harm_db": 30,
+    "side_db": 30
+   },
+   "source": "dubstep palette.md (principle sourced; values hand-tuned)",
+   "rules": [
+    "palette.dubstep.R1",
+    "holistic.dubstep.R1"
+   ],
+   "what": "the sub rendered alone on its median note: harmonics above the 3rd and the side against the fundamental and the mid"
+  },
+  "palette.timbre_motion": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": "min_oct",
+   "params": {
+    "min_oct": 0.4
+   },
+   "source": "dubstep fitted references (0.69 against 0.2); the value is hand-tuned",
+   "rules": [
+    "palette.dubstep.R4"
+   ],
+   "what": "each mid-bass sound rendered alone for a beat: spectral-centroid travel in octaves"
+  },
+  "palette.mod_synced": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {},
+   "source": "dubstep MusicRadar, SOS, EDMProd via reference.md",
+   "rules": [
+    "palette.dubstep.R3"
+   ],
+   "what": "LFOs and looping envelopes on upper-bass sounds have note-value rates and retrigger per note (roughness modulators exempt)"
+  },
+  "palette.motion_declared": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "roles": [
+     "lead",
+     "pad"
+    ]
+   },
+   "source": "trance reference.md A",
+   "rules": [
+    "palette.trance.R3"
+   ],
+   "what": "each lead and pad track declares a moving parameter (drift, lfo, mod, vibrato, pwm...)"
+  },
+  "palette.sub_sources": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "max_sources": null,
+    "max_tracks": null,
+    "bass_hpf_max": null
+   },
+   "source": "techno reference.md 'The shared core' [S]; psytrance reference.md 3 [S]",
+   "rules": [
+    "palette.techno.R2",
+    "palette.psytrance.R2"
+   ],
+   "what": "sub sources (sub/808 tracks and rumble returns) sounding in one bar; the number of sub tracks; the bass's high-pass"
+  },
+  "palette.rumble_shape": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "lpf_hz": [
+     90,
+     800
+    ],
+    "hpf_hz": [
+     20,
+     30
+    ],
+    "min_duck_db": 12,
+    "under_kick_db": [
+     5,
+     10
+    ],
+    "measure": true
+   },
+   "source": "techno reference.md 'Sound design' [S]; the duck depth floor of 12 dB and the mid-beat window are hand-tuned",
+   "rules": [
+    "palette.techno.R3"
+   ],
+   "what": "each rumble return: a kick duck of at least min_duck_db and mono (error); low-pass, high-pass and its 30-150 Hz level half-way through the beat under the kick's (warn)"
+  },
+  "palette.bass_decay": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": "min_db",
+   "params": {
+    "min_db": 20
+   },
+   "source": "psytrance reference.md 2, 3 [S]; the value is hand-tuned",
+   "rules": [
+    "palette.psytrance.R3"
+   ],
+   "what": "the bass rendered alone playing B-B-B: level at each kick position under its peak in the beat before"
+  },
+  "melody.hook_length": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "motif_bars": [
+     1,
+     8
+    ],
+    "theme_bars": null
+   },
+   "source": "techno reference.md 'The shared core' [S]; psytrance reference.md 1, 4 [S] (hand-tuned)",
+   "rules": [
+    "melody.techno.R1",
+    "melody.psytrance.R1"
+   ],
+   "what": "each melody pattern's length in bars (the hook mark's pattern when declared); a theme's against theme_bars"
+  },
+  "melody.theme_length": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "bars": [
+     8,
+     16
+    ]
+   },
+   "source": "trance reference.md 'Configuration'; SOS 2009 [V]",
+   "rules": [
+    "melody.trance.R1"
+   ],
+   "what": "the theme pattern's length in bars, and a whole number of chord loops"
+  },
+  "melody.hook_ref": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {},
+   "source": "dubstep melody.md (this config)",
+   "rules": [
+    "melody.dubstep.R1"
+   ],
+   "what": "the melody layer names a groove track as the hook (hook_ref) or marks a theme as the hook"
+  },
+  "form.dj_ends": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "bars": [
+     16,
+     32
+    ],
+    "window_bars": 16,
+    "roles": [
+     "kick",
+     "sub",
+     "hats",
+     "perc"
+    ],
+    "intro_second_half_roles": [],
+    "dj": true,
+    "intro_max_bars": 8
+   },
+   "source": "techno reference.md 'Configuration' [S]; trance 'Configuration', 'Radio edit' [S]; psytrance reference.md 4 [S]",
+   "rules": [
+    "form.techno.R1",
+    "form.trance.R1",
+    "form.psytrance.R1"
+   ],
+   "what": "first and last section length; roles sounding in the first and last 16 bars (a radio cut: intro length only)"
+  },
+  "form.kick_presence": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": "breakdown_max_bars",
+   "params": {
+    "breakdown_max_bars": 32,
+    "stop_max_bars": 1
+   },
+   "source": "techno reference.md 'Configuration' [S]",
+   "rules": [
+    "form.techno.R2"
+   ],
+   "what": "runs of bars without the kick: inside a breakdown (bounded) or a stop of at most 1 bar"
+  },
+  "form.break_routine": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "breakdown_bars": [
+     16,
+     64
+    ],
+    "build_bars": null,
+    "drop_min_bars": null,
+    "drops": null,
+    "position": null,
+    "other_breaks_max": null,
+    "silent": [
+     "kick"
+    ],
+    "exempt_detail": []
+   },
+   "source": "trance reference.md 'Configuration' [S]; psytrance bonedo.de 4 [V] (window hand-tuned)",
+   "rules": [
+    "form.trance.R2",
+    "form.psytrance.R2"
+   ],
+   "what": "the big breakdown's length, position and silence of the kick (and bass); the build and drop after it; the drop count; other breaks"
+  },
+  "form.radio_shape": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "first_drop_s": [
+     40,
+     65
+    ],
+    "drops": 2,
+    "breakdowns": 1
+   },
+   "source": "trance reference.md 'Radio edit' [H, derived]",
+   "rules": [
+    "form.trance.R3"
+   ],
+   "what": "radio cut only: the first drop's start time; the number of drops and breakdowns"
+  },
+  "form.drops": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "min": 2,
+    "bars": [
+     16,
+     32
+    ],
+    "half": 8,
+    "first_bar": [
+     17,
+     49
+    ],
+    "merge_adjacent": false
+   },
+   "source": "dubstep reference.md; the window is hand-tuned",
+   "rules": [
+    "form.dubstep.R2"
+   ],
+   "what": "number of drop sections and their lengths in 8-bar halves (error); the first drop's start bar (warn)"
+  },
+  "form.second_drop_differs": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": "max_same",
+   "params": {
+    "max_same": 0.5
+   },
+   "source": "dubstep Cymatics; the value is hand-tuned",
+   "rules": [
+    "form.dubstep.R3"
+   ],
+   "what": "share of drop 2's bars (drums and bass) equal to drop 1's, unless drop 2 adds a voice or kit"
+  },
+  "detail.build_gap": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "beats": [
+     2,
+     8
+    ],
+    "freeze_max_beats": null
+   },
+   "source": "trance reference.md 'Radio edit' [S]; psytrance reference.md 4 [S]; limits hand-tuned",
+   "rules": [
+    "detail.trance.R1",
+    "detail.psytrance.R1",
+    "detail.psytrance.R2",
+    "form.psytrance.R3"
+   ],
+   "what": "beats without the kick before each drop that follows a build or breakdown (a drop marked widening is exempt); with `freeze_max_beats`, every freeze or stop inside a drop block (all tracks resting, the kick missing whole beats, a declared `freeze` of N beats, a drop's exit cut not into another drop) lasts at most that many beats; a silence running into the next drop is the cliff, not a freeze"
+  },
+  "detail.predrop_gap": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": "min_db",
+   "params": {
+    "band_hz": [
+     30,
+     120
+    ],
+    "min_db": 12
+   },
+   "source": "dubstep docs/steps/SOURCES.md S3, session 017; values hand-tuned",
+   "rules": [
+    "detail.dubstep.R1",
+    "holistic.dubstep.R1"
+   ],
+   "what": "premaster 30-120 Hz level in the beat before each drop under the drop's first bar (drops marked cut_in exempt)"
+  },
+  "detail.drop_impact": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "band_hz": [
+     50,
+     500
+    ],
+    "tol_db": 0.0
+   },
+   "source": "dubstep fitted references; hand-tuned",
+   "rules": [
+    "detail.dubstep.R2"
+   ],
+   "what": "premaster 50-500 Hz level of each drop's first beat against the drop's mean"
+  },
+  "detail.long_loop_motion": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "cutoff_oct": 0.5,
+    "rel": 0.1
+   },
+   "source": "dubstep Futureproof via reference.md",
+   "rules": [
+    "detail.dubstep.R4"
+   ],
+   "what": "a drop marked loop: long automates a bass parameter across it"
+  },
+  "events.full_stops": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": "max",
+   "params": {
+    "max": 3,
+    "min_beats": 1
+   },
+   "source": "techno detail.md; hand-tuned",
+   "rules": [
+    "detail.techno.R2"
+   ],
+   "what": "count of spans of a beat or more where nothing is written (and all-track exit cuts)"
+  },
+  "events.no_freeze": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": "min",
+   "params": {
+    "min": 1
+   },
+   "source": "techno docs/steps/SOURCES.md 4c (the listen --events flag), calibrated",
+   "rules": [
+    "detail.techno.R1",
+    "form.techno.R4"
+   ],
+   "what": "freezes or kick stops heard by listen --events"
+  },
+  "parts.drop_clearance": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": "min_db",
+   "params": {
+    "band_hz": [
+     100,
+     1000
+    ],
+    "min_db": 12,
+    "max_drops": 2
+   },
+   "source": "dubstep reference.md; the value is hand-tuned",
+   "rules": [
+    "parts.dubstep.R1"
+   ],
+   "what": "each parts-layer stem against the mid-bass stems at 100 Hz-1 kHz in the drops"
+  },
+  "performance.grid_locked": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "max_ms": {
+     "*": 1.0
+    }
+   },
+   "source": "techno reference.md 'Characteristic imperfection' [S]; trance 'Tempo and groove'; psytrance reference.md 1, 3 [S]",
+   "rules": [
+    "performance.techno.R2",
+    "performance.trance.R1",
+    "performance.psytrance.R2"
+   ],
+   "what": "largest timing offset of the performance against the written grid, per track, against a limit per role ('*' for the rest; null to exempt)"
+  },
+  "performance.ride_coverage": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "sections": [
+     "main",
+     "drive",
+     "drop"
+    ],
+    "block_bars": 16,
+    "cutoff_oct": 0.5,
+    "rel": 0.1,
+    "owners": []
+   },
+   "source": "techno reference.md 'Configuration' [S]; psytrance reference.md 4 [S]; thresholds hand-tuned",
+   "rules": [
+    "performance.techno.R1",
+    "performance.psytrance.R1"
+   ],
+   "what": "per 16-bar block of the main sections: a lead, sub or rumble parameter automated by at least 0.5 octave (cutoff) or 10%"
+  },
+  "performance.statement_contrast": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": "min",
+   "params": {
+    "min": 2,
+    "octave": 11,
+    "cutoff_oct": 0.5,
+    "level_db": 3,
+    "gate_ratio": 1.5
+   },
+   "source": "trance performance.md; hand-tuned",
+   "rules": [
+    "performance.trance.R2"
+   ],
+   "what": "the lead's breakdown statement against its drop statement: how many of octave, cutoff, level, layers, gate differ"
+  },
+  "mix.foundation_leads": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "leaders": [
+     [
+      "kick"
+     ]
+    ],
+    "sections": [
+     "main",
+     "drive",
+     "drop"
+    ],
+    "under_mix_db": null
+   },
+   "source": "techno reference.md 'Sound design' [S] (window hand-tuned); psytrance reference.md 3 [S]",
+   "rules": [
+    "mix.techno.R1",
+    "mix.psytrance.R1"
+   ],
+   "what": "per main section: the leader roles' stems are the loudest; the first leader's level under the mix total"
+  },
+  "mix.sidechain_present": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "roles": [
+     "bass",
+     "pad",
+     "keys"
+    ],
+    "returns": false,
+    "bass_band_only": false
+   },
+   "source": "trance reference.md 'Bass' [S]; psytrance reference.md 2 [S]",
+   "rules": [
+    "mix.trance.R2",
+    "mix.psytrance.R4"
+   ],
+   "what": "tracks of the roles (or their buses) carry a kick-keyed duck; returns too when asked; the bass none or band-limited when asked"
+  },
+  "mix.clap_level": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "under_db": [
+     6,
+     10
+    ]
+   },
+   "source": "trance reference.md 'Claps in trance'; owner verdict",
+   "rules": [
+    "mix.trance.R1"
+   ],
+   "what": "in the loudest section: the clap's peak under the kick's (error if above it, warn outside the window)"
+  },
+  "mix.drive_in_mix": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "aim": null,
+    "integrated": -11.0,
+    "window_s": 120,
+    "max_lu": 3
+   },
+   "source": "techno reference.md 'Configuration' [S]; the 3 LU window is hand-tuned",
+   "rules": [
+    "mix.techno.R4"
+   ],
+   "what": "a clip or saturation stage on the kick or its bus; the premaster's loudest 120 s (the window master.loud_section measures the aim in), level matched to the strand's integrated master, within 3 LU of the loud-section aim"
+  },
+  "mix.premaster_density": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": "min_lufs",
+   "params": {
+    "min_lufs": -10
+   },
+   "source": "dubstep engine test; hand-tuned",
+   "rules": [
+    "mix.dubstep.R3"
+   ],
+   "what": "clip or saturation on the drums and the bass; the loudest drop's short-term maximum on the premaster at -1 dBTP"
+  },
+  "mix.sub_duck": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "min_db": 6,
+    "recovery_ms": [
+     200,
+     400
+    ]
+   },
+   "source": "dubstep Mixgraph; depth hand-tuned",
+   "rules": [
+    "mix.dubstep.R2"
+   ],
+   "what": "the sub's sidechain from kick and snare: depth and recovery to -1 dB (scaled by tempo from 140), or the sub silent at their hits"
+  },
+  "mix.width_by_band": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": "min_db",
+   "params": {
+    "below_hz": 150,
+    "min_db": 20
+   },
+   "source": "dubstep fitted references; hand-tuned",
+   "rules": [
+    "mix.dubstep.R4"
+   ],
+   "what": "premaster side under mid below 150 Hz"
+  },
+  "master.loud_section": {
+   "steps": [],
+   "severity": "off",
+   "genre_check": true,
+   "primary": null,
+   "params": {
+    "band": [
+     -9.5,
+     -8.0
+    ],
+    "ceiling": null,
+    "above_error": false,
+    "window_s": 120,
+    "enforce": true
+   },
+   "source": "techno reference.md 'Configuration' [M]; trance reference.md J [M]; psytrance reference.md 6 [M]; band edges hand-tuned",
+   "rules": [
+    "master.techno.R1",
+    "master.trance.R1",
+    "master.psytrance.R1"
+   ],
+   "what": "integrated loudness of the master's loudest 120 s window against the strand's band (warn; error above `ceiling`)"
+  }
+ }
+}

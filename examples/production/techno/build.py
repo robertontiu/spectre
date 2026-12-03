@@ -85,7 +85,7 @@ def case_rumble():
 def case_hardkick():
     A = proj({"kick": copy.deepcopy(OLD_KICK), **copy.deepcopy(HATS_NEW)}, {"k": {"kick": FOUR, **HATPAT}}, 8)
     B = proj({"kick": copy.deepcopy(NEW_KICK), **copy.deepcopy(HATS_NEW)}, {"k": {"kick": FOUR, **HATPAT}}, 8)
-    return A, B, ["kick"], "the hard kick: kicksub + kickpunch + kickclick through asym, hard clip and transient (TECHNO.md's workaround) against `hardkick`"
+    return A, B, ["kick"], "the hard kick: kicksub + kickpunch + kickclick through asym, hard clip and transient (the techno research's workaround) against `hardkick`"
 
 
 def case_kick909():
