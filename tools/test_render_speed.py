@@ -231,3 +231,16 @@ def test_patched_render_path_stays_serial(monkeypatch):
     assert ST.render_workers(8) == 4
     monkeypatch.setitem(I.POST, "eguitar", lambda p, x: x)
     assert ST.render_workers(8) == 1
+
+
+def test_disk_floor_eviction_is_reported(tmp_path):
+    """A disk below the free floor (another cache or session filled it) makes evict() delete what the render just
+    stored; the summary must say so, not show a silent "0 reused" on the next render (030 benchmark, 2026-12-03)."""
+    C = SC.StemCache(str(tmp_path), min_sec=0, min_free_gb=1e9)  # a floor no disk meets
+    C.put("ab" + "0" * 62, {"x": np.zeros(1000, np.float32)}, {"k": 1})
+    assert C.evict() > 0 and C.floor_short
+    assert "free floor" in C.summary() and "SPECTRE_STEM_CACHE_MIN_FREE_GB" in C.summary()
+    ok = SC.StemCache(str(tmp_path), min_sec=0, min_free_gb=0)
+    ok.put("ab" + "1" * 62, {"x": np.zeros(1000, np.float32)}, {"k": 1})
+    ok.evict()
+    assert not ok.floor_short and "free floor" not in ok.summary()

@@ -267,6 +267,7 @@ class StemCache:
         self.cap = int(cap_gb * 1e9)
         self.min_free = int(min_free_gb * 1e9)
         self.hits, self.misses, self.written = [], [], 0
+        self.evicted, self.floor_short = 0, False
         os.makedirs(self.path, exist_ok=True)
 
     def _f(self, key):
@@ -341,6 +342,10 @@ class StemCache:
                 freed += size
             except OSError:
                 pass
+        self.evicted += freed
+        # the floor still not met with the cache emptied (another cache or session filled the disk): nothing this
+        # render stored stays, so the next render rebuilds every stage; summary() says so instead of a silent miss
+        self.floor_short = free is not None and free + freed < self.min_free
         return freed
 
     def summary(self):
@@ -349,4 +354,7 @@ class StemCache:
         bus = [h for h in self.hits if h[0] == "bus"]
         return (f"stem cache: {len(tr)} track(s) whole, {len(ins)} instrument stage(s)"
                 + (f" and {len(bus)} bus(es)" if bus else "") + f" reused, "
-                f"{len(self.misses)} stage(s) rendered ({self.path})")
+                f"{len(self.misses)} stage(s) rendered ({self.path})"
+                + (f"; disk below the {self.min_free / 1e9:g} GB free floor, so {self.evicted / 1e6:.0f} MB of entries "
+                   "were deleted and the next render reuses nothing: free disk space or lower "
+                   "SPECTRE_STEM_CACHE_MIN_FREE_GB" if self.floor_short else ""))
