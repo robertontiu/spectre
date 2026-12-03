@@ -1637,6 +1637,92 @@ def _section_moves(P, name, st, sec_by_name, whole, total_n, beat):
     return st
 
 
+class _CutSends:
+    """One group of exit cuts (retro 031 G20): the tracks and buses a cut names (`"tracks": [...]` or "all") and its
+    holes (timeline samples, as _section_moves gates them). The render sums what those sources send into separate
+    buffers; from each hole's start each return plays without what they sent before the hole: wet(all) minus
+    wet(their sends up to the hole), through the cut's 12 ms fade (exact for a linear return; before the hole nothing
+    changes; what they send after the hole sounds). A cut with `"tails": true` keeps the tails."""
+
+    def __init__(self, names, holes):
+        self.names, self.holes, self.buf = names, holes, {}
+
+    def has(self, name):
+        return self.names == "all" or name in self.names
+
+    def add(self, which, x):
+        if np.any(x):
+            if which in self.buf:
+                self.buf[which] += x
+            else:
+                self.buf[which] = x.copy()
+
+
+def _cut_groups(P, sec_by_name, beat):
+    """The exit cuts whose sends stop with them, grouped by the tracks they name -> [_CutSends]."""
+    groups = {}
+    for sec in P["arrangement"]:
+        cut = (sec.get("exit") or {}).get("cut")
+        if not cut or cut.get("tails"):
+            continue
+        S = sec_by_name[sec["name"]]
+        b = int(S["end"] * SR)
+        tr = cut.get("tracks")
+        key = "all" if tr in ("all", ["all"]) else frozenset(tr or [])
+        groups.setdefault(key, []).append((b - int(cut["beats"] * S.get("beat_end", beat) * SR), b))
+    return [_CutSends(k, v) for k, v in groups.items()]
+
+
+def _uncut(wet, which, proc, groups, n, A):
+    """A return's output without the cut sources' tails (_CutSends): for each hole, what they sent since the previous
+    hole, through the return (`proc`), is taken out from the hole's start on (the cut's fade, then for good: a tail
+    does not come back after the hole). `which` names the input buffer, A the render's first sample on the
+    timeline."""
+    for g in groups:
+        xg = g.buf.get(which)
+        if xg is None:
+            continue
+        prev = 0
+        for a, b in sorted(g.holes):
+            a, b = a - A, b - A
+            lo, hi, prev = max(prev, 0), min(b, n), b
+            if a >= n:
+                break
+            if hi <= lo or not np.any(xg[:, lo:hi]):
+                continue
+            seg = np.zeros_like(xg)
+            seg[:, lo:hi] = xg[:, lo:hi]
+            gone = 1 - fade_gate(n, [(a, n)])
+            s0 = int(np.flatnonzero(gone > 0)[0]) if np.any(gone > 0) else n
+            if s0 >= n:
+                continue
+            wc = proc(seg)
+            wet = np.array(wet, copy=True)
+            wet[:, s0:] = wet[:, s0:] - wc[:, s0:] * gone[s0:]
+    return wet
+
+
+def _sends_with_cuts(sends, name, groups, rev_bus, del_bus, returns_in):
+    """Run a source's sends (`sends(rev, delay, returns)` adds into them) into the render's buses, and, when an exit
+    cut names the source, into that cut's buffers too (_CutSends). The buses get the same sums either way."""
+    mine = [g for g in groups if g.has(name)]
+    if not mine:
+        sends(rev_bus, del_bus, returns_in)
+        return
+    t_rev, t_del = np.zeros_like(rev_bus), np.zeros_like(del_bus)
+    t_ret = {r: np.zeros_like(x) for r, x in returns_in.items()}
+    sends(t_rev, t_del, t_ret)
+    rev_bus += t_rev
+    del_bus += t_del
+    for r, x in t_ret.items():
+        returns_in[r] += x
+    for g in mine:
+        g.add("(reverb)", t_rev)
+        g.add("(delay)", t_del)
+        for r, x in t_ret.items():
+            g.add(r, x)
+
+
 def _send_rides(P, name, sec_by_name, total_n, beat):
     """Section automation of a track's (or bus's) named sends: `"auto": {"<track>": {"sends": {"<return>": v}}}` in
     a section, v a number (the send for the whole section) or a list of [from beat, to beat, amount] windows counted
@@ -2140,6 +2226,7 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
     stems_rms = {}
     beat = 60.0 / P["bpm"]
     sec_by_name = {s["name"]: s for s in sections}
+    cut_sends = _cut_groups(P, sec_by_name, beat) if not solo else []
     out_sections = sections
     if sec_out:
         out_sections = [dict(S, start=S["start"] - sec_out["t0"], end=S["end"] - sec_out["t0"]) for S in sections]
@@ -2198,15 +2285,17 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
             st = _section_moves(P, name, st, sec_by_name, whole, total_n, beat)
             if sec_out:  # from here on, the span and its rolls
                 st = np.ascontiguousarray(st[:, A:B])
-            pd_n = int(tr.get("reverb_predelay_ms", 0) / 1000 * SR)  # the reverb hears this track later
-            if pd_n > 0 and tr.get("send_reverb", 0):
-                rev_bus[:, pd_n:] += st[:, :-pd_n] * tr["send_reverb"]
-            else:
-                rev_bus += st * tr.get("send_reverb", 0)
-            del_bus += st * tr.get("send_delay", 0)
-            rides = {k: v[A:B] for k, v in _send_rides(P, name, sec_by_name, total_n, beat).items()}
-            if tr.get("sends") or rides:
-                _named_sends(MB.predelay(st, tr.get("reverb_predelay_ms", 0)), tr, returns_in, dn_n, rides)
+            def track_sends(rev_bus, del_bus, returns_in):
+                pd_n = int(tr.get("reverb_predelay_ms", 0) / 1000 * SR)  # the reverb hears this track later
+                if pd_n > 0 and tr.get("send_reverb", 0):
+                    rev_bus[:, pd_n:] += st[:, :-pd_n] * tr["send_reverb"]
+                else:
+                    rev_bus += st * tr.get("send_reverb", 0)
+                del_bus += st * tr.get("send_delay", 0)
+                rides = {k: v[A:B] for k, v in _send_rides(P, name, sec_by_name, total_n, beat).items()}
+                if tr.get("sends") or rides:
+                    _named_sends(MB.predelay(st, tr.get("reverb_predelay_ms", 0)), tr, returns_in, dn_n, rides)
+            _sends_with_cuts(track_sends, name, cut_sends, rev_bus, del_bus, returns_in)
             if tr.get("bus"):  # a group bus: summed there, processed after every track
                 if tr["bus"] not in bus_in:
                     raise ValueError(f'track "{name}" routes to unknown bus "{tr["bus"]}" (define it in "buses")')
@@ -2246,11 +2335,14 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
             else:
                 st = _sidechain(st, sc, events, total_n)
         st = _section_moves(P, bname, st, sec_dn, whole_dn, dn_n, beat)
-        rev_bus += st * B.get("send_reverb", 0)
-        del_bus += st * B.get("send_delay", 0)
-        rides = {k: v[A:B] for k, v in _send_rides(P, bname, sec_by_name, total_n, beat).items()}
-        if B.get("sends") or rides:
-            _named_sends(st, B, returns_in, dn_n, rides)
+
+        def bus_sends(rev_bus, del_bus, returns_in):
+            rev_bus += st * B.get("send_reverb", 0)
+            del_bus += st * B.get("send_delay", 0)
+            rides = {k: v[A:B] for k, v in _send_rides(P, bname, sec_by_name, total_n, beat).items()}
+            if B.get("sends") or rides:
+                _named_sends(st, B, returns_in, dn_n, rides)
+        _sends_with_cuts(bus_sends, bname, cut_sends, rev_bus, del_bus, returns_in)
         meter_.add("buses", bname, st, gate=True)
         if B.get("bus"):
             bus_in[B["bus"]] += st
@@ -2311,38 +2403,41 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
         extra = ("fx", "duck", "predelay_ms", "hpf", "pingpong", "offset_ms", "width")
         if np.any(rev_bus):
             if any(k in rv for k in extra):  # opt-in return processing on the shared reverb
-                wet = _process_return("reverb", dict(rv, type="reverb"), rev_bus, beat, duck_env)
-                mix += wet
-                meter_.add("returns", "(reverb)", wet, gate=True)
-                if stem_hook is not None:
-                    stem_hook("(reverb)", wet)
+                def rev_proc(x):
+                    return _process_return("reverb", dict(rv, type="reverb"), x, beat, duck_env)
             else:
-                wet = pb.Pedalboard([pb.HighpassFilter(250), pb.Reverb(rv.get("size", 0.75), rv.get("damping", 0.55), 1.0, 0.0, 1.0),
-                                     pb.LowpassFilter(rv.get("lpf", 7000))])(rev_bus, SR)
-                mix += wet * db(rv.get("return_db", -4))
-                meter_.add("returns", "(reverb)", wet * db(rv.get("return_db", -4)), gate=True)
-                if stem_hook is not None:
-                    stem_hook("(reverb)", wet * db(rv.get("return_db", -4)))
+                def rev_proc(x):
+                    return pb.Pedalboard([pb.HighpassFilter(250), pb.Reverb(rv.get("size", 0.75), rv.get("damping", 0.55),
+                                                                            1.0, 0.0, 1.0),
+                                          pb.LowpassFilter(rv.get("lpf", 7000))])(x, SR) * db(rv.get("return_db", -4))
+            wet = _uncut(rev_proc(rev_bus), "(reverb)", rev_proc, cut_sends, dn_n, A)
+            mix += wet
+            meter_.add("returns", "(reverb)", wet, gate=True)
+            if stem_hook is not None:
+                stem_hook("(reverb)", wet)
         if np.any(del_bus):
             if any(k in dl for k in extra):
-                wet = _process_return("delay", dict(dl, type="delay", return_db=dl.get("return_db", -6)), del_bus, beat,
-                                      duck_env)
-                mix += wet
-                meter_.add("returns", "(delay)", wet, gate=True)
-                if stem_hook is not None:
-                    stem_hook("(delay)", wet)
+                def del_proc(x):
+                    return _process_return("delay", dict(dl, type="delay", return_db=dl.get("return_db", -6)), x, beat,
+                                           duck_env)
             else:
-                wet = pb.Pedalboard([pb.HighpassFilter(300), pb.Delay(dl.get("beats", 0.75) * beat, dl.get("feedback", 0.35), 1.0),
-                                     pb.LowpassFilter(dl.get("lpf", 3500))])(del_bus, SR)
-                mix += wet * db(dl.get("return_db", -6))
-                meter_.add("returns", "(delay)", wet * db(dl.get("return_db", -6)), gate=True)
-                if stem_hook is not None:
-                    stem_hook("(delay)", wet * db(dl.get("return_db", -6)))
+                def del_proc(x):
+                    return pb.Pedalboard([pb.HighpassFilter(300), pb.Delay(dl.get("beats", 0.75) * beat,
+                                                                           dl.get("feedback", 0.35), 1.0),
+                                          pb.LowpassFilter(dl.get("lpf", 3500))])(x, SR) * db(dl.get("return_db", -6))
+            wet = _uncut(del_proc(del_bus), "(delay)", del_proc, cut_sends, dn_n, A)
+            mix += wet
+            meter_.add("returns", "(delay)", wet, gate=True)
+            if stem_hook is not None:
+                stem_hook("(delay)", wet)
         for rn, cfg in returns_cfg.items():  # named returns (mix.returns)
             if np.any(returns_in[rn]):
-                wet = _process_return(rn, cfg, returns_in[rn], beat, duck_env)
-                if any(f"return:{rn}" in (sec.get("auto") or {}) for sec in P["arrangement"]):
-                    wet = _return_moves(P, rn, wet, sec_dn, dn_n)
+                def ret_proc(x, rn=rn, cfg=cfg):
+                    wet = _process_return(rn, cfg, x, beat, duck_env)
+                    if any(f"return:{rn}" in (sec.get("auto") or {}) for sec in P["arrangement"]):
+                        wet = _return_moves(P, rn, wet, sec_dn, dn_n)
+                    return wet
+                wet = _uncut(ret_proc(returns_in[rn]), rn, ret_proc, cut_sends, dn_n, A)
                 mix += wet
                 meter_.add("returns", f"({rn})", wet, gate=True)
                 if stem_hook is not None:

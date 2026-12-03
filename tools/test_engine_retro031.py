@@ -7,7 +7,7 @@ G15 the pedal-hat step (`p`/`P` in a hat track's step string: GM 44).
 G19 the velocity map (`{"type": "velocity"}`): a sustained, driven lead keeps its touch.
 G20 an exit cut silences the cut tracks' sends for its length (`"tails": true` keeps them).
 
-Every test renders a few bars of a tiny project (no bank instruments, no stem cache).
+Every test renders a few bars of a tiny project (no bank instruments; renders here pass no stem cache).
 Run: python3 -m pytest -q tools/test_engine_retro031.py"""
 import json
 import os
@@ -20,7 +20,6 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "engine"))
-os.environ["SPECTRE_STEM_CACHE"] = "0"
 import studio as ST  # noqa: E402
 
 SR = ST.SR
@@ -224,3 +223,52 @@ def test_g15_pedal_hat_on_a_bank_kit_plays_its_pedal_articulation():
     assert ons == [BK.note_number("F#2"), BK.note_number("G#2")]
     with pytest.raises(ValueError):
         BK.messages("kick", {"def": "k", "piece": "kick"}, d, evs, 120, SR, kit=True)
+
+
+# ------------------------------------------------------------------ G20: an exit cut stops the cut tracks' tails
+
+def _cut_project(cut, shared=False):
+    """An organ holding a chord through section a (4 bars at 120) into a long reverb (named return "hall" or the
+    shared reverb, pedalboard size 0.9), a one-beat exit cut at a's end; b is empty (the hole and after read the
+    returns only)."""
+    tr = {"inst": {"type": "organ"}, "role": "organ"}
+    tr.update({"send_reverb": 0.6} if shared else {"sends": {"hall": 0.6}})
+    P = {"bpm": 120, "seed": 4, "seeds": "per-track", "tracks": {"organ": tr},
+         "patterns": {"hold": {"bars": 4, "organ": "0:A4:60 0:C5:60 0:E5:60"}},
+         "arrangement": [{"name": "a", "bars": 4, "play": ["hold"], "exit": {"cut": cut}},
+                         {"name": "b", "bars": 2, "play": []}],
+         "mix": {"returns": {"hall": {"type": "reverb", "size": 0.9}}, "reverb": {"size": 0.9}}}
+    got = {}
+    mix, _ = _render(P, quick_master=False, stem_hook=lambda n, x: got.setdefault(n, x.copy()))
+    return mix, got["(reverb)" if shared else "(hall)"]
+
+
+@pytest.mark.parametrize("shared", [False, True])
+def test_g20_cut_stops_the_reverb_tail(shared):
+    end = 8.0                                            # a's end: 4 bars at 120
+    hole = slice(int((end - 0.5 + 0.03) * SR), int((end - 0.03) * SR))
+    before = slice(int((end - 1.5) * SR), int((end - 0.6) * SR))
+    mix, wet = _cut_project({"tracks": ["organ"], "beats": 1}, shared)
+    mix_t, wet_t = _cut_project({"tracks": ["organ"], "beats": 1, "tails": True}, shared)
+    ring = _rms_db(wet_t[:, before]) - _rms_db(wet_t[:, hole])
+    assert ring < 15, ring                               # with tails the reverb rings on into the hole
+    down = _rms_db(wet[:, before]) - _rms_db(wet[:, hole])
+    assert down >= 40, down                              # the cut: at least 40 dB down in the hole
+    assert _rms_db(mix[:, before]) - _rms_db(mix[:, hole]) >= 40
+    after = slice(int((end + 0.05) * SR), int((end + 1.0) * SR))   # and the tail does not come back after the hole
+    assert _rms_db(wet_t[:, after]) - _rms_db(wet[:, after]) >= 40
+    # before the hole (and its 12 ms fade) nothing changes
+    a = int((end - 0.5 - 0.013) * SR)
+    assert np.array_equal(mix[:, :a], mix_t[:, :a])
+    assert np.array_equal(wet[:, :a], wet_t[:, :a])
+
+
+def test_g20_cut_groups():
+    P = {"arrangement": [{"name": "a", "exit": {"cut": {"tracks": ["x"], "beats": 1}}},
+                         {"name": "b", "exit": {"cut": {"tracks": "all", "beats": 2}}},
+                         {"name": "c", "exit": {"cut": {"tracks": ["x"], "beats": 1, "tails": True}}}]}
+    sec = {"a": {"end": 2.0}, "b": {"end": 4.0}, "c": {"end": 6.0}}
+    g = ST._cut_groups(P, sec, 0.5)
+    assert [(x.names, x.holes) for x in g] == [(frozenset({"x"}), [(int(1.5 * SR), 2 * SR)]),
+                                              ("all", [(3 * SR, 4 * SR)])]
+    assert g[1].has("anything") and not g[0].has("y")
