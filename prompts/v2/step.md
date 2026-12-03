@@ -41,6 +41,7 @@ You may **request** that an earlier unit re-run, rarely, when your rules cannot 
 - Each request is an edge in the track's reopen graph. A cycle, the same pair twice, or the fifth request goes to the genre tie-breaker or the resolver, whose ruling binds.
 - If the pack says you have no enqueue rights (the holistic pass; a unit a ruling involved), write the disagreement as an **open item** in your ledger block instead. It stays visible; it does not reopen the loop.
 - A unit that has not run yet is not a target: it will read your ledger block. Pass the point on as an open item.
+- **A failing check whose fix is a later unit's** (one that has not run and runs the same check): step-end then says so and names that unit. Name it in your report ("defer <check> to <unit>"); the orchestrator closes the step with `step-end --defer <unit>`, and the failure becomes that unit's open item. Fix what is yours first: a deferral is for a fix your layers cannot make.
 
 ## Lead mode
 

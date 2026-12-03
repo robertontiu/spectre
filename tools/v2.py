@@ -272,6 +272,11 @@ def cmd_step_end(a):
         print(f"step {r['unit']}: deferred to {r['deferred']}, closed without passing (an open item there; it runs "
               "the same checks)")
         return 0
+    if not r["ok"] and r.get("defer_to"):
+        print(f"step {r['unit']}: failed, still open: every failure is a check {r['defer_to']} (not run yet) also "
+              f"runs. If the fix is {r['defer_to']}'s, close with step-end --defer {r['defer_to']} (an open item "
+              "there); else fix and step-end again, or --abort")
+        return 1
     print(f"step {r['unit']}: {'passed, closed' if r['ok'] else 'failed, still open (fix and step-end again, or --abort)'}")
     return 0 if r["ok"] else 1
 

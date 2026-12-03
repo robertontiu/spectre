@@ -590,6 +590,9 @@ def step_end(sdir, allow=(),tokens_in=None, tokens_out=None, cost_usd=None, note
             rep["deferred"] = defer
             rep["warnings"].append(f"deferred to {defer}: it has not run yet, runs these checks too and must pass "
                                    "them; the failures are its open item")
+    if not rep["ok"] and not handed and not capped and not deferred and n_before_checks == 0:
+        # a failure --defer would close: name the unit and the flag in the message (031 retro G3)
+        rep["defer_to"] = deferrable_to(sdir, st, wf, cur["unit"], rep, n_before_checks)
     result = ("pass" if rep["ok"] else "handed_off" if handed else "capped" if capped else "deferred" if deferred
               else "fail")
     SC.add(S, kind="step", role="creative", result=result, note=note, tokens_in=tokens_in,
@@ -606,6 +609,21 @@ def step_end(sdir, allow=(),tokens_in=None, tokens_out=None, cost_usd=None, note
             shutil.rmtree(last)
         shutil.move(P["snap"], last)
     return rep
+
+
+def deferrable_to(sdir, st, wf, unit, rep, n_before_checks=0):
+    """The nearest later unit, not yet run in this pass, that runs every failing check of `unit` (what
+    `step-end --defer` would accept), or None."""
+    ids = W.unit_ids(wf)
+    if unit not in ids:
+        return None
+    for target in ids[ids.index(unit) + 1:]:
+        try:
+            if _defer_refused(sdir, st, wf, unit, target, rep, n_before_checks) is None:
+                return target
+        except Exception:   # a broken config never blocks the message
+            return None
+    return None
 
 
 def _defer_refused(sdir, st, wf, unit, target, rep, n_before_checks):

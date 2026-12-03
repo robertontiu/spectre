@@ -1691,3 +1691,43 @@ def test_defer_refused_for_a_non_check_failure():
     finally:
         SS.run_checks = real
         s.close()
+
+
+def _cli():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("v2cli_test", os.path.join(ROOT, "tools", "v2.py"))
+    cli = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cli)
+    return cli
+
+
+def test_failing_step_end_names_the_unit_it_could_defer_to(capsys):
+    """031 retro G3: --defer existed but nothing offered it. A step-end whose only failure is a check a later, not yet
+    run unit also runs names that unit and the flag; one with a non-check failure does not."""
+    cli = _cli()
+    real = SS.run_checks
+
+    def fake(sdir, unit, wf, layers, S, base, rep, audio=True):
+        rep["failures"].append("ring.tone: fail, 2 against 0; 391.6 Hz G4")
+        rep.setdefault("failed_checks", []).append("ring.tone")
+        return {}
+
+    SS.run_checks = fake
+    s = _Sess()
+    try:
+        s.through("melody")
+        SS.step_begin(s.sdir, "form")
+        rep = SS.step_end(s.sdir)   # no ledger block: not deferrable
+        assert not rep["ok"] and not rep.get("defer_to"), rep
+        L = LG.load(os.path.join(s.sdir, "ledger.json"))
+        LG.append(L, LG.new_block(L, "form", "form", "fable", 1, ["x"], [], [], {"version": "v001", "readout": "-"},
+                                  layers={}))
+        LG.save(os.path.join(s.sdir, "ledger.json"), L)
+        capsys.readouterr()
+        rc = cli.main(["step-end", s.sdir])
+        out = capsys.readouterr().out
+        assert rc == 1 and SS.load_state(s.sdir)["current"], out
+        assert "step-end --defer groove" in out, out   # the nearest later unit that runs ring.tone
+    finally:
+        SS.run_checks = real
+        s.close()
