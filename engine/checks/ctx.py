@@ -721,8 +721,11 @@ class Ctx:
         if not r:
             return None
         wav = wav or r["wav"]
-        tag = mode + ("_" + os.path.basename(wav).split(".", 1)[1].replace(".", "_") if wav != r["wav"] else "") + \
-            "".join(x.strip("-") for x in extra)
+        ex = "".join(x.strip("-") for x in extra)
+        if len(ex) > 80:   # a long argument (a track list): the folder takes its digest
+            import hashlib
+            ex = hashlib.sha1(ex.encode()).hexdigest()[:16]
+        tag = mode + ("_" + os.path.basename(wav).split(".", 1)[1].replace(".", "_") if wav != r["wav"] else "") + ex
         out = os.path.join(self.sdir, ".v2", "checks", r["ver"], tag)
         args = [sys.executable, os.path.join(ENGINE, "studio.py"), "listen", "--wav", wav]
         args += [f"--{m}" for m in mode.split("+")] + list(extra)

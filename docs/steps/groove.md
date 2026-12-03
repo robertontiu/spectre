@@ -108,7 +108,7 @@ The control fixed about 75%, including literal hat and sweep patterns; those are
 | `groove.velocity_levels` | distinct velocity levels (bins of 0.1) per non-mechanical voice with more than 8 hits per bar; ghost notes inside the genre's range | at least 3; ghosts 0.15-0.45; warn | [R S8]; hand-tuned | R4 |
 | `groove.syncopation_index` | Longuet-Higgins and Lee syncopation of the combined drum pattern per bar; 4/4 only (not measured in another metre) | above 0 and under the genre's upper limit; warn | [R S59, S7]; band per genre, hand-tuned | R5 |
 | `groove.roll_rate` | shortest inter-onset interval of clap voices (error) and snare voices (warn) against a sixteenth note | no shorter than a sixteenth | [R S3, S7] | R6 |
-| `ring.tone` | existing `listen --ring` | existing thresholds | [R S23] | R7 |
+| `ring.tone` | `listen --ring --tracks <the rhythm voices>`: at this step only the kit and the bass are heard, the sum of their stems (Palette and Mix hear the whole premaster) | existing thresholds | [R S23] | R7 |
 | `clarity.masked_share` | existing `listen --clarity`: a stem's masked share (here: bass or 808 against the kick) | at most 45% for the bass; warn | hand-tuned between two measured cases | R8 |
 | `bass.follows_chart` | share of chord onsets where the bass plays the chord's root or the chart's bass note | at least 80%; warn | hand-tuned | R9 |
 | `loops.run_bars` | existing `listen --loops`: runs of near-identical bars | over 12 bars (DJ genres), over 8 (song genres) | [R S23] | R10 |

@@ -2503,7 +2503,8 @@ def main():
                    "the attack (first 0.1 s), the settled part (0.2 s on) and the heard pitch (energy-weighted "
                    "mean); per track median and 10-90%%; the gap between tracks on the same pitch class together "
                    "(--section / --bars limit the span; report-only; engine/intonation.py; writes intonation.json)")
-    l.add_argument("--tracks", help="with --intonation: only these tracks, comma-separated")
+    l.add_argument("--tracks", help="with --intonation: only these tracks, comma-separated; with --ring: listen to the "
+                   "sum of these tracks' stems only (a full render of the render's project through the render cache)")
     l.add_argument("--no-stems", dest="no_stems", action="store_true",
                    help="with --ring: skip the window render that names the stem")
     l.add_argument("--map", help="with --seams/--coherence/--tension/--events/--loops/--ring: the section map (a vNNN.meta.json or a project.json), "

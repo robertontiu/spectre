@@ -31,7 +31,7 @@ PREFETCH = {
                "check and view that reads it)",
     "ride": "listen --ride (event, loop and tension maps)",
     "seams": "listen --seams (section seams and the coherence split)",
-    "ring": "listen --ring (persistent narrowband tones)",
+    "ring": "listen --ring (persistent narrowband tones; at groove on the rhythm voices' stems only)",
     "trial_master": "a trial master of the render",
 }
 MEMO = {"mix.aliasing": "the result is kept per what its window capture reads (the loudest section's events, the "

@@ -36,7 +36,10 @@ says `"loop": "long"`.
 prominence over the median of the third of an octave around it, the share of the sounding frames where a bin stands
 out, and its A-weighted level against its own third-octave band. A tone that stands out for a long span and carries
 much of its band is flagged; its stems are named by a window render (the stem whose energy at that frequency is
-largest) and by the notes in the events that sit on it.
+largest) and by the notes in the events that sit on it. `--ring --tracks a,b` (2026-12-03) listens to those tracks
+only: the sum of their stems as they go into the mix (before buses and returns), from one full render of the render's
+project file through the render cache (engine/stemcache.py; after a render it costs the mix), and the window render
+names stems among them; the Groove step's ring.tone hears the rhythm voices this way (engine/checks/audio.py).
 
 All thresholds are hand-tuned (2026-11-26), calibrated on the owner's verdicts on Redline v030 and All Hands v035 and
 on the published tracks he liked (016, 017, 018, 007, 008). Flags are candidates to check by ear and by zoom.
@@ -595,9 +598,42 @@ def run_loops(T, dev):
 
 
 # ---------------------------------------------------------------- ring
-def run_ring(T, stems_render=True):
+def stem_sum(P, tracks):
+    """Mono (FSR) sum of these tracks' stems as they go into the mix, from one full render of project P through the
+    render cache (the premaster's length; a track the render does not have adds nothing)."""
     import librosa
-    y = T.mono
+    import studio as ST
+    import stemcache as SC
+    want, acc = set(tracks), {}
+
+    def hook(name, st):
+        if name in want:
+            x = np.asarray(st, dtype=np.float32)
+            x = x.mean(0) if x.ndim == 2 else x
+            y = acc.get("y")
+            if y is None:
+                acc["y"] = x.copy()
+            else:
+                if len(x) > len(y):
+                    x, y = y, x
+                y[:len(x)] += x
+                acc["y"] = y
+    cache = SC.StemCache() if SC.enabled_by_env() else None
+    _, m = ST.render(P, stem_hook=hook, cache=cache, quiet=True, quick_master=False)
+    if cache is not None:
+        cache.evict()
+    n = m["_premaster"].shape[1]
+    y = np.zeros(n, np.float32)
+    if acc.get("y") is not None:
+        k = min(n, len(acc["y"]))
+        y[:k] = acc["y"][:k]
+    return librosa.resample(y, orig_sr=S.SR, target_sr=FSR)
+
+
+def run_ring(T, stems_render=True, tracks=None):
+    """The ring rows of the render (T.mono), or of the sum of `tracks`' stems (stem_sum) when given."""
+    import librosa
+    y = T.mono if not tracks else stem_sum(T.project, tracks)
     nfft = 16384
     hop = 8192
     Sx = np.abs(librosa.stft(y, n_fft=nfft, hop_length=hop)) ** 2
@@ -668,7 +704,7 @@ def run_ring(T, stems_render=True):
     flagged = [r for r in rows if r["flag"]]
     if stems_render and flagged and T.project is not None:
         try:
-            attrib = stem_energy_at(T, [r["hz"] for r in flagged], flagged, tfr)
+            attrib = stem_energy_at(T, [r["hz"] for r in flagged], flagged, tfr, only=tracks)
             for r in flagged:
                 r["stems"] = attrib.get(r["hz"])
         except Exception as e:  # the attribution is a bonus; the measurement stands without it
@@ -700,9 +736,9 @@ def notes_on(T, hz, tol=0.35):
     return out
 
 
-def stem_energy_at(T, freqs, rows, tfr):
+def stem_energy_at(T, freqs, rows, tfr, only=None):
     """Re-render a 4-bar window where the flagged tones are strongest and measure each stem's narrowband energy at
-    each frequency (+-1/6 semitone) against the mix's."""
+    each frequency (+-1/6 semitone) against the mix's (with `only`: those stems, against their sum)."""
     import studio as ST
     import librosa
     P = T.project
@@ -722,6 +758,9 @@ def stem_energy_at(T, freqs, rows, tfr):
     _, m = ST.render(P, window=(t0, t1), stem_hook=hook, pre_roll=pre)
     mix = m["_premaster"]
     mix = ((mix[0, span["a0"]:span["a1"]] + mix[1, span["a0"]:span["a1"]]) * 0.5).astype(np.float32)
+    if only:
+        stems = {n: x for n, x in stems.items() if n in set(only)}
+        mix = sum(stems.values()) if stems else np.zeros_like(mix)
     nfft = 32768
     def spec(x):
         return np.abs(librosa.stft(x, n_fft=nfft, hop_length=nfft // 2)) ** 2
@@ -828,11 +867,17 @@ def run(a, renders, latest, meta_path):
             print("no long loop flagged")
         panels.append(("loops", lp))
     if want["ring"]:
-        rg = run_ring(T, stems_render=not getattr(a, "no_stems", False))
+        rtr = [t for t in (getattr(a, "tracks", None) or "").split(",") if t]
+        if rtr and T.project is None:
+            raise SystemExit("--ring --tracks: no project file next to the render's meta (or --map) to render stems")
+        rg = run_ring(T, stems_render=not getattr(a, "no_stems", False), tracks=rtr or None)
         out["ring"] = [{k: v for k, v in r.items() if k != "k"} for r in rg["rows"]]
+        if rtr:
+            out["ring_tracks"] = rtr
         print(f"\nRING (persistent narrowband peaks: share of sounding frames >= {RING_PROM} dB over the third-octave "
               f"median; excess = the tone against the rest of its band; FLAG share >= {RING_SHARE}, excess >= "
-              f"{RING_EXCESS} dB, >= 150 Hz, standing out in a third or more of the 8-bar blocks)")
+              f"{RING_EXCESS} dB, >= 150 Hz, standing out in a third or more of the 8-bar blocks)"
+              + (f"\n  heard: the stems of {', '.join(rtr)} only, summed" if rtr else ""))
         for r in rg["rows"]:
             print(f"  {'FLAG ' if r['flag'] else '     '}{r['hz']:7.1f} Hz {r['note']:5s} share {r['share']:.2f} prom "
                   f"{r['prominence_db']:4.1f} dB excess {r['excess_db']:+5.1f} dB  {r['rel_mix_dba']:+5.1f} dBA vs mix  "

@@ -166,19 +166,20 @@ def run_unit(sdir, unit, steps=None, layers=None, genre=None, ids=None, audio=Tr
 
 
 # The subprocess runs a check reads (a listen, the trial master), started ahead by run_many: (output, runner) or None.
-def _clarity_prefetch(ctx):
+# Each takes the context and the step the check runs at (ring.tone hears other tracks at groove).
+def _clarity_prefetch(ctx, step=None):
     return audio.clarity_prefetch(ctx)
 
 
-def _trial_prefetch(ctx):
+def _trial_prefetch(ctx, step=None):
     return master_checks.trial_prefetch(ctx)
 
 
 # In this order: the listens first, the trial master last (a waitfree render waits while a master runs).
 PREFETCH = {"clarity": _clarity_prefetch,
-            "ride": lambda ctx: audio.listen_prefetch(ctx, audio.LISTEN_RIDE),
-            "seams": lambda ctx: audio.listen_prefetch(ctx, audio.LISTEN_SEAMS),
-            "ring": lambda ctx: audio.listen_prefetch(ctx, audio.LISTEN_RING, wav=audio.ring_wav(ctx)),
+            "ride": lambda ctx, step=None: audio.listen_prefetch(ctx, audio.LISTEN_RIDE),
+            "seams": lambda ctx, step=None: audio.listen_prefetch(ctx, audio.LISTEN_SEAMS),
+            "ring": lambda ctx, step=None: audio.ring_prefetch(ctx, step),
             "trial_master": _trial_prefetch}
 
 
@@ -198,11 +199,12 @@ def _prefetch_plan(ctx, pairs, audio):
         if ctx.sdir and CC.cacheable(cid, step) and CC.lookup(ctx, cid, step, eff) is not None:
             continue
         later.add(cid)
-        kinds += [k for k in chk.prefetch if k not in kinds]
-    runs = []
-    for k in sorted(kinds, key=list(PREFETCH).index):
-        job = PREFETCH[k](ctx)
-        if job is not None:
+        kinds += [(k, step) for k in chk.prefetch if (k, step) not in kinds]
+    runs, seen = [], set()
+    for k, step in sorted(kinds, key=lambda ks: list(PREFETCH).index(ks[0])):
+        job = PREFETCH[k](ctx, step)
+        if job is not None and job[0] not in seen:     # one run per output (ring at palette and at mix is one)
+            seen.add(job[0])
             runs.append(job)
     return runs, later
 

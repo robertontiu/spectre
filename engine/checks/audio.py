@@ -20,7 +20,9 @@ LISTEN_SEAMS = "seams+coherence"
 # ring.tone reads its own listen on the premaster (G6, 030 pass 2): the quick master's contour corrects only what is
 # within 20 LU of the loudest 3 s, so a louder peak anywhere moved the intro's lift and with it the ring reading
 # (E5 -3.46 on the premaster, -2.9 on the quick master after a 1.1 dB louder hook note in bar 86). The steps that run
-# ring.tone (palette, groove, mix) own the mix, not the master: they read what they own.
+# ring.tone (palette, groove, mix) own the mix, not the master: they read what they own. Groove owns only the rhythm
+# voices (groove.general.R7), so at groove it hears their stems alone (ring_tracks; 031: the chord instruments' G4 and
+# B4 failed Groove once Form had put them in every section).
 LISTEN_RING = "ring"
 
 
@@ -43,9 +45,36 @@ def ring_wav(ctx):
     return pm if pm and os.path.exists(pm) else None
 
 
-def ring(ctx):
-    r = ctx.listen(LISTEN_RING, wav=ring_wav(ctx))
+def rhythm_tracks(ctx):
+    """The rhythm voices: the kit (a drum instrument, engine studio.DRUM_TYPES, or a drum role: kick, snare, hats,
+    cymbals, perc, clap) and the bass (ctx.bass_tracks: a bass role, or an unroled bass instrument), in track order."""
+    from v2 import layers as LY
+    bass = set(ctx.bass_tracks())
+    return [t for t in ctx.tracks if ctx.is_drum(t) or ctx.canon_role(t) in LY.DRUM_ROLES or t in bass]
+
+
+def ring_tracks(ctx, step):
+    """The tracks ring.tone hears at `step`: None (the whole premaster) at palette and mix; at groove the rhythm
+    voices, the only voices the step owns (groove.general.R7: "no rhythm voice produces a persistent ringing tone")."""
+    return rhythm_tracks(ctx) if step == "groove" else None
+
+
+def ring_extra(tracks):
+    return ("--tracks", ",".join(tracks)) if tracks else ()
+
+
+def ring(ctx, tracks=None):
+    """listen --ring on ring_wav, or on the sum of `tracks`' stems (listen --ring --tracks: one full render of the
+    render's project through the render cache), cached per render like every listen."""
+    r = ctx.listen(LISTEN_RING, wav=ring_wav(ctx), extra=ring_extra(tracks))
     return (r or {}).get("ride"), r
+
+
+def ring_prefetch(ctx, step=None):
+    tracks = ring_tracks(ctx, step)
+    if step == "groove" and not tracks:
+        return None
+    return listen_prefetch(ctx, LISTEN_RING, ring_extra(tracks), wav=ring_wav(ctx))
 
 
 def seams_out(ctx):
@@ -303,19 +332,28 @@ def respiro_rise(ctx, step, p):
 
 @check("ring.tone", needs=("render", "listen"), prefetch=("ring",))
 def ring_tone(ctx, step, p):
-    """listen --ring on the premaster (else the quick master): narrowband tones 8 dB over their 1/6 octave in half
-    the frames and a third of the 8-bar blocks; fails on any flagged."""
+    """listen --ring: narrowband tones 8 dB over their 1/6 octave in half the frames and a third of the 8-bar blocks;
+    fails on any flagged. What it hears depends on the step: at palette and mix the whole premaster (else the quick
+    master); at groove only the rhythm voices (the kit and the bass: rhythm_tracks), the sum of their stems as they go
+    into the mix (before buses and returns) from one full render of the render's project through the render cache,
+    so a chord instrument's or the lead's held note does not fail the step that owns the drums (031). The listen is
+    cached per render and track list."""
     n = need(ctx)
     if n:
         return n
-    rd, r = ring(ctx)
+    tracks = ring_tracks(ctx, step)
+    if step == "groove" and not tracks:
+        return na("no rhythm voice (no kit or bass track) to hear")
+    rd, r = ring(ctx, tracks)
     if not rd or "ring" not in rd:
         return listen_failed(r, "ring")
-    bad = [f"{x['hz']} Hz {x.get('note')}: excess {x.get('excess_db')} dB, {x.get('span')}" for x in rd["ring"]
-           if x.get("flag")]
-    return R(len(bad), 0, fail=bool(bad), items=bad, note="listen --ring on the " +
-             ("premaster" if ring_wav(ctx) else "quick master (no premaster)") + " thresholds (8 dB over 1/6 octave, "
-             "half the frames, a third of the 8-bar blocks)")
+    bad = [f"{x['hz']} Hz {x.get('note')}: excess {x.get('excess_db')} dB, {x.get('span')}" +
+           (f" ({'; '.join(x['stems'][:-1])})" if tracks and isinstance(x.get("stems"), list) and x["stems"][:-1]
+            else "") for x in rd["ring"] if x.get("flag")]
+    heard = (f"the rhythm voices' stems ({', '.join(tracks)})" if tracks else
+             "the premaster" if ring_wav(ctx) else "the quick master (no premaster)")
+    return R(len(bad), 0, fail=bool(bad), items=bad, note="listen --ring on " + heard + "; thresholds (8 dB "
+             "over 1/6 octave, half the frames, a third of the 8-bar blocks)")
 
 
 # ====================================================================== listen --seams / --coherence
