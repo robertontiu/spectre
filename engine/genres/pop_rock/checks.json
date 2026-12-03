@@ -409,6 +409,11 @@
    ]
   },
   "mix": {
+   "detail.dropout_depth": [
+    "warn",
+    null,
+    "detail.md R1 kept at Mix (docs/steps/mix.md mix.general.R33): the mix's levels and tails must not fill a declared drop-out (031 G17); 30 dB hand-tuned"
+   ],
    "mix.stage": [
     "warn",
     null,

@@ -572,3 +572,28 @@ def test_energy_curve_names_a_chorus_short_over_its_verse(monkeypatch):
     assert r["value"]["chorus_over_verse"] == {"chorus1 over verse1b": 1.0, "chorus2 over verse2": 4.5}, r
     lufs["chorus1"] = -13.5
     assert not RG.get("form.energy_curve").fn(c, "form", eff["params"])["fail"]
+
+
+# ---------------------------------------------------------------- 031 G17: the events Form built are re-read at Mix
+def test_mix_rereads_a_kit_stop_form_counted(monkeypatch):
+    """031: chorus 3a's kit-only stop was the one highlight in bars 39-84 (a dip of 8.5 dB at Groove, the pitched
+    parts playing through it); its depth hangs on Mix's levels and no check tied Mix to it. Now the event checks run
+    at Mix (and pop_rock's detail.dropout_depth with them): a mix that raises the piano across the stop, so the dip
+    no longer reads as a highlight, fails at Mix."""
+    mix = CF.ids_for(["mix"], "pop_rock")
+    for cid in ("events.highlight_drought", "events.drought_bars", "detail.dropout_depth"):
+        assert cid in mix, cid
+    eff = CF.effective("events.highlight_drought", "mix", "pop_rock")
+    assert eff["severity"] == "error" and eff["params"]["max_bars"] == 32, eff
+    assert CF.effective("detail.dropout_depth", "mix", "pop_rock")["severity"] == "warn"
+    held = {"events": {"longest_without_highlight": {"bars": "39-67", "n": 29},
+                       "events": [{"bar": 68, "beats": 1, "cls": "highlight", "kinds": ["dip"]}]}}
+    filled = {"events": {"longest_without_highlight": {"bars": "39-84", "n": 46}, "events": []}}
+    monkeypatch.setattr(A, "need", lambda ctx: None)
+    monkeypatch.setattr(A, "_engine_bars_note", lambda ctx: None)
+    monkeypatch.setattr(A, "ride", lambda ctx: (held, {}))
+    c = _ctx()
+    assert CK.run_one(c, "events.highlight_drought", "mix")["result"] == "pass"
+    monkeypatch.setattr(A, "ride", lambda ctx: (filled, {}))
+    r = CK.run_one(_ctx(), "events.highlight_drought", "mix")
+    assert r["result"] == "fail" and "39-84" in r["message"], r
