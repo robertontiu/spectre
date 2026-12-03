@@ -59,9 +59,10 @@
   "form.energy_curve": [
    "warn",
    {
-    "span_lu": 5
+    "span_lu": 5,
+    "lift_lu": 2
    },
-   "form.md R2: span at least 5 LU (ballad 8: strands block); hand-tuned"
+   "form.md R2: each chorus at least 2 LU over the verse before it, span at least 5 LU (ballad 8: strands block); hand-tuned"
   ],
   "groove.feel_declared": [
    "warn",

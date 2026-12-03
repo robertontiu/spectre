@@ -685,7 +685,8 @@
    "params": {
     "rho": 0.7,
     "span_lu": 4,
-    "span_max_lu": null
+    "span_max_lu": null,
+    "lift_lu": null
    },
    "source": "hand-tuned",
    "rules": [

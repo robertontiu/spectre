@@ -550,3 +550,25 @@ def test_scoop_and_bend_length_token():
     L["melody"]["patterns"]["a"] = {"bars": 1, "sx": "0:E4:4/scoop-1@0.1"}
     L["performance"]["articulate"] = {}
     assert LY.pitch_art_errors(L) == []
+
+
+# ---------------------------------------------------------------- 031 G11: chorus over the verse before it
+def test_energy_curve_names_a_chorus_short_over_its_verse(monkeypatch):
+    """form.pop_rock.R2: each chorus at least 2 LU over the verse before it. 031 v007: chorus 1 was 1.1 LU over
+    verse 1b and the check passed on rank and span alone; now the pair is named (a warn in pop_rock)."""
+    eff = CF.effective("form.energy_curve", "form", "pop_rock")
+    assert eff["params"]["lift_lu"] == 2 and eff["severity"] == "warn", eff
+    names = ["intro", "verse1a", "verse1b", "chorus1", "verse2", "chorus2"]
+    energy = {"intro": 1, "verse1a": 2, "verse1b": 3, "chorus1": 4, "verse2": 3, "chorus2": 5}
+    lufs = {"intro": -24.0, "verse1a": -18.0, "verse1b": -16.0, "chorus1": -15.0, "verse2": -16.5, "chorus2": -12.0}
+    c = Ctx(None, layers={"brief": {"genre": "pop_rock"},
+                          "form": {"marks": {"sections": {k: {"energy": v} for k, v in energy.items()}}}},
+            genre="pop_rock")
+    c.sections = lambda: [{"name": n} for n in names]
+    monkeypatch.setattr(A, "need", lambda ctx: None)
+    monkeypatch.setattr(A, "section_lufs", lambda ctx, which="premaster": lufs)
+    r = RG.get("form.energy_curve").fn(c, "form", eff["params"])
+    assert r["fail"] and r["items"] == ["chorus1 is +1.0 LU over verse1b (at least 2)"], r
+    assert r["value"]["chorus_over_verse"] == {"chorus1 over verse1b": 1.0, "chorus2 over verse2": 4.5}, r
+    lufs["chorus1"] = -13.5
+    assert not RG.get("form.energy_curve").fn(c, "form", eff["params"])["fail"]
