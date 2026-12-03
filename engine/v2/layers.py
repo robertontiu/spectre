@@ -465,6 +465,7 @@ def validate(layers, tempo_layer=None, bass=None, complete=False):
         (errs if complete else warns).append(
             f"{ly}: section '{s}' {key}: ride on missing return '{rn}': it is not in mix.returns yet (pending: the "
             f"ride is left out of the render until Mix builds the return) (mix)")
+    warns += stray_marks(layers)
     art = layers.get("performance", {}).get("articulate") or {}
     if art:  # stale articulation (the line was rewritten under it): a notice while working, an error when complete
         pats = {p: layers[ly]["patterns"][p] for p, ly in owner.items()}
@@ -744,6 +745,55 @@ def return_rides(layers):
             sends = a.get("sends") if isinstance(a, dict) else None
             for rn in (sends or {}) if isinstance(sends, dict) else ():
                 out.append((src, nm, t, rn))
+    return out
+
+
+PLACE_MARKS = (("groove", "fills"), ("groove", "halftime_bars"), ("groove", "break_bars"), ("parts", "passing"))
+
+
+def stray_marks(layers):
+    """Warnings for the marks that place something in the song (PLACE_MARKS) at a place outside the form: a section
+    the form does not have (renamed or cut), a bar past its end, or a global bar or song position past the song's
+    end. The checks read such a mark as marking nothing (031 retro G14: Groove's half-time and fill marks and Parts'
+    passing notes kept the sketch's numbers after Form reordered and renamed sections). Silent before Form."""
+    arr = [s for s in (layers.get("form") or {}).get("arrangement") or [] if isinstance(s, dict)]
+    if not arr:
+        return []
+    bars = {}
+    for s in arr:
+        try:
+            bars[s.get("name")] = int(s.get("bars") or 0)
+        except (TypeError, ValueError):
+            bars[s.get("name")] = 0
+    total = sum(bars.values())
+    out = []
+    for ly, key in PLACE_MARKS:
+        for i, m in enumerate(((layers.get(ly) or {}).get("marks") or {}).get(key) or []):
+            sec = bar = None
+            if isinstance(m, dict):
+                sec, bar = m.get("sec"), m.get("bar", 1)
+            elif isinstance(m, str) and ":" in m and key != "passing":
+                sec, bar = m.rsplit(":", 1)
+            if sec is not None:
+                try:
+                    bar = int(bar)
+                except (TypeError, ValueError):
+                    bar = None
+                if sec not in bars:
+                    out.append(f"{ly}: marks.{key}[{i}] names section '{sec}', which is not a form section "
+                               f"({', '.join(map(str, bars))}): it marks nothing")
+                elif bar is None or not 1 <= bar <= bars[sec]:
+                    out.append(f"{ly}: marks.{key}[{i}] bar {bar} is outside section '{sec}' (bars 1-{bars[sec]}): "
+                               "it marks nothing")
+                continue
+            pos = None
+            try:
+                pos = float(str(m).rsplit(":", 1)[1]) / 16 if key == "passing" else float(m) - 1
+            except (TypeError, ValueError, IndexError):
+                pass
+            if pos is not None and not 0 <= pos < total:
+                out.append(f"{ly}: marks.{key}[{i}] ({m}) is past the song's {total} bars: address it by section "
+                           "and bar ({\"sec\": name, \"bar\": n}), which follows Form's changes")
     return out
 
 

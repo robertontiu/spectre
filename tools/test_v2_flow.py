@@ -1896,3 +1896,28 @@ def test_a_ride_on_a_missing_return_warns_and_the_mix_pack_names_it(capsys):
         assert any("ride on missing return 'throw'" in f for f in r["failures"])
     finally:
         s.close()
+
+
+def test_a_mark_on_a_section_form_renamed_warns_at_validate(capsys):
+    """031 retro G14: Groove's fill and half-time marks and Parts' passing notes kept the sketch's places after Form
+    renamed and reordered sections, and marked nothing without a word. Marks address a section and a bar in it;
+    validate warns when one points outside the form."""
+    cli = _cli()
+    layers = copy.deepcopy(JAZZ_LAYERS)
+    layers["groove"]["marks"] = {"fills": [{"sec": "A", "bar": 4}], "halftime_bars": ["A:2", 3]}
+    layers["parts"]["marks"] = {"passing": [{"track": "db", "sec": "A", "bar": 1, "step": 4}]}
+    s = _Sess(layers=layers)
+    try:
+        assert cli.main(["validate", s.sdir]) == 0
+        assert "marks." not in capsys.readouterr().out          # every mark is inside the form
+        p = os.path.join(s.sdir, "project", "form.json")
+        form = json.load(open(p))
+        form["arrangement"][0]["name"] = "head"                  # Form renames A
+        json.dump(form, open(p, "w"))
+        assert cli.main(["validate", s.sdir]) == 0
+        out = capsys.readouterr().out
+        for key in ("groove: marks.fills[0]", "groove: marks.halftime_bars[0]", "parts: marks.passing[0]"):
+            assert f"{key} names section 'A', which is not a form section (head)" in out, key
+        assert "halftime_bars[1]" not in out                     # global bar 3 of 4 is still inside the song
+    finally:
+        s.close()

@@ -15,7 +15,8 @@ doc makes the declaration the rule):
       form.marks.acts = "sections" (sounddesign: many short sections, no acts)
   pocket: groove.marks.pocket, else brief.pocket (a hiphop brief key: workflow.json brief_keys):
       boombap|backbeat (2 and 4), halftime (3), double (8th backbeat);
-      form.marks.sections[sec].pocket overrides per section; groove.marks.halftime_bars / break_bars: [bar, ...]
+      form.marks.sections[sec].pocket overrides per section; groove.marks.halftime_bars / break_bars: [{"sec", "bar", "bars"?} or "sec:bar", ...]
+      (a global bar from 1 still works but breaks when Form renames or reorders sections)
   fills: groove.marks.fills [{"sec", "bar", "bars"}], else a section's "fill": {"pattern"} and patterns named *fill*
   motif: melody.marks.motif {"bars": n} (statements are read every n bars of the lead)
   dropouts: arrangement exit "cut" / "silence", and detail.marks.dropouts [{"sec", "beats", "tracks", "keep"}]
@@ -34,7 +35,7 @@ from collections import Counter
 import numpy as np
 
 from .registry import check
-from .music import R, skip, na, rnd, _allowed_pcs
+from .music import R, skip, na, rnd, _allowed_pcs, marked_bars
 from . import audio as A
 from .genre import fsec, secs, sec_bars, _fills
 
@@ -604,8 +605,8 @@ def backbeat_share(ctx, step, p):
     ns = [n for n in ctx.notes("written", sn) if (n["vel"] or 0) > 0]
     gm = ctx.marks("groove")
     exempt = {(s, b) for s, b in fills_of(ctx)}
-    ht = {int(b) - 1 for b in gm.get("halftime_bars") or []}
-    brk = {int(b) - 1 for b in gm.get("break_bars") or []}
+    ht = marked_bars(ctx, gm.get("halftime_bars"))
+    brk = marked_bars(ctx, gm.get("break_bars"))
     hits = {}
     for n in ns:
         hits.setdefault(n["bar"], set()).add(round(n["pos16"] % 16, 1))
