@@ -131,3 +131,70 @@ Estimate: 363 calls to about 150-180, input tokens about halved.
 - Every turn re-reads the context, which grew from about 64k tokens to 125-270k by each agent's end, so tokens grow faster than turns (roughly with their square).
 - Only 37 of the 363 calls changed a layer (about 1 in 10; the count is a lower bound, read from the commands). In 7 of 9 steps the last layer change came at 48-78% of the calls; the rest was verifying, the ledger and the journal.
 - Not shown yet: whether the later changes made the track better. To measure it, `v2.py try` snapshots the layers at each try, so a step's state at, say, half its tries can be rendered and compared with its final state (checks and a blind listen). That data sets each step's turn budget.
+
+## Measured: 031-crawl-out, a new pop_rock track with every change in (2026-12-03)
+
+Fable steps, Sonnet reviewers, the full workflow from the brief to Master. 030 pass 2 was a port, so its early steps started from existing material; 031 started from nothing. Compare per step, not by total alone.
+
+**Whole pass.**
+- From the first step-begin to the last step-end took 349.6 min.
+- Taking out a 76.8 min container restart between Song and Palette leaves 272.8 min, against 312 for 030.
+- That 272.8 includes the 9 extra runs (below) and 13 min of engine work mid-run. The engine work was the ring.tone scope fix, logged against Groove's second run.
+- Between steps: 12.9 min, against 58 (target 10-15).
+
+**Where the time went** (`tools/v2.py times`, all step runs):
+
+| What | Minutes |
+|---|---|
+| Steps, total | 259.9 |
+| Agent thinking and own scripts | 111.4 |
+| Checks | 79.8 |
+| Listen | 31.1 |
+| Render | 28.1 |
+| Master | 5.6 |
+
+Render is no longer the bottleneck; checks are. Of the 79.8 check minutes:
+
+| Check | Runs | Minutes |
+|---|---|---|
+| `mix.aliasing` | 28 | 34.0 |
+| `mix.trial_master` | 19 | 16.1 |
+| `holistic.no_regression` | 9 | 9.0 |
+| `mix.bus_compression` | 19 | 8.9 |
+| `mix.wet_dry` | 19 | 8.4 |
+
+A Mix `try` took 5-6 min while its render took 29 s.
+
+**Per step, first run** (wall min / tool calls; 030 pass 2 in brackets):
+
+| Step | 031 | 030 pass 2 |
+|---|---|---|
+| Palette | 15.1 / 34 | 61.4 / 42 |
+| Groove | 8.0 / 19 | 15.0 / 36 |
+| Parts | 16.1 / 36 | 22.0 / 52 |
+| Form | 9.1 / 27 | 8.5 / 23 |
+| Performance | 9.7 / 28 | 23.8 / 48 |
+| Detail | 6.8 / 23 | 37.3 / 65 |
+| Mix | 62.9 / 45 | 68.6 / 55 |
+| Holistic | 14.8 / 35 | 10.7 / 27 |
+| Master | 8.2 / 14 | 7.0 / 15 |
+
+- The 9 first runs made 261 tool calls (030: 363, -28%), with 62.2M input tokens (030: about 100M, -38%) and 543k output tokens (030: 706k, -23%).
+- Mix alone is 45% of the first-run wall time.
+
+**Reopenings cost more than the lean turns saved.** 031 ran 18 step runs where 030 ran 9:
+
+| Extra runs | Why |
+|---|---|
+| 3 | review fixes (Parts twice, Mix once) |
+| 2 | a Form request to Groove |
+| 3 | the invalidation the Groove change caused (Parts, Form, Palette) |
+| 1 | a Mix request to Detail; Mix's continuation after it adds the 18th run |
+
+All step runs came to 505 tool calls and 113M input tokens. The 17 Sonnet reviews added 62 calls and 8.2M tokens: cheap.
+
+**What this says.**
+1. The lean-turn tools worked per step: calls, tokens and wall time are down in 6 of 9 steps.
+2. The next speed lever is the Mix checks: `mix.aliasing` per amp stage and one trial master per try.
+3. The next turn lever is fewer reopenings. Mix needs rides, so a Mix request to Detail should be expected. A check that one step fails but another owns should be deferred, not reopened.
+4. Quality: nobody has listened yet. Master leaves the top end 6.4-7.2 dB under the genre target (limit 2), a dark cast traced to Palette and Mix.
