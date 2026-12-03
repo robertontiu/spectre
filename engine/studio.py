@@ -1791,9 +1791,10 @@ def _section_span(sections, names, total, tail=3.0):
                 o1=end - A, last=last)
 
 
-def _section_out(P, mix, so, out_sections, events, hand, stems_rms, meter_, quick_master, tail, total, t_start):
+def _section_out(P, mix, so, out_sections, events, hand, stems_rms, meter_, quick_master, tail, total, t_start,
+                 solo=None):
     """A section render's output: the premaster cut to the span; the quick master levelled on the span (and its
-    post-roll, where the end fade falls)."""
+    post-roll, where the end fade falls). A solo keeps its real level (master_quick's solo chain)."""
     o0, o1 = so["o0"], so["o1"]
     pre = np.ascontiguousarray(mix[:, o0:o1])
     t0 = so["t0"]
@@ -1801,7 +1802,7 @@ def _section_out(P, mix, so, out_sections, events, hand, stems_rms, meter_, quic
                 duration=(o1 - o0) / SR, stems_rms=stems_rms, rms_hop=2205 / SR,
                 events={k: [dict(t=round(e["t"] - t0, 4), v=round(e["vel"], 2), m=e.get("midi")) for e in v
                             if t0 <= e["t"] < t0 + (o1 - o0) / SR] for k, v in events.items()},
-                render_sec=round(time.time() - t_start, 1), solo=None,
+                render_sec=round(time.time() - t_start, 1), solo=solo,
                 section_render=dict(sections=so["names"], span=[t0, so["t1"]], pre_roll=round(t0 - so["off"], 6),
                                     post_roll=round((so["B"] - so["A"] - o1) / SR, 6), full_duration=total,
                                     includes_tail=so["last"]),
@@ -1811,7 +1812,7 @@ def _section_out(P, mix, so, out_sections, events, hand, stems_rms, meter_, quic
     if not quick_master:
         meta["_premaster"] = pre
         return pre, meta
-    m = master_quick(mix[:, o0:].copy(), P.get("master", {}), tail, False, quick_dynamics(P), mix[:, o0:].copy())
+    m = master_quick(mix[:, o0:].copy(), P.get("master", {}), tail, bool(solo), quick_dynamics(P), mix[:, o0:].copy())
     meta["_premaster"] = pre
     return np.clip(m[:, :o1 - o0], -1, 1).astype(np.float32), meta
 
@@ -2035,8 +2036,8 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
         events, holds, sections, total, offset = _window(events, holds, sections, total, window, pre)
     sec_out = None
     if section:
-        if window is not None or solo:
-            raise ValueError("render: a section render is a full render's span (no window, no solo)")
+        if window is not None:
+            raise ValueError("render: a section render is a full render's span (no window)")
         sec_out = _section_span(sections, section, total)
     per_track = per_track_seeds(P)
     shared_rng = I.RNG
@@ -2296,7 +2297,7 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
     _CTX["stem_cache"] = None
     if sec_out:
         return _section_out(P, mix, sec_out, out_sections, events, hand, stems_rms, meter_, quick_master, tail,
-                            total, t_start)
+                            total, t_start, solo)
     if whole is not None or not quick_master:  # window render (or asked): the premaster only (no quick master)
         meta = dict(bpm=P["bpm"], sections=sections, duration=total, window_offset=offset, stems_rms=stems_rms,
                     rms_hop=2205 / SR, render_sec=round(time.time() - t_start, 1), solo=solo, _premaster=mix,
@@ -2379,15 +2380,46 @@ def section_tag(names):
     return "sec-" + "+".join(re.sub(r"[^A-Za-z0-9_-]+", "_", n) for n in names)
 
 
+def solo_dir(project):
+    """Where a solo render goes: renders/ beside the project it renders (a project.json's folder, a v2 session's
+    folder; a project.json inside a renders/ folder: that folder), so a solo of a project outside sessions/ never
+    lands in the repository's renders/ (retro 031 G10). For the default project ($BEAT_DIR/project.json) this is
+    $BEAT_DIR/renders, as before."""
+    path = os.path.abspath(project)
+    if os.path.isfile(path):
+        home = os.path.dirname(path)
+        return home if os.path.basename(home) == "renders" else os.path.join(home, "renders")
+    from v2 import layers as V2L
+    pdir = V2L.project_dir(path)
+    if pdir is not None:
+        pdir = os.path.abspath(pdir)
+        return os.path.join(os.path.dirname(pdir) if os.path.basename(pdir) == "project" else pdir, "renders")
+    return RENDERS
+
+
 def cmd_render_section(args, P, cache):
     """`render --section A[,B]` (repeatable): each flag is one span (adjacent sections), rendered as the full render
     has it and written as renders/vNNN.sec-<names>.wav (+ .premaster.wav, .meta.json, .project.json) under a fresh
-    number. latest.json is never touched: a section render is never the latest full render."""
+    number. latest.json is never touched: a section render is never the latest full render. With --solo T: the
+    track alone over the span, written as solo_T.sec-<names>.wav (+ .meta.json) beside the project (solo_dir),
+    no version number."""
     out = []
     for spec in args.section:
         names = [n.strip() for n in spec.split(",") if n.strip()]
-        mix, meta = render(P, cache=cache, section=names)
+        mix, meta = render(P, cache=cache, section=names, solo=args.solo)
         names = meta["section_render"]["sections"]
+        if args.solo:
+            d = solo_dir(args.project)
+            os.makedirs(d, exist_ok=True)
+            path = os.path.join(d, f"solo_{args.solo}.{section_tag(names)}.wav")
+            sf.write(path, mix.T, SR, subtype="PCM_16")
+            meta.pop("_premaster")
+            json.dump(meta, open(path.replace(".wav", ".meta.json"), "w"))
+            a, b = meta["section_render"]["span"]
+            print(f"rendered {path}  solo {args.solo}  section {','.join(names)}  {a:.2f}-{b:.2f}s "
+                  f"({meta['render_sec']}s)")
+            out.append(path)
+            continue
         v = next_version()
         path = os.path.join(RENDERS, f"v{v:03d}.{section_tag(names)}.wav")
         json.dump(P, open(path.replace(".wav", ".project.json"), "w"), indent=1)
@@ -2411,16 +2443,15 @@ def cmd_render(args):
     if not args.no_cache and SC.enabled_by_env():
         cache = SC.StemCache()
     if getattr(args, "section", None):
-        if args.solo:
-            raise SystemExit("render: --section and --solo do not go together")
         return cmd_render_section(args, P, cache)
     mix, meta = render(P, solo=args.solo, cache=cache)
     if cache is not None:
         cache.evict()
         print(cache.summary())
     if args.solo:
-        path = os.path.join(RENDERS, f"solo_{args.solo}.wav")
-        os.makedirs(RENDERS, exist_ok=True)
+        d = solo_dir(args.project)
+        path = os.path.join(d, f"solo_{args.solo}.wav")
+        os.makedirs(d, exist_ok=True)
     else:
         v = next_version()
         path = os.path.join(RENDERS, f"v{v:03d}.wav")
@@ -2433,7 +2464,7 @@ def cmd_render(args):
     if not args.solo:  # a solo render must not become "latest": listen should keep hearing the mix
         json.dump(dict(wav=path), open(os.path.join(RENDERS, "latest.json"), "w"))
     m, s = divmod(meta["duration"], 60)
-    print(f"rendered {os.path.basename(path)}  {int(m)}:{s:04.1f}  ({meta['render_sec']}s)")
+    print(f"rendered {path if args.solo else os.path.basename(path)}  {int(m)}:{s:04.1f}  ({meta['render_sec']}s)")
     print("sections:", ", ".join(f"{x['name']}[bars {x['bar0']}-{x['bar0'] + x['bars'] - 1}]" for x in meta["sections"]))
     if meta.get("grid16"):
         print("tempo:", ", ".join(f"{x['name']} {x['bpm']}" for x in meta["sections"]))
@@ -2449,7 +2480,9 @@ def main():
     r.add_argument("project", nargs="?", default=os.path.join(WORK, "project.json"),
                    help="a project.json (v1), or a v2 session folder or its project/ folder (default: "
                    "$BEAT_DIR/project.json, or $BEAT_DIR/project/ when there is no project.json)")
-    r.add_argument("--solo")
+    r.add_argument("--solo", help="render only this track (and its buses), at its real level, to "
+                   "solo_<T>.wav in renders/ beside the project (never the latest render); with --section: "
+                   "solo_<T>.sec-<names>.wav over the span")
     r.add_argument("--no-cache", dest="no_cache", action="store_true",
                    help="render every track from scratch, without reading or writing the stem cache "
                    "(engine/stemcache.py; also SPECTRE_STEM_CACHE=0). The output is identical either way")
@@ -2503,8 +2536,9 @@ def main():
                    "the attack (first 0.1 s), the settled part (0.2 s on) and the heard pitch (energy-weighted "
                    "mean); per track median and 10-90%%; the gap between tracks on the same pitch class together "
                    "(--section / --bars limit the span; report-only; engine/intonation.py; writes intonation.json)")
-    l.add_argument("--tracks", help="with --intonation: only these tracks, comma-separated; with --ring: listen to the "
-                   "sum of these tracks' stems only (a full render of the render's project through the render cache)")
+    l.add_argument("--tracks", help="with --intonation: only these tracks, comma-separated; with --ring or --ring-at: "
+                   "listen to the sum of these tracks' stems only (a full render of the render's project through the "
+                   "render cache)")
     l.add_argument("--no-stems", dest="no_stems", action="store_true",
                    help="with --ring: skip the window render that names the stem")
     l.add_argument("--map", help="with --seams/--coherence/--tension/--events/--loops/--ring: the section map (a vNNN.meta.json or a project.json), "
