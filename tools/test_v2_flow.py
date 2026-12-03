@@ -1863,3 +1863,36 @@ def test_rerun_ledger_replace_replaces_the_units_previous_block(capsys):
         assert SS.step_end(s.sdir, checks=False)["ok"]
     finally:
         s.close()
+
+
+def test_a_ride_on_a_missing_return_warns_and_the_mix_pack_names_it(capsys):
+    """031 retro G21: Detail's throws into return `throw` (a send ride and a ride on the return itself) were left out
+    of every render until Mix happened to build the return. validate (and so step-end) warns 'ride on missing return',
+    the ride on the return included; Mix's pack lists the rides into returns and which returns are missing."""
+    cli = _cli()
+    layers = dict(copy.deepcopy(JAZZ_LAYERS), detail={"sections": {"A": {"auto": {
+        "tp": {"sends": {"throw": [[1, 2, 0.5]]}}, "return:throw": {"gain_db": [0, 6]}}}}},
+        mix={"mix": {"returns": {"room": {"type": "reverb"}}}})
+    s = _Sess(layers=layers)
+    try:
+        assert cli.main(["validate", s.sdir]) == 0
+        out = capsys.readouterr().out
+        assert "auto.tp.sends.throw: ride on missing return 'throw'" in out
+        assert "auto.return:throw: ride on missing return 'throw'" in out
+        rides = PK.step_pack(s.sdir, "mix")["return_rides"]
+        assert {(r["owner"], r["return"], r["built"]) for r in rides} == {("tp", "throw", False),
+                                                                         ("return:throw", "throw", False)}
+        md = PK.step_md(PK.step_pack(s.sdir, "mix"))
+        assert "## Rides into returns" in md and "Missing returns: throw." in md
+        assert "return_rides" not in PK.step_pack(s.sdir, "palette")
+        s.through("parts")
+        SS.step_begin(s.sdir, "performance")
+        assert cli.main(["ledger", "add", s.sdir, "--decision", "as written"]) == 0
+        r = SS.step_end(s.sdir, checks=False)      # a step before Mix: a warning
+        assert r["ok"] and any("ride on missing return 'throw'" in w for w in r["warnings"])
+        s.reviewed()
+        SS.step_begin(s.sdir, "mix")
+        r = SS.step_end(s.sdir, checks=False)      # Mix itself: an error (validate --complete)
+        assert any("ride on missing return 'throw'" in f for f in r["failures"])
+    finally:
+        s.close()

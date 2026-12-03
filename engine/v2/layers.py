@@ -60,8 +60,9 @@ only set its own keys on palette's tracks. A chord part's @name must be a chart.
 must name a form section; form section names are unique. Patterns a section plays that no layer defines yet are
 PENDING (in jazz, form runs before groove and parts): the merge drops them with a notice; a track a pattern plays
 before palette has run at all (genres whose Song or Melody comes first) is a STAND-IN, played on a plain piano with
-a notice until palette casts it. A send ride (`auto.<track>.sends.<return>`, MANUAL "Send rides") into a return
-mix.returns does not define yet is PENDING too (Detail runs before Mix in most genres and writes a throw's windows
+a notice until palette casts it. A send ride (`auto.<track>.sends.<return>`, MANUAL "Send rides") or a ride on a
+return (`auto.return:<name>`) into a return mix.returns does not define yet is PENDING too (validate: 'ride on missing
+return') (Detail runs before Mix in most genres and writes a throw's windows
 first; Mix builds the return): the merge drops the ride with a notice. `validate(...,
 complete=True)` makes them errors. The bass (tracks with role bass/sub/upper-bass/808, or without a role an
 instrument of type bass/808/upright/ebass/trancebass/sub) is played only from patterns of the genre's bass home (one layer, or per bass kind:
@@ -460,9 +461,10 @@ def validate(layers, tempo_layer=None, bass=None, complete=False):
     for s, p in pending:
         (errs if complete else warns).append(f"section '{s}' plays pattern '{p}', which no layer defines yet (pending)")
     for ly, s, t, rn in pending_rides(layers):
+        key = f"auto.{t}" if t.startswith("return:") else f"auto.{t}.sends.{rn}"
         (errs if complete else warns).append(
-            f"{ly}: section '{s}' auto.{t}.sends.{rn}: return '{rn}' is not in mix.returns yet (pending: the ride is "
-            f"left out of the render until Mix builds the return) (mix)")
+            f"{ly}: section '{s}' {key}: ride on missing return '{rn}': it is not in mix.returns yet (pending: the "
+            f"ride is left out of the render until Mix builds the return) (mix)")
     art = layers.get("performance", {}).get("articulate") or {}
     if art:  # stale articulation (the line was rewritten under it): a notice while working, an error when complete
         pats = {p: layers[ly]["patterns"][p] for p, ly in owner.items()}
@@ -719,10 +721,11 @@ def _returns(layers):
     return set(((layers.get("mix") or {}).get("mix") or {}).get("returns") or {})
 
 
-def pending_rides(layers):
-    """[(layer, section, track or bus, return)]: send rides of the sections' effective `auto` (form's own, then
-    groove's and detail's overlays, as the merge applies them) into a return mix.returns does not define."""
-    have = _returns(layers)
+def return_rides(layers):
+    """[(layer, section, owner, return)]: the rides of the sections' effective `auto` (form's own, then groove's and
+    detail's overlays, as the merge applies them) that need a return: a send ride (owner a track or bus,
+    `auto.<owner>.sends.<return>`) and a ride on the return itself (owner `return:<name>`). The Mix pack lists them
+    (031 retro G21: Detail's throws waited on a return Mix did not know it had to build)."""
     gs = (layers.get("groove") or {}).get("sections") or {}
     ds = (layers.get("detail") or {}).get("sections") or {}
     out = []
@@ -735,11 +738,19 @@ def pending_rides(layers):
             if isinstance(ov, dict) and "auto" in ov:
                 src, auto = ly, ov["auto"]
         for t, a in (auto or {}).items() if isinstance(auto, dict) else ():
+            if isinstance(t, str) and t.startswith("return:"):
+                out.append((src, nm, t, t[len("return:"):]))
+                continue
             sends = a.get("sends") if isinstance(a, dict) else None
             for rn in (sends or {}) if isinstance(sends, dict) else ():
-                if rn not in have:
-                    out.append((src, nm, t, rn))
+                out.append((src, nm, t, rn))
     return out
+
+
+def pending_rides(layers):
+    """return_rides into a return mix.returns does not define (the merge leaves them out of the render)."""
+    have = _returns(layers)
+    return [r for r in return_rides(layers) if r[3] not in have]
 
 
 def _drop_pending_rides(arr, have):

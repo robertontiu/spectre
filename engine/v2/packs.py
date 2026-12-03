@@ -312,7 +312,21 @@ def step_pack(sdir, unit, inline=False):
             "journal": os.path.join(_rel(sdir), "journal.md"),
             "layer_files": [os.path.join(_rel(sdir), "project", f"{ly}.json") for ly in
                             (LIB.layers() if u["layers"] == "all" else u["layers"])]}
+    if "mix" in u["steps"]:
+        pack["return_rides"] = return_rides(sdir)
     return pack
+
+
+def return_rides(sdir):
+    """For Mix: every ride the other layers wrote into a return (layers.return_rides), and whether mix.returns builds
+    that return yet (031 retro G21: two Detail throws were unheard until Mix happened to build `throw`)."""
+    try:
+        layers = LY.read_layers(os.path.join(sdir, "project"))
+    except LY.LayerError:
+        return []
+    have = LY._returns(layers)
+    return [{"layer": ly, "section": s, "owner": t, "return": rn, "built": rn in have}
+            for ly, s, t, rn in LY.return_rides(layers)]
 
 
 def step_md(pack, inline=True):
@@ -363,6 +377,15 @@ def step_md(pack, inline=True):
     L += ["", "## Open items handed forward", ""]
     L += [f"- ({o['source']}, {o['unit']}) {o['text']}" for o in p["open_items"]] or ["- none"]
     L += ["", "## The latest render", "", p.get("readout") or "(no render yet)"]
+    if p.get("return_rides"):
+        miss = sorted({r["return"] for r in p["return_rides"] if not r["built"]})
+        L += ["", "## Rides into returns (other layers'; build every return they name)", ""]
+        L += [f"- {r['layer']}, section {r['section']}: {r['owner']}"
+              + ("" if r["owner"].startswith("return:") else f" sends into {r['return']}")
+              + ("" if r["built"] else f" (return '{r['return']}' missing: not in the render until mix.returns has it)")
+              for r in p["return_rides"]]
+        if miss:
+            L.append(f"Missing returns: {', '.join(miss)}. Build each in mix.returns, or ask the ride's owner to drop it.")
     if p.get("own_layers") is not None:
         L += ["", "## Your layers now (as of this pack; once you edit one, its file is the truth: do not read them "
               "again to see what is here)", ""]
