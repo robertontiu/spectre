@@ -1001,7 +1001,9 @@ def _try_render(a, sdir):
 
 def cmd_try(a):
     """One iteration of a step agent: render (or --no-render), terse listen, the open step's checks (cached when
-    their inputs did not change) plus --id, one compact readout; the agent's layers are kept as try n."""
+    their inputs did not change) plus --id, one compact readout; the agent's layers are kept as try n. When the
+    project is the one the latest try rendered (same sections), it says 'nothing changed since vNNN' and keeps that
+    render instead of rendering again (--force renders anyway)."""
     import time
     import checks as CK
     from v2 import loop as LP
@@ -1013,7 +1015,14 @@ def cmd_try(a):
         raise SS.SessionError("no step is open: `try` iterates the open step (step-begin first)")
     t0 = time.monotonic()
     rid, out, secs = None, "", []
-    if not a.no_render:
+    digest, same = LP.project_digest(sdir), None
+    if not a.no_render and not a.force:
+        same = LP.unchanged_since(sdir, digest, a.section)
+    if same:
+        rid, secs = same["render"], list(same.get("sections") or [])
+        print(f"try: nothing changed since {rid} (try {same['n']} of {same['unit']}): not rendered again; "
+              "its listen is repeated below (--force renders anyway)")
+    elif not a.no_render:
         rc, rid, out, secs = _try_render(a, sdir)
         if rc:
             tail = "\n".join(out.rstrip().splitlines()[-15:])
@@ -1027,8 +1036,9 @@ def cmd_try(a):
         if extra:
             res += CK.run_unit(sdir, cur["unit"], steps=list(cur["steps"]), ids=extra, audio=not a.no_audio, wf=wf,
                                genre=wf.get("genre"))
-    meta = LP.record_try(sdir, cur, note=a.note, render=rid, listen_lines=LP.parse_listen(out), results=res,
-                         log_text=out, sections=secs)
+    meta = LP.record_try(sdir, cur, note=a.note, render=rid, results=res, log_text=out, sections=secs,
+                         listen_lines=same["listen"] if same else LP.parse_listen(out), project=digest,
+                         reused=bool(same))
     TM.log(sdir, "try", time.monotonic() - t0, n=meta["n"], render=rid)
     print(meta["readout"])
     line = CK.changed_line(res)
@@ -1424,6 +1434,7 @@ def main(argv=None):
     p.add_argument("--id", action="append", help="also run this check id (repeat)")
     p.add_argument("--note", help="what this try changed, one line (kept with the try)")
     p.add_argument("--no-render", action="store_true", help="checks only, on the latest render")
+    p.add_argument("--force", action="store_true", help="render even when nothing changed since the latest try")
     p.add_argument("--no-audio", action="store_true", help="skip the checks that read a render")
     p.add_argument("--no-wait", action="store_true")
     p.set_defaults(fn=cmd_try)

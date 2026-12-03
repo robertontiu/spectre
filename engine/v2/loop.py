@@ -6,7 +6,8 @@ keeps its record, so a step's state at any try can be rendered again later (to m
 paying off: speed-plan "Turns drive everything else").
 
   <session>/.v2/tries/<unit>/<n>/            n counts on across the unit's runs and passes
-      meta.json     {n, unit, pass, run (the step run's step-begin time), at, note, render, listen, results, base}
+      meta.json     {n, unit, pass, run (the step run's step-begin time), at, note, render, listen, results, base,
+                     project (a digest of the whole project), reused (the render was not redone: nothing changed)}
       readout.txt   what `try` printed
       log.txt       the render's and listen's whole output
       layers/<layer>.json   the agent's own layers at this try (every layer for a unit that owns all)
@@ -18,6 +19,9 @@ paying off: speed-plan "Turns drive everything else").
   readout(meta, prev)               the compact text: render id, listen lines, the checks that are not pass, and
                                     what moved against the previous try of the run
   list_tries(sdir, unit=None)       the tries' metas, oldest first
+  project_digest(sdir)              a digest of the project's layer files (what a render reads of the session)
+  unchanged_since(sdir, digest, sections)   the latest try's meta when it rendered this same project (same digest,
+                                    same sections), else None: `try` then reuses its render unless --force
   try_project(sdir, unit, n, out)   a whole project folder for try n (base + its layers): `studio.py render <out>`
                                     renders the step's state at that try
   latest_readout(sdir, unit=None)   (text, meta) of the latest try (the unit's, else any), or (None, None)
@@ -28,6 +32,7 @@ paying off: speed-plan "Turns drive everything else").
                                     begin, end, then}; None when the action has no agent (finish_step, done, ...)
 """
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -150,6 +155,26 @@ def list_tries(sdir, unit=None):
     return sorted(out, key=lambda m: (m.get("at") or "", m["unit"], m["n"]))
 
 
+def project_digest(sdir):
+    proj = os.path.join(sdir, "project")
+    h = hashlib.sha256()
+    for f in sorted(os.listdir(proj)) if os.path.isdir(proj) else []:
+        if f.endswith(".json"):
+            h.update(f.encode() + b"\0")
+            with open(os.path.join(proj, f), "rb") as fh:
+                h.update(fh.read() + b"\0")
+    return h.hexdigest()[:16]
+
+
+def unchanged_since(sdir, digest, sections=None):
+    ms = list_tries(sdir)
+    m = ms[-1] if ms else None
+    if (m and m.get("render") and m.get("project") == digest
+            and list(m.get("sections") or []) == list(sections or [])):
+        return m
+    return None
+
+
 def _next_n(sdir, unit):
     d = tries_dir(sdir, unit)
     ns = [int(n) for n in os.listdir(d) if n.isdigit()] if os.path.isdir(d) else []
@@ -160,7 +185,8 @@ def _base_name(run):
     return "base-" + re.sub(r"[^0-9A-Za-z]", "", run or "unknown")
 
 
-def record_try(sdir, cur, note=None, render=None, listen_lines=None, results=None, log_text="", sections=None):
+def record_try(sdir, cur, note=None, render=None, listen_lines=None, results=None, log_text="", sections=None,
+               project=None, reused=False):
     unit = cur["unit"]
     run = cur.get("began")
     prev = next((m for m in reversed(list_tries(sdir, unit)) if m.get("run") == run), None)
@@ -178,7 +204,8 @@ def record_try(sdir, cur, note=None, render=None, listen_lines=None, results=Non
             shutil.copy2(src, os.path.join(d, "layers", f"{ly}.json"))
     meta = {"n": n, "unit": unit, "pass": cur.get("pass", 1), "run": run, "at": _now(), "note": note,
             "render": render, "sections": list(sections or []) or None, "listen": list(listen_lines or []),
-            "results": [{k: r.get(k) for k in RESULT_KEYS} for r in results or []], "base": base}
+            "results": [{k: r.get(k) for k in RESULT_KEYS} for r in results or []], "base": base,
+            "project": project, "reused": bool(reused) or None}
     text = readout(meta, prev)
     with open(os.path.join(d, "meta.json"), "w") as f:
         json.dump(meta, f, indent=1, ensure_ascii=False, default=str)
