@@ -1347,6 +1347,18 @@ def post_level(st, tr):
     return st * np.float32(db(v)) if v else st
 
 
+def _pedal_hat(name, typ, p):
+    """A hat's params for a pedal-hat step (`p`/`P` in its step string): `kithat` with `"pedal": true`, `jazzhat`
+    with the foot stroke; any other drum has no pedal (write the hat track, or a bank kit hat with a pedal
+    articulation)."""
+    if typ == "kithat":
+        return dict(p, pedal=True)
+    if typ == "jazzhat":
+        return dict(p, stroke="foot")
+    raise ValueError(f"track '{name}': a pedal-hat step (p/P) plays on a kithat or jazzhat track (or a bank kit hat "
+                     f"with a pedal articulation), not on '{typ}'")
+
+
 def _inst_stage(name, tr, evs, holds, total_n, bpm):
     """A track's (or a stack layer's) instrument: its notes played and its whole-track processor (the guitar amp),
     before gain, pan, width and fx. -> (mono, stereo buffer or None, the bank definition's fx preset)."""
@@ -1381,6 +1393,9 @@ def _inst_stage(name, tr, evs, holds, total_n, bpm):
             if autod:  # section automation of the instrument: this hit's params
                 pe, sig = _inst_at(p, owners, e["t"])
                 key = key + sig
+            if e.get("art") == "pedal":  # a pedal-hat step (`p`/`P`, retro 031 G15): the hat's foot chick
+                pe = _pedal_hat(name, typ, pe)
+                key = key + ("pedal",)
             if key not in cache:
                 cache[key] = fn(pe, key[0] / 24, key[1] / 4)
             x = cache[key]

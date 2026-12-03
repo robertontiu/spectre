@@ -174,3 +174,53 @@ def test_g19_velocity_gain_curve():
     assert g[int(1.5 * SR)] == pytest.approx(0.0)          # a chord: its loudest note counts
     with pytest.raises(ValueError):
         ST.apply_fx(_sine(), [{"type": "velocity"}], 120, owner="nobody")
+
+
+# ------------------------------------------------------------------ G15: the pedal-hat step
+
+def _hat_project(steps, inst=None):
+    return {"bpm": 120, "seed": 2, "seeds": "per-track",
+            "tracks": {"hat": {"inst": inst or {"type": "kithat"}, "role": "hats", "humanize_ms": 0, "vel_jitter": 0}},
+            "patterns": {"p": {"bars": 1, "hat": steps}},
+            "arrangement": [{"name": "a", "bars": 1, "play": ["p"]}]}
+
+
+def _hat_stem(steps, inst=None):
+    got = {}
+    _render(_hat_project(steps, inst), stem_hook=lambda n, x: got.setdefault(n, x.copy()))
+    return got["hat"]
+
+
+@pytest.mark.parametrize("inst", [{"type": "kithat"}, {"type": "jazzhat", "stroke": "stick"}])
+def test_g15_pedal_hat_steps_render_on_the_hat_stem(inst):
+    """`P` on beats 2 and 4 of a hat track: the foot chick sounds there, on the hat's own stem, and is not the
+    closed stick hit."""
+    beat = int(0.5 * SR)
+    ped = _hat_stem("x...P...x...P...", inst)
+    rest = _hat_stem("x.......x.......", inst)
+    stick = _hat_stem("x...x...x...x...", inst)
+    win = slice(beat, beat + int(0.1 * SR))
+    assert _rms_db(ped[:, win]) > _rms_db(rest[:, win]) + 20      # the pedal hits sound
+    assert not np.allclose(ped[:, win], stick[:, win], atol=1e-4)  # and are not the closed hat
+
+
+def test_g15_pedal_hat_events_and_midi():
+    import hand as HD
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import export_midi as EM
+    ev = HD.Hand(120, 0.5, 1).drum_events("x...P...x...p...", 1, 0.0, {"humanize_ms": 0, "vel_jitter": 0})
+    assert [e.get("art") for e in ev] == [None, "pedal", None, "pedal"]
+    rows = {r["name"]: r for r in EM.performance(_hat_project("x...P...x...p..."))[3]}
+    assert [n[2] for n in rows["hat"]["notes"]] == [42, 44, 42, 44]
+    with pytest.raises(ValueError):
+        _render(dict(_hat_project("x...P..."), tracks={"hat": {"inst": {"type": "kitsnare"}}}))
+
+
+def test_g15_pedal_hat_on_a_bank_kit_plays_its_pedal_articulation():
+    import bank as BK
+    d = {"pieces": {"hat": {"note": "F#2", "articulations": {"pedal": "G#2"}}, "kick": {"note": "C2"}}}
+    evs = [{"t": 0.0, "vel": 0.8, "ps": 0.0}, {"t": 0.5, "vel": 0.8, "ps": 0.0, "art": "pedal"}]
+    ons = [m[2] for m in BK.messages("hat", {"def": "k", "piece": "hat"}, d, evs, 120, SR, kit=True) if m[1] == "on"]
+    assert ons == [BK.note_number("F#2"), BK.note_number("G#2")]
+    with pytest.raises(ValueError):
+        BK.messages("kick", {"def": "k", "piece": "kick"}, d, evs, 120, SR, kit=True)

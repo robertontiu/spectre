@@ -8,7 +8,7 @@ Adds to [docs/steps/groove.md](../../steps/groove.md). The kit, played by one pe
 |---|---|---|
 | Backbeat | snare on 2 and 4 (`kitsnare`) | genre definition; shared core of every strand |
 | Kick | on 1 and 3 with pushes (for example `x.......x.x.....` or `x...x...x.x.....`), following the bass | craft |
-| Hats and ride | 8ths on the hat in verses (`kithat`, accents on the beat); a half-open washy hat or the **ride** in choruses (`kitride`, the bell for cut); a pedal "chick" on 2 and 4 in quiet sections (`"pedal": true`); open hats choked by the closed hat (`"choke_by"`) | craft |
+| Hats and ride | 8ths on the hat in verses (`kithat`, accents on the beat); a half-open washy hat or the **ride** in choruses (`kitride`, the bell for cut); a pedal "chick" on 2 and 4 in quiet sections (`P`/`p` steps on the hat track, or a track with `"pedal": true`); open hats choked by the closed hat (`"choke_by"`) | craft |
 | Crash | on the one of every chorus and big section (`kitcrash`), often with the kick | craft |
 | Fills | into choruses, in the last bar of the pre-chorus: snare 16ths, then toms falling high to floor (`kittom` rack 150-180, floor 85-100); a section `fill` | craft |
 | Half time | snare on 3 only, for bridges and big outros: the same tempo feels twice as heavy | craft |

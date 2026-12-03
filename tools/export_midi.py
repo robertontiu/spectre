@@ -25,8 +25,9 @@ The file: one MIDI track per Spectre track (track 0 holds the tempo map, time si
 after it. Tempo from `bpm` (and the sections' `bpm`, a ramp as one tempo per beat). 960 ticks per quarter.
 Velocity = vel x 127, clamped to 1-127. A General MIDI program per instrument type (GM_PROGRAM, fallback 0, piano;
 tenor sax 66, alto 65), a channel per tonal track (10 skipped), pan as CC10. Drum tracks go on channel 10 with
-the GM drum map (DRUM_NOTE: kick 36, snare 38, side stick 37, closed hat 42, pedal hat 44, open hat 46, ride 51,
-crash 49, toms 41-50 ...; a track named "crash", "china" or "splash" plays that cymbal). More than 15 tonal tracks
+the GM drum map (DRUM_NOTE: kick 36, snare 38, side stick 37, closed hat 42, pedal hat 44 (also a hat track's
+pedal steps `p`/`P`), open hat 46, ride 51, crash 49, toms 41-50 ...; a track named "crash", "china" or "splash"
+plays that cymbal). More than 15 tonal tracks
 share channels in turn.
 
 What MIDI does not carry (and this file leaves out): glides and slides (`~`, sl, fall, doit, scoop: no pitch bend
@@ -89,6 +90,9 @@ DRUM_FALLBACK = 38
 CYMBAL_BY_NAME = {"crash": 49, "china": 52, "splash": 55}
 
 
+PEDAL_HAT = 44                                                    # GM pedal hi-hat
+
+
 def drum_note(name, inst):
     """The GM drum note of a drum track (one kit piece per Spectre track)."""
     typ, stroke = inst["type"], inst.get("stroke")
@@ -103,7 +107,9 @@ def drum_note(name, inst):
             if k in low:
                 return n
     if typ == "jazzhat":
-        return 44 if stroke == "foot" else 42                     # pedal hi-hat / closed
+        return PEDAL_HAT if stroke == "foot" else 42              # pedal hi-hat / closed
+    if typ == "kithat" and inst.get("pedal"):
+        return PEDAL_HAT
     if typ == "jazzsnare":
         return {"xstick": 37, "rimshot": 40}.get(stroke, 38)     # side stick / (electric snare as rimshot) / snare
     if typ == "brushes":
@@ -238,7 +244,8 @@ def performance(P):
             vf = 1.0
             if typ == "brushes" and inst.get("stroke") == "sweep":
                 dur, vf = float(inst.get("beats", 1)) * 60.0 / P2["bpm"], 0.5
-            row["notes"] = [(e["t"], dur, row["note"], e["vel"] * vf) for e in evs]
+            row["notes"] = [(e["t"], dur, PEDAL_HAT if e.get("art") == "pedal" else row["note"], e["vel"] * vf)
+                            for e in evs]                     # pedal-hat steps (p/P): GM 44
         else:
             row["drum"] = False
             row["program"] = program_of(inst)
