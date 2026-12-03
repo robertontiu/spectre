@@ -422,6 +422,8 @@ def review_pack(sdir, unit, inline=False):
         extra["change_records"] = change_records(layers)
     if set(u["steps"]) & {"performance", "melody"}:
         extra["statements"] = statements(layers)
+    if "parts" in u["steps"]:
+        extra["registers"] = part_registers(sdir, layers, wf, st["genre"])
     return {**extra, "role": "reviewer", "session": st["name"], "genre": st["genre"], "unit": unit, "steps": u["steps"],
             "model": W.model_for(wf, unit, role="reviewer"), "round": rv.get("round", 1),
             "rounds": LIB.lib()["review_rounds"],
@@ -443,6 +445,43 @@ def unit_views(sdir, steps):
         if os.path.isdir(d):
             out += [os.path.join(_rel(sdir), "renders", "views", step, f) for f in sorted(os.listdir(d))
                     if f.endswith((".json", ".png"))]
+    return out
+
+
+PITCH_NAMES = ("C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B")
+
+
+def _pitch(m):
+    m = int(round(m))
+    return f"{PITCH_NAMES[m % 12]}{m // 12 - 1}"
+
+
+def part_registers(sdir, layers, wf=None, genre=None):
+    """For the parts reviewer (parts.general.R10): {"sections": {section: {track: [lowest, highest]}}, "functions",
+    "doublings"}: each part's lowest and highest written note per section (the parts layer's own notes, as
+    parts.chart_fidelity reads them), beside parts.marks.functions and .doublings, so every same-function pair in one
+    register is visible at once (031 retro G2: four R10 pairs took three review rounds, one or two found each time).
+    {"error": text} when the notes cannot be read (no arrangement yet)."""
+    from . import checkrun as CR
+    marks = (layers.get("parts") or {}).get("marks") or {}
+    out = {"functions": marks.get("functions"), "doublings": marks.get("doublings"), "sections": {}}
+    if CR._registry() is None:
+        return dict(out, error="the checks package is not importable")
+    try:
+        from checks.ctx import Ctx
+        from checks import music as MU
+        ctx = Ctx(sdir, layers=layers, genre=genre, wf=wf)
+        ns = [n for n in MU._parts_notes(ctx, MU._part_tracks(ctx)) if n["midi"] is not None]
+    except Exception as e:   # the pack is still useful without the table; say why it is missing
+        return dict(out, error=f"{type(e).__name__}: {e}")
+    rng = {}
+    for n in ns:
+        lo, hi = rng.setdefault(n["sec"], {}).setdefault(n["track"], [n["midi"], n["midi"]])
+        rng[n["sec"]][n["track"]] = [min(lo, n["midi"]), max(hi, n["midi"])]
+    order = [s.get("name") for s in (layers.get("form") or {}).get("arrangement") or [] if isinstance(s, dict)]
+    for s in sorted(rng, key=lambda x: order.index(x) if x in order else len(order)):
+        out["sections"][s] = {t: [_pitch(lo), _pitch(hi)] for t, (lo, hi) in sorted(rng[s].items(),
+                                                                                   key=lambda kv: kv[1][0])}
     return out
 
 
@@ -489,6 +528,18 @@ def review_md(p, inline=True):
         L += [f"- {s}: " + ", ".join(f"{k} {json.dumps(v, ensure_ascii=False)}" for k, v in d.items())
               for s, d in st["sections"].items()] or ["- no section declares a statement, lead or soloist"]
         L += [f"- performance.marks.{k}: {json.dumps(v, ensure_ascii=False)}" for k, v in st["performance"].items()]
+    if "registers" in p:
+        rg = p["registers"]
+        L += ["", "## Each part's register per section (parts.general.R10: lowest-highest written note, low to high), "
+              "beside its stated functions and doublings", ""]
+        L += [f"- {s}: " + ", ".join(f"{t} {lo}-{hi}" for t, (lo, hi) in d.items()) for s, d in rg["sections"].items()] \
+            or [f"- (no table: {rg.get('error') or 'the parts layer writes no notes yet'})"]
+        for k in ("functions", "doublings"):
+            v = rg.get(k)
+            L += [f"parts.marks.{k}:"] + ([f"- {a}: {b}" for a, b in v.items()] if isinstance(v, dict)
+                                         else [f"- {json.dumps(v, ensure_ascii=False)}"])
+        L.append("Check every section against every pair: list each pair that fails, with its section and bars, in the "
+                 "one R10 item.")
     if "change_records" in p:
         L += ["", "## The change records (every layer's marks.changes; `layer` as the record names it, `in` its file)",
               ""]

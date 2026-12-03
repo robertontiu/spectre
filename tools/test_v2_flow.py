@@ -1921,3 +1921,36 @@ def test_a_mark_on_a_section_form_renamed_warns_at_validate(capsys):
         assert "halftime_bars[1]" not in out                     # global bar 3 of 4 is still inside the song
     finally:
         s.close()
+
+
+def test_parts_review_pack_tables_every_parts_register_and_the_template_asks_for_every_instance():
+    """031 retro G2: four parts.general.R10 pairs took three review rounds, the reviewer naming one or two each time.
+    The parts review pack tables each part's lowest and highest note per section beside marks.functions and
+    .doublings, so both same-function pairs here are in view; the reviewer template asks for every instance."""
+    layers = copy.deepcopy(JAZZ_LAYERS)
+    for t in ("pa", "pb", "pc", "pd"):
+        layers["palette"]["tracks"][t] = {"inst": {"type": "piano"}, "role": "pad"}
+    layers["parts"]["patterns"].update({"padsA": {"pa": "0:C4:16", "pb": "0:E4:16"},
+                                        "padsB": {"pc": "0:G3:16", "pd": "0:B3:8 8:D4:8"}})
+    layers["parts"]["marks"] = {"functions": {t: "pad" for t in ("pa", "pb", "pc", "pd")} | {"db": "foundation"},
+                                "doublings": {}}
+    layers["form"]["arrangement"] = [{"name": "A", "bars": 4, "play": ["head", "ride", "walk", "padsA"]},
+                                     {"name": "B", "bars": 4, "play": ["ride", "walk", "padsB"]}]
+    s = _Sess(layers=layers)
+    try:
+        p = PK.review_pack(s.sdir, "parts")
+        rg = p["registers"]
+        assert rg["sections"]["A"]["pa"] == ["C4", "C4"] and rg["sections"]["A"]["pb"] == ["E4", "E4"]
+        assert rg["sections"]["B"]["pc"] == ["G3", "G3"] and rg["sections"]["B"]["pd"] == ["B3", "D4"]
+        assert "pa" not in rg["sections"]["B"] and rg["sections"]["A"]["db"] == ["C2", "C2"]
+        md = PK.review_md(p)
+        assert "## Each part's register per section" in md
+        assert "- A: db C2-C2, pa C4-C4, pb E4-E4" in md and "- B: db C2-C2, pc G3-G3, pd B3-D4" in md
+        assert "- pa: pad" in md and "parts.marks.doublings:" in md
+        assert "registers" not in PK.review_pack(s.sdir, "harmony")
+    finally:
+        s.close()
+    with open(os.path.join(ROOT, "prompts", "v2", "reviewer.md")) as f:
+        t = f.read()
+    assert "Every instance in that goal's item" in t and "not only the first" in t
+    assert "in one line" not in t.split("## Verdict")[1].split("## Output format")[0]
