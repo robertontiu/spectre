@@ -538,6 +538,17 @@ def test_calibrated_checks():
     assert not r["fail"], r
 
 
+def test_timing_feel_counts_articulate_shifts():
+    """031 G6: a lead written behind note by note (articulate shifts, push_ms 0) reads that placement."""
+    P = _params("performance.timing_feel")
+    L = _perf("sax", notes=" ".join(f"{i * 4}:C5:3" for i in range(32)))
+    # 120 bpm: a 16th is 125 ms; shifts of 0.08 and 0.16 steps are +10 and +20 ms, mean +15 ms
+    L["performance"] = {"articulate": {"m": {"lead": {str(i * 4): {"shift": 0.08 if i % 2 else 0.16}
+                                                      for i in range(32)}}}}
+    r = _fn("performance.timing_feel")(_ctx(L), "performance", dict(P, autocorr=-1, placement_ms=[10, 20]))
+    assert abs(r["value"]["placement_ms"] - 15) < 1.5 and not r["fail"], r
+
+
 # ---------------------------------------------------------------- holistic, on a synthetic snapshot
 def test_holistic_budget_and_cause():
     tmp = tempfile.mkdtemp(prefix="checks-hol-")
