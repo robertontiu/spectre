@@ -50,6 +50,7 @@ Conventions: [README.md](README.md).
 - **detail.general.R17** [guide] Put a highlight where there is room: a stab or throw where the kick drops out. *Source:* [R S3].
 - **detail.general.R18** [guide] The emotional reading of transitions: build and release reads as hope; a drop-out with no return as loss; endlessly delayed resolution as longing; abrupt cuts as shock; elements leaving one by one as fading. Choose by the brief. *Source:* [R S8].
 - **detail.general.R19** [guide] Less in acoustic genres: where the workflow keeps this step at all, it is a cymbal swell or a room change, not a riser. *Source:* [R S2].
+- **detail.general.R20** [guide] An open item that asks for one section to sit above or below another (a declared peak that is not louder than the section before it, a lead too loud in one verse) is yours to settle, whoever the ledger addressed it to: Mix writes static values only, so a level relation between sections can only come back to you as a request. Settle it with a ride, with a detail the section gains, or with a line under Open items saying why it stays. *Source:* retro of session 031-crawl-out, P4 [R: docs/v2/retros.md].
 
 ## Rule room
 

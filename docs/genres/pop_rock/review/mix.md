@@ -11,3 +11,4 @@ Derived from [../mix.md](../mix.md). Read with [docs/steps/review/mix.md](../../
 - `mix.pop_rock.R7` **Every band member has a slot.**
   - Evidence: the ledger's register band and position per member; masked share per stem in the last chorus; queued requests.
   - Fail when: a member has no slot stated; or a member is more than 90% masked in the last chorus with no queued request to Parts and no stated reason.
+  - Also fail when (retro 031-crawl-out, P3): a pitched track outside the four named kinds (a third guitar, a second keyboard) has no register band and position in the ledger, or the kit has no position line.

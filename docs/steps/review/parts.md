@@ -9,6 +9,7 @@ Derived from [../parts.md](../parts.md). Only its `[judge]` rules, as goals. How
 - `parts.general.R10` **Every part has a function, and none is duplicated in the same register.**
   - Evidence: the function the ledger or layer states for each part; each part's register per section.
   - Fail when: a part has no stated function; or two parts in the same section share a function and an octave range and neither is declared a doubling. Name the parts and the section.
+  - Also fail when (retro 031-crawl-out, P1): a part plays in a section that none of its stated functions covers (one function given for the whole track while its notes there do another job).
 
 - `parts.general.R11` **Counter-melodies and fills answer the lead.**
   - Evidence: parts named as counter-melody or fill; their note onsets against the lead's notes and rests (piano roll).
