@@ -23,10 +23,11 @@ JAZZ = W.load("jazz_swing_combo")
 
 
 def _wf(steps, merge=(), skip=(), bass="groove", loops=(), priority=(), light=(), either=()):
-    """A synthetic workflow from a V2 2.2 row."""
+    """A synthetic workflow from a V2 2.2 row (with mix -> detail wherever Detail runs: 031 retro G22)."""
+    loops = list(loops) + ([] if "detail" in skip else [{"from": "mix", "to": "detail"}])
     return {"genre": "t", "steps": ["brief"] + list(steps) + ["mix", "holistic", "master"],
             "merge": [{"id": k, "steps": v} for k, v in merge], "skip": list(skip), "light": list(light),
-            "either_order": [list(p) for p in either], "loops_back": list(loops), "priority": [list(t) for t in priority],
+            "either_order": [list(p) for p in either], "loops_back": loops, "priority": [list(t) for t in priority],
             "bass": bass, "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus"}}
 
 
@@ -1690,4 +1691,305 @@ def test_defer_refused_for_a_non_check_failure():
         assert not rep["ok"] and not rep.get("deferred") and SS.load_state(s.sdir)["current"], rep
     finally:
         SS.run_checks = real
+        s.close()
+
+
+def _cli():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("v2cli_test", os.path.join(ROOT, "tools", "v2.py"))
+    cli = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cli)
+    return cli
+
+
+def test_failing_step_end_names_the_unit_it_could_defer_to(capsys):
+    """031 retro G3: --defer existed but nothing offered it. A step-end whose only failure is a check a later, not yet
+    run unit also runs names that unit and the flag; one with a non-check failure does not."""
+    cli = _cli()
+    real = SS.run_checks
+
+    def fake(sdir, unit, wf, layers, S, base, rep, audio=True):
+        rep["failures"].append("ring.tone: fail, 2 against 0; 391.6 Hz G4")
+        rep.setdefault("failed_checks", []).append("ring.tone")
+        return {}
+
+    SS.run_checks = fake
+    s = _Sess()
+    try:
+        s.through("melody")
+        SS.step_begin(s.sdir, "form")
+        rep = SS.step_end(s.sdir)   # no ledger block: not deferrable
+        assert not rep["ok"] and not rep.get("defer_to"), rep
+        L = LG.load(os.path.join(s.sdir, "ledger.json"))
+        LG.append(L, LG.new_block(L, "form", "form", "fable", 1, ["x"], [], [], {"version": "v001", "readout": "-"},
+                                  layers={}))
+        LG.save(os.path.join(s.sdir, "ledger.json"), L)
+        capsys.readouterr()
+        rc = cli.main(["step-end", s.sdir])
+        out = capsys.readouterr().out
+        assert rc == 1 and SS.load_state(s.sdir)["current"], out
+        assert "step-end --defer groove" in out, out   # the nearest later unit that runs ring.tone
+    finally:
+        SS.run_checks = real
+        s.close()
+
+
+def test_review_out_writes_the_next_brief(capsys):
+    """031 retro G12: review --out writes the brief that next --brief would, so no separate `next` follows a review."""
+    cli = _cli()
+    s = _Sess()
+    try:
+        s.passes("brief")
+        out = os.path.join(s.tmp.name, "brief.md")
+        ref = os.path.join(s.tmp.name, "ref.md")
+        assert cli.main(["review", s.sdir, "brief", "--verdict", "pass", "--model", "sonnet", "--out", out]) == 0
+        assert cli.main(["next", s.sdir, "--brief", "--out", ref]) == 0
+        capsys.readouterr()
+        txt = open(out).read()
+        assert txt and txt == open(ref).read()
+        assert "palette" in txt.lower()
+    finally:
+        s.close()
+
+
+def test_request_with_two_locks_records_both(capsys):
+    """031 retro G16: Form's change broke L17 (patterns) and L18 (the fills mark); request --lock repeats and the
+    queued run may break both."""
+    cli = _cli()
+    s = _Sess()
+    try:
+        P = os.path.join(s.sdir, "ledger.json")
+        L = LG.load(P)
+        lk = [{"text": "tempo", "layer": "harmony", "path": "/bpm"}, {"text": "key", "layer": "harmony", "path": "/key"}]
+        LG.append(L, LG.new_block(L, "harmony", "harmony", "fable", 1, ["x"], lk, [], {"version": None, "readout": "-"},
+                                  layers=copy.deepcopy(JAZZ_LAYERS)))
+        LG.save(P, L)
+        ids = [x["id"] for x in LG.all_locks(LG.load(P))]
+        assert len(ids) == 2
+        s.through("form")
+        assert cli.main(["request", s.sdir, "--from", "form", "--to", "harmony", "--spec", "s", "--reason", "r",
+                         "--lock", ids[0], "--lock", ids[1]]) == 0
+        capsys.readouterr()
+        r = s.Q()["requests"][-1]
+        assert r["locks"] == ids and all(i in r["lock"] for i in ids)
+        assert next(i for i in s.Q()["items"] if i["unit"] == "harmony")["allow"] == ids
+        nx = QU.next_action(s.sdir)
+        assert nx["unit"] == "harmony" and f"--lock {ids[0]},{ids[1]}" in nx["begin"], nx
+        SS.step_begin(s.sdir, "harmony")
+        QU.mark_running(s.sdir, "harmony")
+        assert QU.running_allow(s.sdir, "harmony") == ids
+    finally:
+        s.close()
+
+
+def test_listen_phone_uses_the_session_genre(capsys):
+    """031 retro G18: `listen --phone` in a pop_rock session compared with hiphop's curve while phone.top_end used the
+    session's; v2.py listen now passes the session's engine genre (rock) unless --genre is given."""
+    import argparse
+    import numpy as np
+    import ear
+    cli = _cli()
+    s = _Sess(genre="pop_rock")
+    seen = []
+    cli._wait = lambda kind, a: None
+    cli._studio = lambda sdir, args: seen.append(args) or 0
+    try:
+        assert cli.main(["listen", s.sdir, "--phone"]) == 0
+        assert cli.main(["listen", s.sdir, "--phone", "--genre", "trance"]) == 0
+        assert cli.main(["listen", s.sdir, "--levels"]) == 0
+        assert seen[0] == ["listen", "--phone", "--genre", "rock"], seen
+        assert seen[1] == ["listen", "--phone", "--genre", "trance"] and seen[2] == ["listen", "--levels"], seen
+        y = (np.random.default_rng(0).standard_normal((44100 * 4, 2)) * 0.05).astype(np.float32)
+        meta = {"sections": [{"name": "A", "start": 0.0, "end": 4.0}], "bpm": 120}
+        capsys.readouterr()
+        ear.phone_listen(argparse.Namespace(genre=seen[0][3], section=None, bars=None), "v001.wav", meta, y)
+        out = capsys.readouterr().out
+        assert "rock_2015" in out and "genre rock" in out, out
+    finally:
+        s.close()
+
+
+def test_mix_request_to_detail_is_a_loop_back_in_every_genre():
+    """031 retro G22: Mix needed level rides (a chorus lift, a verse contour, a throw window) that are Detail's, and
+    mix -> detail was not a pop_rock loop-back. Every genre that runs Detail now has it, and a workflow without it
+    does not validate."""
+    with_detail = [g for g in W.genres() if W.unit_of(W.load(g), "detail")]
+    assert "pop_rock" in with_detail and len(with_detail) >= 10
+    for g in with_detail:
+        s = _Sess(genre=g)
+        try:
+            s.through("mix")
+            r = QU.request(s.sdir, "mix", "detail", "lift chorus 3b by 1.5 dB", "mix.general.R9")
+            assert r["status"] in ("queued", "held", "queued_by_tiebreak"), (g, r)
+            assert not r.get("message"), (g, r["message"])   # not flagged off-loop
+        finally:
+            s.close()
+    wf = copy.deepcopy(W.load("pop_rock"))
+    wf["loops_back"] = [e for e in wf["loops_back"] if not (e["from"] == "mix" and e["to"] == "detail")]
+    assert any("mix -> detail is missing" in e for e in W.validate(wf))
+
+
+def test_rerun_ledger_replace_replaces_the_units_previous_block(capsys):
+    """031 retro G23: Mix's round-2 run had nothing new, `ledger replace` was refused (no block in this run) and it
+    added #18 repeating #17. A re-run's replace before its own block now adds the run's block as a replacement of the
+    unit's latest one: the fields not given are carried, the locks keep their ids and do not count twice."""
+    cli = _cli()
+    s = _Sess()
+    try:
+        s.through("brief")
+        SS.step_begin(s.sdir, "palette")
+        assert cli.main(["ledger", "add", s.sdir, "--decision", "piano lead", "--lock", "the cast",
+                         "--lock", "lead role@palette:/tracks/tp/role", "--open", "hat later",
+                         "--render", "v001", "--readout", "ok"]) == 0
+        assert SS.step_end(s.sdir, checks=False)["ok"]
+        P = os.path.join(s.sdir, "ledger.json")
+        prev = LG.load(P)["blocks"][-1]
+        SS.step_begin(s.sdir, "palette", requested_by="review", reason="review fix")
+        capsys.readouterr()
+        assert cli.main(["ledger", "replace", s.sdir, "--render", "v002", "--readout", "unchanged"]) == 0
+        assert f"replacing #{prev['n']}" in capsys.readouterr().out
+        L = LG.load(P)
+        b = L["blocks"][-1]
+        assert len(L["blocks"]) == prev["n"] + 1 and b["replaces"] == prev["n"] and b["unit"] == "palette"
+        assert b["decisions"] == prev["decisions"] and b["open"] == prev["open"]
+        assert b["render"] == {"version": "v002", "readout": "unchanged"}
+        assert [lk["id"] for lk in b["locked"]] == [lk["id"] for lk in prev["locked"]]
+        ids = [lk["id"] for lk in LG.all_locks(L)]
+        assert len(ids) == len(set(ids)) == 2
+        assert [x["n"] for x in PK.current_blocks(L, SS.load_state(s.sdir)) if x["unit"] == "palette"] == [b["n"]]
+        assert cli.main(["ledger", "replace", s.sdir, "--decision", "piano lead, kept"]) == 0   # now its own block
+        L = LG.load(P)
+        assert len(L["blocks"]) == prev["n"] + 1 and L["blocks"][-1]["decisions"] == ["piano lead, kept"]
+        assert SS.step_end(s.sdir, checks=False)["ok"]
+    finally:
+        s.close()
+
+
+def test_a_ride_on_a_missing_return_warns_and_the_mix_pack_names_it(capsys):
+    """031 retro G21: Detail's throws into return `throw` (a send ride and a ride on the return itself) were left out
+    of every render until Mix happened to build the return. validate (and so step-end) warns 'ride on missing return',
+    the ride on the return included; Mix's pack lists the rides into returns and which returns are missing."""
+    cli = _cli()
+    layers = dict(copy.deepcopy(JAZZ_LAYERS), detail={"sections": {"A": {"auto": {
+        "tp": {"sends": {"throw": [[1, 2, 0.5]]}}, "return:throw": {"gain_db": [0, 6]}}}}},
+        mix={"mix": {"returns": {"room": {"type": "reverb"}}}})
+    s = _Sess(layers=layers)
+    try:
+        assert cli.main(["validate", s.sdir]) == 0
+        out = capsys.readouterr().out
+        assert "auto.tp.sends.throw: ride on missing return 'throw'" in out
+        assert "auto.return:throw: ride on missing return 'throw'" in out
+        rides = PK.step_pack(s.sdir, "mix")["return_rides"]
+        assert {(r["owner"], r["return"], r["built"]) for r in rides} == {("tp", "throw", False),
+                                                                         ("return:throw", "throw", False)}
+        md = PK.step_md(PK.step_pack(s.sdir, "mix"))
+        assert "## Rides into returns" in md and "Missing returns: throw." in md
+        assert "return_rides" not in PK.step_pack(s.sdir, "palette")
+        s.through("parts")
+        SS.step_begin(s.sdir, "performance")
+        assert cli.main(["ledger", "add", s.sdir, "--decision", "as written"]) == 0
+        r = SS.step_end(s.sdir, checks=False)      # a step before Mix: a warning
+        assert r["ok"] and any("ride on missing return 'throw'" in w for w in r["warnings"])
+        s.reviewed()
+        SS.step_begin(s.sdir, "mix")
+        r = SS.step_end(s.sdir, checks=False)      # Mix itself: an error (validate --complete)
+        assert any("ride on missing return 'throw'" in f for f in r["failures"])
+    finally:
+        s.close()
+
+
+def test_a_mark_on_a_section_form_renamed_warns_at_validate(capsys):
+    """031 retro G14: Groove's fill and half-time marks and Parts' passing notes kept the sketch's places after Form
+    renamed and reordered sections, and marked nothing without a word. Marks address a section and a bar in it;
+    validate warns when one points outside the form."""
+    cli = _cli()
+    layers = copy.deepcopy(JAZZ_LAYERS)
+    layers["groove"]["marks"] = {"fills": [{"sec": "A", "bar": 4}], "halftime_bars": ["A:2", 3]}
+    layers["parts"]["marks"] = {"passing": [{"track": "db", "sec": "A", "bar": 1, "step": 4}]}
+    s = _Sess(layers=layers)
+    try:
+        assert cli.main(["validate", s.sdir]) == 0
+        assert "marks." not in capsys.readouterr().out          # every mark is inside the form
+        p = os.path.join(s.sdir, "project", "form.json")
+        form = json.load(open(p))
+        form["arrangement"][0]["name"] = "head"                  # Form renames A
+        json.dump(form, open(p, "w"))
+        assert cli.main(["validate", s.sdir]) == 0
+        out = capsys.readouterr().out
+        for key in ("groove: marks.fills[0]", "groove: marks.halftime_bars[0]", "parts: marks.passing[0]"):
+            assert f"{key} names section 'A', which is not a form section (head)" in out, key
+        assert "halftime_bars[1]" not in out                     # global bar 3 of 4 is still inside the song
+    finally:
+        s.close()
+
+
+def test_parts_review_pack_tables_every_parts_register_and_the_template_asks_for_every_instance():
+    """031 retro G2: four parts.general.R10 pairs took three review rounds, the reviewer naming one or two each time.
+    The parts review pack tables each part's lowest and highest note per section beside marks.functions and
+    .doublings, so both same-function pairs here are in view; the reviewer template asks for every instance."""
+    layers = copy.deepcopy(JAZZ_LAYERS)
+    for t in ("pa", "pb", "pc", "pd"):
+        layers["palette"]["tracks"][t] = {"inst": {"type": "piano"}, "role": "pad"}
+    layers["parts"]["patterns"].update({"padsA": {"pa": "0:C4:16", "pb": "0:E4:16"},
+                                        "padsB": {"pc": "0:G3:16", "pd": "0:B3:8 8:D4:8"}})
+    layers["parts"]["marks"] = {"functions": {t: "pad" for t in ("pa", "pb", "pc", "pd")} | {"db": "foundation"},
+                                "doublings": {}}
+    layers["form"]["arrangement"] = [{"name": "A", "bars": 4, "play": ["head", "ride", "walk", "padsA"]},
+                                     {"name": "B", "bars": 4, "play": ["ride", "walk", "padsB"]}]
+    s = _Sess(layers=layers)
+    try:
+        p = PK.review_pack(s.sdir, "parts")
+        rg = p["registers"]
+        assert rg["sections"]["A"]["pa"] == ["C4", "C4"] and rg["sections"]["A"]["pb"] == ["E4", "E4"]
+        assert rg["sections"]["B"]["pc"] == ["G3", "G3"] and rg["sections"]["B"]["pd"] == ["B3", "D4"]
+        assert "pa" not in rg["sections"]["B"] and rg["sections"]["A"]["db"] == ["C2", "C2"]
+        md = PK.review_md(p)
+        assert "## Each part's register per section" in md
+        assert "- A: db C2-C2, pa C4-C4, pb E4-E4" in md and "- B: db C2-C2, pc G3-G3, pd B3-D4" in md
+        assert "- pa: pad" in md and "parts.marks.doublings:" in md
+        assert "registers" not in PK.review_pack(s.sdir, "harmony")
+    finally:
+        s.close()
+    with open(os.path.join(ROOT, "prompts", "v2", "reviewer.md")) as f:
+        t = f.read()
+    assert "Every instance in that goal's item" in t and "not only the first" in t
+    assert "in one line" not in t.split("## Verdict")[1].split("## Output format")[0]
+
+
+def test_holistic_review_pack_carries_the_diff_and_worklist_not_every_layer():
+    """031 retro G24: the holistic review pack pasted every layer whole (~34.6k tokens) and had neither the layer diff
+    (holistic.R9) nor the failed review items (R10). It now carries holistic's goals, the diff against the layers
+    before the pass and the worklist from the scorecard, under 12k tokens however large the layers."""
+    cli = _cli()
+    layers = copy.deepcopy(JAZZ_LAYERS)
+    layers["parts"]["marks"] = {"notes": "long text " * 4000}       # ~40k characters each: whole layers would not fit
+    layers["melody"]["marks"] = {"notes": "long text " * 4000}
+    s = _Sess(layers=layers)
+    try:
+        from v2 import scorecard as SC
+        s.through("mix")
+        sp = os.path.join(s.sdir, "scorecard.json")
+        S = SC.load(sp)
+        SC.add(S, kind="review", unit="parts", step="parts", round=1, result="fail", at="2026-01-01T00:00:00Z",
+               items=["parts.general.R10: A, tp and db share a register"])
+        SC.save(sp, S)
+        SS.step_begin(s.sdir, "holistic")
+        p = os.path.join(s.sdir, "project", "parts.json")
+        parts = json.load(open(p))
+        parts["patterns"]["walk"]["db"] = "0:C2:8 8:G2:8"
+        parts["marks"]["changes"] = [{"layer": "parts", "item": "parts.general.R10", "what": "walk", "before": 1,
+                                      "after": 2}]
+        json.dump(parts, open(p, "w"))
+        assert cli.main(["ledger", "add", s.sdir, "--decision", "bass walk split"]) == 0
+        assert SS.step_end(s.sdir, checks=False)["ok"]
+        pk = PK.review_pack(s.sdir, "holistic")
+        md = PK.review_md(pk, inline=True)
+        assert "## The layer diff of the pass" in md and pk["diff_from"] == os.path.join(".v2", "last", "project")
+        assert "- `/patterns/walk/db`: 0:C2:16 -> 0:C2:8 8:G2:8" in md
+        assert "### parts" in md and "### melody" not in md                  # only what changed
+        assert "parts round 1: parts.general.R10: A, tp and db share a register" in md
+        assert "long text long text" not in md and pk["output"] == {}       # layers by path only
+        assert "docs/steps/review/holistic.md" in md and "docs/steps/review/parts.md" not in md
+        assert len(md) // 4 < 12000, len(md) // 4
+    finally:
         s.close()

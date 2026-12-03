@@ -56,7 +56,7 @@ from math import gcd
 import numpy as np
 
 from .registry import check
-from .music import R, skip, na, rnd
+from .music import R, skip, na, rnd, passing_keys
 from .genre import (fsec, secs, sec_bars, chorus_of, chorus_form, kind_of, drum_tracks, solo_sections,
                     head_sections, kick_positions, swing8, _fills, _comp_tracks)
 from . import audio as A
@@ -1690,7 +1690,7 @@ def chart_fidelity_by_chordal(ctx, step, p):
     tr = [t for t in _part_tracks(ctx) if not ctx.is_drum(t)]
     bt = ctx.bass_tracks()
     ns = [n for n in ctx.notes("written", list(set(tr) | set(bt) | set(ctx.lead_tracks()))) if n["midi"] is not None]
-    pas = {str(x) for x in (ctx.marks("parts").get("passing") or [])}
+    pas = passing_keys(ctx)
     tot = ok = 0
     miss = []
     for c in tl:

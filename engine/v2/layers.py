@@ -60,8 +60,9 @@ only set its own keys on palette's tracks. A chord part's @name must be a chart.
 must name a form section; form section names are unique. Patterns a section plays that no layer defines yet are
 PENDING (in jazz, form runs before groove and parts): the merge drops them with a notice; a track a pattern plays
 before palette has run at all (genres whose Song or Melody comes first) is a STAND-IN, played on a plain piano with
-a notice until palette casts it. A send ride (`auto.<track>.sends.<return>`, MANUAL "Send rides") into a return
-mix.returns does not define yet is PENDING too (Detail runs before Mix in most genres and writes a throw's windows
+a notice until palette casts it. A send ride (`auto.<track>.sends.<return>`, MANUAL "Send rides") or a ride on a
+return (`auto.return:<name>`) into a return mix.returns does not define yet is PENDING too (validate: 'ride on missing
+return') (Detail runs before Mix in most genres and writes a throw's windows
 first; Mix builds the return): the merge drops the ride with a notice. `validate(...,
 complete=True)` makes them errors. The bass (tracks with role bass/sub/upper-bass/808, or without a role an
 instrument of type bass/808/upright/ebass/trancebass/sub) is played only from patterns of the genre's bass home (one layer, or per bass kind:
@@ -460,9 +461,11 @@ def validate(layers, tempo_layer=None, bass=None, complete=False):
     for s, p in pending:
         (errs if complete else warns).append(f"section '{s}' plays pattern '{p}', which no layer defines yet (pending)")
     for ly, s, t, rn in pending_rides(layers):
+        key = f"auto.{t}" if t.startswith("return:") else f"auto.{t}.sends.{rn}"
         (errs if complete else warns).append(
-            f"{ly}: section '{s}' auto.{t}.sends.{rn}: return '{rn}' is not in mix.returns yet (pending: the ride is "
-            f"left out of the render until Mix builds the return) (mix)")
+            f"{ly}: section '{s}' {key}: ride on missing return '{rn}': it is not in mix.returns yet (pending: the "
+            f"ride is left out of the render until Mix builds the return) (mix)")
+    warns += stray_marks(layers)
     art = layers.get("performance", {}).get("articulate") or {}
     if art:  # stale articulation (the line was rewritten under it): a notice while working, an error when complete
         pats = {p: layers[ly]["patterns"][p] for p, ly in owner.items()}
@@ -719,10 +722,11 @@ def _returns(layers):
     return set(((layers.get("mix") or {}).get("mix") or {}).get("returns") or {})
 
 
-def pending_rides(layers):
-    """[(layer, section, track or bus, return)]: send rides of the sections' effective `auto` (form's own, then
-    groove's and detail's overlays, as the merge applies them) into a return mix.returns does not define."""
-    have = _returns(layers)
+def return_rides(layers):
+    """[(layer, section, owner, return)]: the rides of the sections' effective `auto` (form's own, then groove's and
+    detail's overlays, as the merge applies them) that need a return: a send ride (owner a track or bus,
+    `auto.<owner>.sends.<return>`) and a ride on the return itself (owner `return:<name>`). The Mix pack lists them
+    (031 retro G21: Detail's throws waited on a return Mix did not know it had to build)."""
     gs = (layers.get("groove") or {}).get("sections") or {}
     ds = (layers.get("detail") or {}).get("sections") or {}
     out = []
@@ -735,11 +739,68 @@ def pending_rides(layers):
             if isinstance(ov, dict) and "auto" in ov:
                 src, auto = ly, ov["auto"]
         for t, a in (auto or {}).items() if isinstance(auto, dict) else ():
+            if isinstance(t, str) and t.startswith("return:"):
+                out.append((src, nm, t, t[len("return:"):]))
+                continue
             sends = a.get("sends") if isinstance(a, dict) else None
             for rn in (sends or {}) if isinstance(sends, dict) else ():
-                if rn not in have:
-                    out.append((src, nm, t, rn))
+                out.append((src, nm, t, rn))
     return out
+
+
+PLACE_MARKS = (("groove", "fills"), ("groove", "halftime_bars"), ("groove", "break_bars"), ("parts", "passing"))
+
+
+def stray_marks(layers):
+    """Warnings for the marks that place something in the song (PLACE_MARKS) at a place outside the form: a section
+    the form does not have (renamed or cut), a bar past its end, or a global bar or song position past the song's
+    end. The checks read such a mark as marking nothing (031 retro G14: Groove's half-time and fill marks and Parts'
+    passing notes kept the sketch's numbers after Form reordered and renamed sections). Silent before Form."""
+    arr = [s for s in (layers.get("form") or {}).get("arrangement") or [] if isinstance(s, dict)]
+    if not arr:
+        return []
+    bars = {}
+    for s in arr:
+        try:
+            bars[s.get("name")] = int(s.get("bars") or 0)
+        except (TypeError, ValueError):
+            bars[s.get("name")] = 0
+    total = sum(bars.values())
+    out = []
+    for ly, key in PLACE_MARKS:
+        for i, m in enumerate(((layers.get(ly) or {}).get("marks") or {}).get(key) or []):
+            sec = bar = None
+            if isinstance(m, dict):
+                sec, bar = m.get("sec"), m.get("bar", 1)
+            elif isinstance(m, str) and ":" in m and key != "passing":
+                sec, bar = m.rsplit(":", 1)
+            if sec is not None:
+                try:
+                    bar = int(bar)
+                except (TypeError, ValueError):
+                    bar = None
+                if sec not in bars:
+                    out.append(f"{ly}: marks.{key}[{i}] names section '{sec}', which is not a form section "
+                               f"({', '.join(map(str, bars))}): it marks nothing")
+                elif bar is None or not 1 <= bar <= bars[sec]:
+                    out.append(f"{ly}: marks.{key}[{i}] bar {bar} is outside section '{sec}' (bars 1-{bars[sec]}): "
+                               "it marks nothing")
+                continue
+            pos = None
+            try:
+                pos = float(str(m).rsplit(":", 1)[1]) / 16 if key == "passing" else float(m) - 1
+            except (TypeError, ValueError, IndexError):
+                pass
+            if pos is not None and not 0 <= pos < total:
+                out.append(f"{ly}: marks.{key}[{i}] ({m}) is past the song's {total} bars: address it by section "
+                           "and bar ({\"sec\": name, \"bar\": n}), which follows Form's changes")
+    return out
+
+
+def pending_rides(layers):
+    """return_rides into a return mix.returns does not define (the merge leaves them out of the render)."""
+    have = _returns(layers)
+    return [r for r in return_rides(layers) if r[3] not in have]
 
 
 def _drop_pending_rides(arr, have):

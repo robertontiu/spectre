@@ -15,7 +15,8 @@ You review one step of a track for **compliance with the reviewer docs**, not fo
 
 ## Verdict
 
-- **pass**, or **fail with items**: one item per failed goal, each citing the goal's rule ID and saying what in the output fails it, in one line (for example `harmony.jazz_swing_combo.R4: bars 9-12 hold one chord for 4 bars; the goal asks for motion every 2`).
+- **pass**, or **fail with items**: one item per failed goal, each citing the goal's rule ID and saying what in the output fails it (for example `harmony.jazz_swing_combo.R4: bars 9-12 hold one chord for 4 bars; the goal asks for motion every 2`).
+- **Every instance in that goal's item:** check the whole output against a goal before you write its item, and name each place that fails it (each pair of parts, section and bars), not only the first you find; separate them with `;`. The producer fixes what you name, so an instance left out costs a whole review round.
 - No item without a rule ID. No "consider" items: if it is not a failed goal, it is not an item.
 - Round {ROUND} of 2. A fail in round 1 goes back to the producer; a fail in round 2 moves on, and its items become open items for the later steps. Be as strict in round 2 as in round 1.
 

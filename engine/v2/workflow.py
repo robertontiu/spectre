@@ -19,7 +19,8 @@ Schema (every key but `about`, `source`, `light`, `either_order`, `tempo_key` an
     "skip": ["detail"],                    library steps that never run for this genre
     "loops_back": [{"from": "performance", "to": "parts", "mutual": true, "why": "..."}],
                                            the sanctioned reopen edges (V2 section 7). `from`/`to` are units, or steps
-                                           inside a merge (mapped to their unit); mutual = both directions
+                                           inside a merge (mapped to their unit); mutual = both directions. A genre
+                                           that runs Detail must have mix -> detail (Mix's rides are Detail's)
     "priority": [["melody", "performance"], ["mix"]],
                                            the default tie-breaker (V2 7.3): tiers, highest first. A conflict between
                                            steps in different tiers goes to the higher tier without a ruling; steps
@@ -276,6 +277,13 @@ def validate(wf, folder=None):
             if order.index(fu) <= order.index(tu):
                 errs.append(f"loops_back {e['from']} -> {e['to']}: a loop-back goes to an earlier unit "
                             "(set mutual: true for a two-way edge)")
+    # Mix's section rides are Detail's automation: wherever Detail runs, Mix may ask it (031 retro G22)
+    du = seen.get("detail")
+    if du and "mix" in order and not any(
+            isinstance(e, dict) and seen.get(e.get("from"), e.get("from")) == "mix"
+            and seen.get(e.get("to"), e.get("to")) == du for e in wf["loops_back"]):
+        errs.append(f"loops_back: mix -> {'detail' if du == 'detail' else du} is missing (every genre that runs Detail "
+                    "lets Mix request its rides: docs/steps/mix.md)")
     pr = [x for tier in wf["priority"] for x in tier]
     for x in pr:
         if x not in valid_ref:

@@ -326,6 +326,24 @@ def test_backbeat_share():
                                                                       "hook": {"pocket": "halftime"}}}})["fail"]
     r = run("groove.backbeat_share", P, {"groove": {"halftime_bars": [2, 3, 4, 5]}})
     assert not r["fail"], r
+    # 031 retro G14: by section and bar in it, the same bars (a renamed section marks nothing)
+    by_sec = [{"sec": "verse", "bar": 1, "bars": 2}, "hook:1", "hook:2"]
+    assert run("groove.backbeat_share", P, {"groove": {"halftime_bars": by_sec}}) == r
+    assert run("groove.backbeat_share", P, {"groove": {"halftime_bars": ["chorus:1", "chorus:2"]}})["fail"]
+
+
+def test_passing_marks_by_section_and_bar():
+    """031 retro G14: parts.marks.passing by section, bar and 16th reads as the song position it names."""
+    from checks import music as MU
+
+    class C:
+        def sections(self):
+            return [{"name": "intro", "bar0": 1, "bars": 1}, {"name": "verse", "bar0": 2, "bars": 2}]
+
+        def marks(self, ly):
+            return {"passing": ["piano:3", {"track": "piano", "sec": "verse", "bar": 2, "step": 6},
+                                {"track": "piano", "sec": "bridge", "bar": 1}]} if ly == "parts" else {}
+    assert MU.passing_keys(C()) == {"piano:3", "piano:38"}
 
 
 def test_roll_target():

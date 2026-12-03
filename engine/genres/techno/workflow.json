@@ -12,6 +12,7 @@
  "either_order": [],
  "skip": [],
  "loops_back": [
+  {"from": "mix", "to": "detail", "why": "a section ride Mix needs (a level lift, a contour, a throw window) is Detail's automation, not a static mix value (docs/steps/mix.md; 031 retro G22)"},
   {"from": "form", "to": "loop", "why": "a sound cannot carry 64 bars, or the breakdown needs a variant of the hook or a second percussion loop"},
   {"from": "mix", "to": "loop", "why": "replace or re-tune the sound instead of carving it: a kick whose fundamental misses the target, a rumble that masks"},
   {"from": "dx", "to": "form", "why": "a stop or a ride needs a bar added or a cut point"},

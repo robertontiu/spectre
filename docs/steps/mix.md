@@ -8,7 +8,7 @@ Conventions: [README.md](README.md).
 
 - **Writes:** the `mix` layer: track and bus gains, pans and widths, EQ, compression and saturation per track and bus, sends and returns (reverbs, delays and their filters and ducking), sidechain and dynamic EQ routing. Static values only: section automation (level, filter and send rides, throws) is Detail's (`auto` belongs to the detail layer); Mix builds the returns those rides feed, such as a tempo-synced throw delay.
 - **Reads:** everything; the genre's EQ map and target curve; the performance ledger (dynamics to keep) and the detail ledger (silences to keep).
-- **Does not:** change notes, voicings, octaves, sounds or the form. Those fix most mix problems, so the mix **queues** them: Mix to Parts and Mix to Palette are the commonest real loop-backs [R S2]. It does not master: no loudness target, no limiter on the mix bus.
+- **Does not:** change notes, voicings, octaves, sounds or the form. Those fix most mix problems, so the mix **queues** them: Mix to Parts and Mix to Palette are the commonest real loop-backs [R S2]. A section that needs a ride (a level lift, a contour inside a section, a throw window) is not a static mix value either: **request it from Detail** (`tools/v2.py request <session> --from mix --to detail ...`; Mix to Detail is a loop-back in every genre that runs Detail) rather than leaving it as an open item. It does not master: no loudness target, no limiter on the mix bus.
 
 ## How to work
 

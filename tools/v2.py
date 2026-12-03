@@ -48,6 +48,8 @@ Ledger (ledger.json)
         With no step open, only a ruling may be added: --ruling ID --priority N (>= 1) [--unit UNIT]
         --dry-run (add or replace): build and check the block and print its size against the cap and its longest
         fields; nothing is written. A block over the cap is refused with the overage and its longest fields
+  ledger replace S [same flags]    the open step rewrites the block it added in this run; a re-run that has added
+        none yet adds its block as a replacement of the unit's latest block (`replaces`; fields not given carried)
   ledger show S [--last N] [--json]
   ledger check S                   shape and cap of every block; locks against the current layers (exit 1 on a problem)
 
@@ -90,7 +92,7 @@ The queue, the caps and the resolver (V2 7; engine/v2/queue.py, resolver.py, pac
   advance S [--allow L<n> ...] [--tokens-in/--tokens-out/--cost/--note] [--defer UNIT] [--begin] [--out FILE]
                                    step-end for the open step (if any), then `next --brief`; a failing step-end stops
                                    there (the step stays open). --begin: also step-begin the next step
-  request S --from UNIT --to UNIT --spec TEXT --reason TEXT [--lock L<n>] [--rule ID ...] [--no-requeue-self]
+  request S --from UNIT --to UNIT --spec TEXT --reason TEXT [--lock L<n> ...] [--rule ID ...] [--no-requeue-self]
         a step agent asks for an earlier unit to re-run (V2 7.1). Queued, or held for the resolver when it closes a
         cycle, repeats an edge (per-edge cap 2) or passes the reopen budget (4); refused (an open item) for a unit
         without enqueue rights (holistic; units a ruling involved) or past the hard cap
@@ -103,9 +105,9 @@ The queue, the caps and the resolver (V2 7; engine/v2/queue.py, resolver.py, pac
                                    readout, the ledger's current blocks (`ledger show` has the history) and the locks
   review-pack S UNIT [--no-inline] [--json]  the reviewer's input pack (prompts/v2/reviewer.md, Sonnet): [judge] goals
                                    and the output, never the producer's reasoning
-  review S UNIT --verdict pass|fail [--item TEXT ...] [--model M] [--note] [--tokens-in/--tokens-out/--cost]
+  review S UNIT --verdict pass|fail [--item TEXT ...] [--model M] [--note] [--tokens-in/--tokens-out/--cost] [--out FILE]
         record a verdict (scorecard `review`): a fail in round 1 queues a review fix, in round 2 its items become
-        open items and the track moves on
+        open items and the track moves on. --out: then write the next brief to FILE (as `next --brief --out`)
   resolve pack S [--inline] [--json]      the resolver's input pack (prompts/v2/resolver.md): only the involved units
   resolve apply S --ruling FILE.json [--model opus|fable]   apply the resolver's ruling (ledger, queue, log)
   holistic-pack S [--no-inline] [--json]  the holistic pass's pack (prompts/v2/holistic.md)
@@ -275,6 +277,11 @@ def cmd_step_end(a):
         print(f"step {r['unit']}: deferred to {r['deferred']}, closed without passing (an open item there; it runs "
               "the same checks)")
         return 0
+    if not r["ok"] and r.get("defer_to"):
+        print(f"step {r['unit']}: failed, still open: every failure is a check {r['defer_to']} (not run yet) also "
+              f"runs. If the fix is {r['defer_to']}'s, close with step-end --defer {r['defer_to']} (an open item "
+              "there); else fix and step-end again, or --abort")
+        return 1
     print(f"step {r['unit']}: {'passed, closed' if r['ok'] else 'failed, still open (fix and step-end again, or --abort)'}")
     return 0 if r["ok"] else 1
 
@@ -390,14 +397,20 @@ def cmd_ledger(a):
     # add | replace
     st = SS.load_state(sdir)
     cur = st.get("current")
+    prev = None
     if a.action == "replace":   # the open step rewrites the block it added in this run (locks re-captured)
         if not cur:
             raise SS.SessionError("no step is open: only the open step replaces its own block")
         with open(os.path.join(P["snap"], "ledger.json")) as f:
             n_old = len(json.load(f)["blocks"])
-        if len(L["blocks"]) <= n_old or L["blocks"][-1].get("unit") != cur["unit"]:
-            raise SS.SessionError(f"'{cur['unit']}' has not added a block in this run: tools/v2.py ledger add")
-        L["blocks"].pop()
+        if len(L["blocks"]) > n_old and L["blocks"][-1].get("unit") == cur["unit"]:
+            L["blocks"].pop()
+        else:
+            # a re-run with no block yet replaces the unit's latest block (031 retro G23: Mix's round 2 added a
+            # duplicate, #18 of #17): the ledger is append-only, so its new block supersedes that one
+            prev = LG.latest_block(L, cur["unit"])
+            if prev is None:
+                raise SS.SessionError(f"'{cur['unit']}' has no block to replace: tools/v2.py ledger add")
     if a.block:
         with open(a.block) as f:
             src = json.load(f)
@@ -405,6 +418,10 @@ def cmd_ledger(a):
         src = {"decisions": a.decision or [], "locked": [LG.parse_lock(x) for x in a.lock or []],
                "open": a.open or [],
                "render": {"version": None if a.render in (None, "none", "-") else a.render, "readout": a.readout or ""}}
+    if prev is not None:
+        src = LG.carry_over(prev, src, given={"decisions": bool(a.decision or a.block), "locked": bool(a.lock or a.block),
+                                              "open": bool(a.open or a.block),
+                                              "render": bool(a.render or a.readout or a.block)})
     if cur:
         if a.ruling:
             raise SS.SessionError("a ruling is added between steps, not inside one")
@@ -421,6 +438,8 @@ def cmd_ledger(a):
     b = LG.new_block(L, step, unit, model, rnd, src.get("decisions", []), src.get("locked", []), src.get("open", []),
                      src.get("render"), layers=LY.read_layers(P["project"]), priority=prio,
                      ruling=a.ruling)
+    if prev is not None:
+        LG.mark_replaces(b, prev)
     if getattr(a, "dry_run", False):
         return _ledger_dry_run(b, unit, a.action)
     LG.append(L, b)
@@ -430,7 +449,9 @@ def cmd_ledger(a):
         SC.add(S, kind="ruling", id=a.ruling, unit=unit, model=model, role="resolver",
                note="; ".join(b["decisions"])[:300] or None, items=[lk["id"] for lk in b["locked"]] or None)
         SC.save(P["scorecard"], S)
-    print(f"ledger block #{b['n']} {'replaced' if a.action == 'replace' else 'added'} for {unit} (~{LG.tokens(b)} of {LG.CAP} tokens; locks "
+    what = (f"added, replacing #{prev['n']}," if prev is not None else
+            "replaced" if a.action == "replace" else "added")
+    print(f"ledger block #{b['n']} {what} for {unit} (~{LG.tokens(b)} of {LG.CAP} tokens; locks "
           f"{', '.join(lk['id'] for lk in b['locked']) or 'none'})")
     return 0
 
@@ -672,6 +693,11 @@ def cmd_review(a):
     print(f"review {r['unit']} round {r['round']}: {r['verdict']} -> {r['action']}")
     for o in r["open_items"]:
         print(f"  open item: {o['text']}")
+    if a.out:   # the next brief in the same call, as advance --out does (031 retro G12)
+        sdir = _sess(a)
+        nx = QU.next_action(sdir)
+        if not _print_brief(a, sdir, nx):
+            print(f"{nx['action']}: {nx['say']} (no agent brief for this action)")
     return 0
 
 
@@ -882,10 +908,25 @@ def _print_changed_checks(sdir):
         print(line)
 
 
+def _listen_genre_args(sdir, rest):
+    """listen --phone without --genre: the session genre's engine genre, as phone.top_end uses it (031 retro G18:
+    --phone fell back to hiphop's target while the check measured against the session's)."""
+    if "--phone" not in rest or any(x == "--genre" or x.startswith("--genre=")
+                                                                    for x in rest):
+        return []
+    try:
+        from checks import config as CF
+        st = SS.load_state(sdir)
+        g = CF.engine_genre(SS.workflow_of(st).get("genre"), LY.read_layers(SS.paths(sdir)["project"]))
+    except Exception:
+        g = None
+    return ["--genre", g] if g else []
+
+
 def cmd_listen(a):
     sdir = _sess(a)
     _wait("render", a)
-    return _studio(sdir, ["listen"] + a.rest)
+    return _studio(sdir, ["listen"] + a.rest + _listen_genre_args(sdir, a.rest))
 
 
 def cmd_master(a):
@@ -976,7 +1017,9 @@ def _provisional(a, sdir, cur, wf):
 
 def cmd_try(a):
     """One iteration of a step agent: render (or --no-render), terse listen, the open step's checks (cached when
-    their inputs did not change) plus --id, one compact readout; the agent's layers are kept as try n."""
+    their inputs did not change) plus --id, one compact readout; the agent's layers are kept as try n. When the
+    project is the one the latest try rendered (same sections), it says 'nothing changed since vNNN' and keeps that
+    render instead of rendering again (--force renders anyway)."""
     import time
     import checks as CK
     from v2 import loop as LP
@@ -990,7 +1033,14 @@ def cmd_try(a):
     wf = SS.workflow_of(st)
     pv, layers, pfile = _provisional(a, sdir, cur, wf)
     rid, out, secs = None, "", []
-    if not a.no_render:
+    digest, same = LP.project_digest(sdir), None
+    if not a.no_render and not a.force and not pv:
+        same = LP.unchanged_since(sdir, digest, a.section)
+    if same:
+        rid, secs = same["render"], list(same.get("sections") or [])
+        print(f"try: nothing changed since {rid} (try {same['n']} of {same['unit']}): not rendered again; "
+              "its listen is repeated below (--force renders anyway)")
+    elif not a.no_render:
         rc, rid, out, secs = _try_render(a, sdir, *([pfile] if pfile else []))
         if rc:
             tail = "\n".join(out.rstrip().splitlines()[-15:])
@@ -1004,8 +1054,9 @@ def cmd_try(a):
         if extra:
             res += CK.run_unit(sdir, cur["unit"], steps=list(cur["steps"]), ids=extra, audio=not a.no_audio, wf=wf,
                                genre=wf.get("genre"), **lk)
-    meta = LP.record_try(sdir, cur, note=a.note, render=rid, listen_lines=LP.parse_listen(out), results=res,
-                         log_text=out, sections=secs)
+    meta = LP.record_try(sdir, cur, note=a.note, render=rid, results=res, log_text=out, sections=secs,
+                         listen_lines=same["listen"] if same else LP.parse_listen(out), project=digest,
+                         reused=bool(same))
     TM.log(sdir, "try", time.monotonic() - t0, n=meta["n"], render=rid)
     if pv:
         PV.keep_with_try(sdir, cur["unit"], meta["n"], pv)
@@ -1190,7 +1241,8 @@ def main(argv=None):
     p.set_defaults(fn=cmd_view)
     p = sub.add_parser("ledger", help="the track ledger")
     p.add_argument("action", choices=("add", "replace", "show", "check"),
-                   help="replace: the open step rewrites the block it added in this run")
+                   help="replace: the open step rewrites the block it added in this run; a re-run with no block yet "
+                   "replaces the unit's latest block (fields not given are carried from it)")
     sess(p)
     p.add_argument("--decision", action="append")
     p.add_argument("--lock", action="append", help="TEXT or TEXT@layer:/json/pointer")
@@ -1253,7 +1305,7 @@ def main(argv=None):
     p.add_argument("--to", required=True)
     p.add_argument("--spec", required=True, help="a short spec of the change")
     p.add_argument("--reason", required=True)
-    p.add_argument("--lock", help="the lock id the change breaks")
+    p.add_argument("--lock", action="append", help="a lock id the change breaks (repeat for several)")
     p.add_argument("--rule", action="append", help="a rule id the request rests on (repeat)")
     p.add_argument("--no-requeue-self", action="store_true")
     p.add_argument("--json", action="store_true")
@@ -1324,6 +1376,7 @@ def main(argv=None):
     p.add_argument("--tokens-in", type=int)
     p.add_argument("--tokens-out", type=int)
     p.add_argument("--cost", type=float)
+    p.add_argument("--out", help="then write the next brief (next --brief) to this file, print only its header")
     p.set_defaults(fn=cmd_review)
     p = sub.add_parser("resolve", help="the resolver: pack, apply a ruling, or the log")
     p.add_argument("action", choices=("pack", "apply", "log"))
@@ -1406,6 +1459,7 @@ def main(argv=None):
     p.add_argument("--id", action="append", help="also run this check id (repeat)")
     p.add_argument("--note", help="what this try changed, one line (kept with the try)")
     p.add_argument("--no-render", action="store_true", help="checks only, on the latest render")
+    p.add_argument("--force", action="store_true", help="render even when nothing changed since the latest try")
     p.add_argument("--no-audio", action="store_true", help="skip the checks that read a render")
     p.add_argument("--no-wait", action="store_true")
     p.add_argument("--arrangement", metavar="FILE", help="before Form: render and check this provisional arrangement "

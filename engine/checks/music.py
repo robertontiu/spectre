@@ -1454,6 +1454,58 @@ def low_interval_limit(ctx, step, p):
     return R(len(bad), {"fifth_below": p["fifth_from"], "third_below": p["third_from"]}, fail=bool(bad), items=bad[:12])
 
 
+def section_bar(ctx, m):
+    """A mark's place as (section dict, bar from 1 in it), or None: {"sec": name, "bar": n} or "name:n" (031 retro
+    G14: a mark that names its section follows Form's renames and reorders; a global bar number does not)."""
+    if isinstance(m, dict):
+        sec, bar = m.get("sec"), m.get("bar", 1)
+    elif isinstance(m, str) and ":" in m:
+        sec, bar = m.rsplit(":", 1)
+    else:
+        return None
+    s = next((x for x in ctx.sections() if x["name"] == sec), None)
+    try:
+        bar = int(bar)
+    except (TypeError, ValueError):
+        return None
+    return (s, bar) if s and 1 <= bar <= s["bars"] else None
+
+
+def marked_bars(ctx, items):
+    """{global bar from 0} of a bar list mark (groove.marks.halftime_bars, break_bars): each item a global bar from 1
+    (the older form), or a section and a bar in it ({"sec", "bar", "bars"?} or "sec:bar"); a place outside the form
+    marks nothing (layers.validate warns about it)."""
+    out = set()
+    for m in items or []:
+        if isinstance(m, (int, float)) and not isinstance(m, bool):
+            out.add(int(m) - 1)
+            continue
+        if isinstance(m, str) and m.strip().isdigit():
+            out.add(int(m) - 1)
+            continue
+        at = section_bar(ctx, m)
+        if at:
+            s, bar = at
+            n = int(m.get("bars", 1)) if isinstance(m, dict) else 1
+            out.update(s["bar0"] - 1 + b - 1 for b in range(bar, min(bar + max(n, 1), s["bars"] + 1)))
+    return out
+
+
+def passing_keys(ctx):
+    """{"track:pos16"} of parts.marks.passing: each item "track:pos16" (a song position, the older form) or
+    {"track", "sec", "bar", "step"} (step: the 16th in the bar from 0), which follows Form's renames and reorders."""
+    out = set()
+    for x in ctx.marks("parts").get("passing") or []:
+        if isinstance(x, dict):
+            at = section_bar(ctx, x)
+            if at and x.get("track") is not None:
+                s, bar = at
+                out.add(f"{x['track']}:{round((s['bar0'] - 1 + bar - 1) * 16 + float(x.get('step') or 0))}")
+        else:
+            out.add(str(x))
+    return out
+
+
 @check("parts.chart_fidelity")
 def chart_fidelity(ctx, step, p):
     tl = ctx.chord_timeline()
@@ -1463,10 +1515,7 @@ def chart_fidelity(ctx, step, p):
     ns = [n for n in _parts_notes(ctx, tr) if n["midi"] is not None]
     dbl = _lead_doubles(ctx, ns)   # a declared doubling of the lead follows the melody's notes, passing ones too
     ns = [n for n in ns if id(n) not in dbl]
-    passing = ctx.marks("parts").get("passing") or []
-    pas = set()
-    for x in passing:
-        pas.add(str(x))
+    pas = passing_keys(ctx)
     tot = ok = 0
     miss = []
     bt = set(ctx.bass_tracks())

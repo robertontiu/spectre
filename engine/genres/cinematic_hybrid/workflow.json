@@ -9,6 +9,7 @@
  "either_order": [],
  "skip": [],
  "loops_back": [
+  {"from": "mix", "to": "detail", "why": "a section ride Mix needs (a level lift, a contour, a throw window) is Detail's automation, not a static mix value (docs/steps/mix.md; 031 retro G22)"},
   {"from": "parts_groove", "to": "form", "why": "orchestration shows an act needs more or fewer bars to grow"},
   {"from": "detail", "to": "form", "why": "stops, cut points, a bar of silence"},
   {"from": "mix", "to": "parts_groove", "why": "a crowded 150-400 Hz in the tutti, a motor not in the audio: fixed by orchestration and register, not EQ"},

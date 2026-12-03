@@ -275,3 +275,44 @@ def test_advance_stops_on_a_failing_step_end(capsys):
     finally:
         SS.run_checks = real
         s.close()
+
+
+def test_try_with_nothing_changed_reuses_the_render_unless_forced(capsys):
+    """031 retro G9: two tries in a row with no layer change rendered twice. Now the second says 'nothing changed
+    since vNNN' and keeps that render; --force, a section render or a layer change renders again."""
+    import checks as CK
+    cli = _cli()
+    s = _Sess()
+    renders = []
+
+    def fake_render(a, sdir):
+        renders.append(list(a.section or []))
+        v = f"v{len(renders):03d}"
+        txt = f"rendered {v}.wav  1:00.0  (3s)\nsections LUFS: A -14.0  B -12.5\n"
+        return 0, v, txt, list(a.section or [])
+    real, _calls = _fake_checks([])
+    real_render = cli._try_render
+    cli._try_render = fake_render
+    try:
+        s.through("brief")
+        SS.step_begin(s.sdir, "palette")
+        assert cli.main(["try", s.sdir, "--no-wait"]) == 0
+        assert cli.main(["try", s.sdir, "--no-wait", "--note", "again"]) == 0
+        out = capsys.readouterr().out
+        assert len(renders) == 1 and "nothing changed since v001" in out
+        assert "sections LUFS: A -14.0" in out.split("nothing changed")[1]   # the listen is repeated
+        m = LP.list_tries(s.sdir, "palette")[-1]
+        assert m["render"] == "v001" and m["reused"] is True
+        assert cli.main(["try", s.sdir, "--no-wait", "--section", "A"]) == 0     # other sections: a render
+        assert cli.main(["try", s.sdir, "--no-wait", "--section", "A", "--force"]) == 0
+        assert len(renders) == 3
+        p = os.path.join(s.sdir, "project", "palette.json")
+        pal = json.load(open(p))
+        pal["tracks"]["tp"]["inst"]["type"] = "rhodes"
+        json.dump(pal, open(p, "w"))
+        assert cli.main(["try", s.sdir, "--no-wait", "--section", "A"]) == 0
+        assert len(renders) == 4 and "nothing changed" not in capsys.readouterr().out
+    finally:
+        CK.run_unit = real
+        cli._try_render = real_render
+        s.close()

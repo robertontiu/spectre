@@ -11,12 +11,15 @@ docs' text whole by default (`inline=True`; the agent read every one whole anywa
                               latest ledger block's render), the
                               open items handed forward, why it runs (first run, a request, a ruling, an invalidation,
                               a review fix with the reviewer's items), the lead mode, its layers and its enqueue rights.
-                              A ported track
+                              Mix's adds every ride into a return and which returns are missing. A ported track
                               (engine/v2/port.py) adds "The port": the mode, the source, the reference and what to keep.
   review_pack(sdir, unit)     the reviewer (prompts/v2/reviewer.md, Sonnet): the reviewer docs ([judge] goals) of the
                               unit, the OUTPUT (its layers, its ledger block, the mechanical check results with warns
                               as context, the latest views; for performance and melody each section's statement,
-                              lead and soloist; for the holistic pass every change record with its layer), the brief
+                              lead and soloist; for parts each part's register per section beside its functions and
+                              doublings; for the holistic pass every change record with its layer, the layer diff
+                              against the layers before the pass and the worklist from the scorecard, in place of the
+                              layers whole), the brief
                               and the original prompt (the brief's and
                               other goals cite it as evidence; the reviewer judges compliance, never the mood). NEVER the producer's reasoning: no journal,
                               no knowledge docs, no request text, no earlier verdict's discussion.
@@ -312,7 +315,21 @@ def step_pack(sdir, unit, inline=False):
             "journal": os.path.join(_rel(sdir), "journal.md"),
             "layer_files": [os.path.join(_rel(sdir), "project", f"{ly}.json") for ly in
                             (LIB.layers() if u["layers"] == "all" else u["layers"])]}
+    if "mix" in u["steps"]:
+        pack["return_rides"] = return_rides(sdir)
     return pack
+
+
+def return_rides(sdir):
+    """For Mix: every ride the other layers wrote into a return (layers.return_rides), and whether mix.returns builds
+    that return yet (031 retro G21: two Detail throws were unheard until Mix happened to build `throw`)."""
+    try:
+        layers = LY.read_layers(os.path.join(sdir, "project"))
+    except LY.LayerError:
+        return []
+    have = LY._returns(layers)
+    return [{"layer": ly, "section": s, "owner": t, "return": rn, "built": rn in have}
+            for ly, s, t, rn in LY.return_rides(layers)]
 
 
 def step_md(pack, inline=True):
@@ -363,6 +380,15 @@ def step_md(pack, inline=True):
     L += ["", "## Open items handed forward", ""]
     L += [f"- ({o['source']}, {o['unit']}) {o['text']}" for o in p["open_items"]] or ["- none"]
     L += ["", "## The latest render", "", p.get("readout") or "(no render yet)"]
+    if p.get("return_rides"):
+        miss = sorted({r["return"] for r in p["return_rides"] if not r["built"]})
+        L += ["", "## Rides into returns (other layers'; build every return they name)", ""]
+        L += [f"- {r['layer']}, section {r['section']}: {r['owner']}"
+              + ("" if r["owner"].startswith("return:") else f" sends into {r['return']}")
+              + ("" if r["built"] else f" (return '{r['return']}' missing: not in the render until mix.returns has it)")
+              for r in p["return_rides"]]
+        if miss:
+            L.append(f"Missing returns: {', '.join(miss)}. Build each in mix.returns, or ask the ride's owner to drop it.")
     if p.get("own_layers") is not None:
         L += ["", "## Your layers now (as of this pack; once you edit one, its file is the truth: do not read them "
               "again to see what is here)", ""]
@@ -399,15 +425,116 @@ def review_pack(sdir, unit, inline=False):
         extra["change_records"] = change_records(layers)
     if set(u["steps"]) & {"performance", "melody"}:
         extra["statements"] = statements(layers)
+    if "parts" in u["steps"]:
+        extra["registers"] = part_registers(sdir, layers, wf, st["genre"])
+    out_layers = {ly: layers.get(ly) for ly in own}
+    if "holistic" in u["steps"]:
+        # 031 retro G24: every layer whole made a ~34.6k-token pack without the diff R9 and the worklist R10 ask for;
+        # the pass's output is its diff (the layers stay readable by path)
+        extra.update(holistic_review(sdir, layers, st))
+        out_layers = {}
     return {**extra, "role": "reviewer", "session": st["name"], "genre": st["genre"], "unit": unit, "steps": u["steps"],
             "model": W.model_for(wf, unit, role="reviewer"), "round": rv.get("round", 1),
             "rounds": LIB.lib()["review_rounds"],
             "docs": unit_docs(wf, unit, ("review", "genre_review")),
             "brief": layers.get("brief", {}), "prompt": original_prompt(sdir), "lead_mode": lead_mode(sdir, st),
-            "output": {ly: layers.get(ly) for ly in own}, "ledger_block": block,
+            "output": out_layers, "ledger_block": block,
             "checks": chk["results"], "registry": chk["registry"],
             "views": views,
-            "context_layers": sorted(ly for ly in layers if ly not in own)}
+            "context_layers": sorted(ly for ly in layers if ly not in out_layers)}
+
+
+DIFF_CHARS = 160   # a changed value longer than this is shown as its changed tokens (hand-tuned: one pack line)
+
+
+def _short(v, width=DIFF_CHARS):
+    s = v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
+    return s if len(s) <= width else s[:width - 3] + "..."
+
+
+def _diff_value(a, b):
+    """One hunk's text: `before -> after`, or for long strings (pattern lanes) the changed tokens only."""
+    if isinstance(a, str) and isinstance(b, str) and max(len(a), len(b)) > DIFF_CHARS:
+        import difflib
+        ta, tb = a.split(), b.split()
+        parts = []
+        for op, i1, i2, j1, j2 in difflib.SequenceMatcher(a=ta, b=tb, autojunk=False).get_opcodes():
+            if op != "equal":
+                parts.append(f"token {i1 + 1}: " + (f"-[{' '.join(ta[i1:i2])}] " if i2 > i1 else "")
+                             + (f"+[{' '.join(tb[j1:j2])}]" if j2 > j1 else ""))
+        return _short("; ".join(parts), DIFF_CHARS * 3)
+    return f"{_short(a) if a is not None else '(absent)'} -> {_short(b) if b is not None else '(absent)'}"
+
+
+def layer_diff(before, after, path=""):
+    """[(JSON pointer, hunk text)]: every leaf that differs between two layers (a list compared by index; a whole new
+    or removed subtree is one hunk)."""
+    if isinstance(before, dict) and isinstance(after, dict):
+        out = []
+        for k in list(before) + [k for k in after if k not in before]:
+            out += layer_diff(before.get(k), after.get(k), f"{path}/{k}") if k in before and k in after else \
+                [(f"{path}/{k}", _diff_value(before.get(k), after.get(k)))]
+        return out
+    if isinstance(before, list) and isinstance(after, list) and len(before) == len(after):
+        out = []
+        for i, (x, y) in enumerate(zip(before, after)):
+            out += layer_diff(x, y, f"{path}/{i}")
+        return out
+    return [] if before == after else [(path or "/", _diff_value(before, after))]
+
+
+def pre_holistic(sdir, st):
+    """(folder of the project before the latest holistic run, its step-begin time), or (None, began): the open
+    step's snapshot, else the closed one (.v2/last) when it is holistic's (the review right after the pass), else
+    holistic's first try's base (later steps' changes then show too, and changes made before that try do not)."""
+    cur = st.get("current") or {}
+    began = cur.get("began") if cur.get("unit") == "holistic" else next(
+        (r.get("began") for r in reversed(st.get("steps_run") or []) if r.get("unit") == "holistic"), None)
+    if not began:
+        return None, None
+    for d in ("snap", "last"):
+        mp = os.path.join(sdir, ".v2", d, "manifest.json")
+        if os.path.exists(mp):
+            with open(mp) as f:
+                if json.load(f).get("at") == began:
+                    return os.path.join(sdir, ".v2", d, "project"), began
+    from . import loop as LP
+    b = os.path.join(LP.tries_dir(sdir, "holistic"), LP._base_name(began), "project")
+    return (b, began) if os.path.isdir(b) else (None, began)
+
+
+def holistic_review(sdir, layers, st):
+    """For the holistic reviewer (docs/steps/review/holistic.md): `diff` {layer: [(pointer, hunk)]} of the layers
+    against the state before the pass (R7-R9), `diff_from` where that state came from, and `worklist` (R10) from
+    the scorecard before the pass: the failed review items, the checks whose latest result failed or warned, the
+    rulings, and the open items of the ledger's current blocks."""
+    d, began = pre_holistic(sdir, st)
+    diff = {}
+    if d:
+        before = LY.read_layers(d)
+        for ly in LIB.layers():
+            hunks = layer_diff(before.get(ly) or {}, layers.get(ly) or {})
+            if hunks:
+                diff[ly] = hunks
+    from . import scorecard as SC
+    S = SC.load(os.path.join(sdir, "scorecard.json"))
+    pre = [e for e in S.get("entries") or [] if not began or not e.get("at") or e["at"] < began]
+    last = {}
+    for e in pre:
+        if e.get("kind") == "check" and e.get("id"):
+            last[e["id"]] = e
+    L = LG.load(os.path.join(sdir, "ledger.json"))
+    opened = [f"#{b['n']} {b.get('unit')}: {o}" for b in current_blocks(L, st)
+              if not began or (b.get("at") or "") < began for o in b.get("open") or []]
+    wl = {"review_items": [f"{e.get('unit')} round {e.get('round')}: {i}" for e in pre
+                           if e.get("kind") == "review" and e.get("result") == "fail" for i in e.get("items") or []],
+          "checks": [f"{k} ({e.get('unit') or e.get('step')}): {e['result']}" + (f" {_short(e['value'], 60)}"
+                     if e.get("value") is not None else "") for k, e in last.items()
+                     if e.get("result") in ("fail", "warn")],
+          "rulings": [_short({k: v for k, v in e.items() if k not in ("kind", "tokens_in", "tokens_out", "cost_usd")},
+                             400) for e in pre if e.get("kind") == "ruling"],
+          "ledger_open": opened}
+    return {"diff": diff, "diff_from": os.path.relpath(d, sdir) if d else None, "worklist": wl}
 
 
 def unit_views(sdir, steps):
@@ -420,6 +547,43 @@ def unit_views(sdir, steps):
         if os.path.isdir(d):
             out += [os.path.join(_rel(sdir), "renders", "views", step, f) for f in sorted(os.listdir(d))
                     if f.endswith((".json", ".png"))]
+    return out
+
+
+PITCH_NAMES = ("C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B")
+
+
+def _pitch(m):
+    m = int(round(m))
+    return f"{PITCH_NAMES[m % 12]}{m // 12 - 1}"
+
+
+def part_registers(sdir, layers, wf=None, genre=None):
+    """For the parts reviewer (parts.general.R10): {"sections": {section: {track: [lowest, highest]}}, "functions",
+    "doublings"}: each part's lowest and highest written note per section (the parts layer's own notes, as
+    parts.chart_fidelity reads them), beside parts.marks.functions and .doublings, so every same-function pair in one
+    register is visible at once (031 retro G2: four R10 pairs took three review rounds, one or two found each time).
+    {"error": text} when the notes cannot be read (no arrangement yet)."""
+    from . import checkrun as CR
+    marks = (layers.get("parts") or {}).get("marks") or {}
+    out = {"functions": marks.get("functions"), "doublings": marks.get("doublings"), "sections": {}}
+    if CR._registry() is None:
+        return dict(out, error="the checks package is not importable")
+    try:
+        from checks.ctx import Ctx
+        from checks import music as MU
+        ctx = Ctx(sdir, layers=layers, genre=genre, wf=wf)
+        ns = [n for n in MU._parts_notes(ctx, MU._part_tracks(ctx)) if n["midi"] is not None]
+    except Exception as e:   # the pack is still useful without the table; say why it is missing
+        return dict(out, error=f"{type(e).__name__}: {e}")
+    rng = {}
+    for n in ns:
+        lo, hi = rng.setdefault(n["sec"], {}).setdefault(n["track"], [n["midi"], n["midi"]])
+        rng[n["sec"]][n["track"]] = [min(lo, n["midi"]), max(hi, n["midi"])]
+    order = [s.get("name") for s in (layers.get("form") or {}).get("arrangement") or [] if isinstance(s, dict)]
+    for s in sorted(rng, key=lambda x: order.index(x) if x in order else len(order)):
+        out["sections"][s] = {t: [_pitch(lo), _pitch(hi)] for t, (lo, hi) in sorted(rng[s].items(),
+                                                                                   key=lambda kv: kv[1][0])}
     return out
 
 
@@ -466,11 +630,38 @@ def review_md(p, inline=True):
         L += [f"- {s}: " + ", ".join(f"{k} {json.dumps(v, ensure_ascii=False)}" for k, v in d.items())
               for s, d in st["sections"].items()] or ["- no section declares a statement, lead or soloist"]
         L += [f"- performance.marks.{k}: {json.dumps(v, ensure_ascii=False)}" for k, v in st["performance"].items()]
+    if "registers" in p:
+        rg = p["registers"]
+        L += ["", "## Each part's register per section (parts.general.R10: lowest-highest written note, low to high), "
+              "beside its stated functions and doublings", ""]
+        L += [f"- {s}: " + ", ".join(f"{t} {lo}-{hi}" for t, (lo, hi) in d.items()) for s, d in rg["sections"].items()] \
+            or [f"- (no table: {rg.get('error') or 'the parts layer writes no notes yet'})"]
+        for k in ("functions", "doublings"):
+            v = rg.get(k)
+            L += [f"parts.marks.{k}:"] + ([f"- {a}: {b}" for a, b in v.items()] if isinstance(v, dict)
+                                         else [f"- {json.dumps(v, ensure_ascii=False)}"])
+        L.append("Check every section against every pair: list each pair that fails, with its section and bars, in the "
+                 "one R10 item.")
     if "change_records" in p:
         L += ["", "## The change records (every layer's marks.changes; `layer` as the record names it, `in` its file)",
               ""]
         L += [f"- {json.dumps(r, ensure_ascii=False)}" for r in p["change_records"]] or ["- none"]
-    L += ["", "## The output: the unit's layers", ""]
+    if "diff" in p:
+        L += ["", "## The layer diff of the pass (the output: every leaf that differs from the layers before the pass, "
+              f"read from `{p.get('diff_from') or 'nowhere'}`)", ""]
+        if not p.get("diff_from"):
+            L.append("- no state before the pass was found (no snapshot, no try base): judge R7-R9 from the change "
+                     "records and say the diff was missing")
+        for ly, hunks in p["diff"].items():
+            L += [f"### {ly}", ""] + [f"- `{ptr}`: {h}" for ptr, h in hunks] + [""]
+        if p.get("diff_from") and not p["diff"]:
+            L.append("- no layer changed")
+        wl = p["worklist"]
+        L += ["", "## The worklist before the pass (scorecard and ledger, for R10)", ""]
+        for k, title in (("review_items", "Failed review items"), ("checks", "Checks whose latest result failed or "
+                          "warned"), ("rulings", "Rulings"), ("ledger_open", "Ledger open items")):
+            L += [f"{title}:"] + ([f"- {x}" for x in wl[k]] or ["- none"])
+    L += ["", "## The output: the unit's layers", ""] if p["output"] else []
     for ly, data in p["output"].items():
         L += [f"### {ly}.json", "", "```json", *_layer_text(data, ly), "```", ""]
     L += ["## Its ledger block", "", "```json", json.dumps(p["ledger_block"], indent=1, ensure_ascii=False), "```", "",

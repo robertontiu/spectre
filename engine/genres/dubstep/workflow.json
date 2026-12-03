@@ -11,6 +11,7 @@
  "either_order": [],
  "skip": ["performance"],
  "loops_back": [
+  {"from": "mix", "to": "detail", "why": "a section ride Mix needs (a level lift, a contour, a throw window) is Detail's automation, not a static mix value (docs/steps/mix.md; 031 retro G22)"},
   {"from": "loop", "to": "palette", "mutual": true, "why": "resampling: a printed and chopped bass phrase makes a new palette entry; a sound that does not sit in the drop is redesigned, not EQ'd"},
   {"from": "form", "to": "loop", "why": "drop 2 needs a variant of the riff, a new drum loop or a second bass voice"},
   {"from": "detail", "to": "form", "why": "a false drop or a gap needs a cut point or an extra bar"},

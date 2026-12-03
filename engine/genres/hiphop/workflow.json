@@ -9,6 +9,7 @@
  "either_order": [["loop", "groove"]],
  "skip": [],
  "loops_back": [
+  {"from": "mix", "to": "detail", "why": "a section ride Mix needs (a level lift, a contour, a throw window) is Detail's automation, not a static mix value (docs/steps/mix.md; 031 retro G22)"},
   {"from": "groove", "to": "loop", "mutual": true, "why": "either may start; a kick or 808 sound that does not sit is replaced in the palette; a motif is re-cut to the drums' pocket"},
   {"from": "form", "to": "parts", "why": "thinning the music in the verse for the lead"},
   {"from": "performance", "to": "melody", "why": "a phrase leaves no breath or no room for a slide"},

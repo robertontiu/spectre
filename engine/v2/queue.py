@@ -359,11 +359,16 @@ def request(sdir, frm, to, spec, reason, lock=None, rules=(), requeue_self=True)
         raise QueueError("a step does not enqueue itself: fix it in this run")
     if to not in passed(st):
         raise QueueError(f"'{to}' has not run yet: it will read your ledger block; pass the point on as an open item")
-    if lock:
-        if lock not in {lk["id"] for lk in LG.all_locks(LG.load(os.path.join(sdir, "ledger.json")))}:
-            raise QueueError(f"lock '{lock}' is not in the ledger (tools/v2.py ledger show)")
+    # lock: one id or several (request --lock repeats, 031 retro G16: Form's change broke L17 and L18 at once)
+    locks = list(dict.fromkeys(x for x in ([lock] if isinstance(lock, str) else list(lock or ())) if x))
+    if locks:
+        known = {lk["id"] for lk in LG.all_locks(LG.load(os.path.join(sdir, "ledger.json")))}
+        miss = [x for x in locks if x not in known]
+        if miss:
+            raise QueueError(f"lock {', '.join(repr(x) for x in miss)} is not in the ledger (tools/v2.py ledger show)")
+    lock = ", ".join(locks) or None   # the text every record shows; `locks` is the list
     r = {"id": _next_id(Q["requests"], "Q"), "from": frm, "to": to, "spec": spec, "reason": reason, "lock": lock,
-         "rules": list(rules), "requeue_self": bool(requeue_self), "status": "queued", "at": _now(), "trigger": None}
+         "locks": locks, "rules": list(rules), "requeue_self": bool(requeue_self), "status": "queued", "at": _now(), "trigger": None}
     loop = {(e["from"], e["to"]) for e in wf["loops_back"]} | \
            {(e["to"], e["from"]) for e in wf["loops_back"] if e.get("mutual")}
     loop = {(_unit(wf, a), _unit(wf, b)) for a, b in loop}
@@ -404,7 +409,7 @@ def request(sdir, frm, to, spec, reason, lock=None, rules=(), requeue_self=True)
     status = "held" if (trig or Q.get("resolver")) else "queued"
     r["status"] = status
     ist = "held" if status == "held" else "pending"
-    a = _item(Q, to, "request", r["id"], spec, reason, allow=[lock] if lock else [], status=ist)
+    a = _item(Q, to, "request", r["id"], spec, reason, allow=list(locks), status=ist)
     items = [a]
     if requeue_self:
         items.append(_item(Q, frm, "self", r["id"], f"continue after {to} re-runs ({r['id']})", reason,
@@ -739,7 +744,7 @@ def _begin_cmd(sess, unit, it=None, model=None):
             frm = it.get("from") or "queue"
         c += f" --requested-by {frm} --reason {json.dumps(it.get('reason') or it['kind'])}"
         if it.get("allow"):
-            c += f" --lock {it['allow'][0]}"
+            c += f" --lock {','.join(it['allow'])}"
     if model:
         c += f" --model {model}"
     return c
