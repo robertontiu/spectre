@@ -2,9 +2,11 @@
 groove only the rhythm voices (the kit and the bass), the sum of their stems (listen --ring --tracks). On 031 the
 chord instruments' G4 and B4 failed Groove once Form had put them in every section, though no rhythm voice rang.
 
-The first tests fake the listen (they need no audio stack); the last renders a tiny project where a held organ note
-rings over a kick and a moving bass, and runs the real listen: groove passes, mix fails (skipped without librosa,
-which `listen --ring` needs). Run: python3 -m pytest -q tools/test_ring_scope.py"""
+The first tests fake the listen (they need no audio stack); the last renders a tiny project where a held organ rings
+over a kick and a moving bass, and runs the real listen: groove passes, mix fails (skipped without librosa, which
+`listen --ring` needs). The organ's ring is a resonance (a narrow EQ boost on its 4th partial, A6), not the note it
+holds: a tone the written notes explain (the held A4) is reported, not flagged (G5).
+Run: python3 -m pytest -q tools/test_ring_scope.py"""
 import json
 import os
 import sys
@@ -23,12 +25,14 @@ os.environ["SPECTRE_CHECKS_NO_WAIT"] = "1"
 
 
 def _project(bars=24):
-    """A kick on the quarters, a bass moving every half bar (no note held), and an organ holding A4 all through."""
+    """A kick on the quarters, a bass moving every half bar (no note held), and an organ holding A4 all through with a
+    resonance on its 4th partial (A6, 1760 Hz: no written note's first three harmonics reach it)."""
     bass = " ".join(f"{i * 8}:{n}:6" for i, n in zip(range(bars * 2), ["A1", "C2", "D2", "E2", "G1", "F2"] * bars))
     return {"title": "ring-scope", "bpm": 120, "seed": 3, "seeds": "per-track",
             "tracks": {"kick": {"inst": {"type": "kick"}, "role": "kick"},
                        "bass": {"inst": {"type": "bass"}, "role": "bass"},
-                       "organ": {"inst": {"type": "organ"}, "role": "organ"}},
+                       "organ": {"inst": {"type": "organ"}, "role": "organ",
+                                 "fx": [{"type": "eq", "hz": 1760, "gain_db": 24, "q": 30}]}},
             "patterns": {"beat": {"bars": bars, "kick": "X...X...X...X..." * bars},
                          "low": {"bars": bars, "bass": bass},
                          "hold": {"bars": bars, "organ": " ".join(f"{i * 64}:A4:64" for i in range(bars // 4))}},
@@ -124,13 +128,13 @@ def test_long_track_list_tag_is_a_digest(tmp_path):
     assert len(tag) < 64 and tag.startswith("ring_premaster_wav"), tag
 
 
-def test_held_organ_note_fails_mix_not_groove(tmp_path, monkeypatch):
+def test_organ_ring_fails_mix_not_groove(tmp_path, monkeypatch):
     pytest.importorskip("librosa")
     monkeypatch.setenv("SPECTRE_STEM_CACHE", "0")
     mk = _session(tmp_path / "s", _project())
     chk = RG.get("ring.tone")
     mix = chk.fn(mk("mix"), "mix", {})
-    assert mix["fail"] and any("A4" in x for x in mix["items"]), mix
+    assert mix["fail"] and any("A6" in x for x in mix["items"]), mix
     gr = chk.fn(mk("groove"), "groove", {})
     assert not gr.get("fail") and gr["value"] == 0, gr
     assert "rhythm voices' stems (kick, bass)" in gr["note"], gr
