@@ -41,6 +41,8 @@ Conventions: [README.md](README.md). In loop-first genres this step runs inside 
 5. **The audition render carries both layers.** Alone, Groove renders drums (and bass) only. Merged, the loop the unit auditions includes the other member's layer, and the masking and loop checks (R8, R10) run on that.
 6. **One ledger block.** State the feel numbers and the locked accents first: they are what every later step reads from this unit.
 
+**Before Form (where this step runs ahead of it).** The session has no arrangement yet, so map your patterns onto Song's sketch in your own layer's marks: `marks.sketch_play` {section: [patterns]}, sections named as in harmony.marks.form_sketch (a repeated form numbered from its second time: `verse`, `verse2`). `try` and step-end then render and check a provisional arrangement built from the sketch and every layer's map (or pass `try --arrangement FILE` for another shape); it is never written to the form layer. [MANUAL.md](../MANUAL.md), "Layered projects".
+
 **Metre.** The syncopation measure of R5 is defined for 4/4 and is not taken in another metre. In a metre with a grouping (7/8 as 2+2+3, a slow hora felt 3+2) the grouping is the groove's first decision: declare it with the metre and make the low voices mark the group starts. A drum or chord pattern may take its own grid (a 7-step string in one pattern bar), which makes one pattern bar one bar of the dance; say so in the metre declaration (`"bar16": 16`), so that bars are counted the same way by every check ([README.md](README.md), "Metre").
 
 ## Rules

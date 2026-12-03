@@ -26,6 +26,8 @@ Conventions: [README.md](README.md). Layer roles and carving by genre: the genre
 7. **The bass, where it lives here.** It gives the harmonic foundation and locks to the drums: chord tones on strong beats, approach notes into the next chord, a line with its own contour [R S2, S58].
 8. **Check occupancy, both ways.** Spectre's earlier arrangements were thin, not muddy (1-2.5 sources per band), with one fault region: seven sources at 150-400 Hz in one chamber tutti [R S9]. Look for the empty role and for the low-mid crowd.
 
+**Before Form (where this step runs ahead of it).** The session has no arrangement yet, so map your patterns onto Song's sketch in your own layer's marks: `marks.sketch_play` {section: [patterns]}, sections named as in harmony.marks.form_sketch (a repeated form numbered from its second time: `verse`, `verse2`). `try` and step-end then render and check a provisional arrangement built from the sketch and every layer's map (or pass `try --arrangement FILE` for another shape); it is never written to the form layer. [MANUAL.md](../MANUAL.md), "Layered projects".
+
 ## Rules
 
 - **parts.general.R1** [tool] Every note of every part lies inside its instrument's playable range (from the pool definition). *Check:* `parts.range`. *Source:* [B S73]; pool data.

@@ -443,7 +443,7 @@ def _holistic_record_locks(layers):
 
 
 def step_end(sdir, allow=(),tokens_in=None, tokens_out=None, cost_usd=None, note=None, abort=False, checks=True,
-             audio=True, defer=None):
+             audio=True, defer=None, arrangement=None):
     st = load_state(sdir)
     wf = workflow_of(st)
     cur = st.get("current")
@@ -530,9 +530,20 @@ def step_end(sdir, allow=(),tokens_in=None, tokens_out=None, cost_usd=None, note
            value=LG.tokens(new[0]) if len(new) == 1 else None, threshold=LG.CAP, **base)
     # 5. the step's registry checks (engine/checks, docs/MANUAL.md "Checks"): an error that fails keeps the step
     # open; every result goes to the scorecard; warns are the reviewer's context
+    ck_layers = layers
+    if checks and layers and not errs:   # before Form: the provisional arrangement, if any (engine/v2/provisional.py)
+        from . import provisional as PV
+        try:
+            pv = PV.resolve(sdir, cur, layers, path=arrangement)
+        except PV.ProvisionalError as e:
+            pv = None
+            rep["failures"].append(f"provisional: {e}")
+        if pv:
+            ck_layers = PV.apply(layers, pv["form"])
+            rep["notes"] = [PV.line(pv)]
     n_before_checks = len(rep["failures"])
     if checks and layers and not errs:
-        rep["checks"] = run_checks(sdir, cur["unit"], wf, layers, S, base, rep, audio=audio)
+        rep["checks"] = run_checks(sdir, cur["unit"], wf, ck_layers, S, base, rep, audio=audio)
     rep["ok"] = not rep["failures"]
     # a step that filed a request this run (and re-enqueued itself) and fails only its own checks is handed off:
     # it closes without passing, its continuation runs after the target (V2 7.1); scope, lock and ledger failures

@@ -100,7 +100,8 @@ engine/
                   docs/v2/rulings.jsonl), checkrun.py (a unit's mechanical checks through engine/checks, for
                   invalidation), packs.py (the step, reviewer, resolver and holistic input packs), leadmode.py
                   (instrument | vocal_ready; guide MIDI, reference stem, vocal window, fills between
-                  phrases), remix.py (reopen a finished track as a new pass: remaster, remix, new version); CLI
+                  phrases), remix.py (reopen a finished track as a new pass: remaster, remix, new version),
+                  provisional.py (the arrangement `try` and step-end render and check before Form); CLI
                   tools/v2.py
   checks/         the check registry (docs/MANUAL.md "Checks"; engine/checks/README.md): base.json (ids, steps,
                   severities, thresholds and their sources), config.py (genre checks.json resolution), ctx.py,

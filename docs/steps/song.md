@@ -20,6 +20,8 @@ Conventions: [README.md](README.md). **Read first:** [merge.md](merge.md) (how a
 6. **Keep one thing simple.** A rich progression wants a plain line; an angular line wants plain chords. Enjoyment falls when complexity passes a point [R S17].
 7. **Write the chord form of each section and the theme of each section, not the track.** How many times each returns, and in what order, is Form's.
 
+**Hearing it before Form.** Write the order of sections as `harmony.marks.form_sketch` [{form, bars}] and map the melody's patterns onto it in `melody.marks.sketch_play` {section: [patterns]} (a repeated form is numbered from its second time: `verse`, `verse2`); `try` renders and checks that provisional arrangement, the chords coming from the charts the sketch names. It is never written to the form layer ([MANUAL.md](../MANUAL.md), "Layered projects").
+
 ## Rules
 
 - **song.general.R1** [tool] Both layers exist and each passes its own step's checks: every `harmony.*` and `melody.*` check enabled for the genre runs on the merged step's output. *Check:* the check sets of Harmony and Melody (no new check). *Source:* [R S1].

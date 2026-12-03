@@ -41,6 +41,8 @@ Conventions: [README.md](README.md).
 6. **In acoustic genres, cast.** Few players, each with a conventional role; the layering is in the band's roles and in doublings at climaxes, not in stacks [R S9]. The decision is who plays, in which register, with which articulation set.
 7. **Check what the sounds do to the top end and the low end before anyone builds on them.** Synthesized noise gives itself away on a phone; a pitched hit repeated at one tuning becomes a held whistle [R S3].
 
+**Before Form (where this step runs ahead of it).** The session has no arrangement yet: `try` and step-end render and check a provisional one, Song's `harmony.marks.form_sketch` playing the patterns earlier steps mapped to it (`marks.sketch_play` {section: [patterns]} in their layers), or the audition loop you give with `try --arrangement FILE` ([{name, bars, play, chart}]: a few bars of the patterns that exist, with their chart). It is never written to the form layer, and step-end checks the same one. [MANUAL.md](../MANUAL.md), "Layered projects".
+
 ## Rules
 
 - **palette.general.R1** [tool] Every instrument is a definition from the genre's pool, and every pool entry it uses resolves to a bank instrument with an allowed license (no NC, none unclear). *Check:* `palette.in_pool`. *Source:* [R S1].

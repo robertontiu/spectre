@@ -170,6 +170,7 @@ from v2 import leadmode as LM  # noqa: E402
 from v2 import ledger as LG  # noqa: E402
 from v2 import packs as PK  # noqa: E402
 from v2 import port as PT  # noqa: E402
+from v2 import provisional as PV  # noqa: E402
 from v2 import queue as QU  # noqa: E402
 from v2 import remix as RM  # noqa: E402
 from v2 import resolver as RS  # noqa: E402
@@ -253,10 +254,12 @@ def cmd_step_end(a):
         allow += auto
     r = SS.step_end(sdir, allow=allow, tokens_in=a.tokens_in, tokens_out=a.tokens_out,
                     cost_usd=a.cost, note=a.note, abort=a.abort, checks=not a.no_checks, audio=not a.no_audio,
-                    defer=a.defer)
+                    defer=a.defer, arrangement=getattr(a, "arrangement", None))
     if r.get("aborted"):
         print(f"step {r['unit']} aborted; restored {r['reverted'] or 'nothing'}")
         return 1
+    for n in r.get("notes") or []:
+        print(n)
     for w in r["warnings"]:
         print(f"warning: {w}")
     for f in r["failures"]:
@@ -842,7 +845,8 @@ def _studio(sdir, args):
 def cmd_render(a):
     sdir = _sess(a)
     _wait("render", a)
-    args = (["render", os.path.join(sdir, "project")] + (["--solo", a.solo] if a.solo else [])
+    args = (["render", getattr(a, "project_file", None) or os.path.join(sdir, "project")]
+            + (["--solo", a.solo] if a.solo else [])
             + (["--no-cache"] if a.no_cache else []) + [x for sec in (a.section or []) for x in ("--section", sec)])
     if a.section:  # a section render: listen reads the section files it wrote, never the latest full render
         env = dict(os.environ, BEAT_DIR=sdir)
@@ -938,13 +942,14 @@ def _capture(fn):
         return rc, tmp.read()
 
 
-def _try_render(a, sdir):
+def _try_render(a, sdir, project_file=None):
     """The render and terse listen of one try, in one slot: through `render --listen` itself, with --section passed
     through when given (a full render when this render command has no --section). Returns (rc, render id, output,
     the sections rendered)."""
     from v2 import loop as LP
     _wait("render", a)
-    base = ["render", a.session, "--listen", "--no-wait"] + (["--root", a.root] if a.root else [])
+    base = (["render", a.session, "--listen", "--no-wait"] + (["--root", a.root] if a.root else [])
+            + (["--project-file", project_file] if project_file else []))  # a provisional arrangement (G4)
     secs = list(a.section or [])
     note = ""
     if secs:
@@ -956,6 +961,17 @@ def _try_render(a, sdir):
             return rc, LP.render_id(out), out, secs
     rc, out = _capture(lambda: main(base))
     return rc, LP.render_id(out), note + out, secs
+
+
+def _provisional(a, sdir, cur, wf):
+    """(resolved, layers, project file) of the provisional arrangement (engine/v2/provisional.py) while the form layer
+    is empty, or (None, None, None)."""
+    layers = LY.read_layers(SS.paths(sdir)["project"])
+    pv = PV.resolve(sdir, cur, layers, path=getattr(a, "arrangement", None), keep=True)
+    if not pv:
+        return None, None, None
+    layers = PV.apply(layers, pv["form"])
+    return pv, layers, (None if a.no_render else PV.project_file(sdir, layers, wf))
 
 
 def cmd_try(a):
@@ -971,24 +987,29 @@ def cmd_try(a):
     if not cur:
         raise SS.SessionError("no step is open: `try` iterates the open step (step-begin first)")
     t0 = time.monotonic()
+    wf = SS.workflow_of(st)
+    pv, layers, pfile = _provisional(a, sdir, cur, wf)
     rid, out, secs = None, "", []
     if not a.no_render:
-        rc, rid, out, secs = _try_render(a, sdir)
+        rc, rid, out, secs = _try_render(a, sdir, *([pfile] if pfile else []))
         if rc:
             tail = "\n".join(out.rstrip().splitlines()[-15:])
             print(f"try: the render or listen failed (exit {rc}); nothing recorded. Its last lines:\n{tail}")
             return rc
-    wf = SS.workflow_of(st)
+    lk = {"layers": layers} if pv else {}
     with TM.timed(sdir, "cmd", cmd="try-checks"):
         res = CK.run_unit(sdir, cur["unit"], steps=list(cur["steps"]), audio=not a.no_audio, wf=wf,
-                          genre=wf.get("genre"))
+                          genre=wf.get("genre"), **lk)
         extra = [i for i in a.id or [] if i not in {r["id"] for r in res}]
         if extra:
             res += CK.run_unit(sdir, cur["unit"], steps=list(cur["steps"]), ids=extra, audio=not a.no_audio, wf=wf,
-                               genre=wf.get("genre"))
+                               genre=wf.get("genre"), **lk)
     meta = LP.record_try(sdir, cur, note=a.note, render=rid, listen_lines=LP.parse_listen(out), results=res,
                          log_text=out, sections=secs)
     TM.log(sdir, "try", time.monotonic() - t0, n=meta["n"], render=rid)
+    if pv:
+        PV.keep_with_try(sdir, cur["unit"], meta["n"], pv)
+        print(PV.line(pv))
     print(meta["readout"])
     line = CK.changed_line(res)
     if line:
@@ -1144,6 +1165,9 @@ def main(argv=None):
                    "also runs, as deferred to it (its fix is that unit's)")
     p.add_argument("--no-checks", action="store_true", help="skip the registry checks (tests only)")
     p.add_argument("--no-audio", action="store_true", help="skip the registry checks that read a render")
+    p.add_argument("--arrangement", metavar="FILE", help="before Form: check on this provisional arrangement "
+                   "(engine/v2/provisional.py; default: the one this run's try kept, else form_sketch + marks."
+                   "sketch_play); never written to the form layer")
     p.set_defaults(fn=cmd_step_end)
     p = sub.add_parser("check", help="run a step's registry checks")
     p.add_argument("session", nargs="?", help="NNN-name under sessions/, or a path")
@@ -1365,6 +1389,7 @@ def main(argv=None):
     p.add_argument("--listen", action="store_true", help="then the overview listen, terse, in the same slot")
     p.add_argument("--detail", action="store_true", help="with --listen: the full per-section table")
     p.add_argument("--no-wait", action="store_true")
+    p.add_argument("--project-file", help=argparse.SUPPRESS)   # try's provisional arrangement (G4)
     p.set_defaults(fn=cmd_render)
     p = sess(sub.add_parser("listen", help="studio.py listen in the session"))
     p.add_argument("--no-wait", action="store_true")
@@ -1383,6 +1408,9 @@ def main(argv=None):
     p.add_argument("--no-render", action="store_true", help="checks only, on the latest render")
     p.add_argument("--no-audio", action="store_true", help="skip the checks that read a render")
     p.add_argument("--no-wait", action="store_true")
+    p.add_argument("--arrangement", metavar="FILE", help="before Form: render and check this provisional arrangement "
+                   "([{name, bars, play, chart?}]; default: harmony.marks.form_sketch + the layers' marks.sketch_play); "
+                   "never written to the form layer, kept for this run's step-end")
     p.set_defaults(fn=cmd_try)
     p = sess(sub.add_parser("tries", help="the tries kept by `try`"))
     p.add_argument("--unit")
