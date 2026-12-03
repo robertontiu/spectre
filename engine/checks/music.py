@@ -2,6 +2,7 @@
 performed, parts, performance, detail and mix declarations (docs/steps/*.md "Checks needed"). No audio: every
 check here reads the layers and the schedules of the merged project (engine/checks/ctx.py).
 """
+import copy
 import json
 import math
 import os
@@ -1721,6 +1722,31 @@ def velocity_shape(ctx, step, p):
              "autocorr": p["autocorr"]}, fail=sh < p["share"] or acm <= p["autocorr"], note=_left_out(out))
 
 
+def _shift_ms(ctx, tracks):
+    """{id(nominal event): ms}: each nominal event's articulate `shift` in ms (nominal minus the same schedule
+    merged with the shifts taken out, matched by index per track). 031 G6: a lead written behind note by note
+    measured as on the grid."""
+    art = (ctx.layer("performance").get("articulate") or {})
+    if not any("shift" in (ch or {}) for by in art.values() for st in (by or {}).values()
+               for ch in (st or {}).values() if isinstance(ch, dict)):
+        return {}
+    L = copy.deepcopy(ctx.layers)
+    for by in (L["performance"].get("articulate") or {}).values():
+        for st in (by or {}).values():
+            for ch in (st or {}).values():
+                if isinstance(ch, dict):
+                    ch.pop("shift", None)
+    from .ctx import Ctx
+    a = ctx.schedule("nominal")
+    b = Ctx(ctx.sdir, layers=L, genre=ctx.genre, wf=ctx.wf).schedule("nominal")
+    out = {}
+    for t in tracks:
+        ea, eb = (a or {}).get("events", {}).get(t) or [], (b or {}).get("events", {}).get(t) or []
+        if ea and len(ea) == len(eb):
+            out.update({id(x): (x["t"] - y["t"]) * 1000 for x, y in zip(ea, eb)})
+    return out
+
+
 @check("performance.timing_feel")
 def timing_feel(ctx, step, p):
     rub = _rubato_secs(ctx) if p.get("rubato_exempt", True) else set()
@@ -1737,16 +1763,20 @@ def timing_feel(ctx, step, p):
     # the nominal schedule keeps the declared swing: compare perf with it, push included in the mean
     pr = ctx.matched(lt, "nominal")
     d = np.array([(a["t"] - b["t"]) * 1000 for a, b, _ in pr])
+    # the written placement: articulate shifts are the page's, so they count toward the placement (G6)
+    shm = _shift_ms(ctx, lt)
+    sh = np.array([shm.get(id(b), 0.0) for _, b, _ in pr]) if shm else np.zeros(len(d))
     sec_of = [sec(b["t"]) for _, b, _ in pairs][:len(d)]
     keep = np.array([x not in rub for x in sec_of]) if len(sec_of) == len(d) else np.ones(len(d), bool)
     push = np.mean([ctx.tracks.get(t, {}).get("push_ms", 0) for t in lt])
-    dd = d + push  # nominal already holds push: add it back for the placement
+    dd = d + push + sh  # nominal already holds push and the shifts: add them back for the placement
     sd = float(np.std(d))
     mx = float(np.abs(dd[keep]).max()) if keep.any() else 0.0
     ac = _lag1(d) or 0.0
     val = {"sd_ms": rnd(sd, 1), "max_ms": rnd(mx, 1), "autocorr": rnd(ac, 2), "placement_ms": rnd(float(np.mean(dd)), 1)}
     lo, hi = p["sd_ms"]
-    placed = abs(push) >= p.get("placement_min_ms", 1.0)   # a declared constant placement other than zero (R2)
+    # a declared constant placement other than zero (R2): push_ms, or articulate shifts written behind or ahead
+    placed = abs(push + (float(np.mean(sh)) if len(sh) else 0.0)) >= p.get("placement_min_ms", 1.0)
     fail = sd > hi or (sd < lo and not placed) or mx > p["max_ms"] or ac < p["autocorr"]
     if p.get("placement_ms"):
         a, b = p["placement_ms"]

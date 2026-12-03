@@ -685,7 +685,8 @@
    "params": {
     "rho": 0.7,
     "span_lu": 4,
-    "span_max_lu": null
+    "span_max_lu": null,
+    "lift_lu": null
    },
    "source": "hand-tuned",
    "rules": [
@@ -725,7 +726,8 @@
   "events.drought_bars": {
    "steps": [
     "form",
-    "detail"
+    "detail",
+    "mix"
    ],
    "severity": "error",
    "params": {
@@ -734,7 +736,8 @@
    "source": "docs/steps/SOURCES.md 4c, calibrated",
    "rules": [
     "form.general.R6",
-    "detail.general.R4"
+    "detail.general.R4",
+    "mix.general.R33"
    ],
    "what": "bars without any event",
    "primary": "max_bars"
@@ -742,7 +745,8 @@
   "events.highlight_drought": {
    "steps": [
     "form",
-    "detail"
+    "detail",
+    "mix"
    ],
    "severity": "error",
    "params": {
@@ -751,7 +755,8 @@
    "source": "docs/steps/SOURCES.md 4c, calibrated",
    "rules": [
     "form.general.R6",
-    "detail.general.R4"
+    "detail.general.R4",
+    "mix.general.R33"
    ],
    "what": "bars without a highlight",
    "primary": "max_bars"

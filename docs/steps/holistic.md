@@ -90,7 +90,7 @@ All views of V2 6.1 are available to this pass, on demand. In practice: the inst
 
 | Check id | What it measures | Default | Threshold source | Rules |
 |---|---|---|---|---|
-| `holistic.change_budget` | layers changed; share of note events changed per layer; share of parameters changed per layer (from the layer diff) | at most 3 layers; 5% of events; 10% of parameters; error | hand-tuned | R1 |
+| `holistic.change_budget` | layers changed; share of note events changed per layer; share of parameters changed per layer (from the layer diff; a device counts once: one `auto` key of one track in one section, or one `exit` kind, whatever its curve holds) | at most 3 layers; 5% of events; 10% of parameters; error | hand-tuned | R1 |
 | `holistic.change_has_cause` | every changed layer has change records; each names its `layer` (the file it sits in); each record's item id resolves to a pre-pass ledger open item, check result, review item or ruling | error | [R S1] | R2 |
 | `holistic.no_regression` | the union of every step's enabled checks, before against after the pass (through the result cache: the before set reuses Mix's step-end results on the same layers and render, the after set re-measures only what the pass's change reaches; docs/MANUAL.md "Checks") | no pass turns into a fail; error | [R S1] | R3 |
 | `holistic.locks_intact` | locked values in all ledger blocks against the layers after the pass, minus recorded exceptions | error | [R S1] | R4 |

@@ -8,6 +8,7 @@ the render's identity (ctx.render_identity) and run again when the render under 
 """
 import math
 import os
+import re
 
 import numpy as np
 
@@ -1421,16 +1422,25 @@ def section_contour(ctx, step, p):
 def energy_curve(ctx, step, p):
     """The premaster's integrated loudness per section against the energy each section declares
     (form.marks.sections.<s>.energy): Spearman rho at least `rho`, loudest minus quietest at least span_lu (and at
-    most span_max_lu where set)."""
+    most span_max_lu where set). With `lift_lu` (pop_rock R2, 031 G11): each chorus over the verse before it by at
+    least lift_lu, every short pair named (a chorus or verse by form.marks.sections.<s>.type/kind, else the name's
+    leading letters: verse1b is a verse; a prechorus is neither)."""
     fm = ctx.marks("form").get("sections") or {}
     decl = {s: d.get("energy") for s, d in fm.items() if isinstance(d, dict) and isinstance(d.get("energy"),
                                                                                          (int, float))}
-    if len(decl) < 3:
+    lift = p.get("lift_lu")
+    if len(decl) < 3 and lift is None:
         return skip("fewer than three sections declare an energy level (form.marks.sections.<name>.energy)")
     n = need(ctx)
     if n:
         return n
     lv = section_lufs(ctx, "premaster") or {}
+    lifts, short = _chorus_lifts(ctx, fm, lv, lift) if lift is not None else ({}, [])
+    if len(decl) < 3:
+        if not lifts:
+            return skip("fewer than three sections declare an energy level, and no chorus follows a verse")
+        return R({"chorus_over_verse": lifts}, {"lift_lu": lift}, fail=bool(short), items=short or None,
+                 note="fewer than three sections declare an energy level: the chorus-over-verse pairs only")
     pairs = [(decl[s], lv[s]) for s in decl if lv.get(s) is not None]
     if len(pairs) < 3:
         return skip("too few measured sections")
@@ -1441,8 +1451,34 @@ def energy_curve(ctx, step, p):
     fail = (not np.isfinite(rho)) or rho < p["rho"] or span < p["span_lu"]
     if p.get("span_max_lu") is not None:
         fail = fail or span > p["span_max_lu"]
-    return R({"rho": rnd(rho, 2), "span_lu": rnd(span, 1)}, {"rho": p["rho"], "span_lu": p["span_lu"],
-             "span_max_lu": p.get("span_max_lu")}, fail=fail)
+    val = {"rho": rnd(rho, 2), "span_lu": rnd(span, 1)}
+    thr = {"rho": p["rho"], "span_lu": p["span_lu"], "span_max_lu": p.get("span_max_lu")}
+    if lift is not None:
+        val["chorus_over_verse"], thr["lift_lu"] = lifts, lift
+    return R(val, thr, fail=fail or bool(short), items=short or None)
+
+
+def _chorus_lifts(ctx, fm, lv, lift):
+    """({"<chorus> over <verse>": LU}, [the pairs under lift]): each chorus against the nearest verse before it."""
+    def kind(nm):
+        d = fm.get(nm) if isinstance(fm.get(nm), dict) else {}
+        k = d.get("type") or d.get("kind")
+        if k:
+            return str(k).lower()
+        m = re.match(r"[a-z]+", str(nm).lower())
+        return m.group(0) if m else ""
+    out, short, verse = {}, [], None
+    for s in ctx.sections():
+        nm = s["name"]
+        k = kind(nm)
+        if k.startswith("verse"):
+            verse = nm
+        elif k.startswith("chorus") and verse and lv.get(nm) is not None and lv.get(verse) is not None:
+            d = lv[nm] - lv[verse]
+            out[f"{nm} over {verse}"] = rnd(d, 1)
+            if d < lift - 1e-9:
+                short.append(f"{nm} is {d:+.1f} LU over {verse} (at least {lift})")
+    return out, short
 
 
 # ====================================================================== before against after (detail)

@@ -74,8 +74,19 @@ def _events(ly):
 
 
 def _leaves(x, path=""):
-    """Parameters: every scalar leaf outside `patterns` and `marks`, keyed by JSON pointer."""
+    """Parameters: every scalar leaf outside `patterns` and `marks`, keyed by JSON pointer. A device is one parameter
+    (031 G8: removing one 65-point ride read as 130 of 178): each `auto` key of one track (or bus, or return) in one
+    section, and each `exit` kind of a section, count once whatever their curve or track list holds."""
     out = {}
+    seg = path.rsplit("/", 2)
+    if isinstance(x, dict) and len(seg) == 3 and seg[1] == "auto":   # .../auto/<track>: {key: device}
+        for k, v in x.items():
+            out[f"{path}/{k}"] = json.dumps(v, sort_keys=True)
+        return out
+    if isinstance(x, dict) and path.endswith("/exit"):
+        for k, v in x.items():
+            out[f"{path}/{k}"] = json.dumps(v, sort_keys=True)
+        return out
     if isinstance(x, dict):
         for k, v in x.items():
             if path == "" and k in ("patterns", "marks"):

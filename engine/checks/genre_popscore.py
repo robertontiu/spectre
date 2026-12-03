@@ -1341,6 +1341,13 @@ def dropouts(ctx):
     return out
 
 
+def _first_after(a, hop):
+    """The start time env_db reads from so its first frame lies wholly after `a`: the meta's frames are centred
+    (frame k spans k*hop +- hop/2), and a float edge (031: a / hop = 3635.99999) used to let the frame that straddles
+    the cut in, which read the bar before's level (chorus 3b's one-beat cut at 21 dB, the stems at -180 dB after)."""
+    return (math.ceil(a / hop + 0.5 - 1e-6) + 1e-3) * hop
+
+
 @check("detail.dropout_depth", needs=("render",))
 def dropout_depth(ctx, step, p):
     """Per declared drop-out (detail.marks.dropouts): each named track's level in the drop-out window against the
@@ -1383,7 +1390,7 @@ def dropout_depth(ctx, step, p):
             e, hop = (np.asarray(extra[t], float) ** 2, hop0) if t in extra else env(t)
             if e is None:
                 continue
-            ref, win = A.env_db(e, hop, r0, a - hop), A.env_db(e, hop, a + hop, b)   # frames that straddle a: out
+            ref, win = A.env_db(e, hop, r0, a - hop), A.env_db(e, hop, _first_after(a, hop), b)
             if ref is None or win is None or ref < p["floor_db"]:
                 continue
             drop = ref - win
