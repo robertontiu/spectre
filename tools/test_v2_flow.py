@@ -1779,3 +1779,30 @@ def test_request_with_two_locks_records_both(capsys):
         assert QU.running_allow(s.sdir, "harmony") == ids
     finally:
         s.close()
+
+
+def test_listen_phone_uses_the_session_genre(capsys):
+    """031 retro G18: `listen --phone` in a pop_rock session compared with hiphop's curve while phone.top_end used the
+    session's; v2.py listen now passes the session's engine genre (rock) unless --genre is given."""
+    import argparse
+    import numpy as np
+    import ear
+    cli = _cli()
+    s = _Sess(genre="pop_rock")
+    seen = []
+    cli._wait = lambda kind, a: None
+    cli._studio = lambda sdir, args: seen.append(args) or 0
+    try:
+        assert cli.main(["listen", s.sdir, "--phone"]) == 0
+        assert cli.main(["listen", s.sdir, "--phone", "--genre", "trance"]) == 0
+        assert cli.main(["listen", s.sdir, "--levels"]) == 0
+        assert seen[0] == ["listen", "--phone", "--genre", "rock"], seen
+        assert seen[1] == ["listen", "--phone", "--genre", "trance"] and seen[2] == ["listen", "--levels"], seen
+        y = (np.random.default_rng(0).standard_normal((44100 * 4, 2)) * 0.05).astype(np.float32)
+        meta = {"sections": [{"name": "A", "start": 0.0, "end": 4.0}], "bpm": 120}
+        capsys.readouterr()
+        ear.phone_listen(argparse.Namespace(genre=seen[0][3], section=None, bars=None), "v001.wav", meta, y)
+        out = capsys.readouterr().out
+        assert "rock_2015" in out and "genre rock" in out, out
+    finally:
+        s.close()

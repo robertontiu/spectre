@@ -888,10 +888,25 @@ def _print_changed_checks(sdir):
         print(line)
 
 
+def _listen_genre_args(sdir, rest):
+    """listen --phone without --genre: the session genre's engine genre, as phone.top_end uses it (031 retro G18:
+    --phone fell back to hiphop's target while the check measured against the session's)."""
+    if "--phone" not in rest or any(x == "--genre" or x.startswith("--genre=")
+                                                                    for x in rest):
+        return []
+    try:
+        from checks import config as CF
+        st = SS.load_state(sdir)
+        g = CF.engine_genre(SS.workflow_of(st).get("genre"), LY.read_layers(SS.paths(sdir)["project"]))
+    except Exception:
+        g = None
+    return ["--genre", g] if g else []
+
+
 def cmd_listen(a):
     sdir = _sess(a)
     _wait("render", a)
-    return _studio(sdir, ["listen"] + a.rest)
+    return _studio(sdir, ["listen"] + a.rest + _listen_genre_args(sdir, a.rest))
 
 
 def cmd_master(a):
