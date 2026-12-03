@@ -112,3 +112,65 @@ def test_g10_ring_at_honours_tracks(tmp_path):
     assert whole["share"] >= 0.9 and whole["prominence_db"] > 15, whole
     assert rhythm is None or (rhythm["share"] < whole["share"] - 0.4 and
                               rhythm["prominence_db"] < whole["prominence_db"] - 10), (whole, rhythm)
+
+
+# ------------------------------------------------------------------ G13: drive's make-up gain
+
+def _sine(amp=0.1, hz=220.0, sec=1.0):
+    t = np.arange(int(sec * SR)) / SR
+    x = (amp * np.sin(2 * np.pi * hz * t)).astype(np.float32)
+    return np.stack([x, x])
+
+
+def test_g13_drive_makeup_auto_keeps_the_rms():
+    x = _sine()
+    for amt in (0, 6, 12, 20, 32, 48):
+        plain = ST.apply_fx(x.copy(), [{"type": "drive", "db": amt}], 120)
+        auto = ST.apply_fx(x.copy(), [{"type": "drive", "db": amt, "makeup": "auto"}], 120)
+        assert abs(_rms_db(auto) - _rms_db(x)) < 1.0, (amt, _rms_db(auto), _rms_db(x))
+        if amt >= 20:
+            assert abs(_rms_db(plain) - _rms_db(x)) > 6       # without it the drive moves the level a lot
+    fixed = ST.apply_fx(x.copy(), [{"type": "drive", "db": 20, "makeup": -6}], 120)
+    plain = ST.apply_fx(x.copy(), [{"type": "drive", "db": 20}], 120)
+    assert abs(_rms_db(fixed) - _rms_db(plain) + 6) < 0.01
+
+
+def test_g13_drive_default_unchanged():
+    import oversample as OS
+    x = _sine(0.3)
+    a = ST.apply_fx(x.copy(), [{"type": "drive", "db": 18}], 120)
+    b = OS.tanh_gain(x.copy(), 10 ** (18 / 20))
+    assert np.array_equal(np.asarray(a, np.float32), np.asarray(b, np.float32))
+
+
+# ------------------------------------------------------------------ G19: the velocity map ahead of drive
+
+def _lead(fx_mid, typ="lead"):
+    """A soft (vel 40) and a hard (vel 110) A4 through a sustainer (comp 6:1 at -44 dB, as 031's lead), fx_mid and a
+    32 dB drive. -> (hard - soft) RMS in dB over each note's 0.3-0.9 s."""
+    fx = ([{"type": "comp", "threshold_db": -44, "ratio": 6, "attack_ms": 12, "release_ms": 300}] + fx_mid
+          + [{"type": "drive", "db": 32}])
+    P = {"bpm": 120, "seed": 1, "seeds": "per-track",
+         "tracks": {"ld": {"inst": {"type": typ}, "fx": fx, "vel_jitter": 0}},
+         "patterns": {"p": {"bars": 2, "ld": f"0:A4:8:{40 / 127:.4f} 16:A4:8:{110 / 127:.4f}"}},
+         "arrangement": [{"name": "a", "bars": 2, "play": ["p"]}]}
+    got = {}
+    _render(P, quick_master=False, stem_hook=lambda n, x: got.setdefault(n, x.copy()))
+    x = got["ld"]
+    a, b, s0 = int(0.3 * SR), int(0.9 * SR), int(2.0 * SR)
+    return _rms_db(x[:, s0 + a:s0 + b]) - _rms_db(x[:, a:b])
+
+
+def test_g19_velocity_map_keeps_the_touch_through_drive():
+    flat = _lead([])
+    kept = _lead([{"type": "velocity"}])
+    assert flat < 3.0, flat                  # measured 1.4 dB: the sustainer and the drive flatten the touch
+    assert kept >= 6.0, kept                 # measured 7.9 dB with the default 12 dB range
+
+
+def test_g19_velocity_gain_curve():
+    g = ST.velocity_gain([{"t": 0.5, "vel": 0.5}, {"t": 1.0, "vel": 1.0}, {"t": 1.01, "vel": 0.2}], 2 * SR, 12.0)
+    assert g[0] == pytest.approx(-6.0) and g[int(0.9 * SR)] == pytest.approx(-6.0)
+    assert g[int(1.5 * SR)] == pytest.approx(0.0)          # a chord: its loudest note counts
+    with pytest.raises(ValueError):
+        ST.apply_fx(_sine(), [{"type": "velocity"}], 120, owner="nobody")

@@ -194,7 +194,12 @@ def apply_fx(st, fx_list, bpm, owner=None):
             chain.append(pb.Compressor(fx.get("threshold_db", -18), fx.get("ratio", 4), fx.get("attack_ms", 10), fx.get("release_ms", 120)))
         elif k == "drive":  # pedalboard's Distortion is tanh(gain x); here the same curve, oversampled
             g = 10 ** (float(fx.get("db", 10)) / 20)
-            st = OS.tanh_gain(flush(st), g)
+            x_in = flush(st)
+            st = OS.tanh_gain(x_in, g)
+            if fx.get("makeup") is not None:  # opt-in (retro 031 G13): without it the output is as before
+                st = _drive_makeup(x_in, st, fx["makeup"])
+        elif k == "velocity":  # a velocity-to-level map (retro 031 G19): opt-in, between a sustainer and a drive
+            st = _velocity_map(flush(st), fx, owner)
         elif k == "bitcrush":
             chain.append(pb.Bitcrush(fx.get("bits", 10)))
         elif k == "chorus":
@@ -247,6 +252,60 @@ def apply_fx(st, fx_list, bpm, owner=None):
         else:
             raise ValueError(f"unknown fx type '{k}'")
     return flush(st).astype(np.float32)
+
+
+def _drive_makeup(x_in, y, makeup):
+    """drive's make-up gain: "auto" scales the output to the input's RMS (over the whole signal, both channels), so
+    the drive changes the tone and not the level at any `db`; a number is a fixed make-up in dB; null/absent: none."""
+    if makeup == "auto":
+        r_in = float(np.sqrt(np.mean(np.square(x_in, dtype=np.float64))))
+        r_out = float(np.sqrt(np.mean(np.square(y, dtype=np.float64))))
+        return (y * np.float32(r_in / r_out)).astype(np.float32) if r_in > 0 and r_out > 0 else y
+    if isinstance(makeup, (int, float)) and not isinstance(makeup, bool):
+        return (y * np.float32(db(float(makeup)))).astype(np.float32)
+    raise ValueError(f'drive: "makeup" is "auto" or a number of dB, not {makeup!r}')
+
+
+VELOCITY_RANGE_DB = 12.0  # the velocity map's default span from vel 0 to 1, in dB (hand-tuned)
+VELOCITY_SMOOTH_MS = 5.0  # the level's move into each new note (hand-tuned: no click on a held note's tail)
+
+
+def velocity_gain(events, n, range_db=VELOCITY_RANGE_DB, ref=1.0, smooth_ms=VELOCITY_SMOOTH_MS):
+    """The velocity map's gain curve (dB, n samples): from each note's onset to the next one, range_db x (vel - ref)
+    (notes starting within 30 ms are a chord: the loudest counts); the move into each note takes smooth_ms, ending
+    on the onset; before the first note, the first note's level."""
+    on = sorted((float(e["t"]), float(e.get("vel", 1.0))) for e in events)
+    groups = []
+    for t, v in on:
+        if groups and t - groups[-1][0] < 0.03:
+            groups[-1][1] = max(groups[-1][1], v)
+        else:
+            groups.append([t, v])
+    if not groups:
+        return np.zeros(n)
+    sm = max(smooth_ms, 0.0) / 1000
+    xs, ys = [], []
+    for i, (t, v) in enumerate(groups):
+        g = range_db * (v - ref)
+        if i:
+            xs.append(max(t - sm, xs[-1] + 1e-6))
+            ys.append(ys[-1])
+        xs.append(max(t, xs[-1] + 1e-6) if xs else t)
+        ys.append(g)
+    return np.interp(np.arange(n) / SR, xs, ys)
+
+
+def _velocity_map(st, fx, owner):
+    """fx `{"type": "velocity", "range_db": 12, "ref": 1.0, "smooth_ms": 5}`: the owner track's level follows its
+    notes' velocities (velocity_gain). Put it after a sustainer (a hard `comp`) and before `drive`: the compressor
+    evens the notes, this gives the touch back where the drive still hears it (retro 031 G19)."""
+    evs = _CTX.get("events") or {}
+    key = owner if owner in evs else str(owner or "").split(".")[0]
+    if key not in evs:
+        raise ValueError(f'fx velocity on "{owner}": only on a track (or a stack layer) that plays notes')
+    g = velocity_gain(evs[key], st.shape[1], float(fx.get("range_db", VELOCITY_RANGE_DB)), float(fx.get("ref", 1.0)),
+                      float(fx.get("smooth_ms", VELOCITY_SMOOTH_MS)))
+    return (st * db(g)[None, :]).astype(np.float32)
 
 
 def box_same_decim(a, w, step):
