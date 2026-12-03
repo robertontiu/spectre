@@ -18,14 +18,24 @@ const staticExport = process.env.SPECTRE_EXPORT === "1";
  * only moved, without redirects (the owner's decision). A static export has no server and
  * so no redirects.
  */
+const tracks: { era?: string; file: string }[] = JSON.parse(
+  readFileSync(new URL("./data/tracks.json", import.meta.url), "utf8"),
+);
+
 function v1ShareRedirects() {
-  const tracks: { era?: string; file: string }[] = JSON.parse(
-    readFileSync(new URL("./data/tracks.json", import.meta.url), "utf8"),
-  );
   return tracks
     .filter((t) => t.era === "v1")
     .map((t) => t.file.replace(/\.mp3$/, ""))
     .map((slug) => ({ source: `/track/${slug}`, destination: `/v1/${slug}`, permanent: true }));
+}
+
+/**
+ * While no v2 track is published, the home page sends visitors to the v1 playlist with a
+ * temporary redirect (307, owner 2026-12-03). It goes away by itself once tracks.json has
+ * a v2 track again.
+ */
+function emptyHomeRedirect() {
+  return tracks.some((t) => t.era === "v2") ? [] : [{ source: "/", destination: "/v1", permanent: false }];
 }
 
 const nextConfig: NextConfig = {
@@ -34,7 +44,7 @@ const nextConfig: NextConfig = {
   // Server-only files are named *.server.ts (the audio route): a static export cannot
   // hold them, so it leaves that extension out and the route with it.
   pageExtensions: staticExport ? ["tsx", "ts", "jsx", "js"] : ["tsx", "ts", "jsx", "js", "server.ts"],
-  redirects: staticExport ? undefined : async () => v1ShareRedirects(),
+  redirects: staticExport ? undefined : async () => [...emptyHomeRedirect(), ...v1ShareRedirects()],
   turbopack: {
     rules: {
       "*.css": {
