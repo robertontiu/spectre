@@ -23,10 +23,11 @@ JAZZ = W.load("jazz_swing_combo")
 
 
 def _wf(steps, merge=(), skip=(), bass="groove", loops=(), priority=(), light=(), either=()):
-    """A synthetic workflow from a V2 2.2 row."""
+    """A synthetic workflow from a V2 2.2 row (with mix -> detail wherever Detail runs: 031 retro G22)."""
+    loops = list(loops) + ([] if "detail" in skip else [{"from": "mix", "to": "detail"}])
     return {"genre": "t", "steps": ["brief"] + list(steps) + ["mix", "holistic", "master"],
             "merge": [{"id": k, "steps": v} for k, v in merge], "skip": list(skip), "light": list(light),
-            "either_order": [list(p) for p in either], "loops_back": list(loops), "priority": [list(t) for t in priority],
+            "either_order": [list(p) for p in either], "loops_back": loops, "priority": [list(t) for t in priority],
             "bass": bass, "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus"}}
 
 
@@ -1806,3 +1807,23 @@ def test_listen_phone_uses_the_session_genre(capsys):
         assert "rock_2015" in out and "genre rock" in out, out
     finally:
         s.close()
+
+
+def test_mix_request_to_detail_is_a_loop_back_in_every_genre():
+    """031 retro G22: Mix needed level rides (a chorus lift, a verse contour, a throw window) that are Detail's, and
+    mix -> detail was not a pop_rock loop-back. Every genre that runs Detail now has it, and a workflow without it
+    does not validate."""
+    with_detail = [g for g in W.genres() if W.unit_of(W.load(g), "detail")]
+    assert "pop_rock" in with_detail and len(with_detail) >= 10
+    for g in with_detail:
+        s = _Sess(genre=g)
+        try:
+            s.through("mix")
+            r = QU.request(s.sdir, "mix", "detail", "lift chorus 3b by 1.5 dB", "mix.general.R9")
+            assert r["status"] in ("queued", "held", "queued_by_tiebreak"), (g, r)
+            assert not r.get("message"), (g, r["message"])   # not flagged off-loop
+        finally:
+            s.close()
+    wf = copy.deepcopy(W.load("pop_rock"))
+    wf["loops_back"] = [e for e in wf["loops_back"] if not (e["from"] == "mix" and e["to"] == "detail")]
+    assert any("mix -> detail is missing" in e for e in W.validate(wf))

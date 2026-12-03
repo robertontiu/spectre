@@ -13,6 +13,7 @@
  "either_order": [],
  "skip": [],
  "loops_back": [
+  {"from": "mix", "to": "detail", "why": "a section ride Mix needs (a level lift, a contour, a throw window) is Detail's automation, not a static mix value (docs/steps/mix.md; 031 retro G22)"},
   {"from": "melody_palette", "to": "loop", "why": "the planned last trim of kick and bass (phase, lengths) once the track's idea exists; or the breakdown's theme wants a chord the one-line chart does not have"},
   {"from": "form", "to": "melody_palette", "why": "a pre-echo of the theme is needed earlier, or act 2 needs material grown from act 1"},
   {"from": "dx", "to": "form", "why": "a cliff or a build needs a bar or a cut point"},

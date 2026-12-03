@@ -9,6 +9,7 @@
  "either_order": [["groove_harmony", "melody"]],
  "skip": [],
  "loops_back": [
+  {"from": "mix", "to": "detail", "why": "a section ride Mix needs (a level lift, a contour, a throw window) is Detail's automation, not a static mix value (docs/steps/mix.md; 031 retro G22)"},
   {"from": "melody", "to": "groove_harmony", "mutual": true, "why": "either may start; the line wants another chord, or the cell wants the phrase moved"},
   {"from": "palette_parts", "to": "groove", "why": "the cast changes how bass and percussion sit; Groove ran on a provisional cast"},
   {"from": "mix", "to": "palette_parts", "why": "a masked lead is fixed by the requinto's register or the guira's level, not by EQ"},

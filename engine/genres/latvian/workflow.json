@@ -25,6 +25,11 @@
   "skip": [],
   "loops_back": [
     {
+      "from": "mix",
+      "to": "detail",
+      "why": "a section ride Mix needs (a level lift, a contour, a throw window) is Detail's automation, not a static mix value (docs/steps/mix.md; 031 retro G22)"
+    },
+    {
       "from": "groove",
       "to": "melody",
       "mutual": true,

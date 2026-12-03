@@ -9,6 +9,7 @@
  "either_order": [],
  "skip": [],
  "loops_back": [
+  {"from": "mix", "to": "detail", "why": "a section ride Mix needs (a level lift, a contour, a throw window) is Detail's automation, not a static mix value (docs/steps/mix.md; 031 retro G22)"},
   {"from": "mix", "to": "parts", "why": "masking is an arrangement problem: change a voicing or an octave, thin a part, take one out"},
   {"from": "performance", "to": "melody", "why": "a phrase leaves no breath or sits badly on the lead instrument"},
   {"from": "form", "to": "parts", "why": "the chorus does not lift: something must leave the verse or join the chorus"},

@@ -11,6 +11,7 @@
  "either_order": [],
  "skip": [],
  "loops_back": [
+  {"from": "mix", "to": "detail", "why": "a section ride Mix needs (a level lift, a contour, a throw window) is Detail's automation, not a static mix value (docs/steps/mix.md; 031 retro G22)"},
   {"from": "palette", "to": "song", "mutual": true, "why": "the lead sound changes the line, and a line the lead cannot speak sends Palette back for another sound"},
   {"from": "mix", "to": "parts", "why": "a crowded midrange is fixed by an octave, a rhythm or a mute, not by EQ"},
   {"from": "mix", "to": "palette", "why": "a kick or bass that misses the target at 31-80 Hz is retuned or relayered, not carved"},
