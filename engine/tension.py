@@ -24,7 +24,9 @@ highlights (six beats or less): freezes (the mix falls away for a beat or more),
 lasting ones are changes (an entry, an exit, a new section). A beat's departure is the mean of its six largest band
 departures, so a hit that lifts only the top of the spectrum still counts. Each freeze and kick stop is read for its approach (a riser or noise
 swell, a filter dip, a fill or roll, a hit in the bar before) or reported bare. Flags: the longest stretch without a
-highlight, and the longest without any event, against the genre's norm.
+highlight, and the longest without any event, against the genre's norm. A lasting run that starts six beats or less
+before a section line is split there (031 retro G1): the part before the line (a fill, stop or dip into the section) is
+a highlight marked `seam`, the rest a change; a seam highlight is not read for its approach (events.bare_freeze).
 
 --loops: runs of near-identical bars: no beat departs more than a small step (4 dB) from the learned beat, and the bar
 stays within 4 dB of the bar eight before (so a slow ramp ends a run after eight bars). The render's notes say whether
@@ -421,18 +423,9 @@ def run_events(T, kick):
         mxall = max(v.max() for v in stems.values())
         for n, v in stems.items():
             sb[n] = v > mxall - 35
-    ev = []
-    for j0, j1 in mg:
+    def kinds_of(j0, j1):
+        """What the departing beats j0..j1 are: freeze, kick stop, fill, hit, else rise or dip."""
         bar = j0 // 4
-        dur = j1 - j0 + 1
-        # does the loop resume? the beats 1-2 bars after the event against the beats before it
-        after = [x for x in range(j1 + 1, min(j1 + 9, nbt))]
-        before = [x for x in range(max(j0 - 8, 0), j0)]
-        resumed = False
-        if after and before:
-            ra = T.bdB[after].mean(0); rb = T.bdB[before].mean(0)
-            resumed = float(np.sqrt(((ra - rb) ** 2).mean())) < EVENT_DB * 0.6
-        short = dur <= 6
         kinds = []
         lv = T.blevel[j0:j1 + 1]
         ctx = np.median(T.blevel[max(j0 - 8, 0):j0]) if j0 > 0 else lv.max()
@@ -457,16 +450,43 @@ def run_events(T, kick):
             kinds.append("hit:" + ",".join(hit[:3]))
         if not kinds:
             kinds.append("rise" if sgn[j0:j1 + 1].mean() > 0 else "dip")
+        return kinds
+
+    # the beats where a section starts (the beat nearest its start, within half a beat)
+    bl = float(T.beats[1] - T.beats[0])
+    lines = sorted({int(np.argmin(np.abs(T.beats[:-1] - s["start"]))) for s in T.secs[1:]
+                    if np.min(np.abs(T.beats[:-1] - s["start"])) < 0.5 * bl})
+    # split a lasting run at a section line (G1, 031): the departing beats before the line (six or less: a stop, a
+    # fill, a freeze leading into the section) are a highlight of their own, though the departure runs on into the new
+    # section (a song form's stops and fills lead into sections; the new section then departs from the loop before it,
+    # a change). Unsplit, a stop on beat 4 that the next section runs on from read as one lasting change.
+    runs = []
+    for j0, j1 in mg:
+        if j1 - j0 + 1 > 6:
+            L = next((x for x in lines if j0 < x <= j1), None)
+            if L is not None and L - j0 <= 6:
+                runs += [(j0, L - 1, True), (L, j1, False)]
+                continue
+        runs.append((j0, j1, False))
+    ev = []
+    for j0, j1, seam in runs:
+        bar = j0 // 4
+        dur = j1 - j0 + 1
+        short = dur <= 6
+        kinds = kinds_of(j0, j1)
         # section boundary?
-        at_line = any(abs(T.beats[j0] - s["start"]) < 0.6 * (T.beats[1] - T.beats[0]) * 2 for s in T.secs[1:])
+        at_line = seam or any(abs(T.beats[j0] - s["start"]) < 0.6 * bl * 2 for s in T.secs[1:])
         cls = "highlight" if short else "change"
         approach = None
         if any(k in ("freeze", "kick stop") for k in kinds):
             approach = freeze_approach(T, j0, kick)
-        ev.append(dict(beat=int(j0), bar=int(bar + 1), beat_in_bar=int(j0 % 4 + 1), beats=int(dur),
-                       time=round(float(T.beats[j0]), 2), dev=round(float(dev[j0:j1 + 1].max()), 1),
-                       kinds=kinds, cls=cls, at_line=bool(at_line), approach=approach,
-                       section=T.secs[T.sec_of_bar[min(bar, nb - 1)]]["name"]))
+        e = dict(beat=int(j0), bar=int(bar + 1), beat_in_bar=int(j0 % 4 + 1), beats=int(dur),
+                 time=round(float(T.beats[j0]), 2), dev=round(float(dev[j0:j1 + 1].max()), 1),
+                 kinds=kinds, cls=cls, at_line=bool(at_line), approach=approach,
+                 section=T.secs[T.sec_of_bar[min(bar, nb - 1)]]["name"])
+        if seam:
+            e["seam"] = True     # split from the run that goes on into the next section
+        ev.append(e)
     # the body: from the first bar the kick plays to the last (DJ intros and outros are tools, judged apart)
     kb = kick.reshape(-1, 4)[:nb].mean(1)
     on_bars = np.where(kb >= 0.5)[0]
@@ -493,8 +513,10 @@ def run_events(T, kick):
                           change=sum(1 for e in ev if e["cls"] == "change" and s <= e["bar"] - 1 < s + 16)))
     body = max(b_hi - b_lo + 1, 1)
     nh = sum(1 for e in ev if e["cls"] == "highlight" and b_lo <= e["bar"] - 1 <= b_hi)
+    # the freezes read for their approach: mid-section ones, as before G1 (a seam device split from a run into the next
+    # section counts against the drought only; its approach is the section's, not judged here)
     fz = [e for e in ev if e["cls"] == "highlight" and any(k in ("freeze", "kick stop") for k in e["kinds"])
-          and b_lo <= e["bar"] - 1 < min(b_hi, nb - 1)]  # the track's own end is not a freeze
+          and not e.get("seam") and b_lo <= e["bar"] - 1 < min(b_hi, nb - 1)]  # the track's own end is not a freeze
     res = dict(events=ev, body=f"{b_lo + 1}-{b_hi + 1}", highlights_per16=round(nh / body * 16, 2),
                longest_without_highlight=dict(bars=f"{hl[0] + 1}-{hl[1] + 1}", n=int(hl[2])),
                longest_without_event=dict(bars=f"{an[0] + 1}-{an[1] + 1}", n=int(an[2])),
