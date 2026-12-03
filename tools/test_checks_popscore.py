@@ -648,6 +648,22 @@ def test_dropout_depth():
     assert run("detail.dropout_depth", P, step="detail", meta=shallow)["fail"]
 
 
+def test_dropout_depth_skips_the_frame_that_straddles_the_cut():
+    """031 G7: a one-beat exit.cut on a pushed track (push_ms 14) at 100 bpm puts the cut at a / hop = 131.99999;
+    the meta's frames are centred, so frame 132 still holds the bar before's level. It must not count: the track,
+    silent from the next frame on, reads the full depth."""
+    P = project()
+    P["bpm"] = 100
+    P["tracks"]["kick"]["push_ms"] = 14
+    P["arrangement"][1]["exit"] = {"cut": {"beats": 1, "tracks": ["kick"]}}
+    v_end = secs_meta(P)["sections"][1]["end"]
+    a = v_end - 60.0 / P["bpm"]
+    assert a / 0.05 < 132   # the float edge of 031
+    meta = secs_meta(P, rms={"kick": lambda t: 0.3 if t < a - 1e-6 else (0.1 if t < a + 0.025 else 0.0)})
+    r = run("detail.dropout_depth", P, step="detail", meta=meta)
+    assert not r["fail"] and r["value"]["verse"] > 100, r
+
+
 def test_dropout_depth_hears_returns_and_silence_exits():
     # a full drop-out at the end of the verse: the kick drops 50 dB, but a return's tail plays through it
     P = project()
