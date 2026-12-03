@@ -22,6 +22,9 @@ Each step appends ONE block of a fixed shape:
 - A reopening for a remix, remaster or new version (V2 7.4, engine/v2/remix.py) appends a block of the same shape
   with `released`: the lock ids of the reopened units, which stop being in force; the re-run units take their locks
   again in their own blocks. Ruling locks are never released this way.
+- A re-run that has nothing new to add (`ledger replace` before its own block) appends a block with `replaces`: the
+  number of the unit's latest block, whose fields it carries unless given, whose locks give way to its own (a lock on
+  the same path keeps its id), and which packs no longer show.
 
   load(path) / save(path, L)
   new_block(...)          a block dict (locks get ids, values captured from the layers)
@@ -119,6 +122,8 @@ def check_block(b, cap=CAP):
                     errs.append(f"lock {lk['id']}: priority is an integer >= 0")
                 if lk.get("ruling") and lk.get("priority", 0) < 1:
                     errs.append(f"lock {lk['id']}: a ruling lock carries the ruling's priority (>= 1)")
+    if "replaces" in b and not isinstance(b["replaces"], int):
+        errs.append("'replaces' is the number of the block it replaces")
     if "released" in b and not (isinstance(b["released"], list) and all(isinstance(x, str) for x in b["released"])):
         errs.append("'released' is a list of lock ids")
     if "render" in b:
@@ -244,9 +249,52 @@ def released(L):
 
 
 def all_locks(L, include_released=False):
+    """Every lock not released; the locks of a block a later block `replaces` give way to that block's."""
     rel = set() if include_released else released(L)
-    return [dict(lk, block=b.get("n"), step=b.get("step")) for b in L["blocks"] for lk in b.get("locked") or []
-            if lk.get("id") not in rel]
+    gone = replaced(L)
+    return [dict(lk, block=b.get("n"), step=b.get("step")) for b in L["blocks"] if b.get("n") not in gone
+            for lk in b.get("locked") or [] if lk.get("id") not in rel]
+
+
+# ---------------------------------------------------------------- a re-run replacing its unit's block (031 retro G23)
+
+def replaced(L):
+    """Block numbers a later block replaces (`replaces`)."""
+    return {b["replaces"] for b in L["blocks"] if isinstance(b.get("replaces"), int)}
+
+
+def latest_block(L, unit):
+    """The unit's latest block (None when it has none)."""
+    return next((b for b in reversed(L["blocks"]) if b.get("unit") == unit and b.get("step") != "resolver"), None)
+
+
+def carry_over(prev, src, given):
+    """A replacing block's source: each field given here, the rest carried from the block it replaces (its locks as
+    specs, their values captured again from the layers now)."""
+    out = dict(src)
+    for k in SHAPE:
+        if given.get(k):
+            continue
+        if k == "locked":
+            out[k] = [{x: lk[x] for x in ("text", "layer", "path") if x in lk} for lk in prev.get("locked") or []]
+        else:
+            out[k] = copy.deepcopy(prev.get(k))
+    return out
+
+
+def mark_replaces(b, prev):
+    """Mark `b` as replacing `prev`; a lock on the same layer and path (a text lock: the same text) keeps its id, so a
+    request or a ruling naming it still does."""
+    b["replaces"] = prev["n"]
+    old = {(lk.get("layer"), lk.get("path"), None if "layer" in lk else lk.get("text")): lk["id"]
+           for lk in prev.get("locked") or []}
+    used = set()
+    for lk in b.get("locked") or []:
+        i = old.get((lk.get("layer"), lk.get("path"), None if "layer" in lk else lk.get("text")))
+        if i and i not in used:
+            lk["id"] = i
+            used.add(i)
+    return b
 
 
 def effective_locks(L):
@@ -298,6 +346,8 @@ def show(L, last=None):
             out.append(f"  open: {o}")
         if b.get("released"):
             out.append(f"  released: {', '.join(b['released'])}")
+        if b.get("replaces"):
+            out.append(f"  replaces: #{b['replaces']} (this unit's block before this run)")
         r = b.get("render") or {}
         out.append(f"  render: {r.get('version')}: {r.get('readout')}")
     machine, text = effective_locks(L)

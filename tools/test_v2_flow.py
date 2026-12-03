@@ -1827,3 +1827,39 @@ def test_mix_request_to_detail_is_a_loop_back_in_every_genre():
     wf = copy.deepcopy(W.load("pop_rock"))
     wf["loops_back"] = [e for e in wf["loops_back"] if not (e["from"] == "mix" and e["to"] == "detail")]
     assert any("mix -> detail is missing" in e for e in W.validate(wf))
+
+
+def test_rerun_ledger_replace_replaces_the_units_previous_block(capsys):
+    """031 retro G23: Mix's round-2 run had nothing new, `ledger replace` was refused (no block in this run) and it
+    added #18 repeating #17. A re-run's replace before its own block now adds the run's block as a replacement of the
+    unit's latest one: the fields not given are carried, the locks keep their ids and do not count twice."""
+    cli = _cli()
+    s = _Sess()
+    try:
+        s.through("brief")
+        SS.step_begin(s.sdir, "palette")
+        assert cli.main(["ledger", "add", s.sdir, "--decision", "piano lead", "--lock", "the cast",
+                         "--lock", "lead role@palette:/tracks/tp/role", "--open", "hat later",
+                         "--render", "v001", "--readout", "ok"]) == 0
+        assert SS.step_end(s.sdir, checks=False)["ok"]
+        P = os.path.join(s.sdir, "ledger.json")
+        prev = LG.load(P)["blocks"][-1]
+        SS.step_begin(s.sdir, "palette", requested_by="review", reason="review fix")
+        capsys.readouterr()
+        assert cli.main(["ledger", "replace", s.sdir, "--render", "v002", "--readout", "unchanged"]) == 0
+        assert f"replacing #{prev['n']}" in capsys.readouterr().out
+        L = LG.load(P)
+        b = L["blocks"][-1]
+        assert len(L["blocks"]) == prev["n"] + 1 and b["replaces"] == prev["n"] and b["unit"] == "palette"
+        assert b["decisions"] == prev["decisions"] and b["open"] == prev["open"]
+        assert b["render"] == {"version": "v002", "readout": "unchanged"}
+        assert [lk["id"] for lk in b["locked"]] == [lk["id"] for lk in prev["locked"]]
+        ids = [lk["id"] for lk in LG.all_locks(L)]
+        assert len(ids) == len(set(ids)) == 2
+        assert [x["n"] for x in PK.current_blocks(L, SS.load_state(s.sdir)) if x["unit"] == "palette"] == [b["n"]]
+        assert cli.main(["ledger", "replace", s.sdir, "--decision", "piano lead, kept"]) == 0   # now its own block
+        L = LG.load(P)
+        assert len(L["blocks"]) == prev["n"] + 1 and L["blocks"][-1]["decisions"] == ["piano lead, kept"]
+        assert SS.step_end(s.sdir, checks=False)["ok"]
+    finally:
+        s.close()

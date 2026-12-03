@@ -48,6 +48,8 @@ Ledger (ledger.json)
         With no step open, only a ruling may be added: --ruling ID --priority N (>= 1) [--unit UNIT]
         --dry-run (add or replace): build and check the block and print its size against the cap and its longest
         fields; nothing is written. A block over the cap is refused with the overage and its longest fields
+  ledger replace S [same flags]    the open step rewrites the block it added in this run; a re-run that has added
+        none yet adds its block as a replacement of the unit's latest block (`replaces`; fields not given carried)
   ledger show S [--last N] [--json]
   ledger check S                   shape and cap of every block; locks against the current layers (exit 1 on a problem)
 
@@ -392,14 +394,20 @@ def cmd_ledger(a):
     # add | replace
     st = SS.load_state(sdir)
     cur = st.get("current")
+    prev = None
     if a.action == "replace":   # the open step rewrites the block it added in this run (locks re-captured)
         if not cur:
             raise SS.SessionError("no step is open: only the open step replaces its own block")
         with open(os.path.join(P["snap"], "ledger.json")) as f:
             n_old = len(json.load(f)["blocks"])
-        if len(L["blocks"]) <= n_old or L["blocks"][-1].get("unit") != cur["unit"]:
-            raise SS.SessionError(f"'{cur['unit']}' has not added a block in this run: tools/v2.py ledger add")
-        L["blocks"].pop()
+        if len(L["blocks"]) > n_old and L["blocks"][-1].get("unit") == cur["unit"]:
+            L["blocks"].pop()
+        else:
+            # a re-run with no block yet replaces the unit's latest block (031 retro G23: Mix's round 2 added a
+            # duplicate, #18 of #17): the ledger is append-only, so its new block supersedes that one
+            prev = LG.latest_block(L, cur["unit"])
+            if prev is None:
+                raise SS.SessionError(f"'{cur['unit']}' has no block to replace: tools/v2.py ledger add")
     if a.block:
         with open(a.block) as f:
             src = json.load(f)
@@ -407,6 +415,10 @@ def cmd_ledger(a):
         src = {"decisions": a.decision or [], "locked": [LG.parse_lock(x) for x in a.lock or []],
                "open": a.open or [],
                "render": {"version": None if a.render in (None, "none", "-") else a.render, "readout": a.readout or ""}}
+    if prev is not None:
+        src = LG.carry_over(prev, src, given={"decisions": bool(a.decision or a.block), "locked": bool(a.lock or a.block),
+                                              "open": bool(a.open or a.block),
+                                              "render": bool(a.render or a.readout or a.block)})
     if cur:
         if a.ruling:
             raise SS.SessionError("a ruling is added between steps, not inside one")
@@ -423,6 +435,8 @@ def cmd_ledger(a):
     b = LG.new_block(L, step, unit, model, rnd, src.get("decisions", []), src.get("locked", []), src.get("open", []),
                      src.get("render"), layers=LY.read_layers(P["project"]), priority=prio,
                      ruling=a.ruling)
+    if prev is not None:
+        LG.mark_replaces(b, prev)
     if getattr(a, "dry_run", False):
         return _ledger_dry_run(b, unit, a.action)
     LG.append(L, b)
@@ -432,7 +446,9 @@ def cmd_ledger(a):
         SC.add(S, kind="ruling", id=a.ruling, unit=unit, model=model, role="resolver",
                note="; ".join(b["decisions"])[:300] or None, items=[lk["id"] for lk in b["locked"]] or None)
         SC.save(P["scorecard"], S)
-    print(f"ledger block #{b['n']} {'replaced' if a.action == 'replace' else 'added'} for {unit} (~{LG.tokens(b)} of {LG.CAP} tokens; locks "
+    what = (f"added, replacing #{prev['n']}," if prev is not None else
+            "replaced" if a.action == "replace" else "added")
+    print(f"ledger block #{b['n']} {what} for {unit} (~{LG.tokens(b)} of {LG.CAP} tokens; locks "
           f"{', '.join(lk['id'] for lk in b['locked']) or 'none'})")
     return 0
 
@@ -1191,7 +1207,8 @@ def main(argv=None):
     p.set_defaults(fn=cmd_view)
     p = sub.add_parser("ledger", help="the track ledger")
     p.add_argument("action", choices=("add", "replace", "show", "check"),
-                   help="replace: the open step rewrites the block it added in this run")
+                   help="replace: the open step rewrites the block it added in this run; a re-run with no block yet "
+                   "replaces the unit's latest block (fields not given are carried from it)")
     sess(p)
     p.add_argument("--decision", action="append")
     p.add_argument("--lock", action="append", help="TEXT or TEXT@layer:/json/pointer")
