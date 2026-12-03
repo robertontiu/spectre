@@ -103,9 +103,9 @@ The queue, the caps and the resolver (V2 7; engine/v2/queue.py, resolver.py, pac
                                    readout, the ledger's current blocks (`ledger show` has the history) and the locks
   review-pack S UNIT [--no-inline] [--json]  the reviewer's input pack (prompts/v2/reviewer.md, Sonnet): [judge] goals
                                    and the output, never the producer's reasoning
-  review S UNIT --verdict pass|fail [--item TEXT ...] [--model M] [--note] [--tokens-in/--tokens-out/--cost]
+  review S UNIT --verdict pass|fail [--item TEXT ...] [--model M] [--note] [--tokens-in/--tokens-out/--cost] [--out FILE]
         record a verdict (scorecard `review`): a fail in round 1 queues a review fix, in round 2 its items become
-        open items and the track moves on
+        open items and the track moves on. --out: then write the next brief to FILE (as `next --brief --out`)
   resolve pack S [--inline] [--json]      the resolver's input pack (prompts/v2/resolver.md): only the involved units
   resolve apply S --ruling FILE.json [--model opus|fable]   apply the resolver's ruling (ledger, queue, log)
   holistic-pack S [--no-inline] [--json]  the holistic pass's pack (prompts/v2/holistic.md)
@@ -674,6 +674,11 @@ def cmd_review(a):
     print(f"review {r['unit']} round {r['round']}: {r['verdict']} -> {r['action']}")
     for o in r["open_items"]:
         print(f"  open item: {o['text']}")
+    if a.out:   # the next brief in the same call, as advance --out does (031 retro G12)
+        sdir = _sess(a)
+        nx = QU.next_action(sdir)
+        if not _print_brief(a, sdir, nx):
+            print(f"{nx['action']}: {nx['say']} (no agent brief for this action)")
     return 0
 
 
@@ -1305,6 +1310,7 @@ def main(argv=None):
     p.add_argument("--tokens-in", type=int)
     p.add_argument("--tokens-out", type=int)
     p.add_argument("--cost", type=float)
+    p.add_argument("--out", help="then write the next brief (next --brief) to this file, print only its header")
     p.set_defaults(fn=cmd_review)
     p = sub.add_parser("resolve", help="the resolver: pack, apply a ruling, or the log")
     p.add_argument("action", choices=("pack", "apply", "log"))

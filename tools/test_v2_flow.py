@@ -1731,3 +1731,21 @@ def test_failing_step_end_names_the_unit_it_could_defer_to(capsys):
     finally:
         SS.run_checks = real
         s.close()
+
+
+def test_review_out_writes_the_next_brief(capsys):
+    """031 retro G12: review --out writes the brief that next --brief would, so no separate `next` follows a review."""
+    cli = _cli()
+    s = _Sess()
+    try:
+        s.passes("brief")
+        out = os.path.join(s.tmp.name, "brief.md")
+        ref = os.path.join(s.tmp.name, "ref.md")
+        assert cli.main(["review", s.sdir, "brief", "--verdict", "pass", "--model", "sonnet", "--out", out]) == 0
+        assert cli.main(["next", s.sdir, "--brief", "--out", ref]) == 0
+        capsys.readouterr()
+        txt = open(out).read()
+        assert txt and txt == open(ref).read()
+        assert "palette" in txt.lower()
+    finally:
+        s.close()
