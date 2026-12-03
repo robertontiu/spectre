@@ -42,6 +42,10 @@ largest) and by the notes in the events that sit on it. `--ring --tracks a,b` (2
 only: the sum of their stems as they go into the mix (before buses and returns), from one full render of the render's
 project file through the render cache (engine/stemcache.py; after a render it costs the mix), and the window render
 names stems among them; the Groove step's ring.tone hears the rhythm voices this way (engine/checks/audio.py).
+A tone the written notes explain (031 retro G5: a pitched track's notes, or their 2nd or 3rd harmonic where the
+voice's written filters pass it, sounding through RING_NOTE_COVER of the window with the stem within RING_NOTE_DB of
+its loudest) is reported `explained`, not flagged: share and blocks are read on the frames no note explains, so a tonic
+held in every bar passes and a drum ringing one pitch through other chords fails.
 
 All thresholds are hand-tuned (2026-11-26), calibrated on the owner's verdicts on Redline v030 and All Hands v035 and
 on the published tracks he liked (016, 017, 018, 007, 008). Flags are candidates to check by ear and by zoom.
@@ -75,6 +79,8 @@ DRIFT_DB = 4.0     # ... and the bar stays within this much of the bar eight ear
 RING_PROM = 8.0    # dB over the third-octave median: the bin stands out [H]
 RING_SHARE = 0.5   # of the sounding frames [H]
 RING_EXCESS = -3.0  # dB: the tone's power against the rest of its third-octave band [H]
+RING_NOTE_DB = 30.0  # a written note explains a tone while its track's stem is within this of its loudest [H, G5]
+RING_NOTE_COVER = 0.4   # ...and its notes on the tone sound through this share of the ring's window [H, G5]
 BUILD_WORDS = ("build", "rise", "riser", "lift", "up", "pre", "bd", "break", "respiro", "pressure", "prs")
 
 
@@ -697,29 +703,48 @@ def run_ring(T, stems_render=True, tracks=None):
             cands.append(k)
     rows = []
     tfr = np.arange(Sx.shape[1]) * hop / FSR
+    nblk = max(1, int(np.ceil(T.nb / 8)))
+
+    def blocks_of(on, live):
+        """The 8-bar blocks in which the tone stands out in at least half of the `live` frames there (3 or more)."""
+        out = []
+        for b0 in range(0, T.nb, 8):
+            t0, t1 = T.edges[b0], T.edges[min(b0 + 8, T.nb)]
+            mm = (tfr >= t0) & (tfr < t1) & live
+            if mm.sum() >= 3 and on[mm].mean() >= 0.5:
+                out.append(b0)
+        return out
+
+    def span_of(bl):
+        return f"{len(bl)}/{nblk} 8-bar blocks, bars {bl[0] + 1}-{min(bl[-1] + 8, T.nb)}" if bl else "no 8-bar block"
     for k in sorted(cands, key=lambda k: -share[k])[:12]:
         on = prom[k] >= RING_PROM
         # where it stands out: the 8-bar blocks in which it does in at least half the frames
-        blocks = []
-        for b0 in range(0, T.nb, 8):
-            t0, t1 = T.edges[b0], T.edges[min(b0 + 8, T.nb)]
-            mm = (tfr >= t0) & (tfr < t1) & sounding
-            if mm.sum() >= 3 and on[mm].mean() >= 0.5:
-                blocks.append(b0)
+        blocks = blocks_of(on, sounding)
         f = float(lf[k])
         # refine the frequency on the linear grid
         a, b = edges[k], max(edges[k + 1], edges[k] + 1)
         f = float(fr[a + int(np.argmax(np.median(Sx[a:b][:, sounding], 1)))])
         midi = 69 + 12 * np.log2(f / 440)
         note = librosa.midi_to_note(int(round(midi)))
-        nblk = max(1, int(np.ceil(T.nb / 8)))
-        flag = bool(share[k] >= RING_SHARE and excess[k] >= RING_EXCESS and f >= 150 and len(blocks) >= max(3, nblk // 3))
+        # the song's own notes (G5, 031): a frame where a written note sounding then sits on the tone (its fundamental,
+        # octave or twelfth) does not count as the tone standing out; the share and the blocks keep their thresholds
+        # over the sounding frames. A tone the notes explain is reported, not flagged.
+        expl = note_frames(T, f, tfr, tracks, win=nfft / FSR)
+        on_free = on & ~expl
+        share_free = float(on_free[sounding].mean()) if sounding.any() else 0.0
+        blocks_free = blocks_of(on_free, sounding)
+        loud = bool(excess[k] >= RING_EXCESS and f >= 150)
+        wide = max(3, nblk // 3)
+        flag = bool(share_free >= RING_SHARE and loud and len(blocks_free) >= wide)
+        explained = bool(not flag and loud and share[k] >= RING_SHARE and len(blocks) >= wide)
         rows.append(dict(hz=round(f, 1), note=f"{note}{'+' if midi - round(midi) > 0.15 else '-' if midi - round(midi) < -0.15 else ''}",
                          share=round(float(share[k]), 2), prominence_db=round(float(np.median(prom[k, sounding])), 1),
                          excess_db=round(float(excess[k]), 1), rel_mix_dba=round(float(rel[k]), 1),
-                         span=(f"{len(blocks)}/{nblk} 8-bar blocks, bars {blocks[0] + 1}-{min(blocks[-1] + 8, T.nb)}"
-                               if blocks else "no 8-bar block"), blocks=blocks,
-                         flag=flag, k=int(k)))
+                         span=span_of(blocks), blocks=blocks,
+                         notes_share=round(float(expl[sounding].mean()) if sounding.any() else 0.0, 2),
+                         share_unexplained=round(share_free, 2), span_unexplained=span_of(blocks_free),
+                         blocks_unexplained=blocks_free, explained=explained, flag=flag, k=int(k)))
     # merge harmonics-of-one-another? keep, but attribute
     for r in rows:
         r["notes_on_it"] = notes_on(T, r["hz"])
@@ -733,6 +758,73 @@ def run_ring(T, stems_render=True, tracks=None):
             for r in flagged:
                 r["stems"] = f"(window render failed: {e})"
     return dict(rows=rows, lf=lf, share=share, prom=prom, sounding=sounding, tfr=tfr)
+
+
+def note_frames(T, hz, tfr, tracks=None, win=0.0, tol=0.35, harmonics=(1, 2, 3)):
+    """Per frame (centred at tfr, `win` s long): True where written notes on hz sound through RING_NOTE_COVER of it or
+    more, by their fundamental, octave or twelfth (within tol semitones; the track's and its layers' transpose
+    included; harmonics 1-3 only, since up to the 8th most bass or acid notes would explain any tone), on a partial the
+    voice's written high- and low-pass filters let through. A note sounds from its onset to its track's next onset,
+    while the track's stem is within RING_NOTE_DB of its loudest (the render's stems_rms, on its 0.05 s grid: a release
+    or a rest ends it). The cover keeps a busy line that passes the pitch now and then from explaining a ring that
+    never stops (Redline's acid: its accented A3 sixteenths, a twelfth under the bongo's E5, sit in 66% of the windows
+    but cover 10% of the time). Pitched tracks only: a drum's note number names a kit piece, not a pitch, and a tuned drum's ring is what the
+    check is for. `tracks`: only these (the stems heard)."""
+    trs = (T.project or {}).get("tracks") or {}
+    try:
+        import studio as ST
+        drums = set(ST.DRUM_TYPES)
+    except Exception:
+        drums = set()
+    meta = getattr(T, "meta", None) or {}       # a bare Track (meters' test: audio and bars only) has no notes
+    st = meta.get("stems_rms") or {}
+    hop = float(meta.get("rms_hop", 0.05))
+    g = np.arange(0.0, float(tfr[-1]) + win + hop, hop) if len(tfr) else np.zeros(0)
+    fine = np.zeros(len(g), bool)
+    for n, ev in T.events.items():
+        if tracks and n not in tracks:
+            continue
+        tr = trs.get(n) or {}
+        def band(fx):   # what the written high- and low-pass filters leave of a note's partials
+            lo = max([float(x.get("hz", 120)) for x in fx or [] if x.get("type") == "hpf"] + [0.0])
+            hi = min([float(x.get("hz", 5000)) for x in fx or [] if x.get("type") == "lpf"] + [np.inf])
+            return lo, hi
+        lo0, hi0 = band(tr.get("fx"))
+        lays = tr.get("layers") or []
+        insts = [(tr.get("inst") or {}, 0.0, (lo0, hi0))] if tr.get("inst") or not lays else []
+        for l in lays:
+            lo, hi = band(l.get("fx"))
+            insts.append((l.get("inst") or {}, 12 * float(l.get("octave", 0)) + float(l.get("semi", 0)),
+                          (max(lo, lo0), min(hi, hi0))))
+        if any(i.get("type") in drums for i, _, _ in insts):
+            continue
+        # a partial explains the tone only where the voice's filters let it through (Redline's grit acid, an octave
+        # up and high-passed at 900 Hz, plays A3, whose twelfth is the bongo's E5, but none of it passes)
+        voices = {(float(i.get("transpose", 0) or 0) + o, b) for i, o, b in insts}
+        ons = sorted((float(x["t"]), float(x["m"])) for x in ev if x.get("m") is not None and x.get("v", 1) > 0.05)
+        if not ons:
+            continue
+        starts = np.unique(np.round([t for t, _ in ons], 2))
+        mine = np.zeros(len(g), bool)
+        for t, m in ons:
+            if not any(b[0] <= hz <= b[1] and abs(12 * np.log2(440 * 2 ** ((m + o - 69) / 12) * h / hz)) < tol
+                       for o, b in voices for h in harmonics):
+                continue
+            k = np.searchsorted(starts, round(t, 2), side="right")
+            t_end = starts[k] if k < len(starts) else np.inf
+            mine |= (g >= t) & (g < t_end)
+        e = np.asarray(st.get(n) or [], float)
+        if mine.any() and len(e):      # the stem's own level: a released note or a rest is not sounding
+            lv = 20 * np.log10(e + 1e-9)
+            mine &= lv[np.clip(np.round(g / hop).astype(int), 0, len(e) - 1)] >= lv.max() - RING_NOTE_DB
+        fine |= mine
+    if not len(g):
+        return np.zeros(len(tfr), bool)
+    c = np.concatenate([[0], np.cumsum(fine)])
+    lo = np.clip(np.round((tfr - win / 2) / hop).astype(int), 0, len(g))
+    hi = np.clip(np.round((tfr + win / 2) / hop).astype(int), 0, len(g))
+    hi = np.maximum(hi, lo + 1).clip(max=len(g))
+    return (c[hi] - c[lo]) >= RING_NOTE_COVER * np.maximum(hi - lo, 1)
 
 
 def notes_on(T, hz, tol=0.35):
@@ -765,7 +857,7 @@ def stem_energy_at(T, freqs, rows, tfr, only=None):
     import librosa
     P = T.project
     # the window: the 4 bars in the middle of the first flagged tone's span
-    bl = rows[0]["blocks"] or [T.nb // 2]
+    bl = rows[0].get("blocks_unexplained") or rows[0]["blocks"] or [T.nb // 2]
     i = int(np.clip(bl[len(bl) // 2] + 2, 0, T.nb - 4))
     t0, t1 = T.edges[i], T.edges[i + 4]
     stems = {}
@@ -898,12 +990,16 @@ def run(a, renders, latest, meta_path):
             out["ring_tracks"] = rtr
         print(f"\nRING (persistent narrowband peaks: share of sounding frames >= {RING_PROM} dB over the third-octave "
               f"median; excess = the tone against the rest of its band; FLAG share >= {RING_SHARE}, excess >= "
-              f"{RING_EXCESS} dB, >= 150 Hz, standing out in a third or more of the 8-bar blocks)"
+              f"{RING_EXCESS} dB, >= 150 Hz, standing out in a third or more of the 8-bar blocks, share and blocks "
+              f"read in the frames no written note sitting on the tone explains)"
               + (f"\n  heard: the stems of {', '.join(rtr)} only, summed" if rtr else ""))
         for r in rg["rows"]:
             print(f"  {'FLAG ' if r['flag'] else '     '}{r['hz']:7.1f} Hz {r['note']:5s} share {r['share']:.2f} prom "
                   f"{r['prominence_db']:4.1f} dB excess {r['excess_db']:+5.1f} dB  {r['rel_mix_dba']:+5.1f} dBA vs mix  "
                   f"span {r['span']}" + (f"  notes: {'; '.join(r['notes_on_it'])}" if r["notes_on_it"] else "")
+                  + (f"  EXPLAINED by the written notes ({r['notes_share']:.0%} of the frames; without them share "
+                     f"{r['share_unexplained']:.2f}, {r['span_unexplained']}): reported, not flagged"
+                     if r.get("explained") else "")
                   + (f"  stems: {'; '.join(r['stems']) if isinstance(r.get('stems'), list) else r.get('stems')}" if r.get("stems") else ""))
         if not any(r["flag"] for r in rg["rows"]):
             print("no ringing flagged")

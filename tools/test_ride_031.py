@@ -1,8 +1,9 @@
 """The ride's ears fixed after track 031's retro (engine/tension.py): G1, a fill or stop leading into a section is a
-highlight though its departure runs on into the section.
+highlight though its departure runs on into the section; G5, a tone the written notes explain is reported, not
+flagged by ring.tone.
 
 The tests render tiny projects (a few seconds each; skipped without librosa, which the ride needs) and read them with
-the ride's own functions. The 031 test reads a session that is not in git and skips without it.
+the ride's own functions. The 031 and calibration tests read sessions that are not in git and skip without them.
 Run: python3 -m pytest -q tools/test_ride_031.py"""
 import json
 import os
@@ -116,6 +117,63 @@ def test_031_v007_passes_highlight_drought():
     assert {(52, 3), (76, 4)} <= seam, seam
     # the split devices are not read for their approach (events.bare_freeze unchanged)
     assert not set(ev["bare"]) & {f"{x}.{y}" for x, y in seam}, ev["bare"]
+
+
+# ------------------------------------------------------------------ G5: the song's own notes are not a ring
+def _diatonic(bongo=False, bars=32):
+    """G major, 120 bpm, no resonant source: a clean guitar holding the tonic chord (G3 B3 D4) or the IV and V around
+    it, a lead whose line holds G4 in every bar, a kick and a moving bass. With `bongo`, an open bongo tuned to E5
+    (659 Hz, as Redline's) struck on every eighth: a pitch only the IV chord's E4 reaches (its octave), one bar in four."""
+    chords = [("G3", "B3", "D4"), ("C4", "E4", "G4"), ("D4", "F#4", "A4"), ("G3", "B3", "D4")]
+    org = " ".join(f"{b * 16}:{n}:16" for b in range(bars) for n in chords[b % 4])
+    lead = " ".join(f"{b * 16}:G4:8 {b * 16 + 8}:{['B4', 'A4', 'F#4', 'D4'][b % 4]}:8" for b in range(bars))
+    bass = " ".join(f"{b * 16 + i * 4}:{chords[b % 4][0][:-1]}2:3" for b in range(bars) for i in range(4))
+    P = {"title": "diatonic", "bpm": 120, "seed": 7, "seeds": "per-track", "key": "G major",
+         "tracks": {"kick": {"inst": {"type": "kick"}, "role": "kick"},
+                    "bass": {"inst": {"type": "bass"}, "role": "bass"},
+                    "organ": {"inst": {"type": "cleanguitar"}, "role": "rhythm guitar"},
+                    "lead": {"inst": {"type": "pluck"}, "role": "lead"}},
+         "patterns": {"song": {"bars": bars, "kick": "X...X...X...X..." * bars, "bass": bass, "organ": org,
+                               "lead": lead}},
+         "arrangement": [{"name": "verse", "bars": bars, "play": ["song"]}]}
+    if bongo:
+        P["tracks"]["bongo"] = {"inst": {"type": "bongo", "tune": 659.26}, "role": "perc"}
+        P["patterns"]["song"]["bongo"] = "x.x.x.x.x.x.x.x." * bars
+    return P
+
+
+def _ring(T):
+    return TN.run_ring(T, stems_render=False)["rows"]
+
+
+def test_tonic_held_by_the_notes_is_reported_not_flagged(tmp_path):
+    rows = _ring(_render(tmp_path, _diatonic()))
+    assert not [r for r in rows if r["flag"]], rows
+    g4 = [r for r in rows if abs(12 * np.log2(r["hz"] / 392.0)) < 0.5]
+    # it stands out as a ring would (the old verdict), and the notes account for it
+    assert g4 and g4[0]["explained"] and g4[0]["notes_share"] >= 0.5, g4 or rows
+
+
+def test_tuned_drum_ringing_over_chords_without_it_still_fails(tmp_path):
+    rows = _ring(_render(tmp_path, _diatonic(bongo=True)))
+    e5 = [r for r in rows if r["flag"] and abs(12 * np.log2(r["hz"] / 659.26)) < 0.5]
+    assert e5 and not e5[0]["explained"], rows
+    assert not [r for r in rows if r["flag"] and abs(12 * np.log2(r["hz"] / 392.0)) < 0.5], rows
+
+
+def test_calibration_verdicts_hold():
+    """The owner's verdicts the thresholds rest on (docs/steps/SOURCES.md 4c): Redline v030 rings (659.5 Hz, the
+    open bongo tuned to E5, though its acid plays A3, whose twelfth is that pitch), All Hands v035 does not. Read from
+    their published masters and render metas (about a minute)."""
+    out = {}
+    for sess, ver, name in (("019-fast", "v030", "redline"), ("020-allhands", "v035", "allhands")):
+        r = os.path.join(SESSIONS, sess, "renders", ver)
+        if not all(os.path.exists(r + x) for x in (".master.mp3", ".meta.json", ".project.json")):
+            pytest.skip(f"session {sess} not here")
+        out[name] = _ring(_track(r + ".master.mp3", r + ".meta.json"))
+    e5 = [r for r in out["redline"] if r["flag"] and abs(r["hz"] - 659.5) < 5]
+    assert e5 and len(e5[0]["blocks_unexplained"]) >= 20, out["redline"]   # 21 of 28 blocks, as calibrated
+    assert not [r for r in out["allhands"] if r["flag"]], out["allhands"]
 
 
 if __name__ == "__main__":
