@@ -16,7 +16,8 @@ the step agents' transcripts of 030 pass 2, docs/v2/speed-plan.md suggestion 4).
         stands RING_PROM dB over the third-octave median, its median prominence, its excess over the rest of its band
         and its A-weighted level against the mix: the quantities of `listen --ring` (tension.run_ring: the same
         grid, 48 bins per octave at 22.05 kHz, nfft 16384, on the premaster as ring.tone reads it), at the bin
-        nearest each frequency, whether or not the ring ear lists it.
+        nearest each frequency, whether or not the ring ear lists it. With --tracks A,B: on the sum of those tracks'
+        stems instead (a full render of the render's project through the render cache), as `listen --ring --tracks`.
 
 --section NAME[,NAME] or --bars a-b limits the spans of --levels and --ring-at. Kept per render: in a session, the
 result is stored in .v2/checks/memo/meters/ under the files it read (size and modification time), the arguments and
@@ -51,7 +52,8 @@ def add_args(l):
                    "mix.section_contour reads it (engine/meters.py)")
     l.add_argument("--against", help="with --contour: the other render (vNNN, or a path to its premaster)")
     l.add_argument("--ring-at", dest="ring_at", metavar="HZ[,HZ]",
-                   help="the ring measure of listen --ring at these frequencies, per section (engine/meters.py)")
+                   help="the ring measure of listen --ring at these frequencies, per section; with --tracks: on the "
+                   "sum of those tracks' stems, as --ring --tracks (engine/meters.py)")
 
 
 def wanted(a):
@@ -223,10 +225,18 @@ def ring_at(a, latest, meta):
     from scipy.ndimage import median_filter
     hzs = [float(v) for v in str(a.ring_at).split(",") if v.strip()]
     path = premaster_of(latest)
-    y, sr = sf.read(path, always_2d=True, dtype="float32")
-    if sr != 44100:
-        y = librosa.resample(y.T, orig_sr=sr, target_sr=44100).T
-    mono = librosa.resample(y.T.mean(0).astype(np.float32), orig_sr=44100, target_sr=TN.FSR)
+    tracks = [t.strip() for t in (getattr(a, "tracks", None) or "").split(",") if t.strip()]
+    if tracks:  # as listen --ring --tracks: the sum of these tracks' stems (tension.stem_sum; retro 031 G10)
+        proj = latest.replace(".wav", ".project.json")
+        if not os.path.exists(proj):
+            raise SystemExit(f"--ring-at --tracks: no {os.path.basename(proj)} beside the render to render stems from")
+        with open(proj) as f:
+            mono = TN.stem_sum(json.load(f), tracks)
+    else:
+        y, sr = sf.read(path, always_2d=True, dtype="float32")
+        if sr != 44100:
+            y = librosa.resample(y.T, orig_sr=sr, target_sr=44100).T
+        mono = librosa.resample(y.T.mean(0).astype(np.float32), orig_sr=44100, target_sr=TN.FSR)
     nfft, hop = 16384, 8192
     Sx = np.abs(librosa.stft(mono, n_fft=nfft, hop_length=hop)) ** 2
     fr = librosa.fft_frequencies(sr=TN.FSR, n_fft=nfft)
@@ -268,7 +278,10 @@ def ring_at(a, latest, meta):
         row = dict(hz=hz, bin_hz=round(float(lf[k]), 1), note=librosa.hz_to_note(hz), track=at(k, sounding),
                    sections={lb: at(k, sounding & (tfr >= t0) & (tfr < t1)) for lb, t0, t1 in sp})
         out.append(row)
-    return dict(file=os.path.basename(path), ring_prom_db=TN.RING_PROM, rows=out)
+    res = dict(file=os.path.basename(path), ring_prom_db=TN.RING_PROM, rows=out)
+    if tracks:
+        res["tracks"] = tracks
+    return res
 
 
 # ------------------------------------------------------------------ report
@@ -314,7 +327,8 @@ def report(res):
     if "ring_at" in res:
         G = res["ring_at"]
         print(f"\nRING AT ({G['file']}: share of sounding frames >= {G['ring_prom_db']} dB over the third-octave "
-              "median, median prominence, excess over its band, A-weighted level against the mix)")
+              "median, median prominence, excess over its band, A-weighted level against the mix)"
+              + (f"\n  heard: the stems of {', '.join(G['tracks'])} only, summed" if G.get("tracks") else ""))
         for r in G["rows"]:
             t = r["track"] or {}
             print(f"  {r['hz']:g} Hz ({r['note']}, bin {r['bin_hz']} Hz): track share {t.get('share')}, prominence "

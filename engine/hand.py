@@ -127,6 +127,8 @@ def voice_chord(root, ivs, center, prev, style, bass_pc=None):
 
 VEL_CHARS = {"X": 1.0, "x": 0.82, "o": 0.45, "g": 0.3}
 ROLL_CHARS = {"r": 2, "t": 3, "q": 4, "s": 6, "z": 8}
+# the pedal-hat step on a hat track (retro 031 G15): the foot's "chick" (GM 44), at x's and o's velocities
+PEDAL_CHARS = {"P": 0.82, "p": 0.45}
 
 
 class Hand:
@@ -196,6 +198,10 @@ class Hand:
                 v = VEL_CHARS.get(ch, (int(ch) / 9.0) if ch.isdigit() else 0.8)
                 t = self.step_time(pos16, swing, s8) if grid in (8, 16) else pos16 * self.six
                 ev.append(dict(t=t0 + self.humanize(t, tr), vel=self.vel(v, tr, pos16 if grid == 16 else None), ps=0.0))
+            elif ch in PEDAL_CHARS:
+                t = self.step_time(pos16, swing, s8) if grid in (8, 16) else pos16 * self.six
+                ev.append(dict(t=t0 + self.humanize(t, tr), vel=self.vel(PEDAL_CHARS[ch], tr, pos16 if grid == 16 else None),
+                               ps=0.0, art="pedal"))
             elif ch.lower() in ROLL_CHARS:
                 k = ROLL_CHARS[ch.lower()]
                 ramp = ch.isupper()  # uppercase = crescendo roll

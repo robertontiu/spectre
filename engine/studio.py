@@ -194,7 +194,12 @@ def apply_fx(st, fx_list, bpm, owner=None):
             chain.append(pb.Compressor(fx.get("threshold_db", -18), fx.get("ratio", 4), fx.get("attack_ms", 10), fx.get("release_ms", 120)))
         elif k == "drive":  # pedalboard's Distortion is tanh(gain x); here the same curve, oversampled
             g = 10 ** (float(fx.get("db", 10)) / 20)
-            st = OS.tanh_gain(flush(st), g)
+            x_in = flush(st)
+            st = OS.tanh_gain(x_in, g)
+            if fx.get("makeup") is not None:  # opt-in (retro 031 G13): without it the output is as before
+                st = _drive_makeup(x_in, st, fx["makeup"])
+        elif k == "velocity":  # a velocity-to-level map (retro 031 G19): opt-in, between a sustainer and a drive
+            st = _velocity_map(flush(st), fx, owner)
         elif k == "bitcrush":
             chain.append(pb.Bitcrush(fx.get("bits", 10)))
         elif k == "chorus":
@@ -247,6 +252,60 @@ def apply_fx(st, fx_list, bpm, owner=None):
         else:
             raise ValueError(f"unknown fx type '{k}'")
     return flush(st).astype(np.float32)
+
+
+def _drive_makeup(x_in, y, makeup):
+    """drive's make-up gain: "auto" scales the output to the input's RMS (over the whole signal, both channels), so
+    the drive changes the tone and not the level at any `db`; a number is a fixed make-up in dB; null/absent: none."""
+    if makeup == "auto":
+        r_in = float(np.sqrt(np.mean(np.square(x_in, dtype=np.float64))))
+        r_out = float(np.sqrt(np.mean(np.square(y, dtype=np.float64))))
+        return (y * np.float32(r_in / r_out)).astype(np.float32) if r_in > 0 and r_out > 0 else y
+    if isinstance(makeup, (int, float)) and not isinstance(makeup, bool):
+        return (y * np.float32(db(float(makeup)))).astype(np.float32)
+    raise ValueError(f'drive: "makeup" is "auto" or a number of dB, not {makeup!r}')
+
+
+VELOCITY_RANGE_DB = 12.0  # the velocity map's default span from vel 0 to 1, in dB (hand-tuned)
+VELOCITY_SMOOTH_MS = 5.0  # the level's move into each new note (hand-tuned: no click on a held note's tail)
+
+
+def velocity_gain(events, n, range_db=VELOCITY_RANGE_DB, ref=1.0, smooth_ms=VELOCITY_SMOOTH_MS):
+    """The velocity map's gain curve (dB, n samples): from each note's onset to the next one, range_db x (vel - ref)
+    (notes starting within 30 ms are a chord: the loudest counts); the move into each note takes smooth_ms, ending
+    on the onset; before the first note, the first note's level."""
+    on = sorted((float(e["t"]), float(e.get("vel", 1.0))) for e in events)
+    groups = []
+    for t, v in on:
+        if groups and t - groups[-1][0] < 0.03:
+            groups[-1][1] = max(groups[-1][1], v)
+        else:
+            groups.append([t, v])
+    if not groups:
+        return np.zeros(n)
+    sm = max(smooth_ms, 0.0) / 1000
+    xs, ys = [], []
+    for i, (t, v) in enumerate(groups):
+        g = range_db * (v - ref)
+        if i:
+            xs.append(max(t - sm, xs[-1] + 1e-6))
+            ys.append(ys[-1])
+        xs.append(max(t, xs[-1] + 1e-6) if xs else t)
+        ys.append(g)
+    return np.interp(np.arange(n) / SR, xs, ys)
+
+
+def _velocity_map(st, fx, owner):
+    """fx `{"type": "velocity", "range_db": 12, "ref": 1.0, "smooth_ms": 5}`: the owner track's level follows its
+    notes' velocities (velocity_gain). Put it after a sustainer (a hard `comp`) and before `drive`: the compressor
+    evens the notes, this gives the touch back where the drive still hears it (retro 031 G19)."""
+    evs = _CTX.get("events") or {}
+    key = owner if owner in evs else str(owner or "").split(".")[0]
+    if key not in evs:
+        raise ValueError(f'fx velocity on "{owner}": only on a track (or a stack layer) that plays notes')
+    g = velocity_gain(evs[key], st.shape[1], float(fx.get("range_db", VELOCITY_RANGE_DB)), float(fx.get("ref", 1.0)),
+                      float(fx.get("smooth_ms", VELOCITY_SMOOTH_MS)))
+    return (st * db(g)[None, :]).astype(np.float32)
 
 
 def box_same_decim(a, w, step):
@@ -1288,6 +1347,18 @@ def post_level(st, tr):
     return st * np.float32(db(v)) if v else st
 
 
+def _pedal_hat(name, typ, p):
+    """A hat's params for a pedal-hat step (`p`/`P` in its step string): `kithat` with `"pedal": true`, `jazzhat`
+    with the foot stroke; any other drum has no pedal (write the hat track, or a bank kit hat with a pedal
+    articulation)."""
+    if typ == "kithat":
+        return dict(p, pedal=True)
+    if typ == "jazzhat":
+        return dict(p, stroke="foot")
+    raise ValueError(f"track '{name}': a pedal-hat step (p/P) plays on a kithat or jazzhat track (or a bank kit hat "
+                     f"with a pedal articulation), not on '{typ}'")
+
+
 def _inst_stage(name, tr, evs, holds, total_n, bpm):
     """A track's (or a stack layer's) instrument: its notes played and its whole-track processor (the guitar amp),
     before gain, pan, width and fx. -> (mono, stereo buffer or None, the bank definition's fx preset)."""
@@ -1322,6 +1393,9 @@ def _inst_stage(name, tr, evs, holds, total_n, bpm):
             if autod:  # section automation of the instrument: this hit's params
                 pe, sig = _inst_at(p, owners, e["t"])
                 key = key + sig
+            if e.get("art") == "pedal":  # a pedal-hat step (`p`/`P`, retro 031 G15): the hat's foot chick
+                pe = _pedal_hat(name, typ, pe)
+                key = key + ("pedal",)
             if key not in cache:
                 cache[key] = fn(pe, key[0] / 24, key[1] / 4)
             x = cache[key]
@@ -1563,6 +1637,92 @@ def _section_moves(P, name, st, sec_by_name, whole, total_n, beat):
     return st
 
 
+class _CutSends:
+    """One group of exit cuts (retro 031 G20): the tracks and buses a cut names (`"tracks": [...]` or "all") and its
+    holes (timeline samples, as _section_moves gates them). The render sums what those sources send into separate
+    buffers; from each hole's start each return plays without what they sent before the hole: wet(all) minus
+    wet(their sends up to the hole), through the cut's 12 ms fade (exact for a linear return; before the hole nothing
+    changes; what they send after the hole sounds). A cut with `"tails": true` keeps the tails."""
+
+    def __init__(self, names, holes):
+        self.names, self.holes, self.buf = names, holes, {}
+
+    def has(self, name):
+        return self.names == "all" or name in self.names
+
+    def add(self, which, x):
+        if np.any(x):
+            if which in self.buf:
+                self.buf[which] += x
+            else:
+                self.buf[which] = x.copy()
+
+
+def _cut_groups(P, sec_by_name, beat):
+    """The exit cuts whose sends stop with them, grouped by the tracks they name -> [_CutSends]."""
+    groups = {}
+    for sec in P["arrangement"]:
+        cut = (sec.get("exit") or {}).get("cut")
+        if not cut or cut.get("tails"):
+            continue
+        S = sec_by_name[sec["name"]]
+        b = int(S["end"] * SR)
+        tr = cut.get("tracks")
+        key = "all" if tr in ("all", ["all"]) else frozenset(tr or [])
+        groups.setdefault(key, []).append((b - int(cut["beats"] * S.get("beat_end", beat) * SR), b))
+    return [_CutSends(k, v) for k, v in groups.items()]
+
+
+def _uncut(wet, which, proc, groups, n, A):
+    """A return's output without the cut sources' tails (_CutSends): for each hole, what they sent since the previous
+    hole, through the return (`proc`), is taken out from the hole's start on (the cut's fade, then for good: a tail
+    does not come back after the hole). `which` names the input buffer, A the render's first sample on the
+    timeline."""
+    for g in groups:
+        xg = g.buf.get(which)
+        if xg is None:
+            continue
+        prev = 0
+        for a, b in sorted(g.holes):
+            a, b = a - A, b - A
+            lo, hi, prev = max(prev, 0), min(b, n), b
+            if a >= n:
+                break
+            if hi <= lo or not np.any(xg[:, lo:hi]):
+                continue
+            seg = np.zeros_like(xg)
+            seg[:, lo:hi] = xg[:, lo:hi]
+            gone = 1 - fade_gate(n, [(a, n)])
+            s0 = int(np.flatnonzero(gone > 0)[0]) if np.any(gone > 0) else n
+            if s0 >= n:
+                continue
+            wc = proc(seg)
+            wet = np.array(wet, copy=True)
+            wet[:, s0:] = wet[:, s0:] - wc[:, s0:] * gone[s0:]
+    return wet
+
+
+def _sends_with_cuts(sends, name, groups, rev_bus, del_bus, returns_in):
+    """Run a source's sends (`sends(rev, delay, returns)` adds into them) into the render's buses, and, when an exit
+    cut names the source, into that cut's buffers too (_CutSends). The buses get the same sums either way."""
+    mine = [g for g in groups if g.has(name)]
+    if not mine:
+        sends(rev_bus, del_bus, returns_in)
+        return
+    t_rev, t_del = np.zeros_like(rev_bus), np.zeros_like(del_bus)
+    t_ret = {r: np.zeros_like(x) for r, x in returns_in.items()}
+    sends(t_rev, t_del, t_ret)
+    rev_bus += t_rev
+    del_bus += t_del
+    for r, x in t_ret.items():
+        returns_in[r] += x
+    for g in mine:
+        g.add("(reverb)", t_rev)
+        g.add("(delay)", t_del)
+        for r, x in t_ret.items():
+            g.add(r, x)
+
+
 def _send_rides(P, name, sec_by_name, total_n, beat):
     """Section automation of a track's (or bus's) named sends: `"auto": {"<track>": {"sends": {"<return>": v}}}` in
     a section, v a number (the send for the whole section) or a list of [from beat, to beat, amount] windows counted
@@ -1791,9 +1951,10 @@ def _section_span(sections, names, total, tail=3.0):
                 o1=end - A, last=last)
 
 
-def _section_out(P, mix, so, out_sections, events, hand, stems_rms, meter_, quick_master, tail, total, t_start):
+def _section_out(P, mix, so, out_sections, events, hand, stems_rms, meter_, quick_master, tail, total, t_start,
+                 solo=None):
     """A section render's output: the premaster cut to the span; the quick master levelled on the span (and its
-    post-roll, where the end fade falls)."""
+    post-roll, where the end fade falls). A solo keeps its real level (master_quick's solo chain)."""
     o0, o1 = so["o0"], so["o1"]
     pre = np.ascontiguousarray(mix[:, o0:o1])
     t0 = so["t0"]
@@ -1801,7 +1962,7 @@ def _section_out(P, mix, so, out_sections, events, hand, stems_rms, meter_, quic
                 duration=(o1 - o0) / SR, stems_rms=stems_rms, rms_hop=2205 / SR,
                 events={k: [dict(t=round(e["t"] - t0, 4), v=round(e["vel"], 2), m=e.get("midi")) for e in v
                             if t0 <= e["t"] < t0 + (o1 - o0) / SR] for k, v in events.items()},
-                render_sec=round(time.time() - t_start, 1), solo=None,
+                render_sec=round(time.time() - t_start, 1), solo=solo,
                 section_render=dict(sections=so["names"], span=[t0, so["t1"]], pre_roll=round(t0 - so["off"], 6),
                                     post_roll=round((so["B"] - so["A"] - o1) / SR, 6), full_duration=total,
                                     includes_tail=so["last"]),
@@ -1811,7 +1972,7 @@ def _section_out(P, mix, so, out_sections, events, hand, stems_rms, meter_, quic
     if not quick_master:
         meta["_premaster"] = pre
         return pre, meta
-    m = master_quick(mix[:, o0:].copy(), P.get("master", {}), tail, False, quick_dynamics(P), mix[:, o0:].copy())
+    m = master_quick(mix[:, o0:].copy(), P.get("master", {}), tail, bool(solo), quick_dynamics(P), mix[:, o0:].copy())
     meta["_premaster"] = pre
     return np.clip(m[:, :o1 - o0], -1, 1).astype(np.float32), meta
 
@@ -2035,8 +2196,8 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
         events, holds, sections, total, offset = _window(events, holds, sections, total, window, pre)
     sec_out = None
     if section:
-        if window is not None or solo:
-            raise ValueError("render: a section render is a full render's span (no window, no solo)")
+        if window is not None:
+            raise ValueError("render: a section render is a full render's span (no window)")
         sec_out = _section_span(sections, section, total)
     per_track = per_track_seeds(P)
     shared_rng = I.RNG
@@ -2065,6 +2226,7 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
     stems_rms = {}
     beat = 60.0 / P["bpm"]
     sec_by_name = {s["name"]: s for s in sections}
+    cut_sends = _cut_groups(P, sec_by_name, beat) if not solo else []
     out_sections = sections
     if sec_out:
         out_sections = [dict(S, start=S["start"] - sec_out["t0"], end=S["end"] - sec_out["t0"]) for S in sections]
@@ -2123,15 +2285,17 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
             st = _section_moves(P, name, st, sec_by_name, whole, total_n, beat)
             if sec_out:  # from here on, the span and its rolls
                 st = np.ascontiguousarray(st[:, A:B])
-            pd_n = int(tr.get("reverb_predelay_ms", 0) / 1000 * SR)  # the reverb hears this track later
-            if pd_n > 0 and tr.get("send_reverb", 0):
-                rev_bus[:, pd_n:] += st[:, :-pd_n] * tr["send_reverb"]
-            else:
-                rev_bus += st * tr.get("send_reverb", 0)
-            del_bus += st * tr.get("send_delay", 0)
-            rides = {k: v[A:B] for k, v in _send_rides(P, name, sec_by_name, total_n, beat).items()}
-            if tr.get("sends") or rides:
-                _named_sends(MB.predelay(st, tr.get("reverb_predelay_ms", 0)), tr, returns_in, dn_n, rides)
+            def track_sends(rev_bus, del_bus, returns_in):
+                pd_n = int(tr.get("reverb_predelay_ms", 0) / 1000 * SR)  # the reverb hears this track later
+                if pd_n > 0 and tr.get("send_reverb", 0):
+                    rev_bus[:, pd_n:] += st[:, :-pd_n] * tr["send_reverb"]
+                else:
+                    rev_bus += st * tr.get("send_reverb", 0)
+                del_bus += st * tr.get("send_delay", 0)
+                rides = {k: v[A:B] for k, v in _send_rides(P, name, sec_by_name, total_n, beat).items()}
+                if tr.get("sends") or rides:
+                    _named_sends(MB.predelay(st, tr.get("reverb_predelay_ms", 0)), tr, returns_in, dn_n, rides)
+            _sends_with_cuts(track_sends, name, cut_sends, rev_bus, del_bus, returns_in)
             if tr.get("bus"):  # a group bus: summed there, processed after every track
                 if tr["bus"] not in bus_in:
                     raise ValueError(f'track "{name}" routes to unknown bus "{tr["bus"]}" (define it in "buses")')
@@ -2171,11 +2335,14 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
             else:
                 st = _sidechain(st, sc, events, total_n)
         st = _section_moves(P, bname, st, sec_dn, whole_dn, dn_n, beat)
-        rev_bus += st * B.get("send_reverb", 0)
-        del_bus += st * B.get("send_delay", 0)
-        rides = {k: v[A:B] for k, v in _send_rides(P, bname, sec_by_name, total_n, beat).items()}
-        if B.get("sends") or rides:
-            _named_sends(st, B, returns_in, dn_n, rides)
+
+        def bus_sends(rev_bus, del_bus, returns_in):
+            rev_bus += st * B.get("send_reverb", 0)
+            del_bus += st * B.get("send_delay", 0)
+            rides = {k: v[A:B] for k, v in _send_rides(P, bname, sec_by_name, total_n, beat).items()}
+            if B.get("sends") or rides:
+                _named_sends(st, B, returns_in, dn_n, rides)
+        _sends_with_cuts(bus_sends, bname, cut_sends, rev_bus, del_bus, returns_in)
         meter_.add("buses", bname, st, gate=True)
         if B.get("bus"):
             bus_in[B["bus"]] += st
@@ -2236,38 +2403,41 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
         extra = ("fx", "duck", "predelay_ms", "hpf", "pingpong", "offset_ms", "width")
         if np.any(rev_bus):
             if any(k in rv for k in extra):  # opt-in return processing on the shared reverb
-                wet = _process_return("reverb", dict(rv, type="reverb"), rev_bus, beat, duck_env)
-                mix += wet
-                meter_.add("returns", "(reverb)", wet, gate=True)
-                if stem_hook is not None:
-                    stem_hook("(reverb)", wet)
+                def rev_proc(x):
+                    return _process_return("reverb", dict(rv, type="reverb"), x, beat, duck_env)
             else:
-                wet = pb.Pedalboard([pb.HighpassFilter(250), pb.Reverb(rv.get("size", 0.75), rv.get("damping", 0.55), 1.0, 0.0, 1.0),
-                                     pb.LowpassFilter(rv.get("lpf", 7000))])(rev_bus, SR)
-                mix += wet * db(rv.get("return_db", -4))
-                meter_.add("returns", "(reverb)", wet * db(rv.get("return_db", -4)), gate=True)
-                if stem_hook is not None:
-                    stem_hook("(reverb)", wet * db(rv.get("return_db", -4)))
+                def rev_proc(x):
+                    return pb.Pedalboard([pb.HighpassFilter(250), pb.Reverb(rv.get("size", 0.75), rv.get("damping", 0.55),
+                                                                            1.0, 0.0, 1.0),
+                                          pb.LowpassFilter(rv.get("lpf", 7000))])(x, SR) * db(rv.get("return_db", -4))
+            wet = _uncut(rev_proc(rev_bus), "(reverb)", rev_proc, cut_sends, dn_n, A)
+            mix += wet
+            meter_.add("returns", "(reverb)", wet, gate=True)
+            if stem_hook is not None:
+                stem_hook("(reverb)", wet)
         if np.any(del_bus):
             if any(k in dl for k in extra):
-                wet = _process_return("delay", dict(dl, type="delay", return_db=dl.get("return_db", -6)), del_bus, beat,
-                                      duck_env)
-                mix += wet
-                meter_.add("returns", "(delay)", wet, gate=True)
-                if stem_hook is not None:
-                    stem_hook("(delay)", wet)
+                def del_proc(x):
+                    return _process_return("delay", dict(dl, type="delay", return_db=dl.get("return_db", -6)), x, beat,
+                                           duck_env)
             else:
-                wet = pb.Pedalboard([pb.HighpassFilter(300), pb.Delay(dl.get("beats", 0.75) * beat, dl.get("feedback", 0.35), 1.0),
-                                     pb.LowpassFilter(dl.get("lpf", 3500))])(del_bus, SR)
-                mix += wet * db(dl.get("return_db", -6))
-                meter_.add("returns", "(delay)", wet * db(dl.get("return_db", -6)), gate=True)
-                if stem_hook is not None:
-                    stem_hook("(delay)", wet * db(dl.get("return_db", -6)))
+                def del_proc(x):
+                    return pb.Pedalboard([pb.HighpassFilter(300), pb.Delay(dl.get("beats", 0.75) * beat,
+                                                                           dl.get("feedback", 0.35), 1.0),
+                                          pb.LowpassFilter(dl.get("lpf", 3500))])(x, SR) * db(dl.get("return_db", -6))
+            wet = _uncut(del_proc(del_bus), "(delay)", del_proc, cut_sends, dn_n, A)
+            mix += wet
+            meter_.add("returns", "(delay)", wet, gate=True)
+            if stem_hook is not None:
+                stem_hook("(delay)", wet)
         for rn, cfg in returns_cfg.items():  # named returns (mix.returns)
             if np.any(returns_in[rn]):
-                wet = _process_return(rn, cfg, returns_in[rn], beat, duck_env)
-                if any(f"return:{rn}" in (sec.get("auto") or {}) for sec in P["arrangement"]):
-                    wet = _return_moves(P, rn, wet, sec_dn, dn_n)
+                def ret_proc(x, rn=rn, cfg=cfg):
+                    wet = _process_return(rn, cfg, x, beat, duck_env)
+                    if any(f"return:{rn}" in (sec.get("auto") or {}) for sec in P["arrangement"]):
+                        wet = _return_moves(P, rn, wet, sec_dn, dn_n)
+                    return wet
+                wet = _uncut(ret_proc(returns_in[rn]), rn, ret_proc, cut_sends, dn_n, A)
                 mix += wet
                 meter_.add("returns", f"({rn})", wet, gate=True)
                 if stem_hook is not None:
@@ -2296,7 +2466,7 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
     _CTX["stem_cache"] = None
     if sec_out:
         return _section_out(P, mix, sec_out, out_sections, events, hand, stems_rms, meter_, quick_master, tail,
-                            total, t_start)
+                            total, t_start, solo)
     if whole is not None or not quick_master:  # window render (or asked): the premaster only (no quick master)
         meta = dict(bpm=P["bpm"], sections=sections, duration=total, window_offset=offset, stems_rms=stems_rms,
                     rms_hop=2205 / SR, render_sec=round(time.time() - t_start, 1), solo=solo, _premaster=mix,
@@ -2379,15 +2549,46 @@ def section_tag(names):
     return "sec-" + "+".join(re.sub(r"[^A-Za-z0-9_-]+", "_", n) for n in names)
 
 
+def solo_dir(project):
+    """Where a solo render goes: renders/ beside the project it renders (a project.json's folder, a v2 session's
+    folder; a project.json inside a renders/ folder: that folder), so a solo of a project outside sessions/ never
+    lands in the repository's renders/ (retro 031 G10). For the default project ($BEAT_DIR/project.json) this is
+    $BEAT_DIR/renders, as before."""
+    path = os.path.abspath(project)
+    if os.path.isfile(path):
+        home = os.path.dirname(path)
+        return home if os.path.basename(home) == "renders" else os.path.join(home, "renders")
+    from v2 import layers as V2L
+    pdir = V2L.project_dir(path)
+    if pdir is not None:
+        pdir = os.path.abspath(pdir)
+        return os.path.join(os.path.dirname(pdir) if os.path.basename(pdir) == "project" else pdir, "renders")
+    return RENDERS
+
+
 def cmd_render_section(args, P, cache):
     """`render --section A[,B]` (repeatable): each flag is one span (adjacent sections), rendered as the full render
     has it and written as renders/vNNN.sec-<names>.wav (+ .premaster.wav, .meta.json, .project.json) under a fresh
-    number. latest.json is never touched: a section render is never the latest full render."""
+    number. latest.json is never touched: a section render is never the latest full render. With --solo T: the
+    track alone over the span, written as solo_T.sec-<names>.wav (+ .meta.json) beside the project (solo_dir),
+    no version number."""
     out = []
     for spec in args.section:
         names = [n.strip() for n in spec.split(",") if n.strip()]
-        mix, meta = render(P, cache=cache, section=names)
+        mix, meta = render(P, cache=cache, section=names, solo=args.solo)
         names = meta["section_render"]["sections"]
+        if args.solo:
+            d = solo_dir(args.project)
+            os.makedirs(d, exist_ok=True)
+            path = os.path.join(d, f"solo_{args.solo}.{section_tag(names)}.wav")
+            sf.write(path, mix.T, SR, subtype="PCM_16")
+            meta.pop("_premaster")
+            json.dump(meta, open(path.replace(".wav", ".meta.json"), "w"))
+            a, b = meta["section_render"]["span"]
+            print(f"rendered {path}  solo {args.solo}  section {','.join(names)}  {a:.2f}-{b:.2f}s "
+                  f"({meta['render_sec']}s)")
+            out.append(path)
+            continue
         v = next_version()
         path = os.path.join(RENDERS, f"v{v:03d}.{section_tag(names)}.wav")
         json.dump(P, open(path.replace(".wav", ".project.json"), "w"), indent=1)
@@ -2411,16 +2612,15 @@ def cmd_render(args):
     if not args.no_cache and SC.enabled_by_env():
         cache = SC.StemCache()
     if getattr(args, "section", None):
-        if args.solo:
-            raise SystemExit("render: --section and --solo do not go together")
         return cmd_render_section(args, P, cache)
     mix, meta = render(P, solo=args.solo, cache=cache)
     if cache is not None:
         cache.evict()
         print(cache.summary())
     if args.solo:
-        path = os.path.join(RENDERS, f"solo_{args.solo}.wav")
-        os.makedirs(RENDERS, exist_ok=True)
+        d = solo_dir(args.project)
+        path = os.path.join(d, f"solo_{args.solo}.wav")
+        os.makedirs(d, exist_ok=True)
     else:
         v = next_version()
         path = os.path.join(RENDERS, f"v{v:03d}.wav")
@@ -2433,7 +2633,7 @@ def cmd_render(args):
     if not args.solo:  # a solo render must not become "latest": listen should keep hearing the mix
         json.dump(dict(wav=path), open(os.path.join(RENDERS, "latest.json"), "w"))
     m, s = divmod(meta["duration"], 60)
-    print(f"rendered {os.path.basename(path)}  {int(m)}:{s:04.1f}  ({meta['render_sec']}s)")
+    print(f"rendered {path if args.solo else os.path.basename(path)}  {int(m)}:{s:04.1f}  ({meta['render_sec']}s)")
     print("sections:", ", ".join(f"{x['name']}[bars {x['bar0']}-{x['bar0'] + x['bars'] - 1}]" for x in meta["sections"]))
     if meta.get("grid16"):
         print("tempo:", ", ".join(f"{x['name']} {x['bpm']}" for x in meta["sections"]))
@@ -2449,7 +2649,9 @@ def main():
     r.add_argument("project", nargs="?", default=os.path.join(WORK, "project.json"),
                    help="a project.json (v1), or a v2 session folder or its project/ folder (default: "
                    "$BEAT_DIR/project.json, or $BEAT_DIR/project/ when there is no project.json)")
-    r.add_argument("--solo")
+    r.add_argument("--solo", help="render only this track (and its buses), at its real level, to "
+                   "solo_<T>.wav in renders/ beside the project (never the latest render); with --section: "
+                   "solo_<T>.sec-<names>.wav over the span")
     r.add_argument("--no-cache", dest="no_cache", action="store_true",
                    help="render every track from scratch, without reading or writing the stem cache "
                    "(engine/stemcache.py; also SPECTRE_STEM_CACHE=0). The output is identical either way")
@@ -2503,8 +2705,9 @@ def main():
                    "the attack (first 0.1 s), the settled part (0.2 s on) and the heard pitch (energy-weighted "
                    "mean); per track median and 10-90%%; the gap between tracks on the same pitch class together "
                    "(--section / --bars limit the span; report-only; engine/intonation.py; writes intonation.json)")
-    l.add_argument("--tracks", help="with --intonation: only these tracks, comma-separated; with --ring: listen to the "
-                   "sum of these tracks' stems only (a full render of the render's project through the render cache)")
+    l.add_argument("--tracks", help="with --intonation: only these tracks, comma-separated; with --ring or --ring-at: "
+                   "listen to the sum of these tracks' stems only (a full render of the render's project through the "
+                   "render cache)")
     l.add_argument("--no-stems", dest="no_stems", action="store_true",
                    help="with --ring: skip the window render that names the stem")
     l.add_argument("--map", help="with --seams/--coherence/--tension/--events/--loops/--ring: the section map (a vNNN.meta.json or a project.json), "

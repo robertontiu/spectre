@@ -1255,11 +1255,19 @@ def messages(name, inst, d, evs, bpm, total_n, kit=False):
                                  f"(has {sorted(pc.get('articulations') or {})})")
             key = note_number(alt)
         hold = float(p.get("hold_s", 0.5))
+        pedal = None
+        if any(e.get("art") == "pedal" for e in evs):  # pedal-hat steps (`p`/`P`, retro 031 G15)
+            alt = (pc.get("articulations") or {}).get("pedal")
+            if alt is None:
+                raise ValueError(f"track '{name}': pedal-hat steps (p/P) need a piece with a \"pedal\" articulation; "
+                                 f"{inst['def']} piece {inst['piece']} has {sorted(pc.get('articulations') or {})}")
+            pedal = note_number(alt)
         for e in evs:
             if e.get("ps"):
                 _warn(f"ps-{name}", f"warning: track '{name}': bank kits do not pitch rolls (roll_pitch); ignored")
-            put(e["t"], "on", key, velocity(e["vel"], p))
-            put(e["t"] + hold, "off", key)
+            k = pedal if e.get("art") == "pedal" else key
+            put(e["t"], "on", k, velocity(e["vel"], p))
+            put(e["t"] + hold, "off", k)
     else:
         current = p.get("articulation")
         if current:
