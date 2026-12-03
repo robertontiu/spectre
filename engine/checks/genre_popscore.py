@@ -1678,7 +1678,13 @@ def wet_measure(ctx, lead):
             ld, lw = A.gated_lufs(dry, hop, a, b), A.gated_lufs(wet, hop, a, b)
             return None if ld is None or lw is None else ld - lw
         return {"section": sx["name"], "lead_under": side(lead, True), "band_under": side(band, False)}
-    return ctx._once(("wet_measure", tuple(lead)), f)
+
+    def g():  # kept per project file and window (cache.render_memo): a render of the same project renders nothing
+        from . import cache as CC
+        s = A.window_section(ctx)
+        return CC.render_memo(ctx, "wet_measure", [CC.file_digest(ctx.render["project"]), s["start"], s["end"],
+                                                   list(lead)], f)
+    return ctx._once(("wet_measure", tuple(lead)), g)
 
 
 def lead_distance(ctx):
@@ -1747,11 +1753,19 @@ def gr_db(x_in, x_out, sr=44100, win_s=0.1, floor_db=40.0):
 def bus_gr(ctx, buses):
     """{bus: (mean, max) dB} of every compressor on the named buses, measured in a window render of the loudest
     section (the stem_bands hook pattern): studio.apply_fx is wrapped so a bus chain runs one fx at a time and each
-    compressor's input and output are kept."""
+    compressor's input and output are kept (mix_space.split_comp). mix.aliasing's window render measures the same
+    when it runs first (mix_space.shared_bus_gr), and the result is kept per what the buses' input reads
+    (mix_space.nl_inputs with the compressor types, buses only; cache.render_memo): a change that does not reach
+    a compressor bus (a return, a send, another track's sound) renders nothing (031 retro G25)."""
+    from . import mix_space as MS
+
     def f():
         import json
         import clarity as CL
         import studio as ST
+        sh = MS.shared_bus_gr(ctx, buses)
+        if sh is not None:
+            return sh
         P = json.load(open(ctx.render["project"]))
         meta = ctx.meta()
         lv = CL.section_levels(meta)
@@ -1764,21 +1778,22 @@ def bus_gr(ctx, buses):
         def wrapped(st, fx_list, bpm, owner=None):
             if owner not in buses or not any((x or {}).get("type") in COMP_TYPES for x in fx_list or []):
                 return orig(st, fx_list, bpm, owner=owner)
-            for x in fx_list:
-                y = orig(st, [x], bpm, owner=owner)
-                if x.get("type") in COMP_TYPES:
-                    r = gr_db(st[:, a0:a1], y[:, a0:a1])
-                    if r:
-                        out.setdefault(owner, []).append(r)
-                st = y
-            return st
+            return MS.split_comp(orig, st, fx_list, bpm, owner, a0, a1, out)
         ST.apply_fx = wrapped
         try:
             A.ctx_quiet(lambda: ST.render(P, window=(t0, t1), pre_roll=pre))
         finally:
             ST.apply_fx = orig
         return {"section": sx["name"], "gr": {b: (max(m for m, _ in v), max(x for _, x in v)) for b, v in out.items()}}
-    return ctx._once(("bus_gr", tuple(sorted(buses))), f)
+
+    def g():
+        from . import cache as CC
+        ins = MS.nl_inputs(ctx, set(COMP_TYPES), [], buses_only=True) if CC.enabled() and ctx.sdir else None
+        if ins is None:                                # not narrowed: the project file and the window
+            s = A.window_section(ctx)
+            ins = [CC.file_digest(ctx.render["project"]), s["start"], s["end"]]
+        return CC.render_memo(ctx, "bus_gr", [ins, sorted(buses), list(COMP_TYPES)], f)
+    return ctx._once(("bus_gr", tuple(sorted(buses))), g)
 
 
 def bus_members(P, bname):

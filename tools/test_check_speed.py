@@ -23,6 +23,7 @@ import instruments as I  # noqa: E402
 import studio as ST  # noqa: E402
 from checks import mix_space as M  # noqa: E402
 from checks import cache as CC  # noqa: E402
+from checks import genre_popscore as GP  # noqa: E402
 
 NL, POSTS = {"drive", "sat"}, ["eguitar", "cleanguitar", "ebass"]
 
@@ -206,6 +207,104 @@ def test_stateful_types_complete():
     hit = set().union(*[reg.get(u, set()) for u in users])
     assert {"kitride", "kitcrash", "handclap", "acguitar"} <= hit, f"the scan found {sorted(hit)}"
     assert hit <= M.STATEFUL_TYPES, f"types carrying state missing from STATEFUL_TYPES: {sorted(hit - M.STATEFUL_TYPES)}"
+
+
+class OnceCtx(FakeCtx):
+    """A FakeCtx with the check context's per-run store (Ctx.c, Ctx._once) and, given `sdir`, a session folder for
+    the render memos."""
+
+    def __init__(self, P, loud, tmp, tag, sdir=None):
+        super().__init__(P, loud, tmp, tag)
+        self.sdir, self.c = sdir, {}
+
+    def _once(self, key, fn):
+        if key not in self.c:
+            self.c[key] = fn()
+        return self.c[key]
+
+
+class Renders:
+    """Counts studio.render calls (the window renders the checks run)."""
+
+    def __enter__(self):
+        self.n, self.orig = 0, ST.render
+
+        def r(*a, **kw):
+            self.n += 1
+            return self.orig(*a, **kw)
+        ST.render = r
+        return self
+
+    def __exit__(self, *exc):
+        ST.render = self.orig
+
+
+def reverb_only(P):
+    """A Mix try that changes only the returns and a send (031 retro G25)."""
+    Q = copy.deepcopy(P)
+    Q["mix"]["reverb"]["size"] = 0.4
+    Q["mix"]["reverb"]["return_db"] = Q["mix"]["reverb"].get("return_db", 0) - 1.5
+    Q["tracks"]["keys"]["send_reverb"] = 0.5
+    return Q
+
+
+def test_bus_gr_shares_the_aliasing_render():
+    """mix.aliasing's capture measures the compressor buses' gain reduction on the side: bus_gr then renders
+    nothing and returns what its own window render gives, and the captured stage inputs stay those of a capture
+    that measures no bus (031 retro G25)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        P = project()
+        own = OnceCtx(P, "verse1", tmp, "own")
+        with Renders() as r:
+            g0 = GP.bus_gr(own, ["drums"])
+        assert r.n == 1 and g0["gr"].get("drums"), (r.n, g0)
+        ctx = OnceCtx(P, "verse1", tmp, "shared")
+        c1 = capture(ctx)
+        with Renders() as r:
+            g1 = GP.bus_gr(ctx, ["drums", "drums"])   # mix.bus_compression lists a bus once per compressor
+        assert r.n == 0, "bus_gr rendered again after the aliasing capture"
+        assert g1 == g0, (g1, g0)
+        gb = M.gr_buses
+        M.gr_buses = lambda P: []
+        try:
+            c0 = capture(OnceCtx(P, "verse1", tmp, "plain"))
+        finally:
+            M.gr_buses = gb
+        same_capture(c0, c1, "capture with the bus measured on the side")
+
+
+def test_reverb_only_try_renders_nothing_again():
+    """A second try with only a reverb change: mix.aliasing's key and bus_gr's key stay the same, so neither renders
+    nor measures again, and the results are a fresh run's (031 retro G25)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        sdir = os.path.join(tmp, "s")
+        P, Q = project(), reverb_only(project())
+        a, b = OnceCtx(P, "verse1", tmp, "a", sdir), OnceCtx(Q, "verse1", tmp, "b", sdir)
+        assert CC._digest(M.nl_inputs(a, NL, POSTS)) == CC._digest(M.nl_inputs(b, NL, POSTS)), "aliasing key"
+        g0 = GP.bus_gr(a, ["drums"])
+        with Renders() as r:
+            g1 = GP.bus_gr(b, ["drums"])
+        assert r.n == 0, "bus_gr rendered again for a reverb change"
+        fresh = GP.bus_gr(OnceCtx(Q, "verse1", tmp, "fresh"), ["drums"])
+        assert g1 == g0 == fresh, (g0, g1, fresh)
+        R = copy.deepcopy(P)
+        R["buses"]["drums"]["fx"][0]["threshold_db"] = -30
+        with Renders() as r:
+            g2 = GP.bus_gr(OnceCtx(R, "verse1", tmp, "c", sdir), ["drums"])
+        assert r.n == 1 and g2 != g0, "a compressor change kept the stored gain reduction"
+
+
+def test_wet_measure_kept_per_project():
+    """wet_measure renders once per project file and window: a second run on the same render (step-end, an
+    invalidation run, holistic) reads the stored figures, which are a fresh run's."""
+    with tempfile.TemporaryDirectory() as tmp:
+        sdir = os.path.join(tmp, "s")
+        P = project()
+        w0 = GP.wet_measure(OnceCtx(P, "verse1", tmp, "a", sdir), ["keys"])
+        with Renders() as r:
+            w1 = GP.wet_measure(OnceCtx(P, "verse1", tmp, "a", sdir), ["keys"])
+        assert r.n == 0, "wet_measure rendered again for the same project"
+        assert w1 == w0 == GP.wet_measure(OnceCtx(P, "verse1", tmp, "fresh"), ["keys"]), w0
 
 
 if __name__ == "__main__":

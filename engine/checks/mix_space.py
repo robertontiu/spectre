@@ -477,7 +477,7 @@ def _role_chain(ST, P, tr):
     return fx
 
 
-def nl_inputs(ctx, nl, post_types):
+def nl_inputs(ctx, nl, post_types, buses_only=False):
     """What the capture of mix.aliasing (capture_nl) reads, as a JSON value computed without rendering; None where it
     cannot be narrowed (the shared random stream or a sampler: every track's draws then depend on the others).
     The capture plays the loudest section with two bars of pre-roll; by studio.render and the stem cache's own
@@ -496,7 +496,9 @@ def nl_inputs(ctx, nl, post_types):
       them; the order of all of these in the project.
     Anything else (another track's notes, sound, level or sends, the returns, the mix bus, the master, the sections
     outside the window, where in the song the window sits) leaves the captured signals the same, bit for bit
-    (tools/test_check_speed.py)."""
+    (tools/test_check_speed.py). `buses_only`: only the buses whose fx hold a `nl` type (no track's own chain):
+    what the input of those buses reads (bus_gr keys the compressor buses' gain reduction on it, nl the
+    compressor types)."""
     import json
     import clarity as CL
     import studio as ST
@@ -521,7 +523,7 @@ def nl_inputs(ctx, nl, post_types):
     total_n = int((tot + 3.0) * SR)
     want = set(nl) | set(post_types)
     role = {n: _role_chain(ST, P, tr) for n, tr in tracks.items()}
-    owner = {n for n, tr in tracks.items() if (_types(tr) | _types(role[n])) & want}
+    owner = set() if buses_only else {n for n, tr in tracks.items() if (_types(tr) | _types(role[n])) & want}
     fbus, member, todo = set(), set(), [b for b, B in buses.items() if _types((B or {}).get("fx")) & set(nl)]
     while todo:                                        # a nonlinear bus hears its members' whole output
         b = todo.pop()
@@ -581,9 +583,46 @@ def nl_inputs(ctx, nl, post_types):
             "sections": se if "granular" in _types(defs) else None}
 
 
+def gr_buses(P):
+    """The buses whose compressors' gain reduction mix.bus_compression measures (genre_popscore.bus_gr): every bus
+    whose own fx hold a compressor, or none when one of them feeds another bus. bus_gr runs those chains one fx at a
+    time (split_comp), which may change their output's last bits; capture_nl measures them on the side and keeps the
+    whole chain's audio, so a compressor bus fed by another one would read different input in the two renders: then
+    the two keep their own renders."""
+    from .genre_popscore import COMP_TYPES
+    buses = P.get("buses") or {}
+    gb = sorted(b for b, B in buses.items() if any((f or {}).get("type") in COMP_TYPES for f in (B or {}).get("fx")
+                                                  or []))
+    return [] if any((buses[b] or {}).get("bus") for b in gb) else gb
+
+
+def split_comp(orig, st, fx_list, bpm, owner, a0, a1, out):
+    """bus_gr's run of a compressor bus's chain: one fx at a time, each compressor's gain reduction over samples
+    [a0, a1) of its input and output (genre_popscore.gr_db) appended to out[owner]. -> the chain's output"""
+    from .genre_popscore import COMP_TYPES, gr_db
+    for x in fx_list:
+        y = orig(st, [x], bpm, owner=owner)
+        if x.get("type") in COMP_TYPES:
+            r = gr_db(st[:, a0:a1], y[:, a0:a1])
+            if r:
+                out.setdefault(owner, []).append(r)
+        st = y
+    return st
+
+
+def shared_bus_gr(ctx, buses):
+    """The gain reduction bus_gr measures, when this Ctx's mix.aliasing capture (capture_nl) of the same render
+    measured it for exactly these buses: {section, gr} as bus_gr returns it, else None."""
+    sh = (getattr(ctx, "c", None) or {}).get(("bus_gr_shared", (ctx.render or {}).get("project")))
+    return sh["v"] if sh and sh["buses"] == sorted(set(buses)) else None
+
+
 def capture_nl(ctx, nl, post_types):
     """A window render of the loudest section with studio.apply_fx and the amps wrapped: the input of every chain
-    holding a `nl` stage (by owner) and of every amp in `post_types` (by track). -> (P, a0, a1, chains, amps)"""
+    holding a `nl` stage (by owner) and of every amp in `post_types` (by track). -> (P, a0, a1, chains, amps)
+    The same render measures the compressor buses' gain reduction for mix.bus_compression (gr_buses, split_comp, as
+    genre_popscore.bus_gr's own window render does) and keeps it on the Ctx (shared_bus_gr): one window render for
+    both checks (031 retro G25)."""
     import json
     import clarity as CL
     import studio as ST
@@ -597,11 +636,15 @@ def capture_nl(ctx, nl, post_types):
     a0, a1 = int(round((t0 - max(0.0, t0 - pre)) * SR)), int(round((t1 - max(0.0, t0 - pre)) * SR))
     chains, amps, cur = {}, {}, {"t": None}
     o_fx, o_rt, o_post = ST.apply_fx, ST.render_track, dict(I.POST)
+    gb, gro = gr_buses(P), {}
+    from .genre_popscore import COMP_TYPES
 
     def fx_w(st, fx_list, bpm, owner=None):
         if owner and any((f or {}).get("type") in nl for f in fx_list or []):
             chains[owner] = (np.array(st, np.float32), [dict(f) for f in fx_list])
-        return o_fx(st, fx_list, bpm, owner=owner)
+        if owner in gb and any((x or {}).get("type") in COMP_TYPES for x in fx_list or []):
+            split_comp(o_fx, st, fx_list, bpm, owner, a0, a1, gro)   # measured on the side: this render's audio
+        return o_fx(st, fx_list, bpm, owner=owner)                       # stays the whole chain's
 
     def rt_w(name, tr, *a, **kw):
         prev = dict(cur)
@@ -631,6 +674,10 @@ def capture_nl(ctx, nl, post_types):
         ST.apply_fx, ST.render_track = o_fx, o_rt
         I.POST.clear()
         I.POST.update(o_post)
+    if gb and isinstance(getattr(ctx, "c", None), dict):
+        ctx.c[("bus_gr_shared", ctx.render["project"])] = {
+            "buses": gb, "v": {"section": sx["name"],
+                               "gr": {b: (max(m for m, _ in v), max(x for _, x in v)) for b, v in gro.items()}}}
     return P, sx["name"], a0, a1, chains, amps
 
 

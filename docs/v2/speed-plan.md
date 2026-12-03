@@ -196,5 +196,6 @@ All step runs came to 505 tool calls and 113M input tokens. The 17 Sonnet review
 **What this says.**
 1. The lean-turn tools worked per step: calls, tokens and wall time are down in 6 of 9 steps.
 2. The next speed lever is the Mix checks: `mix.aliasing` per amp stage and one trial master per try.
+   Done in retro G25 (2026-12-03): the per-stage aliasing memo and the one trial master per premaster were already in; `mix.bus_compression` now reads `mix.aliasing`'s window render or its own memo and `mix.wet_dry` its memo. On a copy of 031: a kick-level try 104 s to 74 s, a reverb-only try 57 s to 29 s for the three checks, same values (MANUAL "Window renders kept between runs").
 3. The next turn lever is fewer reopenings. Mix needs rides, so a Mix request to Detail should be expected. A check that one step fails but another owns should be deferred, not reopened.
 4. Quality: nobody has listened yet. Master leaves the top end 6.4-7.2 dB under the genre target (limit 2), a dark cast traced to Palette and Mix.
