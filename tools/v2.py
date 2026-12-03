@@ -90,7 +90,7 @@ The queue, the caps and the resolver (V2 7; engine/v2/queue.py, resolver.py, pac
   advance S [--allow L<n> ...] [--tokens-in/--tokens-out/--cost/--note] [--defer UNIT] [--begin] [--out FILE]
                                    step-end for the open step (if any), then `next --brief`; a failing step-end stops
                                    there (the step stays open). --begin: also step-begin the next step
-  request S --from UNIT --to UNIT --spec TEXT --reason TEXT [--lock L<n>] [--rule ID ...] [--no-requeue-self]
+  request S --from UNIT --to UNIT --spec TEXT --reason TEXT [--lock L<n> ...] [--rule ID ...] [--no-requeue-self]
         a step agent asks for an earlier unit to re-run (V2 7.1). Queued, or held for the resolver when it closes a
         cycle, repeats an edge (per-edge cap 2) or passes the reopen budget (4); refused (an open item) for a unit
         without enqueue rights (holistic; units a ruling involved) or past the hard cap
@@ -1239,7 +1239,7 @@ def main(argv=None):
     p.add_argument("--to", required=True)
     p.add_argument("--spec", required=True, help="a short spec of the change")
     p.add_argument("--reason", required=True)
-    p.add_argument("--lock", help="the lock id the change breaks")
+    p.add_argument("--lock", action="append", help="a lock id the change breaks (repeat for several)")
     p.add_argument("--rule", action="append", help="a rule id the request rests on (repeat)")
     p.add_argument("--no-requeue-self", action="store_true")
     p.add_argument("--json", action="store_true")

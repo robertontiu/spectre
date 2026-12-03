@@ -1749,3 +1749,33 @@ def test_review_out_writes_the_next_brief(capsys):
         assert "palette" in txt.lower()
     finally:
         s.close()
+
+
+def test_request_with_two_locks_records_both(capsys):
+    """031 retro G16: Form's change broke L17 (patterns) and L18 (the fills mark); request --lock repeats and the
+    queued run may break both."""
+    cli = _cli()
+    s = _Sess()
+    try:
+        P = os.path.join(s.sdir, "ledger.json")
+        L = LG.load(P)
+        lk = [{"text": "tempo", "layer": "harmony", "path": "/bpm"}, {"text": "key", "layer": "harmony", "path": "/key"}]
+        LG.append(L, LG.new_block(L, "harmony", "harmony", "fable", 1, ["x"], lk, [], {"version": None, "readout": "-"},
+                                  layers=copy.deepcopy(JAZZ_LAYERS)))
+        LG.save(P, L)
+        ids = [x["id"] for x in LG.all_locks(LG.load(P))]
+        assert len(ids) == 2
+        s.through("form")
+        assert cli.main(["request", s.sdir, "--from", "form", "--to", "harmony", "--spec", "s", "--reason", "r",
+                         "--lock", ids[0], "--lock", ids[1]]) == 0
+        capsys.readouterr()
+        r = s.Q()["requests"][-1]
+        assert r["locks"] == ids and all(i in r["lock"] for i in ids)
+        assert next(i for i in s.Q()["items"] if i["unit"] == "harmony")["allow"] == ids
+        nx = QU.next_action(s.sdir)
+        assert nx["unit"] == "harmony" and f"--lock {ids[0]},{ids[1]}" in nx["begin"], nx
+        SS.step_begin(s.sdir, "harmony")
+        QU.mark_running(s.sdir, "harmony")
+        assert QU.running_allow(s.sdir, "harmony") == ids
+    finally:
+        s.close()

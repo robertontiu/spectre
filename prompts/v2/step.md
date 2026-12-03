@@ -36,8 +36,8 @@ Every turn costs time and money: aim for few, well-filled iterations.
 ## When an earlier step is in your way
 
 You may **request** that an earlier unit re-run, rarely, when your rules cannot be met without it:
-`python3 tools/v2.py request <session> --from {UNIT} --to <unit> --spec "<what is needed, one line>" --reason "<why, citing the rule id>" [--lock L<n>] [--rule <rule id> ...] [--no-requeue-self]`
-- Say which lock it breaks, if any. By default you are queued again after the target re-runs, to finish your work; `--no-requeue-self` when you are done.
+`python3 tools/v2.py request <session> --from {UNIT} --to <unit> --spec "<what is needed, one line>" --reason "<why, citing the rule id>" [--lock L<n> ...] [--rule <rule id> ...] [--no-requeue-self]`
+- Say which locks it breaks, if any (repeat `--lock` for each). By default you are queued again after the target re-runs, to finish your work; `--no-requeue-self` when you are done.
 - Each request is an edge in the track's reopen graph. A cycle, the same pair twice, or the fifth request goes to the genre tie-breaker or the resolver, whose ruling binds.
 - If the pack says you have no enqueue rights (the holistic pass; a unit a ruling involved), write the disagreement as an **open item** in your ledger block instead. It stays visible; it does not reopen the loop.
 - A unit that has not run yet is not a target: it will read your ledger block. Pass the point on as an open item.
