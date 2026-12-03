@@ -1636,3 +1636,58 @@ def test_invalidation_measures_only_the_checks_that_can_fail_a_unit():
         assert {r["id"] for r in full if r["severity"] == "error"} == {r["id"] for r in errs}
     finally:
         s.close()
+
+
+def test_check_failure_deferred_to_a_later_unit_that_runs_it():
+    """031: palette's re-run (Form had given it the song) failed ring.tone on the lead's own held G4 and B4, a fix for
+    Performance (vibrato) or Mix (level, a narrow cut); a request cannot reach a unit that has not run, the hard cap was
+    far, so the step had no exit but --abort (losing its fix). step-end --defer <unit> closes it as deferred when every
+    failure is a check the later, not yet run unit also runs; the failures become that unit's open item."""
+    real = SS.run_checks
+
+    def fake(sdir, unit, wf, layers, S, base, rep, audio=True):
+        rep["failures"].append("ring.tone: fail, 2 against 0; 391.6 Hz G4")
+        rep.setdefault("failed_checks", []).append("ring.tone")
+        return {}
+
+    def block(s, unit):
+        L = LG.load(os.path.join(s.sdir, "ledger.json"))
+        LG.append(L, LG.new_block(L, unit, unit, "fable", 1, ["x"], [], [], {"version": "v001", "readout": "-"},
+                                  layers={}))
+        LG.save(os.path.join(s.sdir, "ledger.json"), L)
+
+    SS.run_checks = fake
+    s = _Sess()
+    try:
+        s.through("melody")
+        SS.step_begin(s.sdir, "form")
+        block(s, "form")
+        for bad, why in (("performance", "does not run at"), ("palette", "does not come after"),
+                         ("nope", "not a unit")):
+            rep = SS.step_end(s.sdir, defer=bad)
+            assert not rep["ok"] and not rep.get("deferred") and SS.load_state(s.sdir)["current"], rep
+            assert any(why in w for w in rep["warnings"]), rep["warnings"]
+        rep = SS.step_end(s.sdir, defer="mix")
+        assert rep.get("deferred") == "mix" and not rep["ok"], rep
+        st = SS.load_state(s.sdir)
+        assert st["current"] is None and st["steps_run"][-1]["result"] == "deferred"
+        mine = [o for o in s.Q()["open_items"] if o["unit"] == "mix"]
+        assert len(mine) == 1 and "ring.tone" in mine[0]["text"] and mine[0]["source"] == "form", mine
+    finally:
+        SS.run_checks = real
+        s.close()
+
+
+def test_defer_refused_for_a_non_check_failure():
+    """Only check failures defer: a step without its ledger block stays open whatever --defer says."""
+    real = SS.run_checks
+    SS.run_checks = lambda sdir, unit, wf, layers, S, base, rep, audio=True: {}
+    s = _Sess()
+    try:
+        s.through("melody")
+        SS.step_begin(s.sdir, "form")
+        rep = SS.step_end(s.sdir, defer="mix")
+        assert not rep["ok"] and not rep.get("deferred") and SS.load_state(s.sdir)["current"], rep
+    finally:
+        SS.run_checks = real
+        s.close()

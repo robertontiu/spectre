@@ -23,7 +23,7 @@ One step (one unit: a library step or a sanctioned merge)
         open the step: snapshot project/ and the ledger. Reopening a unit that passed is recorded with who asked,
         why and which lock it breaks (V2 section 7)
   own-check S [--revert]           the ownership diff so far (exit 1 on a violation; --revert reverts them)
-  step-end S [--allow L<n> ...] [--tokens-in N] [--tokens-out N] [--cost USD] [--note TEXT] [--abort]
+  step-end S [--allow L<n> ...] [--tokens-in N] [--tokens-out N] [--cost USD] [--note TEXT] [--abort] [--defer UNIT]
             [--no-checks] [--no-audio]
         close the step: scope.layer_ownership (non-owned changes reverted, the step fails), the layers validate,
         the locks hold (--allow: lock ids a queued request sanctioned), ledger.block_shape (exactly one new block of
@@ -87,7 +87,7 @@ The queue, the caps and the resolver (V2 7; engine/v2/queue.py, resolver.py, pac
   next S --brief [--out FILE] [--json]   the same, as the filled prompt template (prompts/v2/step.md, reviewer.md,
                                    holistic.md, resolver.md, retro.md, retro-check.md) with its pack pasted in: a
                                    header (action, model, template, begin/end commands), a line, then the brief
-  advance S [--allow L<n> ...] [--tokens-in/--tokens-out/--cost/--note] [--begin] [--out FILE]
+  advance S [--allow L<n> ...] [--tokens-in/--tokens-out/--cost/--note] [--defer UNIT] [--begin] [--out FILE]
                                    step-end for the open step (if any), then `next --brief`; a failing step-end stops
                                    there (the step stays open). --begin: also step-begin the next step
   request S --from UNIT --to UNIT --spec TEXT --reason TEXT [--lock L<n>] [--rule ID ...] [--no-requeue-self]
@@ -252,7 +252,8 @@ def cmd_step_end(a):
             print(f"allowed by the queue item or a ruling: {', '.join(auto)}")
         allow += auto
     r = SS.step_end(sdir, allow=allow, tokens_in=a.tokens_in, tokens_out=a.tokens_out,
-                    cost_usd=a.cost, note=a.note, abort=a.abort, checks=not a.no_checks, audio=not a.no_audio)
+                    cost_usd=a.cost, note=a.note, abort=a.abort, checks=not a.no_checks, audio=not a.no_audio,
+                    defer=a.defer)
     if r.get("aborted"):
         print(f"step {r['unit']} aborted; restored {r['reverted'] or 'nothing'}")
         return 1
@@ -266,6 +267,10 @@ def cmd_step_end(a):
     if r.get("capped"):
         print(f"step {r['unit']}: capped, closed without passing (no run left under the hard cap; the failures are "
               "an open item)")
+        return 0
+    if r.get("deferred"):
+        print(f"step {r['unit']}: deferred to {r['deferred']}, closed without passing (an open item there; it runs "
+              "the same checks)")
         return 0
     print(f"step {r['unit']}: {'passed, closed' if r['ok'] else 'failed, still open (fix and step-end again, or --abort)'}")
     return 0 if r["ok"] else 1
@@ -1063,6 +1068,7 @@ def cmd_advance(a):
             if v is not None:
                 argv += [flag, str(v)]
         argv += ["--no-audio"] if a.no_audio else []
+        argv += ["--defer", a.defer] if a.defer else []
         rc = main(argv)
         if rc:
             print("advance: step-end did not pass, so the step stays open and no brief follows: its agent fixes "
@@ -1134,6 +1140,8 @@ def main(argv=None):
     p.add_argument("--cost", type=float, help="USD")
     p.add_argument("--note")
     p.add_argument("--abort", action="store_true")
+    p.add_argument("--defer", metavar="UNIT", help="close a step that fails only checks a later, not yet run unit "
+                   "also runs, as deferred to it (its fix is that unit's)")
     p.add_argument("--no-checks", action="store_true", help="skip the registry checks (tests only)")
     p.add_argument("--no-audio", action="store_true", help="skip the registry checks that read a render")
     p.set_defaults(fn=cmd_step_end)
@@ -1389,6 +1397,7 @@ def main(argv=None):
     p.add_argument("--cost", type=float)
     p.add_argument("--note")
     p.add_argument("--no-audio", action="store_true")
+    p.add_argument("--defer", metavar="UNIT", help="step-end --defer")
     p.add_argument("--begin", action="store_true", help="also step-begin the next step when it is one")
     p.add_argument("--out", help="write the brief to this file, print only its header")
     p.add_argument("--json", action="store_true")

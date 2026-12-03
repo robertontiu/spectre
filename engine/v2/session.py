@@ -39,7 +39,8 @@ The lifecycle of one step (one unit of the genre's workflow: a library step or a
                            reviewer; checks=False skips them (tests), audio=False skips the ones that read a render
                         A failed step-end leaves the step open (fix and call again), unless only its checks failed
                         and it filed a request this run that re-enqueues it: then it closes as handed_off.
-                        abort=True restores the
+                        defer=<unit> closes a step that fails only its own checks, all of which a later unit that has
+                        not run also runs, as deferred to it (an open item there). abort=True restores the
                         snapshot and closes the step as aborted. Every check result goes to the scorecard.
 """
 import datetime
@@ -442,7 +443,7 @@ def _holistic_record_locks(layers):
 
 
 def step_end(sdir, allow=(),tokens_in=None, tokens_out=None, cost_usd=None, note=None, abort=False, checks=True,
-             audio=True):
+             audio=True, defer=None):
     st = load_state(sdir)
     wf = workflow_of(st)
     cur = st.get("current")
@@ -568,11 +569,33 @@ def step_end(sdir, allow=(),tokens_in=None, tokens_out=None, cost_usd=None, note
         rep["capped"] = True
         rep["warnings"].append(f"capped: run {runs_used(st) + 1} of {run_cap(st, wf)} fails its checks; it closes "
                                "without passing and the failures are an open item (hard_cap)")
-    result = "pass" if rep["ok"] else "handed_off" if handed else "capped" if capped else "fail"
+    # a step whose only failures are its own checks, each of which a later unit that has not run yet also runs, and
+    # whose fix is that unit's (031: palette's ring.tone on the lead's held notes, which Performance or Mix fixes and
+    # Mix measures again), closes as "deferred" to it: the failures become an open item for that unit, which must
+    # pass the same checks at its own step-end. A request cannot reach a unit that has not run (queue.request).
+    deferred = None
+    if defer and not rep["ok"] and not handed and not capped:
+        why = _defer_refused(sdir, st, wf, cur["unit"], defer, rep, n_before_checks)
+        if why:
+            rep["warnings"].append(f"not deferred: {why}")
+        else:
+            deferred = defer
+            from . import queue as QU
+            Q = QU.load(sdir)
+            QU.add_open_item(Q, defer, (f"deferred by {cur['unit']}: its failing checks "
+                                        f"({', '.join(rep['failed_checks'])}) are this unit's to fix and run here "
+                                        "too: " + "; ".join(rep["failures"]))[:400], cur["unit"],
+                             f"run{len(st['steps_run'])}")
+            QU.save(sdir, Q)
+            rep["deferred"] = defer
+            rep["warnings"].append(f"deferred to {defer}: it has not run yet, runs these checks too and must pass "
+                                   "them; the failures are its open item")
+    result = ("pass" if rep["ok"] else "handed_off" if handed else "capped" if capped else "deferred" if deferred
+              else "fail")
     SC.add(S, kind="step", role="creative", result=result, note=note, tokens_in=tokens_in,
            tokens_out=tokens_out, cost_usd=cost_usd, **base)
     SC.save(P["scorecard"], S)
-    if rep["ok"] or handed or capped:
+    if rep["ok"] or handed or capped or deferred:
         st["steps_run"].append(dict(cur, ended=_now(), result=result, allowed=list(allow) or None))
         st["current"] = None
         save_state(sdir, st)
@@ -583,6 +606,42 @@ def step_end(sdir, allow=(),tokens_in=None, tokens_out=None, cost_usd=None, note
             shutil.rmtree(last)
         shutil.move(P["snap"], last)
     return rep
+
+
+def _defer_refused(sdir, st, wf, unit, target, rep, n_before_checks):
+    """Why `unit` cannot defer its failures to `target` (None when it can): only check failures, a target later in
+    the workflow that has not run in this pass, and every failing check also configured at the target."""
+    from . import queue as QU
+    if n_before_checks:
+        return "only check failures can be deferred (scope, layers, locks or the ledger failed)"
+    ids = W.unit_ids(wf)
+    if target not in ids:
+        return f"'{target}' is not a unit of this workflow"
+    if ids.index(target) <= ids.index(unit):
+        return f"'{target}' does not come after '{unit}'"
+    if target in QU.passed(st):
+        return f"'{target}' has already run: file a request to it instead"
+    failed = rep.get("failed_checks") or []
+    if not failed or len(failed) != len(rep["failures"]):
+        return "a failure is not a check result"
+    from . import ENGINE
+    if ENGINE not in sys.path:
+        sys.path.insert(0, ENGINE)
+    import importlib
+    cfg = importlib.import_module("checks.config")
+    steps = next((list(u["steps"]) for u in W.units(wf) if u["id"] == target), [target])
+    br = {}
+    try:
+        with open(os.path.join(paths(sdir)["project"], "brief.json")) as f:
+            br = json.load(f)
+    except (OSError, ValueError):
+        pass
+    strand = br.get("strand") or (br.get("proposed") or {}).get("strand")
+    there = set(cfg.ids_for(steps + [target], wf.get("genre"), strand))
+    miss = [c for c in failed if c not in there]
+    if miss:
+        return f"{', '.join(miss)} does not run at '{target}', so nothing would measure it again"
+    return None
 
 
 def _own_request(sdir, unit, since):
@@ -633,6 +692,7 @@ def run_checks(sdir, unit, wf, layers, S, base, rep, audio=True):
                cached=r.get("cached") or None, **base)
         if r["result"] == "fail":
             rep["failures"].append(r["message"])
+            rep.setdefault("failed_checks", []).append(r["id"])
         elif r["result"] == "warn":
             rep["warnings"].append(r["message"])
     line = CK.changed_line(res)
