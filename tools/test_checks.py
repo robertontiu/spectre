@@ -590,6 +590,21 @@ def test_holistic_budget_and_cause():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def test_holistic_budget_counts_a_device_once():
+    """031 G8: removing one 65-point ride from a detail layer of ten devices is 10% of its parameters, not the
+    share of the curve's points."""
+    from checks import holistic as HO
+    ride = [0] * 63 + [6.0, 12.0]
+    secs = {f"s{i}": {"auto": {"organ": {"gain_db": [0, -3, 0]}}} for i in range(8)}
+    secs["s8"] = {"auto": {"return:throw": {"gain_db": ride}}, "exit": {"cut": {"tracks": ["kick", "bass"],
+                                                                                "beats": 1}}}
+    before = {"sections": secs}
+    after = copy.deepcopy(before)
+    del after["sections"]["s8"]["auto"]
+    share, n = HO._share_params(before, after)
+    assert n == 10 and abs(share - 0.1) < 1e-9, (share, n)
+
+
 # ---------------------------------------------------------------- views
 def test_views_without_render():
     tmp = tempfile.mkdtemp(prefix="checks-views-")
