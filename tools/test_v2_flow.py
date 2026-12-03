@@ -1954,3 +1954,42 @@ def test_parts_review_pack_tables_every_parts_register_and_the_template_asks_for
         t = f.read()
     assert "Every instance in that goal's item" in t and "not only the first" in t
     assert "in one line" not in t.split("## Verdict")[1].split("## Output format")[0]
+
+
+def test_holistic_review_pack_carries_the_diff_and_worklist_not_every_layer():
+    """031 retro G24: the holistic review pack pasted every layer whole (~34.6k tokens) and had neither the layer diff
+    (holistic.R9) nor the failed review items (R10). It now carries holistic's goals, the diff against the layers
+    before the pass and the worklist from the scorecard, under 12k tokens however large the layers."""
+    cli = _cli()
+    layers = copy.deepcopy(JAZZ_LAYERS)
+    layers["parts"]["marks"] = {"notes": "long text " * 4000}       # ~40k characters each: whole layers would not fit
+    layers["melody"]["marks"] = {"notes": "long text " * 4000}
+    s = _Sess(layers=layers)
+    try:
+        from v2 import scorecard as SC
+        s.through("mix")
+        sp = os.path.join(s.sdir, "scorecard.json")
+        S = SC.load(sp)
+        SC.add(S, kind="review", unit="parts", step="parts", round=1, result="fail", at="2026-01-01T00:00:00Z",
+               items=["parts.general.R10: A, tp and db share a register"])
+        SC.save(sp, S)
+        SS.step_begin(s.sdir, "holistic")
+        p = os.path.join(s.sdir, "project", "parts.json")
+        parts = json.load(open(p))
+        parts["patterns"]["walk"]["db"] = "0:C2:8 8:G2:8"
+        parts["marks"]["changes"] = [{"layer": "parts", "item": "parts.general.R10", "what": "walk", "before": 1,
+                                      "after": 2}]
+        json.dump(parts, open(p, "w"))
+        assert cli.main(["ledger", "add", s.sdir, "--decision", "bass walk split"]) == 0
+        assert SS.step_end(s.sdir, checks=False)["ok"]
+        pk = PK.review_pack(s.sdir, "holistic")
+        md = PK.review_md(pk, inline=True)
+        assert "## The layer diff of the pass" in md and pk["diff_from"] == os.path.join(".v2", "last", "project")
+        assert "- `/patterns/walk/db`: 0:C2:16 -> 0:C2:8 8:G2:8" in md
+        assert "### parts" in md and "### melody" not in md                  # only what changed
+        assert "parts round 1: parts.general.R10: A, tp and db share a register" in md
+        assert "long text long text" not in md and pk["output"] == {}       # layers by path only
+        assert "docs/steps/review/holistic.md" in md and "docs/steps/review/parts.md" not in md
+        assert len(md) // 4 < 12000, len(md) // 4
+    finally:
+        s.close()
