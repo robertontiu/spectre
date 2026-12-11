@@ -9,6 +9,7 @@ Derived from [../melody.md](../melody.md). Only its `[judge]` rules, as goals. R
 - `melody.game_loop.R1` **The theme is sparse.**
   - Evidence: the theme's phrases and rests in the melody layer; the length of the section form it is written over.
   - Fail when: a phrase is longer than 4 bars; or a phrase is followed by a rest shorter than half its own length (the theme's last phrase is followed by the rest up to the form's end); or the theme's sounding bars exceed half of the form's bars.
+  - Also fail when (retro 032-two-hearts, P1): any section form's theme, a contrast form's included, breaks one of the three limits, each counted inside its own form (the same count as above, now stated in the rule).
 
 - `melody.game_loop.R4` **The theme does not close.**
   - Evidence: the last note of each phrase, its length and beat; the tonic from the harmony layer.
