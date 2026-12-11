@@ -8,6 +8,7 @@
   "harmony.rhythm": ["warn", {"max_changes_per_bar": 1}, "harmony.md R2: at most one chord per bar (a slow modal chart); hand-tuned"],
   "melody.range": ["warn", {"span": 14}, "melody.md R3: a ninth, 14 semitones; hand-tuned"],
   "melody.phrase_rests": ["warn", {"max_bars": 4, "rest16": 8}, "melody.md R2: a rest of at least half a bar every 4 bars; hand-tuned, warn until calibrated"],
+  "melody.form_sparseness": ["warn", {"max_bars": 4, "rest_ratio": 0.5, "share": 0.5}, "melody.md R1: phrases of at most 4 bars, each followed by a rest at least half its length, the theme sounding in at most half of each section form (retro 032 P1: counted per form, the last rest up to the form's end); hand-tuned, warn until calibrated"],
   "tension.respiro_rise": ["off", null, "form.md: form.general.R7 off; the check belongs to the club genres, a loop has no drop to rise into"],
   "groove.syncopation_index": ["off", null, "groove.md: groove.general.R5 off; no kit, the pattern is a drum ensemble's ostinato"],
   "form.energy_curve": ["warn", {"span_lu": 2, "span_max_lu": 6}, "form.md R3: loudest minus quietest section between 2 and 6 LU (no climax; the music stays under the effects); hand-tuned"],

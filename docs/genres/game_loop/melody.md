@@ -10,7 +10,7 @@ One short motif for a wooden flute, and a theme built from it: two to four phras
 
 ## Rules
 
-- **melody.game_loop.R1** [judge] The theme is sparse by construction: each phrase is at most 4 bars long, every phrase is followed by a rest at least half as long as the phrase, and the whole theme's sounding bars are at most half of the section form it is written over. *Source:* the melody tires first: muting it is a published remedy for loop fatigue [V S4]; motifs work "very subtle, very low-keyed, almost subliminal" [V S6]; the shares are hand-tuned.
+- **melody.game_loop.R1** [judge] The theme is sparse by construction: each phrase is at most 4 bars long, every phrase is followed by a rest at least half as long as the phrase, and the whole theme's sounding bars are at most half of the section form it is written over. *Source:* the melody tires first: muting it is a published remedy for loop fatigue [V S4]; motifs work "very subtle, very low-keyed, almost subliminal" [V S6]; the shares are hand-tuned. *Check:* `melody.form_sparseness` (warn until calibrated).
   *Retro (032-two-hearts, P1):* Each section form is counted on its own, a contrast form's theme included, and the rest after a form's last phrase is counted only up to that form's end, because Song does not know what Form will put after it (the reviewer's goal already counts both this way); where leaving that rest takes a phrase end off the chart's phrase end, say so in the ledger: that is the reason melody.general.R11 asks for.
 - **melody.game_loop.R2** [tool] No stretch of continuous notes runs longer than 4 bars without a rest of at least half a bar. *Check:* `melody.phrase_rests`, `max_bars` 4, `rest16` 8. *Source:* as R1; the flute breathes; hand-tuned; warn until calibrated.
 - **melody.game_loop.R3** [tool] The theme spans at most a ninth (14 semitones). *Check:* `melody.range`, `span` 14. *Source:* a folk flute tune sits inside an octave and a step; a narrow line stays in the background [I]; hand-tuned; warn.
@@ -40,5 +40,6 @@ One short motif for a wooden flute, and a theme built from it: two to four phras
 | Check id | What it measures | Value here | Threshold source | Rules |
 |---|---|---|---|---|
 | `melody.phrase_rests` | shared | 4 bars; rest 8 sixteenths; warn | hand-tuned | R2 |
+| `melody.form_sparseness` | phrases per section form: length, the rest after each (the last up to the form's end), the share of bars that sound | 4 bars; rest at least half the phrase; at most half the bars sound; warn | hand-tuned | R1 |
 | `melody.range` | shared | span 14; warn (range: error) | hand-tuned | R3 |
 | `melody.interval_profile`, `melody.leap_recovery`, `melody.chord_fit`, `melody.motif_recurrence`, `melody.notes_only`, `melody.climax` | shared | shared values | shared | shared |

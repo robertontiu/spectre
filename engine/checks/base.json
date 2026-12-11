@@ -420,6 +420,25 @@
    "what": "longest run without a rest of the minimum length, in bars",
    "primary": "max_bars"
   },
+  "melody.form_sparseness": {
+   "steps": [
+    "melody"
+   ],
+   "severity": "off",
+   "params": {
+    "max_bars": 4,
+    "rest_ratio": 0.5,
+    "share": 0.5,
+    "gap16": 4,
+    "given_exempt": true
+   },
+   "source": "hand-tuned (docs/genres/game_loop/melody.md R1: its shares are hand-tuned; retro 032-two-hearts G3, P1: each section form counted on its own, the last phrase's rest only up to the form's end). Off in the base: a genre that wants a sparse theme switches it on",
+   "rules": [
+    "melody.game_loop.R1"
+   ],
+   "what": "a sparse theme per form: phrases at most max_bars long, each followed by a rest of at least rest_ratio of its length (the last up to the form's end), sounding bars at most share of the form; value = the largest sounding-bar share",
+   "primary": "share"
+  },
   "melody.motif_recurrence": {
    "steps": [
     "melody"

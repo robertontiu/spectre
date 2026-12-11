@@ -810,6 +810,65 @@ def phrase_rests(ctx, step, p):
              note=f"{given} given line(s) left out" if given else None)
 
 
+@check("melody.form_sparseness")
+def form_sparseness(ctx, step, p):
+    """A sparse theme, counted per form (game_loop melody R1, retro 032 G3): every phrase at most `max_bars` long,
+    every phrase followed by a rest of at least `rest_ratio` of its length (the last one's rest counted only up to the
+    form's end: the step does not know what comes after), and the bars any note sounds in at most `share` of the
+    form. A form is a section (after Form) or a melody pattern (before it); phrases split at rests of `gap16`."""
+    max_bars, ratio, share, gap16 = p.get("max_bars", 4), p.get("rest_ratio", 0.5), p.get("share", 0.5), \
+        p.get("gap16", 4)
+    lines, given = _composed_lines(ctx, ctx.lead_lines()) if p.get("given_exempt", True) else (ctx.lead_lines(), 0)
+    if given and not lines:
+        return na(GIVEN_NA)
+    lines = [ln for ln in lines if ln["notes"]]
+    if not lines:
+        return skip("no lead line")
+    worst, items = 0.0, []
+    for ln in lines:
+        m = metre_of(ctx, sec=ln["name"])
+        b16 = m["bar16"]
+        a0 = (ln["bar0"] - 1) * 16.0
+        form16 = ln["bars"] * 16.0
+        nbars = max(1, int(round(form16 / b16)))
+        ns = sorted(ln["notes"], key=lambda n: n["pos16"])
+        # phrases on the merged spans (overlapping notes of two lead tracks are one sounding stretch)
+        spans = []
+        for n in ns:
+            s0, s1 = n["pos16"], n["pos16"] + n["dur16"]
+            if spans and s0 - spans[-1][1] < gap16 - 1e-6:
+                spans[-1][1] = max(spans[-1][1], s1)
+            else:
+                spans.append([s0, s1])
+        where = lambda x0, x1: f"bars {int(np.floor((x0 - a0) / b16 + 1e-6)) + 1}-" \
+                               f"{int(np.floor((x1 - a0 - 1e-6) / b16)) + 1}"
+        for i, (s0, s1) in enumerate(spans):
+            ln16 = s1 - s0
+            if ln16 / b16 > max_bars + 1e-6:
+                items.append(f"{ln['name']} {where(s0, s1)}: a phrase of {ln16 / b16:.2f} bars against a limit of "
+                             f"{max_bars:g}")
+            last = i == len(spans) - 1
+            nxt = min(spans[i + 1][0], a0 + form16) if not last else a0 + form16
+            rest = max(0.0, nxt - s1)
+            if rest < ratio * ln16 - 1e-6:
+                items.append(f"{ln['name']} {where(s0, s1)}: " + ("the last phrase" if last else "the phrase") +
+                             f" ({ln16:g} sixteenths) is followed by only {rest:g} sixteenths of rest" +
+                             (" up to the form's end" if last else "") + f"; at least {ratio * ln16:g} wanted")
+        bars = set()
+        for n in ns:
+            x0, x1 = n["pos16"] - a0, n["pos16"] + n["dur16"] - a0
+            bars |= set(range(int(np.floor(x0 / b16 + 1e-6)), int(np.floor((x1 - 1e-6) / b16)) + 1))
+        bars = {b for b in bars if 0 <= b < nbars}
+        dur = sum(s1 - s0 for s0, s1 in spans) / b16
+        sh = len(bars) / nbars
+        worst = max(worst, sh)
+        if sh > share + 1e-6:
+            items.append(f"{ln['name']} sounds in {len(bars)} of {nbars} bars (~{dur:.2f} bars by duration) against "
+                         f"a limit of {share * nbars:g}")
+    return R(rnd(worst, 2), share, fail=bool(items), items=items[:10] or None,
+             note=f"{given} given line(s) left out" if given else None)
+
+
 def _cells(m, k=4):
     iv = [b - a for a, b in zip(m, m[1:])]
     return [tuple(iv[i:i + k - 1]) for i in range(len(iv) - k + 2)]
