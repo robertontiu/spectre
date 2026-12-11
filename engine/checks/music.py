@@ -2066,6 +2066,10 @@ def long_note_motion(ctx, step, p):
 
 
 ORN = re.compile(r"^(g|grace|tr|trill|mord|turn|scoop|fall|doit|shake|orn|ac|acc|flip|bend)", re.I)
+# a cut is an ornament on the end-blown flutes (engine/instruments.py _wind_marks, retro 032 G13); on the sax it ends
+# the note with the tongue, not an ornament, so it counts only where the flute model reads it
+CUT = re.compile(r"^cut([-+=]|$)")
+CUT_INSTS = {"nai", "ney"}
 
 
 @check("performance.ornament_density")
@@ -2074,8 +2078,12 @@ def ornament_density(ctx, step, p):
     ns = [n for n in ctx.notes("perf", ctx.lead_tracks()) if n["midi"] is not None]
     if not ns:
         return skip("no lead")
-    orn = [bool(n.get("art") and any(ORN.match(a) for a in n["art"])) for n in ns]
-    kinds = [tuple(sorted(a for a in (n.get("art") or []) if ORN.match(a))) for n in ns]
+    cuts = {t for t in ctx.lead_tracks() if ctx.inst_type(t) in CUT_INSTS}
+
+    def is_orn(a, t):
+        return bool(ORN.match(a) or (t in cuts and CUT.match(a)))
+    orn = [bool(n.get("art") and any(is_orn(a, n["track"]) for a in n["art"])) for n in ns]
+    kinds = [tuple(sorted(a for a in (n.get("art") or []) if is_orn(a, n["track"]))) for n in ns]
     ns_s = sorted(range(len(ns)), key=lambda i: (ns[i]["track"], ns[i]["pos16"]))
     for a, b in zip(ns_s, ns_s[1:]):   # a grace written out (an instrument with no `g`): a 32nd or less, the next note a step away within
         # 0.75 sixteenth (performed timing moves both)

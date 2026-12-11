@@ -4,12 +4,17 @@ G3  melody.form_sparseness: game_loop melody R1 (a sparse theme) counted per for
     the form's end; the reviewer counted it by hand twice.
 G12 performance.long_note_motion reads a stack's layer instruments (a lead on `layers: [...]` has no track inst) and
     counts a model that moves held notes by itself (the nai's delayed vibrato and breath).
+G13 the nai and ney play grace (`g-1`), cut (`cut+2`) and a tongued accent (`acc`); a note without them renders
+    bit-identically to the model before the change (loaded from git history), and ornament_density counts them.
 
 The melodies are 032's own round-1 and round-2 lines (tries/song/7 and 9).
 Run: python3 -m pytest -q tools/test_engine_retro032.py"""
 import copy
 import os
 import sys
+
+import numpy as np
+import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "engine"))
@@ -107,3 +112,110 @@ def test_g12_a_nai_in_layers_moves_its_long_notes():
     # a plain track inst of a model with its own vibrato counts too (it played before only when vibrato was spelled)
     assert not lnm(_ctx(mel, {"flute": {"inst": {"type": "nai"}, "role": "lead"}}, form), "performance",
                       p).get("fail")
+
+
+# ------------------------------------------------------------------ G13: the nai and ney read grace, cut and accent
+
+PRE_G13 = "de38c17"   # the last commit before the flute marks (engine/instruments.py as it rendered before)
+
+
+def _old_instruments(tmp_path):
+    """engine/instruments.py as it was before G13, loaded as its own module (its own shared random stream)."""
+    import importlib.util
+    import subprocess
+    try:
+        src = subprocess.run(["git", "-C", ROOT, "show", f"{PRE_G13}:engine/instruments.py"], capture_output=True,
+                             check=True, text=True).stdout
+    except Exception:
+        pytest.skip("git history not available")
+    path = tmp_path / "instruments_pre_g13.py"
+    path.write_text(src)
+    spec = importlib.util.spec_from_file_location("instruments_pre_g13", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _line(art=None, glide_second=False):
+    """Four notes at 92 bpm (a sixteenth is 0.163 s), the second slurred if asked; `art` maps note index -> marks."""
+    import instruments as I
+    six = 60 / 92 / 4
+    out = []
+    for k, (pos, dur, midi) in enumerate([(0, 3, 69), (3, 1, 72), (4, 6, 74), (12, 4, 72)]):
+        nt = dict(t0=int(pos * six * I.SR), n=int(dur * six * I.SR), f=440 * 2 ** ((midi - 69) / 12), vel=0.8,
+                  glide=bool(glide_second and k == 1))
+        if art and k in art:
+            nt["art"] = art[k]
+        out.append(nt)
+    return out
+
+
+def _voice(mod, kind, notes, p=None):
+    mod.RNG = np.random.default_rng(mod.RNG_SEED)
+    return mod.mono_voice(kind, dict(p or {}), copy.deepcopy(notes), int(3.2 * mod.SR))
+
+
+@pytest.mark.parametrize("kind", ["nai", "ney"])
+def test_g13_unmarked_notes_render_bit_identically_to_before(tmp_path, kind):
+    import instruments as I
+    old = _old_instruments(tmp_path)
+    for notes in (_line(), _line(glide_second=True),
+                  _line(art={0: ["swell"], 2: ["vib", "tr"]})):   # marks the flute does not read: ignored, as before
+        for p in ({}, {"breath": 0.08, "vibrato": 0.1}):
+            a, b = _voice(I, kind, notes, p), _voice(old, kind, notes, p)
+            assert a.dtype == b.dtype and np.array_equal(a, b), (kind, p)
+    # a marked note leaves the notes before it as they were (the marks draw no extra noise either)
+    a = _voice(I, kind, _line(art={2: ["g-1", "acc"]}))
+    b = _voice(old, kind, _line())
+    six = int(60 / 92 / 4 * I.SR)
+    assert np.array_equal(a[:4 * six], b[:4 * six])
+
+
+def _pitch_track(x, t0, t1, sr):
+    """The zero-crossing rate period of x[t0:t1] read as a frequency (a pure enough flute tone)."""
+    seg = x[t0:t1].astype(np.float64)
+    from scipy import signal as S
+    seg = S.sosfilt(S.butter(4, [200, 1200], btype="band", fs=sr, output="sos"), seg)
+    z = np.where((seg[:-1] < 0) & (seg[1:] >= 0))[0]
+    return sr / np.median(np.diff(z))
+
+
+def test_g13_grace_cut_and_accent_change_the_note():
+    import instruments as I
+    six = int(60 / 92 / 4 * I.SR)
+    plain = _voice(I, "nai", _line())
+    grace = _voice(I, "nai", _line(art={2: ["g-1"]}))
+    cut = _voice(I, "nai", _line(art={2: ["cut"]}))
+    acc = _voice(I, "nai", _line(art={2: ["acc"]}))
+    head = slice(4 * six, 4 * six + int(0.06 * I.SR))
+    for x in (grace, cut, acc):
+        assert not np.array_equal(x[head], plain[head])
+    # the grace starts a semitone under D5 (C#5, 554 Hz), the cut a whole tone over (E5, 659 Hz); both land on D5
+    s0, sr = 4 * six, I.SR
+    g_f = _pitch_track(grace, s0 + int(0.008 * sr), s0 + int(0.040 * sr), sr)
+    c_f = _pitch_track(cut, s0 + int(0.006 * sr), s0 + int(0.026 * sr), sr)
+    land = _pitch_track(grace, s0 + int(0.3 * sr), s0 + int(0.5 * sr), sr)
+    assert abs(12 * np.log2(g_f / 587.33) + 1) < 0.35, g_f
+    assert abs(12 * np.log2(c_f / 587.33) - 2) < 0.5, c_f
+    assert abs(12 * np.log2(land / 587.33)) < 0.25, land
+    # the grace is fingers, not the tongue: the onset's noise is the plain note's (no new chiff)
+    hp = lambda x: I.hp(x, 6000)
+    on = slice(4 * six, 4 * six + int(0.03 * sr))
+    assert abs(10 * np.log10(np.mean(hp(grace)[on] ** 2) / np.mean(hp(plain)[on] ** 2))) < 1.5
+    # the accent pushes the onset: louder over its first 120 ms, the same later on
+    lv = lambda x, a, b: 10 * np.log10(np.mean(x[s0 + int(a * sr):s0 + int(b * sr)] ** 2))
+    assert lv(acc, 0, 0.12) - lv(plain, 0, 0.12) > 1.0
+    assert abs(lv(acc, 0.5, 0.9) - lv(plain, 0.5, 0.9)) < 0.3
+
+
+def test_g13_ornament_density_counts_the_flute_marks():
+    od = _fn("performance.ornament_density")
+    form = {"arrangement": [{"name": "a", "bars": 8, "play": ["mTheme"]}]}
+    p = _params("performance.ornament_density")
+    plain = {"patterns": {"mTheme": {"bars": 8, "flute": "4:A4:4 8:D5:8 16:A4:8 36:C5:4 40:D5:8"}}}
+    marked = {"patterns": {"mTheme": {"bars": 8, "flute": "4:A4:4 8:D5:8/g-1 16:A4:8/cut 36:C5:4 40:D5:8/acc"}}}
+    assert od(_ctx(plain, form=form), "performance", p)["value"]["density"] == 0
+    assert od(_ctx(marked, form=form), "performance", p)["value"]["density"] == 0.6
+    # on a sax, `cut` ends the note with the tongue: not an ornament
+    sax = {"flute": {"inst": {"type": "sax"}, "role": "lead"}}
+    assert od(_ctx(marked, sax, form), "performance", p)["value"]["density"] == 0.4

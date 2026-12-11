@@ -516,6 +516,52 @@ TONAL = dict(kokle=kokle, lira=lira, cimbalom=cimbalom, oud=oud, ep=ep, piano=pi
 # ------------------------------------------------- monophonic (glide) voices
 
 
+# The end-blown flutes' finger and tongue marks (retro 032 G13; docs/MANUAL.md "Instruments", ney and nai):
+#   g, g-1, g+2, g=C5   grace: the note starts on a neighbour (a semitone below by default) and flicks onto its pitch
+#   cut, cut+3          cut: a brief upper-finger flick over the note's start (+2 by default)
+#   acc                 a tongued accent: a harder chiff and breath burst, a quicker attack, a level push that decays
+# Grace and cut are fingers, not the tongue: they add no new chiff (the note's own onset stays as it was). Every
+# number below is HAND-TUNED [H]: the grace length is the violin's (violin.py grace_ms); the cut is shorter, as a cut
+# is the shortest ornament of the Irish flute (it gives no pitch, only a break); the accent is the sax's shape.
+WIND_GRACE_S = 0.045   # [H]
+WIND_CUT_S = 0.028     # [H]
+WIND_FLICK_S = 0.006   # [H] the finger's move from the ornament onto the note
+WIND_ACC = {"chiff": 1.8, "burst": 2.5, "attack": 0.5, "push": 0.3, "push_s": 0.12}   # [H]
+
+
+def _wind_marks(art, f0):
+    """(pitch offset in semitones over the note's start as a function of t, accent?) from a note's marks; marks the
+    flute does not read are ignored, as before. None when the note carries none of them."""
+    iv, dur, acc = None, None, False
+    for a in art or []:
+        a = str(a).strip()
+        if a == "acc":
+            acc = True
+        elif a == "cut" or (a.startswith("cut") and a[3:4] in "+-="):
+            iv, dur = _mark_interval(a[3:], 2.0, f0), WIND_CUT_S
+        elif a == "g" or (a.startswith("g") and a[1:2] in "+-="):
+            iv, dur = _mark_interval(a[1:], -1.0, f0), WIND_GRACE_S
+    if iv is None and not acc:
+        return None
+    return iv, dur, acc
+
+
+def _mark_interval(v, default, f0):
+    """'+2' -> 2, '-1' -> -1, '=C5' -> semitones from the note, '' -> default."""
+    if not v:
+        return default
+    if v.startswith("="):
+        from hand import note_to_midi
+        return note_to_midi(v[1:]) - (69 + 12 * np.log2(f0 / 440.0))
+    return float(v)
+
+
+def _wind_flick(t, iv, dur):
+    """Semitone offset: the ornament's pitch for `dur`, then a smooth move onto the note."""
+    x = np.clip((t - dur) / WIND_FLICK_S, 0, 1)
+    return iv * (1 - x * x * (3 - 2 * x))
+
+
 def mono_voice(kind, p, notes, total_n):
     """notes: list of dict(t0 sample, n samples held, f, vel, glide bool). Renders a
     continuous monophonic line (808 / bass / lead) where each note cuts the previous."""
@@ -579,6 +625,9 @@ def mono_voice(kind, p, notes, total_n):
             ff = f * vib
             if kind == "fiddle" and not glide:
                 ff = ff * 2 ** (-0.3 * np.exp(-t / 0.035) / 12)  # finger scoop into the note
+            wm = _wind_marks(nt.get("art"), nt["f"]) if kind in ("ney", "nai") and nt.get("art") else None
+            if wm and wm[0] is not None:
+                ff = ff * 2 ** (_wind_flick(t, wm[0], wm[1]) / 12)
             ph = (prev_phase if (glide and prev_phase is not None) else 0.0) + 2 * np.pi * np.cumsum(ff) / SR
             j = (nxt - start) if nxt is not None else None
             prev_phase = float(ph[j - 1]) if (j is not None and 0 < j <= length) else None
@@ -586,12 +635,20 @@ def mono_voice(kind, p, notes, total_n):
                 tone = np.sin(ph) + 0.22 * np.sin(2 * ph) + 0.08 * np.sin(3 * ph)
                 air = bp(noise(length), 1200, 5000) * p.get("breath", 0.35) * (0.6 + 0.4 * np.abs(np.sin(ph * 0.5)))
                 atk = p.get("attack", 0.06)
+                if wm and wm[2]:   # the tongue: a breath burst at the onset (from the same noise: no new draw)
+                    air = air * (1 + WIND_ACC["burst"] * np.exp(-t / 0.02))
+                    atk = atk * WIND_ACC["attack"]
             elif kind == "nai":
                 tone = np.sin(ph) + 0.06 * np.sin(2 * ph) + 0.12 * np.sin(3 * ph)
                 air = bp(noise(length), 2000, 9000) * p.get("breath", 0.25)
                 chiff = bp(noise(length), 1500, 6000) * np.exp(-t / 0.02) * (0 if glide else 1.6)
+                if wm and wm[2]:   # the tongue: a harder chiff, a tongued burst even on a slurred note
+                    chiff = chiff * WIND_ACC["chiff"] if not glide else \
+                        bp(air, 1500, 6000) * np.exp(-t / 0.02) * WIND_ACC["burst"]
                 air = air + chiff
                 atk = p.get("attack", 0.025)
+                if wm and wm[2]:
+                    atk = atk * WIND_ACC["attack"]
             elif kind == "dudas":
                 # bagpipe chanter: constant pressure, no dynamics, bright nasal reed
                 ph01 = np.mod(ph / (2 * np.pi), 1.0)
@@ -637,6 +694,8 @@ def mono_voice(kind, p, notes, total_n):
             if glide:
                 env = np.maximum(env, np.minimum(1, 0.85 + 0 * env))
                 env[min(nt["n"], length):] *= np.exp(-np.arange(length - min(nt["n"], length)) / _n(0.1))
+            if kind in ("ney", "nai") and wm and wm[2]:
+                env = env * (1 + WIND_ACC["push"] * np.exp(-t / WIND_ACC["push_s"]))
             x = (tone * 0.5 + air * 0.25) * env * vel
         else:  # bass / lead synth
             vib = 1.0
