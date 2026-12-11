@@ -2,6 +2,8 @@
 
 G3  melody.form_sparseness: game_loop melody R1 (a sparse theme) counted per form, the last phrase's rest only up to
     the form's end; the reviewer counted it by hand twice.
+G4  the low-level ear (engine/lowlevel.py, listen --low-level): the mix and each loop layer against the threshold
+    of hearing at a quiet playback level; a sub-only layer drops out at 55 dB SPL and is heard at 80.
 G12 performance.long_note_motion reads a stack's layer instruments (a lead on `layers: [...]` has no track inst) and
     counts a model that moves held notes by itself (the nai's delayed vibrato and breath).
 G13 the nai and ney play grace (`g-1`), cut (`cut+2`) and a tongued accent (`acc`); a note without them renders
@@ -219,3 +221,43 @@ def test_g13_ornament_density_counts_the_flute_marks():
     # on a sax, `cut` ends the note with the tongue: not an ornament
     sax = {"flute": {"inst": {"type": "sax"}, "role": "lead"}}
     assert od(_ctx(marked, sax, form), "performance", p)["value"]["density"] == 0.4
+
+
+# ------------------------------------------------------------------ G4: the low-level ear
+
+def _tone(hz, db, secs=6.0, sr=44100):
+    t = np.arange(int(secs * sr)) / sr
+    x = 10 ** (db / 20) * np.sqrt(2) * np.sin(2 * np.pi * hz * t)
+    return np.vstack([x, x]) / np.sqrt(2)          # stereo, the channels' summed mean square at `db`
+
+
+def test_g4_a_sub_only_layer_drops_out_at_the_low_level():
+    import lowlevel as LL
+    lead, sub = _tone(1000, -20), _tone(40, -30)  # the sub 10 dB under the lead
+    res = LL.measure(lead + sub, {"lead": lead, "sub": sub}, 44100, spl_low=55, spl_ref=80)
+    s, ld = res["layers"]["sub"], res["layers"]["lead"]
+    assert s["verdict"] == "gone" and s["audible_low"] == [] and 40 in s["audible_ref"] and 40 in s["drop_out"], s
+    assert ld["verdict"] == "audible" and 1000 in ld["audible_low"], ld
+    assert 40 in res["mix"]["drop_out"] and res["mix"]["verdict"] == "thin"
+    # the mix plays at its stated level: the 1 kHz band reads 55 dB SPL (0.7 dB of K-weighting at 1 kHz) ...
+    assert abs(ld["best_margin_db"] - (55 - 2.4)) < 1.0, ld
+    # ... and at a loud enough low level the sub comes back
+    assert LL.measure(lead + sub, {"sub": sub}, 44100, spl_low=75, spl_ref=90)["layers"]["sub"]["verdict"] == "audible"
+    assert "GONE" in LL.report(res) and "drops out below 80" in LL.report(res)
+
+
+def test_g4_layers_render_from_the_loop_map(monkeypatch):
+    """Through a render: a sub line and a lead, each its own loop layer; the sub line drops out at 50 dB SPL."""
+    import lowlevel as LL
+    monkeypatch.setenv("SPECTRE_STEM_CACHE", "0")   # no cache written by a test
+    P = {"title": "low", "bpm": 92, "seed": 3,
+         "tracks": {"sub": {"inst": {"type": "sub"}, "role": "sub", "gain_db": -6},
+                    "lead": {"inst": {"type": "nai"}, "role": "lead"}},
+         "patterns": {"a": {"bars": 4, "sub": " ".join(f"{i * 16}:A1:16" for i in range(4)),
+                            "lead": " ".join(f"{i * 8}:A4:6" for i in range(8))}},
+         "arrangement": [{"name": "s", "bars": 4, "play": ["a"]}]}
+    stems, pre = LL.layer_stems(P, {"low": ["sub"], "tune": ["lead"]})
+    assert set(stems) == {"low", "tune"} and stems["low"].shape == pre.shape
+    res = LL.measure(pre, stems, 44100, spl_low=50, spl_ref=80)
+    assert res["layers"]["low"]["verdict"] in ("gone", "thin") and res["layers"]["low"]["drop_out"], res["layers"]
+    assert res["layers"]["tune"]["verdict"] in ("audible", "thin") and 400 in res["layers"]["tune"]["audible_low"]

@@ -15,5 +15,5 @@ Derived from [../mix.md](../mix.md). Only its `[judge]` rules, as goals. Read wi
   - Fail when: a track's gain plus automation leaves ±2 dB of its starting value; or an automated value in the cycle's last bar differs from its value in the first bar.
 
 - `mix.game_loop.R6` **The layers were measured alone and together.**
-  - Evidence: the ledger block.
+  - Evidence: the ledger block; for the low level, the `listen --low-level` report it quotes (the mix and each layer: audible, thin, gone).
   - Fail when: the ledger lacks a loudness figure for one of the declared layers alone, or for their sum, or does not state the mono and low-level checks.

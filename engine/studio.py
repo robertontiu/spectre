@@ -2723,6 +2723,7 @@ def main():
     l.add_argument("--map", help="with --seams/--coherence/--tension/--events/--loops/--ring: the section map (a vNNN.meta.json or a project.json), "
                    "e.g. to analyse a published MP3 given with --wav")
     import meters; meters.add_args(l)  # noqa: E702  --levels, --peak-bars, --contour, --ring-at (engine/meters.py)
+    import lowlevel; lowlevel.add_args(l)  # noqa: E702  --low-level, --ref-level (engine/lowlevel.py)
     m = sub.add_parser("master")
     m.add_argument("version", nargs="?", help="e.g. v027 (default: latest)")
     m.add_argument("--genre", help="genre configuration (engine/genres.json): trap, hiphop, trance, trance_radio, rock, joc, caroling, "
