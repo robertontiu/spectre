@@ -165,7 +165,8 @@ def run_master(pre, genre, s, version):
     import master as M
     rep = {"_src": pre}
     y, rep = M.master(pre, s["lufs"], s["tp"], s["mono_below"], s["eq"], s["translate"], rep, s["target"], genre,
-                      version, max_low_boost=s.get("max_low_boost_db"), dynamics=s.get("dynamics", "normal"))
+                      version, max_low_boost=s.get("max_low_boost_db"), dynamics=s.get("dynamics", "normal"),
+                      no_boost_hz=s.get("no_boost_hz"))
     rep.pop("_src", None)
     return np.asarray(y, dtype=np.float64), rep
 

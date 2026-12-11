@@ -1328,7 +1328,7 @@
    ],
    "severity": "error",
    "params": {},
-   "source": "the master step's own limits: master.eq_at_limit and master.limiter_gr as the genre sets them (docs/agents/mastering.md); the trial runs the master chain with its closed EQ loop capped at one run (docs/agents/mastering.md 'Trial master', measured on 028)",
+   "source": "the master step's own limits: master.eq_at_limit and master.limiter_gr as the genre sets them (docs/agents/mastering.md); the trial runs the master chain with its closed EQ loop to the end, as the master does (since 2026-12-11, retro 032 G6; docs/agents/mastering.md 'Trial master')",
    "rules": [
     "mix.general.R1"
    ],

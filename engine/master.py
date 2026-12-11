@@ -81,7 +81,7 @@ TARGETS = {
 }
 
 GENRES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "genres.json")
-SETTINGS = ("target", "lufs", "tp", "eq", "translate", "mono_below", "max_low_boost_db", "dynamics")
+SETTINGS = ("target", "lufs", "tp", "eq", "translate", "mono_below", "max_low_boost_db", "dynamics", "no_boost_hz")
 DYNAMICS = ("normal", "keep", "contour")
 # the dynamics path of the current master() call (set by master(); "normal" unless a genre or --dynamics asks for "keep")
 _DYN = {"mode": "normal"}
@@ -360,6 +360,7 @@ def soft_clip(x, ceiling_db=-0.5, amount=0.5):
 #     curve is corrected and the dynamics stages re-run (at most 4 runs), so whatever the later stages do, the output
 #     lands on the curve.
 MASTER_VERSION = 2
+CLOSED_RUNS = 4  # the closed loop's runs at most (the master's and, since 2026-12-11, the trial's)
 REF_BANDS = (THIRD >= 500) & (THIRD <= 2000)
 CHECK_BANDS = THIRD >= 1000
 
@@ -383,15 +384,27 @@ def eq_filter(x, gains_db):
 V2_MAX_CUT = np.where(THIRD >= 12500, -12.0, -8.0)
 
 
-def _v2_limits(total, max_low_boost=None):
+def _no_boost_bands(no_boost_hz):
+    """The third octaves inside a genre's `no_boost_hz` window [lo, hi] (Hz, inclusive), or None."""
+    if not no_boost_hz:
+        return None
+    lo, hi = no_boost_hz
+    return (THIRD >= lo) & (THIRD <= hi)
+
+
+def _v2_limits(total, max_low_boost=None, no_boost=None):
     total = np.clip(total, V2_MAX_CUT, 4.0)  # never more than -8 (-12 at 12.5-16 kHz) / +4 dB in total per band
     if max_low_boost is not None:  # optional (genres.json `max_low_boost_db`): cap boosts below 200 Hz
         total = np.where(THIRD < 200, np.minimum(total, max_low_boost), total)
+    if no_boost is not None:  # optional (genres.json `no_boost_hz`): no boost inside the window, cuts allowed
+        total = np.where(no_boost, np.minimum(total, 0.0), total)
     return np.where(THIRD >= 5000, np.minimum(total, 2.0), total)
 
 
-def _master_v2(x, rep, meter, tgt, lufs, tp, translate, eq_strength, max_low_boost=None, closed_runs=4):
+def _master_v2(x, rep, meter, tgt, lufs, tp, translate, eq_strength, max_low_boost=None, closed_runs=CLOSED_RUNS,
+               no_boost_hz=None):
     hf = THIRD >= 2000
+    nb = _no_boost_bands(no_boost_hz)
     total = np.zeros(len(THIRD))
     xe = x
     for _pass in range(2):  # open-loop passes on the premaster (as in version 1, with the new reference and HF rule)
@@ -404,7 +417,7 @@ def _master_v2(x, rep, meter, tgt, lufs, tp, translate, eq_strength, max_low_boo
         sm = np.convolve(np.pad(corr, 1, mode="edge"), [0.25, 0.5, 0.25], mode="valid")
         mids = (THIRD >= 100) & (THIRD < 2000)
         corr[mids] = sm[mids]
-        new = _v2_limits(total + corr, max_low_boost)
+        new = _v2_limits(total + corr, max_low_boost, nb)
         if np.abs(new - total).max() < 0.5:
             break
         total = new
@@ -416,11 +429,13 @@ def _master_v2(x, rep, meter, tgt, lufs, tp, translate, eq_strength, max_low_boo
         dev = third_octave(y.mean(0)) - tgt
         dev -= ref_offset(dev, 2)
         res = np.where(CHECK_BANDS, dev, 0.0)
+        if nb is not None:  # a deficit inside the no-boost window is the room the genre leaves: not a residual
+            res = np.where(nb & (res < 0), 0.0, res)
         loops.append(round(float(np.abs(res).max()), 2))
         if np.abs(res).max() <= 1.25 or run == closed_runs - 1:
             break
         step = -np.sign(res) * np.maximum(np.abs(res) - 1.0, 0.0)
-        new = _v2_limits(total + np.clip(step, -4.0, 4.0), max_low_boost)
+        new = _v2_limits(total + np.clip(step, -4.0, 4.0), max_low_boost, nb)
         if np.abs(new - total).max() < 0.1:
             break
         total = new
@@ -699,7 +714,8 @@ def _dynamics(x, rep, meter, lufs, tp, translate):
 
 
 def master(x, lufs=-11.0, tp=-1.0, mono_below=120.0, eq_strength=0.7, translate=0.5, report=None, target="beat",
-           genre=None, version=MASTER_VERSION, phone=True, max_low_boost=None, dynamics="normal", closed_runs=4):
+           genre=None, version=MASTER_VERSION, phone=True, max_low_boost=None, dynamics="normal",
+           closed_runs=CLOSED_RUNS, no_boost_hz=None):
     """version 1 reproduces the masters released before 2026-11-24 sample for sample; version 2 is the default.
     dynamics "keep" (opt-in per genre or strand, or --dynamics keep): no multiband peak riding, a light 1.5:1 glue
     and no soft clipper, only the true-peak limiter: for the acoustic genres, whose records move more (docs/agents/mastering.md
@@ -716,6 +732,8 @@ def master(x, lufs=-11.0, tp=-1.0, mono_below=120.0, eq_strength=0.7, translate=
     rep["settings"] = dict(target=target, lufs=lufs, tp=tp, eq=eq_strength, translate=translate, mono_below=mono_below)
     if max_low_boost is not None:
         rep["settings"]["max_low_boost_db"] = max_low_boost
+    if no_boost_hz:  # version 2 only: the window where the tonal EQ never boosts (game_loop: the effects' 2-5 kHz)
+        rep["settings"]["no_boost_hz"] = list(no_boost_hz)
     if target in PROVENANCE:
         rep["target_provenance"] = PROVENANCE[target]
     meter = pyln.Meter(SR)
@@ -755,7 +773,8 @@ def master(x, lufs=-11.0, tp=-1.0, mono_below=120.0, eq_strength=0.7, translate=
         rep["eq_db"] = {f"{int(f) if f >= 100 else f}": round(float(g), 1) for f, g in zip(THIRD, total) if abs(g) >= 0.5}
         y, pre = _dynamics(x, rep, meter, lufs, tp, translate)
     else:
-        y, pre = _master_v2(x, rep, meter, tgt, lufs, tp, translate, eq_strength, max_low_boost, closed_runs)
+        y, pre = _master_v2(x, rep, meter, tgt, lufs, tp, translate, eq_strength, max_low_boost, closed_runs,
+                            no_boost_hz)
 
     # 8. QC
     st = short_term_lufs(y, meter)
@@ -796,11 +815,12 @@ def master(x, lufs=-11.0, tp=-1.0, mono_below=120.0, eq_strength=0.7, translate=
     return y.astype(np.float32), rep
 
 
-# The trial master's closed EQ loop runs once instead of up to four times: the loop only trims the 1-16 kHz bands by
-# the residual over 1 dB, while the readings the mix needs come from the open-loop EQ (the low bands that sit at their
-# limit) and the limiter. Measured on track 028's premasters (2026-12-01, jazz settings): see docs/agents/mastering.md
-# "Trial master".
-TRIAL_CLOSED_RUNS = 1
+# The trial master runs the closed EQ loop to the end, as the master does (since 2026-12-11, retro 032 G6). From
+# 2026-12-01 it ran once, on the reading that the loop only trims the 1-16 kHz bands and the mix needs the open-loop EQ
+# and the limiter (measured on 028's jazz premasters); on 032 (game_loop) the loop's later runs pushed 4 kHz from
+# +3.4 dB to the +4.0 limit, so the one-run trial passed v020 and the master failed v021 master.eq_at_limit. With all
+# runs the trial's eq_db equals the master's: docs/agents/mastering.md "Trial master" (cost measured there).
+TRIAL_CLOSED_RUNS = CLOSED_RUNS
 
 
 def eq_at_limit(eq_db, version=MASTER_VERSION):
@@ -822,7 +842,7 @@ def trial(x, genre, strand=None, closed_runs=TRIAL_CLOSED_RUNS, **overrides):
     rep = {}
     y, rep = master(x, s["lufs"], s["tp"], s["mono_below"], s["eq"], s["translate"], rep, s["target"], genre,
                     MASTER_VERSION, phone=False, max_low_boost=s.get("max_low_boost_db"),
-                    dynamics=s.get("dynamics", "normal"), closed_runs=closed_runs)
+                    dynamics=s.get("dynamics", "normal"), closed_runs=closed_runs, no_boost_hz=s.get("no_boost_hz"))
     tr = (rep.get("limiter_gr_trace") or {}).get("gr_db") or []
     ph = phone_check(y.astype(np.float64), s["target"])   # the output only: the premaster is the mix's phone.top_end
     del y
@@ -1001,7 +1021,8 @@ def _run(a):
     print(f"genre {genre}: target {s['target']}, lufs {s['lufs']}, tp {s['tp']}, eq {s['eq']}, "
           f"translate {s['translate']}, mono below {s['mono_below']} Hz, master version {version}"
           + (f", strand {a.strand}" if a.strand else "") + f", dynamics {s.get('dynamics', 'normal')}"
-          + (f", low boosts capped at {s['max_low_boost_db']:+g} dB" if s.get("max_low_boost_db") is not None else ""))
+          + (f", low boosts capped at {s['max_low_boost_db']:+g} dB" if s.get("max_low_boost_db") is not None else "")
+          + (f", no boost at {s['no_boost_hz'][0]:g}-{s['no_boost_hz'][1]:g} Hz" if s.get("no_boost_hz") else ""))
     pv = PROVENANCE.get(s["target"])
     if pv:
         print(f"target {s['target']}: {pv.get('method')}; {pv.get('source')}"
@@ -1019,7 +1040,8 @@ def _run(a):
     if a.strand:
         rep["strand"] = a.strand
     y, rep = master(x, s["lufs"], s["tp"], s["mono_below"], s["eq"], s["translate"], rep, s["target"], genre, version,
-                    max_low_boost=s.get("max_low_boost_db"), dynamics=s.get("dynamics", "normal"))
+                    max_low_boost=s.get("max_low_boost_db"), dynamics=s.get("dynamics", "normal"),
+                    no_boost_hz=s.get("no_boost_hz"))
     if a.published:
         rep["settings_from"] = "master_published"
     rep.pop("_src", None)

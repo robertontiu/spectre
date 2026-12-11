@@ -1548,6 +1548,7 @@
       "translate": 0.2,
       "mono_below": 100.0,
       "max_low_boost_db": 0.0,
+      "no_boost_hz": [2000, 5000],
       "dynamics": "keep"
     },
     "target_source": "18 MusicBrainz releases of strategy-game and folk-scored fantasy role-playing soundtracks (data/catalogue_references.json albums.game_loop); AcousticBrainz low-level Bark bands (CC0)",
@@ -1595,6 +1596,7 @@
     "hand_tuned": [
       "lufs -16 (inside the measured range of the references, -17.1 to -13.5 for the middle half; chosen so a game never has to boost the asset)",
       "eq 0.4, translate 0.2, mono_below 100, max_low_boost_db 0",
+      "no_boost_hz 2000-5000: the window of mix.md R2 (spectrum.target_dev window_hz in engine/genres/game_loop/checks.json, the same bounds; tools/test_game_loop.py holds them equal): the mix leaves the effects' band at or under the target and the master never boosts it back (retro 032 G7)",
       "the length bounds 4:00-6:00 and the 4:40-5:20 aim (the tendency is sourced, the numbers are not)",
       "the tempo edge 76 and the preference for 80, 90, 96 or 100",
       "the section types, the change rate in bars, the dynamic span 2-6 LU, the melody's share of bars",

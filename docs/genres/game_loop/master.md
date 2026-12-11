@@ -6,12 +6,13 @@ Genre config for [docs/steps/master.md](../../steps/master.md). The settings are
 
 | `strand` | Target | LUFS | Other | Evidence |
 |---|---|---|---|---|
-| `folk_orchestral` (default) | `gameloop_ref` | -16 | true peak -1 dBTP, `eq` 0.4, `translate` 0.2, mono below 100 Hz, no low-end boost (`max_low_boost_db` 0), `dynamics` keep | 365 soundtrack tracks, est. -15.4 LUFS (middle half -17.1 to -13.8) [R M2]; 80 open-licensed tracks measured: -14.8 (-17.1 to -13.5), PLR 14.6, LRA 10.5 [R M1] |
+| `folk_orchestral` (default) | `gameloop_ref` | -16 | true peak -1 dBTP, `eq` 0.4, `translate` 0.2, mono below 100 Hz, no low-end boost (`max_low_boost_db` 0), no boost at 2-5 kHz (`no_boost_hz` 2000-5000), `dynamics` keep | 365 soundtrack tracks, est. -15.4 LUFS (middle half -17.1 to -13.8) [R M2]; 80 open-licensed tracks measured: -14.8 (-17.1 to -13.5), PLR 14.6, LRA 10.5 [R M1] |
 
 - **The level is a hand-over level, not a loudness target of the game.** The standard measures the game's whole mix (-24 LKFS on home systems, -18 on portable ones, over at least 30 minutes of play, true peak -1 dBTP) [V S8, excerpt]; the music bus is set by the game. -16 LUFS lies inside the measured range of shipped and released game music and at the top of the portable window, so the game always turns the asset down and never has to boost it. Hand-tuned inside measured bounds.
 - **True peak -1 dBTP** is the standard's ceiling [V S8, excerpt] and the engine's.
 - **`dynamics` keep**: the acoustic path (no multiband, a light glue, the limiter for the rare peak). The references keep a PLR of 13-17 dB [R M1].
 - **No low-end boost.** The target's low end comes from orchestral records; the music leaves the sub to the effects, so the master may cut toward the target below 200 Hz but not boost (hand-tuned).
+- **No boost in the effects' window, 2-5 kHz** (`no_boost_hz`, since 2026-12-11, retro 032 G7): the mix keeps 2-5 kHz at -6 to +1 dB of the target for the game's effects ([mix.md](mix.md) R2), and the closed EQ loop used to boost a premaster that sat under the target there back up to the +4 dB limit (032: 4 kHz at +4.0, `master.eq_at_limit` failed). The master may cut toward the target in that window but never boosts it; the band is the same as R2's `window_hz` (tools/test_game_loop.py holds them equal), and at this step `spectrum.target_dev` does not count deficits there. Hand-tuned: the window is R2's.
 - `eq`, `translate` and the mono point are hand-tuned. No level here has been validated by the owner's ear or in the owner's game.
 
 ## What is delivered

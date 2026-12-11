@@ -230,8 +230,9 @@ def trial_args(ctx):
 # The trial's cached JSON (.v2/checks/<ver>/trial_master/) is keyed by this version as well as the settings and the
 # render's identity (ctx.render_identity: a deleted and re-rendered version is another render): version
 # 2 (2026-12-02) added the phone check of the trial's output, so a version-1 trial on disk (no `phone`) is run again
-# instead of being read back and judged without it.
-TRIAL_VERSION = 2
+# instead of being read back and judged without it; version 3 (2026-12-11, retro 032 G6) runs the closed EQ loop to
+# the end, as the master does.
+TRIAL_VERSION = 3
 
 
 def trial_job(ctx, g, st, ov):

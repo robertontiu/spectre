@@ -214,6 +214,63 @@ def test_lag_late_entry():
     assert GL._lag(ref, late) == 100, "a 100-sample delay after a silent start is found"
 
 
+def _window_premaster(cut_db, bump_db, dur=16, seed=5, target="gameloop_ref"):
+    """A tone complex on `target` (12 partials per third octave), its 2-5 kHz third octaves `cut_db` under the curve and
+    its 630-800 Hz ones `bump_db` over it, with a slow swell (as tools/test_checks.py _window_premaster)."""
+    import master as MA
+    n = dur * SR
+    rng = np.random.default_rng(seed)
+    t = np.arange(n) / SR
+    body = np.zeros(n)
+    for f, g in zip(MA.THIRD, MA.target_curve(MA.THIRD, target)):
+        if f < 30 or f > 14000:
+            continue
+        d = (-cut_db if 2000 <= f <= 5000 else 0) + (bump_db if 600 <= f <= 850 else 0)
+        a = 10 ** ((g + d) / 20) / np.sqrt(12)
+        for fr in f * 2 ** rng.uniform(-1 / 6, 1 / 6, 12):
+            body += a * np.sin(2 * np.pi * fr * t + rng.uniform(0, 6.3))
+    x = body * (1 + 0.5 * np.sin(2 * np.pi * 0.25 * t))
+    x = x / np.abs(x).max() * 0.3
+    return np.stack([x, x * 0.9])
+
+
+def test_master_leaves_the_sfx_window():
+    """032 retro G7: mix.game_loop.R2 lets the premaster sit up to 6 dB under the target at 2-5 kHz (room for the
+    effects); the master's closed loop boosted it back, up to its +4 dB limit (v021 4 kHz +4.0). The genre's master
+    setting no_boost_hz (engine/genres.json) keeps the EQ from boosting there; it is R2's window. A premaster 4 dB
+    under the target at 2-5 kHz (630-800 Hz 6 dB over it, as 032) masters with no boost in the window and no band at
+    its limit."""
+    import master as MA
+    G = MA.load_genres()["game_loop"]["master"]
+    cfg = json.load(open(os.path.join(REPO, "engine", "genres", "game_loop", "checks.json")))
+    td = cfg["checks"]["spectrum.target_dev"][1]
+    assert G["no_boost_hz"] == td["window_hz"], (G["no_boost_hz"], td["window_hz"])  # agreed with mix.md R2
+    g, s = MA.resolve_settings("game_loop", strand="folk_orchestral")
+    t = MA.trial(_window_premaster(4, 6), g, "folk_orchestral")
+    lo, hi = s["no_boost_hz"]
+    win = {k: v for k, v in t["eq_db"].items() if lo <= float(k) <= hi}
+    assert all(v <= 0 for v in win.values()), t["eq_db"]
+    assert not t["eq_at_limit"], t["eq_db"]
+    assert t["settings"]["no_boost_hz"] == [lo, hi]
+    # the master step's top-end reading (spectrum.target_dev master_top) does not count the window's deficit
+    from checks import audio as AU
+
+    class C:
+        genre_cfg = {"master": G}
+
+        def master_report(self):
+            return {"top_end_max_abs_dev_db": 4.1, "settings": {"no_boost_hz": [lo, hi]},
+                    "top_end": {"1000": 0.3, "2500": -3.9, "4000": -4.1, "8000": 1.0}}
+    from checks import music as MU
+    saved = MU.release_settings
+    MU.release_settings = lambda ctx: ("game_loop", {"target": "gameloop_ref"})  # noqa: E731 (no layers here)
+    try:
+        r = AU.target_dev(C(), "master", {"master_top": True, "top_db": 2})
+    finally:
+        MU.release_settings = saved
+    assert not r["fail"] and r["value"] == 1.0, r
+
+
 if __name__ == "__main__":
     quick = "--quick" in sys.argv
     fails = 0
