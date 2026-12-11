@@ -2024,3 +2024,31 @@ def test_holistic_review_pack_carries_the_diff_and_worklist_not_every_layer():
     finally:
         s.close()
 
+
+def test_a_session_without_a_mix_layer_renders_role_eq_from_the_briefs_genre(capsys):
+    """Retro 032 G11: before Mix ran, the merged project had no `genre` (it came from the mix layer only), so the
+    flute's one-layer stack (`eq` "auto" by default) rendered without its role preset and studio warned. Until the
+    mix layer exists, the merge takes the engine genre of the brief's v2 genre (checks.json `engine_genre`)."""
+    import studio
+    layers = {"brief": {"genre": "game_loop", "proposed": {"bpm": 92, "key": "D dorian"}},
+              "palette": {"tracks": {"fl": {"layers": [{"inst": {"type": "piano"}, "role": "lead"}], "role": "lead"}}},
+              "melody": {"bpm": 92, "key": "D", "patterns": {"m": {"bars": 1, "fl": "0:D5:4 4:F5:4"}}},
+              "form": {"arrangement": [{"name": "a", "bars": 1, "play": ["m"]}]}}
+    P, _ = LY.merge(layers)
+    assert P.get("genre") == "game_loop"
+    assert LY.merge(dict(layers, mix={"genre": "jazz"}))[0]["genre"] == "jazz"     # the mix layer's own still wins
+    M, notes = LY.merge(dict(layers, mix={"tracks": {"fl": {"gain_db": -1}}}))   # a port of a genreless v1 project
+    assert "genre" not in M and any("mix: no `genre`" in n for n in notes), notes
+    assert LY.merge({k: v for k, v in layers.items() if k != "brief"})[0].get("genre") is None
+    seen = []
+    studio._WARNED.discard("eq-genre")
+    orig = studio._role_fx
+    studio._role_fx = lambda tr, role=None: seen.append(orig(tr, role)) or seen[-1]
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            studio.render(P, out_prefix=os.path.join(tmp, "g11"), quiet=True, quick_master=False)
+    finally:
+        studio._role_fx = orig
+    err = capsys.readouterr().err
+    assert "needs the project's \"genre\"" not in err, err
+    assert seen and seen[0], seen          # the stack layer's lead preset from the game_loop EQ map
