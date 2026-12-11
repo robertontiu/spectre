@@ -2052,3 +2052,33 @@ def test_a_session_without_a_mix_layer_renders_role_eq_from_the_briefs_genre(cap
     err = capsys.readouterr().err
     assert "needs the project's \"genre\"" not in err, err
     assert seen and seen[0], seen          # the stack layer's lead preset from the game_loop EQ map
+
+
+def test_validate_warns_when_no_render_matches_the_layers(capsys):
+    """Retro 032 G2: palette's re-run edited its layer after its last try, and step-end then failed clarity.role_empty,
+    ring.tone and phone.top_end with 'no render of the current layers'. validate (the step agent's last command) says
+    so and names `try`."""
+    cli = _cli()
+    s = _Sess()
+    try:
+        pdir = os.path.join(s.sdir, "project")
+        tempo, bass = cli._ctx(s.sdir)
+        P, _ = LY.merge(LY.read_layers(pdir), tempo_layer=tempo, bass=bass)
+        rd = os.path.join(s.sdir, "renders")
+        os.makedirs(rd, exist_ok=True)
+        json.dump(P, open(os.path.join(rd, "v001.project.json"), "w"))     # the try's render of these layers
+        json.dump({"sections": []}, open(os.path.join(rd, "v001.meta.json"), "w"))
+        open(os.path.join(rd, "v001.wav"), "wb").close()
+        assert cli.main(["validate", s.sdir]) == 0
+        assert "no render of the current layers" not in capsys.readouterr().out
+        m = json.load(open(os.path.join(pdir, "melody.json")))                 # an edit after the try
+        p = next(iter(m["patterns"]))
+        tr = next(t for t in m["patterns"][p] if t not in ("bars", "free"))
+        m["patterns"][p][tr] = "0:C5:4"
+        json.dump(m, open(os.path.join(pdir, "melody.json"), "w"))
+        assert cli.main(["validate", s.sdir]) == 0
+        out = capsys.readouterr().out
+        assert "warning: no render of the current layers (the newest, v001, is of earlier layers)" in out, out
+        assert "tools/v2.py try 001-test" in out
+    finally:
+        s.close()
