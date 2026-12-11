@@ -446,6 +446,36 @@ def test_review_rounds():
         s.close()
 
 
+def test_a_review_pass_drops_the_units_earlier_review_items():
+    """Retro 032 G5: mix failed two review rounds (its item went to open_items), re-ran on a request, recorded the
+    missing figure and passed review; the stale item still went on to the owner. A pass drops the unit's own
+    source-'review' items and nobody else's."""
+    s = _Sess()
+    try:
+        s.passes("brief")
+        QU.record_review(s.sdir, "brief", "fail", ["brief.general.R1: no feeling"])
+        s.passes("brief", by="review")
+        assert QU.record_review(s.sdir, "brief", "fail", ["brief.general.R1: still none"])["action"] == "move_on"
+        assert [o for o in s.Q()["open_items"] if o["unit"] == "brief" and o["source"] == "review"]
+        s.passes("palette")
+        s.reviewed()
+        Q = QU.load(s.sdir)
+        QU.add_open_item(Q, "palette", "palette.general.R1: another unit's item", "review", "round2")
+        QU.add_open_item(Q, "brief", "a ruling on the brief", "ruling", "R1")
+        QU.save(s.sdir, Q)
+        r = QU.request(s.sdir, "palette", "brief", "name the feeling", "the cast has nothing to serve")
+        assert r["status"] == "queued", r
+        s.passes("brief", by="palette")
+        r = QU.record_review(s.sdir, "brief", "pass")
+        assert r["action"] == "pass" and r["dropped"] == 1
+        left = s.Q()["open_items"]
+        assert not [o for o in left if o["unit"] == "brief" and o["source"] == "review"], left
+        assert any(o["unit"] == "palette" and o["source"] == "review" for o in left)
+        assert any(o["unit"] == "brief" and o["source"] == "ruling" for o in left)
+    finally:
+        s.close()
+
+
 def test_step_and_review_rounds_agree():
     """A step's round (step-begin, its pack) is the review round its run leads to, as the review pack numbers it
     (028: a Mix re-run requested by Master was "round 2" in its pack and "round 1 of 2" in its review). The unit's
@@ -1993,3 +2023,4 @@ def test_holistic_review_pack_carries_the_diff_and_worklist_not_every_layer():
         assert len(md) // 4 < 12000, len(md) // 4
     finally:
         s.close()
+

@@ -720,6 +720,11 @@ def record_review(sdir, unit, verdict, items=(), model=None, note=None, tokens_i
     out = {"unit": unit, "round": rv["round"], "verdict": verdict, "open_items": []}
     if verdict == "pass":
         out["action"] = "pass"
+        # a pass answers the unit's earlier review items: they stay with the reviewer's failed rounds in the
+        # scorecard, not in open_items (retro 032 G5: a fixed mix item went on to the owner after the pass)
+        keep = [i for i in Q["open_items"] if not (i.get("unit") == unit and i.get("source") == "review")]
+        out["dropped"] = len(Q["open_items"]) - len(keep)
+        Q["open_items"] = keep
     elif rv["round"] < rounds and room(Q, st, wf) >= 1:
         _item(Q, unit, "review_fix", f"review{rv['round']}", "fix the review's items: " + "; ".join(items),
               f"review round {rv['round']} failed")

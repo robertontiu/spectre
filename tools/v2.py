@@ -693,6 +693,8 @@ def cmd_review(a):
     print(f"review {r['unit']} round {r['round']}: {r['verdict']} -> {r['action']}")
     for o in r["open_items"]:
         print(f"  open item: {o['text']}")
+    if r.get("dropped"):
+        print(f"  dropped {r['dropped']} open review item(s) of earlier rounds: this pass answers them")
     if a.out:   # the next brief in the same call, as advance --out does (031 retro G12)
         sdir = _sess(a)
         nx = QU.next_action(sdir)
