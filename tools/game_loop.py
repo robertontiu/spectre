@@ -184,7 +184,8 @@ def main(argv=None):
     for k in ("loop.ogg", "loop.m4a"):
         v = J["files"][k]
         print(f"{k}: decoded {v['decoded_samples']} samples, lag {v['lag_samples']}, error {v['error_db']} dB, "
-              f"TP {v['true_peak_dbtp']} dBTP" + (f", priming {v['priming_samples']} samples without the edit list"
+              f"TP {v['true_peak_dbtp']} dBTP, encoder trim {v.get('encoder_trim_db', 0)} dB"
+              + (f", {v['priming_samples']} samples before the loop without the edit list"
                                                    if v.get("priming_samples") is not None else ""))
     print(_seam_lines(J["seam"], L))
     if J.get("stems"):

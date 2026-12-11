@@ -8,7 +8,7 @@
    "primary": "click_abs",
    "source": "the loop's own bar lines are the reference (the seam must look like one of them); short-term loudness per BS.1770 / EBU Tech 3341 (3 s); all margins hand-tuned (engine/gameloop.py SEAM_DEFAULTS)",
    "rules": [],
-   "what": "the loop export's wrap (last sample to first) against the loop's other bar lines: click score, 400 ms loudness step, 3 s short-term loudness, spectral flux up and down; the length equals the musical length in samples and the Ogg decodes sample-exactly",
+   "what": "the loop export's wrap (last sample to first) against the loop's other bar lines: click score, 400 ms loudness step, 3 s short-term loudness, spectral flux up and down; the length equals the musical length in samples, loop.ogg and loop.m4a decode sample-exactly and at or under the ceiling, and every stem's WAV has the loop's length and its Ogg decodes sample-exactly and under the ceiling (named when not; since 2026-12-11, retro 032 G8); reports the stems' sum against the loop",
    "genre_check": true
   }
  }

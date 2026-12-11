@@ -403,34 +403,202 @@ def _lag(ref, dec, max_lag=4096):
     return int(np.argmax(c) - max_lag)
 
 
-def verify_decoded(path, ref, extra=()):
-    """Decode `path` as a player would and compare it with the loop: samples, lag, error level, true peak."""
+def verify_decoded(path, ref, extra=(), raw=False):
+    """Decode `path` as a player would and compare it with the loop: samples, lag, error level, true peak (read
+    cyclically, as played on repeat). `raw`: also the unrounded true peak (`_tp`, for the encoder trim)."""
     dec = _decode(path, extra)
     lag = _lag(ref, dec)
     n = min(ref.shape[1], dec.shape[1] - max(lag, 0))
     d = dec[:, max(lag, 0):max(lag, 0) + n] - ref[:, :n] if lag >= 0 else None
     err = (round(float(10 * np.log10(np.mean(d ** 2) / (np.mean(ref[:, :n] ** 2) + 1e-20) + 1e-20)), 1)
            if d is not None else None)
-    return {"decoded_samples": int(dec.shape[1]), "lag_samples": lag,
-            "exact_length": bool(dec.shape[1] == ref.shape[1] and lag == 0), "error_db": err,
-            "true_peak_dbtp": round(true_peak_db(np.concatenate([dec[:, -4096:], dec, dec[:, :4096]], 1)), 2)}
-
-
-def encode_ogg(wav, out, quality=8):
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "libvorbis", "-q:a", str(quality), out],
-                   check=True)
+    tp = true_peak_db(np.concatenate([dec[:, -4096:], dec, dec[:, :4096]], 1))
+    out = {"decoded_samples": int(dec.shape[1]), "lag_samples": lag,
+           "exact_length": bool(dec.shape[1] == ref.shape[1] and lag == 0), "error_db": err,
+           "true_peak_dbtp": round(tp, 2)}
+    if raw:
+        out["_tp"] = tp
     return out
 
 
-def encode_m4a(wav, out, kbps=256):
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "aac", "-b:a", f"{kbps}k",
-                    "-movflags", "+faststart", out], check=True)
+# Lossy encoding adds peaks (032: loop.wav at -1.09 dBTP, loop.ogg -0.99, loop.m4a -0.91 decoded). Each format's
+# encoder input is turned down until its decoded loop reads at least CODEC_MARGIN_DB under the master's ceiling (the
+# MP3 rule of engine/master.py: MP3_MARGIN_DB, MP3_MAX_TRIM_DB, at most CODEC_TRIES encodes). The trims are per format
+# (ffmpeg's AAC overshoots far more than Vorbis on a limited mix: a trap test loop needed 0.43 dB for the Ogg and
+# 0.91 for the M4A); the intro's and the stems' Oggs take the loop's Ogg trim, so the stems' Oggs still sum to the
+# loop's Ogg. The WAVs are untouched. Retro 032 G9.
+CODEC_MARGIN_DB = 0.05
+CODEC_MAX_TRIM_DB = 1.0
+CODEC_TRIES = 4
+
+
+def _encoder_input(x, out, trim_db):
+    """A float WAV of `x` turned down by `trim_db` next to `out` (the encoder's input; deleted after)."""
+    tmp = os.path.join(os.path.dirname(out) or ".", "." + os.path.basename(out) + ".in.wav")
+    write_wav(tmp, np.asarray(x) * 10 ** (-trim_db / 20), subtype="FLOAT")
+    return tmp
+
+
+def encode_ogg(x, out, trim_db=0.0, quality=8):
+    """Ogg Vorbis of the (2, n) array `x`, its encoder input turned down by `trim_db`."""
+    tmp = _encoder_input(x, out, trim_db)
+    try:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-c:a", "libvorbis", "-q:a", str(quality),
+                        out], check=True)
+    finally:
+        os.remove(tmp)
     return out
+
+
+AAC_FRAME = 1024
+M4A_LEAD_FRAMES = 2  # hand-tuned [H]: frames of cyclic pre-roll before the loop, beyond the alignment
+
+
+def encode_m4a(x, out, trim_db=0.0, kbps=256):
+    """AAC-LC in MP4 of the loop `x` ((2, L)) that decodes to exactly L samples (retro 032 G10).
+
+    AAC decodes in whole frames of 1024 samples and ffmpeg's encoder adds 1024 samples of priming; the MP4 edit list
+    tells a player to skip the priming and where to stop, but ffmpeg's muxer writes it in the movie timescale (1000
+    by default: the end is inexact) and ffmpeg's decoder honours the start of an edit, not its end, so the file
+    decoded 122 samples long on 032 (the last frame's padding). So: the encoder's input is the loop's own last
+    p = (-L) mod 1024 samples followed by the loop (a cyclic pre-roll, so priming + pre-roll + loop fills whole
+    frames and the loop ends on a frame boundary), the movie timescale is the sample rate, and the edit list is
+    set to start at media time 1024 + p and last L samples. The pre-roll is M4A_LEAD_FRAMES frames longer still,
+    its first frame faded in: the encoder's first frames after silence overshoot (a trap loop starting on a kick
+    decoded at +0.03 dBTP from a -1.09 dBTP WAV turned down 1 dB, the peak in its first 400
+    samples), and they now fall in the part
+    the edit list skips. Returns the edit list written."""
+    x = np.asarray(x)
+    L = x.shape[1]
+    p = (-L) % AAC_FRAME + M4A_LEAD_FRAMES * AAC_FRAME
+    pre = x[:, np.arange(L - p, L) % L].copy()  # the loop's own last p samples (tiled when the loop is shorter)
+    pre[:, :AAC_FRAME] *= 0.5 - 0.5 * np.cos(np.pi * np.arange(AAC_FRAME) / AAC_FRAME)
+    xin = np.concatenate([pre, x], 1)
+    tmp = _encoder_input(xin, out, trim_db)
+    try:
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-c:a", "aac", "-b:a", f"{kbps}k",
+                        "-movie_timescale", str(SR), "-movflags", "+faststart", out], check=True)
+    finally:
+        os.remove(tmp)
+    return mp4_set_edit(out, L, p)
+
+
+_MP4_CONTAINERS = {b"moov", b"trak", b"edts", b"mdia", b"minf", b"stbl"}
+
+
+def _mp4_boxes(d, off, end):
+    """(type, offset, header size, size) of every box under [off, end), descending into the containers."""
+    while off + 8 <= end:
+        size, typ = int.from_bytes(d[off:off + 4], "big"), bytes(d[off + 4:off + 8])
+        hdr = 8
+        if size == 1:
+            size, hdr = int.from_bytes(d[off + 8:off + 16], "big"), 16
+        elif size == 0:
+            size = end - off
+        if size < hdr:
+            raise ValueError(f"MP4: bad box size at {off}")
+        yield typ, off, hdr, size
+        if typ in _MP4_CONTAINERS:
+            yield from _mp4_boxes(d, off + hdr, off + size)
+        off += size
+
+
+def mp4_set_edit(path, n, preroll):
+    """Set the one-track MP4's edit list to play `n` samples from media time (its priming) + `preroll`, and the
+    movie and track durations to `n` (the movie timescale must be the sample rate). In place, same size."""
+    d = bytearray(open(path, "rb").read())
+    boxes = list(_mp4_boxes(d, 0, len(d)))
+    ts = None
+    for typ, off, hdr, size in boxes:
+        if typ == b"mvhd":
+            b = off + hdr
+            if d[b] == 1:
+                ts = int.from_bytes(d[b + 20:b + 24], "big")
+                d[b + 24:b + 32] = n.to_bytes(8, "big")
+            else:
+                ts = int.from_bytes(d[b + 12:b + 16], "big")
+                d[b + 16:b + 20] = n.to_bytes(4, "big")
+    if ts != SR:
+        raise ValueError(f"MP4 movie timescale {ts}, not {SR}: the edit list cannot be sample-exact")
+    elst = [(off, hdr) for typ, off, hdr, size in boxes if typ == b"elst"]
+    if len(elst) != 1:
+        raise ValueError(f"MP4: {len(elst)} edit lists, expected one")
+    off, hdr = elst[0]
+    b = off + hdr
+    ver, count = d[b], int.from_bytes(d[b + 4:b + 8], "big")
+    if count != 1:
+        raise ValueError(f"MP4: the edit list has {count} entries, expected one")
+    w = 8 if ver == 1 else 4
+    e = b + 8
+    media_time = int.from_bytes(d[e + w:e + 2 * w], "big", signed=True) + preroll
+    d[e:e + w] = n.to_bytes(w, "big")
+    d[e + w:e + 2 * w] = media_time.to_bytes(w, "big", signed=True)
+    for typ, off, hdr, size in boxes:
+        if typ == b"tkhd":
+            b = off + hdr
+            if d[b] == 1:
+                d[b + 28:b + 36] = n.to_bytes(8, "big")
+            else:
+                d[b + 20:b + 24] = n.to_bytes(4, "big")
+    tmp = os.path.join(os.path.dirname(path) or ".", "." + os.path.basename(path) + ".tmp")
+    with open(tmp, "wb") as f:
+        f.write(d)
+    os.replace(tmp, path)
+    return {"media_time": media_time, "duration": n, "timescale": SR, "pre_roll_samples": preroll}
+
+
+def encode_trimmed(x, path, enc, ceiling, log=print):
+    """Encode `x` with `enc` (encode_ogg, encode_m4a) to `path`, its input trimmed until the decoded file reads at
+    least CODEC_MARGIN_DB under `ceiling` dBTP (at most CODEC_MAX_TRIM_DB, CODEC_TRIES encodes; the rule of
+    engine/master.py encode_mp3). Returns (verify_decoded report with encoder_trim_db and encodes, the encoder's
+    return value)."""
+    from master import mp3_next_trim
+    trim, nxt, runs = 0.0, 0.0, 0
+    for _ in range(CODEC_TRIES):
+        trim = nxt
+        runs += 1
+        ret = enc(x, path, trim)
+        v = verify_decoded(path, x * 10 ** (-trim / 20), raw=True)
+        tp = v.pop("_tp")
+        nxt = mp3_next_trim(tp, trim, ceiling, CODEC_MARGIN_DB, CODEC_MAX_TRIM_DB)
+        if nxt is None:
+            break
+    if trim:
+        log(f"{os.path.basename(path)}: encoder input trimmed {trim:.3f} dB, decoded peak {tp:.2f} dBTP "
+            f"(ceiling {ceiling})")
+    return dict(v, encoder_trim_db=round(trim, 3), encodes=runs), ret
+
+
+def encode_loop(loop, out, ceiling, log=print):
+    """loop.ogg and loop.m4a of `loop`, each format's encoder input trimmed until its decoded file reads at least
+    CODEC_MARGIN_DB under `ceiling` dBTP (encode_trimmed). Returns (files report, codec report); the Ogg's trim is
+    the one the intro's and the stems' Oggs take."""
+    vo, _ = encode_trimmed(loop, os.path.join(out, "loop.ogg"), encode_ogg, ceiling, log)
+    vm, edit = encode_trimmed(loop, os.path.join(out, "loop.m4a"), encode_m4a, ceiling, log)
+    tm = vm["encoder_trim_db"]
+    ok = vo["true_peak_dbtp"] <= ceiling and vm["true_peak_dbtp"] <= ceiling
+    codec = {"ceiling_dbtp": ceiling, "margin_db": CODEC_MARGIN_DB,
+             "trim_db": {"ogg": vo["encoder_trim_db"], "m4a": tm}, "ok": bool(ok),
+             "note": "lossy encoding adds peaks (032: WAV -1.09, Ogg -0.99, M4A -0.91 dBTP decoded): each format's "
+                     "encoder input is turned down until its decoded loop reads at least margin_db under the "
+                     "ceiling; the intro's and the stems' Oggs take the Ogg's trim, so the stems' Oggs sum to the "
+                     "loop's Ogg; the WAVs are untouched (each file's error_db is against its trimmed input)"}
+    files = {"loop.ogg": dict(vo, format="Ogg Vorbis q8 (libvorbis)"),
+             "loop.m4a": dict(vm, format="AAC-LC 256 kbps in MP4", edit_list=edit,
+                              **(m4a_priming(os.path.join(out, "loop.m4a"), loop * 10 ** (-tm / 20)) or {}),
+                              note="AAC decodes in frames of 1024 samples after 1024 of encoder priming: the stream "
+                                   "holds the priming, then a cyclic pre-roll of the loop's own last "
+                                   "pre_roll_samples (so the loop ends on a frame line), then the loop; the MP4 edit "
+                                   "list (media_time, duration, in samples) skips the first two and stops at "
+                                   "length_samples, so a player that honours it decodes exactly the loop (checked "
+                                   "here with ffmpeg). One that ignores the edit list plays priming_samples first "
+                                   "and loops late: prefer the Ogg or the WAV where the player is unknown")}
+    return files, codec
 
 
 def m4a_priming(path, ref):
-    """The AAC encoder delay: the lag of the stream decoded without its edit list (what a player that ignores the
-    MP4 edit list plays before the music)."""
+    """What a player that ignores the MP4 edit list plays before the loop: the lag of the stream decoded without it
+    (the encoder's 1024 samples of priming plus encode_m4a's cyclic pre-roll)."""
     try:
         dec = _decode(path, ["-ignore_editlist", "1"])
     except subprocess.CalledProcessError:
@@ -598,25 +766,29 @@ def export(P, out, release=None, overrides=None, layers=None, loop_from=None, st
     if const and abs(bar_exact - round(bar_exact)) >= 1e-6:
         J["warnings"].append(f"a bar is {bar_exact:.4f} samples at {bpm:g} bpm: bar lines are rounded to the nearest "
                              "sample (a tempo where 10,584,000 / bpm is whole makes them exact)")
-    # the formats
-    for name, enc in (("loop.ogg", encode_ogg), ("loop.m4a", encode_m4a)):
-        files[name] = enc(files["loop.wav"], os.path.join(out, name))
+    # the formats: one encoder trim for every lossy file, set on the loop (retro 032 G9)
+    enc_files, codec = encode_loop(loop, out, s["tp"], log)
+    J["codec"] = codec
+    J["files"] = {"loop.wav": {"format": "WAV PCM 24-bit", "samples": L}, **enc_files}
     if intro is not None:
-        files["intro.ogg"] = encode_ogg(files["intro.wav"], os.path.join(out, "intro.ogg"))
-    J["files"] = {"loop.wav": {"format": "WAV PCM 24-bit", "samples": L},
-                  "loop.ogg": dict(verify_decoded(files["loop.ogg"], loop), format="Ogg Vorbis q8 (libvorbis)"),
-                  "loop.m4a": dict(verify_decoded(files["loop.m4a"], loop), format="AAC-LC 256 kbps in MP4",
-                                   **(m4a_priming(files["loop.m4a"], loop) or {}),
-                                   note="AAC frames start with encoder priming (usually 1024 samples) that the MP4 "
-                                        "edit list removes; a player that ignores the edit list plays it first and "
-                                        "loops late: prefer the Ogg (or the WAV) for gapless looping")}
-    if not J["files"]["loop.ogg"]["exact_length"]:
-        J["warnings"].append("the decoded Ogg is not sample-exact against the WAV: "
-                             f"{J['files']['loop.ogg']['decoded_samples']} samples, lag {J['files']['loop.ogg']['lag_samples']}")
+        files["intro.ogg"] = encode_ogg(intro, os.path.join(out, "intro.ogg"), codec["trim_db"]["ogg"])
+        vi = verify_decoded(files["intro.ogg"], intro * 10 ** (-codec["trim_db"]["ogg"] / 20))
+        J["files"]["intro.wav"] = {"format": "WAV PCM 24-bit", "samples": I}
+        J["files"]["intro.ogg"] = dict(vi, format="Ogg Vorbis q8 (libvorbis)", encoder_trim_db=codec["trim_db"]["ogg"])
+    for k in ("loop.ogg", "loop.m4a"):
+        v = J["files"][k]
+        if not v["exact_length"]:
+            J["warnings"].append(f"the decoded {k[5:].upper()} is not sample-exact against the WAV: "
+                                 f"{v['decoded_samples']} samples, lag {v['lag_samples']}")
+    if not codec["ok"]:
+        J["warnings"].append("a decoded loop is over the ceiling after the largest encoder trim: " + ", ".join(
+            f"{k} {J['files'][k]['true_peak_dbtp']} dBTP (trim {J['files'][k]['encoder_trim_db']} dB)"
+            for k in ("loop.ogg", "loop.m4a")) + f"; ceiling {codec['ceiling_dbtp']} dBTP")
     # the stems
     if stems and layers != {}:
         lmap = layer_tracks(P, layers if layers else default_layers(P))
-        J["stems"] = export_stems(P2, pre, y, S, L, s, lmap, out, C, wait, log, loop, (wa, wb))
+        J["stems"] = export_stems(P2, pre, y, S, L, s, lmap, out, C, wait, log, loop, (wa, wb),
+                                  codec["trim_db"]["ogg"])
         sv = J["stems"]["sum_vs_loop"]
         if sv["untrimmed_residual_db"] > -12:  # hand-tuned [H]: the master's dynamics alone stayed near -18 dB
             J["warnings"].append(f"the stems' untrimmed sum is {sv['untrimmed_residual_db']} dB from the loop: the "
@@ -635,8 +807,9 @@ def export(P, out, release=None, overrides=None, layers=None, loop_from=None, st
     return J
 
 
-def export_stems(P2, pre_full, y, S, L, s, lmap, out, C, wait, log, loop, fades):
-    """Render each layer through the two-cycle timeline, apply the master's static part, cut, write wav + ogg."""
+def export_stems(P2, pre_full, y, S, L, s, lmap, out, C, wait, log, loop, fades, codec_trim=0.0):
+    """Render each layer through the two-cycle timeline, apply the master's static part, cut, write wav + ogg (the
+    Ogg's encoder input turned down by the loop's `codec_trim`, encode_loop)."""
     import master as M
     clean_full = master_cleanup(pre_full, s["mono_below"])
     G = static_master_eq(clean_full, y, S, L)
@@ -666,11 +839,14 @@ def export_stems(P2, pre_full, y, S, L, s, lmap, out, C, wait, log, loop, fades)
         z = z * g
         stems[lname] = z
         wav = write_wav(os.path.join(out, f"stem_{_safe(lname)}.wav"), z)
-        ogg = encode_ogg(wav, os.path.join(out, f"stem_{_safe(lname)}.ogg"))
+        ogg = encode_ogg(z, os.path.join(out, f"stem_{_safe(lname)}.ogg"), codec_trim)
         rep["layers"][lname] = {"tracks": lmap[lname], "files": [os.path.basename(wav), os.path.basename(ogg)],
+                                "samples": int(z.shape[1]),
                                 "loudness": loop_loudness(z) if np.any(z) else None,
-                                "ogg": {k: v for k, v in verify_decoded(ogg, z).items()
-                                        if k in ("decoded_samples", "lag_samples", "exact_length")} if np.any(z) else None}
+                                "ogg": dict({k: v for k, v in verify_decoded(ogg, z * 10 ** (-codec_trim / 20)).items()
+                                             if k in ("decoded_samples", "lag_samples", "exact_length",
+                                                      "true_peak_dbtp")}, encoder_trim_db=codec_trim)
+                                if np.any(z) else None}
     total = total * g
     res = total - loop
     lev = lambda x: 10 * np.log10(np.mean(x ** 2) + 1e-20)  # noqa: E731

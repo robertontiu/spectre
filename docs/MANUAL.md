@@ -590,10 +590,24 @@ A game cue loops seamlessly on repeat, under sound effects, and the game may add
   (90, 96, 98, 100, 105, 112, 120, 126 ...) makes every bar a whole number of samples; otherwise bar lines are
   rounded to the nearest sample and loop.json warns. The engine's bar is 4/4: a declared other metre is refused.
 - **Outputs** (default `<session>/exports/loop/<vNNN>/`, out of git with the session): `loop.wav` (44.1 kHz, 24-bit),
-  `loop.ogg` (Vorbis q8, checked sample-exact after decoding), `loop.m4a` (AAC 256 kbps: its 1024-sample encoder
-  priming is removed only by the MP4 edit list, so prefer the Ogg or WAV for gapless looping), `stem_<layer>.wav/.ogg`,
-  `loop.json` (sample rate, length in samples, bpm, bars, beats per bar, bar length in samples, every bar line, the
-  sections, loudness and true peak of the loop as played on repeat, the seam, the master, the stems). No MP3.
+  `loop.ogg` (Vorbis q8, checked sample-exact after decoding), `loop.m4a` (AAC 256 kbps, sample-exact since
+  2026-12-11 for a player that honours the MP4 edit list: see below), `stem_<layer>.wav/.ogg`, `loop.json` (sample
+  rate, length in samples, bpm, bars, beats per bar, bar length in samples, every bar line, the sections, loudness
+  and true peak of the loop as played on repeat, the seam, the master, the codec trims, the stems). No MP3.
+- **Encoded files under the ceiling** (since 2026-12-11, retro 032 G9: 032's loop.ogg decoded at -0.99 dBTP and
+  loop.m4a at -0.91 from a -1.09 dBTP WAV): each format's encoder input is turned down until its decoded loop reads
+  at least 0.05 dB under the master's ceiling (the master's MP3 rule: at most 1 dB, 4 encodes); the intro's and the
+  stems' Oggs take the loop's Ogg trim. `loop.json` "codec" (`trim_db` per format, `ok`) and each file's
+  `encoder_trim_db` and decoded `true_peak_dbtp` record it; the WAVs are untouched. ffmpeg's AAC overshoots more
+  than Vorbis on a limited mix (a trap test loop: Ogg 0.43 dB, M4A 0.91 dB).
+- **The M4A loops sample-exactly** (since 2026-12-11, retro 032 G10: it decoded 122 samples long, the last AAC
+  frame's padding, because ffmpeg honours an edit list's start and not its end): the stream holds the encoder's
+  1024 samples of priming, then a pre-roll of the loop's own last samples (enough to end the loop on a 1024-sample
+  frame line, plus two frames, the first faded in, where the encoder's start-up overshoot falls), then the loop; the
+  movie timescale is the sample rate and the edit list starts after the pre-roll and lasts exactly
+  `length_samples` (`files["loop.m4a"].edit_list`). Decoded with ffmpeg it is the loop at lag 0. A player that
+  ignores the edit list plays `priming_samples` (1024 + the pre-roll) first, so prefer the Ogg or WAV where the
+  player is unknown.
 - **Stems:** the layer map is `{layer: [track or bus, ...]}` (`--layers` file, or `mix.marks.loop_layers`; default:
   one per top-level bus, then per role; `"(fx)"` names the transitions; unlisted tracks go to `other`). Each layer
   renders through the same two-cycle timeline with `studio.render(keep=...)` (the other tracks still render and key
@@ -606,8 +620,12 @@ A game cue loops seamlessly on repeat, under sound effects, and the game may add
   the master step in its checks.json) reads the export of the render that matches the layers and holds the wrap
   against the loop's other bar lines: click score (the second difference at the line over its 10 ms RMS), 400 ms
   loudness step, 3 s short-term loudness, spectral flux up and down (something cut off shows as flux down). The
-  margins are hand-tuned (engine/gameloop.py SEAM_DEFAULTS); the length and the Ogg's exactness are checked too.
-  tools/test_game_loop.py: good loops pass, a click, cut tails and a step fail, and an end-to-end export.
+  margins are hand-tuned (engine/gameloop.py SEAM_DEFAULTS). It also fails on the loop's length, on `loop.ogg` or
+  `loop.m4a` not decoding sample-exactly or decoding over the ceiling, and (since 2026-12-11, retro 032 G8: a stem's
+  Ogg marked not exact passed) on any stem whose WAV is missing or not the loop's length or whose Ogg is missing,
+  not exact or over the ceiling, naming the stem; it reports `stems.sum_vs_loop` (result `stems_sum_vs_loop` and
+  the note). tools/test_game_loop.py: good loops pass, a click, cut tails, a step and an inexact stem fail, the
+  codec trims and the M4A's length, and an end-to-end export.
 - **What the project provides:** a form whose body loops (the last section leads back to the first: no ending,
   tape stop or fade; the tempo at the end equal to the start), the body's bar count chosen for the loop length,
   and an intro only when the game plays one; free-running patterns whose length divides the body.

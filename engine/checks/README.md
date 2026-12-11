@@ -21,7 +21,7 @@ docs/MANUAL.md "Checks"; the rules each check serves are in docs/steps/*.md and 
 | `holistic.py` | the holistic pass: change budget and change causes against the step-begin snapshot |
 | `genre.py` | the ids genre docs add (off in base, switched on by the genre's checks.json) |
 | `genre_<group>.py` + `base.d/<group>.json` | more genre ids, one module and one base fragment per genre group (imported and merged in name order; a fragment only adds ids) |
-| `genre_loopseam.py` + `base.d/loopseam.json` | `master.loop_seam`: the game-loop export's seam (engine/gameloop.py; docs/MANUAL.md "Game loops"), off in the base, any genre may switch it on |
+| `genre_loopseam.py` + `base.d/loopseam.json` | `master.loop_seam`: the game-loop export's seam, the encoded loops' length and true peak, every stem's length and Ogg (engine/gameloop.py; docs/MANUAL.md "Game loops"), off in the base, any genre may switch it on |
 | `views.py` | per-step views: a numeric JSON and a PNG per view |
 
 Tests: `tools/test_checks.py` (synthetic fixtures). Lint of the docs against this registry: `tools/docs_lint.py`.
