@@ -320,5 +320,22 @@
       "strings": {"hp": [100, 120], "cut": [[200, 400]], "own": [[1500, 2500]]},
       "keys": {"hp": [100, 120], "cut": [[200, 400]], "own": [[1500, 2500]]}
     }
+  },
+  "game_loop": {
+    "source": "docs/genres/game_loop/mix.md 'EQ map': the chamberscore, cinematic and joc maps for the orchestral, plucked and percussion rows (iZotope, Beat Kitchen, Thinkspace, epicomposer 2026 as cited there), narrowed for music that plays under sound effects: no row owns 2-5 kHz (the band left to effects and UI: docs/genres/game_loop/README.md 'Mixing under sound effects'). All rows hand-tuned [H]; light moves, orchestration first",
+    "tolerance_db": 9,
+    "core": ["pluck|keys", "low-strings|pad|strings", "perc|kick"],
+    "roles": {
+      "low-strings": {"hp": [35, 45], "cut": [[200, 400]], "own": [[60, 200]]},
+      "strings": {"hp": [120, 200], "cut": [[2000, 5000]], "own": [[300, 1200]]},
+      "pluck": {"hp": [80, 120], "cut": [[200, 400]], "own": [[600, 1800]]},
+      "lead": {"hp": [200, 300], "cut": [[2500, 4500]], "own": [[700, 2000]]},
+      "choir": {"hp": [150, 250], "cut": [[200, 400], [2000, 5000]], "own": [[400, 1200]]},
+      "pad": {"hp": [150, 250], "cut": [[200, 500]], "own": [[400, 1200]]},
+      "kick": {"hp": [35, 45], "cut": [[250, 500]], "own": [[60, 120]]},
+      "perc": {"hp": [80, 120], "cut": [[2500, 5000]], "own": [[150, 400]]},
+      "hats": {"hp": [300, 600], "cut": [[2500, 5000]], "own": [[6000, 10000]]},
+      "return": {"hp": [200, 300], "lp": [6000, 9000], "cut": [[300, 600]]}
+    }
   }
 }

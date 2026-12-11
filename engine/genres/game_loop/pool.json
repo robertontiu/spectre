@@ -1,0 +1,29 @@
+{
+ "genre": "game_loop",
+ "_about": "The game_loop pool, strand folk_orchestral (docs/genres/game_loop/palette.md; librarian run 2026-12-11, the numbers are each library's `bank.ratings` in engine/third_party.json). A role's `def` is a sampled bank instrument where the librarian rated one positive by measurement (docs/V2.md 8.4), with the own synth as `fallback`; the other roles are own synths. One exception, stated: `frame_drum` plays a library rated weak, because no own frame drum exists and the brief's strand names the instrument (see `wanted`). The wordless choir is an instrument (an own synthesised voice, no words). The hall is the engine's `hall` return (no concert hall in the Aachen AIR database).",
+ "instruments": [
+  {"role": "harp", "def": "harp.vcsl", "fallback": "synth.pluck"},
+  {"role": "hammered_dulcimer", "def": "dulcimer.msgeneral", "fallback": "synth.cimbalom"},
+  {"role": "strings_low", "def": "strings.cellos.vsco", "fallback": "synth.strings"},
+  {"role": "contrabass", "def": "contrabass.vsco", "fallback": "synth.cello"},
+  {"role": "strings", "def": "strings.ensemble.vsco", "fallback": "synth.strings"},
+  {"role": "wooden_flute", "def": "synth.nai"},
+  {"role": "flute", "def": "flute.vsco", "fallback": "synth.woodwind", "override": {"synth": {"instrument": "flute"}}},
+  {"role": "choir_pad", "def": "synth.choir"},
+  {"role": "choir_line", "def": "synth.vox2choir"},
+  {"role": "pad", "def": "synth.pad"},
+  {"role": "frame_drum", "def": "perc.framedrum.vcsl"},
+  {"role": "shaker", "def": "perc.shaker.vcsl", "fallback": "synth.shakerkit"},
+  {"role": "taiko", "def": "synth.taiko"},
+  {"role": "bass_drum", "def": "perc.bassdrum.vcsl"},
+  {"role": "timpani", "def": "synth.timpani"}
+ ],
+ "wanted": [
+  {"role": "hammered_dulcimer", "why": "weak", "note": "the role plays the General MIDI dulcimer of musescore_general (dulcimer.msgeneral, MIT), rated positive by measurement against 11 recorded notes of a hammered dulcimer (1/3-octave distance 2.81 dB, the own `cimbalom` 15.51; decay -24.8 dB/s against the references' -27.0, the own synth -5.4; the blind phrase 4.67 against 9.42 dB), but it is a GM patch: one layer, no dynamics beyond level, no hammer rolls, no damping. A real multisample exists and was not staged: the Freesound pack 'Multi-sampled Hammered Dulcimer' by iternetcone (pack 19445, CC BY 4.0, verified on the sound pages): 11 single notes C4-D5 in one dynamic, 0.9-2.9 s with cut tails, and four scale and glissando takes. freesound.org is reachable, but the original files need a logged-in Freesound account (the download link answers 403 without one); only the lossy previews are public, and those were used as analysis references only. By content it would rate weak as a library (one octave, one dynamic, cut tails). Searched 2026-12-11 and not found under an allowed licence: VCSL (CC0; has a psaltery and a dan tranh, no hammered dulcimer), VSCO 2 CE, FreePats, Karoryfer, the sfzinstruments index; Pianobook's dulcimers are under its EULA, Spitfire LABS and Splice under their own terms (librarian, 2026-12-11)"},
+  {"role": "frame_drum", "why": "weak", "note": "vcsl's frame drums (perc.framedrum.vcsl, CC0: two drums, stick, muted and hand strokes) measured 2026-12-11 against 16 one-shots of one frame drum (Freesound pack 19602 by cabled_mess, CC0, previews, analysis only): the large drum's stick hit 9.22 dB (the rule for an instrument with no own synth asks for 6), attack 0.010 s against 0.015 s (passes); the small drum 13.89 dB; the hand strokes 17.7-20.5 dB with a slow rise. Rated weak, not negative: one reference drum of unknown size. The pool plays it all the same: there is no own frame drum, and a toba or a darbuka synth is a different instrument. Prefer the stick and muted strokes; the hand strokes have one soft sample each. A positive-rated frame drum (or an own model) is wanted"},
+  {"role": "wooden_flute", "why": "weak", "note": "the role plays the own `nai` (the breath-and-pipe model the folk pools use for fluier, sopilka and stabule). vcsl's recorders (recorder.soprano/alto/tenor.vcsl, CC0) were rated weak to negative for those roles on 2026-12-01: 9.05-12.66 dB from the FreePats wooden recorder references against the own wind model's 8.43-9.91, and a 0.29 s rise against the references' 0.02 s. The concert flute (flute.vsco, rated positive as a flute) is the pool's second colour: a metal flute, not a wooden one. No tin whistle, wooden flute or ocarina library was rated; vcsl's ocarinas are in the bank as test definitions only"},
+  {"role": "choir_pad", "why": "weak", "note": "the own `choir` (a synthesised wordless pad) and `vox2choir` (a wordless line) play the role. musescore_general's choir aahs and voice oohs (choir.aahs.msgeneral, choir.oohs.msgeneral, MIT) are rated weak (set by hand 2026-12-01: a GM pad of one looped layer, not measured: no legal recording of a choir at hand) and are not in this pool. No sampled choir under an allowed licence was found by the librarian research (docs/v2/instrument-research.md)"},
+  {"role": "taiko", "why": "missing", "note": "no taiko or large-drum ensemble samples under an allowed licence (docs/v2/instrument-research.md: taiko ensembles stay on the own synth). The own `taiko` is hand-tuned (no recordings to fit). vcsl's concert bass drum (perc.bassdrum.vcsl, rated positive as a bass drum) is the pool's sampled low drum for soft strokes; vcsl's timpani could not be measured (no independent reference), so the own `timpani` stays"},
+  {"role": "hall_reverb", "why": "weak", "note": "the engine's `hall` return stays the room: the Aachen AIR database (MIT, in the bank) has no concert hall (a lecture room of 0.84 s and a former church of 3.4 s are its largest spaces); voxengo_ir is under a custom licence and openair could not be verified (librarian, 2026-12-01)"}
+ ]
+}

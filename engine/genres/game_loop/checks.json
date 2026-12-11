@@ -1,0 +1,40 @@
+{
+ "extends": "base",
+ "engine_genre": "game_loop",
+ "_about": "Check settings of docs/genres/game_loop/*.md (tool rules, 'Checks needed', overrides). Reasons quote the docs; values marked hand-tuned there stay hand-tuned here. One strand is configured (folk_orchestral; null reads as it). The loop's seam has no check here yet: form.md and master.md 'The loop seam' say what it must measure.",
+ "checks": {
+  "brief.fields": ["error", {"strands": ["folk_orchestral", null]}, "brief.md R1: strand folk_orchestral, or null (reads as it); the other strands are outlined, not configured"],
+  "brief.in_genre_range": ["error", {"tempo_classes": [[76, 112]], "length": "4:00-6:00"}, "brief.md R2: tempo 76-112 (measured: 282 strategy-game soundtrack tracks, median 92, middle half 78-112; the 76 edge hand-tuned); one cycle of the loop 4:00-6:00 (sourced tendency, bounds hand-tuned)"],
+  "harmony.rhythm": ["warn", {"max_changes_per_bar": 1}, "harmony.md R2: at most one chord per bar (a slow modal chart); hand-tuned"],
+  "melody.range": ["warn", {"span": 14}, "melody.md R3: a ninth, 14 semitones; hand-tuned"],
+  "melody.phrase_rests": ["warn", {"max_bars": 4, "rest16": 8}, "melody.md R2: a rest of at least half a bar every 4 bars; hand-tuned, warn until calibrated"],
+  "tension.respiro_rise": ["off", null, "form.md: form.general.R7 off; the check belongs to the club genres, a loop has no drop to rise into"],
+  "groove.syncopation_index": ["off", null, "groove.md: groove.general.R5 off; no kit, the pattern is a drum ensemble's ostinato"],
+  "form.energy_curve": ["warn", {"span_lu": 2, "span_max_lu": 6}, "form.md R3: loudest minus quietest section between 2 and 6 LU (no climax; the music stays under the effects); hand-tuned"],
+  "events.drought_bars": ["warn", {"max_bars": 16}, "form.md form.general.R6 changed to warn: a background loop changes by layers every 8-16 bars; hand-tuned"],
+  "events.highlight_drought": ["warn", {"max_bars": 32}, "form.md form.general.R6 changed to warn: highlights are few by design; hand-tuned"],
+  "loops.run_bars": ["warn", {"max_bars": 8}, "form.md form.general.R6, groove.md groove.general.R10: an ostinato changes a cell at least every 8 bars; hand-tuned"],
+  "form.simultaneous_roles": ["warn", {"max_roles": 4}, "form.md form.general.R8: at most 4 roles within 10 dB of the loudest (density left to the effects); hand-tuned"],
+  "performance.loudness_span": ["warn", {"min_lu": 3}, "performance.md performance.general.R7: 3 LU (a background lead: shaped, not dramatic); hand-tuned"],
+  "mix.lead_level": ["warn", {"range_db": [-9, -1]}, "mix.md R3: the melody 1 to 9 LU under the rest of the mix (behind the bed, never a forward lead); hand-tuned"],
+  "mix.low_end_mono": ["error", {"below_hz": 100}, "mix.md mix.general.R4: mono below 100 Hz; hand-tuned"],
+  "mix.width": ["warn", {"range_lu": [-12, -3]}, "mix.md mix.general.R11: side minus mid -12 to -3 LU (80 reference tracks: median -4.1, middle half -6.1 to -1.7; the narrow side kept for mono speakers); range hand-tuned around the measurement"],
+  "mix.returns_filtered": ["warn", {"hpf_min": 200}, "mix.md mix.general.R10: returns high-passed at 200 Hz or over (the EQ map's return row)"],
+  "spectrum.target_dev": ["warn", {"min_hz": 50, "window_hz": [2000, 5000], "window_db": [-6, 1]}, "mix.md R2: 2-5 kHz at most 1 dB over the target and at most 6 under (the band effects and UI sounds read in); third octaves under 50 Hz not counted (the target rests on one Bark band there); hand-tuned"],
+  "master.plr": ["warn", {"min": 12}, "master.md master.general.R5: PLR at least 12 dB (80 reference tracks: median 14.6, middle half 13.4-16.9); the floor hand-tuned"],
+  "master.lra": ["warn", {"range": [4, 10]}, "master.md master.general.R5: LRA 4-10 LU (references: median 10.5, middle half 8.2-14.8; the lower half chosen for music under effects); hand-tuned"],
+  "master.width": ["warn", {"range_lu": [-12, -3]}, "master.md master.general.R9: as mix.width"],
+  "master.eq_at_limit": ["error", {"min_hz": 50}, "master.md master.general.R4: counted from 50 Hz up (low boosts are capped at 0 dB in this genre and the target is unreliable under 50 Hz)"]
+ },
+ "steps": {
+  "mix": {
+   "clarity.masked_share": ["error", {"lead_max": 0.5, "any_max": 0.9}, "mix.md R3: the melody sits behind the bed by design (mix.lead_level), so its masked share may reach 50% (35% in the base); over half masked it is buried; hand-tuned"]
+  },
+  "palette": {
+   "clarity.low_end_owner": ["warn", {"sub_hz": 80, "low_roles": ["low-strings", "kick", "bass", "sub"]}, "palette.md R2: below 80 Hz only the low strings and the low drum; hand-tuned"]
+  },
+  "form": {
+   "form.section_types": ["error", {"key": "type", "types": ["intro", "bed", "theme", "contrast", "thin", "turn"], "required": ["bed", "theme", "turn"], "ordered": false, "alt_ok": false}, "form.md R1"]
+  }
+ }
+}
