@@ -113,7 +113,7 @@ Published guidance is general, and no source gives a frequency recipe; what foll
 
 Practice: render the cycle twice and keep the second pass, because "the perfect loop is only established when the locator region plays the second time or more"; "bounce twice the amount of what you want to loop and just take the second half" [V S9, excerpts]. The second pass begins with the first pass's tails ringing, as the game will hear it at every wrap. The loop length is a whole number of bars; the file is delivered with the loop length in samples and every bar line [R S9]. `tools/game_loop.py` does this (two cycles mastered whole, cycle 2 cut on its bar lines, layer stems of the same length); it is the engineering side's tool and is described in docs/MANUAL.md "Game loops".
 
-**What a seam check must test** (the check is being built separately; this is the research's specification, and no file of this genre references it yet):
+**What a seam check must test** (items 1-3, 5 and 6 are measured by `master.loop_seam`, on at Master; item 4 is the reviewer's, form.md R4):
 1. *No click*: the waveform and its slope are continuous from the last sample to the first, against the same measure at every other bar line.
 2. *No level step*: the short-window loudness just after the wrap against just before it is within the range of the loop's other bar lines.
 3. *No cut tails*: the spectral flux across the wrap does not fall more than at other bar lines (something ringing was cut) and the loop's first bar contains the previous bar's reverb.
@@ -238,7 +238,7 @@ No earlier Spectre track is a game loop; none is affected (checklist item 9).
 | **A hammered dulcimer of the engine's own, or a full sampled one.** The own `cimbalom` measures 15.5 dB from a real dulcimer and decays five times too slowly [R M4] | important: it is the strand's signature colour | the General MIDI dulcimer (one layer, no rolls, no damping) |
 | **A frame drum rated positive.** The sampled one is weak against the one reference found; there is no own model | important | the weak library, stick and muted strokes; or the concert bass drum and shaker |
 | **A wooden flute or whistle.** Recorders rated weak to negative; the own `nai` is a pan-flute model | nice to have | `nai`, or the concert flute without vibrato |
-| **A loop seam check** in the registry (above) | needed before the first master | the reviewer's goal in form.md R4 and the loop tool's own seam report |
+| **A loop seam check** in the registry (above) | built: `master.loop_seam`, on at Master | the written-music side stays with the reviewer, form.md R4 |
 | **A listening cut for the site**: a loop asset has no ending, so a track page needs two cycles and a fade, or the one-pass render with its natural tail | open | the one-pass master (`tools/v2.py master`), which ends on the turn's ring-out |
 | **A layer mark the checks read**: which track belongs to which delivery layer is declared in `mix.marks.loop_layers` (the loop tool reads it); no check verifies that a layer never falls silent | nice to have | the reviewer's goals in parts.md R1 and palette.md R1 |
 

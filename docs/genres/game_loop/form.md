@@ -65,7 +65,7 @@ Each section also declares `layers` (the delivery layers that sound in it) and `
 
 ## The loop seam
 
-What a mechanical seam check must test is specified in README "Seamless-loop rendering". Its written-music part (item 4 there: the layer sets, the chords, the melody's absence at the wrap) is what R4 asks the reviewer today and belongs at this step once the check exists.
+What a mechanical seam check must test is specified in README "Seamless-loop rendering". Its written-music part (item 4 there: the layer sets, the chords, the melody's absence at the wrap) is what R4 asks the reviewer; the mechanical check, `master.loop_seam`, measures only the rendered wrap, at Master.
 
 ## Checks needed
 
@@ -76,4 +76,4 @@ What a mechanical seam check must test is specified in README "Seamless-loop ren
 | `form.energy_curve` | shared | span 2-6 LU; warn | hand-tuned | R3 |
 | `events.drought_bars`, `events.highlight_drought`, `loops.run_bars` | shared | 16, 32, 8 bars; warn | hand-tuned | shared R6 |
 | `form.simultaneous_roles` | shared | 4; warn | hand-tuned | shared R8 |
-| a loop seam check (to be built) | README "Seamless-loop rendering", item 4 | | | R4 |
+| the written-music side of the seam (judged; `master.loop_seam` covers the audio at Master) | README "Seamless-loop rendering", item 4 | | | R4 |

@@ -24,7 +24,7 @@ Stems carry the master's static part (the clean-up filters and its tonal EQ) and
 
 ## The loop seam
 
-What a mechanical check must measure on the rendered loop is specified in README "Seamless-loop rendering" (items 1-3, 5 and 6: click, level step, cut tails, exact and equal lengths, the codec's sample count). Until such a check is wired into this genre's `checks.json`, the loop tool's own seam report is the evidence and R2 below asks for it in the ledger.
+What a mechanical check must measure on the rendered loop is specified in README "Seamless-loop rendering" (items 1-3, 5 and 6: click, level step, cut tails, exact and equal lengths, the codec's sample count). The check is `master.loop_seam` (engine/checks/genre_loopseam.py, docs/MANUAL.md "Game loops"), on as an error at this step: it reads the export `tools/game_loop.py` writes for the render and holds the wrap against the loop's own bar lines. It judges the wrap only against this track's other bar lines, so a wide track passes easily: R2 still asks for the readout in the ledger, and the wrap is heard.
 
 ## Rules
 
@@ -59,4 +59,4 @@ What a mechanical check must measure on the rendered loop is specified in README
 | `master.plr`, `master.lra` | shared | 12 dB; 4-10 LU; warn | measured, floors hand-tuned | R3 |
 | `master.width` | shared | -12 to -3 LU; warn | measured, range hand-tuned | shared R9 |
 | `master.eq_at_limit` | shared | from 50 Hz; error | above | shared R4 |
-| a loop seam check on the rendered loop (to be built) | README "Seamless-loop rendering", items 1-3, 5, 6 | | | R2 |
+| `master.loop_seam` | the wrap against the loop's other bar lines (click, loudness step, short-term loudness, flux); exact length; sample-exact Ogg | engine defaults; error | README "Seamless-loop rendering", items 1-3, 5, 6; margins hand-tuned | R2 |
