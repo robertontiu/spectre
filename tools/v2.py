@@ -1465,7 +1465,8 @@ def main(argv=None):
     p.add_argument("--no-audio", action="store_true", help="skip the checks that read a render")
     p.add_argument("--no-wait", action="store_true")
     p.add_argument("--arrangement", metavar="FILE", help="before Form: render and check this provisional arrangement "
-                   "([{name, bars, play, chart?}]; default: harmony.marks.form_sketch + the layers' marks.sketch_play); "
+                   "([{name, bars, play, chart?}], or {arrangement, patterns} with audition patterns while no layer has "
+                   "notes; default: harmony.marks.form_sketch + the layers' marks.sketch_play); "
                    "never written to the form layer, kept for this run's step-end")
     p.set_defaults(fn=cmd_try)
     p = sess(sub.add_parser("tries", help="the tries kept by `try`"))

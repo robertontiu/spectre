@@ -22,6 +22,15 @@ Where it comes from, first match:
 Patterns a section names that no layer defines are left out (noted). With Form's arrangement present nothing here
 applies, and an --arrangement is refused.
 
+Audition patterns (retro 032 G1): a step that runs before any note-writing step (Palette in game_loop: B, P, Song)
+has no pattern to play, so its audio checks skipped ("no notes yet") and its agent built a scratch project by hand.
+While NO layer defines a pattern, the --arrangement file may carry its own: {"arrangement": [...], "patterns":
+{name: {"bars": n, "<track>": "<notes>"}}}. They are written to no layer: the provisional form keeps them under
+`_audition` (a comment key the merge ignores), and `apply` lends them to the merged layers only (a pattern playing a
+bass track to performance, whose solos may play the bass; any other to melody), so the render and the step's checks
+hear them, and step-end checks the same audition the run's try kept. Refused once any layer has written a pattern:
+the layers' own notes are the audition from then on.
+
   form_empty(layers)                       True while the form layer has no arrangement
   from_file(path) / from_marks(layers)     a provisional form layer (or None from marks) and notes
   resolve(sdir, cur, layers, path=None, keep=False)
@@ -52,10 +61,25 @@ def _dir(sdir):
     return os.path.join(sdir, ".v2", "provisional")
 
 
+AUDITION = "_audition"
+
+
+def _audition(pats, src):
+    """The audition patterns of a file, checked for shape (their tracks are checked against palette by the merge)."""
+    if not isinstance(pats, dict) or not pats:
+        raise ProvisionalError(f"{src}: \"patterns\" is an object {{name: {{\"bars\": n, \"<track>\": notes}}}}")
+    for n, pat in pats.items():
+        if not isinstance(pat, dict) or not any(k not in LY.PATTERN_META and not k.startswith("_") for k in pat):
+            raise ProvisionalError(f"{src}: audition pattern '{n}' must be an object with at least one track")
+    return copy.deepcopy(pats)
+
+
 def _normal(doc, src):
-    """A form layer from a file's content: a section list or a form-layer object; "chart" keys move to marks."""
+    """A form layer from a file's content: a section list or a form-layer object; "chart" keys move to marks; a
+    file's audition "patterns" go under AUDITION."""
     if isinstance(doc, list):
         doc = {"arrangement": doc}
+    aud = _audition(doc["patterns"], src) if isinstance(doc, dict) and "patterns" in doc else None
     if not isinstance(doc, dict) or not isinstance(doc.get("arrangement"), list) or not doc["arrangement"]:
         raise ProvisionalError(f"{src}: a provisional arrangement is a list of sections [{{name, bars, play}}] "
                                "or {\"arrangement\": [...]}")
@@ -74,6 +98,8 @@ def _normal(doc, src):
     errs = LY.validate_layer("form", form)
     if errs:
         raise ProvisionalError(f"{src}: " + "; ".join(errs))
+    if aud:
+        form[AUDITION] = aud
     return form
 
 
@@ -182,6 +208,10 @@ def resolve(sdir, cur, layers, path=None, keep=False):
     notes = []
     if path:
         form, source = from_file(path), f"file {path}"
+        if form.get(AUDITION) and defined_patterns(layers):
+            raise ProvisionalError(f"--arrangement {path}: audition \"patterns\" are only for a session whose layers "
+                                   "define none yet; play the layers' own patterns ("
+                                   + ", ".join(sorted(defined_patterns(layers))[:8]) + ")")
         if keep and sdir and unit:
             os.makedirs(_dir(sdir), exist_ok=True)
             with open(_kept(sdir, unit), "w") as f:
@@ -209,13 +239,32 @@ def resolve(sdir, cur, layers, path=None, keep=False):
         if k != "sections":
             marks.setdefault(k, v)
     base.update(arrangement=copy.deepcopy(form["arrangement"]), marks=marks)
-    _drop_undefined(base, layers, notes)
+    aud = form.get(AUDITION) if not defined_patterns(layers) else None
+    if aud:
+        base[AUDITION] = copy.deepcopy(aud)
+        notes.append(f"audition patterns {', '.join(aud)}: written to no layer, rendered and checked only")
+    _drop_undefined(base, apply(layers, base), notes)
     return {"form": base, "source": source, "notes": notes}
 
 
 def apply(layers, form):
+    """The layers with the provisional form in place (a copy); its audition patterns, if any, lent to melody (or to
+    performance when they play a bass track), in the copy only."""
     out = dict(layers)
+    form = dict(form)
+    aud = form.pop(AUDITION, None)
     out["form"] = form
+    if aud:
+        pal = (layers.get("palette") or {})
+        bt = LY.bass_tracks(pal)
+        for ly in ("melody", "performance"):
+            out[ly] = copy.deepcopy(layers.get(ly) or {})
+        for n, pat in aud.items():
+            ly = "performance" if any(t in bt for t in pat) else "melody"
+            out[ly].setdefault("patterns", {})[n] = copy.deepcopy(pat)
+        for ly in ("melody", "performance"):
+            if not out[ly]:
+                del out[ly]
     return out
 
 

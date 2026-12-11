@@ -177,3 +177,66 @@ def test_try_renders_and_checks_the_provisional_arrangement_and_step_end_reuses_
     finally:
         cli._studio, cli._wait, SS.run_checks = real_studio, real_wait, real_run
         s.close()
+
+
+# retro 032 G1: game_loop runs Palette before any note-writing step (B, P, Song)
+AUDITION_LAYERS = {
+    "brief": {"genre": "game_loop", "feeling": "curious", "proposed": {"bpm": 92, "key": "D dorian"}},
+    "palette": {"tracks": {"lead": {"inst": {"type": "piano"}, "role": "lead"},
+                           "bass": {"inst": {"type": "upright"}, "role": "bass"},
+                           "kick": {"inst": {"type": "kick"}, "role": "kick"}}}}
+AUDITION = {"arrangement": [{"name": "loop", "bars": 4, "play": ["aud"]}],
+            "patterns": {"aud": {"bars": 4, "lead": "0:D5:4 4:F5:4 8:A5:8 16:G5:4 24:E5:8 32:D5:16 48:C5:8 56:D5:8",
+                                 "bass": "0:D2:16 16:A2:16 32:G2:16 48:D2:16", "kick": "x...x...x...x..." * 4}}}
+AUDIO_IDS = ("phone.top_end", "ring.tone", "clarity.role_empty", "clarity.stack_overlap", "clarity.low_end_owner",
+             "palette.lead_bite")
+
+
+def test_audition_patterns_lend_notes_to_no_layer_and_are_refused_once_a_layer_has_notes(tmp_path):
+    f = tmp_path / "aud.json"
+    f.write_text(json.dumps(AUDITION))
+    layers = copy.deepcopy(AUDITION_LAYERS)
+    pv = PV.resolve(None, None, layers, path=str(f))
+    assert pv["form"]["arrangement"][0]["play"] == ["aud"]          # kept, not dropped as undefined
+    ck = PV.apply(layers, pv["form"])
+    assert "aud" in ck["performance"]["patterns"]                   # it plays the bass: performance may
+    assert "_audition" not in ck["form"] and "melody" not in layers and "performance" not in layers
+    P, _ = LY.merge(ck, bass="parts")
+    assert P["arrangement"][0]["play"] == ["aud"] and "aud" in P["patterns"]
+    no_bass = copy.deepcopy(AUDITION)
+    del no_bass["patterns"]["aud"]["bass"]
+    f.write_text(json.dumps(no_bass))
+    assert "aud" in PV.apply(layers, PV.resolve(None, None, layers, path=str(f))["form"])["melody"]["patterns"]
+    with_notes = dict(layers, melody={"patterns": {"m": {"bars": 1, "lead": "0:D5:4"}}})
+    try:
+        PV.resolve(None, None, with_notes, path=str(f))
+        assert False, "audition patterns accepted although a layer has notes"
+    except PV.ProvisionalError as e:
+        assert "define none yet" in str(e)
+
+
+def test_palette_before_any_notes_is_heard_through_an_audition_file(tmp_path, capsys):
+    """Retro 032 G1: try with an audition file runs Palette's audio checks (phone.top_end, ring.tone, clarity.*,
+    palette.lead_bite) instead of skipping them for 'no notes yet', and the run's step-end uses the same audition."""
+    cli = _cli()
+    s = _Sess(layers=copy.deepcopy(AUDITION_LAYERS), genre="game_loop", registry="real")
+    try:
+        s.through("brief")
+        SS.step_begin(s.sdir, "palette")
+        f = tmp_path / "aud.json"
+        f.write_text(json.dumps(AUDITION))
+        cli.main(["try", s.sdir, "--arrangement", str(f)])          # waits for a render slot (waitfree.sh render)
+        out = capsys.readouterr().out
+        assert "audition patterns aud" in out, out
+        meta = json.load(open(os.path.join(s.sdir, ".v2", "tries", "palette", "1", "meta.json")))
+        res = {r["id"]: r for r in meta["results"]}
+        for cid in AUDIO_IDS:
+            assert res[cid]["result"] != "skip", (cid, res[cid])
+        assert not os.path.exists(os.path.join(s.sdir, "project", "melody.json"))
+        assert not os.path.exists(os.path.join(s.sdir, "project", "performance.json"))
+        st = SS.load_state(s.sdir)
+        pv = PV.resolve(s.sdir, st["current"], LY.read_layers(os.path.join(s.sdir, "project")))
+        assert "kept by this run's try" in pv["source"]
+        assert "aud" in PV.apply(LY.read_layers(os.path.join(s.sdir, "project")), pv["form"])["performance"]["patterns"]
+    finally:
+        s.close()
