@@ -564,6 +564,49 @@ A render keeps what each track's instrument played, and the track's finished ste
 - **The master:** `master` keeps its outputs (the WAV, the report, the picture) by the premaster's bytes, every setting and the engine's source: mastering the same premaster again with the same settings restores them in about a second instead of 2-3 minutes, byte for byte, and says so (`--no-cache` masters again). The trial master (`--trial`) is cached the same way. The master itself is about 1.4x faster since 2026-12-01 (the limiter reuses its own 4x detection signal; same bytes).
 - **Measured** (examples/poprock-test.json, 42.6 s; a machine shared with another render): fresh 32-34 s; after a mix-only change 4.2 s; after one guitar's drive changed 4.5-13 s (the tracks after it in shared-seed mode render again); unchanged 4.2 s. A 3:17 rock premaster masters in about 125 s instead of 181 s, again in 1.4 s.
 
+## Game loops (since 2026-12-11)
+
+A game cue loops seamlessly on repeat, under sound effects, and the game may add or drop layers (vertical layering).
+`tools/game_loop.py` exports one from a render (engine/gameloop.py does the work; both docstrings hold the details):
+
+    tools/game_loop.py <session> [--render vNNN] [--layers map.json | --no-stems] [--loop-from SECTION] [--out DIR]
+    tools/game_loop.py --project FILE --out DIR --genre G [--strand S]      (a project file outside a session)
+    tools/game_loop.py --seam DIR|loop.wav [--param click_abs=8 ...]        (the seam readout of an existing loop)
+
+- **How:** the arrangement is rendered twice in a row (cycle 2's sections renamed `<name>~2`) plus the tail, the
+  two-cycle premaster is mastered whole with the session's release settings (project/master.json "release";
+  `--genre/--strand/--lufs/--tp/...` override), and cycle 2 is cut on its bar lines: it starts with cycle 1's tails
+  already ringing, as it will when the game wraps. Cycle 2 is not cycle 1 sample for sample (humanising and noise
+  draw on), so the loop's last 30 ms (hand-tuned) cross-fade into the render's last 30 ms before cycle 2, and the
+  wrap is the render's own continuous join (`loop.json` "splice"). Sections before `--loop-from` (or
+  `form.marks.game_loop.from`) are an intro played once: `intro.wav` ends on the same splice.
+- **Rounding:** `length_samples = round(musical length x 44100)`, from the render's own section clock (tempo ramps
+  followed); the game loops that buffer, so nothing drifts over repeats. A tempo where 10,584,000 / bpm is whole
+  (90, 96, 98, 100, 105, 112, 120, 126 ...) makes every bar a whole number of samples; otherwise bar lines are
+  rounded to the nearest sample and loop.json warns. The engine's bar is 4/4: a declared other metre is refused.
+- **Outputs** (default `<session>/exports/loop/<vNNN>/`, out of git with the session): `loop.wav` (44.1 kHz, 24-bit),
+  `loop.ogg` (Vorbis q8, checked sample-exact after decoding), `loop.m4a` (AAC 256 kbps: its 1024-sample encoder
+  priming is removed only by the MP4 edit list, so prefer the Ogg or WAV for gapless looping), `stem_<layer>.wav/.ogg`,
+  `loop.json` (sample rate, length in samples, bpm, bars, beats per bar, bar length in samples, every bar line, the
+  sections, loudness and true peak of the loop as played on repeat, the seam, the master, the stems). No MP3.
+- **Stems:** the layer map is `{layer: [track or bus, ...]}` (`--layers` file, or `mix.marks.loop_layers`; default:
+  one per top-level bus, then per role; `"(fx)"` names the transitions; unlisted tracks go to `other`). Each layer
+  renders through the same two-cycle timeline with `studio.render(keep=...)` (the other tracks still render and key
+  the duckers but stay out of sends and mix), so every stem has the loop's length and phase and its own share of
+  every return. The master's static part applies: its 28 Hz high-pass, mono below `mono_below`, and one per-band EQ
+  that maps the premaster's long-term spectrum onto the master's (tone and average gain); no compressor, clipper or
+  limiter acts on a stem. When the stems' sum would pass the ceiling, every stem is trimmed alike (`stems.trim_db`;
+  a game summing under its own limiter can add it back). `stems.sum_vs_loop` reports the sum against the loop.
+- **The seam check** `master.loop_seam` (engine/checks/genre_loopseam.py, off in the base; a genre switches it on at
+  the master step in its checks.json) reads the export of the render that matches the layers and holds the wrap
+  against the loop's other bar lines: click score (the second difference at the line over its 10 ms RMS), 400 ms
+  loudness step, 3 s short-term loudness, spectral flux up and down (something cut off shows as flux down). The
+  margins are hand-tuned (engine/gameloop.py SEAM_DEFAULTS); the length and the Ogg's exactness are checked too.
+  tools/test_game_loop.py: good loops pass, a click, cut tails and a step fail, and an end-to-end export.
+- **What the project provides:** a form whose body loops (the last section leads back to the first: no ending,
+  tape stop or fade; the tempo at the end equal to the start), the body's bar count chosen for the loop length,
+  and an intro only when the game plays one; free-running patterns whose length divides the body.
+
 ## Checks
 
 The mechanical checks of a v2 session (docs/V2.md 6, 12) live in a registry, `engine/checks/` (its README holds the module map and the full marks schema). Each check has an id (`<family>.<name>`), the steps it runs at, default thresholds with their `source` (hand-tuned values say so) and a severity: `error` fails the step, `warn` goes to the reviewer as context, `off` is listed but not measured. A result reports pass, fail, warn, skip (nothing to measure, with the reason) or off, with the measured value against the threshold and the offending items.

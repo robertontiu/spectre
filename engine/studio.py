@@ -2165,7 +2165,7 @@ class _ParTracks:
 
 
 def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=None, pre_roll=None, layer_hook=None,
-           cache=None, quick_master=True, dry_hook=None, section=None):
+           cache=None, quick_master=True, dry_hook=None, section=None, keep=None):
     """Render a project. `stem_hook(name, st)` (optional) is called with every track's final stereo signal as it goes
     into the mix, and with the returns "(reverb)", "(delay)" and "(fx)"; it must not change them. `window=(t0, t1)`
     (seconds) renders only that span plus a pre-roll (default two bars) for the ears' stem analysis: the result
@@ -2185,7 +2185,11 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
     SECTION_POST_ROLL after it (the end fade falls there), and the result is cut to the span (the last section keeps
     the track's tail). The premaster equals the full render's over the span to below -90 dBFS
     (tools/test_render_speed.py); the quick master is levelled on the span alone. meta["section_render"] gives the
-    span; meta's sections and events count from the span's start."""
+    span; meta's sections and events count from the span's start.
+
+    `keep={names}` (optional, a layer render: engine/gameloop.py) renders every track as usual but lets only the named
+    tracks, and the transition fx when "(fx)" is named, reach the sends, buses and mix: the others still key their
+    duckers, so the layer's returns duck as in the full mix. Leaving it out (None) renders the whole mix."""
     t_start = time.time()
     reset_render_state()
     P, hand, (events, holds, sections, total) = performed(P)
@@ -2285,6 +2289,10 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
             st = _section_moves(P, name, st, sec_by_name, whole, total_n, beat)
             if sec_out:  # from here on, the span and its rolls
                 st = np.ascontiguousarray(st[:, A:B])
+            if keep is not None and name not in keep:  # a layer render: this track stays out of the sends and the mix
+                if name in duck_keys:
+                    duck_env[name] = st.mean(0)
+                continue
             def track_sends(rev_bus, del_bus, returns_in):
                 pd_n = int(tr.get("reverb_predelay_ms", 0) / 1000 * SR)  # the reverb hears this track later
                 if pd_n > 0 and tr.get("send_reverb", 0):
@@ -2394,6 +2402,8 @@ def render(P, solo=None, out_prefix=None, quiet=False, stem_hook=None, window=No
             if ex.get("rise"):
                 x = TR.pitch_riser(ex["rise"] * bt_e)
                 put(x, b - x.shape[-1], db(-18))
+        if keep is not None and "(fx)" not in keep:  # a layer render without the transition fx
+            fxb[:] = 0
         mix += fxb * 0.9
         if stem_hook is not None and np.any(fxb):
             stem_hook("(fx)", fxb * 0.9)
