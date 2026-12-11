@@ -2005,6 +2005,30 @@ def _wheel_vibs(ctx, t, long_ms):
     return out
 
 
+# models that move every held note by themselves and read no `/vib` mark: their vibrato (or breath) plays unless the
+# inst zeroes the key named (engine/instruments.py mono_voice; retro 032 G12: a nai's delayed 4.6 Hz vibrato and its
+# breath were not seen). The violin, the sax and the voices read `/vib`: their long notes still ask for it written
+# (test_checks.py test_performance_families), as before.
+MOVING_MODELS = {"nai": ("vibrato", "breath"), "ney": ("vibrato", "breath"), "fiddle": ("vibrato",),
+                 "trembita": ("vibrato",), "lead": ("vibrato",)}
+MOTION_KEYS = ("vib_depth", "vibrato", "vib", "swell", "breath")
+
+
+def _track_insts(tr):
+    """Every instrument a track plays: its inst, or each layer's inst of a stack (`layers: [{inst, ...}]`)."""
+    out = [tr["inst"]] if isinstance(tr.get("inst"), dict) else []
+    out += [ly["inst"] for ly in tr.get("layers") or [] if isinstance(ly, dict) and isinstance(ly.get("inst"), dict)]
+    return out
+
+
+def _inst_moves(inst):
+    """Whether an instrument moves a held note: a motion key set, or a model whose own vibrato/breath is not zeroed."""
+    if any(inst.get(k) for k in MOTION_KEYS):
+        return True
+    keys = MOVING_MODELS.get(inst.get("type"))
+    return bool(keys) and any(inst.get(k, 1) for k in keys)
+
+
 @check("performance.long_note_motion")
 def long_note_motion(ctx, step, p):
     """Share of long lead notes that move; with `onset_share` (pop_rock R2: a third), every vibrato on a long note
@@ -2028,8 +2052,7 @@ def long_note_motion(ctx, step, p):
     for t in lt:  # per instrument: one lead's vibrato does not move another lead's long notes
         ns = [n for n in ctx.notes("perf", [t]) if n["midi"] is not None and
               n["dur16"] * ctx.six * 1000 >= p["long_ms"]]
-        moving_inst = any((ctx.tracks[t].get("inst") or {}).get(k) for k in
-                          ("vib_depth", "vibrato", "vib", "swell", "breath"))
+        moving_inst = any(_inst_moves(i) for i in _track_insts(ctx.tracks.get(t) or {}))
         tot += len(ns)
         mv += sum(1 for n in ns if n.get("art") or n.get("glide") or moving_inst)
     if not tot and not nv:

@@ -2,7 +2,8 @@
 
 G3  melody.form_sparseness: game_loop melody R1 (a sparse theme) counted per form, the last phrase's rest only up to
     the form's end; the reviewer counted it by hand twice.
-G12 performance.long_note_motion reads a stack's layer instruments (a lead on `layers: [...]` has no track inst).
+G12 performance.long_note_motion reads a stack's layer instruments (a lead on `layers: [...]` has no track inst) and
+    counts a model that moves held notes by itself (the nai's delayed vibrato and breath).
 
 The melodies are 032's own round-1 and round-2 lines (tries/song/7 and 9).
 Run: python3 -m pytest -q tools/test_engine_retro032.py"""
@@ -31,10 +32,10 @@ FLUTE = {"flute": {"layers": [{"name": "pipe", "inst": {"type": "nai", "breath":
                                "role": "lead"}], "role": "lead"}}
 
 
-def _ctx(melody, tracks=FLUTE):
+def _ctx(melody, tracks=FLUTE, form=None):
     L = {"brief": {"genre": "game_loop", "proposed": {"bpm": 92, "key": "D dorian"}},
          "palette": {"tracks": copy.deepcopy(tracks)},
-         "harmony": {}, "melody": melody, "groove": {}, "form": {}, "parts": {}, "performance": {}, "detail": {},
+         "harmony": {}, "melody": melody, "groove": {}, "form": form or {}, "parts": {}, "performance": {}, "detail": {},
          "mix": {}, "master": {}}
     c = Ctx(None, layers=L, genre=None)
     c.c["wf"] = None
@@ -86,3 +87,23 @@ def test_g3_a_sparse_theme_passes_and_the_check_is_a_game_loop_warn():
     long = _mel(" ".join(f"{i * 4}:A4:4" for i in range(20)), "0:E4:4")
     r = fs(_ctx(long), "melody", _params("melody.form_sparseness", "game_loop"))
     assert any("a phrase of 5.00 bars against a limit of 4" in i for i in r["items"]), r["items"]
+
+
+# ------------------------------------------------------------------ G12: long_note_motion reads a stack's instruments
+
+def test_g12_a_nai_in_layers_moves_its_long_notes():
+    lnm = _fn("performance.long_note_motion")
+    mel = {"patterns": {"mTheme": {"bars": 8, "flute": "4:A4:12 32:D5:16 68:C5:12 96:A4:16"}}}   # 4 long notes
+    p = _params("performance.long_note_motion")
+    form = {"arrangement": [{"name": "a", "bars": 8, "play": ["mTheme"]}]}
+    r = lnm(_ctx(mel, form=form), "performance", p)
+    assert not r.get("fail") and r["value"] == 1.0, r                     # 032 read 0.133 here: the layer unseen
+    # the same nai with its vibrato and breath zeroed does not move them; an explicit swell on a layer does
+    still = copy.deepcopy(FLUTE)
+    still["flute"]["layers"][0]["inst"].update(vibrato=0, breath=0)
+    assert lnm(_ctx(mel, still, form), "performance", p)["fail"]
+    still["flute"]["layers"].append({"name": "air", "inst": {"type": "noise", "swell": 0.3}})
+    assert not lnm(_ctx(mel, still, form), "performance", p).get("fail")
+    # a plain track inst of a model with its own vibrato counts too (it played before only when vibrato was spelled)
+    assert not lnm(_ctx(mel, {"flute": {"inst": {"type": "nai"}, "role": "lead"}}, form), "performance",
+                      p).get("fail")

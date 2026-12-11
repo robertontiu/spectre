@@ -1034,7 +1034,7 @@
    "rules": [
     "performance.general.R5"
    ],
-   "what": "long notes with a level curve, delayed vibrato or moving tone; with onset_share, every vibrato (a bank lead's wheel vib, any family) starts after that share of its note"
+   "what": "long notes with a level curve, delayed vibrato or moving tone; with onset_share, every vibrato (a bank lead's wheel vib, any family) starts after that share of its note; an instrument moves its long notes when a motion key is set (vibrato, vib_depth, vib, swell, breath) or its model moves them by itself (nai, ney, fiddle, trembita, lead: their vibrato or breath unless zeroed); every layer of a stack is read (retro 032 G12)"
   },
   "performance.ornament_density": {
    "steps": [
