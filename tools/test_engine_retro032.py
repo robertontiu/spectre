@@ -8,6 +8,9 @@ G12 performance.long_note_motion reads a stack's layer instruments (a lead on `l
     counts a model that moves held notes by itself (the nai's delayed vibrato and breath).
 G13 the nai and ney play grace (`g-1`), cut (`cut+2`) and a tongued accent (`acc`); a note without them renders
     bit-identically to the model before the change (loaded from git history), and ornament_density counts them.
+G14 the game_loop pool's frame drum is perc.framedrum.vcsl.damped (vcsl's samples with the head modes the muted stroke
+    rings on notched, as the definition's fixed_fx, which no track fx replaces): 032's eighths pass ring.tone, where
+    the undamped stroke flags G4 392 Hz.
 
 The melodies are 032's own round-1 and round-2 lines (tries/song/7 and 9).
 Run: python3 -m pytest -q tools/test_engine_retro032.py"""
@@ -261,3 +264,86 @@ def test_g4_layers_render_from_the_loop_map(monkeypatch):
     res = LL.measure(pre, stems, 44100, spl_low=50, spl_ref=80)
     assert res["layers"]["low"]["verdict"] in ("gone", "thin") and res["layers"]["low"]["drop_out"], res["layers"]
     assert res["layers"]["tune"]["verdict"] in ("audible", "thin") and 400 in res["layers"]["tune"]["audible_low"]
+
+
+# ------------------------------------------------------------------ G14: the pool's frame drum, damped
+
+def _frame_drum_eighths(inst, bars=32):
+    """032's frame drum track (its inst fx, track fx, swing, push and humanize; the hall send left out) playing
+    eighths for 32 bars at 92 bpm (four 8-bar blocks: the ring ear needs three)."""
+    bar = "5.2.3.2.3.4.3.2.|5.2.3.2.4.3.3.2."
+    return {"title": "fd", "bpm": 92, "seed": 3, "seeds": "per-track", "genre": "game_loop",
+            "tracks": {"framedrum": {"inst": dict(inst, fx=[{"type": "hpf", "hz": 60, "slope": 12}]), "role": "perc",
+                                     "swing8": 0.5, "push_ms": 8, "humanize": {"ms": 5, "beta": 1.0, "vel": 0.04},
+                                     "pan": 0.2, "fx": [{"type": "hpf", "hz": 90},
+                                                        {"type": "eq", "hz": 300, "gain_db": -2, "q": 0.9}]}},
+            "patterns": {"k": {"bars": bars, "framedrum": "|".join([bar] * (bars // 2))}},
+            "arrangement": [{"name": "a", "bars": bars, "play": ["k"]}]}
+
+
+def _ring_rows(tmp_path, P):
+    import json
+    import types
+    import soundfile as sf
+    import seams as SM
+    import studio as ST
+    import tension as TN
+    mix, meta = ST.render(json.loads(json.dumps(P)), quiet=True)
+    pre = meta.pop("_premaster")
+    meta.pop("bank", None)
+    wav, mp = str(tmp_path / "fd.premaster.wav"), str(tmp_path / "fd.meta.json")
+    sf.write(wav, pre.T, 44100, subtype="FLOAT")
+    (tmp_path / "fd.meta.json").write_text(json.dumps(meta, default=float))
+    (tmp_path / "fd.project.json").write_text(json.dumps(P))
+    T = TN.Track(types.SimpleNamespace(genre="game_loop", map=mp, wav=wav), wav, SM.load_map(mp), mp)
+    return TN.run_ring(T, stems_render=False)["rows"]
+
+
+def _need_vcsl_frame_drum():
+    import bank as B
+    pytest.importorskip("librosa")
+    d = B.definitions()["perc.framedrum.vcsl"]
+    if not B.installed(d, B.libraries()[d["library"]]):
+        pytest.skip("vcsl's frame drum is not installed (engine_assets.py bank install vcsl-percussion)")
+
+
+def test_g14_fixed_fx_runs_whatever_fx_the_track_gives():
+    """The damping is the definition's `fixed_fx`: an inst's own `fx`, which replaces the preset's, does not remove it."""
+    import bank as B
+    d = B.definitions()["perc.framedrum.vcsl.damped"]
+    notch = [f for f in d["fixed_fx"] if f["type"] == "eq" and f["hz"] == 392]
+    assert notch and notch[0]["gain_db"] <= -12
+    assert B.fixed_fx(B.definitions()["perc.framedrum.vcsl"]) == []        # every other definition: nothing added
+    inst = {"type": "bankkit", "role": "frame_drum", "genre": "game_loop", "piece": "large", "art": "mute",
+            "fx": [{"type": "hpf", "hz": 60, "slope": 12}]}
+    did, d2, entry = B.resolve_inst(inst)
+    assert did == "perc.framedrum.vcsl.damped"
+    assert B.effective_preset(d2, entry, inst)["fx"] == inst["fx"]          # the preset's fx is replaced ...
+    seen = {}
+
+    def player(job):
+        seen["job"] = job
+        return np.zeros((2, job["total_n"]), dtype=np.float32)
+    old = (B.run_player, B.ensure)
+    B.run_player, B.ensure = player, (lambda *a, **k: None)
+    try:
+        _, fx = B.render_track("fd", {"type": "bankkit", "def": did, "piece": "large", "art": "mute",
+                                      "_preset": B.effective_preset(d2, entry, inst)},
+                               [{"t": 0.0, "midi": 62, "vel": 0.8, "dur": 0.3}], 44100, 92)
+    finally:
+        B.run_player, B.ensure = old
+    assert fx == d2["fixed_fx"] + inst["fx"]                                 # ... the damping runs all the same
+
+
+def test_g14_eighths_on_the_pools_frame_drum_pass_ring_tone(tmp_path, monkeypatch):
+    """032's eighths on the pool's frame drum: the undamped muted stroke flags G4 392 Hz, the damped one passes."""
+    _need_vcsl_frame_drum()
+    monkeypatch.setenv("SPECTRE_STEM_CACHE", "0")
+    pool = {"type": "bankkit", "role": "frame_drum", "genre": "game_loop", "piece": "large", "art": "mute"}
+    rows = _ring_rows(tmp_path, _frame_drum_eighths(pool))
+    assert not [r for r in rows if r["flag"]], [r for r in rows if r["flag"]]
+    g4 = [r for r in rows if abs(r["hz"] - 392) < 6]
+    assert all(r["excess_db"] <= -4.0 for r in g4), g4                       # a margin under the flag's -3 dB
+    raw = {"type": "bankkit", "def": "perc.framedrum.vcsl", "piece": "large", "art": "mute"}
+    flagged = [r for r in _ring_rows(tmp_path, _frame_drum_eighths(raw)) if r["flag"]]
+    assert any(abs(r["hz"] - 392) < 6 for r in flagged), flagged             # what 032 heard, before the fix

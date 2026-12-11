@@ -192,7 +192,7 @@ Bank first ([docs/v2/instrument-research.md](../../v2/instrument-research.md); `
 | wooden_flute | own `nai` (breath-and-pipe model) | VCSL recorders rated weak to negative for folk flutes (2026-12-01) |
 | flute | `flute.vsco` (CC0); fallback own woodwind | positive; a concert flute |
 | choir_pad, choir_line | own `choir`, `vox2choir` (wordless, synthesised) | own; the GM choir is rated weak |
-| frame_drum | `perc.framedrum.vcsl` (CC0) | **weak**, measured 2026-12-11 [R M4]; played because no own frame drum exists |
+| frame_drum | `perc.framedrum.vcsl.damped` (CC0; vcsl's drum with its ringing head modes notched, retro 032 G14) | **weak**, measured 2026-12-11 [R M4]; played because no own frame drum exists |
 | shaker | `perc.shaker.vcsl`; fallback own shaker kit | positive |
 | taiko, timpani | own synths | own (hand-tuned; no taiko samples under an allowed licence) |
 | bass_drum | `perc.bassdrum.vcsl` | positive |

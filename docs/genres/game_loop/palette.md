@@ -32,7 +32,7 @@ Every track belongs to exactly one delivery layer. The layer is declared with th
 | `flute` | `flute.vsco` (fallback own woodwind) | a concert flute: the non-vibrato articulation is the nearer colour |
 | `choir_pad`, `choir_line` | own `choir`, `vox2choir` | wordless and synthesised: instruments (no words, no singing) |
 | `pad` | own `pad` | a drone or a soft floor under the low strings |
-| `frame_drum` | `perc.framedrum.vcsl` | **rated weak** (9.2 dB from the one reference found); played because there is no own frame drum. Stick and muted strokes; the hand strokes are one soft sample each |
+| `frame_drum` | `perc.framedrum.vcsl.damped` | **rated weak** (9.2 dB from the one reference found; damped 9.5); played because there is no own frame drum. vcsl's drum with the head modes its muted stroke rings on (392 and 458 Hz) notched out, since retro 032 G14: eighths and sixteenths pass `ring.tone`, where the undamped stroke failed in 032. It keeps its lowest mode, about 141 Hz (C#3). Stick and muted strokes; the hand strokes are one soft sample each |
 | `shaker` | `perc.shaker.vcsl` (fallback own shaker kit) | down and up strokes alternate |
 | `taiko` | own `taiko` | hand-tuned; soft strokes only in this genre |
 | `bass_drum` | `perc.bassdrum.vcsl` | a concert bass drum: the sampled low drum |
