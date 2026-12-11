@@ -8,7 +8,9 @@
     premaster;
   - the check reads an export, passes a good one, fails a bad one and a missing one;
   - end to end on a small project: the loop's length is the musical length in samples, the seam passes, the Ogg is
-    sample-exact, the stems have the loop's length.
+    sample-exact, the stems have the loop's length;
+  - the Ogg lag is measured from a stem's first sound: a stem silent for its first 10 s (a late melody) reads
+    lag 0, not the search edge.
 Run: python3 tools/test_game_loop.py [--quick: without the renders] (or pytest)"""
 import copy
 import json
@@ -201,6 +203,15 @@ def test_end_to_end():
         assert J["stems"]["sum_vs_loop"]["untrimmed_loudness_lu"] < 1.0
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_lag_late_entry():
+    rng = np.random.default_rng(3)
+    ref = np.zeros((2, 40 * SR))
+    ref[:, 20 * SR:] = rng.standard_normal((2, 20 * SR)) * 0.1
+    assert GL._lag(ref, ref.copy()) == 0, "silent first 10 s: lag must be 0"
+    late = np.concatenate([np.zeros((2, 100)), ref[:, :-100]], axis=1)
+    assert GL._lag(ref, late) == 100, "a 100-sample delay after a silent start is found"
 
 
 if __name__ == "__main__":

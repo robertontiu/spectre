@@ -387,9 +387,15 @@ def _decode(path, extra=()):
 
 
 def _lag(ref, dec, max_lag=4096):
-    """The lag (samples) of dec against ref over their first 10 s (positive: dec starts later)."""
-    n = min(ref.shape[1], dec.shape[1], 10 * SR)
-    a, b = ref.mean(0)[:n], dec.mean(0)[:n]
+    """The lag (samples) of dec against ref over 10 s from ref's first sound (positive: dec starts later).
+
+    Starts at the first sound, not at 0: a stem silent at the loop's start (a melody entering in bar 17)
+    has nothing to align there, and the correlation's argmax then lands on the search edge (032: -4096)."""
+    m = ref.mean(0)
+    on = np.flatnonzero(np.abs(m) > 1e-4)
+    s = max(int(on[0]) - max_lag, 0) if on.size else 0
+    n = min(ref.shape[1], dec.shape[1], s + 10 * SR) - s
+    a, b = m[s:s + n], dec.mean(0)[s:s + n]
     N = 1 << int(np.ceil(np.log2(2 * n)))
     c = np.fft.irfft(np.fft.rfft(b, N) * np.conj(np.fft.rfft(a, N)), N)
     c = np.concatenate([c[-max_lag:], c[:max_lag + 1]])
