@@ -81,6 +81,13 @@
    },
    "form.md R3; hand-tuned"
   ],
+  "master.eq_at_limit": [
+   "error",
+   {
+    "min_hz": 80
+   },
+   "master.md master.chamber_score.R5: with no bass instrument the EQ at its limit at 31.5-63 Hz is expected and accepted (the v1 test master [R M4]); counted from 80 Hz; also read by mix.trial_master (retro 033)"
+  ],
   "master.plr": [
    "warn",
    {

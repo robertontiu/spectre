@@ -597,3 +597,14 @@ def test_mix_rereads_a_kit_stop_form_counted(monkeypatch):
     monkeypatch.setattr(A, "ride", lambda ctx: (filled, {}))
     r = CK.run_one(_ctx(), "events.highlight_drought", "mix")
     assert r["result"] == "fail" and "39-84" in r["message"], r
+
+
+def test_chamber_score_accepts_the_sub_bands_at_the_limit():
+    """033 (chamber_score): the trial master of v020 put 31.5-63 Hz at the +4 dB limit (no bass instrument) and
+    mix.trial_master failed on it, though master.chamber_score.R5 says to accept exactly that. The genre counts
+    master.eq_at_limit (and so mix.trial_master) from 80 Hz: those bands are not counted, 2-4 kHz still fails."""
+    ep = CF.effective("master.eq_at_limit", "master", "chamber_score")["params"]
+    assert ep["min_hz"] == 80, ep
+    v020 = ["31.5", "40.0", "50.0", "63.0", "2000", "2500", "3150", "4000"]
+    counted, low = MC.split_counted(v020, ep)
+    assert counted == ["2000", "2500", "3150", "4000"] and low == ["31.5", "40.0", "50.0", "63.0"], (counted, low)
