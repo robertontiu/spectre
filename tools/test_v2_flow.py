@@ -1704,6 +1704,10 @@ def test_check_failure_deferred_to_a_later_unit_that_runs_it():
         assert st["current"] is None and st["steps_run"][-1]["result"] == "deferred"
         mine = [o for o in s.Q()["open_items"] if o["unit"] == "mix"]
         assert len(mine) == 1 and "ring.tone" in mine[0]["text"] and mine[0]["source"] == "form", mine
+        # 033: the deferred step is done, so its review comes next, not the same step again
+        nx = QU.next_action(s.sdir)
+        assert (nx["action"], nx.get("unit")) == ("review", "form"), nx
+        assert "form" in SS.passed_units(SS.load_state(s.sdir))
     finally:
         SS.run_checks = real
         s.close()

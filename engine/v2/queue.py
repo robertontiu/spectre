@@ -661,7 +661,7 @@ def sync(sdir):
     for idx in range(Q["synced"], len(runs)):
         r = runs[idx]
         changed = True
-        if r.get("result") != "pass":
+        if r.get("result") not in ("pass", "deferred"):   # a deferred step closes as done (session.CLOSED_DONE)
             continue
         u = r["unit"]
         it = _serving(Q, u)
