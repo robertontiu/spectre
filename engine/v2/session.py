@@ -568,7 +568,9 @@ def step_end(sdir, allow=(),tokens_in=None, tokens_out=None, cost_usd=None, note
         # the unit's checks ran whole: its older failing-check open items are answered (queue.clear_check_items)
         from . import queue as QU
         Q = QU.load(sdir)
-        if QU.clear_check_items(Q, cur["unit"]):
+        # and an item deferred to it is settled once every check it names passes here (retro 033 G5: Form's
+        # events.highlight_drought, deferred to Mix, passed at Mix and was still an open item at delivery)
+        if QU.clear_check_items(Q, cur["unit"]) + QU.clear_deferred_items(Q, cur["unit"], rep.get("check_results")):
             QU.save(sdir, Q)
     capped = False
     if not rep["ok"] and not handed and n_before_checks == 0 and runs_used(st) + 1 >= run_cap(st, wf):
@@ -598,10 +600,11 @@ def step_end(sdir, allow=(),tokens_in=None, tokens_out=None, cost_usd=None, note
             deferred = defer
             from . import queue as QU
             Q = QU.load(sdir)
-            QU.add_open_item(Q, defer, (f"deferred by {cur['unit']}: its failing checks "
-                                        f"({', '.join(rep['failed_checks'])}) are this unit's to fix and run here "
-                                        "too: " + "; ".join(rep["failures"]))[:400], cur["unit"],
-                             f"run{len(st['steps_run'])}")
+            it = QU.add_open_item(Q, defer, (f"deferred by {cur['unit']}: its failing checks "
+                                             f"({', '.join(rep['failed_checks'])}) are this unit's to fix and run "
+                                             "here too: " + "; ".join(rep["failures"]))[:400], cur["unit"],
+                                  f"run{len(st['steps_run'])}")
+            it["checks"] = list(rep["failed_checks"])   # what settles it (queue.clear_deferred_items)
             QU.save(sdir, Q)
             rep["deferred"] = defer
             rep["warnings"].append(f"deferred to {defer}: it has not run yet, runs these checks too and must pass "
@@ -720,6 +723,7 @@ def run_checks(sdir, unit, wf, layers, S, base, rep, audio=True):
     for r in res:
         if r["result"] == "off":
             continue
+        rep.setdefault("check_results", {})[r["id"]] = r["result"]
         SC.add(S, kind="check", id=r["id"], role="tool", result=r["result"], value=_jsonable(r.get("value")),
                threshold=_jsonable(r.get("threshold")), items=r.get("items") or None,
                note=r.get("note"), version=r.get("version"), method=r.get("method"), secs=r.get("secs"),

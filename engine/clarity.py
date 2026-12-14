@@ -550,11 +550,13 @@ def run(a, renders, latest, meta):
     P = json.load(open(proj_path))
     genre = a.genre or P.get("genre")
     eqmap, gname = load_eqmap(genre)
-    target = None
+    target, _st = None, None
     if genre:
         gs = MA.load_genres()
-        if genre in gs:
-            target = gs[genre]["master"]["target"]
+        if genre in gs:   # the brief's strand picks its own target, as the master and spectrum.target_dev do (033 G3)
+            target, _st, why = MA.listen_target(genre, getattr(a, "strand", None), gs)
+            if why:
+                print(f"clarity: {why}")
     lv = section_levels(meta)
     if not lv:
         raise SystemExit("--clarity: the render's meta lists no sections (render again)")
@@ -584,6 +586,7 @@ def run(a, renders, latest, meta):
     roles.update({f"({r})": ("return", False) for r in (P.get("mix") or {}).get("returns") or {}})  # named returns
     print(f"CLARITY: {os.path.basename(latest)}  genre {genre or '(none: no EQ map, no target; give --genre)'}"
           + (f"  EQ map {gname}" if eqmap else "") + (f"  target {target}" if target else "")
+          + (f" (strand {_st})" if target and _st else "")
           + "  (* = role inferred from name/instrument; set \"role\" on the track)")
     results = []
     full = len(spans) > 1 and not getattr(a, "window", False)

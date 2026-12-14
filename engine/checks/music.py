@@ -779,6 +779,7 @@ def phrase_rests(ctx, step, p):
     if lm:   # e.g. {"vocal_ready": {"max_bars": 2, "rest16": 4}}: room for a vocal
         p = dict(p, **lm)
     worst, where = 0.0, None
+    over = []   # (run, where) of every line and lead track over the limit, its longest run each (033 G1)
     rest16 = p.get("rest16", 4)
     lines, given = _composed_lines(ctx, ctx.lead_lines()) if p.get("given_exempt", True) else (ctx.lead_lines(), 0)
     if given and not lines:
@@ -795,18 +796,27 @@ def phrase_rests(ctx, step, p):
             by_track.setdefault(n.get("track"), []).append(n)
         for tn, ns in by_track.items():
             start = ns[0]["pos16"]
+            lw, lwhere = 0.0, None
             for a, b in zip(ns, ns[1:] + [None]):
                 end = a["pos16"] + a["dur16"]
                 if b is None or b["pos16"] - end >= rest16 - 1e-6:
                     run = (end - start) / b16
-                    if run > worst:
-                        worst = run
-                        where = f"{ln['name']} bars {(start - a0) / b16 + 1:.0f}-{(end - a0) / b16 + 1:.0f}" + \
+                    if run > lw:
+                        lw = run
+                        lwhere = f"{ln['name']} bars {(start - a0) / b16 + 1:.0f}-{(end - a0) / b16 + 1:.0f}" + \
                             ("" if m["plain"] else f" of {m['sig']}") + \
                             (f" ({tn})" if tn is not None and len(by_track) > 1 else "")
                     if b is not None:
                         start = b["pos16"]
-    return R(rnd(worst, 2), p["max_bars"], fail=worst > p["max_bars"] + 1e-6, items=[where] if where else None,
+            if lw > worst:
+                worst, where = lw, lwhere
+            if lw > p["max_bars"] + 1e-6:
+                over.append((lw, lwhere))
+    # every line over the limit, longest first (033 G1: the check named only B at 15.68; A, A2 and A3 read 15.67
+    # with the same fault, and the request that fixed B left them for another round)
+    items = [f"{w}: {r:.2f} bars" for r, w in sorted(over, key=lambda x: -x[0])] if over else \
+        ([where] if where else None)
+    return R(rnd(worst, 2), p["max_bars"], fail=worst > p["max_bars"] + 1e-6, items=items,
              note=f"{given} given line(s) left out" if given else None)
 
 

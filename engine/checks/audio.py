@@ -257,7 +257,11 @@ def _act_droughts(ctx, events, limits):
 
 @check("events.highlight_drought", needs=("render", "listen"), prefetch=("ride",))
 def highlight_drought(ctx, step, p):
-    """listen --ride's event map: the longest run of bars without a highlight event; fails over max_bars."""
+    """listen --ride's event map: the longest run of bars without a highlight event; fails over max_bars. Skips while
+    form's play lists name patterns no layer defines yet (a later Parts step owes them: the drought is theirs)."""
+    pend = sorted({p_ for a in ctx.layer("form").get("arrangement") or [] for p_ in ctx.pending_plays(a.get("name"))})
+    if pend:   # 033 G6: Form ran before Parts and failed by construction on the theme alone
+        return skip(f"pending: {', '.join(pend)} (no layer defines them yet; the unit that does runs this)")
     n = need(ctx)
     if n:
         return n
@@ -1099,21 +1103,33 @@ def target_dev(ctx, step, p):
     dev = dev - MA.ref_offset(dev, 2)   # the master's reference, so the mix reads what the master will correct
     import clarity as CL
     want = set(p.get("regions") or [r[0] for r in CL.REGIONS])
-    val, bad = {}, []
+    # a genre's wider limit above a frequency (chamber_score mix R2: +-4 dB up to 4 kHz, +-6 dB above, retro 033
+    # G4): `high_db` from `high_from_hz` up; a region across that frequency is measured as its two parts
+    hf, hdb = p.get("high_from_hz"), p.get("high_db")
+    regs = []
     for rn, lo, hi in CL.REGIONS:
-        if rn not in want:
+        if hf and hdb is not None and lo < hf < hi:
+            regs += [(rn, lo, hf, p["region_db"]), (f"{rn}>{hf / 1000:g}k", hf, hi, hdb)]
+        else:
+            regs.append((rn, lo, hi, hdb if hf and hdb is not None and lo >= hf else p["region_db"]))
+    val, bad = {}, []
+    for rn, lo, hi, lim in regs:
+        if rn.split(">")[0] not in want:
             continue
         sel = (TH >= max(lo, p.get("min_hz", 20))) & (TH < hi)
         if not sel.any():
             continue
         d = float(np.mean(dev[sel]))
         val[rn] = rnd(d, 1)
-        if abs(d) > p["region_db"]:
-            bad.append(f"{rn}: {d:+.1f} dB")
+        if abs(d) > lim:
+            bad.append(f"{rn}: {d:+.1f} dB" + (f" (limit {lim:g})" if lim != p["region_db"] else ""))
     top = dev[TH >= p.get("top_from_hz", 5000)]
-    if "regions" not in p and len(top) and top.min() < -p["top_deficit_db"]:
+    # top_deficit_db null: the genre turns the shared top-end deficit clause off (chamber_score mix R2)
+    if "regions" not in p and p.get("top_deficit_db") is not None and len(top) and top.min() < -p["top_deficit_db"]:
         bad.append(f"top end: {top.min():+.1f} dB at worst above {p.get('top_from_hz', 5000)} Hz")
     thr = {"region_db": p["region_db"], "top_deficit_db": p.get("top_deficit_db")}
+    if hf and hdb is not None:
+        thr.update(high_from_hz=hf, high_db=hdb)
     if p.get("window_hz"):
         # a genre's own window with uneven bounds (techno 50-80 Hz at -2..+4 dB against the target; trance also
         # +5..+9 dB against the 1 kHz third octave itself): the mean over the window's third octaves
@@ -1160,7 +1176,9 @@ def phone_top_end(ctx, step, p):
     if n:
         return n
     x = audio(ctx, "premaster")
-    r = ctx._once("phone", lambda: MA.phone_check(x.astype(np.float64), gm.get("target"), None))
+    from .music import release_settings
+    target = release_settings(ctx)[1].get("target") or gm.get("target")   # the strand's target (033 G3)
+    r = ctx._once("phone", lambda: MA.phone_check(x.astype(np.float64), target, None))
     return R({"air_excess_db": r.get("air_excess_db"), "flatness": r.get("flatness_4_16k")}, "listen --phone notes",
              fail=bool(r.get("notes")), items=r.get("notes"))
 

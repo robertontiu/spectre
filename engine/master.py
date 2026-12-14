@@ -143,6 +143,24 @@ def strands(genre, genres=None):
     return {k: v.get("label", "") for k, v in mb.items() if isinstance(v, dict) and v.get("valid", True)}
 
 
+def listen_target(genre, strand=None, genres=None):
+    """(target, strand used, note) of the curve an ear compares with (listen --clarity, --phone): the strand's
+    target as the master resolves it (resolve_settings, a strand mastered as another genre included), else the
+    genre's own; a genre that is not in genres.json is taken as a target name. A strand the genre lacks falls back to
+    the genre's target with a note (retro 033 G3: clarity read chamberscore_ref while the checks and the master used
+    the piano strand's chamberscore_piano)."""
+    genres = genres or load_genres()
+    if not genre:
+        return None, None, None
+    if genre not in genres:
+        return genre, None, None
+    if strand:
+        if strand in strands(genre, genres):
+            return resolve_settings(genre, strand=strand)[1].get("target"), strand, None
+        return genres[genre]["master"]["target"], None, f"strand {strand!r} is not one of {genre}'s: its own target"
+    return genres[genre]["master"]["target"], None, None
+
+
 def strand_help(genres=None):
     genres = genres or load_genres()
     return "; ".join(f"{g}: {', '.join(strands(g, genres))}" for g in genres if strands(g, genres))

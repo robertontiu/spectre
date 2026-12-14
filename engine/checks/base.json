@@ -405,7 +405,8 @@
   },
   "melody.phrase_rests": {
    "steps": [
-    "melody"
+    "melody",
+    "performance"
    ],
    "severity": "error",
    "params": {

@@ -721,6 +721,9 @@ class Ctx:
         if not r:
             return None
         wav = wav or r["wav"]
+        st = self.listen_strand() if mode in ("clarity", "phone") else None
+        if st:   # the strand's target curve (033 G3); in the tag too, so a run on the genre's own target is not reused
+            extra = tuple(extra) + ("--strand", st)
         ex = "".join(x.strip("-") for x in extra)
         if len(ex) > 80:   # a long argument (a track list): the folder takes its digest
             import hashlib
@@ -732,6 +735,19 @@ class Ctx:
         if self.engine_genre and mode in ("clarity", "phone"):
             args += ["--genre", self.engine_genre]
         return tag, out, args, render_identity(r, wav)
+
+    def listen_strand(self):
+        """The strand whose target the ears compare with (listen --clarity, --phone): master.release.strand, else
+        brief.strand, when the engine genre's master has it (as music.release_settings picks it for the master's
+        checks), else None."""
+        if not self.engine_genre:
+            return None
+        import master as MA
+        rel = self.layer("master").get("release") or {}
+        if rel.get("genre") and rel["genre"] != self.engine_genre:
+            return None
+        st = rel.get("strand") or self.strand
+        return st if st and st in MA.strands(self.engine_genre) else None
 
     def listen(self, mode, wav=None, extra=()):
         """Run one `studio.py listen --<mode>` on the current render (cached in .v2/checks/<ver>/<mode>/, valid only

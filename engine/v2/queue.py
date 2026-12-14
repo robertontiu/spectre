@@ -171,6 +171,36 @@ def clear_check_items(Q, unit):
     return n
 
 
+DEFERRED_PREFIX = "deferred by "
+
+
+def deferred_checks(item):
+    """The check ids a deferred open item names (session.py step-end --defer): its `checks`, or, for an item written
+    before they were stored, the ids in the text's first parentheses."""
+    if item.get("checks"):
+        return list(item["checks"])
+    t = str(item.get("text", ""))
+    if not t.startswith(DEFERRED_PREFIX) or "(" not in t or ")" not in t:
+        return []
+    return [x.strip() for x in t[t.index("(") + 1:t.index(")")].split(",") if x.strip()]
+
+
+def clear_deferred_items(Q, unit, results):
+    """Drop the open items deferred to `unit` whose named checks all passed in its step-end just now (`results`:
+    {check id: result}); a named check that fails, warns, skips or did not run keeps the item (retro 033 G5).
+    Returns how many were dropped."""
+    results = results or {}
+    keep = []
+    for i in Q["open_items"]:
+        ids = deferred_checks(i) if i.get("unit") == unit and str(i.get("text", "")).startswith(DEFERRED_PREFIX) \
+            else []
+        if not (ids and all(results.get(c) == "pass" for c in ids)):
+            keep.append(i)
+    n = len(Q["open_items"]) - len(keep)
+    Q["open_items"] = keep
+    return n
+
+
 def add_open_item(Q, unit, text, source, ref=None, supersede=None):
     """`supersede`: a text prefix; an earlier item of this unit and source that starts with it is the same finding on an
     older render, so the new one replaces it (the failing-check items would otherwise pile up, one per render)."""
@@ -672,6 +702,14 @@ def sync(sdir):
                 for q in Q["requests"]:
                     if q["id"] == it["ref"] and q["status"] == "queued":
                         q["status"] = "done"
+        # a `self` item ("continue after the target re-runs") is answered by any passing run of its unit once its
+        # target has run: a run that served another item closes it too (retro 033 G2: Song served its invalidation
+        # item I6 after handing off with Q2; the continuation I8 stayed pending, `next` asked for one more song run
+        # and the review was deferred to it)
+        closed = {i["id"] for i in Q["items"] if i["status"] in ("done", "dropped")}
+        for x in Q["items"]:
+            if x["unit"] == u and x["kind"] == "self" and x["status"] == "pending" and all(a in closed for a in x["after"]):
+                x["status"], x["run"] = "done", idx
         rv = Q["review"].get(u) or {"round": 0, "episode": 0}
         if kind == "review_fix":
             rv = dict(rv, round=rv["round"] + 1, pending=True)
