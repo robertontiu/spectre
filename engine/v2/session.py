@@ -247,13 +247,18 @@ def pass_base(st):
     return p["base"] if p else 0
 
 
+# results that close a step as done: "deferred" (step-end --defer) hands its failing checks to a later unit as an
+# open item, and the unit goes on to its review like a pass (retro 033)
+CLOSED_DONE = ("pass", "deferred")
+
+
 def passed_units(st):
     """Units that have passed. In a reopening pass, the pass's units count only for runs since the pass began."""
     p = current_pass(st)
     units, base = (set(p["units"]), p["base"]) if p else (set(), 0)
     out = []
     for i, r in enumerate(st["steps_run"]):
-        if r.get("result") == "pass" and (r["unit"] not in units or i >= base) and r["unit"] not in out:
+        if r.get("result") in CLOSED_DONE and (r["unit"] not in units or i >= base) and r["unit"] not in out:
             out.append(r["unit"])
     return out
 

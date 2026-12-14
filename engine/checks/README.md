@@ -21,6 +21,7 @@ docs/MANUAL.md "Checks"; the rules each check serves are in docs/steps/*.md and 
 | `holistic.py` | the holistic pass: change budget and change causes against the step-begin snapshot |
 | `genre.py` | the ids genre docs add (off in base, switched on by the genre's checks.json) |
 | `genre_<group>.py` + `base.d/<group>.json` | more genre ids, one module and one base fragment per genre group (imported and merged in name order; a fragment only adds ids) |
+| `genre_loopseam.py` + `base.d/loopseam.json` | `master.loop_seam`: the game-loop export's seam, the encoded loops' length and true peak, every stem's length and Ogg (engine/gameloop.py; docs/MANUAL.md "Game loops"), off in the base, any genre may switch it on |
 | `views.py` | per-step views: a numeric JSON and a PNG per view |
 
 Tests: `tools/test_checks.py` (synthetic fixtures). Lint of the docs against this registry: `tools/docs_lint.py`.
@@ -80,6 +81,7 @@ skips, or fails where the doc makes the declaration the rule.
 | `form.marks.sections[sec].metre`, `.irregular` | a section in its own metre; a section length off the phrase unit on purpose (a reason) | form.bar_counts, melody.chord_fit, melody.phrase_rests |
 | `form.marks.acts` | `"intended"`: a split between acts is meant | the coherence check |
 | `form.marks.sections[sec].dance`, `.rhythm`, `.ending`; `form.marks.cycle_order`; `harmony.marks.harmonisation`; `palette.marks.kontra` | a dance's local name (or `{"name", "rhythm"}`), its kontra rhythm (`rubato`, `limping_duvo`, `slow_duvo`, `fast_duvo`, `esztam`), a closing section that may slow; a reason for a cycle not ordered slow to fast; `mixture` or `functional`; `three_string` or `four_string` | the `transylvania_strings` checks (genre_transylvania_strings.py) |
+| `form.marks.game_loop`; `mix.marks.loop_layers` | `{"from": section}`: the section the game loop starts at (those before it are an intro played once); `{layer: [track or bus, ...]}` (`"(fx)"`: the transitions): the stems for vertical layering | tools/game_loop.py, master.loop_seam |
 | `parts.marks.passing` | `[{"track", "sec", "bar", "step"}, ...]` (step: the 16th in the bar from 0) or the older `["track:pos16", ...]` (song positions, which break when Form reorders): notes outside the chord on purpose | chart fidelity |
 | `performance.marks.solo`, `.paraphrase` | `[section, ...]` | lead fidelity, chord fit |
 | `detail.marks.clash` | `["track:bar", ...]`: detail notes outside the chord on purpose | detail pitch fit |

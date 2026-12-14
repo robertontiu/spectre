@@ -122,6 +122,9 @@ def listen(a, renders):
     if not os.path.exists(mp):  # e.g. vNNN.master.wav: use the render's own meta
         mp = latest.replace(".master.wav", ".meta.json").replace(".premaster.wav", ".meta.json")
     meta = json.load(open(mp))
+    import lowlevel
+    if lowlevel.wanted(a):  # the low-level ear: what stays audible played quietly, per loop layer (engine/lowlevel.py)
+        return lowlevel.run(a, renders, latest, meta)
     import meters
     if meters.wanted(a):  # the agents' hand measurements: levels, peak bars, contour, ring at a frequency
         return meters.run(a, renders, latest, meta)

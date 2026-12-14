@@ -50,6 +50,9 @@ engine/
                   bank files, the random-stream state), LRU to a size cap, identical output; instrument, track (sampler and
                   hooked tracks too) and bus stages (docs/MANUAL.md "Render cache"; tools/test_stem_cache.py,
                   tools/test_render_speed.py)
+  gameloop.py     game-music loops: the two-cycle render cut on bar lines with the wrap spliced, layer stems through
+                  `studio.render(keep=...)` with the master's static part, the seam measurement, Ogg/AAC encodes and
+                  loop.json (docs/MANUAL.md "Game loops"; tools/game_loop.py, tools/test_game_loop.py)
   mixbus.py       production (opt-in): stacks (`layers`), role EQ presets from eqmaps.json, group buses, named returns
                   (several reverbs/delays, filtered, ducked), fx ott / dyneq / clip / mseq, correlated humanizing
   synth.py        production sounds: `supersaw` model 2 (Szabo), `polysynth` (LFOs, envelopes, drift), `sub`, kick
@@ -180,6 +183,8 @@ tools/
   backup_sessions.py  copies running session folders (without WAVs) to the private mirror bucket and back
   remix/          job and remix tools: waitfree.sh (waits for a memory slot before a render or a master),
                   deliver.py (the section contour and the A/B pair of a remix pass; tools/remix/README.md)
+  game_loop.py    a game loop export from a session render or a project file: loop.wav/.ogg/.m4a, stems, loop.json,
+                  the seam readout (`--seam`); test_game_loop.py its tests (docs/MANUAL.md "Game loops")
   v2_smoke.py     the v2 smoke test: v1 projects render unchanged, layered = single-file renders, ownership diff, locks, ledger cap
 data/
   catalogue_references.json  the reference lists behind the catalogue numbers and the era targets (MusicBrainz

@@ -1,0 +1,15 @@
+{
+ "_about": "Base entry of the game-loop seam check (engine/checks/genre_loopseam.py; docs/MANUAL.md 'Game loops'). Off here; a game-loop genre switches it on at the master step in engine/genres/<genre>/checks.json.",
+ "checks": {
+  "master.loop_seam": {
+   "steps": [],
+   "severity": "off",
+   "params": {"click_abs": 6.0, "click_rel": 1.5, "step_lu": 1.0, "st_lu": 1.0, "flux_db": 1.0, "min_lines": 4},
+   "primary": "click_abs",
+   "source": "the loop's own bar lines are the reference (the seam must look like one of them); short-term loudness per BS.1770 / EBU Tech 3341 (3 s); all margins hand-tuned (engine/gameloop.py SEAM_DEFAULTS)",
+   "rules": [],
+   "what": "the loop export's wrap (last sample to first) against the loop's other bar lines: click score, 400 ms loudness step, 3 s short-term loudness, spectral flux up and down; the length equals the musical length in samples, loop.ogg and loop.m4a decode sample-exactly and at or under the ceiling, and every stem's WAV has the loop's length and its Ogg decodes sample-exactly and under the ceiling (named when not; since 2026-12-11, retro 032 G8); reports the stems' sum against the loop",
+   "genre_check": true
+  }
+ }
+}

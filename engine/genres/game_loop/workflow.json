@@ -1,0 +1,23 @@
+{
+ "genre": "game_loop",
+ "about": "Looping in-game background music (the music under a match, a map or exploration). The score model with a loop for a form: the template first, a short Song (one motif and a modal chart), Form as a loop of typed sections with a turn into bar 1 and a layer plan, orchestration and the percussion as one step, a played performance. No Detail: there are no risers or impacts, and the seam is Form's.",
+ "source": "docs/genres/game_loop/workflow.md 'The row': B -> P -> Song[H+M] -> F -> [A+G] -> X -> Mix -> Holistic -> Master, D skipped. Derived from the docs/V2.md 2.2 score row (cinematic_hybrid) with Detail removed; loop-backs [A+G] -> F, F -> Song, X -> [A+G], Mix -> [A+G], Master -> Mix. Bass in Parts (the low strings are a voice of the ensemble).",
+ "steps": ["brief", "palette", "song", "form", "parts_groove", "performance", "mix", "holistic", "master"],
+ "merge": [
+  {"id": "song", "steps": ["harmony", "melody"]},
+  {"id": "parts_groove", "steps": ["parts", "groove"]}
+ ],
+ "light": [],
+ "either_order": [],
+ "skip": ["detail"],
+ "loops_back": [
+  {"from": "form", "to": "song", "why": "the turn needs a chord that leads into bar 1, or the motif's first entrance sits on the seam"},
+  {"from": "parts_groove", "to": "form", "why": "a layer cannot stand alone in a section, or a section needs more or fewer bars for the ostinato's cycle"},
+  {"from": "performance", "to": "parts_groove", "why": "a phrase cannot be breathed as written, or the accompaniment plays through the flute's rests"},
+  {"from": "mix", "to": "parts_groove", "why": "a crowded 150-400 Hz or 2-5 kHz, or a layer that does not sum, is fixed by orchestration, not EQ"},
+  {"from": "master", "to": "mix", "why": "one peak the limiter has to take, or a low end over the target"}
+ ],
+ "priority": [["form"], ["melody"], ["parts", "groove"], ["harmony"], ["performance"], ["palette"], ["mix"], ["master"]],
+ "bass": "parts",
+ "models": {"creative": "opus", "reviewer": "sonnet", "resolver": "opus", "per_step": {}}
+}

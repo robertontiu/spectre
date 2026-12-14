@@ -446,6 +446,36 @@ def test_review_rounds():
         s.close()
 
 
+def test_a_review_pass_drops_the_units_earlier_review_items():
+    """Retro 032 G5: mix failed two review rounds (its item went to open_items), re-ran on a request, recorded the
+    missing figure and passed review; the stale item still went on to the owner. A pass drops the unit's own
+    source-'review' items and nobody else's."""
+    s = _Sess()
+    try:
+        s.passes("brief")
+        QU.record_review(s.sdir, "brief", "fail", ["brief.general.R1: no feeling"])
+        s.passes("brief", by="review")
+        assert QU.record_review(s.sdir, "brief", "fail", ["brief.general.R1: still none"])["action"] == "move_on"
+        assert [o for o in s.Q()["open_items"] if o["unit"] == "brief" and o["source"] == "review"]
+        s.passes("palette")
+        s.reviewed()
+        Q = QU.load(s.sdir)
+        QU.add_open_item(Q, "palette", "palette.general.R1: another unit's item", "review", "round2")
+        QU.add_open_item(Q, "brief", "a ruling on the brief", "ruling", "R1")
+        QU.save(s.sdir, Q)
+        r = QU.request(s.sdir, "palette", "brief", "name the feeling", "the cast has nothing to serve")
+        assert r["status"] == "queued", r
+        s.passes("brief", by="palette")
+        r = QU.record_review(s.sdir, "brief", "pass")
+        assert r["action"] == "pass" and r["dropped"] == 1
+        left = s.Q()["open_items"]
+        assert not [o for o in left if o["unit"] == "brief" and o["source"] == "review"], left
+        assert any(o["unit"] == "palette" and o["source"] == "review" for o in left)
+        assert any(o["unit"] == "brief" and o["source"] == "ruling" for o in left)
+    finally:
+        s.close()
+
+
 def test_step_and_review_rounds_agree():
     """A step's round (step-begin, its pack) is the review round its run leads to, as the review pack numbers it
     (028: a Mix re-run requested by Master was "round 2" in its pack and "round 1 of 2" in its review). The unit's
@@ -1674,6 +1704,10 @@ def test_check_failure_deferred_to_a_later_unit_that_runs_it():
         assert st["current"] is None and st["steps_run"][-1]["result"] == "deferred"
         mine = [o for o in s.Q()["open_items"] if o["unit"] == "mix"]
         assert len(mine) == 1 and "ring.tone" in mine[0]["text"] and mine[0]["source"] == "form", mine
+        # 033: the deferred step is done, so its review comes next, not the same step again
+        nx = QU.next_action(s.sdir)
+        assert (nx["action"], nx.get("unit")) == ("review", "form"), nx
+        assert "form" in SS.passed_units(SS.load_state(s.sdir))
     finally:
         SS.run_checks = real
         s.close()
@@ -1991,5 +2025,64 @@ def test_holistic_review_pack_carries_the_diff_and_worklist_not_every_layer():
         assert "long text long text" not in md and pk["output"] == {}       # layers by path only
         assert "docs/steps/review/holistic.md" in md and "docs/steps/review/parts.md" not in md
         assert len(md) // 4 < 12000, len(md) // 4
+    finally:
+        s.close()
+
+
+def test_a_session_without_a_mix_layer_renders_role_eq_from_the_briefs_genre(capsys):
+    """Retro 032 G11: before Mix ran, the merged project had no `genre` (it came from the mix layer only), so the
+    flute's one-layer stack (`eq` "auto" by default) rendered without its role preset and studio warned. Until the
+    mix layer exists, the merge takes the engine genre of the brief's v2 genre (checks.json `engine_genre`)."""
+    import studio
+    layers = {"brief": {"genre": "game_loop", "proposed": {"bpm": 92, "key": "D dorian"}},
+              "palette": {"tracks": {"fl": {"layers": [{"inst": {"type": "piano"}, "role": "lead"}], "role": "lead"}}},
+              "melody": {"bpm": 92, "key": "D", "patterns": {"m": {"bars": 1, "fl": "0:D5:4 4:F5:4"}}},
+              "form": {"arrangement": [{"name": "a", "bars": 1, "play": ["m"]}]}}
+    P, _ = LY.merge(layers)
+    assert P.get("genre") == "game_loop"
+    assert LY.merge(dict(layers, mix={"genre": "jazz"}))[0]["genre"] == "jazz"     # the mix layer's own still wins
+    M, notes = LY.merge(dict(layers, mix={"tracks": {"fl": {"gain_db": -1}}}))   # a port of a genreless v1 project
+    assert "genre" not in M and any("mix: no `genre`" in n for n in notes), notes
+    assert LY.merge({k: v for k, v in layers.items() if k != "brief"})[0].get("genre") is None
+    seen = []
+    studio._WARNED.discard("eq-genre")
+    orig = studio._role_fx
+    studio._role_fx = lambda tr, role=None: seen.append(orig(tr, role)) or seen[-1]
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            studio.render(P, out_prefix=os.path.join(tmp, "g11"), quiet=True, quick_master=False)
+    finally:
+        studio._role_fx = orig
+    err = capsys.readouterr().err
+    assert "needs the project's \"genre\"" not in err, err
+    assert seen and seen[0], seen          # the stack layer's lead preset from the game_loop EQ map
+
+
+def test_validate_warns_when_no_render_matches_the_layers(capsys):
+    """Retro 032 G2: palette's re-run edited its layer after its last try, and step-end then failed clarity.role_empty,
+    ring.tone and phone.top_end with 'no render of the current layers'. validate (the step agent's last command) says
+    so and names `try`."""
+    cli = _cli()
+    s = _Sess()
+    try:
+        pdir = os.path.join(s.sdir, "project")
+        tempo, bass = cli._ctx(s.sdir)
+        P, _ = LY.merge(LY.read_layers(pdir), tempo_layer=tempo, bass=bass)
+        rd = os.path.join(s.sdir, "renders")
+        os.makedirs(rd, exist_ok=True)
+        json.dump(P, open(os.path.join(rd, "v001.project.json"), "w"))     # the try's render of these layers
+        json.dump({"sections": []}, open(os.path.join(rd, "v001.meta.json"), "w"))
+        open(os.path.join(rd, "v001.wav"), "wb").close()
+        assert cli.main(["validate", s.sdir]) == 0
+        assert "no render of the current layers" not in capsys.readouterr().out
+        m = json.load(open(os.path.join(pdir, "melody.json")))                 # an edit after the try
+        p = next(iter(m["patterns"]))
+        tr = next(t for t in m["patterns"][p] if t not in ("bars", "free"))
+        m["patterns"][p][tr] = "0:C5:4"
+        json.dump(m, open(os.path.join(pdir, "melody.json"), "w"))
+        assert cli.main(["validate", s.sdir]) == 0
+        out = capsys.readouterr().out
+        assert "warning: no render of the current layers (the newest, v001, is of earlier layers)" in out, out
+        assert "tools/v2.py try 001-test" in out
     finally:
         s.close()

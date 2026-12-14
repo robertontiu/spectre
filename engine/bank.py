@@ -1386,7 +1386,7 @@ def render_track(name, inst, evs, total_n, bpm):
             _warn(f"range-{name}", f"warning: track '{name}': notes outside every part of '{did}' "
                   f"({d.get('range')}) are not played")
         g = 10 ** (float(p.get("gain_db", 0)) / 20)
-        return (acc * np.float32(g) if g != 1 else acc), list(p.get("fx") or [])
+        return (acc * np.float32(g) if g != 1 else acc), fixed_fx(d) + list(p.get("fx") or [])
     msgs = messages(name, inst, d, evs, bpm, total_n, kit=inst["type"] == "bankkit")
     tune = float(p.get("tune_hz", 440.0)) * 2 ** (float(p.get("cents", 0)) / 1200)
     job = dict(player=d.get("player") or FORMATS[lib["bank"]["format"]], path=os.path.join(library_dir(lib), d["file"]),
@@ -1402,7 +1402,14 @@ def render_track(name, inst, evs, total_n, bpm):
     g = 10 ** (float(p.get("gain_db", 0)) / 20)
     if g != 1:
         st *= np.float32(g)
-    return st, list(p.get("fx") or [])
+    return st, fixed_fx(d) + list(p.get("fx") or [])
+
+
+def fixed_fx(d):
+    """A definition's `fixed_fx`: processing that belongs to the instrument itself (a damped variant's notches, retro
+    032 G14), run before the preset's `fx`. Unlike the preset's `fx`, which a pool override or the inst's own `fx`
+    replaces (later wins), nothing replaces it. A definition without it adds nothing."""
+    return [dict(f) for f in d.get("fixed_fx") or []]
 
 
 def run_player(job):

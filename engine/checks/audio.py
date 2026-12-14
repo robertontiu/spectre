@@ -1063,9 +1063,11 @@ def loudness_span(ctx, step, p):
 # ====================================================================== the premaster
 @check("spectrum.target_dev", needs=("render",))
 def target_dev(ctx, step, p):
-    """The premaster's third-octave spectrum against the genre's (or strand's) target curve, laid at 1 kHz: the mean
-    deviation per clarity region (within region_db), the top end above top_from_hz (no deficit beyond
-    top_deficit_db), and an optional genre window window_hz held to window_db (and window_abs_db against 1 kHz). At
+    """The premaster's third-octave spectrum against the genre's (or strand's) target curve, laid where the master lays
+    it (engine/master.py ref_offset: the mean deviation over the 500 Hz-2 kHz third octaves; until 2026-12-11 the
+    single 1 kHz band, which read 032's 2-5 kHz window 2 dB high beside a 630-800 Hz bump): the mean deviation per
+    clarity region (within region_db), the top end above top_from_hz (no deficit beyond top_deficit_db), and an
+    optional genre window window_hz held to window_db (and window_abs_db against the 1 kHz third octave itself). At
     master with master_top: the master report's top-end deviation against top_db."""
     import master as MA
     from .music import release_settings
@@ -1078,6 +1080,13 @@ def target_dev(ctx, step, p):
         if not rep:
             return {"fail": True, "note": "no master report of the current render"}
         v = rep.get("top_end_max_abs_dev_db")
+        nb = ((rep.get("settings") or {}).get("no_boost_hz")) or None
+        if nb and rep.get("top_end"):   # a deficit inside the genre's no-boost window is the room it leaves (G7)
+            kept = {k: d for k, d in rep["top_end"].items() if not (nb[0] <= float(k) <= nb[1] and d < 0)}
+            v = round(max((abs(d) for d in kept.values()), default=0.0), 1)
+            return R(v, p["top_db"], fail=v > p["top_db"], items=[f"{k} Hz {d:+}" for k, d in kept.items()
+                     if abs(d) > p["top_db"]], note=f"deficits at {nb[0]:g}-{nb[1]:g} Hz not counted: the master "
+                     "does not boost there (genres.json no_boost_hz)")
         return R(v, p["top_db"], fail=v is None or v > p["top_db"], items=[f"{k} Hz {d:+}" for k, d in
                  (rep.get("top_end") or {}).items() if abs(d) > p["top_db"]])
     n = need(ctx)
@@ -1087,7 +1096,7 @@ def target_dev(ctx, step, p):
     tb = MA.third_octave(x.mean(0).astype(np.float64))
     TH = MA.THIRD
     dev = tb - MA.target_curve(TH, target)
-    dev = dev - dev[np.argmin(np.abs(TH - 1000))]
+    dev = dev - MA.ref_offset(dev, 2)   # the master's reference, so the mix reads what the master will correct
     import clarity as CL
     want = set(p.get("regions") or [r[0] for r in CL.REGIONS])
     val, bad = {}, []
@@ -1125,7 +1134,8 @@ def target_dev(ctx, step, p):
                 if not alo <= a <= ahi:
                     bad.append(f"{wlo:g}-{whi:g} Hz: {a:+.1f} dB against 1 kHz (allowed {alo:+g} to {ahi:+g})")
     mh = p.get("min_hz", 20)
-    return R(val, thr, fail=bool(bad), items=bad, note=f"premaster against {target}, laid at its 1 kHz level"
+    return R(val, thr, fail=bool(bad), items=bad, note=f"premaster against {target}, laid at the master's reference "
+             "(mean of 500 Hz-2 kHz)"
              + (f"; third octaves under {mh:g} Hz not counted (the genre's min_hz: the target is not reliable there)"
                 if mh > 20 else ""))
 

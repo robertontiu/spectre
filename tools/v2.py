@@ -511,11 +511,46 @@ def cmd_merge(a):
     return 0
 
 
+def _stale_render(sdir, layers):
+    """A warning when the session has something to render and no full render matches the current layers (with the
+    provisional arrangement of the open step before Form), or None. Retro 032 G2: a palette re-run edited after its
+    try, and step-end failed clarity.role_empty, ring.tone and phone.top_end with 'no render of the current layers'."""
+    import glob
+    from checks import ctx as CX
+    st = SS.load_state(sdir)
+    cur, wf = st.get("current"), SS.workflow_of(st)
+    if cur:
+        try:
+            pv = PV.resolve(sdir, cur, layers)
+        except PV.ProvisionalError:
+            pv = None
+        if pv:
+            layers = PV.apply(layers, pv["form"])
+    c = CX.Ctx(sdir, unit=(cur or {}).get("unit"), layers=layers, genre=wf.get("genre"), wf=wf)
+    P = c.P
+    if not P or not any(s.get("play") for s in P.get("arrangement") or []):
+        return None                     # nothing plays yet: nothing to render
+    if c.render is not None:
+        return None
+    vs = sorted(glob.glob(os.path.join(sdir, "renders", "v[0-9][0-9][0-9].project.json")))
+    newest = os.path.basename(vs[-1]).split(".")[0] if vs else None
+    return ("no render of the current layers" + (f" (the newest, {newest}, is of earlier layers)" if newest else "")
+            + ": step-end's audio checks will fail 'no render of the current layers'; run "
+            f"`python3 tools/v2.py try {os.path.basename(sdir)}` before you finish")
+
+
 def cmd_validate(a):
     sdir = _sess(a)
     tempo, bass = _ctx(sdir)
-    errs, warns = LY.validate(LY.read_layers(SS.paths(sdir)["project"]), tempo_layer=tempo, bass=bass,
-                              complete=a.complete)
+    layers = LY.read_layers(SS.paths(sdir)["project"])
+    errs, warns = LY.validate(layers, tempo_layer=tempo, bass=bass, complete=a.complete)
+    if not errs:
+        try:
+            w = _stale_render(sdir, layers)
+        except Exception as e:     # a warning only: never let it break validate
+            w = f"could not tell whether a render matches the current layers ({type(e).__name__}: {e})"
+        if w:
+            warns.append(w)
     for w in warns:
         print(f"warning: {w}")
     for e in errs:
@@ -693,6 +728,8 @@ def cmd_review(a):
     print(f"review {r['unit']} round {r['round']}: {r['verdict']} -> {r['action']}")
     for o in r["open_items"]:
         print(f"  open item: {o['text']}")
+    if r.get("dropped"):
+        print(f"  dropped {r['dropped']} open review item(s) of earlier rounds: this pass answers them")
     if a.out:   # the next brief in the same call, as advance --out does (031 retro G12)
         sdir = _sess(a)
         nx = QU.next_action(sdir)
@@ -1463,7 +1500,8 @@ def main(argv=None):
     p.add_argument("--no-audio", action="store_true", help="skip the checks that read a render")
     p.add_argument("--no-wait", action="store_true")
     p.add_argument("--arrangement", metavar="FILE", help="before Form: render and check this provisional arrangement "
-                   "([{name, bars, play, chart?}]; default: harmony.marks.form_sketch + the layers' marks.sketch_play); "
+                   "([{name, bars, play, chart?}], or {arrangement, patterns} with audition patterns while no layer has "
+                   "notes; default: harmony.marks.form_sketch + the layers' marks.sketch_play); "
                    "never written to the form layer, kept for this run's step-end")
     p.set_defaults(fn=cmd_try)
     p = sess(sub.add_parser("tries", help="the tries kept by `try`"))

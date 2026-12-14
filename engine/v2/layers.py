@@ -410,6 +410,9 @@ def validate(layers, tempo_layer=None, bass=None, complete=False):
         have = [ly for ly in MUSICAL if any(k in layers.get(ly, {}) for k in TEMPO_KEYS)]
         if len(have) > 1:
             errs.append(f"bpm/key set in more than one layer {have}: only the tempo layer may set them")
+    if layers.get("mix") and not layers["mix"].get("genre") and brief_engine_genre(layers):
+        warns.append(f"mix: no `genre`: the render has no role EQ presets and the quick master no genre (the steps "
+                     f"before Mix heard '{brief_engine_genre(layers)}', the brief's engine genre); Mix sets it")
     pal = layers.get("palette", {}).get("tracks") or {}
     for ly, data in layers.items():
         for t in data.get("tracks") or {}:
@@ -823,6 +826,32 @@ def _drop_pending_rides(arr, have):
             del s["auto"]
 
 
+def brief_engine_genre(layers):
+    """The engine genre the brief's v2 genre maps to (engine/genres/<genre>/checks.json `engine_genre`), or None."""
+    v2g = (layers.get("brief") or {}).get("genre")
+    if isinstance(v2g, str) and re.fullmatch(r"[a-z0-9_]+", v2g):
+        p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "genres", v2g, "checks.json")
+        try:
+            with open(p) as f:
+                eg = json.load(f).get("engine_genre")
+            if eg:
+                return eg
+        except (OSError, ValueError):
+            pass
+    return None
+
+
+def project_genre(layers):
+    """The merged project's `genre` (the engine genre: EQ map, target curve, quick master): the mix layer's. Until
+    Mix has written its layer (no mix.json yet), the one the brief's v2 genre maps to, so steps before Mix hear the
+    role EQ presets Mix will hear (retro 032 G11). A mix layer without `genre` (a port of a v1 project that had none)
+    keeps the project genreless, as its v1 render was; validate warns."""
+    mix = layers.get("mix")
+    if mix:
+        return mix.get("genre")
+    return brief_engine_genre(layers)
+
+
 def merge(layers, tempo_layer=None, bass=None, strict=False, guide=False):
     """(project, notices): the single project dict studio.py renders, built from the layers in the fixed order
     brief, palette, harmony, melody, groove, form, parts, performance, detail, mix, master. Raises LayerError when
@@ -853,8 +882,9 @@ def merge(layers, tempo_layer=None, bass=None, strict=False, guide=False):
     for k in ("seed", "seeds", "engine", "voice_defaults"):
         if k in br:
             P[k] = br[k]
-    if "genre" in g("mix"):
-        P["genre"] = g("mix")["genre"]
+    eg = project_genre(layers)
+    if eg:
+        P["genre"] = eg
     # tracks: palette's order; each layer adds its own keys
     tracks = {}
     for t, tr in (g("palette").get("tracks") or {}).items():

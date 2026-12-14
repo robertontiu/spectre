@@ -122,6 +122,24 @@
       ]
     },
     {
+      "id": "musescore-general",
+      "title": "MuseScore General SoundFont",
+      "author": "S. Christian Collins (MuseScore General), from FluidR3 by Frank Wen and FluidR3Mono by Michael Cowgill",
+      "page": "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/",
+      "licence": {
+        "name": "MIT License",
+        "spdx": "MIT",
+        "url": "https://opensource.org/license/mit"
+      },
+      "attribution": "MuseScore General SoundFont: FluidR3 by Frank Wen (c) 2000-02, mono conversion (FluidR3Mono) by Michael Cowgill (c) 2014-17, adaptation for MuseScore General by S. Christian Collins (c) 2018-19, Temple Blocks by Ethan Winer (c) 2002, Drumline Cymbals by Michael Schorsch (c) 2016; MIT license",
+      "uses": [
+        {
+          "genre": "game_loop",
+          "role": "hammered_dulcimer"
+        }
+      ]
+    },
+    {
       "id": "naked-drums",
       "title": "Naked Drums",
       "author": "Wilkinson Audio (SFZ mapping by kinwie)",
@@ -404,6 +422,10 @@
         {
           "genre": "cinematic_hybrid",
           "role": "harp"
+        },
+        {
+          "genre": "game_loop",
+          "role": "harp"
         }
       ]
     },
@@ -456,6 +478,18 @@
         {
           "genre": "cinematic_hybrid",
           "role": "suspended_cymbal"
+        },
+        {
+          "genre": "game_loop",
+          "role": "bass_drum"
+        },
+        {
+          "genre": "game_loop",
+          "role": "frame_drum"
+        },
+        {
+          "genre": "game_loop",
+          "role": "shaker"
         },
         {
           "genre": "jazz_contemporary",
@@ -586,6 +620,10 @@
           "role": "flute"
         },
         {
+          "genre": "game_loop",
+          "role": "flute"
+        },
+        {
           "genre": "jazz_cool",
           "role": "flute"
         },
@@ -694,6 +732,18 @@
         {
           "genre": "dubstep",
           "role": "strings"
+        },
+        {
+          "genre": "game_loop",
+          "role": "contrabass"
+        },
+        {
+          "genre": "game_loop",
+          "role": "strings"
+        },
+        {
+          "genre": "game_loop",
+          "role": "strings_low"
         },
         {
           "genre": "hiphop",

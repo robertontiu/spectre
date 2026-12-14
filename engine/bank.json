@@ -411,6 +411,17 @@
    "roles": ["choir", "wordless_chorus"],
    "about": "A General MIDI 'ooh' pad: one looped layer. Preset values hand-tuned (librarian, 2026-12-01)."
   },
+  "dulcimer.msgeneral": {
+   "title": "Dulcimer (MuseScore General, General MIDI program 16)",
+   "library": "musescore-general",
+   "file": "MuseScore_General.sf3",
+   "program": 15,
+   "kind": "tonal",
+   "range": ["C3", "C6"],
+   "preset": {"gain_db": 0, "velocity": {"curve": 1.0, "min": 0.3, "max": 1.0}},
+   "roles": ["hammered_dulcimer", "dulcimer", "pluck"],
+   "about": "The General MIDI dulcimer: a struck-string patch, one layer, no dynamics beyond level and no hammer rolls. Defined for the game_loop genre's hammered-dulcimer role (librarian, 2026-12-11: docs/genres/game_loop/palette.md 'The hammered dulcimer'). Preset values hand-tuned."
+  },
   "guitar.electric.fsbs.dist": {
    "title": "Distorted electric guitar (FreePats FSBS dist1: a Fender, bridge pickups, through an overdriven amplifier)",
    "library": "freepats-eguitar-dist1",
@@ -817,6 +828,51 @@
     "perc"
    ],
    "about": "Two frame drums without jingles. The hand strokes have one sample each. Preset values hand-tuned (librarian, 2026-12-01)."
+  },
+  "perc.framedrum.vcsl.damped": {
+   "title": "Frame drums, large and small, damped: vcsl's strokes with the shell's ringing modes notched out (VCSL)",
+   "library": "vcsl-percussion",
+   "file": "Membranophones/Struck Membranophones/Frame Drum.sfz",
+   "files": [
+    "Membranophones/Struck Membranophones/Frame Drum.sfz",
+    "Membranophones/Struck Membranophones/Frame Drum/*",
+    "README.md"
+   ],
+   "kind": "kit",
+   "pieces": {
+    "large": {
+     "note": "C#4",
+     "articulations": {
+      "mute": "D4",
+      "hand": "C4"
+     }
+    },
+    "small": {
+     "note": "E4",
+     "articulations": {
+      "mute": "F4",
+      "hand": "D#4"
+     }
+    }
+   },
+   "preset": {
+    "gain_db": 3,
+    "hold_s": 1.0,
+    "velocity": {
+     "curve": 1.0,
+     "min": 0.2,
+     "max": 1.0
+    }
+   },
+   "fixed_fx": [
+    {"type": "eq", "hz": 392, "gain_db": -12, "q": 4},
+    {"type": "eq", "hz": 458, "gain_db": -6, "q": 4}
+   ],
+   "roles": [
+    "frame_drum",
+    "perc"
+   ],
+   "about": "perc.framedrum.vcsl with the large muted stroke's two ringing head modes notched, as a player's hand on the skin damps them (retro 032 G14): 392 Hz (G4; 0.97 of the sounding frames 11.7 dB over its band in 32 bars of eighths, the ring.tone flag) -12 dB and 458 Hz -6 dB, both q 4. The notch depths and widths are hand-tuned [H] to clear ring.tone with a margin; the Freesound references put these partials 34-58 dB under their total. Measured and rated in engine/genres/game_loop/pool.json."
   },
   "perc.bassdrum.vcsl": {
    "title": "Concert bass drum (VCSL Bass Drum 1; 4 dynamics x 2 round robins)",
@@ -1895,6 +1951,16 @@
     "title": "Own voice: engine/vox2.py `vox2`, a wordless synthesised voice (vowels and soft onsets; a sung call, not a shout)",
     "synth": {"type": "vox2"},
     "roles": ["voice", "calls"]
+   },
+   "synth.choir": {
+    "title": "Own voice: wordless choir pad (the engine `choir` type: pure synthesis, no words; an instrument)",
+    "synth": {"type": "choir"},
+    "roles": ["choir", "wordless_chorus", "pad"]
+   },
+   "synth.vox2choir": {
+    "title": "Own voice: wordless choir line (engine/vox2.py `vox2choir`: one line sung by a synthesised section, no words; an instrument)",
+    "synth": {"type": "vox2choir"},
+    "roles": ["choir", "wordless_chorus"]
    },
    "synth.darbuka": {
     "title": "Own synth: darbuka (engine/instruments.py `darbuka`)",

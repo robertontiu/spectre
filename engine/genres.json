@@ -1535,5 +1535,74 @@
         "strand": "ua_ethno"
       }
     }
+  },
+  "game_loop": {
+    "name": "Game loop: looping in-game background music (the music under a match, a map or exploration; not trailers, not boss fights). Strand folk_orchestral: fantasy strategy and role-playing games, a small folk ensemble over low strings",
+    "doc": "docs/genres/game_loop/README.md",
+    "status": "researched 2026-12-11 for the first track of the genre (a loop under a turn-based fantasy strategy match); one strand configured (folk_orchestral), three outlined (ambient, electronic, retro); the target measured from the open catalogue (18 soundtrack albums) and cross-checked on 80 open-licensed tracks measured locally; loudness and the loop workflow untested in the engine",
+    "master": {
+      "target": "gameloop_ref",
+      "lufs": -16.0,
+      "tp": -1.0,
+      "eq": 0.4,
+      "translate": 0.2,
+      "mono_below": 100.0,
+      "max_low_boost_db": 0.0,
+      "no_boost_hz": [2000, 5000],
+      "dynamics": "keep"
+    },
+    "target_source": "18 MusicBrainz releases of strategy-game and folk-scored fantasy role-playing soundtracks (data/catalogue_references.json albums.game_loop); AcousticBrainz low-level Bark bands (CC0)",
+    "target_era": "2001-2020",
+    "target_tracks": 365,
+    "target_method": "catalogue (tools/refcurve.py; docs/agents/genre-research.md 'Era targets'); --min-length 60. Cross-check `gameloop_open`: tools/refcurve.py measure on 80 open-licensed tracks (Battle for Wesnoth, 0 A.D.), within 1.5 dB of it from 250 Hz to 8 kHz",
+    "target_date": "2026-12-11",
+    "era_targets": {
+      "2001-2020, released soundtracks of strategy and fantasy role-playing games (default)": "gameloop_ref",
+      "a small acoustic ensemble with no large drums (80 open-licensed tracks, lossy files: 5-20 dB leaner under 63 Hz)": "gameloop_open",
+      "note": "the master uses `target`; soundtrack albums are the listening cut of in-game music and AcousticBrainz ends in 2022: nothing here measures a game's own asset files after 2021 except the two open-source games"
+    },
+    "master_by_strand": {
+      "note": "docs/genres/game_loop/master.md. A music asset is levelled by the game's mixer, not by a streaming service: the level below is a consistent hand-over level inside the measured range, not a loudness target of the game (ASWG-R001 measures the whole game mix: -24 LKFS on home systems, -18 on portable ones, true peak -1 dBTP)",
+      "default": {
+        "label": "folk-orchestral strategy and fantasy loop",
+        "note": "the genre's master"
+      },
+      "folk_orchestral": {
+        "label": "folk-orchestral strategy and fantasy loop (the configured strand)",
+        "note": "the genre's master"
+      },
+      "ambient": {
+        "label": "sparse ambient map music (outlined, not researched)",
+        "valid": false,
+        "note": "no target; research before a session"
+      },
+      "electronic": {
+        "label": "synth and pulse arena music (outlined, not researched)",
+        "valid": false,
+        "note": "no target; research before a session"
+      },
+      "retro": {
+        "label": "chip and 16-bit loops (outlined, not researched)",
+        "valid": false,
+        "note": "no target; research before a session"
+      }
+    },
+    "length": "one cycle of the loop 4:00-6:00, aim 4:40-5:20 (in-game tracks of strategy soundtracks run 3:34-4:07 at the median and play in rotation; one loop alone has to be longer: a loop heard more than 3-5 times in a session starts to repel, and contrast is hard to build in a short one; Martins 2012, Phillips 2014)",
+    "form": "a loop of 8- and 16-bar sections typed bed, theme, contrast, thin and turn: it starts in motion (no intro inside the loop; an optional one-shot intro before it), keeps a small dynamic span with no climax, and ends on a turn whose last bar leads into bar 1 (no final cadence, no ritardando, no held chord, no fade); the melody sounds in at most half of the bars and not across the seam",
+    "tempo": "76-112 bpm in 4/4 (measured: 282 strategy-game soundtrack tracks with data, median 92, middle half 78-112, Essentia folded into 60-130); 80, 90, 96 and 100 give bars of a whole number of samples at 44.1 and 48 kHz",
+    "meter": "4/4 (6/8 or 3/4 with a deviation); a steady ostinato in eighths or sixteenths, drums on a slower grid",
+    "change_rate": "one layer enters, leaves or changes every 8-16 bars; the ostinato changes a cell at least every 8 bars",
+    "role": "background under sound effects: an ostinato carries the time and the identity, a sparse flute carries a short motif, low strings and a wordless pad carry the harmony, soft drums the weight; delivered as one seamless cycle plus four layer stems (pulse, bed, drums, melody) that share tempo, key and length",
+    "hand_tuned": [
+      "lufs -16 (inside the measured range of the references, -17.1 to -13.5 for the middle half; chosen so a game never has to boost the asset)",
+      "eq 0.4, translate 0.2, mono_below 100, max_low_boost_db 0",
+      "no_boost_hz 2000-5000: the window of mix.md R2 (spectrum.target_dev window_hz in engine/genres/game_loop/checks.json, the same bounds; tools/test_game_loop.py holds them equal): the mix leaves the effects' band at or under the target and the master never boosts it back (retro 032 G7)",
+      "the length bounds 4:00-6:00 and the 4:40-5:20 aim (the tendency is sourced, the numbers are not)",
+      "the tempo edge 76 and the preference for 80, 90, 96 or 100",
+      "the section types, the change rate in bars, the dynamic span 2-6 LU, the melody's share of bars",
+      "the four-layer stem set and what each carries",
+      "every threshold in engine/genres/game_loop/checks.json"
+    ],
+    "sources": "docs/genres/game_loop/README.md (Sources): Collins 2008, Phillips 2014 and Sweet 2014 for loops and adaptive scoring; Martins 2012 (Game Developer) for loop length and repetition; Phillips 2021 (Game Developer) for vertical layering; a University of Leeds thesis chapter for Sweet's and Thomas's layer and stinger rules; Sony ASWG-R001 through ITU-R BS.2054 for game loudness; catalogue lengths, tempos, keys, loudness and curves by Spectre from MusicBrainz + AcousticBrainz and from two open-licensed soundtracks measured locally (2026-12-11)"
   }
 }

@@ -1007,6 +1007,87 @@ def _top_burst_premaster(cut_db, burst_db, dur=24, seed=5):
     return np.stack([x, x])
 
 
+def _window_premaster(cut_db, bump_db, dur=16, seed=5, target="gameloop_ref"):
+    """A tone complex on `target` (12 partials per third octave), its 2-5 kHz third octaves `cut_db` under the curve and
+    its 630-800 Hz ones `bump_db` over it, with a slow swell: 032's v020 in miniature (630/800 Hz high, 4 kHz low)."""
+    import numpy as np
+    import master as MA
+    sr, n = 44100, dur * 44100
+    rng = np.random.default_rng(seed)
+    t = np.arange(n) / sr
+    body = np.zeros(n)
+    for f, g in zip(MA.THIRD, MA.target_curve(MA.THIRD, target)):
+        if f < 30 or f > 14000:
+            continue
+        d = (-cut_db if 2000 <= f <= 5000 else 0) + (bump_db if 600 <= f <= 850 else 0)
+        a = 10 ** ((g + d) / 20) / np.sqrt(12)
+        for fr in f * 2 ** rng.uniform(-1 / 6, 1 / 6, 12):
+            body += a * np.sin(2 * np.pi * fr * t + rng.uniform(0, 6.3))
+    x = body * (1 + 0.5 * np.sin(2 * np.pi * 0.25 * t))
+    x = x / np.abs(x).max() * 0.3
+    return np.stack([x, x * 0.9])
+
+
+def test_trial_master_runs_the_closed_loop_to_the_end():
+    """032 retro G6 (a): the trial capped the closed EQ loop at one run while the master runs it up to four times; on a
+    premaster 4 dB under the target at 2-5 kHz with 630-800 Hz 6 dB over it, one run left 2-4 kHz at +3.5 dB (no band
+    at the limit) and the master took them to +4.0 (master.eq_at_limit fails). The trial now equals the master."""
+    import master as MA
+    x = _window_premaster(4, 6)
+    t = MA.trial(x, "game_loop", "folk_orchestral", no_boost_hz=[])   # without G7's window rule, to see the loop
+    rep = {}
+    MA.master(x, -16.0, -1.0, 100.0, 0.4, 0.2, rep, "gameloop_ref", "game_loop", phone=False, max_low_boost=0.0,
+              dynamics="keep")
+    assert t["eq_db"] == rep["eq_db"], (t["eq_db"], rep["eq_db"])
+    assert "4000" in t["eq_at_limit"], t["eq_at_limit"]
+
+
+def test_target_dev_lays_the_target_where_the_master_does(monkeypatch):
+    """032 retro G6 (b): the mix laid the target at the 1 kHz third octave, the master at the mean of 500 Hz-2 kHz;
+    with 630/800 Hz at +7.0/+4.5 dB the mix read the 2-5 kHz window at 0.0 dB while the master saw it 1.6 dB lower.
+    The check now uses the master's reference (engine/master.py ref_offset)."""
+    import numpy as np
+    import master as MA
+    from checks import audio as AU
+    TH = MA.THIRD
+    tb = np.zeros(len(TH))
+    tb[TH == 630], tb[TH == 800] = 7.0, 4.5
+    monkeypatch.setattr(AU, "need", lambda ctx: None)
+    monkeypatch.setattr(AU, "audio", lambda ctx, which: np.zeros((2, 100)))
+    monkeypatch.setattr(MA, "third_octave", lambda x: tb.copy())
+    monkeypatch.setattr(MA, "target_curve", lambda th, t: np.zeros(len(TH)))
+    L = jazz_layers()
+    L["master"] = {"release": {"genre": "game_loop", "strand": "folk_orchestral"}}
+    c = Ctx(None, layers=L, genre="game_loop")
+    p = CF.effective("spectrum.target_dev", "mix", "game_loop")["params"]
+    r = RG.get("spectrum.target_dev").fn(c, "mix", dict(p, window_db=[-1, 1]))
+    assert r["value"]["window"] == -1.6, r
+    assert r["fail"] and any("2000-5000 Hz" in i for i in r["items"]), r
+    assert "500 Hz-2 kHz" in r["note"], r
+
+
+def test_trial_master_of_032_v020_reads_4k_at_the_limit():
+    """032 retro G6: v020's premaster passed mix.trial_master with 4 kHz at +3.4 dB; the real master put 4 kHz at
+    the +4.0 limit on v021. With the closed loop run to the end the trial, with the settings 032 was mastered with
+    (before the genre's no-boost window of G7: no_boost_hz=[]), reads 4000 Hz at the limit, which fails
+    mix.trial_master (master.eq_at_limit, an error from 50 Hz in game_loop). Reads the session's render (renders/
+    stays out of git); skipped where it is not on disk. A 5-minute master: about 75 s; run it after waitfree.sh master."""
+    import pytest
+    import numpy as np
+    import soundfile as sf
+    import master as MA
+    pm = os.path.join(ROOT, "sessions", "032-two-hearts", "renders", "v020.premaster.wav")
+    if not os.path.exists(pm):
+        pytest.skip("032's v020 premaster is not on disk")
+    x, _ = sf.read(pm, always_2d=True)
+    t = MA.trial(x.T.astype(np.float64), "game_loop", "folk_orchestral", no_boost_hz=[])
+    assert "4000" in t["eq_at_limit"] and t["eq_db"]["4000"] == 4.0, t["eq_db"]
+    rp = os.path.join(ROOT, "sessions", "032-two-hearts", "renders", "v021.master.report.json")
+    if os.path.exists(rp):   # v021 is v020's mix with one change: the master's moves above 1 kHz are the trial's
+        m = json.load(open(rp))["eq_db"]
+        assert all(t["eq_db"].get(k) == v for k, v in m.items() if float(k) >= 1000), (t["eq_db"], m)
+
+
 def test_mix_trial_master_hears_the_phone_after_the_top_boost(monkeypatch, tmp_path):
     """029 (retro gap G1): premaster v053 passed phone.top_end at +5.0 dB (limit 6), the master's EQ boosted 5-8 kHz
     by its +2 dB cap and the master failed phone.top_end at +7.1 dB. The trial master now reports the phone check of
