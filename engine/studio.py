@@ -2682,6 +2682,8 @@ def main():
                    help="phone-speaker check: top end vs the genre curve, noise-likeness, worst moments per section")
     l.add_argument("--genre", help="with --phone: the genre whose target curve to compare with (default hiphop); with "
                    "--clarity: the genre whose EQ map and target to check against")
+    l.add_argument("--strand", help="with --phone or --clarity: the genre's strand (engine/genres.json "
+                   "`master_by_strand`): its target curve, as the master takes it (the v2 checks pass brief.strand)")
     l.add_argument("--clarity", action="store_true",
                    help="stem analysis of a section (default: the loudest; --section NAME, --section all, --bars): "
                    "layer census, masked and own share per stem, occupancy, low-mid build-up, crest per region, "

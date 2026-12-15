@@ -207,6 +207,16 @@
     ]
    },
    "harmony.md R1: section forms of 8 or 16 musical bars, a multiple of 4 when marked irregular"
+  ],
+  "spectrum.target_dev": [
+   "warn",
+   {
+    "region_db": 4,
+    "high_from_hz": 4000,
+    "high_db": 6,
+    "top_deficit_db": null
+   },
+   "mix.md mix.chamber_score.R2: within +-4 dB of the strand's target up to 4 kHz and +-6 dB above; the shared clause on a top-end deficit does not apply (the wide spread above 4 kHz [R M3]); both limits hand-tuned; warn"
   ]
  },
  "steps": {
@@ -276,6 +286,13 @@
      "below_hz": 80
     },
     "master.md: 0.9 below the master's mono point (80 Hz; 60 Hz in piano, set by genres.json master_by_strand: the check reads the master's own figure); warn"
+   ],
+   "spectrum.target_dev": [
+    "warn",
+    {
+     "top_db": 4
+    },
+    "master.md 'Shared rules, configured', master.general.R4: top-end deviation limit 4 dB at 1-16 kHz (hand-tuned from the wide spread)"
    ]
   }
  },

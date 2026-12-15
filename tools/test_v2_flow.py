@@ -265,6 +265,57 @@ def test_request_queues_target_then_self():
         s.close()
 
 
+def test_a_handed_off_run_serving_an_item_leaves_no_duplicate():
+    """Retro 033 G2: Song served an invalidation item (I6), filed a request to Performance and handed off (its self
+    item I8 after the request). The next song run closed I6 and left I8 pending, so `next` asked for one more song
+    run and Song's review was deferred to it. A passing run of the unit closes its `self` item too once the target
+    has run, and the review is due."""
+    s = _Sess()
+    try:
+        s.through("form")
+        Q = s.Q()
+        inv = QU._item(Q, "melody", "invalidation", "run9", "fix the failing check", "harmony changed")
+        QU.save(s.sdir, Q)
+        assert QU.mark_running(s.sdir, "melody")["id"] == inv["id"]
+        r = QU.request(s.sdir, "melody", "harmony", "a chord under the held note", "the melody check fails")
+        tgt, me = r["items"]
+        st = SS.load_state(s.sdir)
+        st["steps_run"].append({"unit": "melody", "result": "handed_off", "reopen": True, "requested_by": "invalidation"})
+        SS.save_state(s.sdir, st)
+        nx = QU.next_action(s.sdir)
+        assert nx["action"] == "run_step" and nx["unit"] == "harmony", nx
+        s.passes("harmony", by="melody")
+        s.reviewed()
+        nx = QU.next_action(s.sdir)
+        assert nx["action"] == "run_step" and nx["unit"] == "melody", nx
+        s.passes("melody", by="queue")
+        Q = QU.sync(s.sdir)
+        mine = {i["id"]: i["status"] for i in Q["items"] if i["unit"] == "melody"}
+        assert mine == {inv["id"]: "done", me["id"]: "done"}, mine
+        rv = Q["review"]["melody"]
+        assert rv.get("pending") and not rv.get("deferred"), rv
+        nx = QU.next_action(s.sdir)
+        assert nx["action"] == "review" and nx["unit"] == "melody", nx
+    finally:
+        s.close()
+
+
+def test_a_self_item_waits_for_its_target():
+    """The other half of G2: a run that files a request and passes in the same run keeps its `self` item (its target
+    has not run), and its review waits for that continuation."""
+    s = _Sess()
+    try:
+        s.through("form")
+        r = QU.request(s.sdir, "form", "melody", "end the head on the tonic", "the out-chorus needs a cadence")
+        me = r["items"][1]
+        s.passes("form", by="queue")
+        Q = QU.sync(s.sdir)
+        assert next(i for i in Q["items"] if i["id"] == me["id"])["status"] == "pending"
+        assert Q["review"]["form"].get("deferred")
+    finally:
+        s.close()
+
+
 def test_three_agent_cycle_triggers_resolver_and_ruling_locks():
     s = _Sess()
     try:
@@ -1711,6 +1762,61 @@ def test_check_failure_deferred_to_a_later_unit_that_runs_it():
     finally:
         SS.run_checks = real
         s.close()
+
+
+def test_a_deferred_item_is_dropped_once_the_receiving_unit_passes_its_checks():
+    """Retro 033 G5: Form deferred events.highlight_drought to Mix; Mix ran it and passed (14 against 32), and the
+    'deferred by form' open item was still in queue.json at delivery. The receiving unit's step-end drops it once
+    every check it names passes there; a check that fails, warns or did not run keeps it."""
+    real = SS.run_checks
+    res = {"ring.tone": "fail"}
+
+    def fake(sdir, unit, wf, layers, S, base, rep, audio=True):
+        rep["check_results"] = dict(res)
+        for cid, r in res.items():
+            if r == "fail":
+                rep["failures"].append(f"{cid}: fail, 2 against 0")
+                rep.setdefault("failed_checks", []).append(cid)
+        return {}
+
+    def block(s, unit):
+        L = LG.load(os.path.join(s.sdir, "ledger.json"))
+        LG.append(L, LG.new_block(L, unit, unit, "fable", 1, ["x"], [], [], {"version": "v001", "readout": "-"},
+                                  layers={}))
+        LG.save(os.path.join(s.sdir, "ledger.json"), L)
+
+    SS.run_checks = fake
+    s = _Sess()
+    try:
+        s.through("melody")
+        SS.step_begin(s.sdir, "form")
+        block(s, "form")
+        assert SS.step_end(s.sdir, defer="mix").get("deferred") == "mix"
+        mine = [o for o in s.Q()["open_items"] if o["unit"] == "mix"]
+        assert len(mine) == 1 and mine[0]["checks"] == ["ring.tone"], mine
+        order = W.unit_ids(s.wf)
+        s.reviewed()
+        s.passes(*[u for u in order[order.index("form") + 1:order.index("mix")]])
+        s.reviewed()
+        SS.step_begin(s.sdir, "mix")
+        block(s, "mix")
+        res["ring.tone"] = "pass"
+        rep = SS.step_end(s.sdir)
+        assert rep["ok"], rep
+        assert not [o for o in s.Q()["open_items"] if o["unit"] == "mix"], s.Q()["open_items"]
+    finally:
+        SS.run_checks = real
+        s.close()
+    # the rule itself, on an item written before the check ids were stored (033's queue.json)
+    old = {"unit": "mix", "source": "form", "ref": "run3",
+           "text": "deferred by form: its failing checks (events.highlight_drought, ring.tone) are this unit's to fix"}
+    Q = {"open_items": [dict(old)]}
+    assert QU.deferred_checks(old) == ["events.highlight_drought", "ring.tone"]
+    assert QU.clear_deferred_items(Q, "mix", {"events.highlight_drought": "pass", "ring.tone": "warn"}) == 0
+    assert QU.clear_deferred_items(Q, "detail", {"events.highlight_drought": "pass", "ring.tone": "pass"}) == 0
+    assert QU.clear_deferred_items(Q, "mix", {"events.highlight_drought": "pass"}) == 0
+    assert QU.clear_deferred_items(Q, "mix", {"events.highlight_drought": "pass", "ring.tone": "pass"}) == 1
+    assert Q["open_items"] == []
 
 
 def test_defer_refused_for_a_non_check_failure():

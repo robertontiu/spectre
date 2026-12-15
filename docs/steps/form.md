@@ -89,7 +89,7 @@ The control fixed about 90%: 4 of 4 runs held it and each track got its arc from
 | `form.energy_curve` | Spearman correlation between declared energy levels and measured section loudness; loudest minus quietest section in LU; with `lift_lu` (a genre's setting, e.g. pop_rock), each chorus minus the verse before it, every short pair named | at least 0.7; at least 4 LU; warn | hand-tuned | R3 |
 | `seams.unprepared_swap` | existing `listen --seams` flag | existing thresholds (preparation under 0.3 on a broad swap; the key-change rules) | [R S22] | R4 |
 | `coherence.two_songs` | existing `listen --coherence` flag | under 58% shared cells and best-match motif under 0.45 | [R S23] | R5 |
-| `events.drought_bars` | existing `listen --events`: bars without any event; without a highlight | over 16; over 32 (`events.highlight_drought`) | [R S23] | R6 |
+| `events.drought_bars` | existing `listen --events`: bars without any event; without a highlight | over 16; over 32 (`events.highlight_drought`, which skips while the play lists name patterns no layer defines yet, saying which: the unit that defines them runs it; 033) | [R S23] | R6 |
 | `loops.run_bars` | existing `listen --loops` | over 12 bars (DJ genres), over 8 (song genres) | [R S23] | R6 |
 | `tension.respiro_rise` | existing `listen --tension` flag | rise under 0.6, last eight bars falling, or a climb over less than 40% of a rest of 12 bars or more | [R S23]; off by default outside DJ genres | R7 |
 | `form.simultaneous_roles` | distinct roles within 10 dB of the loudest per section (from the clarity census) | at most 5; warn | [R S46]; value hand-tuned | R8 |

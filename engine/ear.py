@@ -309,7 +309,9 @@ def phone_listen(a, path, meta, y):
     """`listen --phone`: how the track's top end reads on a phone speaker (master.phone_check)."""
     import master as M
     genre = a.genre or "hiphop"
-    target = M.load_genres()[genre]["master"]["target"] if genre in M.load_genres() else genre
+    target, st, why = M.listen_target(genre, getattr(a, "strand", None))   # the strand's target (033 G3)
+    if why:
+        print(f"phone: {why}")
     sections = meta["sections"]
     x = y.T.astype(np.float64)
     if a.section or a.bars:
@@ -330,7 +332,8 @@ def phone_listen(a, path, meta, y):
                     if s["end"] > t0 and s["start"] < t1]
     r = M.phone_check(x, target, sections)
     ww = r["worst_window"]
-    print(f"PHONE: {os.path.basename(path)}  speaker model: {r['model']}  target: {target} (genre {genre})")
+    print(f"PHONE: {os.path.basename(path)}  speaker model: {r['model']}  target: {target} (genre {genre}"
+          + (f", strand {st})" if st else ")"))
     print(f"  6-12 kHz vs 1-2.8 kHz {r['air_6_12k_vs_mid_db']} dB = {r['air_excess_db']:+} dB vs the target   "
           f"5-16 kHz {r['top_excess_db']:+} dB vs the target   flatness 4-16 kHz {r['flatness_4_16k']} (1 = white noise)   "
           f"noise-likeness 4-16 kHz {r['noise_likeness_4_16k']} (slope removed; 1 = noise, 0 = tones)")

@@ -476,6 +476,11 @@
     "error",
     null,
     "performance.md R2"
+   ],
+   "melody.phrase_rests": [
+    "off",
+    null,
+    "melody.md: melody.general.R5 off; the hook is a continuous loop (the check also runs at Performance since 033)"
    ]
   },
   "mix": {

@@ -26,7 +26,7 @@
    "views": [], "checks": ["clarity.role_empty", "clarity.masked_share", "bass.follows_chart", "parts.range", "parts.low_interval_limit", "parts.chart_fidelity", "parts.lead_clearance", "clarity.lowmid_crowd", "parts.voice_motion", "parts.vocal_window", "parts.parallels"]},
   {"id": "performance", "n": 8, "layers": ["performance"], "skippable": true,
    "scope": "how it is played: phrasing, articulation, timing feel, ornaments, breath, dynamics, the tone moving over time; the lead first, then exposed ensemble lines; improvised solos are created here",
-   "views": ["piano_roll", "contour", "range", "intonation"], "checks": ["melody.chord_fit", "performance.velocity_shape", "performance.timing_feel", "performance.articulation_variety", "performance.breath", "performance.long_note_motion", "performance.ornament_density", "performance.loudness_span", "performance.melody_intact", "performance.vocal_ready"]},
+   "views": ["piano_roll", "contour", "range", "intonation"], "checks": ["melody.chord_fit", "performance.velocity_shape", "performance.timing_feel", "performance.articulation_variety", "performance.breath", "performance.long_note_motion", "performance.ornament_density", "performance.loudness_span", "performance.melody_intact", "melody.phrase_rests", "performance.vocal_ready"]},
   {"id": "detail", "n": 9, "layers": ["detail"], "skippable": true,
    "scope": "transitions, fills as effects, risers, automation, ear candy",
    "views": [], "checks": ["phone.top_end", "groove.roll_rate", "seams.unprepared_swap", "events.drought_bars", "events.highlight_drought", "tension.respiro_rise", "seams.carried_jump", "events.bare_freeze", "detail.lead_mask_delta", "detail.in_key"]},
