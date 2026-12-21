@@ -50,7 +50,8 @@
   },
   "form": {
    "form.chorus_grid": ["error", null, "form.md R1"],
-   "form.chorus_change": ["error", null, "form.md R2"]
+   "form.chorus_change": ["error", null, "form.md R2"],
+   "form.bar_counts": ["error", {"sections": {"intro": [4, 8], "tag": [4, 8], "ending": [1, 2], "break": [2, 2]}, "departures": true}, "form.md R4: intro 4-8 bars, tag 4-8, ending 1-2, break 2; a section marked irregular or rubato with a reason is a named departure; hand-tuned"]
   },
   "groove": {
    "groove.swing_spread": ["error", null, "groove.md R2; before Performance only the hat part runs"],

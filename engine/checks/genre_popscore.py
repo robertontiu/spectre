@@ -1796,6 +1796,49 @@ def bus_gr(ctx, buses):
     return ctx._once(("bus_gr", tuple(sorted(buses))), g)
 
 
+def track_gr(ctx, tracks):
+    """{track: {"section", "gr": [mean, max] dB or None}}: the gain reduction of the compressors in each named track's
+    own chain (the hardest working one), measured in a window render of that track alone over the section where its
+    stem is loudest (mix_space.split_comp, on the side: the track's audio stays the whole chain's)."""
+    from . import mix_space as MS
+
+    def one(t):
+        import json
+        import studio as ST
+        P = json.load(open(ctx.render["project"]))
+        sx, t0, t1 = where[t]
+        pre = 2 * 4 * 60.0 / P["bpm"]
+        a = t0 - max(0.0, t0 - pre)
+        a0, a1 = int(round(a * 44100)), int(round((a + t1 - t0) * 44100))
+        orig, out = ST.apply_fx, {}
+
+        def wrapped(st, fx_list, bpm, owner=None):
+            if owner == t:
+                MS.split_comp(orig, np.array(st, np.float32), fx_list or [], bpm, owner, a0, a1, out)
+            return orig(st, fx_list, bpm, owner=owner)
+        ST.apply_fx = wrapped
+        try:
+            A.ctx_quiet(lambda: ST.render(P, solo=t, window=(t0, t1), pre_roll=pre, quiet=True))
+        finally:
+            ST.apply_fx = orig
+        v = out.get(t)
+        return {"section": sx, "gr": [rnd(max(m for m, _ in v), 1), rnd(max(x for _, x in v), 1)] if v else None}
+
+    def g():
+        from . import cache as CC
+        return {t: CC.render_memo(ctx, "track_gr", [CC.file_digest(ctx.render["project"]), t, where[t]],
+                                  lambda t=t: one(t)) for t in where}
+    where = {}
+    for t in dict.fromkeys(tracks):
+        e, hop = A.stem_env(ctx, [t])
+        lv = {} if e is None else {(s["name"], s["start"], s["end"]): A.env_db(e, hop, s["start"], s["end"])
+                                   for s in ctx.meta()["sections"]}
+        lv = {k: v for k, v in lv.items() if v is not None and v > -90}
+        if lv:
+            where[t] = list(max(lv, key=lv.get))
+    return ctx._once(("track_gr", tuple(sorted(where))), g)
+
+
 def bus_members(P, bname):
     """The tracks that reach a bus, directly or through the buses that feed it."""
     buses = P.get("buses") or {}

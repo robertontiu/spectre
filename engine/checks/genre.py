@@ -4,9 +4,12 @@ Each is off in base.json and switched on by the genre's checks.json, with the do
 Declarations they read (all optional; a check whose declaration is missing says so and skips, or fails where the doc
 makes the declaration the rule):
   form.marks.sections[sec] (or the arrangement entry): chorus {"n": 2, "covers": "AABA"} (or "2 AABA"), lead,
-      drum_tools (brushes|sticks), bass_feel (two|walk|pedal|tacet), statement (plain|paraphrase), comp
-      (four_to_the_bar), kicks (bars of the section, 1-based, whose downbeat is anticipated; or true = every bar),
-      shout, valley, break, stop, solo_peak (letters of the chorus form, e.g. "B", or [first_bar, last_bar]),
+      soloist (a track or a list, where the lead lays out),
+      drum_tools (brushes|sticks), bass_feel (two|walk|pedal|tacet), walk_bars (bars of a two-feel section the bass
+      walks, 1-based), statement (plain|paraphrase), comp
+      (four_to_the_bar), kicks (bars of the section, 1-based, whose downbeat is anticipated; or true = every bar;
+      or {"bar": 8, "beat": 1} for a kick that lands on that beat), shout,
+      valley, break, stop, solo_peak (letters of the chorus form, e.g. "B", or [first_bar, last_bar]),
       role ("hook"), drone
   form.marks.tempo_plan: a declared tempo plan (exempts form.tempo_plan from the genre range)
   harmony.marks.chorus_form: {"form": "AABA", "bars": 32} or {"irregular": "<reason>", ...}
@@ -15,7 +18,8 @@ makes the declaration the rule):
       "borrowed", "anticipation"]
   groove.marks.cell: {"accents": [step, ...], "grid": 16} or "plain trap"; groove.marks.fills: [{"sec", "bar"}]
   mix.marks.level_budget: {track: reason} (named exceptions); mix.marks.start_balance: a render version or
-      {track: gain_db} (the balance the budget counts from; default: the mix's first balanced render)
+      {track: level in dB} (the balance the budget counts from, a track's level as _gain_levels adds it up: gain_db +
+      level_db + the trailing `gain` fx; default: the mix's first balanced render)
   idiom: brief.proposed.idiom or any layer's marks.idiom ("bebop")
 """
 from collections import Counter
@@ -107,6 +111,32 @@ def head_sections(ctx):
     return [s for s in secs(ctx) if fsec(ctx, s["name"], "statement") or "head" in s["name"]]
 
 
+def letter_of(ctx, sec):
+    """The part of the chorus form a section plays ("A", "BA", "AABA"): its chorus mapping's `covers`, else the
+    letters of the charts it is marked with (chorus_form.charts[i] is the form's i-th letter); "" when neither says."""
+    c = chorus_of(ctx, sec)
+    if c and c["covers"]:
+        return c["covers"]
+    cf = chorus_form(ctx) or {}
+    of = dict(zip(cf.get("charts") or [], str(cf.get("form") or "")))
+    chs = ctx.marked_charts(sec)
+    return "".join(of[c] for c in chs) if chs and all(c in of for c in chs) else ""
+
+
+def statement_sections(ctx):
+    """The sections that state the tune: head_sections; in a form that names and maps none (the one-chorus form Melody
+    is checked on before Form, 037: A1 B A2 C), those that play a part of the declared chorus form."""
+    hs = head_sections(ctx)
+    if hs or any(chorus_of(ctx, s["name"]) for s in secs(ctx)):
+        return hs
+    return [s for s in secs(ctx) if letter_of(ctx, s["name"]) and s not in solo_sections(ctx)]
+
+
+def section_leads(ctx, sec):
+    """The tracks that carry a section's line: its declared soloists (audio.section_soloists), else the lead."""
+    return [t for t in A.section_soloists(ctx, sec) or [] if t in ctx.tracks] or ctx.lead_tracks()
+
+
 def in_secs(n, ss):
     names = {s["name"] for s in ss}
     return n["sec"] in names
@@ -117,14 +147,17 @@ def bar_in_sec(n, s):
 
 
 def kick_positions(ctx):
-    """pos16 of every marked kick (the and of 4 before the marked bar's downbeat)."""
+    """pos16 of every marked kick: the and of 4 before the marked bar's downbeat, or the beat a {"bar", "beat"} mark
+    names (036: a last bar that lands on beat 1)."""
     out = []
     for s in secs(ctx):
         k = fsec(ctx, s["name"], "kicks")
         if not k:
             continue
-        bars = list(range(1, s["bars"] + 1)) if k is True else [int(b) for b in (k if isinstance(k, list) else [k])]
-        out += [((s["bar0"] - 1 + b - 1) * 16 - 2, s["name"]) for b in bars]
+        for b in range(1, s["bars"] + 1) if k is True else k if isinstance(k, list) else [k]:
+            bar, at = (b["bar"], (b["beat"] - 1) * 4) if isinstance(b, dict) and "beat" in b else \
+                (b["bar"] if isinstance(b, dict) else b, -2)
+            out.append(((s["bar0"] - 1 + int(bar) - 1) * 16 + at, s["name"]))
     return out
 
 
@@ -153,13 +186,22 @@ def chorus_grid(ctx, step, p):
     ss = secs(ctx)
     if not ss:
         return skip("no arrangement yet")
-    inner = [s for s in ss if not any(k in s["name"] for k in ("intro", "tag", "ending", "coda", "outro"))]
+    # The grid runs from the first mapped section to the last: what follows an opening or closing section by name
+    # (036: a `turn` between the tag and the ending) belongs to it, whatever it is called.
+    named = [any(k in s["name"] for k in ("intro", "tag", "ending", "coda", "outro")) for s in ss]
+    on = [i for i, s in enumerate(ss) if (chorus_of(ctx, s["name"]) or {}).get("covers")]
+    first, last = (on[0], on[-1]) if on else (len(ss), -1)
+    lo = max([i for i in range(first) if named[i]], default=-1) if on else -1
+    hi = min([i for i in range(last + 1, len(ss)) if named[i]], default=len(ss)) if on else len(ss)
+    inner = [s for i, s in enumerate(ss) if not named[i] and lo < i < hi]
     bad, ok, groups = [], 0, []
     for s in inner:
-        if fsec(ctx, s["name"], "break") or fsec(ctx, s["name"], "stop"):
-            ok += 1
-            continue
         c = chorus_of(ctx, s["name"])
+        if fsec(ctx, s["name"], "break") or fsec(ctx, s["name"], "stop"):
+            # a break or a stop inside a mapped part of the chorus leaves it that part (037); else it is no part of it
+            if not c or not c["covers"] or not lb or abs(s["bars"] - lb * len(c["covers"])) > 1e-6:
+                ok += 1
+                continue
         if not c or not c["covers"]:
             bad.append(f"{s['name']}: no chorus mapping")
             continue
@@ -406,25 +448,31 @@ def melody_mode_fit(ctx, step, p):
 
 def _solo_or_lead_lines(ctx, step):
     if step == "performance" and solo_sections(ctx):
-        ss = solo_sections(ctx)
-        return [ln for ln in ctx.lead_lines(kind="nominal" if step == "performance" else "written")
-                if ln["name"] in {s["name"] for s in ss}]
+        out = []
+        for s in solo_sections(ctx):
+            out += [ln for ln in ctx.lead_lines(section_leads(ctx, s["name"])) if ln["name"] == s["name"]]
+        return out
     return ctx.lead_lines()
 
 
 @check("melody.eighth_run")
 def eighth_run(ctx, step, p):
+    """The longest run of eighths or shorter in a lead line (at Performance in each solo section's line, by whoever
+    solos), on the written grid: swing moves the offbeats, not the note values. A chord counts once; the note before a
+    rest counts."""
     lim = p["bebop"] if idiom(ctx) == "bebop" else p["max"]
     worst, where = 0, None
     lines = _solo_or_lead_lines(ctx, step)
     for ln in lines:
-        ns = sorted(ln["notes"], key=lambda n: n["pos16"])
+        g = _onset_groups(ln["notes"])
+        ons = sorted(g)
         run = 0
-        for a, b in zip(ns, ns[1:] + [None]):
-            short = a["dur16"] <= 2.05 and (b is None or abs(b["pos16"] - a["pos16"]) <= 2.05)
-            run = run + 1 if short else 0
+        for a, b in zip(ons, ons[1:] + [None]):
+            run = run + 1 if max(n["dur16"] for n in g[a]) <= 2.05 else 0
             if run > worst:
-                worst, where = run, f"{ln['name']} bar {a['bar'] + 1}"
+                worst, where = run, f"{ln['name']} bar {g[a][0]['bar'] + 1}"
+            if b is None or b - a > 2.05:
+                run = 0
     if not lines:
         return skip("no lead lines")
     return R(worst, lim, fail=worst > lim, items=[where] if worst > lim else None)
@@ -439,40 +487,51 @@ def _onsets_by_bar(ns, bar0):
 
 @check("melody.section_rhythm_match")
 def section_rhythm_match(ctx, step, p):
-    heads = head_sections(ctx)
+    """Per repeat of a section, the share of bars whose onsets equal its first statement's: the first head section on
+    the same part of the chorus form (letter_of; an A against the first A, a B against the first B), or the first head
+    where the form maps no parts."""
+    heads = statement_sections(ctx)
     lines = {ln["name"]: ln for ln in ctx.lead_lines()}
     hs = [s for s in heads if s["name"] in lines]
     if len(hs) < 2:
         return skip("fewer than two head statements with a lead")
-    first = _onsets_by_bar(lines[hs[0]["name"]]["notes"], hs[0]["bar0"] - 1)
-    out, bad = {}, []
-    for s in hs[1:]:
+    out, bad, stated = {}, [], {}
+    for s in hs:
+        ref = stated.setdefault(letter_of(ctx, s["name"]), s)
+        if ref is s and (letter_of(ctx, s["name"]) or s is hs[0]):
+            continue
+        ref = hs[0] if ref is s else ref
+        first = _onsets_by_bar(lines[ref["name"]]["notes"], ref["bar0"] - 1)
         cur = _onsets_by_bar(lines[s["name"]]["notes"], s["bar0"] - 1)
-        n = min(s["bars"], hs[0]["bars"])
+        n = min(s["bars"], ref["bars"])
         same = sum(1 for b in range(n) if cur.get(b, set()) == first.get(b, set()))
         sh = same / max(n, 1)
         out[s["name"]] = rnd(sh)
         if sh < p["share"]:
-            bad.append(f"{s['name']}: {sh:.0%} of bars match {hs[0]['name']}")
+            bad.append(f"{s['name']}: {sh:.0%} of bars match {ref['name']}")
+    if not out:
+        return skip("no head section is stated twice")
     return R(out, p["share"], fail=bool(bad), items=bad)
 
 
 @check("melody.sounding_share")
 def sounding_share(ctx, step, p):
-    lead = ctx.lead_tracks()
+    """The share of the time the line sounds (a chord counts once): the lead in the sections that state the tune, the
+    section's soloist in the solos."""
     if not secs(ctx):
         return skip("no arrangement yet")
-    ns = [n for n in ctx.notes("written", lead) if n["midi"] is not None]
     out, bad = {}, []
 
-    def share(a16, b16):
-        tot = 0.0
-        for n in ns:
-            tot += max(0.0, min(n["pos16"] + n["dur16"], b16) - max(n["pos16"], a16))
+    def share(tracks, a16, b16):
+        tot, at = 0.0, a16
+        for n in sorted((n for n in ctx.notes("written", tracks) if n["midi"] is not None), key=lambda n: n["pos16"]):
+            e = min(n["pos16"] + n["dur16"], b16)
+            tot += max(0.0, e - max(n["pos16"], at))
+            at = max(at, e)
         return tot / max(b16 - a16, 1e-9)
-    for s in head_sections(ctx):
+    for s in statement_sections(ctx):
         a = (s["bar0"] - 1) * 16
-        v = share(a, a + s["bars"] * 16)
+        v = share(ctx.lead_tracks(), a, a + s["bars"] * 16)
         out[s["name"]] = rnd(v)
         if v > p["head"]:
             bad.append(f"{s['name']}: {v:.2f}")
@@ -480,7 +539,7 @@ def sounding_share(ctx, step, p):
         for s in solo_sections(ctx):
             for k in range(0, s["bars"], 8):
                 a = (s["bar0"] - 1 + k) * 16
-                v = share(a, a + min(8, s["bars"] - k) * 16)
+                v = share(section_leads(ctx, s["name"]), a, a + min(8, s["bars"] - k) * 16)
                 out[f"{s['name']}@{k + 1}"] = rnd(v)
                 if v > p["solo"]:
                     bad.append(f"{s['name']} bars {k + 1}-{k + 8}: {v:.2f}")
@@ -578,8 +637,13 @@ def tools_match_form(ctx, step, p):
     brush_ping = p.get("brush_ping", 0.3)
 
     def is_stick(t):
-        """A stick voice; the own ride with its stick ping turned down to `brush_ping` or less is played by a brush."""
+        """A stick voice: an own synth of `stick_types`, or a bank kit's piece in `stick_pieces` (037: a sampled flat
+        ride) unless the kit is recorded with brushes. The own ride with its stick ping turned down to `brush_ping` or
+        less is played by a brush."""
         inst = (ctx.tracks.get(t) or {}).get("inst")
+        if isinstance(inst, dict) and inst.get("piece"):
+            return inst["piece"] in (p.get("stick_pieces") or []) and "brush" not in \
+                f"{inst.get('def', '')} {inst.get('role', '')}"
         ping = inst.get("ping", 1.0) if isinstance(inst, dict) else 1.0
         return ctx.inst_type(t) in stick and not (ctx.inst_type(t) == "jazzride" and ping <= brush_ping)
     for s in secs(ctx):
@@ -848,7 +912,10 @@ def walking(ctx, step, p):
             bad.append(f"{s['name']}: {cs:.0%} chord tones on 1 and 3")
     for s in two:
         sn = [n for n in ns if n["sec"] == s["name"]]
-        per = Counter(n["bar"] for n in sn if min(n["pos16"] % 8, 8 - n["pos16"] % 8) >= 0.05)  # 7.9999 is beat 3
+        wb = fsec(ctx, s["name"], "walk_bars") or []   # the bars Form lets the bass walk (036: into the last A)
+        wb = {s["bar0"] - 2 + int(b) for b in (wb if isinstance(wb, list) else [wb])}
+        per = Counter(n["bar"] for n in sn if n["bar"] not in wb and
+                      min(n["pos16"] % 8, 8 - n["pos16"] % 8) >= 0.05)  # 7.9999 is beat 3
         w = [b for b, c in per.items() if c > p["skips"]]
         if w:
             bad.append(f"{s['name']}: {len(w)} bars with more than {p['skips']} skip")
@@ -1083,24 +1150,50 @@ def _all_fx(ctx):
 
 @check("mix.bus_comp")
 def bus_comp(ctx, step, p):
-    bad = []
+    bad, comped = [], []
     for n, tr in _all_fx(ctx):
         if tr.get("sidechain"):
             bad.append(f"{n}: sidechain from {tr['sidechain'].get('source') if isinstance(tr['sidechain'], dict) else tr['sidechain']}")
         if n.startswith("bus:"):
             for f in _fx(tr, "comp"):
+                comped.append(n[4:])
                 if (f.get("ratio") or 1) > p["max_ratio"]:
                     bad.append(f"{n}: ratio {f.get('ratio')}:1")
+    kw, note = {}, "no bus compressor" if not comped else NO_GR
+    if p["max_gr_db"] is None:                       # the genre limits the ratio alone
+        note = None
+    elif comped and ctx.render is not None:
+        from .genre_popscore import bus_gr
+        g = bus_gr(ctx, comped)
+        kw["gr_db"] = {b: [rnd(x, 1) for x in g["gr"][b]] for b in comped if g["gr"].get(b)}
+        bad += [f"bus:{b}: gain reduction up to {v[1]:.1f} dB in {g['section']} (at most {p['max_gr_db']:g})"
+                for b, v in kw["gr_db"].items() if v[1] > p["max_gr_db"] + 1e-9]
+        note = GR_NOTE
     return R(len(bad), {"sidechains": 0, "max_ratio": p["max_ratio"], "max_gr_db": p["max_gr_db"]}, fail=bool(bad),
-             items=bad, note="gain reduction not measured (the engine reports none per bus)")
+             items=bad, note=note, **kw)
+
+
+NO_GR = "no render of these layers: gain reduction not measured, ratio only"
+GR_NOTE = "gr_db: [mean, max] gain reduction over 100 ms windows of a window render"
 
 
 @check("mix.track_comp")
 def track_comp(ctx, step, p):
+    """Every compressor on a track: its ratio, and its gain reduction in the section where the track is loudest
+    (genre_popscore.track_gr: a window render of that track alone)."""
+    comped = [t for t, tr in ctx.tracks.items() if _fx(tr, "comp") and not tr.get("mute")]
     bad = [f"{t}: ratio {f.get('ratio')}:1" for t, tr in ctx.tracks.items() for f in _fx(tr, "comp")
            if (f.get("ratio") or 1) > p["max_ratio"]]
+    kw, note = {}, "no track compressor" if not comped else NO_GR
+    if comped and ctx.render is not None:
+        from .genre_popscore import track_gr
+        g = track_gr(ctx, comped)
+        kw["gr_db"] = {t: v["gr"] for t, v in g.items() if v["gr"]}
+        bad += [f"{t}: gain reduction up to {v['gr'][1]:.1f} dB in {v['section']} (at most {p['max_gr_db']:g})"
+                for t, v in g.items() if v["gr"] and v["gr"][1] > p["max_gr_db"] + 1e-9]
+        note = GR_NOTE + " of the track alone, in its loudest section"
     return R(len(bad), {"max_ratio": p["max_ratio"], "max_gr_db": p["max_gr_db"]}, fail=bool(bad), items=bad,
-             note="gain reduction not measured (the engine reports none per track)")
+             note=note, **kw)
 
 
 @check("mix.space_count")
@@ -1123,13 +1216,18 @@ def _gain_levels(P, t):
     """Per section of P's arrangement, the track's gain levels: its static level plus each value of the section's
     `auto` gain_db (the static level alone where the section automates none). The static level is every level the
     mix sets: `gain_db` (into the chain), `level_db` (after it) and the trailing `gain` fx of the track's chain (the
-    gains after its last other fx, where a mix keeps a level before `level_db` existed: 030)."""
+    gains after its last other fx, where a mix keeps a level before `level_db` existed: 030). A positive trailing
+    gain right after EQ makes up what the EQ cut: up to the deepest cut of that EQ it is no move (036); what goes
+    past it counts."""
     tr = (P.get("tracks") or {}).get(t) or {}
     g = (tr.get("gain_db", 0) or 0) + (tr.get("level_db", 0) or 0)
-    for f in reversed(tr.get("fx") or []):
-        if not isinstance(f, dict) or f.get("type") != "gain":
-            break
-        g += f.get("db", 0) or 0
+    fx = list(tr.get("fx") or [])
+    trail = cut = 0.0
+    while fx and isinstance(fx[-1], dict) and fx[-1].get("type") == "gain":
+        trail += fx.pop().get("db", 0) or 0
+    while fx and isinstance(fx[-1], dict) and fx[-1].get("type") in ("eq", "lowshelf", "highshelf"):
+        cut = min(cut, fx.pop().get("gain_db", 0) or 0)
+    g += min(trail, 0.0) + max(trail + cut, 0.0)
     out = []
     for a in P.get("arrangement") or []:
         v = ((a.get("auto") or {}).get(t) or {}).get("gain_db")
@@ -1149,8 +1247,9 @@ def _when(s):
 
 def start_balance(ctx, pre):
     """The mix's starting balance, as (merged project, label): `mix.marks.start_balance` (a render version, "v014",
-    or {track: gain_db}); else the first render made since Mix began in this pass whose track gains differ from the
-    layers before mix (the balance the Mix agent first rendered); else None (the current balance is the start)."""
+    or {track: level in dB}); else the first render made since Mix began in this pass whose track levels (_gain_levels:
+    gain_db, level_db, trailing gains, section automation) differ from the layers before mix (the balance the Mix
+    agent first rendered); else None (the current balance is the start)."""
     import glob
     import json
     import os
@@ -1176,7 +1275,6 @@ def start_balance(ctx, pre):
     if not began or not ctx.sdir:
         return None
     t0 = min(began) - 1
-    pre_g = {t: ((pre.get("tracks") or {}).get(t) or {}).get("gain_db", 0) or 0 for t in ctx.tracks}
     for pj in sorted(glob.glob(os.path.join(rd, "v[0-9][0-9][0-9].project.json"))):
         if os.path.getmtime(pj) < t0:
             continue
@@ -1184,8 +1282,8 @@ def start_balance(ctx, pre):
             R0 = json.load(open(pj))
         except Exception:
             continue
-        tr0 = R0.get("tracks") or {}
-        if any((((tr0.get(t) or {}).get("gain_db", 0) or 0) != g) for t, g in pre_g.items()) or \
+        if any(_gain_levels(dict(R0, arrangement=[]), t) != _gain_levels(dict(pre, arrangement=[]), t)
+               for t in ctx.tracks) or \
                 any((a.get("auto") or {}) != (b.get("auto") or {}) for a, b in
                     zip(R0.get("arrangement") or [], pre.get("arrangement") or [])):
             return R0, os.path.basename(pj).split(".")[0]

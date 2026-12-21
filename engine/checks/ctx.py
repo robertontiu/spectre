@@ -88,6 +88,7 @@ ONCE_DEPS = {"state": ("state",), "ledger": ("ledger",), "sc": ("scorecard",), "
              "gcfg": (("layer", "mix"), ("layer", "master")), "parts_notes": ("P", ("layer", "parts")),
              "audio": ("render",), "phone": ("render",), "stem_bands": ("P", "render"), "el_win": ("P", "render"),
              "el_solo": ("P", "render"), "el_rumble": ("P", "render"), "bus_gr": ("P", "render"),
+             "track_gr": ("P", "render"),
              "bus_gr_stems": ("P", "render"), "wet_measure": ("P", "render")}
 ACTIVE = []           # the deps dicts of the checks running now (innermost last)
 
@@ -496,7 +497,11 @@ class Ctx:
     def chord_timeline(self):
         """[{s, e, sym, root, ivs, bass, chart, i, sec}] over the arrangement (16ths from the top), from the first
         chord part each section plays (charts referenced with @name keep their chart and index; inline chord
-        strings have chart None). Sections with no chord part fall back to form.marks.sections[name].chart."""
+        strings have chart None). Sections with no chord part fall back to form.marks.sections[name].chart, or its
+        `charts`, a list played one after the other. A chart split over consecutive sections goes on where the section
+        before left it when the rest of it holds the whole section (036: a 4-bar ending over a 2-bar turn and a 2-bar
+        held chord); a section longer than that rest starts the chart again. `chart_bar` (from 1) says where a section
+        starts its chart."""
         def f():
             from hand import parse_chord
             secs = self.sections()
@@ -504,6 +509,7 @@ class Ctx:
             fm = self.marks("form").get("sections") or {}
             out = []
             cover = {}   # chorus n -> letters covered so far (a chorus split into named parts)
+            left = None  # (the charts the section before was marked with, the 16th it left them at)
             for s in secs:
                 a0 = (s["bar0"] - 1) * 16.0
                 end = a0 + s["bars"] * 16.0
@@ -516,9 +522,17 @@ class Ctx:
                             break
                     if src:
                         break
-                if not src and (fm.get(s["name"]) or {}).get("chart") in self.charts():
-                    ch = fm[s["name"]]["chart"]
-                    src = (self.chart_len16(ch) / 16.0, "@" + ch)
+                before, left, off = left, None, 0.0
+                chs = self.marked_charts(s["name"]) if not src else []
+                if chs:
+                    ln = sum(self.chart_len16(ch) for ch in chs)
+                    src = (ln / 16.0, " ".join("@" + ch for ch in chs))
+                    cb = fm[s["name"]].get("chart_bar")
+                    if isinstance(cb, (int, float)):
+                        off = (cb - 1) * 16.0 % max(ln, 1e-6)
+                    elif before and before[0] == chs and before[1] + s["bars"] * 16.0 <= ln + 1e-6:
+                        off = before[1]
+                    left = (chs, (off + s["bars"] * 16.0) % max(ln, 1e-6))
                 if not src:
                     src = self._chorus_src(s, fm, cover)
                 if not src and s["name"] in self.charts():   # a section named like a chart (intro, tag) that it fits
@@ -540,23 +554,33 @@ class Ctx:
                         sym, ln = tok.rsplit(":", 1) if ":" in tok else (tok, "16")
                         toks.append((sym, float(ln), None, None))
                 plen = max(sum(t[1] for t in toks), 1e-6)
-                rep0 = a0
+                rep0 = a0 - off
                 while rep0 < end - 1e-6:
                     pos = rep0
                     for sym, ln, nm, j in toks:
                         if pos >= end - 1e-6:
                             break
-                        if sym not in ("-", "N.C."):
+                        if sym not in ("-", "N.C.") and pos + ln > a0 + 1e-6:
                             try:
                                 r, ivs, bpc = parse_chord(sym)
                             except Exception:
                                 r, ivs, bpc = None, [], None
-                            out.append({"s": pos, "e": min(pos + ln, end), "sym": sym, "root": r, "ivs": list(ivs),
+                            out.append({"s": max(pos, a0), "e": min(pos + ln, end), "sym": sym, "root": r,
+                                        "ivs": list(ivs),
                                         "bass": bpc, "chart": nm, "i": j, "sec": s["name"]})
                         pos += ln
                     rep0 += max(bars * 16.0, plen)
             return out
         return self._once("ctl", f)
+
+    def marked_charts(self, sec):
+        """The harmony charts form.marks.sections[sec] names: its `chart`, else its `charts` when all of them exist."""
+        m = (self.marks("form").get("sections") or {}).get(sec) or {}
+        if m.get("chart") in self.charts():
+            return [m["chart"]]
+        chs = m.get("charts")
+        ok = isinstance(chs, list) and chs and all(isinstance(c, str) and c in self.charts() for c in chs)
+        return list(chs) if ok else []
 
     def _chorus_src(self, s, fm, cover):
         """A section mapped only by its chorus letters (form.marks.sections[name].chorus {n, covers}) plays the charts
