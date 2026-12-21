@@ -1853,7 +1853,8 @@
     "stick_types": [
      "jazzride",
      "jazzsnare"
-    ]
+    ],
+    "brush_ping": 0.3
    },
    "source": "docs/genres/jazz_*/README.md",
    "rules": [],

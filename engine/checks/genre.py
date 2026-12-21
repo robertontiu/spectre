@@ -575,6 +575,13 @@ def feathered_kick(ctx, step, p):
 def tools_match_form(ctx, step, p):
     bad, n = [], 0
     stick = set(p.get("stick_types") or [])
+    brush_ping = p.get("brush_ping", 0.3)
+
+    def is_stick(t):
+        """A stick voice; the own ride with its stick ping turned down to `brush_ping` or less is played by a brush."""
+        inst = (ctx.tracks.get(t) or {}).get("inst")
+        ping = inst.get("ping", 1.0) if isinstance(inst, dict) else 1.0
+        return ctx.inst_type(t) in stick and not (ctx.inst_type(t) == "jazzride" and ping <= brush_ping)
     for s in secs(ctx):
         tools = fsec(ctx, s["name"], "drum_tools")
         if not tools:
@@ -582,7 +589,7 @@ def tools_match_form(ctx, step, p):
         n += 1
         sounding = {x["track"] for x in ctx.notes("written") if x["sec"] == s["name"] and ctx.is_drum(x["track"])}
         if tools == "brushes":
-            w = [t for t in sounding if ctx.inst_type(t) in stick]
+            w = sorted(t for t in sounding if is_stick(t))
             if w:
                 bad.append(f"{s['name']} (brushes): stick voices {w}")
         elif tools == "sticks":
