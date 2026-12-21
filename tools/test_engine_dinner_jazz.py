@@ -58,3 +58,18 @@ def test_even_map_levels_the_key_zones():
     for v in (59, 127):
         assert max(abs(out[b][v] - out[a][v]) for a, b in zip(keys, keys[1:])) < 0.7
     assert min(out[k][60] - out[k][59] for k in keys) > -0.3
+
+
+def test_microphones_of_one_strike_share_a_correction():
+    """038: samples that always sound together are one group; round robins and velocity layers are not."""
+    import librarian as LB
+
+    def reg(smp, lo=1, hi=59, **op):
+        return dict(sample=smp, key=60, lokey=59, hikey=61, lovel=lo, hivel=hi, release=False, op=op)
+    g = LB.mic_groups([reg("close"), reg("decca"), reg("loud", 60, 127), reg("rr1", 60, 90, seq_position="1"),
+                       reg("rr2", 60, 90, seq_position="2")])
+    assert g == {"close": ["close", "decca"], "decca": ["close", "decca"]}
+    m = LB.B.measured("piano.grand.headroom")
+    for part in ("tune", "drift"):
+        for smp, c in m[part].items():
+            assert m[part].get(smp.replace("CLOSE", "DECCA")) == c, smp

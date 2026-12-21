@@ -738,6 +738,23 @@ def read_sample(x, sr, f, held=False, offset_s=0.0):
     return out
 
 
+def mic_groups(regions):
+    """{sample: [the samples of the same strike, itself included]}: regions that always sound together (same keys,
+    velocities, round robin and controllers, no crossfade) are one note under several microphones. They need one
+    correction: read apart, the Headroom piano's close and Decca samples got curves up to 30 cents from each other,
+    so in the player they slid in phase and partly cancelled (-5.4 to +5.7 dB on a note, F#4 beating; 038)."""
+    by = {}
+    for r in regions:
+        op = r["op"]
+        if any(k.startswith(("xf", "on_lo", "on_hi")) for k in op):
+            continue
+        key = (r["key"], r["lokey"], r["hikey"], r["lovel"], r["hivel"], r["release"]) + tuple(
+            op.get(k) for k in ("seq_position", "seq_length", "lorand", "hirand", "sw_last", "offset", "tune", "transpose"))
+        if r["sample"] not in by.setdefault(key, []):
+            by[key].append(r["sample"])
+    return {x: g for g in by.values() if len(g) > 1 for x in g}
+
+
 def tuning(did, write=False, report=None):
     """Every played sample of an SFZ definition read for its intonation at its own key, with the region's tune and
     transpose -> the corrections for engine/bank_measured/<did>.json: {sample: cents} for `tune` (f0_cents over
@@ -751,7 +768,11 @@ def tuning(did, write=False, report=None):
     # the release-triggered samples too: a note's release sample sounds under the next note (030's bass eighths:
     # Growlybass's release samples, where periodic, read +5 to +60 cents, and correcting them took the notes heard
     # over 3 cents from 19 of 494 to 7); one that is noise (no pitch) is left alone
-    for r in _played_regions(d, path, release=True):
+    regs = _played_regions(d, path, release=True)
+    mics = mic_groups(regs)
+    if mics:
+        print(f"{did}: {len(mics)} samples are one strike under several microphones: read as their sum, corrected alike")
+    for r in regs:
         smp = r["sample"]
         if smp in seen:
             continue
@@ -759,10 +780,16 @@ def tuning(did, write=False, report=None):
         zone.setdefault((r["key"], r["release"]), []).append(smp)
         try:
             x, sr = sf.read(os.path.join(base, smp), always_2d=True)
+            x = x.mean(axis=1)
+            for other in mics.get(smp, []):
+                if other != smp:
+                    y, sr2 = sf.read(os.path.join(base, other), always_2d=True)
+                    y, n = y.mean(axis=1), max(len(x), len(y))
+                    if sr2 == sr:
+                        x = np.pad(x, (0, n - len(x))) + np.pad(y, (0, n - len(y)))
         except Exception:  # noqa: BLE001 - an unreadable sample is reported, never guessed
             seen[smp] = None
             continue
-        x = x.mean(axis=1)
         if held and not _held(x, sr):
             # a section's short note (spiccato, pizzicato) has no pitch to hold to: its YIN track swings by 30-40
             # cents within 0.1 s (VSCO cello pizzT D4: +17, -20, +27, +35, -10 over its first 0.12 s); left alone
@@ -823,8 +850,9 @@ def tuning(did, write=False, report=None):
     return 0
 
 
-def _vel_level(did, key, vels, rr, fix=None, weight=None):
-    """The player's level (dB, mean power over the first second) of `key` at each MIDI velocity, rr hits each."""
+def _vel_level(did, key, vels, rr, fix=None, weight=None, window=None):
+    """The player's level (dB, mean power over the first second, or over its loudest `window` s) of `key` at each MIDI
+    velocity, rr hits each."""
     d, path = _def_sfz(did)
     step, note = int(1.4 * SR), int(1.0 * SR)
     msgs, at, t = [], [], 0
@@ -843,7 +871,12 @@ def _vel_level(did, key, vels, rr, fix=None, weight=None):
         y = weight(y)
     pw = {}
     for v, a in at:
-        pw.setdefault(v, []).append(float(np.mean(y[a:a + note] ** 2)))
+        p = y[a:a + note] ** 2
+        if window:
+            n, c = int(window * SR), np.concatenate([[0.0], np.cumsum(p)])
+            pw.setdefault(v, []).append(float((c[n:] - c[:-n]).max() / n))
+        else:
+            pw.setdefault(v, []).append(float(np.mean(p)))
     return {v: 10 * np.log10(np.mean(p) + 1e-20) for v, p in pw.items()}
 
 
@@ -891,6 +924,8 @@ def levels(did, write=False, rr=4):
 
 
 EVEN_SPAN = 15           # [H] semitones each side of a key zone that its level's trend over the keyboard is fitted on
+EVEN_WINDOW = 0.2        # [H] s: a note's level is its loudest stretch this long (the ear integrates a short sound's
+#                          loudness over about 0.1-0.2 s; the mean of a whole second hid F#4's hard attack, 038)
 EVEN_TOL_DB = 0.3        # [H] a correction under this is left out
 
 
@@ -941,8 +976,8 @@ def even_map(lv, layers):
 def even(did, write=False):
     """The key zones of a sampled keyboard levelled with each other, through the player: a library whose zones were
     recorded or trimmed at different levels plays one touch as loud and soft notes (038: the Headroom piano's F3-G3
-    sample sat 14 dB under its G#3-A#3 one in the softest layer). K-weighted mean power of a note's first second, one
-    hit per zone and layer edge. -> stored as `volume` {sample: dB}, in place of what `levels` stored."""
+    sample sat 14 dB under its G#3-A#3 one in the softest layer). K-weighted, over a note's loudest
+    EVEN_WINDOW s, one hit per zone and layer edge. -> stored as `volume` {sample: dB}, in place of what `levels` stored."""
     from concurrent.futures import ThreadPoolExecutor
     d, path = _def_sfz(did)
     zones = {}
@@ -953,13 +988,13 @@ def even(did, write=False):
     if len(keys) < 5:
         print(f"{did}: {len(keys)} key zones carry every velocity layer: too few for a trend, left alone")
         return 1
-    tune = (B.measured(did) or {}).get("tune")
+    # with everything the player plays: a correction that moves the level (mic_groups) must be in the reading
+    fx = {k: v for k, v in (B.measured(did) or {}).items() if k in ("tune", "drift") and v} or None
     vels = sorted({v for ly in layers for v in ly})
-    fx = {"tune": tune} if tune else None
 
     def read(fix):
         with ThreadPoolExecutor(2) as ex:
-            return dict(zip(keys, ex.map(lambda k: _vel_level(did, k, vels, 1, fix, weight=_k_weight), keys)))
+            return dict(zip(keys, ex.map(lambda k: _vel_level(did, k, vels, 1, fix, _k_weight, EVEN_WINDOW), keys)))
     before = read(fx)
     add = even_map(before, layers)
     vol = {}
@@ -983,7 +1018,7 @@ def even(did, write=False):
     if write:
         _write_measured(did, {"volume": vol, "levels_read": {
             "by": "tools/librarian.py even", "on": time.strftime("%Y-%m-%d"), "zones": len(keys),
-            "method": f"K-weighted mean power over 1 s, robust local linear trend over +-{EVEN_SPAN} semitones"}})
+            "method": f"K-weighted, loudest {EVEN_WINDOW} s, robust local linear trend over +-{EVEN_SPAN} semitones"}})
     return 0
 
 
