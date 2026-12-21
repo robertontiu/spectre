@@ -25,6 +25,8 @@ catalogue (the library's "bank.ratings" in engine/third_party.json).
                                                        # corrections in engine/bank_measured/<def>.json (engine 2)
     librarian.py levels <def> [--rr 4] [--write]       # the velocity layers' joins measured through the player ->
                                                        # the layer level steps in the same file (engine 2)
+    librarian.py even <def> [--write]                  # a sampled keyboard's key zones levelled with each other (and
+                                                       # its layers' joins), into the same `volume` map (engine 2)
 
 Staging lives in $SPECTRE_BANK_STAGING (default <cache>/bank-staging), outside the repo, like the reference
 recordings (analysis only, never in the repo or a track). The licence is verified by the librarian on the source page
@@ -821,7 +823,7 @@ def tuning(did, write=False, report=None):
     return 0
 
 
-def _vel_level(did, key, vels, rr, fix=None):
+def _vel_level(did, key, vels, rr, fix=None, weight=None):
     """The player's level (dB, mean power over the first second) of `key` at each MIDI velocity, rr hits each."""
     d, path = _def_sfz(did)
     step, note = int(1.4 * SR), int(1.0 * SR)
@@ -837,6 +839,8 @@ def _vel_level(did, key, vels, rr, fix=None):
     if fix:
         job["fix"] = fix
     y = B.run_player(job).mean(axis=0)
+    if weight:
+        y = weight(y)
     pw = {}
     for v, a in at:
         pw.setdefault(v, []).append(float(np.mean(y[a:a + note] ** 2)))
@@ -883,6 +887,103 @@ def levels(did, write=False, rr=4):
         _write_measured(did, {"volume": vol, "levels_read": {
             "by": "tools/librarian.py levels", "on": time.strftime("%Y-%m-%d"), "zones": len(zones),
             "round_robins_per_velocity": rr, "slope_vels": SLOPE_VELS}})
+    return 0
+
+
+EVEN_SPAN = 15           # [H] semitones each side of a key zone that its level's trend over the keyboard is fitted on
+EVEN_TOL_DB = 0.3        # [H] a correction under this is left out
+
+
+def _k_weight(y):
+    import pyloudnorm as pyln
+    for f in pyln.Meter(SR)._filters.values():
+        y = f.apply_filter(y)
+    return y
+
+
+def _even_trend(keys, x, span=EVEN_SPAN):
+    """A robust local linear trend of x (dB) over the keyboard (tricube weights over `span` semitones each side, three
+    bisquare rounds: Cleveland 1979), so one odd key zone does not pull its neighbours' target."""
+    keys, x = np.asarray(keys, float), np.asarray(x, float)
+    rob, out = np.ones(len(x)), x.copy()
+    for _ in range(4):
+        for i, k in enumerate(keys):
+            w = np.clip(1 - np.clip(np.abs(keys - k) / (span + 1e-9), 0, 1) ** 3, 0, 1) ** 3 * rob
+            if (w > 1e-6).sum() < 3:
+                continue
+            A = np.stack([np.ones(len(keys)), keys - k], 1) * np.sqrt(w)[:, None]
+            out[i] = np.linalg.lstsq(A, x * np.sqrt(w), rcond=None)[0][0]
+        r = x - out
+        rob = np.clip(1 - (r / (6 * max(np.median(np.abs(r)), 0.1))) ** 2, 0, 1) ** 2
+    return out
+
+
+def even_map(lv, layers):
+    """{(key, layer): dB} that puts every key zone of every velocity layer on one level curve over the keyboard.
+    lv: {key: {MIDI velocity: dB}} with each layer's bottom and top velocity. The curve is the trend of the zones'
+    mean over the layers; the layers keep their own median distance from it, moved apart (the lower ones down) where
+    that would let a layer start quieter than the one under it ends. The mean correction is zero: the instrument's
+    overall level stays."""
+    keys = sorted(lv)
+    bot = np.array([[lv[k][lo] for lo, _ in layers] for k in keys])
+    top = np.array([[lv[k][hi] for _, hi in layers] for k in keys])
+    mid = (bot + top) / 2
+    trend = _even_trend(keys, np.median(mid - np.median(mid, axis=0), axis=1))
+    off = np.median(mid - trend[:, None], axis=0)
+    half = np.median(top - bot, axis=0) / 2
+    for j in range(len(layers) - 2, -1, -1):
+        off[j] = min(off[j], off[j + 1] - half[j + 1] - half[j])
+    add = trend[:, None] + off[None, :] - mid
+    add -= np.median(add[:, len(layers) // 2])
+    return {(k, layers[j]): float(add[i, j]) for i, k in enumerate(keys) for j in range(len(layers))}
+
+
+def even(did, write=False):
+    """The key zones of a sampled keyboard levelled with each other, through the player: a library whose zones were
+    recorded or trimmed at different levels plays one touch as loud and soft notes (038: the Headroom piano's F3-G3
+    sample sat 14 dB under its G#3-A#3 one in the softest layer). K-weighted mean power of a note's first second, one
+    hit per zone and layer edge. -> stored as `volume` {sample: dB}, in place of what `levels` stored."""
+    from concurrent.futures import ThreadPoolExecutor
+    d, path = _def_sfz(did)
+    zones = {}
+    for r in _played_regions(d, path):
+        zones.setdefault(r["key"], []).append(r)
+    layers = sorted({(max(r["lovel"], 1), r["hivel"]) for rs in zones.values() for r in rs})
+    keys = [k for k in sorted(zones) if {(max(r["lovel"], 1), r["hivel"]) for r in zones[k]} == set(layers)]
+    if len(keys) < 5:
+        print(f"{did}: {len(keys)} key zones carry every velocity layer: too few for a trend, left alone")
+        return 1
+    tune = (B.measured(did) or {}).get("tune")
+    vels = sorted({v for ly in layers for v in ly})
+    fx = {"tune": tune} if tune else None
+
+    def read(fix):
+        with ThreadPoolExecutor(2) as ex:
+            return dict(zip(keys, ex.map(lambda k: _vel_level(did, k, vels, 1, fix, weight=_k_weight), keys)))
+    before = read(fx)
+    add = even_map(before, layers)
+    vol = {}
+    for k in keys:
+        for r in zones[k]:
+            c = add[(k, (max(r["lovel"], 1), r["hivel"]))]
+            if abs(c) >= EVEN_TOL_DB:
+                vol[r["sample"]] = round(c, 1)
+    after = read(dict(fx or {}, volume=vol))
+
+    def step(lv):  # the largest and the median jump between neighbouring zones at one velocity
+        a = np.array([[lv[k][v] for v in vels] for k in keys])
+        j = np.abs(np.diff(a, axis=0))
+        return float(j.max()), float(np.median(j))
+    drop = [min(after[k][b[0]] - after[k][a[1]] for k in keys) for a, b in zip(layers, layers[1:])]
+    print(f"{did}: {len(keys)} key zones, {len(layers)} layers; neighbouring zones at one velocity differ by "
+          "%.1f dB at most, %.1f median -> %.1f, %.1f" % (*step(before), *step(after)))
+    print("  smallest step up into the next layer: " + ", ".join(f"{x:+.1f}" for x in drop) + " dB")
+    print(f"  corrections {min(vol.values(), default=0):+.1f} to {max(vol.values(), default=0):+.1f} dB on "
+          f"{len(vol)} samples")
+    if write:
+        _write_measured(did, {"volume": vol, "levels_read": {
+            "by": "tools/librarian.py even", "on": time.strftime("%Y-%m-%d"), "zones": len(keys),
+            "method": f"K-weighted mean power over 1 s, robust local linear trend over +-{EVEN_SPAN} semitones"}})
     return 0
 
 
@@ -959,6 +1060,9 @@ def main():
     lv.add_argument("def_")
     lv.add_argument("--rr", type=int, default=4, help="hits per velocity (round robins are drawn at random)")
     lv.add_argument("--write", action="store_true")
+    ev = sub.add_parser("even")
+    ev.add_argument("def_")
+    ev.add_argument("--write", action="store_true")
     x = ap.parse_args()
     if x.cmd == "stage":
         return stage(x.id, x.from_manifest, x.urls, x.dir)
@@ -976,6 +1080,8 @@ def main():
         return tuning(x.def_, x.write)
     if x.cmd == "levels":
         return levels(x.def_, x.write, x.rr)
+    if x.cmd == "even":
+        return even(x.def_, x.write)
     return rate(x.id, x.role, x.verdict, x.note)
 
 

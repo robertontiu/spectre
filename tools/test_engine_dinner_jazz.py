@@ -40,3 +40,21 @@ def test_g1_stick_ride_fails_and_brushed_ride_passes_in_a_brushes_section():
     assert _ride("brushes", ping=0.5)["fail"]
     assert not _ride("brushes", ping=0.2)["fail"]
     assert not _ride("sticks")["fail"]
+
+
+def test_even_map_levels_the_key_zones():
+    """038: a sampled piano's zones at different levels go onto one curve, and no layer starts quieter than the one
+    under it ends."""
+    import librarian as LB
+    layers = [(1, 59), (60, 127)]
+    odd = {33: -9.0, 48: 6.0, 60: -4.0}
+    lv = {}
+    for k in range(21, 109, 3):
+        base = -40 - 0.1 * abs(k - 60)
+        lv[k] = {1: base - 20 + odd.get(k, 0), 59: base - 8 + odd.get(k, 0), 60: base - 9, 127: base}
+    add = LB.even_map(lv, layers)
+    out = {k: {v: x + add[(k, layers[0] if v < 60 else layers[1])] for v, x in d.items()} for k, d in lv.items()}
+    keys = sorted(out)
+    for v in (59, 127):
+        assert max(abs(out[b][v] - out[a][v]) for a, b in zip(keys, keys[1:])) < 0.7
+    assert min(out[k][60] - out[k][59] for k in keys) > -0.3
