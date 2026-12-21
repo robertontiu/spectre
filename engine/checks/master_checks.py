@@ -213,15 +213,14 @@ TRIAL_FLAGS = {"target": "--target", "lufs": "--lufs", "tp": "--tp", "eq": "--eq
 
 
 def trial_args(ctx):
-    """(genre, strand, overrides) of the master this track will take: master.release (genre, strand and its
-    overrides: lufs, tp, ...) where the master layer has one, else the engine genre and brief.strand where that
-    names one of its strands (as music.release_settings)."""
+    """(genre, strand, overrides) of the master this track will take (music.release_choice): master.release, or
+    mix.marks.release before the master step (genre, strand and its overrides: lufs, tp, ...), else the engine genre
+    and brief.strand where that names one of its strands."""
     import master as MA
-    rel = ctx.layer("master").get("release") or {}
-    g = rel.get("genre") or ctx.engine_genre
+    from .music import release_choice
+    g, st, rel = release_choice(ctx)
     if not g:
         return None, None, {}
-    st = rel.get("strand") or (ctx.strand if ctx.strand in MA.strands(g) else None)
     if st is not None and st not in MA.strands(g):
         st = None
     return g, st, {k: rel[k] for k in TRIAL_FLAGS if rel.get(k) is not None}

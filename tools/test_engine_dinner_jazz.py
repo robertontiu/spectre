@@ -73,3 +73,20 @@ def test_microphones_of_one_strike_share_a_correction():
     for part in ("tune", "drift"):
         for smp, c in m[part].items():
             assert m[part].get(smp.replace("CLOSE", "DECCA")) == c, smp
+
+
+def test_the_mix_can_name_the_master_it_is_made_for():
+    """036: an xmas brief for a small group may take the genre's own master row; before the master step the mix says so."""
+    from checks import master_checks as MC
+    from checks import music as MU
+
+    def c(mix=None, master=None):
+        x = _ctx({"brief": {"genre": G, "strand": "xmas", "proposed": {"bpm": 120, "key": "C major"}},
+                  "mix": mix or {}, "master": master or {}})
+        return x
+    assert MC.trial_args(c())[1] == "xmas"
+    own = {"marks": {"release": {"strand": None, "lufs": -16}}}
+    assert MC.trial_args(c(own))[1:] == (None, {"lufs": -16})
+    assert MU.release_settings(c(own))[1]["target"] != MU.release_settings(c())[1]["target"]
+    assert c(own).listen_strand() is None and c().listen_strand() == "xmas"
+    assert MC.trial_args(c(own, {"release": {"strand": "xmas"}}))[1:] == ("xmas", {})      # the master's word is last

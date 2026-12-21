@@ -1948,10 +1948,10 @@ def locked_settings(ctx, step, p):
     bad, val = [], {}
     want = release_strand(ctx, p)
     if p.get("release_strand"):
-        import master as MA
-        got = rel.get("strand") or (ctx.strand if ctx.strand in MA.strands(ctx.engine_genre or "") else None)
+        from .music import release_choice
+        got = release_choice(ctx)[1]
         val["strand"] = got
-        if got != want:
+        if got != want and not ov.get("strand"):   # a reason in master.marks.overrides.strand opens it
             bad.append(f"release strand {got!r}; the brief's strand {strand(ctx)!r} takes {want!r}")
     from .music import release_settings
     _, s, err = release_settings(_ReleaseCtx(ctx, want))

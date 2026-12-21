@@ -737,16 +737,16 @@ class Ctx:
         return tag, out, args, render_identity(r, wav)
 
     def listen_strand(self):
-        """The strand whose target the ears compare with (listen --clarity, --phone): master.release.strand, else
-        brief.strand, when the engine genre's master has it (as music.release_settings picks it for the master's
+        """The strand whose target the ears compare with (listen --clarity, --phone): master.release's (or, before
+        the master step, mix.marks.release's; null there is the genre's own row), else brief.strand, when the engine genre's master has it (as music.release_settings picks it for the master's
         checks), else None."""
         if not self.engine_genre:
             return None
         import master as MA
-        rel = self.layer("master").get("release") or {}
-        if rel.get("genre") and rel["genre"] != self.engine_genre:
+        from .music import release_choice
+        g, st, _rel = release_choice(self)
+        if g != self.engine_genre:
             return None
-        st = rel.get("strand") or self.strand
         return st if st and st in MA.strands(self.engine_genre) else None
 
     def listen(self, mode, wav=None, extra=()):

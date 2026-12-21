@@ -2297,17 +2297,29 @@ def settings_from_genre(ctx, step, p):
              rel.get("strand") else ""))
 
 
-def release_settings(ctx, strict=False):
-    """(genre, settings, error) of the master this track takes (engine/master.py resolve_settings, which follows a
-    strand that points to another genre or its strand): master.release.genre and .strand, else the engine genre and
-    brief.strand where that names one of its strands. strict: a release strand the genre lacks is an error; otherwise
-    the genre's own master stands in."""
+def release_choice(ctx):
+    """(genre, strand, release) of the master this track takes: master.release, or before the master step
+    mix.marks.release, what the mix is made for ({"strand": null, "lufs": -16}: 036-038, a small Christmas group on the
+    default row, not xmas's big-band one). `strand` written as null is a choice, not a gap: the genre's own row.
+    Without a `strand` there: brief.strand where it names one of the genre's."""
     import master as MA
-    rel = ctx.layer("master").get("release") or {}
+    rel = ctx.layer("master").get("release") or ctx.marks("mix").get("release") or {}
     g = rel.get("genre") or ctx.engine_genre
     if not g:
+        return None, None, rel
+    if "strand" in rel:
+        return g, rel["strand"], rel
+    return g, (ctx.strand if ctx.strand in MA.strands(g) else None), rel
+
+
+def release_settings(ctx, strict=False):
+    """(genre, settings, error) of the master this track takes (engine/master.py resolve_settings, which follows a
+    strand that points to another genre or its strand), as release_choice picks its genre and strand. strict: a release strand the genre lacks is an error; otherwise
+    the genre's own master stands in."""
+    import master as MA
+    g, st, _rel = release_choice(ctx)
+    if not g:
         return None, {}, "no engine genre"
-    st = rel.get("strand") or (ctx.strand if ctx.strand in MA.strands(g) else None)
     try:
         g2, s = MA.resolve_settings(g, strand=st)
     except SystemExit as e:
