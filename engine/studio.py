@@ -2741,6 +2741,8 @@ def main():
     m.add_argument("--dynamics", choices=("normal", "keep", "contour"), help="keep: the dynamic path (no multiband, "
                    "light glue, no clipper); contour: the normal chain with the input's section loudness put back; "
                    "default: the genre's or strand's")
+    m.add_argument("--end-fade", type=float, metavar="S", help="fade the last S seconds out first (a premaster cut while "
+                   "a note rings; the quick master fades 2.5)")
     m.add_argument("--published", action="store_true",
                    help="the genre's settings from before its era target (what its released tracks were mastered with)")
     m.add_argument("--legacy-master", action="store_true",
@@ -2759,9 +2761,9 @@ def main():
             raise SystemExit("master: no genre given. Use --genre " + "|".join(_m.load_genres()) +
                              " (see engine/genres.json and docs/GENRE-CONVENTIONS.md).")
         flags = []
-        for k in ("genre", "strand", "dynamics", "target", "lufs", "tp", "eq", "translate"):
+        for k in ("genre", "strand", "dynamics", "target", "lufs", "tp", "eq", "translate", "end_fade"):
             if getattr(a, k) is not None:
-                flags += [f"--{k}", str(getattr(a, k))]
+                flags += ["--" + k.replace("_", "-"), str(getattr(a, k))]
         if a.legacy_master:
             flags.append("--legacy-master")
         if a.published:

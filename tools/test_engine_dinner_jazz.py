@@ -90,3 +90,29 @@ def test_the_mix_can_name_the_master_it_is_made_for():
     assert MU.release_settings(c(own))[1]["target"] != MU.release_settings(c())[1]["target"]
     assert c(own).listen_strand() is None and c().listen_strand() == "xmas"
     assert MC.trial_args(c(own, {"release": {"strand": "xmas"}}))[1:] == ("xmas", {})      # the master's word is last
+
+
+def test_the_master_fades_a_cut_ending_and_takes_a_null_strand(tmp_path, monkeypatch):
+    """036: release {"strand": null, "end_fade": 2.5} reaches master.py as flags it accepts, and the fade ends in
+    silence without touching what comes before."""
+    import argparse
+    import importlib.util
+    import json
+
+    import master as MA
+    import numpy as np
+    spec = importlib.util.spec_from_file_location("v2cli", os.path.join(ROOT, "tools", "v2.py"))
+    V = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(V)
+    (tmp_path / "project").mkdir()
+    (tmp_path / "project" / "master.json").write_text(json.dumps(
+        {"release": {"strand": None, "lufs": -16, "end_fade": 2.5}}))
+    seen = []
+    monkeypatch.setattr(V, "_sess", lambda a: str(tmp_path))
+    monkeypatch.setattr(V, "_wait", lambda *a: None)
+    monkeypatch.setattr(V, "_studio", lambda sdir, args: seen.extend(args) or 0)
+    V.cmd_master(argparse.Namespace(version="v001", rest=[]))
+    assert seen == ["master", "v001", "--lufs", "-16", "--end-fade", "2.5"]
+    x = np.full((2, 5 * MA.SR), 0.1)
+    y = MA.end_fade(x, 2.5)
+    assert MA.tail_db(x) > MA.TAIL_CUT_DB > MA.tail_db(y) and (y[:, :int(2.4 * MA.SR)] == 0.1).all()

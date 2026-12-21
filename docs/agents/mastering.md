@@ -207,3 +207,5 @@ No warnings in any remaster. 005 misses by up to 1.9 dB at 5-6.3 kHz on the dull
 - iZotope (I. Stewart, 2025), How to master for streaming platforms: https://www.izotope.com/en/learn/mastering-for-streaming-platforms
 - iZotope (2025), LUFS and tonal analysis of top-charting dance/electronic songs: https://www.izotope.com/en/learn/dance-electronic-analysis ; rock/alternative: https://www.izotope.com/en/learn/rock-alternative-analysis
 - M. A. Țînț & S. Drăgulin (2025), From data to hits: mixing and mastering techniques that make a song chart-worthy, Bulletin of the Transilvania University of Brașov VIII 18(67): https://webbut.unitbv.ro/index.php/Series_VIII/article/view/11335
+
+**A premaster cut mid-ring** (since 2026-12-21, 036): the quick master fades its last 2.5 s, the release master did not, so a song ending on a ringing chord stopped at -50 dBFS. `release.end_fade: 2.5` in master.json (`--end-fade 2.5`) fades before the chain, on the quick master's curve; without it the master prints a note when the last 100 ms sit over -60 dBFS. `"strand": null` in the release is the genre's own row.

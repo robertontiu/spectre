@@ -944,6 +944,8 @@ def _parser():
     ap.add_argument("--published", action="store_true",
                     help="the genre's settings from before its era target (genres.json `master_published`): what its "
                     "already released tracks were mastered with")
+    ap.add_argument("--end-fade", type=float, metavar="S", help="fade the last S seconds out before mastering (the "
+                    "quick master's curve): for a premaster that is cut while a note still rings")
     ap.add_argument("--strand", help="the genre's strand (genres.json `master_by_strand`: target, lufs, eq, dynamics...; "
                     "explicit flags still override). Strands by genre: " + strand_help())
     ap.add_argument("--dynamics", choices=DYNAMICS, help="normal: multiband peak riding, 2:1 glue, soft clipper, "
@@ -1019,6 +1021,23 @@ def main():
             C.evict()
 
 
+TAIL_CUT_DB = -60.0  # the last 100 ms over this: the file is cut mid-ring (master.head_tail's limit)
+
+
+def tail_db(x):
+    """RMS level (dBFS) of the last 100 ms of x (channels, samples)."""
+    return 20 * np.log10(np.sqrt(np.mean(x[:, -int(0.1 * SR):] ** 2)) + 1e-12)
+
+
+def end_fade(x, s):
+    """x with its last s seconds faded out, on the quick master's curve (studio.py quick_master). A copy: the premaster
+    stays as rendered (036 faded a second premaster by hand, and a re-render would have lost it)."""
+    n = min(int(s * SR), x.shape[1])
+    y = x.copy()
+    y[:, -n:] *= np.linspace(1, 0, n) ** 2
+    return y
+
+
 def _run(a):
     if a.trial:
         x, sr = sf.read(a.premaster, always_2d=True)
@@ -1054,7 +1073,14 @@ def _run(a):
     x, sr = sf.read(a.premaster, always_2d=True)
     assert sr == SR
     x = x.T.astype(np.float64)
+    if a.end_fade:
+        x = end_fade(x, a.end_fade)
+    elif genre != "game_loop" and tail_db(x) > TAIL_CUT_DB:
+        print(f"NOTE: the premaster stops at {tail_db(x):.0f} dBFS, a note still ringing: fade it (release.end_fade, "
+              "--end-fade S; the quick master fades 2.5 s)")
     rep = {"_src": x}
+    if a.end_fade:
+        rep["end_fade_s"] = a.end_fade
     if a.strand:
         rep["strand"] = a.strand
     y, rep = master(x, s["lufs"], s["tp"], s["mono_below"], s["eq"], s["translate"], rep, s["target"], genre, version,

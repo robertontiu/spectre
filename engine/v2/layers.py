@@ -52,7 +52,7 @@ v2-only keys (not rendered, read by the workflow):
                     names the written note (its step before any shift); a scoped key's changes compose on the
                     pattern's whole-pattern ones, note by note, whatever they moved. A key that names no note is
                     reported by validate (an error for the performance unit's v2.layers_complete check)
-  master.json       release {genre, strand, dynamics, target, lufs, tp, eq, translate, published, legacy_master}:
+  master.json       release {genre, strand, dynamics, target, lufs, tp, eq, translate, published, legacy_master, end_fade}:
                     the release-master settings `tools/v2.py master` passes to `studio.py master`
 
 Rules of the merge: tracks exist only if palette defines them (palette sets their order); every other layer may
@@ -130,7 +130,7 @@ LAYER_KEYS = {
 TYPES = {"tracks": dict, "patterns": dict, "sections": dict, "charts": dict, "articulate": dict, "arrangement": list,
          "mix": dict, "buses": dict, "master": dict, "release": dict, "form": dict, "proposed": dict, "marks": dict}
 RELEASE_KEYS = ("genre", "strand", "dynamics", "target", "lufs", "tp", "eq", "translate", "published",
-                "legacy_master")
+                "legacy_master", "end_fade")
 LEAD_MODES = LIB.lib()["lead_modes"]
 BASS_ROLES = {"bass", "sub", "upper-bass", "808"}
 BASS_TYPES = {"bass", "808", "upright", "ebass", "trancebass", "sub"}

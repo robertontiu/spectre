@@ -981,6 +981,8 @@ def cmd_master(a):
             continue  # an explicit flag wins over master.json
         if isinstance(v, bool):
             flags += [opt] if v else []
+        elif v is None:   # written as null: the genre's own setting or row (as music.release_choice reads it): no flag
+            continue
         else:
             flags += [opt, str(v)]
     _wait("master", a)
