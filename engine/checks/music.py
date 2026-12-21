@@ -1889,16 +1889,30 @@ def timing_feel(ctx, step, p):
     push = np.mean([ctx.tracks.get(t, {}).get("push_ms", 0) for t in lt])
     dd = d + push + sh  # nominal already holds push and the shifts: add them back for the placement
     sd = float(np.std(d))
+    # a paraphrased statement moves notes on purpose, by up to a beat (genre R8, 037 gap): a note whose written
+    # shift goes over the maximum there is a new place in the bar, not feel, so it leaves the maximum and the mean
+    para = {k for k, v in (ctx.marks("form").get("sections") or {}).items()
+            if isinstance(v, dict) and v.get("statement") == "paraphrase"} | set(
+        ctx.marks("performance").get("paraphrase") or [])
+    moved = np.array([x in para for x in sec_of]) & (np.abs(sh) > p["max_ms"]) if len(sec_of) == len(d) \
+        else np.zeros(len(d), bool)
+    beat = 60000.0 / float(ctx.bpm or 120)
+    far = moved & (np.abs(sh) > beat + p["max_ms"])
+    keep = keep & (~moved | far)
+    felt = dd[~moved] if (~moved).any() else dd
     mx = float(np.abs(dd[keep]).max()) if keep.any() else 0.0
     ac = _lag1(d) or 0.0
-    val = {"sd_ms": rnd(sd, 1), "max_ms": rnd(mx, 1), "autocorr": rnd(ac, 2), "placement_ms": rnd(float(np.mean(dd)), 1)}
+    val = {"sd_ms": rnd(sd, 1), "max_ms": rnd(mx, 1), "autocorr": rnd(ac, 2),
+           "placement_ms": rnd(float(np.mean(felt)), 1)}
+    if moved.any():
+        val["paraphrase_moves"] = int(moved.sum())
     lo, hi = p["sd_ms"]
     # a declared constant placement other than zero (R2): push_ms, or articulate shifts written behind or ahead
     placed = abs(push + (float(np.mean(sh)) if len(sh) else 0.0)) >= p.get("placement_min_ms", 1.0)
     fail = sd > hi or (sd < lo and not placed) or mx > p["max_ms"] or ac < p["autocorr"]
     if p.get("placement_ms"):
         a, b = p["placement_ms"]
-        fail = fail or not (a <= np.mean(dd) <= b)
+        fail = fail or not (a <= np.mean(felt) <= b)
     items = []
     fms = ctx.marks("form").get("sections") or {}
     for mark, (a_, b_) in (p.get("placement_by_mark") or {}).items():   # e.g. {"behind": [20, 30]}
