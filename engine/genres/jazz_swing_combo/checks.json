@@ -98,6 +98,7 @@
    "brief.ensemble": ["warn", {"players": [3, 5], "one_bass": true, "one_drummer": true, "constraints": {"tempo_class": ["ballad", "medium", "up"], "harmony": ["functional", "modal"], "tune": ["original", "given"]}}, "brief.md R2, R3 (docs/genres/jazz_swing_combo/README.md); warn in the pilot until it has read real briefs (the doc says error)"]
   },
   "master": {
+   "form.energy_curve": ["warn", {"span_lu": 4, "span_max_lu": 8}, "master.md R4: the form's order and at least 4 LU survive on the master; the same span limits as at Form"],
    "master.locked_settings": ["warn", {"release_strand": {"_": null, "xmas": "xmas", "classic": "classic"}, "locked": {"dynamics": "keep"}, "lufs_range": [-18, -12]}, "master.md R1: the strand's row; level -18 to -12 with a reason; dynamics not overridable (docs/genres/jazz_swing_combo/README.md); warn in the pilot (the doc says error)"]
   }
  }

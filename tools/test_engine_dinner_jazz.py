@@ -116,3 +116,40 @@ def test_the_master_fades_a_cut_ending_and_takes_a_null_strand(tmp_path, monkeyp
     x = np.full((2, 5 * MA.SR), 0.1)
     y = MA.end_fade(x, 2.5)
     assert MA.tail_db(x) > MA.TAIL_CUT_DB > MA.tail_db(y) and (y[:, :int(2.4 * MA.SR)] == 0.1).all()
+
+
+def _tone_render(tmp_path, premaster, master):
+    """A Ctx over a render of three 3 s sections of noise at the given levels (dBFS), with and without a master."""
+    import numpy as np
+    import soundfile as sf
+    names = ["A", "B", "C"]
+    base = np.random.default_rng(1).standard_normal((2, 3 * 44100)) * 0.1
+
+    def wav(name, levels):
+        x = np.concatenate([base * 10 ** (d / 20) for d in levels], 1)
+        sf.write(str(tmp_path / name), x.T, 44100, subtype="FLOAT")
+    wav("v001.wav", premaster)
+    wav("v001.premaster.wav", premaster)
+    if master:
+        wav("v001.master.wav", master)
+    c = _ctx({"form": {"marks": {"sections": {n: {"energy": i + 1} for i, n in enumerate(names)}}}})
+    c.c["render"] = {"ver": "v001", "wav": str(tmp_path / "v001.wav"), "premaster": str(tmp_path / "v001.premaster.wav"),
+                     "meta": None, "project": None}
+    c.c["meta"] = {"sections": [{"name": n, "start": 3.0 * i, "end": 3.0 * i + 3} for i, n in enumerate(names)]}
+    return c
+
+
+def test_036_038_energy_curve_reads_the_master_at_the_master_step(tmp_path):
+    """master.jazz_swing_combo.R4: a master that flattens the form fails at master, on the master file; Mix still reads
+    the premaster, and before a master exists the note says so."""
+    e = CF.effective("form.energy_curve", "master", G)
+    assert e["severity"] == "warn" and e["params"]["span_lu"] == 4 and e["params"]["span_max_lu"] == 8, e
+    assert "form.energy_curve" in CF.ids_for(["master"], G)
+    fn = RG.get("form.energy_curve").fn
+    c = _tone_render(tmp_path, [-6, -3, 0], [-2, -1, 0])
+    m, x = fn(c, "master", e["params"]), fn(c, "mix", e["params"])
+    assert m["fail"] and m["value"]["span_lu"] == 2.0 and "v001.master.wav" in m["note"], m
+    assert not x["fail"] and x["value"]["span_lu"] == 6.0, x
+    (tmp_path / "none").mkdir()
+    n = fn(_tone_render(tmp_path / "none", [-6, -3, 0], None), "master", e["params"])
+    assert not n["fail"] and "no master yet" in n["note"], n

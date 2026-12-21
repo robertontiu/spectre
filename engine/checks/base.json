@@ -712,7 +712,7 @@
    "rules": [
     "form.general.R3"
    ],
-   "what": "Spearman of declared energy vs section loudness; loudest minus quietest",
+   "what": "Spearman of declared energy vs section loudness; loudest minus quietest (on the premaster; at the master step on the release master once it exists)",
    "primary": "rho"
   },
   "seams.unprepared_swap": {
