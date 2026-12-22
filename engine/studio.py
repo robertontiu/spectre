@@ -2576,6 +2576,16 @@ def solo_dir(project):
     return RENDERS
 
 
+def _render_home(project):
+    """Point this process's renders (RENDERS, the version marks beside it) at the project's own folder, as solo_dir
+    picks it, when no BEAT_DIR says where to work: a session rendered from the repository root wrote its render and
+    latest.json into the repository's renders/ (036). A project in the current folder renders where it always did."""
+    global WORK, RENDERS
+    if "BEAT_DIR" not in os.environ:
+        RENDERS = solo_dir(project)
+        WORK = os.path.dirname(RENDERS)
+
+
 def cmd_render_section(args, P, cache):
     """`render --section A[,B]` (repeatable): each flag is one span (adjacent sections), rendered as the full render
     has it and written as renders/vNNN.sec-<names>.wav (+ .premaster.wav, .meta.json, .project.json) under a fresh
@@ -2618,6 +2628,7 @@ def cmd_render_section(args, P, cache):
 
 def cmd_render(args):
     P = load_project(args.project)
+    _render_home(args.project)
     cache = None
     if not args.no_cache and SC.enabled_by_env():
         cache = SC.StemCache()

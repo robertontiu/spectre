@@ -994,7 +994,7 @@ def test_open_step_replaces_its_own_ledger_block():
         cli.main(["ledger", "add"] + base + ["--lock", "text lock", "--open", "stale"])
         L = json.load(open(os.path.join(s.sdir, "ledger.json")))
         n, lid = len(L["blocks"]), L["blocks"][-1]["locked"][0]["id"]
-        cli.main(["ledger", "replace"] + base + ["--lock", "text lock"])
+        cli.main(["ledger", "replace"] + base + ["--lock", "text lock", "--open", ""])
         L = json.load(open(os.path.join(s.sdir, "ledger.json")))
         assert len(L["blocks"]) == n and L["blocks"][-1]["open"] == [] and L["blocks"][-1]["locked"][0]["id"] == lid
     finally:

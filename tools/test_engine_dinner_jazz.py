@@ -388,3 +388,158 @@ def test_038_g6_track_comp_measures_the_gain_reduction(tmp_path, monkeypatch):
     assert hot["fail"] and hot["gr_db"]["bass"][1] > 4 and "bass: gain reduction up to" in hot["items"][0], hot
     mild, _ = run(-18)
     assert not mild["fail"] and mild["gr_db"]["bass"][1] < 4, mild
+
+
+# ---------------------------------------------------------------- the session tools
+def _cli():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("v2cli", os.path.join(ROOT, "tools", "v2.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def test_036_g1_a_check_by_hand_reads_the_open_steps_provisional_arrangement(tmp_path, capsys, monkeypatch):
+    """036 Palette: `check` skipped 'no notes yet' on layers try and step-end measured with the kept audition."""
+    import json
+
+    from test_v2_provisional import AUDITION, AUDITION_LAYERS
+    from test_v2_flow import _Sess
+    from checks import views as VW
+    from v2 import session as SS
+    cli = _cli()
+    s = _Sess(layers=AUDITION_LAYERS, genre="game_loop")
+    seen = []
+    monkeypatch.setattr(CK, "run_unit", lambda sdir, unit, layers=None, **k: seen.append(layers) or [])
+    monkeypatch.setattr(VW, "run", lambda sdir, step, layers=None, **k: seen.append(layers) or {})
+    try:
+        s.through("brief")
+        SS.step_begin(s.sdir, "palette")
+        f = tmp_path / "aud.json"
+        f.write_text(json.dumps(AUDITION))
+        cli.main(["try", s.sdir, "--no-render", "--no-audio", "--arrangement", str(f)])
+        seen.clear()
+        assert cli.main(["check", s.sdir, "palette"]) == 0 and cli.main(["view", s.sdir, "palette"]) == 0
+        assert [x["form"]["arrangement"][0]["play"] for x in seen] == [["aud"], ["aud"]]
+        assert "provisional arrangement" in capsys.readouterr().out
+        seen.clear()
+        cli.main(["check", s.sdir, "mix"])                                  # not the open step: the layers as they are
+        assert seen == [None]
+    finally:
+        s.close()
+
+
+def test_037_ledger_replace_keeps_the_fields_not_given():
+    from test_v2_flow import _Sess
+    from v2 import ledger as LG
+    from v2 import session as SS
+    cli = _cli()
+    s = _Sess()
+    P = os.path.join(s.sdir, "ledger.json")
+    try:
+        s.through("brief")
+        SS.step_begin(s.sdir, "palette")
+        assert cli.main(["ledger", "add", s.sdir, "--decision", "piano lead", "--lock", "the cast", "--lock",
+                         "lead role@palette:/tracks/tp/role", "--open", "stale", "--render", "v001",
+                         "--readout", "ok"]) == 0
+        a = LG.load(P)["blocks"][-1]
+        assert cli.main(["ledger", "replace", s.sdir, "--open", "fresh"]) == 0
+        L = LG.load(P)
+        b = L["blocks"][-1]
+        assert b["n"] == a["n"] and b["open"] == ["fresh"]
+        assert [b[k] for k in ("decisions", "locked", "render")] == [a[k] for k in ("decisions", "locked", "render")]
+        lid = {lk["text"]: lk["id"] for lk in b["locked"]}
+        assert cli.main(["ledger", "replace", s.sdir, "--lock", "new one", "--lock", "the cast"]) == 0
+        c = LG.load(P)["blocks"][-1]
+        ids = {lk["text"]: lk["id"] for lk in c["locked"]}
+        assert ids["the cast"] == lid["the cast"] and ids["new one"] not in lid.values() and c["open"] == ["fresh"]
+        assert cli.main(["ledger", "replace", s.sdir, "--open", ""]) == 0 and LG.load(P)["blocks"][-1]["open"] == []
+    finally:
+        s.close()
+
+
+def test_036_g13_contour_delta_names_a_missing_render_and_skips_an_unmixed_one(tmp_path):
+    import json
+
+    from checks import holistic as HO
+    c = _form([("A", 2)], {"A": {}}, mix={"tracks": {"gtr": {"gain_db": 3}}})
+    c.sdir = str(tmp_path)
+    r, snap = tmp_path / "renders", tmp_path / ".v2" / "snap" / "project"
+    r.mkdir()
+    snap.mkdir(parents=True)
+    for ly, d in c._layers.items():
+        (snap / f"{ly}.json").write_text(json.dumps(d))
+    dry = json.loads(json.dumps(c.P))
+    dry["tracks"]["gtr"].pop("gain_db")
+
+    def put(v, P, wav):
+        (r / f"{v}.project.json").write_text(json.dumps(P))
+        (r / f"{v}.meta.json").write_text("{}")
+        if wav:
+            (r / f"{v}.wav").write_bytes(b"x")
+    put("v016", dry, True)
+    mixed = Ctx(str(tmp_path), layers=HO.snap_layers(c), genre=G)
+    assert mixed.render is None                                             # v016 is from before the mix
+    put("v022", c.P, False)
+    c.c["render"] = {"ver": "v023"}
+    out = _run_h("holistic.contour_delta", c)
+    assert "v022" in out.get("skip", ""), out
+
+
+def _run_h(cid, c):
+    return RG.get(cid).fn(c, "holistic", {"max_lu": 1})
+
+
+def test_036_g14_explain_describes_the_step_end_builtins():
+    from checks import explain as EX
+    for cid in ("scope.layer_ownership", "ledger.block_shape"):
+        t = EX.text(EX.explain(cid, G))
+        assert "step-end" in t and "error" in t, t
+    import pytest
+    with pytest.raises(KeyError):
+        EX.explain("no.such_check", G)
+
+
+def test_036_g15_a_render_of_a_named_project_goes_beside_it(tmp_path):
+    import json
+    import subprocess
+    pj = tmp_path / "song" / "project.json"
+    pj.parent.mkdir()
+    pj.write_text(json.dumps({"bpm": 120, "tracks": {"k": {"inst": {"type": "kick"}}},
+                              "patterns": {"p": {"bars": 1, "k": "x...x...x...x..."}},
+                              "arrangement": [{"name": "A", "bars": 1, "play": ["p"]}]}))
+    here = tmp_path / "repo"
+    here.mkdir()
+    cmd = [sys.executable, os.path.join(ROOT, "engine", "studio.py"), "render", "--no-cache"]
+    env = {k: v for k, v in os.environ.items() if k != "BEAT_DIR"}
+    subprocess.run(cmd + [str(pj)], cwd=here, env=env, check=True, capture_output=True)
+    assert not (here / "renders").exists() and (pj.parent / "renders" / "v001.wav").exists()
+    assert json.load(open(pj.parent / "renders" / "latest.json"))["wav"].startswith(str(pj.parent))
+    subprocess.run(cmd + [str(pj)], cwd=here, env=dict(env, BEAT_DIR=str(here)), check=True, capture_output=True)
+    assert (here / "renders" / "v001.wav").exists()                         # a BEAT_DIR still says where
+
+
+def test_036_g16_every_check_still_warning_has_its_own_open_line(tmp_path, monkeypatch):
+    import json
+
+    from checks import holistic as HO
+    warn = ["melody.climax", "melody.leap_recovery", "mix.section_contour"]
+    monkeypatch.setattr(HO, "_earlier", lambda ctx: (["mix"], warn + ["mix.width"]))
+    monkeypatch.setattr(HO, "_run_set", lambda ctx, layers, ids, steps, audio: {
+        (i, "mix"): "warn" if i in warn else "pass" for i in ids})
+    monkeypatch.setattr(HO, "_both_rendered", lambda ctx: False)
+
+    def run(*lines):
+        c = _ctx({})
+        c.sdir, c._unit = str(tmp_path), "holistic"
+        c.c["ledger"] = {"blocks": [{"unit": "mix"}] + ([{"unit": "holistic", "open": list(lines)}] if lines else [])}
+        return _run_h("holistic.open_items", c)
+    (tmp_path / ".v2" / "snap").mkdir(parents=True)
+    (tmp_path / ".v2" / "snap" / "ledger.json").write_text(json.dumps({"blocks": [{"unit": "mix"}]}))
+    assert "skip" in run()
+    r = run("section_contour: ending +4.4 (1.5)", "leap_recovery .67 (.7), climax tag: melody locked")
+    assert r["fail"] and r["items"] == ["melody.climax: named only in another check's line"], r
+    r = run("section_contour: ending louder", "leap recovery .67", "melody.climax: 25%")
+    assert r["fail"] and r["items"] == ["mix.section_contour: its line gives no number"], r
+    assert not run("mix.section_contour: ending +4.4", "leap_recovery: .67 (.7)", "climax: tag 76 x4 (2)")["fail"]
+    assert CF.effective("holistic.open_items", "holistic", G)["severity"] == "error"

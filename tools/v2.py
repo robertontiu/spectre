@@ -49,7 +49,7 @@ Ledger (ledger.json)
         --dry-run (add or replace): build and check the block and print its size against the cap and its longest
         fields; nothing is written. A block over the cap is refused with the overage and its longest fields
   ledger replace S [same flags]    the open step rewrites the block it added in this run; a re-run that has added
-        none yet adds its block as a replacement of the unit's latest block (`replaces`; fields not given carried)
+        none yet adds its block as a replacement of the unit's latest block (`replaces`). Fields not given are carried; "" empties one
   ledger show S [--last N] [--json]
   ledger check S                   shape and cap of every block; locks against the current layers (exit 1 on a problem)
 
@@ -338,8 +338,11 @@ def cmd_check(a):
     unit = _step_arg(a, sdir)
     wf = SS.workflow_of(SS.load_state(sdir))
     steps = next((list(u["steps"]) for u in W.units(wf) if u["id"] == unit), [unit])
+    layers, note = _checked_layers(sdir, unit)
+    if note and not a.json:
+        print(note)
     res = CK.run_unit(sdir, unit, steps=steps, ids=a.id or None, audio=not a.no_audio, wf=wf,
-                      genre=wf.get("genre"))
+                      genre=wf.get("genre"), layers=layers)
     if a.json:
         print(json.dumps(res, indent=1, default=str))
     else:
@@ -353,11 +356,29 @@ def cmd_check(a):
     return 1 if any(r["result"] == "fail" for r in res) else 0
 
 
+def _checked_layers(sdir, unit):
+    """(the layers step-end would check for the open unit, the provisional arrangement's line), when that unit runs
+    before Form on a provisional arrangement (the one `try --arrangement` kept, or one built from the patterns); else
+    (None, None): the layer files as they are."""
+    cur = SS.load_state(sdir).get("current")
+    if not cur or cur.get("unit") != unit:
+        return None, None
+    layers = LY.read_layers(SS.paths(sdir)["project"])
+    try:
+        pv = PV.resolve(sdir, cur, layers)
+    except PV.ProvisionalError as e:
+        return None, f"provisional: {e}"
+    return (PV.apply(layers, pv["form"]), PV.line(pv)) if pv else (None, None)
+
+
 def cmd_view(a):
     from checks import views as VW
     sdir = _sess(a)
     step = _step_arg(a, sdir)
-    res = VW.run(sdir, step, names=a.view or None, png=not a.no_png)
+    layers, note = _checked_layers(sdir, step)
+    if note and not a.json:
+        print(note)
+    res = VW.run(sdir, step, names=a.view or None, png=not a.no_png, layers=layers)
     if a.json:
         print(json.dumps({k: v["data"] for k, v in res.items()}, indent=1, default=str))
     else:
@@ -397,14 +418,14 @@ def cmd_ledger(a):
     # add | replace
     st = SS.load_state(sdir)
     cur = st.get("current")
-    prev = None
+    prev = own = None
     if a.action == "replace":   # the open step rewrites the block it added in this run (locks re-captured)
         if not cur:
             raise SS.SessionError("no step is open: only the open step replaces its own block")
         with open(os.path.join(P["snap"], "ledger.json")) as f:
             n_old = len(json.load(f)["blocks"])
         if len(L["blocks"]) > n_old and L["blocks"][-1].get("unit") == cur["unit"]:
-            L["blocks"].pop()
+            own = L["blocks"][-1]
         else:
             # a re-run with no block yet replaces the unit's latest block (031 retro G23: Mix's round 2 added a
             # duplicate, #18 of #17): the ledger is append-only, so its new block supersedes that one
@@ -415,11 +436,12 @@ def cmd_ledger(a):
         with open(a.block) as f:
             src = json.load(f)
     else:
-        src = {"decisions": a.decision or [], "locked": [LG.parse_lock(x) for x in a.lock or []],
-               "open": a.open or [],
+        # an empty value ("") gives a field and leaves it empty: how `replace` clears one
+        src = {"decisions": [x for x in a.decision or [] if x], "locked": [LG.parse_lock(x) for x in a.lock or [] if x],
+               "open": [x for x in a.open or [] if x],
                "render": {"version": None if a.render in (None, "none", "-") else a.render, "readout": a.readout or ""}}
-    if prev is not None:
-        src = LG.carry_over(prev, src, given={"decisions": bool(a.decision or a.block), "locked": bool(a.lock or a.block),
+    if own or prev:   # a field not given is kept (037: a replace with --open alone dropped the decisions and locks)
+        src = LG.carry_over(own or prev, src, given={"decisions": bool(a.decision or a.block), "locked": bool(a.lock or a.block),
                                               "open": bool(a.open or a.block),
                                               "render": bool(a.render or a.readout or a.block)})
     if cur:
@@ -438,7 +460,13 @@ def cmd_ledger(a):
     b = LG.new_block(L, step, unit, model, rnd, src.get("decisions", []), src.get("locked", []), src.get("open", []),
                      src.get("render"), layers=LY.read_layers(P["project"]), priority=prio,
                      ruling=a.ruling)
-    if prev is not None:
+    if own:
+        L["blocks"].pop()
+        b["n"] = own["n"]
+        LG.keep_lock_ids(b, own)
+        if "replaces" in own:
+            b["replaces"] = own["replaces"]
+    elif prev is not None:
         LG.mark_replaces(b, prev)
     if getattr(a, "dry_run", False):
         return _ledger_dry_run(b, unit, a.action)

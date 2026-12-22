@@ -703,10 +703,13 @@ class Ctx:
     def render(self):
         """The newest renders/vNNN whose project file equals the merged layers (patterns, arrangement, bpm, and the
         tracks' keys as a subset): {ver, wav, premaster, meta, project, master_report} or None."""
-        def f():
-            P = self.P
-            if not P or not self.sdir:
-                return None
+        return self._once("render", lambda: next(
+            (r for r in self.matching_renders() if os.path.exists(r["wav"]) and os.path.exists(r["meta"])), None))
+
+    def matching_renders(self):
+        """Every render of these layers, newest first, as `render` gives them, whether or not its WAV is still there."""
+        P = self.P
+        if P and self.sdir:
             for pj in sorted(glob.glob(os.path.join(self.renders_dir(), "v[0-9][0-9][0-9].project.json")),
                              reverse=True):
                 try:
@@ -721,10 +724,7 @@ class Ctx:
                      "meta": os.path.join(d, ver + ".meta.json"), "project": pj}
                 mr = os.path.join(d, ver + ".master.report.json")
                 r["master_report"] = mr if os.path.exists(mr) else None
-                if os.path.exists(r["wav"]) and os.path.exists(r["meta"]):
-                    return r
-            return None
-        return self._once("render", f)
+                yield r
 
     def master_report(self):
         r = self.render
@@ -897,6 +897,9 @@ def _cached_rc(done):
         return None
 
 
+MIX_KEYS = {k for k, ly in LY.TRACK.items() if ly == "mix"} - {"mute"}   # mute: the merge sets it on a guide too
+
+
 def _same_project(P, R):
     if P.get("bpm") != R.get("bpm") or P.get("patterns") != R.get("patterns"):
         return False
@@ -908,5 +911,7 @@ def _same_project(P, R):
             return False
         for k, v in tr.items():
             if k in rt and rt[k] != v:
+                return False
+            if k not in rt and k in MIX_KEYS and v:     # a render from before the mix set this key is another mix
                 return False
     return True

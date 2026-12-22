@@ -79,7 +79,7 @@ The control had no such pass. Indirectly, its MASTER agents made 1, 1, 0 and 3 c
 
 - **Decisions:** one line per change: layer, change, item, before and after. Or: "no changes".
 - **Locked:** everything, for the master. The render this pass ends on is the premaster.
-- **Open items:** every item not closed, with its number, for the owner.
+- **Open items:** every item not closed, with its number, for the owner. A check that still warns gets a line of its own, starting with its name (`section_contour: ending +4.4 LU (1.5)`): `holistic.open_items` reads them at step-end.
 - **Render and readout:** premaster version; the full check table, before and after.
 
 ## Views
@@ -94,7 +94,8 @@ All views of V2 6.1 are available to this pass, on demand. In practice: the inst
 | `holistic.change_has_cause` | every changed layer has change records; each names its `layer` (the file it sits in); each record's item id resolves to a pre-pass ledger open item, check result, review item or ruling | error | [R S1] | R2 |
 | `holistic.no_regression` | the union of every step's enabled checks, before against after the pass (through the result cache: the before set reuses Mix's step-end results on the same layers and render, the after set re-measures only what the pass's change reaches; docs/MANUAL.md "Checks") | no pass turns into a fail; error | [R S1] | R3 |
 | `holistic.locks_intact` | locked values in all ledger blocks against the layers after the pass, minus recorded exceptions | error | [R S1] | R4 |
-| `holistic.contour_delta` | per section: loudness relative to the track, after minus before | within 1 LU; warn | [R S31] | R5 |
+| `holistic.open_items` | every check of the earlier steps that still warns or fails after the pass has an Open items line of its own in the pass's ledger block, with a number; the line names the check by its id, or by the id without its family (`climax: tag top at 0% (25)`), and belongs to the first check it names | one line each; error | R10's reviews in 028, 029 and 036 | R10 |
+| `holistic.contour_delta` | per section: loudness relative to the track, after minus before; skips, naming it, when the WAV of the newest render of the layers before the pass is gone | within 1 LU; warn | [R S31] | R5 |
 | `scope.layer_ownership` | configured: any layer except `master` | error | [R S1] | R6 |
 
 Also run here, with their existing thresholds, as the pass's reading of the whole track: `seams.unprepared_swap`, `coherence.two_songs`, `events.drought_bars`, `events.highlight_drought`, `loops.run_bars`, `tension.respiro_rise`, `ring.tone`, `phone.top_end`, `clarity.masked_share`, `spectrum.target_dev`.

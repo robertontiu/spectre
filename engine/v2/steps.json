@@ -35,7 +35,7 @@
    "views": ["spectrum_vs_target", "masking", "stereo"], "checks": ["clarity.role_empty", "ring.tone", "phone.top_end", "seams.unprepared_swap", "clarity.masked_share", "clarity.lowmid_crowd", "performance.loudness_span", "spectrum.target_dev", "mix.low_end_mono", "mix.mono_fold", "mix.headroom", "mix.lead_level", "mix.section_contour", "mix.returns_filtered", "mix.width", "clarity.crest", "mix.eq_extreme", "mix.trial_master", "mix.front_back", "mix.shared_space", "mix.aliasing"]},
   {"id": "holistic", "n": 11, "layers": "all", "skippable": false, "rare": true,
    "scope": "the one rare pass with write access everywhere, a separate pass before master",
-   "views": [], "checks": ["holistic.change_budget", "holistic.change_has_cause", "holistic.no_regression", "holistic.locks_intact", "holistic.contour_delta"]},
+   "views": [], "checks": ["holistic.change_budget", "holistic.change_has_cause", "holistic.no_regression", "holistic.locks_intact", "holistic.open_items", "holistic.contour_delta"]},
   {"id": "master", "n": 12, "layers": ["master"], "skippable": false,
    "scope": "the release master; writes only the master layer",
    "views": ["loudness_over_time", "true_peak", "spectrogram"], "checks": ["phone.top_end", "spectrum.target_dev", "master.settings_from_genre", "master.lufs", "master.true_peak", "master.eq_at_limit", "master.plr", "master.lra", "master.contour_delta", "master.low_end_mono", "master.laptop_loss", "master.width", "master.head_tail", "master.limiter_gr"]}

@@ -1376,6 +1376,18 @@
    ],
    "what": "no check that passed before the pass fails after it"
   },
+  "holistic.open_items": {
+   "steps": [
+    "holistic"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "holistic.general.R10 (failed review in 028, 029 and 036)",
+   "rules": [
+    "holistic.general.R10"
+   ],
+   "what": "every check that still warns or fails after the pass has its own Open items line, with a number"
+  },
   "holistic.locks_intact": {
    "steps": [
     "holistic"
