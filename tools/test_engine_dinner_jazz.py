@@ -366,6 +366,31 @@ def test_038_g5_the_starting_balance_is_found_in_a_level_db_mix(tmp_path):
     assert "current balance" in _run("mix.level_budget", "mix", c)["note"]
 
 
+def test_037_g7_a_reference_from_before_a_new_levelling_is_passed_over(tmp_path, monkeypatch):
+    """037's budget counted from a render made before the sampled piano was levelled anew: 3.9 dB for a 0.9 dB move."""
+    import json
+
+    import bank as BK
+    from checks import audio as A
+    did = "piano.grand.headroom"
+    now = BK.levels_digest(did)
+    assert now and BK.levels_digest(did, 1) is None
+    P = {"engine": 2, "tracks": {"piano": {"inst": {"type": "bank", "def": did}}}}
+    assert BK.used(P)[0]["levels"] == now                                    # what a render's meta records
+    c = _mixed(tmp_path, {"gtr": {"level_db": 7.5}, "bass": {"level_db": 1}},
+               {"gtr": {"level_db": 7.5}, "bass": {"level_db": 5}})
+    c.P["engine"] = 2
+    meta = next(iter(tmp_path.rglob("v001.project.json"))).with_name("v001.meta.json")
+
+    def run(levels):
+        meta.write_text(json.dumps({"bank": [dict({"track": "bass", "def": did}, **levels)]}))
+        return _run("mix.level_budget", "mix", c)
+    for same in ({}, {"levels": now}):                                       # no digest (an older render), or the same
+        assert run(same)["items"] == ["bass: 4.0 dB"] and not A.stale_levels(c, "v001")
+    old = run({"levels": "0123456789"})
+    assert A.stale_levels(c, "v001") == ["bass"] and not old["fail"] and "current balance" in old["note"], old
+
+
 def test_038_g6_track_comp_measures_the_gain_reduction(tmp_path, monkeypatch):
     """037's piano compressor reached 5.6 dB and passed on its ratio."""
     import json

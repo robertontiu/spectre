@@ -29,6 +29,7 @@ import ctypes
 import ctypes.util
 import fnmatch
 import glob
+import hashlib
 import json
 import os
 import re
@@ -512,9 +513,23 @@ def prepare_project(P):
     return dict(P, tracks=tracks)
 
 
+def levels_digest(did, engine=2):
+    """A short digest of the measured levels a definition plays with (its and its parts' "volume" steps and "preset"
+    in engine/bank_measured), or None when it has none (or the project is on engine 1, which doesn't apply them). Two
+    renders with different digests play the same notes at different levels."""
+    if engine < 2:
+        return None
+    ids = [did] + [pt["def"] for pt in (definitions().get(did) or {}).get("parts") or []]
+    m = {i: {k: v for k, v in (measured(i) or {}).items() if k in ("volume", "preset") and v} for i in ids}
+    m = {i: v for i, v in m.items() if v}
+    return hashlib.sha1(json.dumps(m, sort_keys=True).encode()).hexdigest()[:10] if m else None
+
+
 def used(P):
-    """The sampled definitions and libraries a project plays: [{track, def, library}] (after prepare_project)."""
+    """The sampled definitions and libraries a project plays: [{track, def, library}] (after prepare_project), with
+    "levels" (levels_digest) for an instrument that plays with measured levels."""
     out = []
+    engine = int(P.get("engine", 1) or 1)
     for name, tr in P.get("tracks", {}).items():
         if tr.get("mute"):
             continue
@@ -522,6 +537,9 @@ def used(P):
             if isinstance(i, dict) and i.get("type") in TRACK_TYPES:
                 d = definitions().get(i["def"]) or {}
                 out.append(dict(track=name, **{"def": i["def"]}, library=d.get("library")))
+                dg = levels_digest(i["def"], engine)
+                if dg:
+                    out[-1]["levels"] = dg
     for where, did in ir_uses(P):
         out.append(dict(track=where, **{"def": did}, library=(definitions().get(did) or {}).get("library")))
     return out

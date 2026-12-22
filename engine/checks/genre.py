@@ -1249,7 +1249,9 @@ def start_balance(ctx, pre):
     """The mix's starting balance, as (merged project, label): `mix.marks.start_balance` (a render version, "v014",
     or {track: level in dB}); else the first render made since Mix began in this pass whose track levels (_gain_levels:
     gain_db, level_db, trailing gains, section automation) differ from the layers before mix (the balance the Mix
-    agent first rendered); else None (the current balance is the start)."""
+    agent first rendered); else None (the current balance is the start). A render made before a sampled instrument was
+    levelled anew (audio.stale_levels) is passed over, and the label says so: its fader answers another instrument
+    level."""
     import glob
     import json
     import os
@@ -1275,6 +1277,7 @@ def start_balance(ctx, pre):
     if not began or not ctx.sdir:
         return None
     t0 = min(began) - 1
+    stale = {}
     for pj in sorted(glob.glob(os.path.join(rd, "v[0-9][0-9][0-9].project.json"))):
         if os.path.getmtime(pj) < t0:
             continue
@@ -1286,7 +1289,13 @@ def start_balance(ctx, pre):
                for t in ctx.tracks) or \
                 any((a.get("auto") or {}) != (b.get("auto") or {}) for a, b in
                     zip(R0.get("arrangement") or [], pre.get("arrangement") or [])):
-            return R0, os.path.basename(pj).split(".")[0]
+            ver = os.path.basename(pj).split(".")[0]
+            old = A.stale_levels(ctx, ver)
+            if old:
+                stale[ver] = old
+                continue
+            return R0, ver + (f" (not {next(iter(stale))}: levelled anew since: "
+                              f"{', '.join(next(iter(stale.values())))})" if stale else "")
     return None
 
 

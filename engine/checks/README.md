@@ -86,7 +86,7 @@ skips, or fails where the doc makes the declaration the rule.
 | `performance.marks.solo`, `.paraphrase` | `[section, ...]` | lead fidelity, chord fit |
 | `detail.marks.clash` | `["track:bar", ...]`: detail notes outside the chord on purpose | detail pitch fit |
 | `mix.marks.level_budget` | `{track: reason}`: named exceptions | mix.level_budget |
-| `mix.marks.start_balance` | a render version (`"v014"`) or `{track: dB}` (the track's level: `gain_db` + `level_db` + a trailing `gain` fx): the starting balance the budget counts from (default: the first render since Mix began whose levels differ from the layers before mix) | mix.level_budget |
+| `mix.marks.start_balance` | a render version (`"v014"`) or `{track: dB}` (the track's level: `gain_db` + `level_db` + a trailing `gain` fx): the starting balance the budget counts from (default: the first render since Mix began whose levels differ from the layers before mix) | mix.level_budget; a render made before a sampled instrument was levelled anew (`levels` in its meta) is passed over, here and as the pre-mix reference of `mix.section_contour` |
 | `mix.marks.release` | `{"strand": null, "lufs": -16}` (the keys of master.release): the master the mix is made for where it is not the brief strand's; `null` is the genre's own row; master.release replaces it | mix.trial_master, spectrum.target_dev |
 | `mix.marks.lead_distance` | the brief's words asking for a distant lead | mix.wet_dry (the range applies even where the lead is no wetter than its band) |
 | `master.marks.overrides` | `{setting: reason}`: a release setting that departs from the genre | master.settings_from_genre |

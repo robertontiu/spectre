@@ -1321,13 +1321,28 @@ def pass_floor(ctx):
     return last.get("n"), (max(vs) if vs else 0)
 
 
+def stale_levels(ctx, ver):
+    """The tracks whose sampled instrument was levelled anew (engine/bank_measured) after render `ver` was made: the
+    render's meta records the digest of the measured levels it played (bank.levels_digest), and the same instrument has
+    another now, so its levels can't be compared. A render made before metas had digests is taken as current."""
+    import json
+    import bank as BK
+    try:
+        rows = json.load(open(os.path.join(ctx.renders_dir(), f"{ver}.meta.json"))).get("bank") or []
+    except (OSError, ValueError):
+        return []
+    eng = int((ctx.P or {}).get("engine", 1) or 1)
+    return sorted({r["track"] for r in rows if r.get("levels") and r["track"] in ctx.tracks
+                   and r["levels"] != BK.levels_digest(r["def"], eng)})
+
+
 def _reference_render(ctx):
     """The pre-mix render: the latest render of this session made before the mix layer had content (no mix key in
     its project) whose arrangement has the current form (name, bars and play of every section; Detail's overlays
     may differ: a detail re-run that only changes `auto` keeps the reference). Never a render with the mix set, and
     in a reopened track never a render of an earlier pass (pass_floor): the reference is the current pass's own
     layers before its mix, or there is none (G7: 030 pass 2 was compared with pass 1's v018, another cast on another
-    engine)."""
+    engine). Nor one made before a sampled instrument was levelled anew (stale_levels)."""
     import glob
     import json
     cur = ctx.render
@@ -1341,7 +1356,7 @@ def _reference_render(ctx):
         ver = os.path.basename(pj).split(".")[0]
         if fl and (_vnum(ver) or 0) <= fl[1]:
             break                       # sorted newest first: every render from here on is an earlier pass's
-        if ver == cur["ver"] or has_mix(Rj) or form_shape(Rj) != want:
+        if ver == cur["ver"] or has_mix(Rj) or form_shape(Rj) != want or stale_levels(ctx, ver):
             continue
         pm = pj.replace(".project.json", ".premaster.wav")
         wav = pm if os.path.exists(pm) else pj.replace(".project.json", ".wav")
