@@ -549,6 +549,30 @@ def test_timing_feel_counts_articulate_shifts():
     assert abs(r["value"]["placement_ms"] - 15) < 1.5 and not r["fail"], r
 
 
+def test_timing_feel_allows_paraphrase_moves():
+    """037: in a section marked paraphrase a note moved by up to a beat is a new place, not loose timing; the same
+    move in a plain section, or one past a beat, still fails."""
+    P = dict(_params("performance.timing_feel"), autocorr=-1, placement_ms=[10, 30])
+
+    def run(steps, **perf_marks):
+        L = _perf("sax", notes=" ".join(f"{i * 4}:C5:3" for i in range(32)))
+        L["performance"] = {"tracks": {"lead": {"push_ms": 20}},
+                            "articulate": {"m": {"lead": {"16": {"shift": steps}, "48": {"shift": steps}}}}}
+        if perf_marks:
+            L["performance"]["marks"] = perf_marks
+        return L, _fn("performance.timing_feel")(_ctx(L), "performance", P)
+    L, r = run(2)
+    assert r["fail"], r
+    secs = [e["name"] for e in L["form"]["arrangement"]]
+    _, r = run(2, paraphrase=secs)
+    assert not r["fail"] and r["value"]["paraphrase_moves"] == 2 and abs(r["value"]["placement_ms"] - 20) < 1.5, r
+    L["form"].setdefault("marks", {})["sections"] = {k: {"statement": "paraphrase"} for k in secs}
+    r = _fn("performance.timing_feel")(_ctx(L), "performance", P)
+    assert not r["fail"], r
+    _, r = run(6, paraphrase=secs)      # 750 ms at 120 bpm: past a beat
+    assert r["fail"], r
+
+
 # ---------------------------------------------------------------- holistic, on a synthetic snapshot
 def test_holistic_budget_and_cause():
     tmp = tempfile.mkdtemp(prefix="checks-hol-")

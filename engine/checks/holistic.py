@@ -226,24 +226,90 @@ def _run_set(ctx, layers, ids, steps, audio):
     return {k: r["result"] for k, r in zip(pairs, run_many(c, pairs, audio=audio))}
 
 
-@check("holistic.no_regression")
-def no_regression(ctx, step, p):
+def _earlier(ctx):
+    """(the workflow's steps before the pass, the ids of their checks)."""
     from . import config
-    before = snap_layers(ctx)
-    if before is None:
-        return no_snap()
     try:
         from v2 import workflow as W
         steps = [s for u in W.units(ctx.wf or {}) for s in u["steps"] if s not in ("holistic", "master")]
     except Exception:
         steps = []
+    return steps, [c for c in config.ids_for(steps, ctx.genre) if not c.startswith("holistic.")] if steps else []
+
+
+def _after(ctx, steps, ids, audio):
+    """_run_set on the layers after the pass, once per Ctx (no_regression and open_items read the same results)."""
+    k = ("holistic_after", tuple(ids), bool(audio))
+    if k not in ctx.c:
+        ctx.c[k] = _run_set(ctx, ctx.layers, ids, steps, audio)
+    return ctx.c[k]
+
+
+def short_id(cid):
+    """A check's name as an open item may shorten it: the id without its family."""
+    return cid.split(".", 1)[-1]
+
+
+def open_item_gaps(items, cids):
+    """[(check id, what is wrong)] of the checks `cids` that have no Open items line of their own with a number. A line
+    belongs to the first of these checks it names (by id, or by the id without its family)."""
+    import re
+
+    def norm(s):
+        return re.sub(r"[\s_-]+", "_", s.lower())
+    own, grouped = {}, set()
+    for line in items or []:
+        s, at = norm(line), []
+        for c in cids:
+            m = re.search(r"(?<![a-z0-9])" + re.escape(norm(short_id(c))) + r"(?![a-z0-9])", s)
+            if m:
+                at.append((m.start(), -(m.end() - m.start()), c, s[:m.start()] + s[m.end():]))
+        if at:
+            _a, _b, c, rest = min(at)
+            own[c] = own.get(c, False) or bool(re.search(r"\d", rest))
+            grouped |= {x[2] for x in at} - {c}
+    return [(c, "its line gives no number" if c in own else "named only in another check's line" if c in grouped else
+             "no line") for c in cids if not own.get(c)]
+
+
+@check("holistic.open_items", needs=("layers", "ledger"))
+def open_items(ctx, step, p):
+    """holistic.general.R10: every check of the earlier steps that still warns or fails on the layers after the pass
+    has its own line under Open items in the pass's ledger block, with a number."""
+    path = os.path.join(snap_dir(ctx), "ledger.json")
+    if not os.path.exists(path):
+        return no_snap()
+    with open(path) as fh:
+        n = len(json.load(fh).get("blocks") or [])
+    new = [b for b in ((ctx.ledger or {}).get("blocks") or [])[n:] if b.get("unit") == ctx.unit]
+    if not new:
+        return skip("the pass has not added its ledger block yet")
+    steps, ids = _earlier(ctx)
+    if not ids:
+        return skip("no workflow steps to re-check")
+    still = sorted({cid for (cid, _), r in _after(ctx, steps, ids, _both_rendered(ctx)).items()
+                    if r in ("warn", "fail")})
+    gaps = open_item_gaps(new[-1].get("open"), still)
+    return R(len(still) - len(gaps), len(still), fail=bool(gaps), items=[f"{c}: {why}" for c, why in gaps],
+             note="one Open items line per check that still warns, with its number" if gaps else None)
+
+
+def _both_rendered(ctx):
+    from .ctx import Ctx
+    return Ctx(ctx.sdir, layers=snap_layers(ctx), genre=ctx.genre).render is not None and ctx.render is not None
+
+
+@check("holistic.no_regression")
+def no_regression(ctx, step, p):
+    before = snap_layers(ctx)
+    if before is None:
+        return no_snap()
+    steps, ids = _earlier(ctx)
     if not steps:
         return skip("no workflow steps to re-check")
-    ids = [c for c in config.ids_for(steps, ctx.genre) if not c.startswith("holistic.")]
-    from .ctx import Ctx
-    audio = Ctx(ctx.sdir, layers=before, genre=ctx.genre).render is not None and ctx.render is not None
+    audio = _both_rendered(ctx)
     a = _run_set(ctx, before, ids, steps, audio)
-    b = _run_set(ctx, ctx.layers, ids, steps, audio)
+    b = _after(ctx, steps, ids, audio)
     bad = [f"{cid} ({st}): {a[k]} before, {b[k]} after" for k in a for cid, st in [k]
            if a[k] == "pass" and b.get(k) == "fail"]
     return R(len(bad), 0, fail=bool(bad), items=bad,
@@ -253,7 +319,9 @@ def no_regression(ctx, step, p):
 @check("holistic.contour_delta", needs=("render",))
 def contour_delta(ctx, step, p):
     """Each section's loudness relative to the whole track, on this premaster minus on the render of the layers
-    before the pass; fails where a section moved more than max_lu, except sections a record of the pass names."""
+    before the pass; fails where a section moved more than max_lu, except sections a record of the pass names. The
+    render before is the newest one of those layers; when its WAV is gone the check skips and names it (036: an older
+    render, from before the mix, matched in its place)."""
     from . import audio as A
     from .ctx import Ctx
     import seams as SM
@@ -262,9 +330,11 @@ def contour_delta(ctx, step, p):
         return no_snap()
     if ctx.render is None:
         return {"fail": True, "note": A.NO_RENDER}
-    rb = Ctx(ctx.sdir, layers=before, genre=ctx.genre).render
+    rb = next(Ctx(ctx.sdir, layers=before, genre=ctx.genre).matching_renders(), None)
     if rb is None:
         return skip("no render of the layers before the pass")
+    if not (os.path.exists(rb["premaster"]) or os.path.exists(rb["wav"])):
+        return skip(f"the render of the layers before the pass, {rb['ver']}, has no WAV any more (render it again)")
     spans = A.section_spans(ctx)
     pm = rb["premaster"] if os.path.exists(rb["premaster"]) else rb["wav"]
     a = A._contour(A.audio(ctx, "premaster"), spans)

@@ -58,7 +58,7 @@
   },
   "mix": {
    "mix.space_count": ["error", {"max_returns": 1}, "mix.md R1: one room; hand-tuned"],
-   "mix.bus_comp": ["warn", null, "mix.md R2; ratio hand-tuned"],
+   "mix.bus_comp": ["warn", {"max_gr_db": null}, "mix.md R2; ratio hand-tuned; the rule sets no limit on the gain reduction"],
    "clarity.masked_share": ["error", {"lead_max": 0.35}, "mix.md mix.general.R2: lead at most 35% masked; hand-tuned"]
   },
   "master": {

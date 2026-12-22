@@ -286,6 +286,11 @@ def mark_replaces(b, prev):
     """Mark `b` as replacing `prev`; a lock on the same layer and path (a text lock: the same text) keeps its id, so a
     request or a ruling naming it still does."""
     b["replaces"] = prev["n"]
+    return keep_lock_ids(b, prev)
+
+
+def keep_lock_ids(b, prev):
+    """The locks of `b` that `prev` also holds (mark_replaces) take their ids from it."""
     old = {(lk.get("layer"), lk.get("path"), None if "layer" in lk else lk.get("text")): lk["id"]
            for lk in prev.get("locked") or []}
     used = set()

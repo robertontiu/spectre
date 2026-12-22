@@ -1268,7 +1268,7 @@ def bar_counts(ctx, step, p):
     felt = p.get("felt_bar") or {}           # {pocket: written bars per felt bar}, e.g. {"halftime": 2}
     lengths = p.get("lengths")               # allowed lengths (felt bars) of every section, e.g. [4, 8, 16]
     marked = p.get("marked")                 # {"keys": ["tag", "dropout"], "range": [1, 4]}: a marked short section
-    bad, kinds, felt_total = [], {}, 0.0
+    bad, kinds, felt_total, named = [], {}, 0.0, []
     # A section may be off the phrase unit when its neighbours bring the count back: a 6-bar head and its 2-bar
     # break, a 7-bar build and its 1-bar cliff, a 30-bar chorus and a 2-bar break. Measured on sessions 016-027:
     # every off-unit section is resolved inside a group of at most 3 consecutive sections, except the ending.
@@ -1305,6 +1305,10 @@ def bar_counts(ctx, step, p):
                 bad.append(f"{a['name']}: marked {n} bars{of} (genre {marked.get('range')})")
             continue
         r = secrules.get(a["name"]) or secrules.get(kind)
+        why = next((sm[k] for k in ("irregular", "rubato") if isinstance(sm.get(k), str) and sm[k].strip()), None)
+        if r and p.get("departures") and why and why.strip() != "break":
+            named.append(f"{a['name']} {n} bars{of}: {why.strip()}")   # off the genre's range on purpose, with a reason
+            continue
         if r:
             if isinstance(r, list) and len(r) != 2 or isinstance(r, dict):
                 ok = n in (r.get("in") if isinstance(r, dict) else r)
@@ -1313,6 +1317,8 @@ def bar_counts(ctx, step, p):
                 ok = lo <= n <= hi
             if not ok:
                 bad.append(f"{a['name']}: {n} bars{of} (genre {r})")
+            if p.get("departures") and grp and (acc + n) % u == 0:   # it completes the unit before it (30 + a 2-bar break)
+                grp, acc = [], 0
             continue
         if lengths and not irregular:
             if n not in lengths:
@@ -1342,7 +1348,7 @@ def bar_counts(ctx, step, p):
     if lr and not (lr[0] - 5 <= total <= lr[1] + 5):
         bad.append(f"total {int(total // 60)}:{int(total % 60):02d} outside the brief's {ctx.layer('brief').get('length')}")
     return R({"total_s": rnd(total, 1), "bars": felt_total}, {"unit": u, "length": lr, "total_bars": p.get("total_bars")},
-             fail=bool(bad), items=bad)
+             fail=bool(bad), items=bad, note=f"named departures: {'; '.join(named)}" if named else None)
 
 
 def section_seconds(a, bpm):
@@ -1392,6 +1398,8 @@ def references_resolve(ctx, step, p):
             bad.append(f"marks.sections.{s}: no such section")
         if isinstance(d, dict) and d.get("chart") and d["chart"] not in ctx.charts():
             bad.append(f"{s}: chart {d['chart']} not in harmony")
+        if isinstance(d, dict) and isinstance(d.get("charts"), list):
+            bad += [f"{s}: chart {c} not in harmony" for c in d["charts"] if c not in ctx.charts()]
         if isinstance(d, dict) and isinstance(d.get("theme"), str) and d["theme"] not in pats:
             bad.append(f"{s}: theme {d['theme']} not a pattern")
     # patterns no later step can define are errors; pending ones a later unit owns are fine
@@ -1613,17 +1621,22 @@ def chart_fidelity(ctx, step, p):
         dr = ctx.drone_pcs(c["sec"])
         allowed = _allowed_pcs(c, _tensions(p), dr) or set()
         got = {n["midi"] % 12 for n in sn}
+        # a note tied over from the chord before sounds here too (038: Cb held from Abm7 into Db9 is its seventh);
+        # it supplies a chord tone, and is judged as a stray only under the chord it was struck on
+        need = min(4.0, (c["e"] - c["s"]) / 2)
+        held = {n["midi"] % 12 for n in ns if n["pos16"] < c["s"] and
+                min(n["pos16"] + n["dur16"], c["e"]) - c["s"] >= need - 1e-6}
         stray = {g for g in got - allowed if not any(str(n["track"]) + ":" + str(round(n["pos16"])) in pas for n in sn)}
         defining = {(c["root"] + iv) % 12 for iv in c["ivs"] if iv % 12 in (3, 4, 10, 11)} if not dr else set()
         if all(n["track"] in bt for n in sn):   # the bass alone (a strolling bar): judged for strays only
             defining = set()
-        if not stray and defining <= got | ({c["bass"]} if c["bass"] is not None else set()) | \
+        if not stray and defining <= got | held | ({c["bass"]} if c["bass"] is not None else set()) | \
                 {n["midi"] % 12 for n in ctx.notes("written", ctx.bass_tracks()) if n["midi"] is not None and
                  c["s"] - 0.5 <= n["pos16"] < c["e"] - 0.5}:
             ok += 1
         else:
             miss.append(f"{c['sec']} {c['sym']} bar {c['s'] / 16 + 1:.0f}: " +
-                        (f"undeclared pcs {sorted(stray)}" if stray else f"missing {sorted(defining - got)}"))
+                        (f"undeclared pcs {sorted(stray)}" if stray else f"missing {sorted(defining - got - held)}"))
     if not tot:
         return skip("no part notes over chords")
     return R(rnd(ok / tot), p["share"], fail=ok / tot < p["share"], items=miss[:12])
@@ -1889,16 +1902,30 @@ def timing_feel(ctx, step, p):
     push = np.mean([ctx.tracks.get(t, {}).get("push_ms", 0) for t in lt])
     dd = d + push + sh  # nominal already holds push and the shifts: add them back for the placement
     sd = float(np.std(d))
+    # a paraphrased statement moves notes on purpose, by up to a beat (genre R8, 037 gap): a note whose written
+    # shift goes over the maximum there is a new place in the bar, not feel, so it leaves the maximum and the mean
+    para = {k for k, v in (ctx.marks("form").get("sections") or {}).items()
+            if isinstance(v, dict) and v.get("statement") == "paraphrase"} | set(
+        ctx.marks("performance").get("paraphrase") or [])
+    moved = np.array([x in para for x in sec_of]) & (np.abs(sh) > p["max_ms"]) if len(sec_of) == len(d) \
+        else np.zeros(len(d), bool)
+    beat = 60000.0 / float(ctx.bpm or 120)
+    far = moved & (np.abs(sh) > beat + p["max_ms"])
+    keep = keep & (~moved | far)
+    felt = dd[~moved] if (~moved).any() else dd
     mx = float(np.abs(dd[keep]).max()) if keep.any() else 0.0
     ac = _lag1(d) or 0.0
-    val = {"sd_ms": rnd(sd, 1), "max_ms": rnd(mx, 1), "autocorr": rnd(ac, 2), "placement_ms": rnd(float(np.mean(dd)), 1)}
+    val = {"sd_ms": rnd(sd, 1), "max_ms": rnd(mx, 1), "autocorr": rnd(ac, 2),
+           "placement_ms": rnd(float(np.mean(felt)), 1)}
+    if moved.any():
+        val["paraphrase_moves"] = int(moved.sum())
     lo, hi = p["sd_ms"]
     # a declared constant placement other than zero (R2): push_ms, or articulate shifts written behind or ahead
     placed = abs(push + (float(np.mean(sh)) if len(sh) else 0.0)) >= p.get("placement_min_ms", 1.0)
     fail = sd > hi or (sd < lo and not placed) or mx > p["max_ms"] or ac < p["autocorr"]
     if p.get("placement_ms"):
         a, b = p["placement_ms"]
-        fail = fail or not (a <= np.mean(dd) <= b)
+        fail = fail or not (a <= np.mean(felt) <= b)
     items = []
     fms = ctx.marks("form").get("sections") or {}
     for mark, (a_, b_) in (p.get("placement_by_mark") or {}).items():   # e.g. {"behind": [20, 30]}
@@ -2283,17 +2310,29 @@ def settings_from_genre(ctx, step, p):
              rel.get("strand") else ""))
 
 
-def release_settings(ctx, strict=False):
-    """(genre, settings, error) of the master this track takes (engine/master.py resolve_settings, which follows a
-    strand that points to another genre or its strand): master.release.genre and .strand, else the engine genre and
-    brief.strand where that names one of its strands. strict: a release strand the genre lacks is an error; otherwise
-    the genre's own master stands in."""
+def release_choice(ctx):
+    """(genre, strand, release) of the master this track takes: master.release, or before the master step
+    mix.marks.release, what the mix is made for ({"strand": null, "lufs": -16}: 036-038, a small Christmas group on the
+    default row, not xmas's big-band one). `strand` written as null is a choice, not a gap: the genre's own row.
+    Without a `strand` there: brief.strand where it names one of the genre's."""
     import master as MA
-    rel = ctx.layer("master").get("release") or {}
+    rel = ctx.layer("master").get("release") or ctx.marks("mix").get("release") or {}
     g = rel.get("genre") or ctx.engine_genre
     if not g:
+        return None, None, rel
+    if "strand" in rel:
+        return g, rel["strand"], rel
+    return g, (ctx.strand if ctx.strand in MA.strands(g) else None), rel
+
+
+def release_settings(ctx, strict=False):
+    """(genre, settings, error) of the master this track takes (engine/master.py resolve_settings, which follows a
+    strand that points to another genre or its strand), as release_choice picks its genre and strand. strict: a release strand the genre lacks is an error; otherwise
+    the genre's own master stands in."""
+    import master as MA
+    g, st, _rel = release_choice(ctx)
+    if not g:
         return None, {}, "no engine genre"
-    st = rel.get("strand") or (ctx.strand if ctx.strand in MA.strands(g) else None)
     try:
         g2, s = MA.resolve_settings(g, strand=st)
     except SystemExit as e:

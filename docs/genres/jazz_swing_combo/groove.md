@@ -118,7 +118,7 @@ Onset grid per drum voice with the swung eighth positions marked; timing deviati
 | `groove.swing_spread` (new) | ride `swing8` minus lead `swing8`; hat `push_ms` minus ride `push_ms` | at least 0.04; under 0; error (the lead's value is read after Performance; before it, only the hat part runs) | sourced direction; values hand-tuned | R2 |
 | `groove.backbeat` (new) | snare and tap level on beats 2 and 4 against the ride or sweep stem, per section; mean velocity on 2 and 4 | not more than 3 dB over; velocity at most 0.5; warn | [R S12]; hand-tuned | R3 |
 | `groove.feathered_kick` (new) | kick velocities outside marked kicks | at most 0.35; warn | [B S37]; hand-tuned | R4 |
-| `groove.tools_match_form` (new) | drum voices sounding per section against the form's `drum_tools` | match; error | [R S1]| R5 |
+| `groove.tools_match_form` (new) | drum voices sounding per section against the form's `drum_tools`; the own `jazzride` with `ping` 0.3 or less counts as a ride played with a brush | match; error | [R S1]| R5 |
 | `groove.fill_rate` (new) | fills per 8 bars; their position against phrase lines; fills in the valley | at most 1; last bar of a phrase; 0 in the valley; warn | the control brief; hand-tuned | R6 |
 | `groove.pattern_variety` (new) | distinct bar patterns and velocity levels of the time-keeping voices per 16 bars | at least 3 patterns or 4 levels; warn until calibrated on 024-027 | [R S27]; hand-tuned | R7 |
 | `clarity.noise_bed` | see [palette.md](palette.md) | at least 12 dB under; at most 30% | [R S7]| R8 |

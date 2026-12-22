@@ -25,6 +25,8 @@ catalogue (the library's "bank.ratings" in engine/third_party.json).
                                                        # corrections in engine/bank_measured/<def>.json (engine 2)
     librarian.py levels <def> [--rr 4] [--write]       # the velocity layers' joins measured through the player ->
                                                        # the layer level steps in the same file (engine 2)
+    librarian.py even <def> [--write]                  # a sampled keyboard's key zones levelled with each other (and
+                                                       # its layers' joins), into the same `volume` map (engine 2)
 
 Staging lives in $SPECTRE_BANK_STAGING (default <cache>/bank-staging), outside the repo, like the reference
 recordings (analysis only, never in the repo or a track). The licence is verified by the librarian on the source page
@@ -736,6 +738,23 @@ def read_sample(x, sr, f, held=False, offset_s=0.0):
     return out
 
 
+def mic_groups(regions):
+    """{sample: [the samples of the same strike, itself included]}: regions that always sound together (same keys,
+    velocities, round robin and controllers, no crossfade) are one note under several microphones. They need one
+    correction: read apart, the Headroom piano's close and Decca samples got curves up to 30 cents from each other,
+    so in the player they slid in phase and partly cancelled (-5.4 to +5.7 dB on a note, F#4 beating; 038)."""
+    by = {}
+    for r in regions:
+        op = r["op"]
+        if any(k.startswith(("xf", "on_lo", "on_hi")) for k in op):
+            continue
+        key = (r["key"], r["lokey"], r["hikey"], r["lovel"], r["hivel"], r["release"]) + tuple(
+            op.get(k) for k in ("seq_position", "seq_length", "lorand", "hirand", "sw_last", "offset", "tune", "transpose"))
+        if r["sample"] not in by.setdefault(key, []):
+            by[key].append(r["sample"])
+    return {x: g for g in by.values() if len(g) > 1 for x in g}
+
+
 def tuning(did, write=False, report=None):
     """Every played sample of an SFZ definition read for its intonation at its own key, with the region's tune and
     transpose -> the corrections for engine/bank_measured/<did>.json: {sample: cents} for `tune` (f0_cents over
@@ -749,7 +768,11 @@ def tuning(did, write=False, report=None):
     # the release-triggered samples too: a note's release sample sounds under the next note (030's bass eighths:
     # Growlybass's release samples, where periodic, read +5 to +60 cents, and correcting them took the notes heard
     # over 3 cents from 19 of 494 to 7); one that is noise (no pitch) is left alone
-    for r in _played_regions(d, path, release=True):
+    regs = _played_regions(d, path, release=True)
+    mics = mic_groups(regs)
+    if mics:
+        print(f"{did}: {len(mics)} samples are one strike under several microphones: read as their sum, corrected alike")
+    for r in regs:
         smp = r["sample"]
         if smp in seen:
             continue
@@ -757,10 +780,16 @@ def tuning(did, write=False, report=None):
         zone.setdefault((r["key"], r["release"]), []).append(smp)
         try:
             x, sr = sf.read(os.path.join(base, smp), always_2d=True)
+            x = x.mean(axis=1)
+            for other in mics.get(smp, []):
+                if other != smp:
+                    y, sr2 = sf.read(os.path.join(base, other), always_2d=True)
+                    y, n = y.mean(axis=1), max(len(x), len(y))
+                    if sr2 == sr:
+                        x = np.pad(x, (0, n - len(x))) + np.pad(y, (0, n - len(y)))
         except Exception:  # noqa: BLE001 - an unreadable sample is reported, never guessed
             seen[smp] = None
             continue
-        x = x.mean(axis=1)
         if held and not _held(x, sr):
             # a section's short note (spiccato, pizzicato) has no pitch to hold to: its YIN track swings by 30-40
             # cents within 0.1 s (VSCO cello pizzT D4: +17, -20, +27, +35, -10 over its first 0.12 s); left alone
@@ -821,8 +850,9 @@ def tuning(did, write=False, report=None):
     return 0
 
 
-def _vel_level(did, key, vels, rr, fix=None):
-    """The player's level (dB, mean power over the first second) of `key` at each MIDI velocity, rr hits each."""
+def _vel_level(did, key, vels, rr, fix=None, weight=None, window=None, mono=False):
+    """The player's level (dB, mean power over the first second, or over its loudest `window` s) of `key` at each MIDI
+    velocity, rr hits each; `mono`: of the note folded to mono (its middle played on both sides)."""
     d, path = _def_sfz(did)
     step, note = int(1.4 * SR), int(1.0 * SR)
     msgs, at, t = [], [], 0
@@ -836,10 +866,20 @@ def _vel_level(did, key, vels, rr, fix=None):
                defines=dict(d.get("defines") or {}), channel=0)
     if fix:
         job["fix"] = fix
-    y = B.run_player(job).mean(axis=0)
+    # the channels' power summed (BS.1770), not a mono fold: a sample with its sides out of phase (the Headroom piano's
+    # C5 and F5, correlation -0.7 to -0.8) cancels in mono, read 4-7 dB low and was raised by as much (038)
+    y = np.atleast_2d(B.run_player(job))
+    if mono:
+        y = np.repeat(y.mean(axis=0, keepdims=True), len(y), axis=0)
+    pw2 = sum((weight(c) if weight else c) ** 2 for c in y)
     pw = {}
     for v, a in at:
-        pw.setdefault(v, []).append(float(np.mean(y[a:a + note] ** 2)))
+        p = pw2[a:a + note]
+        if window:
+            n, c = int(window * SR), np.concatenate([[0.0], np.cumsum(p)])
+            pw.setdefault(v, []).append(float((c[n:] - c[:-n]).max() / n))
+        else:
+            pw.setdefault(v, []).append(float(np.mean(p)))
     return {v: 10 * np.log10(np.mean(p) + 1e-20) for v, p in pw.items()}
 
 
@@ -883,6 +923,146 @@ def levels(did, write=False, rr=4):
         _write_measured(did, {"volume": vol, "levels_read": {
             "by": "tools/librarian.py levels", "on": time.strftime("%Y-%m-%d"), "zones": len(zones),
             "round_robins_per_velocity": rr, "slope_vels": SLOPE_VELS}})
+    return 0
+
+
+EVEN_SPAN = 15           # [H] semitones each side of a key zone that its level's trend over the keyboard is fitted on
+EVEN_WINDOW = 0.2        # [H] s: a note's level is its loudest stretch this long (the ear integrates a short sound's
+#                          loudness over about 0.1-0.2 s; the mean of a whole second hid F#4's hard attack, 038)
+EVEN_MONO_DB = 3.0       # [H] a zone may lose this much in a mono fold (an uncorrelated pair loses 3)
+EVEN_TOL_DB = 0.3        # [H] a correction under this is left out
+
+
+def _k_weight(y):
+    import pyloudnorm as pyln
+    for f in pyln.Meter(SR)._filters.values():
+        y = f.apply_filter(y)
+    return y
+
+
+def _even_trend(keys, x, span=EVEN_SPAN):
+    """A robust local linear trend of x (dB) over the keyboard (tricube weights over `span` semitones each side, three
+    bisquare rounds: Cleveland 1979), so one odd key zone does not pull its neighbours' target."""
+    keys, x = np.asarray(keys, float), np.asarray(x, float)
+    rob, out = np.ones(len(x)), x.copy()
+    for _ in range(4):
+        for i, k in enumerate(keys):
+            w = np.clip(1 - np.clip(np.abs(keys - k) / (span + 1e-9), 0, 1) ** 3, 0, 1) ** 3 * rob
+            if (w > 1e-6).sum() < 3:
+                continue
+            A = np.stack([np.ones(len(keys)), keys - k], 1) * np.sqrt(w)[:, None]
+            out[i] = np.linalg.lstsq(A, x * np.sqrt(w), rcond=None)[0][0]
+        r = x - out
+        rob = np.clip(1 - (r / (6 * max(np.median(np.abs(r)), 0.1))) ** 2, 0, 1) ** 2
+    return out
+
+
+def even_map(lv, layers):
+    """{(key, layer): dB} that puts every key zone of every velocity layer on one level curve over the keyboard.
+    lv: {key: {MIDI velocity: dB}} with each layer's bottom and top velocity. The curve is the trend of the zones'
+    mean over the layers; the layers keep their own median distance from it, moved apart (the lower ones down) where
+    that would let a layer start quieter than the one under it ends. The mean correction is zero: the instrument's
+    overall level stays."""
+    keys = sorted(lv)
+    bot = np.array([[lv[k][lo] for lo, _ in layers] for k in keys])
+    top = np.array([[lv[k][hi] for _, hi in layers] for k in keys])
+    mid = (bot + top) / 2
+    trend = _even_trend(keys, np.median(mid - np.median(mid, axis=0), axis=1))
+    off = np.median(mid - trend[:, None], axis=0)
+    half = np.median(top - bot, axis=0) / 2
+    for j in range(len(layers) - 2, -1, -1):
+        off[j] = min(off[j], off[j + 1] - half[j + 1] - half[j])
+    add = trend[:, None] + off[None, :] - mid
+    add -= np.median(add[:, len(layers) // 2])
+    return {(k, layers[j]): float(add[i, j]) for i, k in enumerate(keys) for j in range(len(layers))}
+
+
+def mono_trims(did, zones, layers, fx, base):
+    """{sample: dB} that keeps each zone of a several-microphone instrument in a mono fold: where a zone loses more
+    than EVEN_MONO_DB, its microphone with the worst left-right correlation goes down by 3 dB at a time, 12 at most
+    (the Headroom piano's close pair at C5 and F#5 is out of phase and nearly as loud as the Decca pair; on the keys
+    around it sits 8-9 dB lower: 038, C5-Db5 and F5 fell 7-9 dB on a mono speaker)."""
+    import soundfile as sf
+    from concurrent.futures import ThreadPoolExecutor
+    mics = mic_groups([r for rs in zones.values() for r in rs])
+    if not mics:
+        return {}
+
+    def corr(smp):
+        x, sr = sf.read(os.path.join(base, smp), always_2d=True)
+        x = x[:sr]
+        return float(np.corrcoef(x.T)[0, 1]) if x.shape[1] == 2 else 1.0
+
+    def zone(k):
+        trim = {}
+        mid = [(lo + hi) // 2 for lo, hi in layers]
+        for _ in range(5):
+            f = dict(fx or {}, volume=trim) if trim else fx
+            a, b = (_vel_level(did, k, mid, 1, f, _k_weight, EVEN_WINDOW, m) for m in (False, True))
+            bad = [ly for ly, v in zip(layers, mid) if a[v] - b[v] > EVEN_MONO_DB]
+            moved = False
+            for ly in bad:
+                smps = [r["sample"] for r in zones[k] if (max(r["lovel"], 1), r["hivel"]) == ly and r["sample"] in mics]
+                if smps:
+                    w = min(smps, key=corr)
+                    if trim.get(w, 0) > -12:
+                        trim[w], moved = trim.get(w, 0) - 3.0, True
+            if not moved:
+                break
+        return trim
+    with ThreadPoolExecutor(2) as ex:
+        return {x: c for t in ex.map(zone, sorted(zones)) for x, c in t.items()}
+
+
+def even(did, write=False):
+    """The key zones of a sampled keyboard levelled with each other, through the player: a library whose zones were
+    recorded or trimmed at different levels plays one touch as loud and soft notes (038: the Headroom piano's F3-G3
+    sample sat 14 dB under its G#3-A#3 one in the softest layer). K-weighted, over a note's loudest
+    EVEN_WINDOW s, one hit per zone and layer edge. -> stored as `volume` {sample: dB}, in place of what `levels` stored."""
+    from concurrent.futures import ThreadPoolExecutor
+    d, path = _def_sfz(did)
+    zones = {}
+    for r in _played_regions(d, path):
+        zones.setdefault(r["key"], []).append(r)
+    layers = sorted({(max(r["lovel"], 1), r["hivel"]) for rs in zones.values() for r in rs})
+    keys = [k for k in sorted(zones) if {(max(r["lovel"], 1), r["hivel"]) for r in zones[k]} == set(layers)]
+    if len(keys) < 5:
+        print(f"{did}: {len(keys)} key zones carry every velocity layer: too few for a trend, left alone")
+        return 1
+    # with everything the player plays: a correction that moves the level (mic_groups) must be in the reading
+    fx = {k: v for k, v in (B.measured(did) or {}).items() if k in ("tune", "drift") and v} or None
+    vels = sorted({v for ly in layers for v in ly})
+
+    def read(fix):
+        with ThreadPoolExecutor(2) as ex:
+            return dict(zip(keys, ex.map(lambda k: _vel_level(did, k, vels, 1, fix, _k_weight, EVEN_WINDOW), keys)))
+    before = read(fx)
+    trims = mono_trims(did, {k: zones[k] for k in keys}, layers, fx, os.path.dirname(path))
+    if trims:
+        print(f"  mono: {len(trims)} microphone samples down by 3-12 dB ({', '.join(sorted({x.split('/')[-1] for x in trims}))})")
+    add = even_map(read(dict(fx or {}, volume=trims)) if trims else before, layers)
+    vol = {}
+    for k in keys:
+        for r in zones[k]:
+            c = add[(k, (max(r["lovel"], 1), r["hivel"]))] + trims.get(r["sample"], 0.0)
+            if abs(c) >= EVEN_TOL_DB:
+                vol[r["sample"]] = round(c, 1)
+    after = read(dict(fx or {}, volume=vol))
+
+    def step(lv):  # the largest and the median jump between neighbouring zones at one velocity
+        a = np.array([[lv[k][v] for v in vels] for k in keys])
+        j = np.abs(np.diff(a, axis=0))
+        return float(j.max()), float(np.median(j))
+    drop = [min(after[k][b[0]] - after[k][a[1]] for k in keys) for a, b in zip(layers, layers[1:])]
+    print(f"{did}: {len(keys)} key zones, {len(layers)} layers; neighbouring zones at one velocity differ by "
+          "%.1f dB at most, %.1f median -> %.1f, %.1f" % (*step(before), *step(after)))
+    print("  smallest step up into the next layer: " + ", ".join(f"{x:+.1f}" for x in drop) + " dB")
+    print(f"  corrections {min(vol.values(), default=0):+.1f} to {max(vol.values(), default=0):+.1f} dB on "
+          f"{len(vol)} samples")
+    if write:
+        _write_measured(did, {"volume": vol, "levels_read": {
+            "by": "tools/librarian.py even", "on": time.strftime("%Y-%m-%d"), "zones": len(keys),
+            "method": f"K-weighted, channel powers summed, loudest {EVEN_WINDOW} s, robust local linear trend over +-{EVEN_SPAN} semitones"}})
     return 0
 
 
@@ -959,6 +1139,9 @@ def main():
     lv.add_argument("def_")
     lv.add_argument("--rr", type=int, default=4, help="hits per velocity (round robins are drawn at random)")
     lv.add_argument("--write", action="store_true")
+    ev = sub.add_parser("even")
+    ev.add_argument("def_")
+    ev.add_argument("--write", action="store_true")
     x = ap.parse_args()
     if x.cmd == "stage":
         return stage(x.id, x.from_manifest, x.urls, x.dir)
@@ -976,6 +1159,8 @@ def main():
         return tuning(x.def_, x.write)
     if x.cmd == "levels":
         return levels(x.def_, x.write, x.rr)
+    if x.cmd == "even":
+        return even(x.def_, x.write)
     return rate(x.id, x.role, x.verdict, x.note)
 
 

@@ -676,7 +676,8 @@
     "unit": 4,
     "group": 3,
     "free_ending": true,
-    "sections": null
+    "sections": null,
+    "departures": false
    },
    "source": "genre configs; the brief. Calibrated 2026-12-01 on sessions 016-027: a per-section multiple of 4 failed 8 of 12 (6+2, 7+1, 30+2, 3+1 bar groups); every off-unit section returns to the unit within 3 consecutive sections except the ending (12 of 12 pass)",
    "rules": [
@@ -712,7 +713,7 @@
    "rules": [
     "form.general.R3"
    ],
-   "what": "Spearman of declared energy vs section loudness; loudest minus quietest",
+   "what": "Spearman of declared energy vs section loudness; loudest minus quietest (on the premaster; at the master step on the release master once it exists)",
    "primary": "rho"
   },
   "seams.unprepared_swap": {
@@ -1375,6 +1376,18 @@
    ],
    "what": "no check that passed before the pass fails after it"
   },
+  "holistic.open_items": {
+   "steps": [
+    "holistic"
+   ],
+   "severity": "error",
+   "params": {},
+   "source": "holistic.general.R10 (failed review in 028, 029 and 036)",
+   "rules": [
+    "holistic.general.R10"
+   ],
+   "what": "every check that still warns or fails after the pass has its own Open items line, with a number"
+  },
   "holistic.locks_intact": {
    "steps": [
     "holistic"
@@ -1788,7 +1801,7 @@
    },
    "source": "the control brief; hand-tuned",
    "rules": [],
-   "what": "per repeated head, the share of bars whose onset pattern equals the first statement's",
+   "what": "per repeated section of the head, the share of bars whose onset pattern equals the first statement's of the same part of the chorus form",
    "genre_check": true,
    "primary": "share"
   },
@@ -1853,7 +1866,15 @@
     "stick_types": [
      "jazzride",
      "jazzsnare"
-    ]
+    ],
+    "stick_pieces": [
+     "ride",
+     "snare",
+     "xstick",
+     "rimshot",
+     "hatstick"
+    ],
+    "brush_ping": 0.3
    },
    "source": "docs/genres/jazz_*/README.md",
    "rules": [],
@@ -2125,7 +2146,7 @@
    },
    "source": "Senior; White",
    "rules": [],
-   "what": "sidechains between tracks; bus compressor ratio (gain reduction not measured)",
+   "what": "sidechains between tracks; bus compressors: ratio, and gain reduction in a window render of the loudest section",
    "genre_check": true
   },
   "mix.track_comp": {
@@ -2137,7 +2158,7 @@
    },
    "source": "Senior; White",
    "rules": [],
-   "what": "per-track compressor ratio (gain reduction not measured)",
+   "what": "per-track compressors: ratio, and gain reduction in a window render of the track alone over its loudest section",
    "genre_check": true
   },
   "mix.space_count": {

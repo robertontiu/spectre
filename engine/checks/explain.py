@@ -41,6 +41,17 @@ MEMO = {"mix.aliasing": "the result is kept per what its window capture reads (t
         "mix.section_contour": "the mix-less reference render is kept per its project"}
 
 
+# checks built into step-end (engine/v2/session.py step_end), not registered: base.json marks them `builtin`
+BUILTIN = {
+    "scope.layer_ownership": "Step-end compares every layer file with the snapshot step-begin took. A file the unit "
+                             "does not own that changed, appeared or disappeared is put back as it was, and the step "
+                             "fails naming it.",
+    "ledger.block_shape": "Step-end fails unless the run added exactly one ledger block, for this unit, with "
+                          "decisions, locked, open and render in their fixed shape and within the token cap, and the "
+                          "earlier blocks are unchanged (a changed one is restored).",
+}
+
+
 def _steps_of(cid, genre, strand):
     """Every step the check runs at for this genre and strand, in base order then the per-step additions."""
     B, G = CF.base(), CF.genre_config(genre)
@@ -72,9 +83,18 @@ def _family(chk):
 def explain(cid, genre=None, strand=None, steps=None):
     """The explanation of one registered check as a dict, or raise KeyError for an unknown id."""
     chk = get(cid)
+    spec = CF.base()["checks"].get(cid) or {}
+    if chk is None and spec.get("builtin") and cid in BUILTIN:
+        e = CF.effective(cid, None, genre, strand)
+        return {"id": cid, "what": spec.get("what") or "", "how": BUILTIN[cid], "how_from_docstring": True,
+                "reads": ["the session's files and the open step's snapshot"], "runs_first": [], "primary": None,
+                "source": spec.get("source"), "rules": list(spec.get("rules") or []), "genre": genre, "strand": strand,
+                "family": "built into step-end (engine/v2/session.py): step-end runs it at every step, "
+                          "`check` by hand does not",
+                "steps": [{k: e[k] for k in ("step", "severity", "params", "source", "reason", "rules", "origin")}],
+                "cache": "never cached: measured at every step-end"}
     if chk is None:
         raise KeyError(cid)
-    spec = CF.base()["checks"].get(cid) or {}
     sts = list(steps) if steps else _steps_of(cid, genre, strand)
     per = []
     for st in sts or [None]:

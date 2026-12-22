@@ -1321,13 +1321,28 @@ def pass_floor(ctx):
     return last.get("n"), (max(vs) if vs else 0)
 
 
+def stale_levels(ctx, ver):
+    """The tracks whose sampled instrument was levelled anew (engine/bank_measured) after render `ver` was made: the
+    render's meta records the digest of the measured levels it played (bank.levels_digest), and the same instrument has
+    another now, so its levels can't be compared. A render made before metas had digests is taken as current."""
+    import json
+    import bank as BK
+    try:
+        rows = json.load(open(os.path.join(ctx.renders_dir(), f"{ver}.meta.json"))).get("bank") or []
+    except (OSError, ValueError):
+        return []
+    eng = int((ctx.P or {}).get("engine", 1) or 1)
+    return sorted({r["track"] for r in rows if r.get("levels") and r["track"] in ctx.tracks
+                   and r["levels"] != BK.levels_digest(r["def"], eng)})
+
+
 def _reference_render(ctx):
     """The pre-mix render: the latest render of this session made before the mix layer had content (no mix key in
     its project) whose arrangement has the current form (name, bars and play of every section; Detail's overlays
     may differ: a detail re-run that only changes `auto` keeps the reference). Never a render with the mix set, and
     in a reopened track never a render of an earlier pass (pass_floor): the reference is the current pass's own
     layers before its mix, or there is none (G7: 030 pass 2 was compared with pass 1's v018, another cast on another
-    engine)."""
+    engine). Nor one made before a sampled instrument was levelled anew (stale_levels)."""
     import glob
     import json
     cur = ctx.render
@@ -1341,7 +1356,7 @@ def _reference_render(ctx):
         ver = os.path.basename(pj).split(".")[0]
         if fl and (_vnum(ver) or 0) <= fl[1]:
             break                       # sorted newest first: every render from here on is an earlier pass's
-        if ver == cur["ver"] or has_mix(Rj) or form_shape(Rj) != want:
+        if ver == cur["ver"] or has_mix(Rj) or form_shape(Rj) != want or stale_levels(ctx, ver):
             continue
         pm = pj.replace(".project.json", ".premaster.wav")
         wav = pm if os.path.exists(pm) else pj.replace(".project.json", ".wav")
@@ -1448,7 +1463,8 @@ def section_contour(ctx, step, p):
 
 @check("form.energy_curve", needs=("render",))
 def energy_curve(ctx, step, p):
-    """The premaster's integrated loudness per section against the energy each section declares
+    """The integrated loudness per section (of the premaster; at the master step of the release master, once it
+    exists: the note names the file read) against the energy each section declares
     (form.marks.sections.<s>.energy): Spearman rho at least `rho`, loudest minus quietest at least span_lu (and at
     most span_max_lu where set). With `lift_lu` (pop_rock R2, 031 G11): each chorus over the verse before it by at
     least lift_lu, every short pair named (a chorus or verse by form.marks.sections.<s>.type/kind, else the name's
@@ -1462,13 +1478,19 @@ def energy_curve(ctx, step, p):
     n = need(ctx)
     if n:
         return n
-    lv = section_lufs(ctx, "premaster") or {}
+    lv, src = None, None
+    if step == "master":
+        lv = section_lufs(ctx, "master")
+        src = (f"measured on the master ({os.path.basename(ctx.render['wav']).replace('.wav', '.master.wav')})" if lv else
+               "measured on the premaster: this render has no master yet")
+    lv = lv or section_lufs(ctx, "premaster") or {}
     lifts, short = _chorus_lifts(ctx, fm, lv, lift) if lift is not None else ({}, [])
     if len(decl) < 3:
         if not lifts:
             return skip("fewer than three sections declare an energy level, and no chorus follows a verse")
         return R({"chorus_over_verse": lifts}, {"lift_lu": lift}, fail=bool(short), items=short or None,
-                 note="fewer than three sections declare an energy level: the chorus-over-verse pairs only")
+                 note="; ".join(filter(None, [
+                     "fewer than three sections declare an energy level: the chorus-over-verse pairs only", src])))
     pairs = [(decl[s], lv[s]) for s in decl if lv.get(s) is not None]
     if len(pairs) < 3:
         return skip("too few measured sections")
@@ -1483,7 +1505,7 @@ def energy_curve(ctx, step, p):
     thr = {"rho": p["rho"], "span_lu": p["span_lu"], "span_max_lu": p.get("span_max_lu")}
     if lift is not None:
         val["chorus_over_verse"], thr["lift_lu"] = lifts, lift
-    return R(val, thr, fail=fail or bool(short), items=short or None)
+    return R(val, thr, fail=fail or bool(short), items=short or None, note=src)
 
 
 def _chorus_lifts(ctx, fm, lv, lift):

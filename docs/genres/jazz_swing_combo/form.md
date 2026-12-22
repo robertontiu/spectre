@@ -34,9 +34,9 @@ So that Groove, Parts and Performance can play the roadmap without guessing, eac
 - `chorus`: which chorus of the roadmap it is, and which sections of the chorus form it covers (`AABA`, `BA`, ...);
 - `lead`: who carries it (`lead`, `comp`, `bass`, `drums`, `trade`, `none`);
 - `drum_tools`: `brushes` or `sticks`;
-- `bass_feel`: `two`, `walk`, `pedal` or `tacet`;
+- `bass_feel`: `two`, `walk`, `pedal` or `tacet`; `walk_bars`: the bars of a two-feel section the bass walks (`[8]`: into the next section);
 - `statement` (heads only): `plain` or `paraphrase`;
-- optional marks: `break`, `kicks`, `stop`, `shout`, `solo_peak` (the part of the chorus where the solo tops).
+- optional marks: `break`, `kicks` (a bar number is the and of 4 before that bar, `{"bar": 8, "beat": 1}` a landing on the beat), `stop`, `shout`, `solo_peak` (the part of the chorus where the solo tops).
 
 These say **which tools and which feel**, never which bar pattern. The patterns, fills and velocities are Groove's and Parts' [R S17].
 
@@ -57,7 +57,7 @@ These dynamics are played (velocities, comp density, the drummer's tools), not m
 - **form.jazz_swing_combo.R1** [tool] Every section between the intro and the tag covers whole sections of the chorus form (a full chorus, or named parts of it such as `BA`), and their chords are the chart's. *Check:* `form.chorus_grid`. *Source:* [R S1]; [V S16]
 - **form.jazz_swing_combo.R2** [tool] Each chorus differs from the one before it in at least one declared field: `lead`, `drum_tools`, `bass_feel`, `statement`, or the in/out map. *Check:* `form.chorus_change`. *Source:* [R S1]
 - **form.jazz_swing_combo.R3** [tool] The declared energy has one quietest and one loudest full-band section, and the rendered span between them is 4 to 8 LU. *Check:* `form.energy_curve`. *Source:* the control brief; [R S18]; the band is hand-tuned.
-- **form.jazz_swing_combo.R4** [tool] Intro 4-8 bars (or one marked `rubato`), tag 4-8 bars, ending 1-2 bars; a break is 2 bars and marked `irregular` with the reason `break`. *Check:* `form.bar_counts`. *Source:* [R S19; bar counts hand-tuned]
+- **form.jazz_swing_combo.R4** [tool] Intro 4-8 bars (or one marked `rubato`), tag 4-8 bars, ending 1-2 bars; a break is 2 bars and marked `irregular` with the reason `break`. A length outside these is a departure: `irregular` with its reason. *Check:* `form.bar_counts`. *Source:* [R S19; bar counts hand-tuned]
 - **form.jazz_swing_combo.R5** [judge] The roadmap is head, solos, head: the head is stated before any solo, at least one solo chorus follows, and the head (or its last part) returns before the tag. A departure is named in the ledger with its reason. *Source:* [R S1]
 - **form.jazz_swing_combo.R6** [judge] The track ends as a combo ends: a tag, a turnaround vamp, a held chord or a ritardando, played by the band. A fade-out of running music is not available; a fade of the last chord's ring is. *Source:* [R S1]; [R S20]; [R S7]
 - **form.jazz_swing_combo.R7** [judge] Every solo section names its soloist and where its peak lies (`solo_peak`), and no solo is given to an instrument the palette did not cast. *Source:* [R S21]
@@ -100,7 +100,7 @@ These dynamics are played (velocities, comp density, the drummer's tools), not m
 | `form.chorus_grid` (new) | each section between intro and tag maps to whole sections of the declared chorus form, in order | 100%; error | [R S1]| R1 |
 | `form.chorus_change` (new) | per pair of successive choruses, the number of declared fields that differ | at least 1; error | [R S1]| R2 |
 | `form.energy_curve` | declared against measured section loudness; span quietest to loudest full-band section | correlation at least 0.7; span 4-8 LU; warn | [R S27]; band hand-tuned | R3 |
-| `form.bar_counts` | intro, tag, ending and break lengths; total against the brief | intro 4-8, tag 4-8, ending 1-2, break 2; error | [R S19; hand-tuned]| R4 |
+| `form.bar_counts` | intro, tag, ending and break lengths; total against the brief | intro 4-8, tag 4-8, ending 1-2, break 2, or `irregular` / `rubato` with a reason; error | [R S19; hand-tuned]| R4 |
 | `coherence.two_songs` | existing | warn | [R S27]| (shared R5, changed) |
 | `events.drought_bars`, `events.highlight_drought` | existing | over 16 and over 32 bars; warn | [R S12]| (shared R6, changed) |
 | `loops.run_bars` | existing | over 8 bars; error | [R S25]| shared R6 |

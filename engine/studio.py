@@ -62,6 +62,9 @@ JAZZ_TONAL = ("upright", "archtop")
 JAZZ_DRUMS = ("brushes",)
 DEFAULT_GAIN.update({"upright": -9, "archtop": 0, "jazzride": -8, "jazzhat": -10, "jazzsnare": -8, "brushes": -2,
                      "jazzkick": -14, "jazztom": -9})  # a trio balance at default levels [H]
+# brushes by stroke, from engine version 3 (MANUAL "engine"): the struck brush at the sweep's -2 played 17 dB over it by
+# the loudest 50 ms at one velocity (036 G3: 12.5-15.2 dB by section stem); at -16 a tap sits about 3 dB over it [H]
+BRUSH_GAIN = {"sweep": -2, "tap": -16, "slap": -16}
 DEFAULT_GAIN["jazzpiano"] = -3  # engine/jazz.py: the acoustic piano fitted to the Iowa piano; level with `piano` at vel 0.6 [H]
 DEFAULT_GAIN["sax"] = -6  # engine/sax.py: the solo saxophone; level with `jazzpiano` at vel 0.6 [H]
 BASS_FX = ("multiband", "fold", "asym", "hardclip", "comb", "flanger", "resonator", "autofilter", "autopan", "vowel",
@@ -1303,6 +1306,22 @@ def render_stack(name, tr, evs, holds, total_n, bpm):
     return post_level(apply_fx(st, _role_fx(tr) + list(tr.get("fx") or []), bpm, owner=name), tr)
 
 
+def default_gain(inst):
+    """An instrument's default level in dB; `_engine` (put there by _engine_prepare) turns on version 3's."""
+    if inst["type"] == "brushes" and inst.get("_engine", 1) >= 3:
+        return BRUSH_GAIN.get(inst.get("stroke", "sweep"), BRUSH_GAIN["tap"])
+    return DEFAULT_GAIN.get(inst["type"], -10)
+
+
+def _hit_vel(vel, rr, engine):
+    """The velocity a synthesized drum hit is rendered at (hits are cached by it): 24 steps, 12 for round-robin
+    pieces. From engine 3 a hit under 0.25 takes steps of 0.01, never 0: in twelfths every hit from .042 to .125
+    sounded as .083 and a softer one was silent (038 G3)."""
+    if engine >= 3 and vel < 0.25:
+        return max(round(vel * 100), 1) * 0.24  # in 24ths, as below
+    return 2 * round(vel * 12) if rr > 1 else round(vel * 24)
+
+
 def render_track(name, tr, evs, holds, total_n, bpm):
     if tr.get("layers"):
         return render_stack(name, tr, evs, holds, total_n, bpm)
@@ -1326,7 +1345,7 @@ def render_track(name, tr, evs, holds, total_n, bpm):
         st_buf, pfx = arrays.get("st_buf"), meta["pfx"]
     if pfx:  # the definition's processing preset runs before the role EQ and the track's own fx
         tr = dict(tr, fx=pfx + list(tr.get("fx") or []))
-    gain = DEFAULT_GAIN.get(typ, -10) + tr.get("gain_db", 0)
+    gain = default_gain(tr["inst"]) + tr.get("gain_db", 0)
     st = pan_stereo(mono * db(gain), tr.get("pan", 0)).astype(np.float32)
     if st_buf is not None:  # stereo sources: pan acts as balance
         a = (float(np.clip(tr.get("pan", 0), -1, 1)) + 1) * np.pi / 4
@@ -1379,6 +1398,8 @@ def _inst_stage(name, tr, evs, holds, total_n, bpm):
         pfx = list(pfx or [])
     elif typ in DRUM_TYPES:
         fn = I.DRUMS[typ]
+        engine = p.get("_engine", 1)
+        p = {k: v for k, v in p.items() if k != "_engine"}  # some drums seed their hits from their params
         if typ == "clap" and p.get("spread", 0.009) > 0.05:  # warning only: the sound stays as it was
             print(f"warning: track '{name}': clap spread={p['spread']} is in seconds (default 0.009 = 9 ms between "
                   "bursts); over 0.05 the bursts become separate hits off the beat. Use handclap (spread_ms) "
@@ -1386,9 +1407,9 @@ def _inst_stage(name, tr, evs, holds, total_n, bpm):
         cache = {}
         rr = int(p.get("rr", 4)) if typ in getattr(I, "ROUND_ROBIN", ()) else 0
         for j, e in enumerate(sorted(evs, key=lambda e: e["t"])):
-            key = (round(e["vel"] * 24), round(e.get("ps", 0) * 4))
+            key = (_hit_vel(e["vel"], rr, engine), round(e.get("ps", 0) * 4))
             if rr > 1:  # round-robin kit pieces: 12 velocity layers x rr variants
-                key = (2 * round(e["vel"] * 12), key[1], j % rr)
+                key = key + (j % rr,)
             pe = p if typ not in JAZZ_DRUMS else dict(p, _bpm=bpm)
             if autod:  # section automation of the instrument: this hit's params
                 pe, sig = _inst_at(p, owners, e["t"])
@@ -1575,6 +1596,23 @@ def _prepare(P):
     tracks = {k: (dict(tr, inst={"type": stack_type(tr)}) if tr.get("layers") and not tr.get("inst") else tr)
               for k, tr in P["tracks"].items()}
     return dict(P, tracks=tracks)
+
+
+def _engine_prepare(P):
+    """Mark the synthesized drums of a project on engine 3 or later with its version (`_engine` in their inst), so the
+    render and the stem cache's keys see it; an older project is returned as it is."""
+    engine = int(P.get("engine") or 1)
+    if engine < 3:
+        return P
+
+    def mark(tr):
+        inst = tr.get("inst")
+        if inst and inst.get("type") in I.DRUMS:
+            tr = dict(tr, inst=dict(inst, _engine=engine))
+        if tr.get("layers"):
+            tr = dict(tr, layers=[mark(L) for L in tr["layers"]])
+        return tr
+    return dict(P, tracks={k: mark(tr) for k, tr in P["tracks"].items()})
 
 
 def _sidechain(st, sc, events, total_n):
@@ -1883,8 +1921,8 @@ def performed(P):
     hand, (events, holds, sections, total)). `events[track]` are the performed note events after the arrangement,
     swing, humanizing, chords, strums and the tempo map (dicts t, dur, midi, vel, glide, art...; drum hits t,
     vel, ps), the same draws `render` makes. `render` starts with it; tools/export_midi.py reads it."""
-    P = _prepare(_rumble_setup(_bank_prepare(_presets(P))))
-    hand = Hand(P["bpm"], P.get("swing", 0.5), P.get("seed", 1))
+    P = _prepare(_engine_prepare(_rumble_setup(_bank_prepare(_presets(P)))))
+    hand = Hand(P["bpm"], P.get("swing", 0.5), P.get("seed", 1), P.get("engine"))
     return P, hand, schedule(P, hand)
 
 
@@ -2576,6 +2614,16 @@ def solo_dir(project):
     return RENDERS
 
 
+def _render_home(project):
+    """Point this process's renders (RENDERS, the version marks beside it) at the project's own folder, as solo_dir
+    picks it, when no BEAT_DIR says where to work: a session rendered from the repository root wrote its render and
+    latest.json into the repository's renders/ (036). A project in the current folder renders where it always did."""
+    global WORK, RENDERS
+    if "BEAT_DIR" not in os.environ:
+        RENDERS = solo_dir(project)
+        WORK = os.path.dirname(RENDERS)
+
+
 def cmd_render_section(args, P, cache):
     """`render --section A[,B]` (repeatable): each flag is one span (adjacent sections), rendered as the full render
     has it and written as renders/vNNN.sec-<names>.wav (+ .premaster.wav, .meta.json, .project.json) under a fresh
@@ -2618,6 +2666,7 @@ def cmd_render_section(args, P, cache):
 
 def cmd_render(args):
     P = load_project(args.project)
+    _render_home(args.project)
     cache = None
     if not args.no_cache and SC.enabled_by_env():
         cache = SC.StemCache()
@@ -2741,6 +2790,8 @@ def main():
     m.add_argument("--dynamics", choices=("normal", "keep", "contour"), help="keep: the dynamic path (no multiband, "
                    "light glue, no clipper); contour: the normal chain with the input's section loudness put back; "
                    "default: the genre's or strand's")
+    m.add_argument("--end-fade", type=float, metavar="S", help="fade the last S seconds out first (a premaster cut while "
+                   "a note rings; the quick master fades 2.5)")
     m.add_argument("--published", action="store_true",
                    help="the genre's settings from before its era target (what its released tracks were mastered with)")
     m.add_argument("--legacy-master", action="store_true",
@@ -2759,9 +2810,9 @@ def main():
             raise SystemExit("master: no genre given. Use --genre " + "|".join(_m.load_genres()) +
                              " (see engine/genres.json and docs/GENRE-CONVENTIONS.md).")
         flags = []
-        for k in ("genre", "strand", "dynamics", "target", "lufs", "tp", "eq", "translate"):
+        for k in ("genre", "strand", "dynamics", "target", "lufs", "tp", "eq", "translate", "end_fade"):
             if getattr(a, k) is not None:
-                flags += [f"--{k}", str(getattr(a, k))]
+                flags += ["--" + k.replace("_", "-"), str(getattr(a, k))]
         if a.legacy_master:
             flags.append("--legacy-master")
         if a.published:
