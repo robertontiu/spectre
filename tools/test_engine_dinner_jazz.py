@@ -543,3 +543,106 @@ def test_036_g16_every_check_still_warning_has_its_own_open_line(tmp_path, monke
     assert r["fail"] and r["items"] == ["mix.section_contour: its line gives no number"], r
     assert not run("mix.section_contour: ending +4.4", "leap_recovery: .67 (.7)", "climax: tag 76 x4 (2)")["fail"]
     assert CF.effective("holistic.open_items", "holistic", G)["severity"] == "error"
+
+
+# ---------------------------------------------------------------- the engine: sounds from version 3, marks, rides
+def _drum(steps, engine, inst, bars=1, **tr):
+    """(events, stereo stem at default levels) of one synthesized drum track."""
+    import numpy as np
+    import studio as ST
+    P = {"bpm": 120, "seed": 1, "tracks": {"d": dict({"inst": inst, "humanize_ms": 0, "vel_jitter": 0}, **tr)},
+         "patterns": {"p": {"bars": bars, "d": steps}}, "arrangement": [{"name": "A", "bars": bars, "play": ["p"]}]}
+    if engine:
+        P["engine"] = engine
+    P, _, (ev, _, _, _) = ST.performed(P)
+    x = ST.render_track("d", P["tracks"]["d"], ev["d"], [], int(ST.SR * (bars * 2 + 1)), 120)
+    return ev["d"], np.asarray(x, dtype=float), P
+
+
+def _loud(x):
+    """The loudest 50 ms, in dB."""
+    import numpy as np
+    w = 2205
+    m = x.mean(0)[:x.shape[1] // w * w].reshape(-1, w)
+    return float(20 * np.log10(np.sqrt((m ** 2).mean(1)).max() + 1e-12))
+
+
+def test_036_g3_a_brush_tap_and_a_sweep_at_one_velocity_sit_together():
+    from studio import DEFAULT_GAIN
+    lv = {(s, e): _loud(_drum("4.......", e, {"type": "brushes", "stroke": s})[1])
+          for s in ("sweep", "tap", "slap") for e in (2, 3)}
+    assert 0 <= lv["tap", 3] - lv["sweep", 3] <= 6, lv                      # struck: over the bed, not 17 dB over
+    assert 0 <= lv["slap", 3] - lv["tap", 3] <= 6, lv
+    assert lv["tap", 2] - lv["sweep", 2] > 12, lv                           # an older project keeps its sound
+    assert abs(lv["sweep", 3] - lv["sweep", 2]) < 1.0 and DEFAULT_GAIN["brushes"] == -2, lv
+
+
+def test_038_g2_dyn_shapes_every_grid_and_rolls():
+    from pytest import approx
+
+    from v2 import layers as LY
+    d = {"type": "kitsnare"}
+    v = lambda s, e, dyn=(1, .9, .5, .9): [round(x["vel"], 3) for x in _drum(s, e, d, dyn=list(dyn))[0]]
+    assert v("xxxxxxxx", 3) == v("x.x.x.x.x.x.x.x.", 3) == v("x.x.x.x.x.x.x.x.", 2) == approx([.82, .41] * 4, abs=.001)
+    assert v("xxxxxxxx", 2) == approx([.82] * 8)                            # an older project keeps its sound
+    assert v("..r.............", 3) == approx([.36, .32]) and v("..r.............", 2) == approx([.72, .64])
+    L = lambda e, s: {"brief": dict({"engine": e} if e else {}), "palette": {"tracks": {"sn": {"inst": d}}},
+                      "groove": {"tracks": {"sn": {"dyn": [1, .5]}}, "patterns": {"beat": {"bars": 1, "sn": s}}}}
+    said = lambda e, s: [w for w in LY.validate(L(e, s))[1] if "dyn" in w]
+    assert len(said(2, "xxxxxxxx")) == 1 and "'sn'" in said(2, "xxxxxxxx")[0] and "beat" in said(2, "xxxxxxxx")[0]
+    assert said(None, "x...r...x...x...") and not said(2, "x...x...x...x...") and not said(3, "xxxxxxxx")
+
+
+def test_038_g3_soft_drum_hits_keep_their_level():
+    tap = {"type": "brushes", "stroke": "tap"}
+
+    def lv(v, e):
+        return _loud(_drum("X.......", e, tap, dyn=[v])[1] if e == 3 else _drum("X" + "." * 15, e, tap, dyn=[v])[1])
+    a = [lv(v, 3) for v in (.035, .05, .08, .11, .2, .3)]
+    assert a[0] > -90 and all(y - x > 1.0 for x, y in zip(a, a[1:])), a
+    b = [lv(v, 2) for v in (.035, .05, .08, .11)]
+    assert b[0] < -200 and max(b[1:]) - min(b[1:]) < 1.0, b                 # as published: silent, then one level
+    assert all("_engine" not in t["inst"] for t in _drum("X...", 2, tap)[2]["tracks"].values())
+
+
+def test_036_g4_the_manual_states_the_digit_velocities():
+    man = open(os.path.join(ROOT, "docs", "MANUAL.md")).read()
+    for ch, want in (("1", .11), ("2", .22), ("5", .56), ("9", 1.0)):
+        assert round(_drum(ch + "." * 7, None, {"type": "kick"})[0][0]["vel"], 2) == want
+        assert f"`{ch}` {want:.2f}" in man, ch
+    assert "exact velocity" not in man
+
+
+def test_036_g10_marks_an_instrument_does_not_read_are_reported():
+    from v2 import layers as LY
+    L = {"palette": {"tracks": {"vib": {"inst": {"type": "vibraphone"}}, "vn": {"inst": {"type": "violin"}},
+                                "st": {"layers": [{"inst": {"type": "piano"}}, {"inst": {"type": "cello"}}]}}},
+         "melody": {"patterns": {"m": {"bars": 1, "vib": "0:C5:4/g-1 4:D5:4", "vn": "0:C5:4/g-1", "st": "0:C4:4/pz"}}},
+         "performance": {"articulate": {"m": {"vib": {"4": {"art": ["tr+1"]}}, "vn": {"0": {"art": ["acc"]}}}}}}
+    w = [x for x in LY.validate(L)[1] if "articulation marks" in x]
+    assert len(w) == 2 and all("'vib' (vibraphone)" in x for x in w), w
+    assert "0:C5:4/g-1" in w[0] and "tr+1" in w[1] and "articulate.m.vib.4" in w[1], w
+    L["melody"]["patterns"]["m"]["vib"] = "0:C5:4 4:D5:4"
+    del L["performance"]
+    assert not [x for x in LY.validate(L)[1] if "articulation marks" in x]
+
+
+def test_036_g12_mix_rides_a_section_level_where_detail_is_skipped():
+    from v2 import layers as LY
+    ride = {"A": {"auto": {"gtr": {"gain_db": 2.5}}}}
+
+    def L(genre=G, sections=ride, **more):
+        c = _form([("A", 2), ("B", 2)], {"A": {}, "B": {}}, mix={"sections": sections}, **more)
+        return dict(c._layers, brief=dict(c._layers.get("brief") or {}, genre=genre))
+    P, _ = LY.merge(L())
+    assert P["arrangement"][0]["auto"] == {"gtr": {"gain_db": 2.5}} and "auto" not in P["arrangement"][1]
+    import checks.genre as GN
+    assert GN._gain_levels(P, "gtr") == [[2.5], [0]]                        # what mix.level_budget reads
+    errs = lambda **k: LY.validate(L(**k))[0]
+    assert not errs() and any("belongs to detail" in e for e in errs(genre="pop_rock"))
+    assert any("level ride only" in e for e in errs(sections={"A": {"auto": {"gtr": {"lpf": [200, 900]}}}}))
+    assert any("no such track or bus" in e for e in errs(sections={"A": {"auto": {"gtx": {"gain_db": 1}}}}))
+    assert any("not a form section" in e for e in errs(sections={"Z": ride["A"]}))
+    assert any("detail rides the same" in e for e in errs(detail={"sections": ride}))
+    P, _ = LY.merge(L(detail={"sections": {"A": {"auto": {"gtr": {"lpf": [200, 900]}}}}}))
+    assert P["arrangement"][0]["auto"]["gtr"] == {"gain_db": 2.5, "lpf": [200, 900]}

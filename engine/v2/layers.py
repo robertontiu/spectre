@@ -27,6 +27,8 @@ The ownership map. Every key of today's project.json has exactly one owning laye
   arrangement[i].     form: name, bars, play, bpm, seam, tension, loop
                       groove: fill                      (as groove.json "sections": {name: {"fill": ...}})
                       detail: enter, exit, auto, play   (detail.json "sections"; detail's play is APPENDED)
+                      mix: auto, `gain_db` only, in a genre whose workflow skips Detail (mix.json "sections": level
+                      rides, 036 G12); a ride detail also writes (the holistic pass) is an error
 
 The tempo layer: tempo and key are proposed in Brief (brief.json "proposed": {"bpm", "key"}) and locked by the first
 musical step (V2 2.1): the first of harmony, melody, groove, form, parts owned by the first unit of the genre's
@@ -103,7 +105,7 @@ TRACK_ALSO = {"groove": ("push_ms", "humanize_ms", "humanize"),   # shared feel 
               "performance": ("swing8",)}                         # the lead's swing, derived at Performance (jazz)
 SECTION = {"name": "form", "bars": "form", "play": "form", "bpm": "form", "seam": "form", "tension": "form",
            "loop": "form", "fill": "groove", "enter": "detail", "exit": "detail", "auto": "detail"}
-SECTION_OVERLAY = {"groove": ("fill",), "detail": ("enter", "exit", "auto", "play")}
+SECTION_OVERLAY = {"groove": ("fill",), "detail": ("enter", "exit", "auto", "play"), "mix": ("auto",)}
 PATTERN_LAYERS = ("harmony", "melody", "groove", "parts", "performance", "detail")
 PATTERN_META = ("bars", "free")
 
@@ -120,7 +122,7 @@ LAYER_KEYS = {
     "parts": {"patterns", "marks"},
     "performance": {"tracks", "patterns", "articulate", "marks"},
     "detail": {"patterns", "sections", "fx_model", "marks"},
-    "mix": {"genre", "tracks", "mix", "buses", "marks"},
+    "mix": {"genre", "tracks", "mix", "buses", "sections", "marks"},
     "master": {"master", "release", "marks"},
 }
 # `marks` (every layer but brief): the declarations the step docs name and engine/checks reads, never rendered:
@@ -276,7 +278,7 @@ def validate_layer(ly, data, tempo_layer=None):
             own = TRACK.get(k)
             if own != ly and k not in TRACK_ALSO.get(ly, ()):
                 errs.append(f"{ly}: tracks.{t}.{k} belongs to {own or 'no layer (add it to engine/v2/layers.py TRACK)'}")
-    if ly in ("groove", "detail"):
+    if ly in SECTION_OVERLAY:
         for s, ov in (data.get("sections") or {}).items():
             if not isinstance(ov, dict):
                 errs.append(f"{ly}: sections.{s} must be an object")
@@ -284,6 +286,10 @@ def validate_layer(ly, data, tempo_layer=None):
             for k in ov:
                 if not _is_comment(k) and k not in SECTION_OVERLAY[ly]:
                     errs.append(f"{ly}: sections.{s}.{k} is not {ly}'s (it may set {', '.join(SECTION_OVERLAY[ly])})")
+            if ly == "mix" and not _is_comment(s):
+                for t, a in (ov.get("auto") or {}).items():
+                    if not isinstance(a, dict) or [k for k in a if k != "gain_db"]:
+                        errs.append(f"mix: sections.{s}.auto.{t} may hold a level ride only ({{\"gain_db\": ...}})")
             if "play" in ov and not isinstance(ov["play"], list):
                 errs.append(f"{ly}: sections.{s}.play must be a list")
     if ly == "form":
@@ -450,12 +456,14 @@ def validate(layers, tempo_layer=None, bass=None, complete=False):
                                  "harmony's (@name): Harmony owns the chart, Parts the voicing (V2 2.1)")
     secs = [s.get("name") for s in layers.get("form", {}).get("arrangement") or []]
     fills = set()
-    for ly in ("groove", "detail"):
+    for ly in SECTION_OVERLAY:
         for s, ov in (layers.get(ly, {}).get("sections") or {}).items():
             if s not in secs:
                 errs.append(f"{ly}: sections.{s} is not a form section ({', '.join(map(str, secs)) or 'none yet'})")
             if ly == "groove" and isinstance(ov.get("fill"), dict) and ov["fill"].get("pattern"):
                 fills.add(ov["fill"]["pattern"])
+    errs += mix_ride_errors(layers, pal)
+    warns += unread_marks(layers) + unread_dyn(layers)
     plays = [(s.get("name"), p) for s in layers.get("form", {}).get("arrangement") or [] for p in s.get("play", [])]
     plays += [(s, p) for s, ov in (layers.get("detail", {}).get("sections") or {}).items() for p in ov.get("play", [])]
     plays += [(f"fill of {s}", ov["fill"]["pattern"]) for s, ov in (layers.get("groove", {}).get("sections") or {}).items()
@@ -542,6 +550,97 @@ def pitch_art_errors(layers):
                     why = BK.pitch_art_problem(str(a))
                     if why:
                         errs.append(f"performance: articulate.{p}.{t}.{key}: {why}")
+    return errs
+
+
+# instruments that read a note's articulation marks ("/tr+1"); the others drop them (036 G10)
+ART_TYPES = {"violin", "cello", "viola", "sax", "ney", "nai", "bank", "upright", "archtop", "brass", "woodwind", "timpani",
+             "accordion", "fmgrowl", "wavetable", "sampler", "polysynth"}
+
+
+def reads_marks(tr):
+    """Whether a palette track's instrument (any layer of a stack) reads articulation marks."""
+    insts = [tr.get("inst")] + [(x or {}).get("inst") for x in tr.get("layers") or []]
+    return any(i.get("type") in ART_TYPES or (i.get("type") == "supersaw" and i.get("model", 1) == 2)
+               for i in insts if i)
+
+
+def _palette_cast(layers):
+    return {t: tr for t, tr in ((layers.get("palette") or {}).get("tracks") or {}).items()
+            if isinstance(tr, dict) and not uncast(tr) and _inst_type(tr)}
+
+
+def unread_marks(layers):
+    """Warnings, one per track: articulation marks written for an instrument that reads none, so nobody hears them."""
+    deaf = {t: tr for t, tr in _palette_cast(layers).items() if not reads_marks(tr)}
+    hit = {}
+    for ly in PATTERN_LAYERS:
+        for p, pat in ((layers.get(ly) or {}).get("patterns") or {}).items():
+            for t, part in (pat if isinstance(pat, dict) else {}).items():
+                spec = part.get("notes") if isinstance(part, dict) else part
+                if t in deaf and isinstance(spec, str) and "/" in spec:
+                    for tok in spec.split():
+                        if ":" in tok and "/" in tok:
+                            hit.setdefault((ly, t), []).append(f"'{tok}' in pattern '{p}'")
+    for p, by in ((layers.get("performance") or {}).get("articulate") or {}).items():
+        for t, steps in (by or {}).items():
+            for key, ch in (steps or {}).items():
+                if t in deaf and (ch or {}).get("art"):
+                    hit.setdefault(("performance", t), []).append(f"'{','.join(map(str, ch['art']))}' in "
+                                                                  f"articulate.{p}.{t}.{key}")
+    return [f"{ly}: track '{t}' ({_inst_type(deaf[t])}) reads no articulation marks, so nobody hears "
+            f"{', '.join(xs[:3])}{f' and {len(xs) - 3} more' if len(xs) > 3 else ''}: write what they stand for as notes, or "
+            f"drop them" for (ly, t), xs in hit.items()]
+
+
+def unread_dyn(layers):
+    """Warnings, one per track: a drum track's `dyn` on step strings it does not reach before engine 3 (hand.py
+    `dyn_pos`): any grid but 16 steps a bar, and rolls."""
+    if int((layers.get("brief") or {}).get("engine") or 1) >= 3:
+        return []
+    out = []
+    for t, tr in ((layers.get("groove") or {}).get("tracks") or {}).items():
+        if not (isinstance(tr, dict) and tr.get("dyn")):
+            continue
+        pats = []
+        for ly in PATTERN_LAYERS:
+            for p, pat in ((layers.get(ly) or {}).get("patterns") or {}).items():
+                part = pat.get(t) if isinstance(pat, dict) else None
+                if isinstance(part, str) and part.split() and ":" not in part:
+                    s = re.sub(r"[\s|]", "", part)
+                    if len(s) != 16 * pat.get("bars", 1) or re.search("[rtqsz]", s, re.I):
+                        pats.append(p)
+        if pats:
+            out.append(f"groove: track '{t}': `dyn` does not reach pattern{'s' if len(pats) > 1 else ''} "
+                       f"{', '.join(pats)}: before engine 3 it shapes only plain hits of 16-step bars (write the bar in "
+                       "16 steps, or the velocities as digits)")
+    return out
+
+
+def mix_ride_errors(layers, pal):
+    """Errors for mix's section rides: Detail's in a genre that runs Detail, on a track or bus the project has, and
+    not on a level detail.json rides in the same section."""
+    secs = (layers.get("mix") or {}).get("sections") or {}
+    if not any(ov.get("auto") for ov in secs.values()):
+        return []
+    g = (layers.get("brief") or {}).get("genre")
+    try:
+        from . import workflow as W
+        skips = "detail" in W.load(g)["skip"]
+    except Exception:  # no genre, or none with a workflow: nothing says that Detail is skipped
+        skips = False
+    if not skips:
+        return ["mix: sections.<name>.auto belongs to detail: mix rides a section level only in a genre whose workflow "
+                f"skips Detail (brief genre: {g})"]
+    have = set(pal) | set((layers.get("mix") or {}).get("buses") or {})
+    ds = (layers.get("detail") or {}).get("sections") or {}
+    errs = []
+    for s, ov in secs.items():
+        for t in ov.get("auto") or {}:
+            if t not in have:
+                errs.append(f"mix: sections.{s}.auto.{t}: no such track or bus")
+            elif "gain_db" in (((ds.get(s) or {}).get("auto") or {}).get(t) or {}):
+                errs.append(f"mix: sections.{s}.auto.{t}.gain_db: detail rides the same level; keep one of them")
     return errs
 
 
@@ -926,6 +1025,7 @@ def merge(layers, tempo_layer=None, bass=None, strict=False, guide=False):
     P["patterns"] = pats
     # arrangement: form's sections with groove's and detail's overlays; pending patterns dropped
     gs, ds = g("groove").get("sections") or {}, g("detail").get("sections") or {}
+    ms = g("mix").get("sections") or {}
     arr = []
     for sec in g("form").get("arrangement") or []:
         s = copy.deepcopy(sec)
@@ -936,6 +1036,8 @@ def merge(layers, tempo_layer=None, bass=None, strict=False, guide=False):
         for k, v in (ds.get(nm) or {}).items():
             if k != "play":
                 s[k] = copy.deepcopy(v)
+        for t, a in ((ms.get(nm) or {}).get("auto") or {}).items():  # mix's level rides, beside detail's
+            s.setdefault("auto", {}).setdefault(t, {}).update(copy.deepcopy(a))
         if "play" in s or play:
             s["play"] = [p for p in play if p in pats]
             sw = {p: k for p, k in (swap.get(nm) or {}).items() if p in s["play"]}

@@ -132,8 +132,9 @@ def workflow_of(st):
 
 # The engine version a new session starts on (brief "engine"; absent = 1, every project made before 2026-12-02).
 # Version 2 turns on the engine fixes that change how an existing project sounds (docs/MANUAL.md "engine"): the bank's
-# measured velocity levels and tuning corrections, the quick master's contour; earlier sessions keep their sound.
-ENGINE_VERSION = 2
+# measured velocity levels and tuning corrections, the quick master's contour. Version 3: the brushes' level by
+# stroke, soft synthesized drum hits at their own velocity, `dyn` on every grid (036, 038). Earlier sessions keep their sound.
+ENGINE_VERSION = 3
 
 
 def init(name, genre, lead_mode="instrument", creative_model=None, root=None, title=None):

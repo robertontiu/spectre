@@ -69,7 +69,7 @@ Placement ([V S97] for the drums and bass, the rest hand-tuned): drums centre wi
 - **mix.jazz_swing_combo.R9** [judge] The static guard is not traded for the curve: where the premaster is under the target at 8-12.5 kHz in brush sections, the ledger records it as the guard's cost, and no mix move opens the guard's filters or raises a noise stem to close the gap. *Source:* [R S13]
 - **mix.jazz_swing_combo.R10** [guide] Leave the room quiet. If the clarity check says the room is masked, it is doing its job. *Source:* [R S12]
 - **mix.jazz_swing_combo.R11** [guide] If a section's level is wrong, ask Performance, Parts or Groove to play it differently before spending the level budget. *Source:* [R S7]
-- **mix.jazz_swing_combo.R12** [guide] Bring the comper up for its own solo by playing and by a small ride, 3-6 dB in all. *Source:* [R S58]
+- **mix.jazz_swing_combo.R12** [guide] Bring the comper up for its own solo by playing and by a small ride, 3-6 dB in all. Detail is skipped here, so the ride is written in mix.json: `"sections": {"<section>": {"auto": {"<track>": {"gain_db": 2.5}}}}`; past 3 dB it needs the name R6 asks for. *Source:* [R S58]
 - **mix.jazz_swing_combo.R13** [guide] When a low-mid EQ on the bass overfills the thin sections, halve it instead of removing it. *Source:* [R S7]
 - **mix.jazz_swing_combo.R14** [guide] Spread the band as on a stage, and wider than you first think: the control's narrow pans gave narrow mixes. *Source:* [R S13]
 - **mix.jazz_swing_combo.R15** [guide] Do not "fix" the hi-hat's early placement or any player's offset with a track delay. *Source:* [R S1]

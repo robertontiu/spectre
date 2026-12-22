@@ -132,7 +132,8 @@ PEDAL_CHARS = {"P": 0.82, "p": 0.45}
 
 
 class Hand:
-    def __init__(self, bpm, swing, seed):
+    def __init__(self, bpm, swing, seed, engine=1):
+        self.engine = int(engine or 1)  # the project's engine version (MANUAL "engine"): what it gates is read here
         self.bpm = bpm
         self.swing = swing
         self.beat = 60.0 / bpm
@@ -176,8 +177,13 @@ class Hand:
             v = v * (1 + self.rng.normal(0, j))
         dyn = tr.get("dyn")
         if dyn and pos16 is not None:
-            v *= dyn[int(pos16) % len(dyn)]
+            v *= dyn[int(pos16 + 1e-6) % len(dyn)]
         return float(np.clip(v, 0.03, 1.0))
+
+    def dyn_pos(self, pos16, grid, roll=False):
+        """The 16th position `dyn` reads for a drum hit: on engine 3 the 16th the hit falls in, whatever the string's
+        grid, rolls included; before that only a plain hit of a 16-step bar has one (038 G2)."""
+        return pos16 if self.engine >= 3 or (grid == 16 and not roll) else None
 
     # ---------------- drums
     def drum_events(self, steps, bars, t0, tr):
@@ -197,10 +203,10 @@ class Hand:
             if ch in VEL_CHARS or ch.isdigit():
                 v = VEL_CHARS.get(ch, (int(ch) / 9.0) if ch.isdigit() else 0.8)
                 t = self.step_time(pos16, swing, s8) if grid in (8, 16) else pos16 * self.six
-                ev.append(dict(t=t0 + self.humanize(t, tr), vel=self.vel(v, tr, pos16 if grid == 16 else None), ps=0.0))
+                ev.append(dict(t=t0 + self.humanize(t, tr), vel=self.vel(v, tr, self.dyn_pos(pos16, grid)), ps=0.0))
             elif ch in PEDAL_CHARS:
                 t = self.step_time(pos16, swing, s8) if grid in (8, 16) else pos16 * self.six
-                ev.append(dict(t=t0 + self.humanize(t, tr), vel=self.vel(PEDAL_CHARS[ch], tr, pos16 if grid == 16 else None),
+                ev.append(dict(t=t0 + self.humanize(t, tr), vel=self.vel(PEDAL_CHARS[ch], tr, self.dyn_pos(pos16, grid)),
                                ps=0.0, art="pedal"))
             elif ch.lower() in ROLL_CHARS:
                 k = ROLL_CHARS[ch.lower()]
@@ -211,7 +217,7 @@ class Hand:
                     vv = (0.45 + 0.5 * (j + 1) / k) if ramp else 0.72 - 0.08 * (j % 2)
                     ps = rp * j / max(k - 1, 1)
                     ev.append(dict(t=t0 + self.humanize(tt, {**tr, "humanize_ms": tr.get("humanize_ms", 4) * 0.4}),
-                                   vel=self.vel(vv, tr), ps=ps))
+                                   vel=self.vel(vv, tr, self.dyn_pos(pos16 + j * unit16 / k, grid, roll=True)), ps=ps))
             else:
                 raise ValueError(f"unknown step char '{ch}' in '{steps}'")
         return ev
