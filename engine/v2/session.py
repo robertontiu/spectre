@@ -731,10 +731,10 @@ def run_checks(sdir, unit, wf, layers, S, base, rep, audio=True):
                threshold=_jsonable(r.get("threshold")), items=r.get("items") or None,
                note=r.get("note"), version=r.get("version"), method=r.get("method"), secs=r.get("secs"),
                cached=r.get("cached") or None, **base)
-        if r["result"] == "fail":
+        if CK.blocks(r):
             rep["failures"].append(r["message"])
             rep.setdefault("failed_checks", []).append(r["id"])
-        elif r["result"] == "warn":
+        elif r["result"] in ("warn", "error"):
             rep["warnings"].append(r["message"])
     line = CK.changed_line(res)
     if line:

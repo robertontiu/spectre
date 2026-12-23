@@ -751,7 +751,10 @@ def run_ring(T, stems_render=True, tracks=None):
     flagged = [r for r in rows if r["flag"]]
     if stems_render and flagged and T.project is not None:
         try:
-            attrib = stem_energy_at(T, [r["hz"] for r in flagged], flagged, tfr, only=tracks)
+            # each tone's power per frame, where it stands out and no written note explains it (what flagged it)
+            tone = {r["hz"]: np.where((prom[r["k"]] >= RING_PROM) & ~note_frames(T, r["hz"], tfr, tracks, win=nfft / FSR),
+                                      L[r["k"]], 0.0) for r in flagged}
+            attrib = stem_energy_at(T, [r["hz"] for r in flagged], flagged, tfr, only=tracks, tone=tone)
             for r in flagged:
                 r["stems"] = attrib.get(r["hz"])
         except Exception as e:  # the attribution is a bonus; the measurement stands without it
@@ -850,16 +853,42 @@ def notes_on(T, hz, tol=0.35):
     return out
 
 
-def stem_energy_at(T, freqs, rows, tfr, only=None):
-    """Re-render a 4-bar window where the flagged tones are strongest and measure each stem's narrowband energy at
-    each frequency (+-1/6 semitone) against the mix's (with `only`: those stems, against their sum)."""
+def tone_window(T, row, tfr, power=None):
+    """The first bar (0-based) of the 4-bar window a tone is attributed in: of the 8-bar blocks it stands out in, the
+    half where its power per frame (`power`, over tfr) is highest on average; the middle block without `power` (039:
+    always the middle one, four bars where the ride that rang rested, so the rimshot was named)."""
+    bl = row.get("blocks_unexplained") or row["blocks"] or [T.nb // 2]
+    last = max(T.nb - 4, 0)
+    best = None
+    if power is not None:
+        for i in sorted({min(b + h, last) for b in bl for h in (0, 4)}):
+            m = (tfr >= T.edges[i]) & (tfr < T.edges[min(i + 4, T.nb)])
+            v = float(np.mean(power[m])) if m.any() else 0.0
+            if v > 0 and (best is None or v > best[0]):
+                best = (v, i)
+    return best[1] if best else int(np.clip(bl[len(bl) // 2] + 2, 0, last))
+
+
+def stem_energy_at(T, freqs, rows, tfr, only=None, tone=None):
+    """Re-render, for each flagged tone, the 4-bar window where it is strongest (tone_window; `tone`: {hz: its power
+    per frame of tfr}) and measure each stem's narrowband energy at its frequency (+-1/6 semitone) against the mix's
+    (with `only`: those stems, against their sum). Tones that share a window share its render."""
+    at = {}
+    for f, r in zip(freqs, rows):
+        at.setdefault(tone_window(T, r, tfr, (tone or {}).get(f)), []).append(f)
+    out = {}
+    for i, fs in at.items():
+        out.update(_stems_in_window(T, i, fs, only))
+    return out
+
+
+def _stems_in_window(T, i, freqs, only=None):
+    """stem_energy_at's render and measurement of the 4 bars from bar `i` (0-based)."""
     import studio as ST
     import librosa
     P = T.project
-    # the window: the 4 bars in the middle of the first flagged tone's span
-    bl = rows[0].get("blocks_unexplained") or rows[0]["blocks"] or [T.nb // 2]
-    i = int(np.clip(bl[len(bl) // 2] + 2, 0, T.nb - 4))
-    t0, t1 = T.edges[i], T.edges[i + 4]
+    j = min(i + 4, T.nb)
+    t0, t1 = T.edges[i], T.edges[j]
     stems = {}
     span = {}
     pre = 2 * 4 * 60.0 / P["bpm"]
@@ -891,7 +920,7 @@ def stem_energy_at(T, freqs, rows, tfr, only=None):
             v = spec(x).mean(1)[band].sum()
             lst.append((10 * np.log10(v / mxv + 1e-15), n))
         lst.sort(reverse=True)
-        out[f] = [f"{n} {db:+.1f} dB" for db, n in lst[:4] if db > -20] + [f"(bars {i + 1}-{i + 4})"]
+        out[f] = [f"{n} {db:+.1f} dB" for db, n in lst[:4] if db > -20] + [f"(bars {i + 1}-{j})"]
     return out
 
 

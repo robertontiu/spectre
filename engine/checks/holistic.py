@@ -2,8 +2,8 @@
 the snapshot step-begin took (sdir/.v2/snap/project, with the ledger beside it).
 
 Change records (holistic.general.R2, R9): each changed layer file carries them under `marks.changes`, a list of
-    {"layer": "<the layer the record sits in>", "item": "<check id | review item id | ruling id | ledger open item
-     text>", "what": "...", "before": <number>, "after": <number>, "lock": "<lock id the change is allowed to move>"
+    {"layer": "<the layer the record sits in>", "item": "<check id | ruling id | ledger open item text | the text of
+     an open item a review filed>", "what": "...", "before": <number>, "after": <number>, "lock": "<lock id the change is allowed to move>"
      (optional)}
 The `layer` key is explicit so a record read on its own (the review pack lists them all) says what it changed;
 `holistic.change_has_cause` fails a record without it or naming another layer than its file.
@@ -146,7 +146,7 @@ def change_budget(ctx, step, p):
 
 
 def pre_items(ctx):
-    """Item ids and texts that existed before the pass."""
+    """Item ids and texts that existed before the pass (the open items of the ledger and those reviews filed)."""
     from v2 import ledger as LG
     ids, texts = set(), []
     lp = os.path.join(snap_dir(ctx), "ledger.json")
@@ -159,6 +159,8 @@ def pre_items(ctx):
         if at and e.get("at") and e["at"] > at:
             continue
         k = e.get("kind")
+        if k == "review":
+            texts += [str(o) for o in e.get("open") or []]      # filed with its verdict (review --open, 041 G1)
         if k == "ruling" or (k in ("check", "review") and e.get("result") in ("fail", "warn")):
             if e.get("id"):
                 ids.add(str(e["id"]))
@@ -301,6 +303,8 @@ def _both_rendered(ctx):
 
 @check("holistic.no_regression")
 def no_regression(ctx, step, p):
+    """The earlier steps' checks on the layers before and after the pass: fails on a check that passed and now fails;
+    one that passed and now warns is listed and makes this a warn, never a fail (040)."""
     before = snap_layers(ctx)
     if before is None:
         return no_snap()
@@ -310,10 +314,16 @@ def no_regression(ctx, step, p):
     audio = _both_rendered(ctx)
     a = _run_set(ctx, before, ids, steps, audio)
     b = _after(ctx, steps, ids, audio)
-    bad = [f"{cid} ({st}): {a[k]} before, {b[k]} after" for k in a for cid, st in [k]
-           if a[k] == "pass" and b.get(k) == "fail"]
-    return R(len(bad), 0, fail=bool(bad), items=bad,
-             note=None if audio else "audio checks not compared (no render of the layers before or after)")
+    def moved(to):
+        return [f"{cid} ({st}): {a[(cid, st)]} before, {b[(cid, st)]} after" for cid, st in a
+                if a[(cid, st)] == "pass" and b.get((cid, st)) == to]
+    bad, warned, broke = moved("fail"), moved("warn"), moved("error")
+    note = [] if audio else ["audio checks not compared (no render of the layers before or after)"]
+    if warned:
+        note.append(f"{len(warned)} pass-to-warn: not counted, but the pass caused them (undo, or say why in Open items)")
+    if broke:
+        note.append("tool errors after, not compared: " + ", ".join(broke))
+    return R(len(bad), 0, fail=bool(bad), soft=bool(warned), items=bad + warned, note="; ".join(note) or None)
 
 
 @check("holistic.contour_delta", needs=("render",))

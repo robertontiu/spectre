@@ -109,13 +109,16 @@ def readout(meta, prev=None):
          + (f"; note: {meta['note']}" if meta.get("note") else "")]
     L += [x for x in meta.get("listen") or [] if not x.startswith("rendered ")]
     res = meta.get("results") or []
-    bad = [r for r in res if r["result"] in ("fail", "warn")]
+    bad = [r for r in res if r["result"] in ("fail", "warn", "error")]
     count = {}
     for r in res:
         count[r["result"]] = count.get(r["result"], 0) + 1
     if res:
-        L.append("checks: " + ", ".join(f"{count[k]} {k}" for k in ("pass", "fail", "warn", "skip", "off") if k in count))
+        L.append("checks: " + ", ".join(f"{count[k]} {k}" for k in ("pass", "fail", "warn", "error", "skip", "off") if k in count))
     for r in bad:
+        if r["result"] == "error":
+            L.append(f"  {r.get('message') or r['id']}")
+            continue
         L.append(f"  {r['result'].upper()} [{r.get('severity')}] {r.get('message') or r['id']}")
     if prev:
         moved = []
