@@ -67,10 +67,11 @@ Layers
         cut a v1 project.json into layer files (migration, tests); prints what it had to change
 
 The step agent's loop (engine/v2/loop.py)
-  try S [--section NAME ...] [--id CHECK ...] [--note TEXT] [--no-render] [--no-audio]
+  try S [--section NAME ...] [--id CHECK ...] [--all] [--note TEXT] [--no-render] [--no-audio]
         one iteration of the open step in one call: render (--section passed to render; whole when it has none) and
         the terse listen in one slot, then the open step's checks (unchanged ones are check-cache hits) and any
-        --id; prints ONE readout: the render id, the listen lines, the checks that are not pass, and what moved
+        --id (in the holistic step, or with --all, also those of every earlier unit that has passed: its worklist);
+        prints ONE readout: the render id, the listen lines, the checks that are not pass, and what moved
         since the run's previous try. The agent's layers, the note and the readout are kept in
         .v2/tries/<unit>/<n>/. Exit 1 when an error-level check fails
   tries S [--unit U] [--json]      the tries kept; --unit U --project N [-o DIR]: the whole project at try N, to render
@@ -105,9 +106,11 @@ The queue, the caps and the resolver (V2 7; engine/v2/queue.py, resolver.py, pac
                                    readout, the ledger's current blocks (`ledger show` has the history) and the locks
   review-pack S UNIT [--no-inline] [--json]  the reviewer's input pack (prompts/v2/reviewer.md, Sonnet): [judge] goals
                                    and the output, never the producer's reasoning
-  review S UNIT --verdict pass|fail [--item TEXT ...] [--model M] [--note] [--tokens-in/--tokens-out/--cost] [--out FILE]
+  review S UNIT --verdict pass|fail [--item TEXT ...] [--open TEXT ...] [--model M] [--note] [--tokens-in/--tokens-out/--cost] [--out FILE]
         record a verdict (scorecard `review`): a fail in round 1 queues a review fix, in round 2 its items become
-        open items and the track moves on. --out: then write the next brief to FILE (as `next --brief --out`)
+        open items and the track moves on. --open files an open item for later steps with either verdict (every
+        later pack and the holistic worklist carry it, and a holistic change record may name it). --out: then write the next
+        brief to FILE (as `next --brief --out`)
   resolve pack S [--inline] [--json]      the resolver's input pack (prompts/v2/resolver.md): only the involved units
   resolve apply S --ruling FILE.json [--model opus|fable]   apply the resolver's ruling (ledger, queue, log)
   holistic-pack S [--no-inline] [--json]  the holistic pass's pack (prompts/v2/holistic.md)
@@ -349,11 +352,12 @@ def cmd_check(a):
         for r in res:
             print(f"{r['result'].upper():<4}  [{r['severity']}] {r['message']}")
         sm = CK.summary(res)
-        print(f"{unit}: {sm['pass']} pass, {sm['fail']} fail, {sm['warn']} warn, {sm['skip']} skip, {sm['off']} off")
+        print(f"{unit}: {sm['pass']} pass, {sm['fail']} fail, {sm['warn']} warn, {sm['skip']} skip, {sm['off']} off"
+              + (f", {sm['error']} tool error(s)" if sm.get("error") else ""))
         line = CK.changed_line(res)
         if line:
             print(line)
-    return 1 if any(r["result"] == "fail" for r in res) else 0
+    return 1 if any(CK.blocks(r) for r in res) else 0
 
 
 def _checked_layers(sdir, unit):
@@ -435,15 +439,20 @@ def cmd_ledger(a):
     if a.block:
         with open(a.block) as f:
             src = json.load(f)
+        if not isinstance(src, dict):
+            raise LG.LedgerError(f"{a.block}: a block file is an object with decisions, locked, open, render")
+        src["locked"] = LG.lock_specs(src.get("locked"))
+        given = {k: k in src for k in LG.SHAPE}
+        given["version"] = "version" in (src.get("render") or {})
     else:
         # an empty value ("") gives a field and leaves it empty: how `replace` clears one
         src = {"decisions": [x for x in a.decision or [] if x], "locked": [LG.parse_lock(x) for x in a.lock or [] if x],
                "open": [x for x in a.open or [] if x],
                "render": {"version": None if a.render in (None, "none", "-") else a.render, "readout": a.readout or ""}}
+        given = {"decisions": bool(a.decision), "locked": bool(a.lock), "open": bool(a.open),
+                 "render": bool(a.render or a.readout), "version": bool(a.render)}
     if own or prev:   # a field not given is kept (037: a replace with --open alone dropped the decisions and locks)
-        src = LG.carry_over(own or prev, src, given={"decisions": bool(a.decision or a.block), "locked": bool(a.lock or a.block),
-                                              "open": bool(a.open or a.block),
-                                              "render": bool(a.render or a.readout or a.block)})
+        src = LG.carry_over(own or prev, src, given=given)
     if cur:
         if a.ruling:
             raise SS.SessionError("a ruling is added between steps, not inside one")
@@ -751,7 +760,7 @@ def cmd_retro_apply(a):
 
 
 def cmd_review(a):
-    r = QU.record_review(_sess(a), a.unit, a.verdict, items=a.item or (), model=a.model, note=a.note,
+    r = QU.record_review(_sess(a), a.unit, a.verdict, items=a.item or (), opens=a.open or (), model=a.model, note=a.note,
                          tokens_in=a.tokens_in, tokens_out=a.tokens_out, cost_usd=a.cost)
     print(f"review {r['unit']} round {r['round']}: {r['verdict']} -> {r['action']}")
     for o in r["open_items"]:
@@ -1082,6 +1091,19 @@ def _provisional(a, sdir, cur, wf):
     return pv, layers, (None if a.no_render else PV.project_file(sdir, layers, wf))
 
 
+def _try_steps(st, cur, wf, every=False):
+    """The steps whose checks a try runs: the open unit's, and in the holistic step (or with --all) those of every
+    other unit that has passed, the holistic pass and Master aside (039 G12: the holistic agent re-ran them unit by unit to build its
+    worklist). The unit's own come first: a check two of them list runs at the open unit's settings."""
+    steps = list(cur["steps"])
+    if every or "holistic" in steps:
+        done = SS.passed_units(st)
+        for u in W.units(wf):
+            if u["id"] in done and u["id"] != cur["unit"] and not {"holistic", "master"} & set(u["steps"]):
+                steps += [s for s in [*u["steps"], u["id"]] if s not in steps]
+    return steps
+
+
 def cmd_try(a):
     """One iteration of a step agent: render (or --no-render), terse listen, the open step's checks (cached when
     their inputs did not change) plus --id, one compact readout; the agent's layers are kept as try n. When the
@@ -1114,12 +1136,13 @@ def cmd_try(a):
             print(f"try: the render or listen failed (exit {rc}); nothing recorded. Its last lines:\n{tail}")
             return rc
     lk = {"layers": layers} if pv else {}
+    steps = _try_steps(st, cur, wf, getattr(a, "all", False))
     with TM.timed(sdir, "cmd", cmd="try-checks"):
-        res = CK.run_unit(sdir, cur["unit"], steps=list(cur["steps"]), audio=not a.no_audio, wf=wf,
+        res = CK.run_unit(sdir, cur["unit"], steps=steps, audio=not a.no_audio, wf=wf,
                           genre=wf.get("genre"), **lk)
         extra = [i for i in a.id or [] if i not in {r["id"] for r in res}]
         if extra:
-            res += CK.run_unit(sdir, cur["unit"], steps=list(cur["steps"]), ids=extra, audio=not a.no_audio, wf=wf,
+            res += CK.run_unit(sdir, cur["unit"], steps=steps, ids=extra, audio=not a.no_audio, wf=wf,
                                genre=wf.get("genre"), **lk)
     meta = LP.record_try(sdir, cur, note=a.note, render=rid, results=res, log_text=out, sections=secs,
                          listen_lines=same["listen"] if same else LP.parse_listen(out), project=digest,
@@ -1129,11 +1152,13 @@ def cmd_try(a):
         PV.keep_with_try(sdir, cur["unit"], meta["n"], pv)
         print(PV.line(pv))
     print(meta["readout"])
+    if len(steps) > len(cur["steps"]):
+        print(f"(checks of {cur['unit']} and of the passed steps {', '.join(steps[len(cur['steps']):])})")
     line = CK.changed_line(res)
     if line:
         print(line)
     print(f"(try {meta['n']} kept: {os.path.relpath(os.path.join(LP.tries_dir(sdir, cur['unit']), str(meta['n'])))})")
-    return 1 if any(r["result"] == "fail" for r in res) else 0
+    return 1 if any(CK.blocks(r) for r in res) else 0
 
 
 def cmd_tries(a):
@@ -1438,6 +1463,8 @@ def main(argv=None):
     p.add_argument("unit")
     p.add_argument("--verdict", required=True, choices=("pass", "fail"))
     p.add_argument("--item", action="append", help="a failed goal, citing its rule id (repeat)")
+    p.add_argument("--open", action="append", help="an open item for later steps, with a pass or a fail: a "
+                   "cross-layer problem that is not this unit's fail (repeat)")
     p.add_argument("--model")
     p.add_argument("--note")
     p.add_argument("--tokens-in", type=int)
@@ -1524,6 +1551,8 @@ def main(argv=None):
     p.add_argument("--section", action="append", help="render only this section (repeat; a full render when the "
                                                        "render command has no --section)")
     p.add_argument("--id", action="append", help="also run this check id (repeat)")
+    p.add_argument("--all", action="store_true", help="also the checks of every other unit that has passed, except "
+                   "the holistic pass and Master (the holistic step always runs them)")
     p.add_argument("--note", help="what this try changed, one line (kept with the try)")
     p.add_argument("--no-render", action="store_true", help="checks only, on the latest render")
     p.add_argument("--force", action="store_true", help="render even when nothing changed since the latest try")

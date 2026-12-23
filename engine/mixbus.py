@@ -84,13 +84,16 @@ def _gm(r):
 def role_eq(genre, role, spec=None):
     """The EQ preset of `role` in `genre`'s map as an fx list. spec: "auto" or a dict of overrides: `hp` (Hz, or null
     for none), `lp`, `cut_db` (default -3 in carving genres, -1.5 in the acoustic ones), `own_db` (+1.5; 0 in the
-    acoustic ones), `slope` (12), `genre`, `role`. Returns [] when the map has no such role."""
+    acoustic ones), `slope` (12), `genre`, `role`. Returns [] when the map has no such role, or when its row is
+    `check_only` (the clarity check reads it; the preset stays off, so tracks made before the row sound the same)."""
     spec = spec if isinstance(spec, dict) else {}
     m = load_map(spec.get("genre", genre))
     role = spec.get("role", role)
     if m is None or role not in m["roles"]:
         return []
     row = m["roles"][role]
+    if row.get("check_only"):
+        return []
     light = m.get("tolerance_db", 6) > 6       # joc, caroling, Latin pop, chamber: orchestration first, light moves
     cut_db = float(spec.get("cut_db", -1.5 if light else -3.0))
     own_db = float(spec.get("own_db", 0.0 if light else 1.5))

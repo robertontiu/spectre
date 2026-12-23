@@ -10,7 +10,7 @@ State: sessions/NNN/queue.json (next to v2.json; v2.json stays the session modul
    "resolver": null | {"id": "R1", "trigger": "cycle"|"per_edge"|"budget", "detail": "...", "involved": [units],
                        "requests": [ids], "status": "pending"},
    "barred":   [units],              units without enqueue rights for the rest of the track's run (V2 7.3)
-   "open_items": [{"unit", "text", "source": "review"|"ruling"|"refused"|"hard_cap", "ref"}],
+   "open_items": [{"unit", "text", "source": "review"|"review_note"|"ruling"|"refused"|"hard_cap", "ref"}],
    "rulings":  [RULING, ...],        (engine/v2/resolver.py)
    "invalidation": [{"after": unit | "complete", "run": n, "checked": {unit: [failed ids]}, "queued": [units],
                      "earlier": true (Form's re-check of earlier units) | "gate": true (the completion gate)}],
@@ -746,9 +746,12 @@ def sync(sdir):
 # ---------------------------------------------------------------- review rounds
 
 def record_review(sdir, unit, verdict, items=(), model=None, note=None, tokens_in=None, tokens_out=None,
-                  cost_usd=None):
-    """A reviewer verdict (V2 3.3). verdict: pass | fail (with items). Returns {"action": "pass" | "retry" |
-    "move_on", "round", "open_items"}."""
+                  cost_usd=None, opens=()):
+    """A reviewer verdict (V2 3.3). verdict: pass | fail (with items). `opens`: open items for later steps, with
+    either verdict (a cross-layer problem the reviewer saw that is not this unit's fail): they go into the queue's
+    open items (source `review_note`), which every later pack and the holistic worklist carry, and into the scorecard
+    entry (`open`), which makes them a valid cause of a holistic change record (041 G1). Returns {"action": "pass" |
+    "retry" | "move_on", "round", "open_items"}."""
     st, wf = _ctx(sdir)
     Q = sync(sdir)
     unit = _unit(wf, unit)
@@ -757,13 +760,14 @@ def record_review(sdir, unit, verdict, items=(), model=None, note=None, tokens_i
         raise QueueError(f"no review is pending for '{unit}' (tools/v2.py next says what runs now)")
     if verdict not in ("pass", "fail"):
         raise QueueError("verdict is pass or fail")
-    items = [x for x in items if x]
+    items, opens = [x for x in items if x], [x.strip() for x in opens or () if x and x.strip()]
     if verdict == "fail" and not items:
         raise QueueError("a fail names its items (--item, one per failed goal, citing the rule id)")
     rounds = LIB.lib()["review_rounds"]
     mdl = model or W.model_for(wf, unit, role="reviewer")
     _sc(sdir, kind="review", unit=unit, step=unit, model=mdl, role="reviewer", round=rv["round"], result=verdict,
-        items=items or None, note=note, tokens_in=tokens_in, tokens_out=tokens_out, cost_usd=cost_usd)
+        items=items or None, open=opens or None, note=note, tokens_in=tokens_in, tokens_out=tokens_out,
+        cost_usd=cost_usd)
     rv["pending"] = False
     rv["last"] = {"verdict": verdict, "items": items, "model": mdl, "at": _now()}
     out = {"unit": unit, "round": rv["round"], "verdict": verdict, "open_items": []}
@@ -783,6 +787,9 @@ def record_review(sdir, unit, verdict, items=(), model=None, note=None, tokens_i
         for x in items:
             out["open_items"].append(add_open_item(Q, unit, x, "review", why))
         out["action"] = "move_on"
+    have = {o["text"] for o in Q["open_items"]}
+    for x in [x for x in dict.fromkeys(opens) if x not in have]:
+        out["open_items"].append(add_open_item(Q, unit, x, "review_note", f"round{rv['round']}"))
     save(sdir, Q)
     return out
 

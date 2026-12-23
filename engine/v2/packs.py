@@ -294,6 +294,20 @@ def _why(Q, unit, st):
 
 # ---------------------------------------------------------------- step agent
 
+def open_items_forward(sdir, st, Q):
+    """The open items a pack hands forward: the queue's, then those of the ledger's current blocks (source `ledger #n`)
+    that the queue does not already hold (041 G2: the section said `none` while block #12 had one)."""
+    out = list(Q["open_items"])
+    have = {str(o.get("text")) for o in out}
+    L = LG.load(os.path.join(sdir, "ledger.json"))
+    for b in current_blocks(L, st):
+        for t in b.get("open") or []:
+            if str(t) not in have:
+                have.add(str(t))
+                out.append({"unit": b.get("unit"), "text": t, "source": f"ledger #{b.get('n')}"})
+    return out
+
+
 def step_pack(sdir, unit, inline=False):
     st, wf = _ctx(sdir)
     unit = QU._unit(wf, unit)
@@ -309,7 +323,7 @@ def step_pack(sdir, unit, inline=False):
             "ledger": ledger_current_text(sdir, st), "locks": locks_in_force(sdir),
             "own_layers": own_layers(sdir, LIB.layers() if u["layers"] == "all" else u["layers"]),
             "readout": render_readout(sdir, unit),
-            "open_items": [o for o in Q["open_items"]],
+            "open_items": open_items_forward(sdir, st, Q),
             "why": _why(Q, unit, st), "may_enqueue": ok, "enqueue_note": why_not, "port": port_info(sdir, st, unit, u),
             "round": QU.next_review_round(Q, unit), "rounds": LIB.lib()["review_rounds"],
             "journal": os.path.join(_rel(sdir), "journal.md"),
@@ -506,8 +520,8 @@ def pre_holistic(sdir, st):
 def holistic_review(sdir, layers, st):
     """For the holistic reviewer (docs/steps/review/holistic.md): `diff` {layer: [(pointer, hunk)]} of the layers
     against the state before the pass (R7-R9), `diff_from` where that state came from, and `worklist` (R10) from
-    the scorecard before the pass: the failed review items, the checks whose latest result failed or warned, the
-    rulings, and the open items of the ledger's current blocks."""
+    the scorecard before the pass: the failed review items, the open items reviews filed (`review --open`), the
+    checks whose latest result failed or warned, the rulings, and the open items of the ledger's current blocks."""
     d, began = pre_holistic(sdir, st)
     diff = {}
     if d:
@@ -528,6 +542,8 @@ def holistic_review(sdir, layers, st):
               if not began or (b.get("at") or "") < began for o in b.get("open") or []]
     wl = {"review_items": [f"{e.get('unit')} round {e.get('round')}: {i}" for e in pre
                            if e.get("kind") == "review" and e.get("result") == "fail" for i in e.get("items") or []],
+          "review_open": [f"{e.get('unit')} round {e.get('round')}: {i}" for e in pre
+                          if e.get("kind") == "review" for i in e.get("open") or []],
           "checks": [f"{k} ({e.get('unit') or e.get('step')}): {e['result']}" + (f" {_short(e['value'], 60)}"
                      if e.get("value") is not None else "") for k, e in last.items()
                      if e.get("result") in ("fail", "warn")],
@@ -658,7 +674,8 @@ def review_md(p, inline=True):
             L.append("- no layer changed")
         wl = p["worklist"]
         L += ["", "## The worklist before the pass (scorecard and ledger, for R10)", ""]
-        for k, title in (("review_items", "Failed review items"), ("checks", "Checks whose latest result failed or "
+        for k, title in (("review_items", "Failed review items"), ("review_open", "Open items reviews filed"),
+                         ("checks", "Checks whose latest result failed or "
                           "warned"), ("rulings", "Rulings"), ("ledger_open", "Ledger open items")):
             L += [f"{title}:"] + ([f"- {x}" for x in wl[k]] or ["- none"])
     L += ["", "## The output: the unit's layers", ""] if p["output"] else []
@@ -740,11 +757,8 @@ def resolver_md(p, inline=False):
 # ---------------------------------------------------------------- holistic
 
 def holistic_pack(sdir, inline=False):
-    st, wf = _ctx(sdir)
-    Q = QU.sync(sdir)
     p = step_pack(sdir, "holistic")
     p["role"] = "holistic"
-    p["open_items"] = Q["open_items"]
     p["may_enqueue"] = False
     p["enqueue_note"] = "the holistic pass has no enqueue privilege (docs/steps/holistic.md)"
     return p

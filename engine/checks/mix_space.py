@@ -617,16 +617,23 @@ def shared_bus_gr(ctx, buses):
     return sh["v"] if sh and sh["buses"] == sorted(set(buses)) else None
 
 
-def capture_nl(ctx, nl, post_types):
+VOICE_NL = ("sax",)      # instruments whose own saturation capture_nl measures: the sax's growl (sax.py, OS.tanh_gain)
+
+
+def capture_nl(ctx, nl, post_types, voice_k=32):
     """A window render of the loudest section with studio.apply_fx and the amps wrapped: the input of every chain
     holding a `nl` stage (by owner) and of every amp in `post_types` (by track). -> (P, a0, a1, chains, amps)
     The same render measures the compressor buses' gain reduction for mix.bus_compression (gr_buses, split_comp, as
     genre_popscore.bus_gr's own window render does) and keeps it on the Ctx (shared_bus_gr): one window render for
-    both checks (031 retro G25)."""
+    both checks (031 retro G25). `amps` also holds each track whose voice saturates inside its own instrument
+    (VOICE_NL: a growled sax, 041 G5), as (type, {}, its output, the track's fx, its output with the shapers at
+    `voice_k`): the voice is played a second time from the same notes and seed, so the two differ only there."""
     import json
     import clarity as CL
     import studio as ST
     import instruments as I
+    import oversample as OS
+    import sax as SX
     P = json.load(open(ctx.render["project"]))
     meta = ctx.meta()
     lv = CL.section_levels(meta)
@@ -661,17 +668,36 @@ def capture_nl(ctx, nl, post_types):
             amps[cur["t"] or typ] = (typ, dict(p or {}), np.array(x, np.float32), cur.get("fx") or [])
             return fn(p, x)
         return w
+    o_sax, o_tg = SX.sax_line, OS.tanh_gain
+
+    def sax_w(p, notes, total_n):
+        hit = []
+
+        def tg(*a, **kw):
+            hit.append(1)
+            return o_tg(*a, **kw)
+        OS.tanh_gain = tg
+        try:
+            y = o_sax(p, notes, total_n)
+        finally:
+            OS.tanh_gain = o_tg
+        if hit:                                                         # a note of the window growls
+            with OS.oversampling(voice_k):
+                ref = o_sax(p, notes, total_n)
+            amps[cur["t"] or "sax"] = ("sax", {}, np.array(y, np.float32), cur.get("fx") or [],
+                                       np.array(ref, np.float32))
+        return y
     if os.environ.get("SPECTRE_CHECKS_NO_WAIT") != "1":                 # a render plus 8x stages: wait for a slot
         subprocess.run(["bash", os.path.join(REPO, "tools", "remix", "waitfree.sh"), "render"], check=False,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    ST.apply_fx, ST.render_track = fx_w, rt_w
+    ST.apply_fx, ST.render_track, SX.sax_line = fx_w, rt_w, sax_w
     for typ in post_types:
         if typ in o_post:
             I.POST[typ] = post_w(typ)
     try:
         A.ctx_quiet(lambda: ST.render(P, window=(t0, t1), pre_roll=pre))
     finally:
-        ST.apply_fx, ST.render_track = o_fx, o_rt
+        ST.apply_fx, ST.render_track, SX.sax_line = o_fx, o_rt, o_sax
         I.POST.clear()
         I.POST.update(o_post)
     if gb and isinstance(getattr(ctx, "c", None), dict):
@@ -683,7 +709,8 @@ def capture_nl(ctx, nl, post_types):
 
 @check("mix.aliasing", needs=("render",))
 def aliasing(ctx, step, p):
-    """max_nmr_db: every nonlinear stage (`nl_types` fx in a track's or bus's chain; the amps of `post_types`) on
+    """max_nmr_db: every nonlinear stage (`nl_types` fx in a track's or bus's chain; the amps of `post_types`; the
+    sax's growl, VOICE_NL. Shapers inside other instruments, such as acid's or bass's, are not measured) on
     its own input in a window render of the loudest section, as the engine runs it (oversampled, engine/oversample.py)
     against the same stage with its shapers `oversample` times faster: the difference is the aliasing the engine still
     lets through, judged as an A-weighted noise-to-mask ratio."""
@@ -695,7 +722,7 @@ def aliasing(ctx, step, p):
 
     def f():
         import instruments as I
-        P, sec, a0, a1, chains, amps = capture_nl(ctx, nl, posts)
+        P, sec, a0, a1, chains, amps = capture_nl(ctx, nl, posts, **({"voice_k": k} if k != 32 else {}))
         out = {}
         for owner, (x, fx) in chains.items():
             a, b = stage_memo(ctx, ["chain", owner, P["bpm"], k], x, nl, fx,
@@ -704,8 +731,8 @@ def aliasing(ctx, step, p):
             r = nmr(b[..., a0:a1], a[..., a0:a1], p.get("spl", 75))
             if r:
                 out[owner] = r
-        for t, (typ, q, x, tfx) in amps.items():
-            a, b = stage_memo(ctx, ["amp", t, typ, q, k], x, (), [],
+        for t, (typ, q, x, tfx, *ref) in amps.items():
+            a, b = (x, ref[0]) if ref else stage_memo(ctx, ["amp", t, typ, q, k], x, (), [],
                               lambda x_, _pre: post_pair(I.POST[typ], q, x_, k), None)
             a, b = (y if y.ndim == 2 else np.stack([y, y]) for y in (a, b))
             if not any((f_ or {}).get("type") in nl for f_ in tfx):     # the track's own linear chain after the amp
@@ -714,19 +741,19 @@ def aliasing(ctx, step, p):
                 a, b = (ST.apply_fx(y.astype(np.float32), lin, P["bpm"], owner=t) for y in (a, b))
             r = nmr(b[..., a0:a1], a[..., a0:a1], p.get("spl", 75))
             if r:
-                out[f"{t} ({typ} amp)"] = r
+                out[f"{t} ({typ} {'growl' if ref else 'amp'})"] = r
         return sec, out
 
     def g():  # the whole result per what the capture reads (nl_inputs; render_memo), each stage per its input
         from . import cache as CC   # (stage_memo)
-        ins = nl_inputs(ctx, nl, posts) if CC.enabled() and ctx.sdir else None
+        ins = nl_inputs(ctx, nl, [*posts, *VOICE_NL]) if CC.enabled() and ctx.sdir else None
         if ins is None:                                # not narrowed: the project file and the window
             s = A.window_section(ctx)
             ins = [CC.file_digest(ctx.render["project"]), s["start"], s["end"]]
         return CC.render_memo(ctx, "aliasing", [ins, sorted(nl), list(posts), k, p.get("spl", 75)], f)
     sec, out = ctx._once(("aliasing", tuple(sorted(nl)), tuple(posts), k, p.get("spl", 75)), g)
     if not out:
-        return na("no nonlinear stage sounds in the loudest section")
+        return na("no nonlinear stage it measures (drive, sat, an amp, a sax's growl) sounds in the loudest section")
     val = {o: {"nmr_db": rnd(v[0], 1), "p90_db": rnd(v[1], 1)} for o, v in out.items()}
     bad = [f"{o}: aliasing {v[0]:+.1f} dB ANMR (p90 {v[1]:+.1f}; at most {lim:+g}): run the stage on a quieter or "
            "darker input, or ask engineering for a higher oversampling factor (engine/oversample.py)"

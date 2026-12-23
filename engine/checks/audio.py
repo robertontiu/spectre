@@ -905,7 +905,7 @@ def lead_level(ctx, step, p):
     render's K-weighted envelopes (`range_by_kind` {kind: [lo, hi]} by the section's form kind, `range_db` for the
     kinds it does not name; `range_for: "voice"`: only when the lead is a voice). comp_range_db: the lead against
     the comper (the chord tracks that are not the lead), RMS of the stems, in the sections where both sound and the
-    form does not give the section to a soloist."""
+    form does not give the section to a soloist. Each level is compared as it is shown, to 0.1 dB."""
     rng, crng, byk = p.get("range_db"), p.get("comp_range_db"), p.get("range_by_kind")
     if rng is None and crng is None and not byk:
         return skip("needs a genre threshold (checks.json mix.lead_level range_db, range_by_kind or comp_range_db)")
@@ -939,8 +939,8 @@ def lead_level(ctx, step, p):
         if r is not None and kp is not None:
             xl, yl = gated_lufs(kp[0], kp[2], a, b), gated_lufs(kp[1], kp[2], a, b)
             if xl is not None and yl is not None:
-                d = xl - yl
-                val[name] = rnd(d, 1)
+                d = rnd(xl - yl, 1)   # judged as shown: +10.0 is not over 10 (041 G4)
+                val[name] = d
                 judged.add(tuple(r))
                 if not r[0] <= d <= r[1]:
                     bad.append(f"{name} ({sec_kind(ctx, name)}): {d:+.1f} LU over the rest (range {r[0]:+g} to "
@@ -948,16 +948,16 @@ def lead_level(ctx, step, p):
         elif r is not None:
             y = env_db(oe, hop, a, b)
             if y is not None:
-                d = x - y
-                val[name] = rnd(d, 1)
+                d = rnd(x - y, 1)
+                val[name] = d
                 judged.add(tuple(r))
                 if not r[0] <= d <= r[1]:
                     bad.append(f"{name}: {d:+.1f} dB over the rest")
         if crng is not None and ce is not None and section_soloists(ctx, name) is None:
             y = env_db(ce, hop, a, b)
             if y is not None and y > -90:
-                d = x - y
-                val[f"{name} vs comp"] = rnd(d, 1)
+                d = rnd(x - y, 1)
+                val[f"{name} vs comp"] = d
                 if not crng[0] <= d <= crng[1]:
                     bad.append(f"{name}: {d:+.1f} dB over the comp ({', '.join(comp)})")
     if rest_on:

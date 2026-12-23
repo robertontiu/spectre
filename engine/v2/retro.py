@@ -127,8 +127,8 @@ def incidents(sdir, st=None):
                         "items": e.get("items"), "note": e.get("note"), "at": e.get("at")})
         elif k == "step" and r in ("fail", "aborted", "handed_off"):
             out.append({"kind": f"step_{r}", "unit": e.get("unit"), "round": e.get("round"), "at": e.get("at")})
-        elif k in ("check", "ownership", "ledger") and r == "fail":
-            out.append({"kind": "check_fail", "unit": e.get("unit"), "id": e.get("id"), "value": e.get("value"),
+        elif k in ("check", "ownership", "ledger") and r in ("fail", "error"):
+            out.append({"kind": "check_fail" if r == "fail" else "tool_error", "unit": e.get("unit"), "id": e.get("id"), "value": e.get("value"),
                         "threshold": e.get("threshold"), "items": e.get("items"), "at": e.get("at")})
         elif k == "ruling":
             out.append({"kind": "ruling", "id": e.get("id"), "note": e.get("note"), "at": e.get("at")})
