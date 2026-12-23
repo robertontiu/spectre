@@ -1614,16 +1614,17 @@ def noise_bed(ctx, step, p):
             by = {k: v for k, v in by.items() if v is not None}
             if by and max(by, key=by.get) in tap:
                 bad.append(f"{s['name']}: the tap is the loudest stem")
-    note = None
+    note, over = None, []
     if p.get("max_top_share") is not None and near:
         sec = near[2]
         sh = top_share(ctx, drum_tracks(ctx, {"sweep", "tap", "hat"}), sec)
         measured = True
         val["top_share"] = {t: rnd(v, 2) for t, v in sh.items()}
         note = f"share of frames loudest above 3 kHz: measured in {sec['name']}, where the brushes are nearest the lead"
-        bad += [f"{sec['name']}: {t} is the loudest stem above 3 kHz in {v:.0%} of the frames" for t, v in sh.items()
+        over = [f"{sec['name']}: {t} is the loudest stem above 3 kHz in {v:.0%} of the frames" for t, v in sh.items()
                 if v > p["max_top_share"]]
     if not measured:
         return skip("the brushes never sound with the lead in this render")
-    return R(val, {"min_db_under": p["min_db_under"], "max_top_share": p.get("max_top_share")}, fail=bool(bad),
-             items=bad, note=note)
+    # the share alone only warns: its line is hand-tuned, and 036-038, approved by ear, measure 38-79%
+    return R(val, {"min_db_under": p["min_db_under"], "max_top_share": p.get("max_top_share")}, fail=bool(bad + over),
+             soft=bool(over and not bad), items=bad + over, note=note)

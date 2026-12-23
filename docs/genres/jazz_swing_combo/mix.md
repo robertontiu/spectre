@@ -107,7 +107,7 @@ Placement ([V S97] for the drums and bass, the rest hand-tuned): drums centre wi
 | `mix.bus_comp` (new) | sidechain routings between tracks; mix bus compressor ratio and largest gain reduction | none; at most 2:1; at most 4 dB; error | [V S57]; [V S98] | R1 |
 | `mix.space_count` (new) | number of returns; which tracks send to the room | at most 2; every instrument except a voice; warn | [R S1]| R2 |
 | `mix.returns_filtered` | return high-pass and low-pass | at least 200 Hz; a low-pass present; warn | [V S57]; [V S98] | R2, shared R10 |
-| `clarity.noise_bed` | see [palette.md](palette.md), per section; plus: the tap is not the loudest stem | at least 12 dB; at most 30%; error | [R S12]| R3 |
+| `clarity.noise_bed` | see [palette.md](palette.md), per section; plus: the tap is not the loudest stem | at least 12 dB; error; at most 30%: warn | [R S12]| R3 |
 | `mix.lead_level` | lead stem minus comp stem; voice lead minus the sum of the rest | 6-10 dB; +1 to +3 dB; warn | [B S100]; [R S19; hand-tuned]| R4, shared R7 |
 | `clarity.kick_under_bass` | kick stem against bass stem at 40-120 Hz, every section | at least 6 dB under; warn | [R S1]; hand-tuned | R5 |
 | `mix.level_budget` (new) | per track and section: change of track gain plus section automation against the mix's starting balance | at most 3 dB unless named; error | the control brief; [R S13]| R6 |

@@ -231,6 +231,7 @@ def test_041_g6_a_kit_without_brushes_is_not_applicable():
 def test_041_g6_a_sweep_on_top_above_3_khz_fails_the_share(monkeypatch):
     r, seen = _bed(True, monkeypatch, 0.5)
     assert r["fail"] and "sweep is the loudest stem above 3 kHz in 50%" in r["items"][0], r
+    assert r["soft"], "the share alone warns (a hand-tuned line; 036-038 were approved by ear above it)"
     assert seen == ["b"] and r["note"].count("measured in b"), r         # where the brushes are nearest the lead
     r, _ = _bed(True, monkeypatch, 0.2)
     assert not r["fail"] and r["value"]["top_share"]["sweep"] == 0.2, r
