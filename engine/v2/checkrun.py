@@ -24,9 +24,10 @@ Built-in checks (always run; they need no registry):
   v2.lock_released     a lock this unit set was released by a queued request (step-end --allow) and the value
                        changed: the unit's decision no longer holds as written
 
-  unit_checks(sdir, unit, wf=None, invalidation=False, audio=True)
+  unit_checks(sdir, unit, wf=None, invalidation=False, audio=True, ids=None)
                                     {"unit", "registry": "used" | "absent" | "error: ...", "results", "failed"};
-                                    audio=False skips the checks that need a render (the port has none)
+                                    audio=False skips the checks that need a render (the port has none); ids: only
+                                    these registry checks
 """
 import importlib
 import json
@@ -62,7 +63,7 @@ def _norm(r):
             "value": getattr(r, "value", None), "threshold": getattr(r, "threshold", None)}
 
 
-def _registry_results(sdir, unit, steps, layers, audio=True, errors_only=False):
+def _registry_results(sdir, unit, steps, layers, audio=True, errors_only=False, ids=None):
     mod = _registry()
     if mod is None:
         return "absent", []
@@ -72,7 +73,7 @@ def _registry_results(sdir, unit, steps, layers, audio=True, errors_only=False):
             try:
                 try:
                     out = fn(sdir, unit, steps=steps, layers=layers, **({} if audio else {"audio": False}),
-                             **({"errors_only": True} if errors_only else {}))
+                             **({"errors_only": True} if errors_only else {}), **({"ids": list(ids)} if ids else {}))
                 except TypeError:
                     out = fn(sdir, unit)
             except Exception as e:  # reported in the pack and the queue record, built-ins still run
@@ -127,13 +128,13 @@ OWN_DIFF = ("holistic.change_budget", "holistic.change_has_cause", "holistic.no_
             "holistic.contour_delta", "holistic.open_items")
 
 
-def unit_checks(sdir, unit, wf=None, invalidation=False, audio=True):
+def unit_checks(sdir, unit, wf=None, invalidation=False, audio=True, ids=None):
     from . import session as SS  # late: session imports nothing from here
     wf = wf or SS.workflow_of(SS.load_state(sdir))
     u = W.unit(wf, unit)
     layers = LY.read_layers(os.path.join(sdir, "project"))
     reg, res = _registry_results(sdir, unit, u["steps"], layers, **({} if audio else {"audio": False}),
-                                 errors_only=invalidation)  # invalidation acts on fails only: warns are not measured
+                                 errors_only=invalidation, **({"ids": ids} if ids else {}))  # invalidation acts on fails only: warns are not measured
     res = res + builtin(sdir, unit, wf, layers)
     if invalidation:
         res = [r for r in res if r["id"] not in OWN_DIFF]

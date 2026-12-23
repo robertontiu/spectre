@@ -716,6 +716,23 @@
    "what": "Spearman of declared energy vs section loudness; loudest minus quietest (on the premaster; at the master step on the release master once it exists)",
    "primary": "rho"
   },
+  "form.near_twins": {
+   "steps": [
+    "form",
+    "mix"
+   ],
+   "severity": "warn",
+   "params": {
+    "band_db": 0.8,
+    "lufs": 0.8,
+    "onsets_per_s": 0.5
+   },
+   "source": "hand-tuned: the limits of the ear's 'sounds almost identical' line (engine/ear.py TWINS)",
+   "rules": [
+    "form.general.R21"
+   ],
+   "what": "two sections in a row that sound almost identical and are not declared a repeat"
+  },
   "seams.unprepared_swap": {
    "steps": [
     "form",

@@ -18,6 +18,18 @@ def report(ctx):
     return rep, None
 
 
+NO_MASTER = ("no master report", "no master render")   # how the notes of the checks that wait for a master begin
+RUN_MASTER = "not run yet: tools/v2.py master"
+
+
+def not_mastered_yet(results):
+    """A master step's `try` runs before the master: a check that failed or warned only because this render has no
+    master report has measured nothing, so it is listed as skipped, not run yet (040 G12). step-end keeps the fail."""
+    return [dict(r, result="skip", note=RUN_MASTER, message=f"{r['id']}: {RUN_MASTER}")
+            if r.get("result") in ("fail", "warn") and r.get("value") is None and
+            str(r.get("note") or "").startswith(NO_MASTER) else r for r in results]
+
+
 def out(rep, k):
     return (rep.get("out") or {}).get(k)
 

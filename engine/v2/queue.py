@@ -13,7 +13,9 @@ State: sessions/NNN/queue.json (next to v2.json; v2.json stays the session modul
    "open_items": [{"unit", "text", "source": "review"|"review_note"|"ruling"|"refused"|"hard_cap", "ref"}],
    "rulings":  [RULING, ...],        (engine/v2/resolver.py)
    "invalidation": [{"after": unit | "complete", "run": n, "checked": {unit: [failed ids]}, "queued": [units],
-                     "earlier": true (Form's re-check of earlier units) | "gate": true (the completion gate)}],
+                     "earlier": true (Form's re-check of earlier units) | "gate": true (the completion gate) |
+                     "band": true (the held checks, once the band is written), "held": {unit: [check ids]}}],
+   "held":     {unit: [check ids]}   failures of Form's re-check that wait until Groove and Parts have written the band
    "gate":     {"run": n, "seen": [[unit, check id], ...]}   the completion gate: last run, failures it queued}
 
 A REQUEST (V2 7.1) holds the target, a short spec, the reason and the lock it breaks:
@@ -49,7 +51,8 @@ Serving the queue (`next_action`), in this order:
      an invalidation caused, run smart invalidation: every LATER unit that has passed runs its mechanical checks
      against the new layers (engine/v2/checkrun.py) and only the units that now fail are queued; after a passing
      run of the unit that holds Form, the EARLIER passed units run theirs too (checks that read an arrangement
-     skipped at their own step-end: 029's Parts masking);
+     skipped at their own step-end: 029's Parts masking); a Palette failure on what the whole band sounds like
+     (BAND_CHECKS) is held until Groove and Parts have passed, then measured again (040 G3);
   3. a pending resolver;
   4. a pending review (every pass of a step is reviewed: "the re-run step is reviewed again");
   5. queue items: a review fix first, then the item earliest in the workflow order whose `after` items are done;
@@ -69,6 +72,7 @@ import copy
 import datetime
 import json
 import os
+import re
 
 from . import ledger as LG
 from . import library as LIB
@@ -96,7 +100,7 @@ def path(sdir):
 
 def empty():
     return {"version": 1, "synced": 0, "items": [], "requests": [], "review": {}, "resolver": None, "barred": [],
-            "open_items": [], "rulings": [], "invalidation": [], "owner_requests": []}
+            "open_items": [], "rulings": [], "invalidation": [], "owner_requests": [], "held": {}}
 
 
 def load(sdir):
@@ -500,29 +504,59 @@ def next_review_round(Q, unit):
     return 1
 
 
-def invalidate(sdir, Q, st, wf, unit, run_idx, earlier=False):
+BAND_CHECKS = {"ring.tone": "palette"}   # {check: the step whose verdict it is on the whole premaster}
+
+
+def band_owed(sdir, st, wf):
+    """The units that still have to write the band (workflow.unwritten_band) of the session as it is now."""
+    from . import layers as LY
+    return W.unwritten_band(wf, LY.read_layers(os.path.join(sdir, "project")), passed(st))
+
+
+def invalidate(sdir, Q, st, wf, unit, run_idx, earlier=False, only=None):
     """Smart invalidation (V2 7.1) after `unit` re-ran: later passed units run their checks; failures are queued.
     earlier=True (after a passing run of the unit that holds Form) checks the EARLIER passed units instead: their
     checks that read an arrangement (masking, a chorus section, a chord timeline) skipped at their own step-end and
-    run now for the first time (029: Parts' clarity.masked_share failed from v027 on and nothing queued Parts)."""
+    run now for the first time (029: Parts' clarity.masked_share failed from v027 on and nothing queued Parts). A
+    failing BAND_CHECKS check is held there (Q["held"]) while the band is unwritten: the premaster is then a nearly
+    bare lead (040: ring.tone reopened Palette on one, and passed once Groove had run). only ({unit: [check ids]}):
+    just these checks, the held ones, once the band is written."""
     from . import checkrun as CR
     order = W.unit_ids(wf)
     p = set(passed(st))
     i = order.index(unit)
-    targets = [u for u in (order[:i] if earlier else order[i + 1:]) if u in p]
+    targets = [u for u in (order if only else order[:i] if earlier else order[i + 1:]) if u in p
+               and (only is None or u in only)]
+    owed_band = band_owed(sdir, st, wf) if earlier else []
     owed = {i["unit"] for i in Q["items"] if i["status"] in ("pending", "held", "running")}
     pfrozen = set(PT.port_frozen(st))
     rec = {"after": unit, "run": run_idx, "checked": {}, "queued": [], "registry": None, "at": _now()}
     if earlier:
         rec["earlier"] = True
-    verb = "passed" if earlier else "re-ran"
+    if only is not None:
+        rec["band"] = True
+    verb = "passed" if earlier or only is not None else "re-ran"
     why = (f"{unit} gave the track its arrangement: checks that skipped at this unit's step-end now run" if earlier
+           else "the band is written: a check held since Form runs on all of it" if only is not None
            else f"{unit} changed under this unit's work")
     for u in targets:
-        res = CR.unit_checks(sdir, u, wf, invalidation=True)
+        res = CR.unit_checks(sdir, u, wf, invalidation=True, **({"ids": only[u]} if only else {}))
+        if only:   # the built-in checks ran too: they are not what was held
+            res = dict(res, results=[r for r in res["results"] if r["id"] in only[u]],
+                       failed=[c for c in res["failed"] if c in only[u]])
         rec["registry"] = res["registry"]
+        held = [c for c in res["failed"] if owed_band and BAND_CHECKS.get(c) in W.unit(wf, u)["steps"]
+                and c not in waiting_checks(Q, u, p)]
+        if earlier:
+            Q.setdefault("held", {}).pop(u, None)
+        if held:
+            Q["held"][u] = held
+            rec.setdefault("held", {})[u] = held
+            res = dict(res, results=[r for r in res["results"] if r["id"] not in held],
+                       failed=[c for c in res["failed"] if c not in held])
         rec["checked"][u] = res["failed"]
-        clear_check_items(Q, u)
+        if only is None:
+            clear_check_items(Q, u)
         for r in res["results"]:
             if r["result"] in ("fail", "error"):
                 _sc(sdir, kind="check", id=r["id"], unit=u, step=u, role="tool", result="fail",
@@ -737,6 +771,9 @@ def sync(sdir):
             invalidate(sdir, Q, st, wf, u, idx)
         if u in W.unit_ids(wf) and "form" in W.unit(wf, u)["steps"]:
             invalidate(sdir, Q, st, wf, u, idx, earlier=True)
+        if Q.get("held") and not band_owed(sdir, st, wf):
+            held, Q["held"] = Q["held"], {}
+            invalidate(sdir, Q, st, wf, u, idx, only=held)
     Q["synced"] = len(runs)
     if changed:
         save(sdir, Q)
@@ -745,13 +782,60 @@ def sync(sdir):
 
 # ---------------------------------------------------------------- review rounds
 
+_CLOSE = r"(?:closed|answered|resolved)"
+_RULE = re.compile(r"([a-z_]+)\.([a-z0-9_]+)\.(R\d+)(?!\d)")
+
+
+def _rule_of(text):
+    """(step, R number) of the rule id a review item starts with ('performance.general.R15: ...'), or None."""
+    m = _RULE.match(str(text).strip())
+    return (m.group(1), m.group(3)) if m else None
+
+
+def _rule_rx(step, r):
+    """The rule in a line: its full id, or short as 'performance R15'."""
+    return rf"\b{step}(?:\.[a-z0-9_]+\.|\s+){r}(?!\d)"
+
+
+def closed_items(items, records, lines):
+    """The items a holistic pass closed: named by a change record's `item` (the item's text, a quoted part of at least
+    four words, or its rule id), or by a ledger line that says so ('performance R15 closed', 'closed
+    performance.general.R15'): a rule id cited as a reason, or with 'not' or 'still' before the word, closes nothing.
+    A rule id counts only when one open item carries it."""
+    rules = [_rule_of(i["text"]) for i in items]
+    out = []
+    for i, rl in zip(items, rules):
+        t = str(i["text"]).strip()
+        rx = _rule_rx(*rl) if rl and rules.count(rl) == 1 else None
+        hit = any(x and (x == t or (len(x.split()) >= 4 and x in t) or (rx and re.fullmatch(rx, x))) for x in records)
+        if not hit and rx:
+            after = (rx + r"(?:(?!\bR\d|\bnot\b|n't\b|\bcannot\b|\bnever\b|\bstill\b)[^;]){0,40}?\b" + _CLOSE + r"\b")
+            before = rf"(?<!not )\b{_CLOSE}:?\s+" + rx
+            hit = any(re.search(after, x) or re.search(before, x) for x in lines)
+        if hit:
+            out.append(i)
+    return out
+
+
+def _holistic_closes(sdir, Q, unit):
+    """closed_items over the open items reviews filed, from the pass's ledger block and the layers' change records."""
+    from . import layers as LY
+    b = LG.latest_block(LG.load(os.path.join(sdir, "ledger.json")), unit) or {}
+    recs = [str((r or {}).get("item") or "").strip() for ly in LY.read_layers(os.path.join(sdir, "project")).values()
+            for r in ((ly or {}).get("marks") or {}).get("changes") or [] if isinstance(r, dict)]
+    return closed_items([i for i in Q["open_items"] if i.get("source") in ("review", "review_note")], recs,
+                        [str(x) for k in ("decisions", "open") for x in b.get(k) or []])
+
+
 def record_review(sdir, unit, verdict, items=(), model=None, note=None, tokens_in=None, tokens_out=None,
                   cost_usd=None, opens=()):
     """A reviewer verdict (V2 3.3). verdict: pass | fail (with items). `opens`: open items for later steps, with
     either verdict (a cross-layer problem the reviewer saw that is not this unit's fail): they go into the queue's
     open items (source `review_note`), which every later pack and the holistic worklist carry, and into the scorecard
-    entry (`open`), which makes them a valid cause of a holistic change record (041 G1). Returns {"action": "pass" |
-    "retry" | "move_on", "round", "open_items"}."""
+    entry (`open`), which makes them a valid cause of a holistic change record (041 G1). A pass of the holistic unit
+    confirms what that pass closed: the open items of any unit's reviews its change records or its ledger block name
+    as closed are dropped (`closed`; 040 G7). Returns {"action": "pass" | "retry" | "move_on", "round",
+    "open_items", "closed"}."""
     st, wf = _ctx(sdir)
     Q = sync(sdir)
     unit = _unit(wf, unit)
@@ -778,6 +862,10 @@ def record_review(sdir, unit, verdict, items=(), model=None, note=None, tokens_i
         keep = [i for i in Q["open_items"] if not (i.get("unit") == unit and i.get("source") == "review")]
         out["dropped"] = len(Q["open_items"]) - len(keep)
         Q["open_items"] = keep
+        if "holistic" in W.unit(wf, unit)["steps"]:
+            gone = _holistic_closes(sdir, Q, unit)
+            Q["open_items"] = [i for i in keep if not any(i is g for g in gone)]
+            out["closed"] = [i["text"] for i in gone]
     elif rv["round"] < rounds and room(Q, st, wf) >= 1:
         _item(Q, unit, "review_fix", f"review{rv['round']}", "fix the review's items: " + "; ".join(items),
               f"review round {rv['round']} failed")

@@ -98,11 +98,12 @@ def test_g2_chorus_grid_uses_the_charts_own_lengths():
 
 
 def test_g3_a_deferred_check_does_not_reopen_the_unit_before_the_receiver_has_run():
-    """040: Palette (ring.tone) and Form (seams.unprepared_swap), both deferred to Mix, reopened each other in turn."""
+    """040: Palette (ring.tone) and Form (seams.unprepared_swap), both deferred to Mix, reopened each other in turn.
+    A check other than ring.tone here, which is also held while the band is unwritten (test_040_g3_... in _d)."""
     import test_v2_flow as TF
     from v2 import checkrun as CR, queue as QU, session as SS
     real = CR.unit_checks
-    fails = {"palette": ["ring.tone"]}
+    fails = {"palette": ["phone.top_end"]}
     CR.unit_checks = lambda sdir, u, wf=None, invalidation=False, audio=True: {
         "registry": "used", "failed": list(fails.get(u, [])),
         "results": [{"id": c, "result": "fail", "message": "x"} for c in fails.get(u, [])]}
@@ -115,15 +116,15 @@ def test_g3_a_deferred_check_does_not_reopen_the_unit_before_the_receiver_has_ru
             Q = s.Q()
             Q["open_items"], Q["items"] = [], []
             if receiver:
-                QU.add_open_item(Q, receiver, "deferred by palette: its failing checks (ring.tone) are ...", "palette",
-                                 "run2")["checks"] = ["ring.tone"]
+                QU.add_open_item(Q, receiver, "deferred by palette: its failing checks (phone.top_end) are ...", "palette",
+                                 "run2")["checks"] = ["phone.top_end"]
             return QU.invalidate(s.sdir, Q, st, wf, "melody", 9, earlier=True)
 
         rec = run()
-        assert rec["queued"] == [] and rec["deferred"] == {"palette": ["ring.tone"]}, rec
+        assert rec["queued"] == [] and rec["deferred"] == {"palette": ["phone.top_end"]}, rec
         assert run(None)["queued"] == ["palette"]          # nothing deferred: queued as before
         assert run("harmony")["queued"] == ["palette"]     # the receiver has passed already: it is owed again
-        fails["palette"] = ["ring.tone", "palette.static_guard"]
+        fails["palette"] = ["phone.top_end", "palette.static_guard"]
         assert run()["queued"] == ["palette"]              # another failure still reopens it
     finally:
         CR.unit_checks = real

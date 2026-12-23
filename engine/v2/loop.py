@@ -19,9 +19,12 @@ paying off: speed-plan "Turns drive everything else").
   readout(meta, prev)               the compact text: render id, listen lines, the checks that are not pass, and
                                     what moved against the previous try of the run
   list_tries(sdir, unit=None)       the tries' metas, oldest first
-  project_digest(sdir)              a digest of the project's layer files (what a render reads of the session)
-  unchanged_since(sdir, digest, sections)   the latest try's meta when it rendered this same project (same digest,
-                                    same sections), else None: `try` then reuses its render unless --force
+  project_digest(sdir)              a digest of the project's layer files (what a render reads of the session: no
+                                    layer's marks, and of the master layer only its `master` key)
+  unchanged_since(sdir, digest, sections)   the meta of the latest try that rendered, when it rendered this same
+                                    project (same digest, same sections), else None: `try` then reuses its render
+                                    unless --force
+  older_master(sdir, ver)           a line when master.json was written after the version's master report, else None
   try_project(sdir, unit, n, out)   a whole project folder for try n (base + its layers): `studio.py render <out>`
                                     renders the step's state at that try
   latest_readout(sdir, unit=None)   (text, meta) of the latest try (the unit's, else any), or (None, None)
@@ -120,6 +123,9 @@ def readout(meta, prev=None):
             L.append(f"  {r.get('message') or r['id']}")
             continue
         L.append(f"  {r['result'].upper()} [{r.get('severity')}] {r.get('message') or r['id']}")
+    wait = [r["id"] for r in res if r["result"] == "skip" and "not run yet: " in str(r.get("message") or "")]
+    if wait:
+        L.append("  not run yet, they need the master (tools/v2.py master): " + ", ".join(wait))
     if prev:
         moved = []
         pv = {r["id"]: r for r in prev.get("results") or []}
@@ -163,18 +169,34 @@ def project_digest(sdir):
     h = hashlib.sha256()
     for f in sorted(os.listdir(proj)) if os.path.isdir(proj) else []:
         if f.endswith(".json"):
-            h.update(f.encode() + b"\0")
             with open(os.path.join(proj, f), "rb") as fh:
-                h.update(fh.read() + b"\0")
+                data = fh.read()
+            try:
+                d = json.loads(data)
+                d.pop("marks", None)                       # never rendered (layers.py), in any layer
+                if f == "master.json":                     # the merge reads only its `master` key (layers.py)
+                    d = {k: v for k, v in d.items() if k == "master"}
+                data = json.dumps(d).encode() if d else None   # in file order: the order of the tracks counts
+            except (ValueError, AttributeError):
+                pass
+            if data is not None:
+                h.update(f.encode() + b"\0" + data + b"\0")
     return h.hexdigest()[:16]
 
 
 def unchanged_since(sdir, digest, sections=None):
-    ms = list_tries(sdir)
-    m = ms[-1] if ms else None
-    if (m and m.get("render") and m.get("project") == digest
-            and list(m.get("sections") or []) == list(sections or [])):
+    m = next((m for m in reversed(list_tries(sdir)) if m.get("render")), None)   # past the --no-render tries
+    if m and m.get("project") == digest and list(m.get("sections") or []) == list(sections or []):
         return m
+    return None
+
+
+def older_master(sdir, ver):
+    rep = os.path.join(sdir, "renders", f"{ver}.master.report.json")
+    ly = os.path.join(sdir, "project", "master.json")
+    if ver and os.path.exists(rep) and os.path.exists(ly) and os.path.getmtime(ly) > os.path.getmtime(rep):
+        return (f"note: master.json is newer than {ver}'s master report: if a release setting changed, run "
+                "tools/v2.py master again (the master checks above read the old one)")
     return None
 
 

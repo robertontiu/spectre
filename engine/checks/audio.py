@@ -365,7 +365,9 @@ def ring_tone(ctx, step, p):
 @check("seams.unprepared_swap", needs=("render", "listen"), prefetch=("seams",))
 def unprepared_swap(ctx, step, p):
     """listen --seams: section boundaries where a broad swap of sound happens with no preparation; fails on any not
-    intended and not marked a cut (form.marks.sections.<s>.seam)."""
+    intended and not marked a cut (form.marks.sections.<s>.seam). At Form, while Groove or Parts has not written the
+    band yet, such a boundary is only listed (a warn): the render lacks the voices that prepare it, and Mix runs this
+    check on all of them (040 G4)."""
     n = need(ctx)
     if n:
         return n
@@ -377,7 +379,68 @@ def unprepared_swap(ctx, step, p):
         nxt = str(row.get("seam", "")).split(" > ")[-1]
         if row.get("flag") and not row.get("intended") and marks_sec(ctx, nxt, "seam") != "cut":
             bad.append(f"{row.get('seam')} (bar {row.get('bar')}): prep {row.get('prep')}, jumps {row.get('jumps')}")
+    owed = ctx.unwritten_band() if bad and step == "form" else []
+    if owed:
+        return R(len(bad), 0, soft=True, items=bad, note=f"not measurable yet: {', '.join(owed)} still to write the "
+                 "band; the verdict is Mix's")
     return R(len(bad), 0, fail=bool(bad), items=bad)
+
+
+def ear_rows(ctx):
+    """The ear's per-section rows (ear.section_stats: band levels, LUFS, onsets a second) of the render's quick
+    master, the file plain `listen` reads; None when its WAV is gone."""
+    import ear
+    x = audio(ctx, "mix")
+    if x is None:
+        return None
+    secs = (ctx.meta() or {}).get("sections") or []
+    return ctx._once(("ear_rows", ctx.render["wav"]), lambda: ear.section_stats(x, secs, meter()))
+
+
+def repeat_origins(ctx, names):
+    """{section: the section it is a declared repeat of, itself when it declares none}, in form order.
+    form.marks.sections.<s>.repeat: true (the section before it) or a section's name."""
+    out, prev = {}, None
+    for n in names:
+        r = marks_sec(ctx, n, "repeat")
+        src = prev if r is True else r if isinstance(r, str) else None
+        out[n] = out.get(src, n)
+        prev = n
+    return out
+
+
+@check("form.near_twins", needs=("render",))
+def near_twins(ctx, step, p):
+    """The ear's 'sounds almost identical' line as a check: two sections in a row whose mean band difference, loudness
+    and onset rate all differ by less than the limits (band_db, lufs, onsets_per_s; the quick master, as `listen`
+    reads it). Not counted: a pair the form declares a repeat (form.marks.sections.<s>.repeat: true, or the name of
+    the section it repeats) and a section that plays a pattern no layer defines yet. Skips while Groove or Parts has
+    not written the band."""
+    n = need(ctx)
+    if n:
+        return n
+    owed = ctx.unwritten_band()
+    if owed:
+        return skip(f"{', '.join(owed)} still to write the band (Mix runs this)")
+    rows = ear_rows(ctx)
+    if rows is None:
+        return skip(f"the WAV of {ctx.render['ver']} is gone (render again)")
+    import ear
+    org = repeat_origins(ctx, [s for s, _, _ in section_spans(ctx)])
+    bad, declared, pending = [], [], []
+    for a, b in zip(rows, rows[1:]):
+        d = ear.twins(a, b, p["band_db"], p["lufs"], p["onsets_per_s"])
+        if not d:
+            continue
+        pair = f"{b['name']} like {a['name']}"
+        if ctx.pending_plays(a["name"]) or ctx.pending_plays(b["name"]):
+            pending.append(pair)
+        elif org[a["name"]] == org[b["name"]]:
+            declared.append(pair)
+        else:
+            bad.append(f"{pair}: bands {d[0]:.2f} dB, {d[1]:.1f} LU, {d[2]:.1f} onsets/s apart")
+    note = [f"{w}: {', '.join(x)}" for w, x in (("declared repeats", declared), ("parts still unwritten", pending)) if x]
+    return R(len(bad), 0, fail=bool(bad), items=bad, note="; ".join(note) or None)
 
 
 @check("coherence.two_songs", needs=("render", "listen"))
