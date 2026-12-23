@@ -1168,7 +1168,7 @@ def solo_peak(ctx, step, p):
             continue
 
         def inside(pos):
-            return any(a <= pos < b for a, b in spans)
+            return any(a - 0.01 <= pos < b - 0.01 for a, b in spans)   # pos16 is derived from seconds: rounding
         top = max(x["midi"] for x in ns)
         tops = [x for x in ns if x["midi"] == top]
         if not inside(tops[0]["pos16"]):

@@ -6,6 +6,7 @@ G2  form.chorus_grid reads each chart's own length (040: AABC of 4+4+4+8 bars), 
 G3  a check a unit deferred to one that has not run yet does not reopen that unit (queue.invalidate).
 G4  parts.one_comper counts the tracks that play chords, not a comper's single-note lines (039's vibraphone).
 G5  intonation.read_note reads a short scoop that never reaches its pitch (041's tenor; it crashed the view).
+G6  performance.solo_peak takes a note on the peak's first step (039: float rounding).
 Run: python3 -m pytest -q tools/test_engine_xmas_covers.py"""
 import os
 import sys
@@ -151,3 +152,11 @@ def test_g5_a_short_scoop_that_never_settles_is_read():
     r = IT.read_note(np.sin(2 * np.pi * f * t), sr, 60, dur)
     assert r["settled"] is None and r["heard"] is None and r["frames"], r
     assert abs(r["attack_extreme"] + 100) < 10, r
+
+
+def test_g6_a_note_on_the_peaks_first_step_is_inside():
+    c = _solo(2)
+    real = c.notes
+    for eps in (-1e-6, 0, 1e-6):       # what the seconds -> steps round trip leaves
+        c.notes = lambda *a, _e=eps, **k: [dict(n, pos16=n["pos16"] + _e) for n in real(*a, **k)]
+        assert not _peak(c)["fail"], eps
