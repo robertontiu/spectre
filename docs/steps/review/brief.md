@@ -13,6 +13,7 @@ Derived from [../brief.md](../brief.md). Only its `[judge]` rules, as goals. How
 - `brief.general.R6` **No explicit constraint of the prompt is lost or invented.**
   - Evidence: list the prompt's explicit asks (genre, length, tempo, instruments, era, region, "no X", "with Y"). Find each in `constraints` or its own field.
   - Fail when: an ask is missing or changed in meaning; or `constraints` holds an ask the prompt does not make. Name the ask.
+  - Also fail when (retro 041-deck-the-halls, P1): `constraints` holds an ask added by the orchestrator or a sister session that neither the prompt nor the owner makes. A line the genre config requires there does not fail, nor does an ask recorded elsewhere as a proposal with its source.
 
 - `brief.general.R7` **The feeling is a feeling, and the wrong feelings are its neighbours.**
   - Evidence: `feeling`, `wrong_feelings`.
