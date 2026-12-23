@@ -477,6 +477,12 @@ def cmd_ledger(a):
             b["replaces"] = own["replaces"]
     elif prev is not None:
         LG.mark_replaces(b, prev)
+    if own or prev:   # information, not a refusal
+        gone = LG.dropped_lines(own or prev, b)
+        if gone:
+            print(f"not in the new block, {len(gone)} line(s) of #{(own or prev)['n']}:")
+            for k, x in gone:
+                print(f"  {'decision' if k == 'decisions' else k}: {x}")
     if getattr(a, "dry_run", False):
         return _ledger_dry_run(b, unit, a.action)
     LG.append(L, b)
@@ -767,6 +773,8 @@ def cmd_review(a):
         print(f"  open item: {o['text']}")
     if r.get("dropped"):
         print(f"  dropped {r['dropped']} open review item(s) of earlier rounds: this pass answers them")
+    for t in r.get("closed") or []:
+        print(f"  closed by the holistic pass: {t}")
     if a.out:   # the next brief in the same call, as advance --out does (031 retro G12)
         sdir = _sess(a)
         nx = QU.next_action(sdir)
@@ -1107,8 +1115,9 @@ def _try_steps(st, cur, wf, every=False):
 def cmd_try(a):
     """One iteration of a step agent: render (or --no-render), terse listen, the open step's checks (cached when
     their inputs did not change) plus --id, one compact readout; the agent's layers are kept as try n. When the
-    project is the one the latest try rendered (same sections), it says 'nothing changed since vNNN' and keeps that
-    render instead of rendering again (--force renders anyway)."""
+    project is the one the latest try that rendered had (same sections), it says 'nothing changed since vNNN' and keeps
+    that render instead of rendering again (--force renders anyway); marks and the release settings in master.json are
+    not in a render. In the master step the checks that wait for the master report are listed as not run yet (040 G12)."""
     import time
     import checks as CK
     from v2 import loop as LP
@@ -1144,6 +1153,9 @@ def cmd_try(a):
         if extra:
             res += CK.run_unit(sdir, cur["unit"], steps=steps, ids=extra, audio=not a.no_audio, wf=wf,
                                genre=wf.get("genre"), **lk)
+    if "master" in cur["steps"]:
+        from checks import master_checks as MC
+        res = MC.not_mastered_yet(res)
     meta = LP.record_try(sdir, cur, note=a.note, render=rid, results=res, log_text=out, sections=secs,
                          listen_lines=same["listen"] if same else LP.parse_listen(out), project=digest,
                          reused=bool(same))
@@ -1154,6 +1166,9 @@ def cmd_try(a):
     print(meta["readout"])
     if len(steps) > len(cur["steps"]):
         print(f"(checks of {cur['unit']} and of the passed steps {', '.join(steps[len(cur['steps']):])})")
+    old = LP.older_master(sdir, rid) if "master" in cur["steps"] else None
+    if old:
+        print(old)
     line = CK.changed_line(res)
     if line:
         print(line)

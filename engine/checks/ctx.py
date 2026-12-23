@@ -86,7 +86,7 @@ ONCE_DEPS = {"state": ("state",), "ledger": ("ledger",), "sc": ("scorecard",), "
              "matched": ("P",), "roles": ("P", ("layer", "palette")), "render": ("P", "render", "renders"),
              "meta": ("render",), "eg": (("layer", "mix"), ("layer", "master")),
              "gcfg": (("layer", "mix"), ("layer", "master")), "parts_notes": ("P", ("layer", "parts")),
-             "audio": ("render",), "phone": ("render",), "stem_bands": ("P", "render"), "el_win": ("P", "render"),
+             "audio": ("render",), "ear_rows": ("render",), "phone": ("render",), "stem_bands": ("P", "render"), "el_win": ("P", "render"),
              "el_solo": ("P", "render"), "el_rumble": ("P", "render"), "bus_gr": ("P", "render"),
              "track_gr": ("P", "render"),
              "bus_gr_stems": ("P", "render"), "wet_measure": ("P", "render")}
@@ -324,6 +324,18 @@ class Ctx:
             if s.get("name") == section:
                 return [p for p in s.get("play") or [] if self.pattern_layer(p) is None]
         return []
+
+    def unwritten_band(self):
+        """The units that still have to write the band (v2/workflow.py unwritten_band); [] without a workflow."""
+        from v2 import session as SS, workflow as W
+        wf = self.wf
+        if not wf:
+            return []
+        ly = {k: self.layer(k) for k in W.BAND_STEPS}
+        if not W.unwritten_band(wf, ly):        # written: the state is not read, so the result does not depend on it
+            return []
+        st = self.state
+        return W.unwritten_band(wf, ly, SS.passed_units(st) if st.get("steps_run") else ())
 
     def track_layers(self, section):
         """{track: {layers}}: which layers wrote what each track plays in a section of the merged arrangement."""

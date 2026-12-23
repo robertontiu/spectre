@@ -284,6 +284,12 @@ def latest_block(L, unit):
     return next((b for b in reversed(L["blocks"]) if b.get("unit") == unit and b.get("step") != "resolver"), None)
 
 
+def dropped_lines(old, new):
+    """[(field, line)] of the decisions and open lines of the block `old` that the block replacing it does not hold
+    (`ledger replace` prints them: 040 lost its 'Exposed:' line in a rewrite and failed a review round for it)."""
+    return [(k, x) for k in ("decisions", "open") for x in old.get(k) or [] if x not in (new.get(k) or [])]
+
+
 def carry_over(prev, src, given):
     """A replacing block's source: each field given here, the rest carried from the block it replaces (its locks as
     specs, their values captured again from the layers now). A render given without its version (`given` has no

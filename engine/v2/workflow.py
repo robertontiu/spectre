@@ -130,6 +130,21 @@ def unit(wf, uid):
     raise KeyError(f"workflow {wf.get('genre')}: no unit '{uid}' (units: {', '.join(unit_ids(wf))})")
 
 
+BAND_STEPS = ("groove", "parts")   # the steps that write the band under the lead
+
+
+def unwritten_band(wf, layers, done=()):
+    """The units that still have to write the band (Groove, Parts): not passed (`done`: the passed units) and none of
+    their band layers holds a pattern yet. What a render says about the whole band (a ringing tone, a jump at a
+    boundary) is no verdict while this names anyone (040 G3, G4)."""
+    out = []
+    for u in units(wf):
+        own = [s for s in BAND_STEPS if s in u["steps"]]
+        if own and u["id"] not in done and not any((layers.get(ly) or {}).get("patterns") for ly in own):
+            out.append(u["id"])
+    return out
+
+
 def tempo_layer(wf):
     """The layer that locks bpm and key: the first musical layer (library order: harmony, melody, groove, form,
     parts) of the first unit, in run order, that owns any."""

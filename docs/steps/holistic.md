@@ -79,7 +79,7 @@ The control had no such pass. Indirectly, its MASTER agents made 1, 1, 0 and 3 c
 
 - **Decisions:** one line per change: layer, change, item, before and after. Or: "no changes".
 - **Locked:** everything, for the master. The render this pass ends on is the premaster.
-- **Open items:** every item not closed, with its number, for the owner. A check that still warns gets a line of its own, starting with its name (`section_contour: ending +4.4 LU (1.5)`): `holistic.open_items` reads them at step-end.
+- **Open items:** every item not closed, with its number, for the owner. A check that still warns gets a line of its own, starting with its name (`section_contour: ending +4.4 LU (1.5)`): `holistic.open_items` reads them at step-end. A review item the pass answered is named as closed with its rule id (`performance.general.R15 closed: exposed lines listed again`; the short `performance R15 closed` is read too), here or under Decisions, or is the `item` of a change record: it leaves the queue's open items when the pass's review passes.
 - **Render and readout:** premaster version; the full check table, before and after.
 
 ## Views

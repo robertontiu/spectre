@@ -46,6 +46,7 @@ Conventions: [README.md](README.md).
 - **form.general.R18** [guide] (retired: anti-repetition paused, ORCHESTRATION.md standing rule 22) Do not reuse a favourite track's structure.
 - **form.general.R19** [guide] A decay, a count-down or a growing chain can *be* the form when it is the subject. *Source:* [R S3].
 - **form.general.R20** [guide] When the form counts on notes a later step still owes (a solo, a doubling withheld for the peak, a line Performance will write), put that pattern's name in the section's play list now and name it and its owner under Open items: the merge treats a pattern no layer defines yet as pending and drops it with a notice until the later step defines it under that name, so that step needs no request to reopen the locked section list. *Source:* [R S6].
+- **form.general.R21** [tool] Two sections in a row do not sound almost the same, unless the form declares the second a repeat: `form.marks.sections.<s>.repeat`, `true` (of the section before it) or the name of the section it repeats (A2 of a tune's A1). Declare it only where the sameness is meant. *Check:* `form.near_twins`. *Source:* the ear's limits, hand-tuned; warn; retro of session 040-god-rest-ye-merry, G11 [R: docs/v2/retros.md].
 
 ## Rule room
 
@@ -87,7 +88,8 @@ The control fixed about 90%: 4 of 4 runs held it and each track got its arc from
 | `form.bar_counts` | section lengths in bars of their metre against the phrase unit, alone or as a group of up to three consecutive sections; the ending free; whole bars of the metre; duration against the brief's `length` | on the 4-bar unit; inside the range; error | [R S7]; genre configs (`unit`, `group`, `free_ending`, per-section ranges); the brief | R1 |
 | `form.references_resolve` | every referenced section form, theme and track exists | error | [R S1] | R2 |
 | `form.energy_curve` | Spearman correlation between declared energy levels and measured section loudness; loudest minus quietest section in LU; with `lift_lu` (a genre's setting, e.g. pop_rock), each chorus minus the verse before it, every short pair named | at least 0.7; at least 4 LU; warn | hand-tuned | R3 |
-| `seams.unprepared_swap` | existing `listen --seams` flag | existing thresholds (preparation under 0.3 on a broad swap; the key-change rules) | [R S22] | R4 |
+| `seams.unprepared_swap` | existing `listen --seams` flag; a warn while Groove or Parts has not written the band (the verdict is then Mix's) | existing thresholds (preparation under 0.3 on a broad swap; the key-change rules) | [R S22] | R4 |
+| `form.near_twins` | the ear's "sounds almost identical" line: two sections in a row whose mean band difference, loudness and onset rate all differ by less than the limits (quick master); a declared repeat and a section with unwritten patterns are not counted; skips while Groove or Parts has not written the band | 0.8 dB, 0.8 LU, 0.5 onsets a second; warn | hand-tuned (the ear's own limits) | R21 |
 | `coherence.two_songs` | existing `listen --coherence` flag | under 58% shared cells and best-match motif under 0.45 | [R S23] | R5 |
 | `events.drought_bars` | existing `listen --events`: bars without any event; without a highlight | over 16; over 32 (`events.highlight_drought`, which skips while the play lists name patterns no layer defines yet, saying which: the unit that defines them runs it; 033) | [R S23] | R6 |
 | `loops.run_bars` | existing `listen --loops` | over 12 bars (DJ genres), over 8 (song genres) | [R S23] | R6 |

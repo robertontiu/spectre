@@ -1477,16 +1477,31 @@ def ensemble_items(ens):
     return out or None
 
 
+_ENS_LABELS = ("lead", "leads", "melody", "rhythm", "rhythm section", "horns", "front line", "comping", "low end")
+
+
+def _instrument(nm):
+    """The instrument an ensemble line names: what stands before its first bracket, dash or colon ('piano (doubles the
+    bass riff)' is a piano, 040); after the colon where a part's name leads ('lead: tenor sax')."""
+    import re
+    head, _, rest = nm.partition(":")
+    if rest.strip() and head.strip() in _ENS_LABELS:
+        nm = rest
+    return re.split(r"[(\[{:\u2013\u2014]|\s-+\s", nm.strip(), maxsplit=1)[0].strip() or nm
+
+
 def _is_bass(nm):
+    nm = _instrument(nm)
     return "bass" in nm and not any(w in nm for w in ("clarinet", "trombone", "sax", "flute", "drum"))
 
 
 def _is_drummer(nm):
+    nm = _instrument(nm)
     return any(w in nm for w in ("drum", "kit")) and "bass drum" not in nm
 
 
 def _family(it):
-    s = f"{it.get('section') or ''} {it['name']}".lower()
+    s = f"{it.get('section') or ''} {_instrument(it['name'])}".lower()
     for fam, words in _FAM_WORDS:
         if any(w in s for w in words):
             if fam == "sax" and "bass" in s and "sax" not in s:
@@ -1775,10 +1790,12 @@ def orn_kind(a):
     return None
 
 
-def _phrases(ns, rest16):
+def _phrases(ns, rest16, by_section=True):
+    """The line cut at every rest of rest16 or more, and at every section change unless by_section is False."""
     out, cur = [], []
     for n in ns:
-        if cur and (n["pos16"] - max(m["pos16"] + m["dur16"] for m in cur) >= rest16 or n["sec"] != cur[-1]["sec"]):
+        if cur and (n["pos16"] - max(m["pos16"] + m["dur16"] for m in cur) >= rest16
+                    or (by_section and n["sec"] != cur[-1]["sec"])):
             out.append(cur)
             cur = []
         cur.append(n)
@@ -1791,7 +1808,8 @@ def _phrases(ns, rest16):
 def ornament_kinds(ctx, step, p):
     """The lead's ornament kinds (note `art`): none outside `allowed` (when given), none in `forbidden`; falls end
     at most fall_phrase_max of the phrases; rough kinds (growl, honk) in at most rough_phrases_max phrases outside
-    sections the form marks `crowd: true`."""
+    sections the form marks `crowd: true`. A rough phrase ends at a rest only, so one slurred over a section line
+    counts once (040 G9); for the falls a phrase also ends with its section."""
     ns = sorted((n for n in ctx.notes("perf", ctx.lead_tracks()) if n["midi"] is not None),
                 key=lambda n: n["pos16"])
     if not ns:
@@ -1819,8 +1837,8 @@ def ornament_kinds(ctx, step, p):
             bad.append(f"falls end {fe} of {len(ph)} phrases ({fe / len(ph):.0%}; at most {p['fall_phrase_max']:.0%})")
     if p.get("rough_phrases_max") is not None:
         rough = set(p.get("rough_kinds") or ["growl", "honk"])
-        rp = [x for x in ph if not fsec(ctx, x[0]["sec"], "crowd") and
-              any(orn_kind(a) in rough for n in x for a in (n.get("art") or []))]
+        rp = [x for x in _phrases(ns, p["rest16"], by_section=False)
+              if any(orn_kind(a) in rough and not fsec(ctx, n["sec"], "crowd") for n in x for a in (n.get("art") or []))]
         val["rough_phrases"] = len(rp)
         if len(rp) > p["rough_phrases_max"]:
             bad.append(f"{len(rp)} phrases with {'/'.join(sorted(rough))} outside crowd sections "

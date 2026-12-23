@@ -117,6 +117,7 @@ The control ran this step at about 50%: 4 of 4 clean masters. Two findings shape
 | `phone.top_end` | existing `listen --phone` | existing thresholds | [R S80] | R8 |
 | `ring.tone` | existing `listen --ring` | existing thresholds | [R S23] | R8 |
 | `seams.unprepared_swap` | existing `listen --seams` flag, re-run on the premaster (as at Form and Detail) | existing thresholds; error | [R S22] | R26 |
+| `form.near_twins` | re-run on the mixed render (as at Form, with the whole band): two sections in a row that sound almost identical and are not declared a repeat | 0.8 dB, 0.8 LU, 0.5 onsets a second; warn | hand-tuned | form.general.R21 |
 | `mix.section_contour` | per section: loudness relative to the track, premaster minus the pre-mix arrangement render: the latest render of the current pass with the mix layer empty whose sections, bars and play lists equal the current form's (Detail's auto may differ; an earlier pass's renders are another cast and never count); with none (a reopened pass, whose renders carry the earlier mix layer), a render of the current layers with the mix layer emptied, made by the check in memory and kept per project (the note names which) | within 1.5 LU; warn | [R S31]; hand-tuned | R9 |
 | `mix.returns_filtered` | each return's high-pass and low-pass settings read from the mix layer | high-pass at least 150 Hz; a low-pass present; warn | [R S11] | R10 |
 | `mix.width` | side minus mid integrated loudness of the premaster | the genre's range; warn | [R S33]; per genre | R11 |
