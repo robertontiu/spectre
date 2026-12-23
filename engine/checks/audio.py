@@ -508,13 +508,25 @@ def masked_share(ctx, step, p):
 LEAD_ALT = __import__("re").compile(r": [^:]*\b(lead|vocal|voice|vox)\b[^:]*$")
 
 
+def soloist_names(ctx, s):
+    """The tracks a `soloist` mark names: a track, a list, or a sentence ("piano, then the tenor alone" -> piano,
+    tenor). A mark that names no track is returned as written, so the checks can say it was not found."""
+    if not isinstance(s, str):
+        return list(s or [])
+    if s in ctx.tracks:
+        return [s]
+    import re
+    words = re.findall(r"[A-Za-z0-9_]+", s)
+    return [w for w in dict.fromkeys(words) if w in ctx.tracks] or [s]
+
+
 def section_soloists(ctx, sec):
-    """The tracks the form gives a section's lead voice to when it is not the head's lead: `soloist` (a track or a
-    list), else `lead` naming `comp`, `bass` or a track. None when the section keeps the head's lead (`lead` absent,
+    """The tracks the form gives a section's lead voice to when it is not the head's lead: `soloist` (a track, a
+    list or a sentence naming them), else `lead` naming `comp`, `bass` or a track. None when the section keeps the head's lead (`lead` absent,
     "lead", "solo" or "none")."""
     s = marks_sec(ctx, sec, "soloist")
     if s:
-        return [s] if isinstance(s, str) else list(s)
+        return soloist_names(ctx, s)
     ld = marks_sec(ctx, sec, "lead")
     if ld == "comp":
         return [t for t in ctx.chord_tracks() if t not in ctx.lead_tracks()]

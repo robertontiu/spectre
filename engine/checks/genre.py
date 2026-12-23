@@ -73,6 +73,37 @@ def chorus_form(ctx):
     return cf or None
 
 
+def letter_bars(ctx):
+    """Bars of each letter of the chorus form, in order: its chart's own length (chorus_form.charts and
+    harmony.marks.sections[chart].bars) where every chart declares one and they add up to the form's bars (040: AABC
+    of 4+4+4+8), else equal shares. [] when the form has no length."""
+    cf = chorus_form(ctx) or {}
+    letters, bars, charts = cf.get("form") or "", cf.get("bars"), cf.get("charts") or []
+    if not letters or not bars:
+        return []
+    ms = ctx.marks("harmony").get("sections") or {}
+    own = [(ms.get(c) or {}).get("bars") for c in charts] if len(charts) == len(letters) else []
+    if own and all(own) and abs(sum(own) - bars) < 1e-6:
+        return own
+    return [bars / len(letters)] * len(letters)
+
+
+def cover_bars(ctx, cov):
+    """The lengths `cov` ("A", "BA") may have: one per place it takes in the chorus form; its letters' own sum where
+    it is no run of the form."""
+    lb = letter_bars(ctx)
+    letters = (chorus_form(ctx) or {}).get("form") or ""
+    if not lb:
+        return []
+    at = [i for i in range(len(letters)) if letters.startswith(cov, i)]
+    if at:
+        return sorted({sum(lb[i:i + len(cov)]) for i in at})
+    of = {}
+    for c, b in zip(letters, lb):
+        of.setdefault(c, b)
+    return [sum(of.get(c, sum(lb) / len(lb)) for c in cov)]
+
+
 def kind_of(ctx, t):
     """kick | ride | hat | sweep | tap | snare | tom | other, for drum tracks."""
     it = ctx.inst_type(t)
@@ -99,11 +130,29 @@ def drum_tracks(ctx, kinds):
 
 
 def solo_sections(ctx):
+    """The sections somebody solos in: named "solo", given to a `soloist` (and not a statement of the tune), or led by
+    solo, bass, drums or trade. `lead: comp` counts only in a form that names no soloist anywhere: where one does, an
+    intro or an answered phrase the comp leads is no solo (041)."""
+    ss = secs(ctx)
+    named = any(fsec(ctx, s["name"], "soloist") for s in ss)
+    kinds = ("solo", "bass", "drums", "trade") + (() if named else ("comp",))
+    return [s for s in ss if "solo" in s["name"] or fsec(ctx, s["name"], "lead") in kinds
+            or (fsec(ctx, s["name"], "soloist") and not fsec(ctx, s["name"], "statement"))]
+
+
+def solo_runs(ctx):
+    """solo_sections as solos: consecutive sections that share a soloist are one solo (a list of lists), so
+    a section that hands over ("piano, then the tenor") belongs to the solo it leads into."""
+    order = [s["name"] for s in secs(ctx)]
     out = []
-    for s in secs(ctx):
-        ld = fsec(ctx, s["name"], "lead")
-        if "solo" in s["name"] or ld in ("solo", "comp", "bass", "drums", "trade"):
-            out.append(s)
+    for s in solo_sections(ctx):
+        who = set(A.soloist_names(ctx, fsec(ctx, s["name"], "soloist")))
+        prev = out[-1][-1] if out else None
+        if prev and who & set(A.soloist_names(ctx, fsec(ctx, prev["name"], "soloist"))) \
+                and order.index(s["name"]) == order.index(prev["name"]) + 1:
+            out[-1].append(s)
+        else:
+            out.append([s])
     return out
 
 
@@ -182,8 +231,11 @@ def chorus_grid(ctx, step, p):
     if not cf or not cf.get("form"):
         return {"fail": True, "note": "no chorus form declared (harmony.marks.chorus_form)"}
     letters = cf["form"]
-    lb = (cf.get("bars") or 0) / max(len(letters), 1) or None
     ss = secs(ctx)
+
+    def fits(s, cov):
+        want = cover_bars(ctx, cov)
+        return not want or any(abs(s["bars"] - w) < 1e-6 for w in want)
     if not ss:
         return skip("no arrangement yet")
     # The grid runs from the first mapped section to the last: what follows an opening or closing section by name
@@ -199,15 +251,16 @@ def chorus_grid(ctx, step, p):
         c = chorus_of(ctx, s["name"])
         if fsec(ctx, s["name"], "break") or fsec(ctx, s["name"], "stop"):
             # a break or a stop inside a mapped part of the chorus leaves it that part (037); else it is no part of it
-            if not c or not c["covers"] or not lb or abs(s["bars"] - lb * len(c["covers"])) > 1e-6:
+            if not c or not c["covers"] or not cf.get("bars") or not fits(s, c["covers"]):
                 ok += 1
                 continue
         if not c or not c["covers"]:
             bad.append(f"{s['name']}: no chorus mapping")
             continue
         cov = c["covers"]
-        if lb and abs(s["bars"] - lb * len(cov)) > 1e-6:
-            bad.append(f"{s['name']}: {s['bars']} bars for {cov} ({lb * len(cov):g} expected)")
+        if not fits(s, cov):
+            want = " or ".join(f"{w:g}" for w in cover_bars(ctx, cov))
+            bad.append(f"{s['name']}: {s['bars']} bars for {cov} ({want} expected)")
             continue
         if groups and c["n"] is not None and groups[-1]["n"] == c["n"]:
             groups[-1]["secs"].append(s["name"])
@@ -1069,43 +1122,61 @@ def _peak_span(ctx, s):
     if isinstance(sp, list):
         return a0 + (sp[0] - 1) * 16, a0 + sp[1] * 16
     cf = chorus_form(ctx) or {}
-    letters, bars = cf.get("form"), cf.get("bars")
-    if not letters or not bars:
+    letters = cf.get("form")
+    lb = letter_bars(ctx)
+    if not lb:
         return None
-    lb = bars / len(letters)
     c = chorus_of(ctx, s["name"]) or {}
     cov = c.get("covers") or letters
-    spans = []
-    for i, ch in enumerate(cov):
+    i0 = max(letters.find(cov), 0)
+    lens = (lb[i0:i0 + len(cov)] if cov in letters else []) or [sum(lb) / len(lb)] * len(cov)
+    spans, at = [], a0
+    for ch, b in zip(cov, lens):
         if ch in sp:
-            spans.append((a0 + i * lb * 16, a0 + (i + 1) * lb * 16))
+            spans.append((at, at + b * 16))
+        at += b * 16
     return (min(x[0] for x in spans), max(x[1] for x in spans)) if spans else None
 
 
 @check("performance.solo_peak")
 def solo_peak(ctx, step, p):
+    """Per solo: the highest note and the loudest 2-bar phrase inside its `solo_peak`. A solo cut in sections (one
+    soloist, side by side) peaks where any of them declares it; where every one declares a peak, each is read alone."""
     bad, n = [], 0
-    for s in solo_sections(ctx):
-        span = _peak_span(ctx, s)
-        ns = [x for x in ctx.notes("written", ctx.lead_tracks()) if x["sec"] == s["name"] and x["midi"] is not None]
+    runs = []
+    for run in solo_runs(ctx):
+        spans = [_peak_span(ctx, s) for s in run]
+        if len(run) > 1 and all(spans):
+            runs += [([s], [sp]) for s, sp in zip(run, spans)]
+        else:
+            runs.append((run, [sp for sp in spans if sp]))
+    allns = [x for x in ctx.notes("written", ctx.lead_tracks()) if x["midi"] is not None]
+    for run, spans in runs:
+        names = {s["name"] for s in run}
+        label = run[0]["name"] if len(run) == 1 else f"{run[0]['name']}..{run[-1]['name']}"
+        ns = [x for x in allns if x["sec"] in names]
         if not ns:
             continue
         n += 1
-        if span is None:
-            bad.append(f"{s['name']}: no solo_peak declared")
+        if not spans:
+            bad.append(f"{label}: no solo_peak declared")
             continue
-        top = max(ns, key=lambda x: x["midi"])
-        if not span[0] <= top["pos16"] < span[1]:
-            bad.append(f"{s['name']}: highest note at bar {top['bar'] + 1}, outside the peak")
+
+        def inside(pos):
+            return any(a <= pos < b for a, b in spans)
+        top = max(x["midi"] for x in ns)
+        tops = [x for x in ns if x["midi"] == top]
+        if not inside(tops[0]["pos16"]):
+            bad.append(f"{label}: highest note at bar {tops[0]['bar'] + 1}, outside the peak")
         by = {}
         for x in ns:
             by.setdefault(x["bar"] // 2, []).append(x["vel"] or 0)
         loud = max(by, key=lambda k: np.mean(by[k]))
-        if not span[0] <= loud * 32 < span[1]:
-            bad.append(f"{s['name']}: loudest 2-bar phrase at bar {loud * 2 + 1}, outside the peak")
-        r = _pool_range(ctx, top["track"])
-        if r and (top["midi"] > r[1] or min(x["midi"] for x in ns) < r[0]):
-            bad.append(f"{s['name']}: notes outside the instrument's range")
+        if not inside(loud * 32):
+            bad.append(f"{label}: loudest 2-bar phrase at bar {loud * 2 + 1}, outside the peak")
+        r = _pool_range(ctx, tops[0]["track"])
+        if r and (top > r[1] or min(x["midi"] for x in ns) < r[0]):
+            bad.append(f"{label}: notes outside the instrument's range")
     if not n:
         return skip("no solo sections with a lead")
     return R(len(bad), 0, fail=bool(bad), items=bad)

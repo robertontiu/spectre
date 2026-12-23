@@ -148,7 +148,7 @@ def section_texture(ctx, name):
 def soloist_tracks(ctx, sname):
     s = fsec(ctx, sname, "soloist")
     if s:
-        return [s] if isinstance(s, str) else list(s)
+        return A.soloist_names(ctx, s)
     ld = fsec(ctx, sname, "lead")
     if ld == "comp":
         return _comp_tracks(ctx)
