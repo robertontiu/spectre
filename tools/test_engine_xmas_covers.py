@@ -4,6 +4,8 @@ G1  solo sections are read from the form's `soloist` mark, and one solo cut in s
     (performance.solo_peak, genre.solo_sections, genre.solo_runs).
 G2  form.chorus_grid reads each chart's own length (040: AABC of 4+4+4+8 bars), not equal shares.
 G3  a check a unit deferred to one that has not run yet does not reopen that unit (queue.invalidate).
+G4  parts.one_comper counts the tracks that play chords, not a comper's single-note lines (039's vibraphone).
+G5  intonation.read_note reads a short scoop that never reaches its pitch (041's tenor; it crashed the view).
 Run: python3 -m pytest -q tools/test_engine_xmas_covers.py"""
 import os
 import sys
@@ -121,3 +123,31 @@ def test_g3_a_deferred_check_does_not_reopen_the_unit_before_the_receiver_has_ru
     finally:
         CR.unit_checks = real
         s.close()
+
+
+def test_g4_a_single_note_line_is_not_a_second_comper():
+    def run(vibes):
+        c = _ctx({"palette": {"tracks": {"sax": {"inst": {"type": "sax"}, "role": "lead"},
+                                         "piano": {"inst": {"type": "piano"}, "role": "keys"},
+                                         "vibes": {"inst": {"type": "piano"}, "role": "support"}}},
+                  "parts": {"patterns": {"a": {"bars": 1, "sax": "0:E5:4", "piano": "4:E4:2 4:Bb4:2",
+                                               "vibes": vibes}}},
+                  "form": {"arrangement": [{"name": "a", "bars": 1, "play": ["a"]}]}})
+        return RG.get("parts.one_comper").fn(
+            c, "parts", CF.effective("parts.one_comper", "parts", G)["params"])
+
+    r = run("8:G4:2 12:C5:2")
+    assert not r["fail"] and r["value"] == 1, r
+    r = run("8:G4:2 8:C5:2")
+    assert r["fail"] and "piano" in r["items"][0] and "vibes" in r["items"][0], r
+
+
+def test_g5_a_short_scoop_that_never_settles_is_read():
+    import numpy as np
+    import intonation as IT
+    sr, dur = 44100, 0.12
+    f = IT.hz(60) * 2 ** (-1.0 / 12)           # 100 cents under the written note, too short to settle
+    t = np.arange(int(sr * 0.3)) / sr
+    r = IT.read_note(np.sin(2 * np.pi * f * t), sr, 60, dur)
+    assert r["settled"] is None and r["heard"] is None and r["frames"], r
+    assert abs(r["attack_extreme"] + 100) < 10, r

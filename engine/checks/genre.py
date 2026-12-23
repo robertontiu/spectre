@@ -1055,6 +1055,8 @@ def comp_below_lead(ctx, step, p):
 
 @check("parts.one_comper")
 def one_comper(ctx, step, p):
+    """parts R6: at most one comper plays CHORDS in a chorus. A comper that only plays single notes there (039: the
+    vibraphone's riffs behind the tenor, the piano comping) is a line, not a second comper."""
     ct = _comp_tracks(ctx)
     if len(ct) < 2:
         return na("one comper or none")
@@ -1065,8 +1067,11 @@ def one_comper(ctx, step, p):
             continue
         c = chorus_of(ctx, s["name"])
         key = (c or {}).get("n") or s["name"]
-        groups.setdefault(key, set()).update(
-            n["track"] for n in ns if n["sec"] == s["name"] and n["midi"] is not None)
+        at = {}
+        for n in ns:
+            if n["sec"] == s["name"] and n["midi"] is not None:
+                at.setdefault((n["track"], round(n["pos16"], 2)), set()).add(n["midi"])
+        groups.setdefault(key, set()).update(t for (t, _), m in at.items() if len(m) >= 2)
     bad = [f"chorus {k}: {sorted(v)}" for k, v in groups.items() if len(v) > p["max"]]
     return R(max((len(v) for v in groups.values()), default=0), p["max"], fail=bool(bad), items=bad)
 
