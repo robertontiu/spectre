@@ -185,6 +185,14 @@ def deferred_checks(item):
     return [x.strip() for x in t[t.index("(") + 1:t.index(")")].split(",") if x.strip()]
 
 
+def waiting_checks(Q, unit, done):
+    """The checks `unit` deferred to a unit that has not passed yet (`done`: the passed units): they are that unit's
+    to settle, so invalidation does not queue `unit` for them again (040: Palette's ring.tone and Form's
+    seams.unprepared_swap, both deferred to Mix, reopened each other in turn before Groove had run)."""
+    return {c for i in Q["open_items"] if i.get("source") == unit and i.get("unit") not in done
+            and str(i.get("text", "")).startswith(DEFERRED_PREFIX) for c in deferred_checks(i)}
+
+
 def clear_deferred_items(Q, unit, results):
     """Drop the open items deferred to `unit` whose named checks all passed in its step-end just now (`results`:
     {check id: result}); a named check that fails, warns, skips or did not run keeps the item (retro 033 G5).
@@ -520,7 +528,10 @@ def invalidate(sdir, Q, st, wf, unit, run_idx, earlier=False):
                 _sc(sdir, kind="check", id=r["id"], unit=u, step=u, role="tool", result="fail",
                     note=f"invalidation after {unit} {verb}: {r.get('message', '')}"[:300],
                     value=r.get("value"), threshold=r.get("threshold"))
-        blame, failed = port_regressions(sdir, st, wf, u, res["failed"], unit)
+        waiting = waiting_checks(Q, u, p) & set(res["failed"])
+        if waiting:
+            rec.setdefault("deferred", {})[u] = sorted(waiting)
+        blame, failed = port_regressions(sdir, st, wf, u, [c for c in res["failed"] if c not in waiting], unit)
         for c, ids in blame.items():   # a kept unit's check that passed at the port: the unit that changed broke it
             spec = _regression_spec(u, c, ids, res)
             rec.setdefault("blamed", {})[u] = {c: ids}

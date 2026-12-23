@@ -3,6 +3,7 @@
 G1  solo sections are read from the form's `soloist` mark, and one solo cut in several sections has one peak
     (performance.solo_peak, genre.solo_sections, genre.solo_runs).
 G2  form.chorus_grid reads each chart's own length (040: AABC of 4+4+4+8 bars), not equal shares.
+G3  a check a unit deferred to one that has not run yet does not reopen that unit (queue.invalidate).
 Run: python3 -m pytest -q tools/test_engine_xmas_covers.py"""
 import os
 import sys
@@ -87,3 +88,36 @@ def test_g2_chorus_grid_uses_the_charts_own_lengths():
     assert r["fail"] and "head_C: 4 bars for C (8 expected)" in r["items"][0], r
     r = _grid(8, (None,) * 4)      # no chart lengths: equal shares, as before
     assert r["fail"] and "(5 expected)" in r["items"][0], r
+
+
+def test_g3_a_deferred_check_does_not_reopen_the_unit_before_the_receiver_has_run():
+    """040: Palette (ring.tone) and Form (seams.unprepared_swap), both deferred to Mix, reopened each other in turn."""
+    import test_v2_flow as TF
+    from v2 import checkrun as CR, queue as QU, session as SS
+    real = CR.unit_checks
+    fails = {"palette": ["ring.tone"]}
+    CR.unit_checks = lambda sdir, u, wf=None, invalidation=False, audio=True: {
+        "registry": "used", "failed": list(fails.get(u, [])),
+        "results": [{"id": c, "result": "fail", "message": "x"} for c in fails.get(u, [])]}
+    s = TF._Sess()
+    try:
+        s.through("melody")
+        st, wf = SS.load_state(s.sdir), QU._ctx(s.sdir)[1]
+
+        def run(receiver="mix"):
+            Q = s.Q()
+            Q["open_items"], Q["items"] = [], []
+            if receiver:
+                QU.add_open_item(Q, receiver, "deferred by palette: its failing checks (ring.tone) are ...", "palette",
+                                 "run2")["checks"] = ["ring.tone"]
+            return QU.invalidate(s.sdir, Q, st, wf, "melody", 9, earlier=True)
+
+        rec = run()
+        assert rec["queued"] == [] and rec["deferred"] == {"palette": ["ring.tone"]}, rec
+        assert run(None)["queued"] == ["palette"]          # nothing deferred: queued as before
+        assert run("harmony")["queued"] == ["palette"]     # the receiver has passed already: it is owed again
+        fails["palette"] = ["ring.tone", "palette.static_guard"]
+        assert run()["queued"] == ["palette"]              # another failure still reopens it
+    finally:
+        CR.unit_checks = real
+        s.close()
