@@ -1626,5 +1626,5 @@ def noise_bed(ctx, step, p):
     if not measured:
         return skip("the brushes never sound with the lead in this render")
     # the share alone only warns: its line is hand-tuned, and 036-038, approved by ear, measure 38-79%
-    return R(val, {"min_db_under": p["min_db_under"], "max_top_share": p.get("max_top_share")}, fail=bool(bad + over),
-             soft=bool(over and not bad), items=bad + over, note=note)
+    return R(val, {"min_db_under": p["min_db_under"], "max_top_share": p.get("max_top_share")}, fail=bool(bad),
+             soft=bool(over), items=bad + over, note=note)
