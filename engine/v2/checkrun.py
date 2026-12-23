@@ -124,7 +124,7 @@ def builtin(sdir, unit, wf, layers):
 # Checks that measure a step's own change against its snapshot: meaningless after another unit re-ran (they would
 # count that unit's change as this one's), so smart invalidation skips them.
 OWN_DIFF = ("holistic.change_budget", "holistic.change_has_cause", "holistic.no_regression",
-            "holistic.contour_delta")
+            "holistic.contour_delta", "holistic.open_items")
 
 
 def unit_checks(sdir, unit, wf=None, invalidation=False, audio=True):

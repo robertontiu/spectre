@@ -416,9 +416,10 @@ def _own_locks_retaken(L, n_old, unit, bad):
     return still, retaken
 
 
-def _retake_port_locks(path, L, n_old, cur, allowed, rep):
-    """A port lock (engine/v2/port.py) the queue allowed this run to change is taken again in the run's new block at
-    the layers' new value, so the changed composition binds the later units as the ported one did. Only on the
+def _retake_moved_locks(path, L, n_old, cur, allowed, rep):
+    """A port lock (engine/v2/port.py) the queue allowed this run to change, or any lock the holistic pass moved under
+    a change record, is taken again in the run's new block at the layers' new value, so the changed value binds the
+    later units as the old one did (041: a stale lock failed the master's step-end and reopened Mix). Only on the
     unit's own layers, only when its block does not lock that place itself, and only with exactly one new block
     (block_shape reports anything else)."""
     new = L["blocks"][n_old:]
@@ -429,12 +430,13 @@ def _retake_port_locks(path, L, n_old, cur, allowed, rep):
     nid, n0 = LG.next_lock_id(L), len(b.get("locked") or [])
     for v in allowed:
         lk = v["lock"]
-        if not PT.is_port_lock(L, lk["id"]) or v["now"] == "(gone)" or lk.get("layer") not in (cur["layers"] or []) \
-                or (lk["layer"], lk["path"]) in have:
+        port = PT.is_port_lock(L, lk["id"])
+        if not (port or cur["unit"] == "holistic") or v["now"] == "(gone)" \
+                or lk.get("layer") not in (cur["layers"] or []) or (lk["layer"], lk["path"]) in have:
             continue
         b.setdefault("locked", []).append({"id": f"L{nid}", "text": f"{lk['text']} (changed by this run)",
                                            "layer": lk["layer"], "path": lk["path"], "value": v["now"]})
-        rep["warnings"].append(f"port lock {lk['id']} retaken as L{nid} at the changed {lk['layer']}")
+        rep["warnings"].append(f"{'port ' if port else ''}lock {lk['id']} retaken as L{nid} at the changed {lk['layer']}")
         nid += 1
         have.add((lk["layer"], lk["path"]))
     if len(b.get("locked") or []) > n0:
@@ -510,7 +512,7 @@ def step_end(sdir, allow=(),tokens_in=None, tokens_out=None, cost_usd=None, note
     for v in allowed:
         rep["warnings"].append(f"lock {v['lock']['id']} changed, allowed by a queued request or a holistic change "
                                "record")
-    _retake_port_locks(P["ledger"], L, len(old), cur, allowed, rep)
+    _retake_moved_locks(P["ledger"], L, len(old), cur, allowed, rep)
     SC.add(S, kind="check", id="ledger.locks", role="tool", result="fail" if bad else "pass",
            items=[v["lock"]["id"] for v in bad] or None,
            note=("allowed: " + ",".join(v["lock"]["id"] for v in allowed)) if allowed else None, **base)

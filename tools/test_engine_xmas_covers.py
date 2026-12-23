@@ -7,6 +7,10 @@ G3  a check a unit deferred to one that has not run yet does not reopen that uni
 G4  parts.one_comper counts the tracks that play chords, not a comper's single-note lines (039's vibraphone).
 G5  intonation.read_note reads a short scoop that never reaches its pitch (041's tenor; it crashed the view).
 G6  performance.solo_peak takes a note on the peak's first step (039: float rounding).
+G7  a lock the holistic pass moved under a change record is taken again in its block (041: the stale lock failed the
+    master's step-end and reopened Mix).
+G8  the checks that need the holistic pass's own snapshot are skipped on the finished track (041: an aborted step
+    had cleared it, and holistic.open_items reopened a finished pass).
 Run: python3 -m pytest -q tools/test_engine_xmas_covers.py"""
 import os
 import sys
@@ -160,3 +164,39 @@ def test_g6_a_note_on_the_peaks_first_step_is_inside():
     for eps in (-1e-6, 0, 1e-6):       # what the seconds -> steps round trip leaves
         c.notes = lambda *a, _e=eps, **k: [dict(n, pos16=n["pos16"] + _e) for n in real(*a, **k)]
         assert not _peak(c)["fail"], eps
+
+
+def test_g7_a_lock_the_holistic_pass_moved_is_taken_again(tmp_path):
+    from v2 import ledger as LG, session as SS
+
+    def block(L, unit, locked, layers):
+        LG.append(L, LG.new_block(L, unit, unit, "opus", 1, ["x"], locked, [], {"version": None, "readout": "-"},
+                                  layers=layers))
+
+    def run(unit):
+        L, old = {"blocks": []}, {"mix": {"sections": {"end": {"piano": 0}}}}
+        block(L, "mix", [{"text": "rides", "layer": "mix", "path": "/sections"}], old)
+        lid = L["blocks"][0]["locked"][0]["id"]
+        now = {"mix": {"sections": {"end": {"piano": 8}}}}
+        block(L, unit, [], now)
+        _, allowed = LG.check_locks({"blocks": L["blocks"][:1]}, now, allow=(lid,))
+        assert len(allowed) == 1
+        rep = {"warnings": []}
+        SS._retake_moved_locks(str(tmp_path / "ledger.json"), L, 1, {"unit": unit, "layers": ["mix"]}, allowed, rep)
+        return LG.check_locks(L, now)[0], rep["warnings"]
+
+    bad, warned = run("holistic")
+    assert bad == [] and "retaken" in warned[0]      # the master's gate no longer sees the old value
+    bad, warned = run("parts")
+    assert len(bad) == 1 and not warned              # any other unit takes its locks itself
+
+
+def test_g8_checks_that_need_the_pass_snapshot_are_skipped_on_the_finished_track():
+    import inspect
+    from checks import holistic as HO
+    from v2 import checkrun as CR
+    need = {c for c in ("holistic.change_budget", "holistic.change_has_cause", "holistic.no_regression",
+                        "holistic.contour_delta", "holistic.open_items", "holistic.locks_intact")
+            if "no_snap()" in inspect.getsource(RG.get(c).fn)}
+    assert "holistic.open_items" in need and HO.no_snap()["fail"]
+    assert need <= set(CR.OWN_DIFF), need - set(CR.OWN_DIFF)

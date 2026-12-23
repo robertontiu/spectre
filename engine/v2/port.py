@@ -578,7 +578,7 @@ def fill_units(st):
 
 def fill_allow(sdir, st, unit):
     """The port locks a fill-in unit's first run may change (its own kept layers), retaken at step-end at the new
-    value (session._retake_port_locks); [] for any other unit or once the unit has run."""
+    value (session._retake_moved_locks); [] for any other unit or once the unit has run."""
     if unit not in fill_units(st) or unit not in port_frozen(st, fill=True):
         return []
     from . import session as SS
