@@ -38,6 +38,7 @@ from .music import R, skip, na, rnd
 from .ctx import parse_key, pc_of
 from .genre import fsec, secs, kind_of
 from . import audio as A
+from . import stem_spans as SS
 
 SR = 44100
 TOL = 0.26  # sixteenths
@@ -1649,13 +1650,16 @@ def drop_clearance(ctx, step, p):
     lo, hi = p.get("band_hz", [100, 1000])
     m = (TH >= lo) & (TH <= hi)
     bad, worst = [], None
-    for s in drops[:p.get("max_drops", 2)]:
-        sb = A.stem_bands(ctx, s["name"])
-        ref = sum(sb["bands"].get(t, np.zeros(len(TH)))[m].sum() for t in mb)
+    drops = drops[:p.get("max_drops", 2)]
+    # several drops: one render of these stems, cut at the sections; a single one: its window
+    each = SS.section_bands(ctx, set(pt) | set(mb)) if len(drops) > 1 else {}
+    for s in drops:
+        bands = each[s["name"]] if s["name"] in each else A.stem_bands(ctx, s["name"])["bands"]
+        ref = sum(bands.get(t, np.zeros(len(TH)))[m].sum() for t in mb)
         if ref <= 0:
             continue
         for t in pt:
-            b = sb["bands"].get(t)
+            b = bands.get(t)
             if b is None or b[m].sum() <= 0:
                 continue
             d = float(10 * np.log10(ref / b[m].sum()))

@@ -16,6 +16,7 @@ docs/MANUAL.md "Checks"; the rules each check serves are in docs/steps/*.md and 
 | `version.py` | check versions (030 retro G11): `version` = code.settings on every result, the clarity `method`, the versions stored at step-begin and the checks changed since |
 | `music.py` | checks on the written layers (no audio); the v1 writing rules wrapped |
 | `audio.py` | checks on a render of the current layers; the listen modes wrapped |
+| `stem_spans.py` | the stems a check reads by section, from one render of only those tracks (`section_bands`; one window: `audio.stem_bands`) |
 | `mix_space.py` | depth, shared space and aliasing at the mix: `mix.front_back`, `mix.shared_space`, `mix.aliasing` (docs/steps/mix.md R27-R29) |
 | `master_checks.py` | checks on the master report and the master WAV |
 | `holistic.py` | the holistic pass: change budget and change causes against the step-begin snapshot |

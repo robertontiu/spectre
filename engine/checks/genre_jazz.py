@@ -60,6 +60,7 @@ from .music import R, skip, na, rnd, passing_keys
 from .genre import (fsec, secs, sec_bars, chorus_of, chorus_form, kind_of, drum_tracks, solo_sections,
                     head_sections, kick_positions, swing8, _fills, _comp_tracks)
 from . import audio as A
+from . import stem_spans as SS
 from .ctx import parse_key, MODES
 
 
@@ -1888,18 +1889,21 @@ def kick_under_bass(ctx, step, p):
         return na("no kick stem or no bass stem")
     TH = A.third()
     sel = (TH >= p.get("lo_hz", 20)) & (TH < p["sub_hz"])
-    names = [s for s, _, _ in A.section_spans(ctx)] if p.get("sections") == "all" else [None]
+    if p.get("sections") == "all":  # one render of these stems, cut at the sections
+        measured = list(SS.section_bands(ctx, set(kick) | set(bass)).items())
+    else:  # the peak's window, which the other stem checks share
+        sb = A.stem_bands(ctx)
+        measured = [(sb["section"], sb["bands"])]
     out, bad = {}, []
-    for s in names:
-        sb = A.stem_bands(ctx, s)
-        kb = sum(sb["bands"][t][sel].sum() for t in kick if t in sb["bands"])
-        bb = sum(sb["bands"][t][sel].sum() for t in bass if t in sb["bands"])
+    for s, bands in measured:
+        kb = sum(bands[t][sel].sum() for t in kick if t in bands)
+        bb = sum(bands[t][sel].sum() for t in bass if t in bands)
         if kb <= 0 or bb <= 0:
             continue
         d = float(10 * np.log10(bb / kb))
-        out[sb["section"]] = rnd(d, 1)
+        out[s] = rnd(d, 1)
         if d < p["min_db"]:
-            bad.append(f"{sb['section']}: kick {d:.1f} dB under the bass below {p['sub_hz']} Hz (at least {p['min_db']})")
+            bad.append(f"{s}: kick {d:.1f} dB under the bass below {p['sub_hz']} Hz (at least {p['min_db']})")
     if not out:
         return skip("kick or bass silent in the measured sections")
     return R(out, p["min_db"], fail=bool(bad), items=bad)
