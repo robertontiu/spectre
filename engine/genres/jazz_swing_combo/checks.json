@@ -24,6 +24,7 @@
   "groove.microtiming_range": ["error", {"sd_ms": 10, "max_ms": 30}, "groove.md groove.general.R2; hand-tuned"],
   "groove.velocity_levels": ["warn", {"ghost": [0.15, 0.3]}, "groove.md groove.general.R4 (docs/genres/jazz_swing_combo/README.md, hand-tuned)"],
   "groove.roll_rate": ["warn", null, "groove.md groove.general.R6: press and brush rolls are vocabulary"],
+  "melody.chord_fit": ["warn", {"tensions": {"maj7": [2, 9, 6], "6": [2, 9, 6], "6/9": [2, 9, 6], "maj9": [2, 9, 6], "maj13": [2, 9, 6], "maj7#11": [2, 9, 6], "m7": [2, 5], "m9": [2, 5], "m11": [2, 5], "m6": [2, 9, 11], "mmaj7": [2, 9, 11], "m(maj9)": [2, 9, 11], "7": [2, 9, 6], "9": [2, 9, 6], "13": [2, 9, 6], "7b9": [1, 3, 8, 6], "7b13": [1, 3, 8, 6], "7#9": [1, 3, 8, 6], "m7b5": [5, 8], "dim7": [2, 5, 8, 11]}}, "harmony.md 'Tensions the chart allows' [B S46]: semitones over the root, keyed by the engine's quality names; maj9, maj13, maj7#11, m11, m(maj9) and 7#9 read their family's row; a quality without a row keeps the check's default"],
   "melody.phrase_rests": ["error", {"max_bars": 4, "rest16": 4}, "melody.md melody.general.R5"],
   "performance.timing_feel": ["error", {"sd_ms": [0, 6], "max_ms": 60}, "performance.md performance.general.R2: SD at most 6 ms; max 60 (docs/genres/jazz_swing_combo/README.md)"],
   "form.energy_curve": ["warn", {"span_lu": 4, "span_max_lu": 8}, "form.md form.general.R3: span 4-8 LU; hand-tuned"]

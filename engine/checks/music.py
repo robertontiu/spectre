@@ -593,9 +593,13 @@ def _allowed_pcs(c, tens=None, drone=None):
         s.add((c["root"] + 7) % 12)   # a chord whose spelling drops the fifth (9, 7b9, 13) still has it: only an altered fifth excludes it
     if c.get("bass") is not None:
         s.add(c["bass"])
-    q = c["sym"]
-    extra = (tens or {}).get(q) or []
-    if not tens:  # default allowed tensions (hand-tuned): 9 on any chord, 11 on minor, 13 on dominant
+    # the genre's table is keyed by quality ("7", "m7b5"; harmony.md); a full symbol ("G7") goes before it, and a
+    # quality the table has no row for keeps the default
+    m = re.fullmatch(r"[A-G][#b]?(.*?)(?:/[A-G][#b]?)?", str(c["sym"]).strip())
+    q = next((k for k in (c["sym"], m.group(1) if m else None) if k in (tens or {})), None)
+    if q is not None:
+        extra = tens[q] or []
+    else:  # default allowed tensions (hand-tuned): 9 on any chord, 11 on minor, 13 on dominant
         extra = [2] + ([5] if 3 in c["ivs"] and 4 not in c["ivs"] else []) + ([9] if 10 in c["ivs"] and 4 in c["ivs"] else [])
     s |= {(c["root"] + int(x)) % 12 for x in extra}
     return s
@@ -661,6 +665,11 @@ def _pool_range(ctx, t):
         return None
     tr = ctx.tracks.get(t) or {}
     inst = tr.get("inst") or {}
+    if isinstance(inst, dict) and inst.get("type") == "sax":   # the synth knows its horns; the pool gives no range
+        import sax
+        v = sax.VOICES.get(inst.get("voice", "tenor"))
+        if v:
+            return v["lo"], v["hi"]
     for e in pool.get("instruments") or []:
         if e.get("role") in (tr.get("role"), inst.get("role")) or (inst.get("def") and e.get("def") == inst.get("def")):
             r = e.get("range") or (BK.definitions().get(e.get("def")) or {}).get("range")
@@ -682,13 +691,13 @@ def melody_range(ctx, step, p):
     if not ns:
         return skip("no lead notes")
     lo, hi = _nn(p.get("lo")), _nn(p.get("hi"))
-    if lo is None:
-        r = _pool_range(ctx, ns[0]["track"])
-        if r:
-            lo, hi = r
+    # each lead track against its own instrument's range (a sax and a piano sharing the line, 041)
+    rng = {t: (lo, hi) if lo is not None else _pool_range(ctx, t) for t in dict.fromkeys(n["track"] for n in ns)}
+    free = [t for t, r in rng.items() if not r]
     m = [n["midi"] for n in ns]
     span = max(m) - min(m)
-    out = [f"{n['sec']} bar {n['bar'] + 1}: {n['midi']}" for n in ns if lo is not None and not lo <= n["midi"] <= hi]
+    out = [f"{n['sec']} bar {n['bar'] + 1}: {n['midi']}" for n in ns
+           if rng[n["track"]] and not rng[n["track"]][0] <= n["midi"] <= rng[n["track"]][1]]
     val, wide = {"low": min(m), "high": max(m), "span": span}, []
     for kind, mx in (p.get("span_by_kind") or {}).items():   # e.g. {"verse": 9}: per section, by the name's kind
         for sec in sorted({n["sec"] for n in ns if re.sub(r"[_\d]+$", "", str(n["sec"])) == kind}):
@@ -696,9 +705,10 @@ def melody_range(ctx, step, p):
             val.setdefault("span_by_section", {})[sec] = max(sm) - min(sm)
             if max(sm) - min(sm) > mx:
                 wide.append(f"{sec}: span {max(sm) - min(sm)} over {mx}")
-    return R(val, {"range": [lo, hi], "span": p.get("span", 19), "span_by_kind": p.get("span_by_kind")},
+    lim = {t: list(r) if r else [None, None] for t, r in rng.items()}
+    return R(val, {"range": next(iter(lim.values())) if len(lim) == 1 else lim, "span": p.get("span", 19), "span_by_kind": p.get("span_by_kind")},
              fail=bool(out), soft=span > p.get("span", 19) or bool(wide), items=out + wide,
-             note=None if lo is not None else "no range in the pool or the genre config: span only")
+             note=f"no range in the pool or the genre config for {', '.join(map(str, free))}: span only" if free else None)
 
 
 @check("melody.interval_profile")
@@ -742,8 +752,11 @@ def _given_scope(ctx):
     line is composed, so those checks leave it out (rule room 3: "a given that sets off a check carries its
     exemption"). `given` is melody.marks.given or brief.given: {"source", "pattern" (a name or a list), ...}, a list
     of those, or a bare source name (the whole melody is given). An entry marked `"quote": true` is a quoted phrase
-    inside an original tune: it exempts nothing."""
+    inside an original tune: it exempts nothing. Nor does an entry of brief.given without a `pattern` (041: the tune's
+    description, with one chorus of six given): the brief cannot know the patterns, so melody.marks.given must name
+    them (_given_ask says so)."""
     g = _given(ctx)
+    brief = not ctx.marks("melody").get("given")
     pats, whole = set(), False
     for x in (g if isinstance(g, list) else [g] if g else []):
         if isinstance(x, dict):
@@ -752,10 +765,24 @@ def _given_scope(ctx):
             pp = x.get("pattern")
             pp = pp if isinstance(pp, list) else [pp] if pp else []
             pats |= set(pp)
-            whole = whole or not pp
+            whole = whole or (not pp and not brief)
         elif x:
             whole = True
     return pats, whole
+
+
+def _given_ask(ctx):
+    """What to declare when brief.given describes a tune without naming its patterns and marks.given is not set."""
+    g = ctx.layer("brief").get("given")
+    if ctx.marks("melody").get("given") or not g:
+        return None
+    if any(isinstance(x, dict) and not x.get("quote") and not x.get("pattern") for x in (g if isinstance(g, list) else [g])):
+        return "brief.given names no pattern, so no line counts as given: name them in melody.marks.given"
+    return None
+
+
+def _given_note(ctx, given):
+    return "; ".join(x for x in (f"{given} given line(s) left out" if given else None, _given_ask(ctx)) if x) or None
 
 
 def _composed_lines(ctx, lines):
@@ -817,7 +844,7 @@ def phrase_rests(ctx, step, p):
     items = [f"{w}: {r:.2f} bars" for r, w in sorted(over, key=lambda x: -x[0])] if over else \
         ([where] if where else None)
     return R(rnd(worst, 2), p["max_bars"], fail=worst > p["max_bars"] + 1e-6, items=items,
-             note=f"{given} given line(s) left out" if given else None)
+             note=_given_note(ctx, given))
 
 
 @check("melody.form_sparseness")
@@ -876,7 +903,7 @@ def form_sparseness(ctx, step, p):
             items.append(f"{ln['name']} sounds in {len(bars)} of {nbars} bars (~{dur:.2f} bars by duration) against "
                          f"a limit of {share * nbars:g}")
     return R(rnd(worst, 2), share, fail=bool(items), items=items[:10] or None,
-             note=f"{given} given line(s) left out" if given else None)
+             note=_given_note(ctx, given))
 
 
 def _cells(m, k=4):
@@ -913,8 +940,45 @@ def _given(ctx):
     return ctx.marks("melody").get("given") or ctx.layer("brief").get("given")
 
 
+def _note_values(src):
+    """(notes, values) of a given entry's `notes`: a list of names or MIDI numbers (values None), or engine line
+    tokens, a string or a list, "start:note:length" in sixteenths (values [(start, length)])."""
+    toks = src.split() if isinstance(src, str) else list(src)
+    if not toks or not all(isinstance(t, str) and t.count(":") >= 2 for t in toks):
+        return toks, None
+    f = [t.split(":") for t in toks]
+    return [x[1] for x in f], [(float(x[0]), float(x[2])) for x in f]
+
+
+def _given_rhythm(ctx, g, want, vals, got):
+    """[None or what is wrong, per note] of a given entry's note values against its source's after the declared
+    `retiming` ({"scale": x, "notes": {"<note from 1>": [start, length]}}, the source's sixteenths, scaled first), or
+    why the rhythm was not compared (a str). The two lines are laid over each other where most notes agree."""
+    from collections import Counter
+    if not vals:
+        return "rhythm not compared: the given entry has no note values (notes as start:note:length)"
+    rt = g.get("retiming")
+    if rt and not isinstance(rt, dict):
+        return "rhythm not compared: the re-timing is told in words, not as {scale, notes}"
+    rt = rt or {}
+    k = float(rt.get("scale", 1))
+    vals = [(a * k, b * k) for a, b in vals]
+    for i, v in (rt.get("notes") or {}).items():
+        if 1 <= int(i) <= len(vals):
+            vals[int(i) - 1] = (float(v[0]), float(v[1]))
+    diff = Counter(round(n["pos16"] - v[0], 1) for v, n in zip(vals, got))
+    off = diff.most_common(1)[0][0] if diff else 0.0
+    out = []
+    for i, (v, n) in enumerate(zip(vals, got)):
+        a, b = n["pos16"] - off, n["dur16"]
+        out.append(None if abs(a - v[0]) <= 0.1 and abs(b - v[1]) <= 0.1 else
+                   f"note {i + 1}: at {a:g} for {b:g} sixteenths, {v[0]:g} for {v[1]:g} in the source")
+    return out
+
+
 def _given_one(ctx, g):
-    """(want, got) MIDI lists of one given entry, or the reason it cannot be measured (a str)."""
+    """(want, got, rhythm) of one given entry: MIDI lists, and _given_rhythm's answer; or the reason it cannot be
+    measured (a str)."""
     if not isinstance(g, dict) or not g.get("pattern"):
         return "melody.marks.given needs {source, pattern, track, notes or source file}"
     src = g.get("notes")
@@ -925,18 +989,29 @@ def _given_one(ctx, g):
             src = d.get("notes") if isinstance(d, dict) else d
     if not src:
         return "no parsed source notes (marks.given.notes or a .json source)"
+    src, vals = _note_values(src)
     want = [int(x) + int(g.get("transpose", 0)) for x in (src if isinstance(src[0], (int, float)) else
                                                            [_nn(s) for s in src])]
     pats = g["pattern"] if isinstance(g["pattern"], list) else [g["pattern"]]
-    got = [n["midi"] for pn in pats for n in ctx.pattern_notes(pn, [g["track"]] if g.get("track") else None)
-           if n["midi"] is not None]
-    return want, got
+    got, at = [], 0.0
+    for pn in pats:
+        got += [dict(n, pos16=n["pos16"] + at) for n in ctx.pattern_notes(pn, [g["track"]] if g.get("track") else None)
+                if n["midi"] is not None]
+        at += 16.0 * (((ctx.P or {}).get("patterns") or {}).get(pn) or {}).get("bars", 1)
+    return want, [n["midi"] for n in got], _given_rhythm(ctx, g, want, vals, got)
+
+
+def _given_equal(want, got, rhythm):
+    """(notes whose pitch and, where compared, note value equal the source's, what is wrong in the rhythm)."""
+    r = rhythm if isinstance(rhythm, list) else [None] * len(got)
+    return sum(1 for a, b, x in zip(want, got, r) if a == b and not x), [x for x in r if x]
 
 
 @check("melody.given_intact")
 def given_intact(ctx, step, p):
     """One given entry (a dict) or a list of them (a composition port declares one per kept v1 lead line,
-    engine/v2/port.py given_entries): every entry's written notes equal its source, note for note."""
+    engine/v2/port.py given_entries): every entry's written notes equal its source, pitch and, where the entry
+    carries them, note value; the note says where the rhythm was not compared."""
     g = _given(ctx)
     if not g:
         return na("no given tune")
@@ -945,36 +1020,42 @@ def given_intact(ctx, step, p):
         r = _given_one(ctx, g)
         if isinstance(r, str):
             return skip(r)
-        want, got = r
+        want, got, rh = r
         k = min(len(want), len(got))
-        eq = sum(1 for a, b in zip(want, got) if a == b) / max(len(want), 1)
-        return R(rnd(eq), share, fail=eq < share or len(got) != len(want),
-                 note=f"{len(got)} notes written, {len(want)} in the source; compared {k}")
+        same, wrong = _given_equal(want, got, rh)
+        eq = same / max(len(want), 1)
+        return R(rnd(eq), share, fail=eq < share or len(got) != len(want), items=wrong[:12] or None,
+                 note=f"{len(got)} notes written, {len(want)} in the source; compared {k}; " +
+                 (rh if isinstance(rh, str) else "pitches and note values"))
     tot = same = 0
-    bad, unread = [], []
+    bad, unread, flat = [], [], 0
     for x in g:
         r = _given_one(ctx, x)
         name = f"{x.get('pattern')}.{x.get('track') or '*'}" if isinstance(x, dict) else str(x)
         if isinstance(r, str):
             unread.append(f"{name}: {r}")
             continue
-        want, got = r
-        eq = sum(1 for a, b in zip(want, got) if a == b)
+        want, got, rh = r
+        flat += isinstance(rh, str)
+        eq, wrong = _given_equal(want, got, rh)
         tot, same = tot + len(want), same + eq
         if eq < share * len(want) or len(got) != len(want):
-            bad.append(f"{name}: {eq} of {len(want)} notes equal, {len(got)} written")
+            bad.append(f"{name}: {eq} of {len(want)} notes equal, {len(got)} written" +
+                       (f" ({wrong[0]})" if wrong else ""))
     if not tot:
         return skip("; ".join(unread[:3]) or "no measurable given entry")
     sh = same / tot
     return R(rnd(sh), share, fail=bool(bad), items=(bad + unread)[:12] or None,
-             note=f"{len(g) - len(unread)} given line(s) compared" + (f", {len(unread)} not readable" if unread else ""))
+             note=f"{len(g) - len(unread)} given line(s) compared" + (f", {len(unread)} not readable" if unread else "") +
+             (f"; rhythm not compared in {flat} (no note values, or a re-timing told in words)" if flat else ""))
 
 
 def _given_parts(ctx):
     """(set of (pattern, track or None), whole): the lines a declared given tune (not a quote) names, by pattern and
     track as written in the melody layer; `whole` when the whole melody is given (a bare source, an entry with no
-    pattern)."""
+    pattern; not brief.given's, see _given_scope)."""
     g = _given(ctx)
+    brief = not ctx.marks("melody").get("given")
     parts, whole = set(), False
     for x in (g if isinstance(g, list) else [g] if g else []):
         if isinstance(x, dict):
@@ -983,7 +1064,7 @@ def _given_parts(ctx):
             pp = x.get("pattern")
             pp = pp if isinstance(pp, list) else [pp] if pp else []
             parts |= {(q, x.get("track") or None) for q in pp}
-            whole = whole or not pp
+            whole = whole or (not pp and not brief)
         elif x:
             whole = True
     return parts, whole
@@ -1023,7 +1104,7 @@ def notes_only(ctx, step, p):
                 bad.append(f"{pn}.{t}: marks in {', '.join(marks[:3])}" + (f" (+{len(marks) - 3})" if len(marks) > 3 else ""))
     for t in (ctx.layer("melody").get("tracks") or {}):
         bad.append(f"tracks.{t} in the melody layer")
-    return R(len(bad), 0, fail=bool(bad), items=bad)
+    return R(len(bad), 0, fail=bool(bad), items=bad, note=_given_ask(ctx) if bad else None)
 
 
 @check("melody.climax")
@@ -1049,7 +1130,7 @@ def climax(ctx, step, p):
         if len(idx) > p["max_count"] or pos / span < p["after"]:
             bad.append(f"{ln['name']}: top {top} x{len(idx)} at {pos / span:.0%}")
     return R(val[:8], {"max_count": p["max_count"], "after": p["after"]}, fail=bool(bad), items=bad,
-             note=f"{given} given line(s) left out" if given else None)
+             note=_given_note(ctx, given))
 
 
 # ====================================================================== groove
@@ -2279,10 +2360,58 @@ def _eq_bands(ctx, t, tr):
     return out
 
 
+def _eq_filters(ctx, t, tr):
+    """[(type, Hz, gain dB, q)] of a track's static EQ: its fx `eq`, `lowshelf` and `highshelf`, and the role preset's
+    bands, with the defaults of studio.apply_fx."""
+    fxs = [fx for fx in tr.get("fx") or [] if isinstance(fx, dict)]
+    spec = tr.get("eq")
+    if spec and spec != "none":
+        try:
+            import mixbus
+            fxs += mixbus.role_eq(ctx.engine_genre, tr.get("role") or ctx.role(t), spec)
+        except Exception:
+            pass
+    d = {"eq": (None, 1.0), "lowshelf": (200, 0.7071), "highshelf": (6000, 0.7071)}
+    return [(fx["type"], fx.get("hz", d[fx["type"]][0]), fx["gain_db"],
+             fx.get("q", 1.0) if fx["type"] == "eq" else d[fx["type"]][1])
+            for fx in fxs if fx.get("type") in d and isinstance(fx.get("gain_db"), (int, float))
+            and isinstance(fx.get("hz", d[fx["type"]][0]), (int, float))]
+
+
+def eq_curve(filters, f, sr=44100):
+    """The summed response (dB) at frequencies f of (type, Hz, gain dB, q) filters: the peak and shelf biquads of the
+    Audio EQ Cookbook, which the render's pedalboard filters are."""
+    z = np.exp(-2j * np.pi * np.asarray(f, float) / sr)
+    tot = np.zeros(len(z))
+    for typ, hz, g, q in filters:
+        A, w = 10 ** (g / 40), 2 * np.pi * min(hz, sr * 0.49) / sr
+        c, al = math.cos(w), math.sin(w) / (2 * q)
+        if typ == "eq":
+            b, a = (1 + al * A, -2 * c, 1 - al * A), (1 + al / A, -2 * c, 1 - al / A)
+        else:
+            s, r = (1 if typ == "lowshelf" else -1), 2 * math.sqrt(A) * al
+            b = (A * (A + 1 - s * (A - 1) * c + r), s * 2 * A * (A - 1 - s * (A + 1) * c), A * (A + 1 - s * (A - 1) * c - r))
+            a = (A + 1 + s * (A - 1) * c + r, -s * 2 * (A - 1 + s * (A + 1) * c), A + 1 + s * (A - 1) * c - r)
+        tot += 20 * np.log10(np.abs((b[0] + b[1] * z + b[2] * z ** 2) / (a[0] + a[1] * z + a[2] * z ** 2)))
+    return tot
+
+
 @check("mix.eq_extreme")
 def eq_extreme(ctx, step, p):
+    """The largest static EQ move of any track: each band alone, and the peak of its bands and shelves together (039:
+    +5.5 dB at 43 Hz, +4.3 at 40 and a +3 dB shelf are one move of +12). Filters (hpf, lpf) are not counted."""
     bad, worst = [], 0.0
     for t, tr in ctx.tracks.items():
+        fl = _eq_filters(ctx, t, tr)
+        if fl:
+            f = np.unique(np.concatenate([np.geomspace(20, 20000, 400), [min(max(x[1], 20), 20000) for x in fl]]))
+            y = eq_curve(fl, f)
+            i = int(np.argmax(np.abs(y)))
+            worst = max(worst, abs(float(y[i])))
+            if abs(y[i]) > p["max_db"] + 0.05 and abs(y[i]) > max((abs(g) for typ, _, g, _ in fl if typ == "eq"),
+                                                                 default=0) + 0.05:
+                bad.append(f"{t} all bands together: {y[i]:+.1f} dB at {f[i]:.0f} Hz (" +
+                           ", ".join(f"{typ} {hz:g} Hz {g:+g}" for typ, hz, g, _ in fl) + ")")
         for k, g in _eq_bands(ctx, t, tr):
             worst = max(worst, abs(g))
             if abs(g) > p["max_db"]:
