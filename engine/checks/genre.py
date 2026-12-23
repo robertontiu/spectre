@@ -7,7 +7,7 @@ makes the declaration the rule):
       soloist (a track or a list, where the lead lays out),
       drum_tools (brushes|sticks), bass_feel (two|walk|pedal|tacet), walk_bars (bars of a two-feel section the bass
       walks, 1-based), statement (plain|paraphrase), comp
-      (four_to_the_bar), kicks (bars of the section, 1-based, whose downbeat is anticipated; or true = every bar;
+      (four_to_the_bar), stop_time ([first_bar, last_bar] of a stop-time figure; or true = the whole section), kicks (bars of the section, 1-based, whose downbeat is anticipated; or true = every bar;
       or {"bar": 8, "beat": 1} for a kick that lands on that beat), shout,
       valley, break, stop, solo_peak (letters of the chorus form, e.g. "B", or [first_bar, last_bar]),
       role ("hook"), drone
@@ -16,6 +16,8 @@ makes the declaration the rule):
   harmony.marks.given_chart: a chord string, one symbol per bar, of the parsed source (given tunes)
   harmony.marks.sections[chart]: drone, functional (a reason); harmony.marks.chords["chart:i"]: ["tritone_sub",
       "borrowed", "anticipation"]
+  groove.marks.bombs: {"bars": {section: [bar, ...]}} (kicks above the feathering on purpose);
+      groove.marks.backbeat: {"sections": [section, ...]} (a declared backbeat)
   groove.marks.cell: {"accents": [step, ...], "grid": 16} or "plain trap"; groove.marks.fills: [{"sec", "bar"}]
   mix.marks.level_budget: {track: reason} (named exceptions); mix.marks.start_balance: a render version or
       {track: level in dB} (the balance the budget counts from, a track's level as _gain_levels adds it up: gain_db +
@@ -27,7 +29,7 @@ from collections import Counter
 import numpy as np
 
 from .registry import check
-from .music import R, skip, na, rnd, _allowed_pcs, _pool_range, _pat_tracks
+from .music import R, skip, na, rnd, _allowed_pcs, _pool_range, _pat_tracks, _composed_lines, _given_ask, GIVEN_NA
 from . import audio as A
 
 
@@ -73,6 +75,37 @@ def chorus_form(ctx):
     return cf or None
 
 
+def letter_bars(ctx):
+    """Bars of each letter of the chorus form, in order: its chart's own length (chorus_form.charts and
+    harmony.marks.sections[chart].bars) where every chart declares one and they add up to the form's bars (040: AABC
+    of 4+4+4+8), else equal shares. [] when the form has no length."""
+    cf = chorus_form(ctx) or {}
+    letters, bars, charts = cf.get("form") or "", cf.get("bars"), cf.get("charts") or []
+    if not letters or not bars:
+        return []
+    ms = ctx.marks("harmony").get("sections") or {}
+    own = [(ms.get(c) or {}).get("bars") for c in charts] if len(charts) == len(letters) else []
+    if own and all(own) and abs(sum(own) - bars) < 1e-6:
+        return own
+    return [bars / len(letters)] * len(letters)
+
+
+def cover_bars(ctx, cov):
+    """The lengths `cov` ("A", "BA") may have: one per place it takes in the chorus form; its letters' own sum where
+    it is no run of the form."""
+    lb = letter_bars(ctx)
+    letters = (chorus_form(ctx) or {}).get("form") or ""
+    if not lb:
+        return []
+    at = [i for i in range(len(letters)) if letters.startswith(cov, i)]
+    if at:
+        return sorted({sum(lb[i:i + len(cov)]) for i in at})
+    of = {}
+    for c, b in zip(letters, lb):
+        of.setdefault(c, b)
+    return [sum(of.get(c, sum(lb) / len(lb)) for c in cov)]
+
+
 def kind_of(ctx, t):
     """kick | ride | hat | sweep | tap | snare | tom | other, for drum tracks."""
     it = ctx.inst_type(t)
@@ -98,12 +131,35 @@ def drum_tracks(ctx, kinds):
     return [t for t in ctx.tracks if ctx.is_drum(t) and kind_of(ctx, t) in kinds]
 
 
+def is_crash(ctx, t):
+    inst = (ctx.tracks.get(t) or {}).get("inst")
+    return ctx.is_drum(t) and "crash" in f"{t} {ctx.inst_type(t)} {inst.get('piece') if isinstance(inst, dict) else ''}"
+
+
 def solo_sections(ctx):
+    """The sections somebody solos in: named "solo", given to a `soloist` (and not a statement of the tune), or led by
+    solo, bass, drums or trade. `lead: comp` counts only in a form that names no soloist anywhere: where one does, an
+    intro or an answered phrase the comp leads is no solo (041)."""
+    ss = secs(ctx)
+    named = any(fsec(ctx, s["name"], "soloist") for s in ss)
+    kinds = ("solo", "bass", "drums", "trade") + (() if named else ("comp",))
+    return [s for s in ss if "solo" in s["name"] or fsec(ctx, s["name"], "lead") in kinds
+            or (fsec(ctx, s["name"], "soloist") and not fsec(ctx, s["name"], "statement"))]
+
+
+def solo_runs(ctx):
+    """solo_sections as solos: consecutive sections that share a soloist are one solo (a list of lists), so
+    a section that hands over ("piano, then the tenor") belongs to the solo it leads into."""
+    order = [s["name"] for s in secs(ctx)]
     out = []
-    for s in secs(ctx):
-        ld = fsec(ctx, s["name"], "lead")
-        if "solo" in s["name"] or ld in ("solo", "comp", "bass", "drums", "trade"):
-            out.append(s)
+    for s in solo_sections(ctx):
+        who = set(A.soloist_names(ctx, fsec(ctx, s["name"], "soloist")))
+        prev = out[-1][-1] if out else None
+        if prev and who & set(A.soloist_names(ctx, fsec(ctx, prev["name"], "soloist"))) \
+                and order.index(s["name"]) == order.index(prev["name"]) + 1:
+            out[-1].append(s)
+        else:
+            out.append([s])
     return out
 
 
@@ -182,8 +238,11 @@ def chorus_grid(ctx, step, p):
     if not cf or not cf.get("form"):
         return {"fail": True, "note": "no chorus form declared (harmony.marks.chorus_form)"}
     letters = cf["form"]
-    lb = (cf.get("bars") or 0) / max(len(letters), 1) or None
     ss = secs(ctx)
+
+    def fits(s, cov):
+        want = cover_bars(ctx, cov)
+        return not want or any(abs(s["bars"] - w) < 1e-6 for w in want)
     if not ss:
         return skip("no arrangement yet")
     # The grid runs from the first mapped section to the last: what follows an opening or closing section by name
@@ -199,15 +258,16 @@ def chorus_grid(ctx, step, p):
         c = chorus_of(ctx, s["name"])
         if fsec(ctx, s["name"], "break") or fsec(ctx, s["name"], "stop"):
             # a break or a stop inside a mapped part of the chorus leaves it that part (037); else it is no part of it
-            if not c or not c["covers"] or not lb or abs(s["bars"] - lb * len(c["covers"])) > 1e-6:
+            if not c or not c["covers"] or not cf.get("bars") or not fits(s, c["covers"]):
                 ok += 1
                 continue
         if not c or not c["covers"]:
             bad.append(f"{s['name']}: no chorus mapping")
             continue
         cov = c["covers"]
-        if lb and abs(s["bars"] - lb * len(cov)) > 1e-6:
-            bad.append(f"{s['name']}: {s['bars']} bars for {cov} ({lb * len(cov):g} expected)")
+        if not fits(s, cov):
+            want = " or ".join(f"{w:g}" for w in cover_bars(ctx, cov))
+            bad.append(f"{s['name']}: {s['bars']} bars for {cov} ({want} expected)")
             continue
         if groups and c["n"] is not None and groups[-1]["n"] == c["n"]:
             groups[-1]["secs"].append(s["name"])
@@ -241,14 +301,14 @@ def chorus_change(ctx, step, p):
     if len(groups) < 2:
         return skip("fewer than two choruses declared (form.marks.sections[sec].chorus)")
     fields = p.get("fields") or ["lead", "drum_tools", "bass_feel", "statement", "play"]
+    # the form's own play lists: the merged arrangement drops the patterns no layer has written yet (039)
+    arr = {a.get("name"): a for a in ctx.layer("form").get("arrangement") or ctx.P.get("arrangement") or []}
 
     def sig(g):
         out = {}
         for f in fields:
             if f == "play":
-                out[f] = tuple(sorted({x for sn in g["secs"] for x in
-                                       (next((a for a in ctx.P.get("arrangement", []) if a.get("name") == sn), {})
-                                        .get("play") or [])}))
+                out[f] = tuple(sorted({x for sn in g["secs"] for x in (arr.get(sn) or {}).get("play") or []}))
             else:
                 out[f] = tuple(fsec(ctx, sn, f) for sn in g["secs"])
         return out
@@ -325,21 +385,33 @@ def chorus_form_check(ctx, step, p):
 
 @check("harmony.given_roots")
 def given_roots(ctx, step, p):
+    """The root on beat 1 of every bar of the given chart against the song's, from the first plain statement on (else
+    the first statement of the tune); before Form, against the chorus form's charts in order."""
     g = ctx.marks("harmony").get("given_chart")
     if not g:
         return na("no given tune chart (harmony.marks.given_chart)")
     import hand as H
     from .ctx import pc_of
     want = [t for t in str(g).replace("|", " ").split() if t not in ("-", ".")]
-    tl = ctx.chord_timeline() or []
+    tl, a0 = ctx.chord_timeline() or [], 0.0
+    if tl:
+        at = next((s for s in secs(ctx) if fsec(ctx, s["name"], "statement") == "plain"), None) \
+            or next(iter(statement_sections(ctx)), None)
+        a0 = (at["bar0"] - 1) * 16.0 if at else 0.0
+    else:
+        pos = 0.0
+        for ch in (chorus_form(ctx) or {}).get("charts") or []:
+            if ch in ctx.charts():
+                tl += [dict(c, s=c["s"] + pos, e=c["e"] + pos) for c in ctx.chart_timeline(ch)]
+                pos += ctx.chart_len16(ch)
     bad, ok, n = [], 0, 0
     for i, sym in enumerate(want):
-        c = ctx.chord_at(tl, i * 16) if tl else None
+        c = ctx.chord_at(tl, a0 + i * 16) if tl else None
         try:
-            r0 = pc_of(H.parse_chord(sym)[0]) if isinstance(H.parse_chord(sym)[0], str) else None
+            r0 = H.parse_chord(sym)[0]
         except Exception:
             r0 = pc_of(sym)
-        if c is None or r0 is None:
+        if c is None or c["root"] is None or r0 is None:
             continue
         n += 1
         d = (c["root"] - r0) % 12
@@ -517,7 +589,7 @@ def section_rhythm_match(ctx, step, p):
 @check("melody.sounding_share")
 def sounding_share(ctx, step, p):
     """The share of the time the line sounds (a chord counts once): the lead in the sections that state the tune, the
-    section's soloist in the solos."""
+    section's soloist in the solos. At Melody a section that plays the given tune is left out: it is kept as it is."""
     if not secs(ctx):
         return skip("no arrangement yet")
     out, bad = {}, []
@@ -529,7 +601,12 @@ def sounding_share(ctx, step, p):
             tot += max(0.0, e - max(n["pos16"], at))
             at = max(at, e)
         return tot / max(b16 - a16, 1e-9)
-    for s in statement_sections(ctx):
+    heads, given = statement_sections(ctx), 0
+    if step == "melody":
+        heads, given = _composed_lines(ctx, heads)
+        if given and not heads:
+            return na(GIVEN_NA)
+    for s in heads:
         a = (s["bar0"] - 1) * 16
         v = share(ctx.lead_tracks(), a, a + s["bars"] * 16)
         out[s["name"]] = rnd(v)
@@ -543,10 +620,22 @@ def sounding_share(ctx, step, p):
                 out[f"{s['name']}@{k + 1}"] = rnd(v)
                 if v > p["solo"]:
                     bad.append(f"{s['name']} bars {k + 1}-{k + 8}: {v:.2f}")
-    return R(out, {"head": p["head"], "solo": p["solo"]}, fail=bool(bad), items=bad)
+    notes = [f"{given} given statement(s) left out" if given else None, _given_ask(ctx) if step == "melody" else None]
+    return R(out, {"head": p["head"], "solo": p["solo"]}, fail=bool(bad), items=bad,
+             note="; ".join(x for x in notes if x) or None)
 
 
 # ---------------------------------------------------------------- groove
+
+def hat_foot(ctx, hats):
+    """The hat played with the foot (the pedal chick on 2 and 4), else the first hat: by its name, its kit piece
+    (`hat` is the pedal, `hatstick` the stick), or the own hat's stroke."""
+    def foot(t):
+        inst = (ctx.tracks.get(t) or {}).get("inst")
+        inst = inst if isinstance(inst, dict) else {}
+        return "foot" in t or "pedal" in t or inst.get("stroke") == "foot" \
+            or inst.get("art") == "pedal" or (inst.get("piece") == "hat" and not inst.get("art"))
+    return next((t for t in hats if foot(t)), hats[0])
 
 @check("groove.swing_spread")
 def swing_spread(ctx, step, p):
@@ -554,10 +643,11 @@ def swing_spread(ctx, step, p):
     hats = drum_tracks(ctx, {"hat"})
     bad, val = [], {}
     if rides and hats:
-        rp, hp = swing8(ctx, rides[0]).get("push_ms", 0), swing8(ctx, hats[0]).get("push_ms", 0)
-        val["hat_minus_ride_ms"] = hp - rp
+        hat = hat_foot(ctx, hats)
+        rp, hp = swing8(ctx, rides[0]).get("push_ms", 0), swing8(ctx, hat).get("push_ms", 0)
+        val["hat_minus_ride_ms"], val["hat"] = hp - rp, hat
         if not hp - rp < 0:
-            bad.append(f"hat push_ms {hp} not ahead of the ride's {rp}")
+            bad.append(f"hat ({hat}) push_ms {hp} not ahead of the ride's {rp}")
     if step != "groove" and rides:
         rs = swing8(ctx, rides[0]).get("swing8")
         for t in ctx.lead_tracks():
@@ -583,14 +673,20 @@ def _beat(n):
 
 @check("groove.backbeat")
 def backbeat(ctx, step, p):
+    """No backbeat outside the `shout` sections and those of a declared one (groove.marks.backbeat.sections): the mean
+    velocity on 2 and 4, and with a render the snare and tap's level over the ride or sweep, in the bars where one of
+    those plays (a section without them, 041's stick hat, has nothing to compare with and is named)."""
     sn = drum_tracks(ctx, {"snare", "tap"})
     if not sn:
         return na("no snare or tap")
     ns = ctx.notes("written", sn)
     out, bad = {}, []
-    for s in secs(ctx):
-        if fsec(ctx, s["name"], "shout"):
-            continue
+    decl = ctx.marks("groove").get("backbeat")
+    named = (decl.get("sections") if isinstance(decl, dict) else None) or []
+    ss = [s for s in secs(ctx) if not fsec(ctx, s["name"], "shout") and s["name"] not in named]
+    if secs(ctx) and not ss:
+        return na("every section is marked shout or has a declared backbeat")
+    for s in ss:
         v = [n["vel"] for n in ns if n["sec"] == s["name"] and abs(_beat(n) - round(_beat(n))) < 0.05
              and round(_beat(n)) in (1, 3) and n["vel"] is not None]
         if v:
@@ -603,27 +699,61 @@ def backbeat(ctx, step, p):
         ref = drum_tracks(ctx, {"ride", "sweep"})
         e1, hop = A.stem_env(ctx, sn)
         e2, _ = A.stem_env(ctx, ref)
-        if e1 is not None and e2 is not None:
-            for s in secs(ctx):
-                if fsec(ctx, s["name"], "shout"):
-                    continue
-                a, b = A.env_db(e1, hop, s["start"], s["end"]), A.env_db(e2, hop, s["start"], s["end"])
-                if a is not None and b is not None and a - b > p["max_db_over"]:
-                    bad.append(f"{s['name']}: snare/tap {a - b:+.1f} dB over the ride/sweep")
-            note = "level: section RMS of the stems (not only the hits on 2 and 4)"
+        rn, none = ctx.notes("written", ref) if ref else [], []
+
+        def level(e, s, bars):
+            w = (s["end"] - s["start"]) / max(s["bars"], 1e-6)
+            seg = np.concatenate([e[int((s["start"] + b * w) / hop):int((s["start"] + (b + 1) * w) / hop)]
+                                  for b in bars] or [np.zeros(0)])
+            return float(10 * np.log10(seg.mean() + 1e-20)) if len(seg) else None
+        for s in ss:
+            bars = sorted({bar_in_sec(n, s) for n in rn if n["sec"] == s["name"]})
+            a, b = (level(e1, s, bars), level(e2, s, bars)) if e1 is not None and e2 is not None else (None, None)
+            if a is None or b is None:
+                none.append(s["name"])
+            elif a - b > p["max_db_over"]:
+                bad.append(f"{s['name']}: snare/tap {a - b:+.1f} dB over the ride/sweep")
+        note = "level: RMS of the stems over the bars where the ride or sweep plays (not only the hits on 2 and 4)"
+        if none:
+            note += "; not compared (no ride or sweep there): " + ", ".join(none)
     else:
         note = "level part not measured (no render)"
+    if decl and not named:
+        note = (note + "; " if note else "") + "groove.marks.backbeat names no `sections`: nothing is exempt"
     return R(out, {"max_vel": p["max_vel"], "max_db_over": p["max_db_over"]}, fail=bool(bad), items=bad, note=note)
 
 
 @check("groove.feathered_kick")
 def feathered_kick(ctx, step, p):
+    """Every kick is feathered but the declared ones: the form's `kicks`, the bars of its `stop_time` figure, the bars
+    of groove.marks.bombs.bars, and a kick under a crash on a section's first beat."""
     k = drum_tracks(ctx, {"kick"})
     if not k:
         return na("no kick")
     kp = {pos for pos, _ in kick_positions(ctx)}
+    bombs = ctx.marks("groove").get("bombs")
+    bombs = (bombs.get("bars") if isinstance(bombs, dict) else None) or {}
+    crash = {round(n["pos16"], 1) for n in ctx.notes("written", [t for t in ctx.tracks if is_crash(ctx, t)])}
+    free = set()                       # (section, bar from 0)
+    starts = set()
+    for s in secs(ctx):
+        free |= {(s["name"], int(b) - 1) for b in (bombs.get(s["name"]) or [] if isinstance(bombs, dict) else [])}
+        st = fsec(ctx, s["name"], "stop_time")
+        if st is True:
+            free |= {(s["name"], b) for b in range(int(np.ceil(s["bars"])))}
+        elif isinstance(st, list) and st:
+            free |= {(s["name"], b) for b in range(int(st[0]) - 1, int(st[-1]))}
+        a0 = round((s["bar0"] - 1) * 16.0, 1)
+        if a0 in crash:
+            starts.add(a0)
+    at = {s["name"]: s for s in secs(ctx)}
+
+    def declared(n):
+        s = at.get(n["sec"])
+        return any(-4 <= n["pos16"] - x <= 2 for x in kp) or round(n["pos16"], 1) in starts \
+            or (s is not None and (n["sec"], bar_in_sec(n, s)) in free)
     ns = [n for n in ctx.notes("written", k) if n["vel"] is not None]
-    hot = [n for n in ns if n["vel"] > p["max_vel"] and not any(-4 <= n["pos16"] - x <= 2 for x in kp)
+    hot = [n for n in ns if n["vel"] > p["max_vel"] and not declared(n)
            and n.get("art") != "!"]
     mx = max((n["vel"] for n in ns), default=0)
     return R(rnd(mx, 2), p["max_vel"], fail=bool(hot),
@@ -927,6 +1057,17 @@ def _comp_tracks(ctx):
     return [t for t in ctx.chord_tracks() if t not in ctx.lead_tracks()]
 
 
+def _comper_notes(ctx):
+    """The compers' written notes, by one_comper's rule: a track that plays only single notes in a section (039: the
+    vibraphone's riffs behind the tenor) is a line there, not a comper, and its notes in that section are left out."""
+    ns = [n for n in ctx.notes("written", _comp_tracks(ctx)) if n["midi"] is not None]
+    at = {}
+    for n in ns:
+        at.setdefault((n["track"], n["sec"], round(n["pos16"], 2)), set()).add(n["midi"])
+    chordal = {k[:2] for k, m in at.items() if len(m) >= 2}
+    return [n for n in ns if (n["track"], n["sec"]) in chordal]
+
+
 def _onset_groups(ns):
     g = {}
     for n in ns:
@@ -940,7 +1081,9 @@ def comp_density(ctx, step, p):
     if not ct:
         return na("no comper")
     out, bad = {}, []
-    ns = [n for n in ctx.notes("written", ct) if n["midi"] is not None]
+    ns = _comper_notes(ctx)
+    if not ns:
+        return skip("no comper plays chords")
     for s in secs(ctx):
         if fsec(ctx, s["name"], "comp") == "four_to_the_bar":
             continue
@@ -985,7 +1128,9 @@ def comp_below_lead(ctx, step, p):
     ln = _lead_sounding(ctx)
     if not ct or not ln:
         return na("no comper or no lead")
-    g = _onset_groups([n for n in ctx.notes("written", ct) if n["midi"] is not None])
+    g = _onset_groups(_comper_notes(ctx))
+    if not g:
+        return skip("no comper plays chords")
     tot = ok = 0
     for pos, grp in g.items():
         lead = [n for n in ln if n["pos16"] - 1e-6 <= pos < n["pos16"] + n["dur16"]]
@@ -1002,6 +1147,8 @@ def comp_below_lead(ctx, step, p):
 
 @check("parts.one_comper")
 def one_comper(ctx, step, p):
+    """parts R6: at most one comper plays CHORDS in a chorus. A comper that only plays single notes there (039: the
+    vibraphone's riffs behind the tenor, the piano comping) is a line, not a second comper."""
     ct = _comp_tracks(ctx)
     if len(ct) < 2:
         return na("one comper or none")
@@ -1012,8 +1159,11 @@ def one_comper(ctx, step, p):
             continue
         c = chorus_of(ctx, s["name"])
         key = (c or {}).get("n") or s["name"]
-        groups.setdefault(key, set()).update(
-            n["track"] for n in ns if n["sec"] == s["name"] and n["midi"] is not None)
+        at = {}
+        for n in ns:
+            if n["sec"] == s["name"] and n["midi"] is not None:
+                at.setdefault((n["track"], round(n["pos16"], 2)), set()).add(n["midi"])
+        groups.setdefault(key, set()).update(t for (t, _), m in at.items() if len(m) >= 2)
     bad = [f"chorus {k}: {sorted(v)}" for k, v in groups.items() if len(v) > p["max"]]
     return R(max((len(v) for v in groups.values()), default=0), p["max"], fail=bool(bad), items=bad)
 
@@ -1069,43 +1219,61 @@ def _peak_span(ctx, s):
     if isinstance(sp, list):
         return a0 + (sp[0] - 1) * 16, a0 + sp[1] * 16
     cf = chorus_form(ctx) or {}
-    letters, bars = cf.get("form"), cf.get("bars")
-    if not letters or not bars:
+    letters = cf.get("form")
+    lb = letter_bars(ctx)
+    if not lb:
         return None
-    lb = bars / len(letters)
     c = chorus_of(ctx, s["name"]) or {}
     cov = c.get("covers") or letters
-    spans = []
-    for i, ch in enumerate(cov):
+    i0 = max(letters.find(cov), 0)
+    lens = (lb[i0:i0 + len(cov)] if cov in letters else []) or [sum(lb) / len(lb)] * len(cov)
+    spans, at = [], a0
+    for ch, b in zip(cov, lens):
         if ch in sp:
-            spans.append((a0 + i * lb * 16, a0 + (i + 1) * lb * 16))
+            spans.append((at, at + b * 16))
+        at += b * 16
     return (min(x[0] for x in spans), max(x[1] for x in spans)) if spans else None
 
 
 @check("performance.solo_peak")
 def solo_peak(ctx, step, p):
+    """Per solo: the highest note and the loudest 2-bar phrase inside its `solo_peak`. A solo cut in sections (one
+    soloist, side by side) peaks where any of them declares it; where every one declares a peak, each is read alone."""
     bad, n = [], 0
-    for s in solo_sections(ctx):
-        span = _peak_span(ctx, s)
-        ns = [x for x in ctx.notes("written", ctx.lead_tracks()) if x["sec"] == s["name"] and x["midi"] is not None]
+    runs = []
+    for run in solo_runs(ctx):
+        spans = [_peak_span(ctx, s) for s in run]
+        if len(run) > 1 and all(spans):
+            runs += [([s], [sp]) for s, sp in zip(run, spans)]
+        else:
+            runs.append((run, [sp for sp in spans if sp]))
+    allns = [x for x in ctx.notes("written", ctx.lead_tracks()) if x["midi"] is not None]
+    for run, spans in runs:
+        names = {s["name"] for s in run}
+        label = run[0]["name"] if len(run) == 1 else f"{run[0]['name']}..{run[-1]['name']}"
+        ns = [x for x in allns if x["sec"] in names]
         if not ns:
             continue
         n += 1
-        if span is None:
-            bad.append(f"{s['name']}: no solo_peak declared")
+        if not spans:
+            bad.append(f"{label}: no solo_peak declared")
             continue
-        top = max(ns, key=lambda x: x["midi"])
-        if not span[0] <= top["pos16"] < span[1]:
-            bad.append(f"{s['name']}: highest note at bar {top['bar'] + 1}, outside the peak")
+
+        def inside(pos):
+            return any(a - 0.01 <= pos < b - 0.01 for a, b in spans)   # pos16 is derived from seconds: rounding
+        top = max(x["midi"] for x in ns)
+        tops = [x for x in ns if x["midi"] == top]
+        if not inside(tops[0]["pos16"]):
+            bad.append(f"{label}: highest note at bar {tops[0]['bar'] + 1}, outside the peak")
         by = {}
         for x in ns:
             by.setdefault(x["bar"] // 2, []).append(x["vel"] or 0)
         loud = max(by, key=lambda k: np.mean(by[k]))
-        if not span[0] <= loud * 32 < span[1]:
-            bad.append(f"{s['name']}: loudest 2-bar phrase at bar {loud * 2 + 1}, outside the peak")
-        r = _pool_range(ctx, top["track"])
-        if r and (top["midi"] > r[1] or min(x["midi"] for x in ns) < r[0]):
-            bad.append(f"{s['name']}: notes outside the instrument's range")
+        if not inside(loud * 32):
+            bad.append(f"{label}: loudest 2-bar phrase at bar {loud * 2 + 1}, outside the peak")
+        r = _pool_range(ctx, tops[0]["track"])
+        if r and (top > r[1] or min(x["midi"] for x in ns) < r[0]):
+            bad.append(f"{label}: notes outside the instrument's range")
     if not n:
         return skip("no solo sections with a lead")
     return R(len(bad), 0, fail=bool(bad), items=bad)
@@ -1370,33 +1538,93 @@ def duck_keys(ctx, step, p):
 
 # ---------------------------------------------------------------- clarity
 
-@check("clarity.noise_bed", needs=("render",))
+def top_share(ctx, noise, sec, lo_hz=3000):
+    """{noise stem: the share of a section's frames (clarity.band_power's, 93 ms) in which it is the loudest stem above
+    lo_hz}, from a window render of the render's project (as audio.stem_bands), kept between runs."""
+    import json
+    import clarity as CL
+    import studio as ST
+    from . import cache as CC
+    pj = ctx.render["project"]
+    t0, t1 = sec["start"], sec["end"]
+
+    def run():
+        P = json.load(open(pj))
+        pre = 2 * 4 * 60.0 / P["bpm"]
+        off = max(0.0, t0 - pre)
+        a, b = int(round((t0 - off) * 44100)), int(round((t1 - off) * 44100))
+        out = {}
+
+        def hook(name, st):
+            bp = CL.band_power(((st[0, a:b] + st[1, a:b]) * 0.5).astype(np.float32))
+            out[name] = bp[np.asarray(CL.THIRD) >= lo_hz].sum(0)
+        A.ctx_quiet(lambda: ST.render(P, window=(t0, t1), stem_hook=hook, pre_roll=pre))
+        return loudest_share(out)
+    sh = CC.render_memo(ctx, "top_share", [CC.file_digest(pj), t0, t1, lo_hz], run)
+    return {t: sh.get(t, 0.0) for t in noise}
+
+
+def loudest_share(power):
+    """{stem: 1-D power per frame} -> {stem: the share of the frames where it is the loudest; silent frames are not}."""
+    names = list(power)
+    m = min((len(power[n]) for n in names), default=0)
+    if not m:
+        return {}
+    X = np.stack([np.asarray(power[n][:m], float) for n in names])
+    top = np.where(X.max(0) > 0, X.argmax(0), -1)
+    return {n: float((top == i).mean()) for i, n in enumerate(names)}
+
+
+@check("clarity.noise_bed", needs=("render", "stems"))
 def noise_bed(ctx, step, p):
-    """Per section, from the render's stem RMS envelopes: the lead's level over the sweep stems' (at least
-    min_db_under); at mix also that a tap stem is never the loudest stem."""
+    """A kit with brushes (a sweep or a tap stem): per section, from the render's stem RMS envelopes, the lead's level
+    over the sweep stems' (at least min_db_under); at mix also that a tap stem is never the loudest stem; and, where
+    max_top_share is set, the share of frames in which a noise stem (sweep, tap, hat) is the loudest above 3 kHz, in the
+    section where the brushes stand highest against the lead."""
+    sw = drum_tracks(ctx, {"sweep"})
+    tap = drum_tracks(ctx, {"tap"})
+    if not sw + tap:
+        return na("no brush sweep or tap in the kit (a stick kit's hats are not measured here)")
     if ctx.render is None:
         return {"fail": True, "note": A.NO_RENDER}
     if not (ctx.meta() or {}).get("stems_rms"):
         return skip("the render has no stem levels")
-    sw = drum_tracks(ctx, {"sweep"})
-    tap = drum_tracks(ctx, {"tap"})
-    lead = ctx.lead_tracks()
-    bad, val = [], {}
+    bad, val, measured = [], {}, False
     st = ctx.meta()["stems_rms"]
+    el, hop = A.stem_env(ctx, ctx.lead_tracks())
+    es, _ = A.stem_env(ctx, sw)
+    eb, _ = A.stem_env(ctx, sw + tap)
+    near = None                        # (no lead, lead minus brushes, section): where the noise bed is most exposed
     for s in secs(ctx):
-        el, hop = A.stem_env(ctx, lead)
-        es, _ = A.stem_env(ctx, sw)
-        if el is not None and es is not None:
-            a, b = A.env_db(el, hop, s["start"], s["end"]), A.env_db(es, hop, s["start"], s["end"])
-            if a is not None and b is not None and a > -90:
-                val[s["name"]] = rnd(a - b, 1)
-                if a - b < p["min_db_under"]:
-                    bad.append(f"{s['name']}: sweep {a - b:.1f} dB under the lead")
+        def lv(e):
+            return A.env_db(e, hop, s["start"], s["end"]) if e is not None else None
+        a, b, n = lv(el), lv(es), lv(eb)
+        if a is not None and b is not None and min(a, b) > -90:
+            measured = True
+            val[s["name"]] = rnd(a - b, 1)
+            if a - b < p["min_db_under"]:
+                bad.append(f"{s['name']}: sweep {a - b:.1f} dB under the lead")
+        if n is not None and n > -90:
+            on = a is not None and a > -90       # a section where the lead plays, where there is one
+            d = (not on, a - n if on else -n, s)
+            near = min(near or d, d, key=lambda x: x[:2])
         if step == "mix" and tap:
-            lv = {n: A.env_db(np.asarray(st[n], float) ** 2, hop or 0.05, s["start"], s["end"]) for n in st}
-            lv = {k: v for k, v in lv.items() if v is not None}
-            if lv and max(lv, key=lv.get) in tap:
+            measured = True
+            by = {n: A.env_db(np.asarray(st[n], float) ** 2, hop or 0.05, s["start"], s["end"]) for n in st}
+            by = {k: v for k, v in by.items() if v is not None}
+            if by and max(by, key=by.get) in tap:
                 bad.append(f"{s['name']}: the tap is the loudest stem")
-    return R(val, {"min_db_under": p["min_db_under"], "max_top_share": p["max_top_share"]}, fail=bool(bad),
-             items=bad, note="the share of frames a noise stem is loudest above 3 kHz is not measured (the render "
-             "keeps broadband stem levels only)")
+    note, over = None, []
+    if p.get("max_top_share") is not None and near:
+        sec = near[2]
+        sh = top_share(ctx, drum_tracks(ctx, {"sweep", "tap", "hat"}), sec)
+        measured = True
+        val["top_share"] = {t: rnd(v, 2) for t, v in sh.items()}
+        note = f"share of frames loudest above 3 kHz: measured in {sec['name']}, where the brushes are nearest the lead"
+        over = [f"{sec['name']}: {t} is the loudest stem above 3 kHz in {v:.0%} of the frames" for t, v in sh.items()
+                if v > p["max_top_share"]]
+    if not measured:
+        return skip("the brushes never sound with the lead in this render")
+    # the share alone only warns: its line is hand-tuned, and 036-038, approved by ear, measure 38-79%
+    return R(val, {"min_db_under": p["min_db_under"], "max_top_share": p.get("max_top_share")}, fail=bool(bad),
+             soft=bool(over), items=bad + over, note=note)

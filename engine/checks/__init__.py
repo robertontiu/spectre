@@ -3,9 +3,11 @@
     run_unit(sdir, unit, steps=None, layers=None, genre=None, ids=None, audio=True) -> [result, ...]
     run_step(sdir, step, ...)                                                        -> same, for one library step
 
-A result: {id, step, result: pass|fail|warn|off|skip, severity, value, threshold, items, note, message, source,
+A result: {id, step, result: pass|fail|warn|off|skip|error, severity, value, threshold, items, note, message, source,
 rules, needs}. An `error` check that fails keeps the step open; a `warn` (or a failing `warn` part of an error
-check) goes to the reviewer as context; `off` is listed but not measured; `skip` says why nothing was measured.
+check) goes to the reviewer as context; `off` is listed but not measured; `skip` says why nothing was measured;
+`error` is a tool error: the check raised, so nothing was measured and it is no verdict on the music (039 G10). It
+keeps the step open only at severity `error` (`blocks`), so a broken check never lets a step through unmeasured.
 
 Built-in checks (scope.layer_ownership, ledger.block_shape) run in engine/v2/session.py, not here.
 """
@@ -37,6 +39,8 @@ def _status(eff, r):
     sev = eff["severity"]
     if sev == "off":
         return "off"
+    if r.get("error"):
+        return "error"
     if "skip" in r:
         return "skip"
     if "na" in r:
@@ -53,6 +57,8 @@ def _message(cid, status, r):
         return f"{cid}: off"
     if status == "skip":
         return f"{cid}: skipped, {r['skip']}"
+    if status == "error":
+        return f"{cid}: TOOL ERROR, nothing measured (not a verdict): {r.get('note')}"
     if "na" in r:
         return f"{cid}: passes, {r['na']}"
     v, t = r.get("value"), r.get("threshold")
@@ -110,7 +116,7 @@ def run_one(ctx, cid, step, audio=True):
         r = chk.fn(ctx, step, eff["params"]) or {}
     except Exception as e:  # a broken check reports, never blocks silently
         tb = traceback.format_exc(limit=3).strip().splitlines()[-1]
-        r = {"fail": True, "note": f"check raised {type(e).__name__}: {e} [{tb}]",
+        r = {"note": f"check raised {type(e).__name__}: {e} [{tb}]",
              "error": True}
     finally:
         CX.ACTIVE.pop()
@@ -324,9 +330,14 @@ def run_step(sdir, step, **kw):
 run = run_unit
 
 
+def blocks(r):
+    """True for a result that keeps its step open: a fail, or a tool error of a check at severity `error`."""
+    return r["result"] == "fail" or (r["result"] == "error" and r.get("severity") == "error")
+
+
 def summary(results):
     out = {"pass": 0, "fail": 0, "warn": 0, "off": 0, "skip": 0}
     for r in results:
         out[r["result"]] = out.get(r["result"], 0) + 1
-    out["failed"] = [r["id"] for r in results if r["result"] == "fail"]
+    out["failed"] = [r["id"] for r in results if blocks(r)]
     return out

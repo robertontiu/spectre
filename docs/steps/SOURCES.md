@@ -732,6 +732,7 @@ Each rule's or check's source note as it stood before the fold (2026-12-01), aga
 | check `events.drought_bars` | the production research 4c, calibrated | [R S23] |
 | check `loops.run_bars` | the production research 4c | [R S23] |
 | check `tension.respiro_rise` | the production research 4c; off by default outside DJ genres | [R S23]; off by default outside DJ genres |
+| check `form.near_twins` | the ear's "sounds almost identical" limits (engine/ear.py) | hand-tuned |
 | check `form.simultaneous_roles` | Owsinski; value hand-tuned | [R S46]; value hand-tuned |
 | groove.general.R1 | swing and placement per player [R: JAZZ.md; the beat-craft notes 1]; ranges per genre. | [R S8, S58]; ranges per genre |
 | groove.general.R2 | exaggerated microtiming rated worse [R: Senn et al. 2016]; deviations to about 30 ms often undetected [R: Butterfield 2010]; defaults (SD at most 15 ms, single onset at most 40 ms) are hand-tuned. | [R S18]; defaults (SD at most 15 ms, single onset at most 40 ms) are hand-tuned |

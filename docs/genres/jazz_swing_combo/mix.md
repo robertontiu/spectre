@@ -15,6 +15,8 @@ Layer roles and the EQ map [R S75]. `engine/eqmaps.json` holds it as the `jazz` 
 | archtop guitar | 75-100 Hz | over 2.6 kHz rolled off (a dark jazz tone), 200-300 Hz if boomy | 200 Hz-2 kHz | [V S58]|
 | piano | 60-80 Hz | 200-400 Hz under the lead | 500 Hz-4 kHz | [V S53]; hand-tuned |
 | reverb return | 200 Hz | -2 dB at 4.8 kHz | n/a | [V S57]; [V S58]|
+| toms (`perc`) | 50-60 Hz | 250-600 Hz | 60-120 Hz, 800 Hz-1.5 kHz | hand-tuned, after the pop_rock map's Toms row; clarity check only, no `eq: auto` preset |
+| second voice (`support`: vibraphone, horn) | 100-150 Hz | 200-400 Hz | 400 Hz-3 kHz | hand-tuned, as jazz_cool's lead row; clarity check only, no `eq: auto` preset |
 
 The sax as lead has no sourced row. What the control runs used [R, hand-tuned there]: a cut of 1.5 to 2.5 dB at 320-350 Hz, nothing else. Treat the voice row's "owns 1-4 kHz" as the lead's.
 
@@ -107,7 +109,7 @@ Placement ([V S97] for the drums and bass, the rest hand-tuned): drums centre wi
 | `mix.bus_comp` (new) | sidechain routings between tracks; mix bus compressor ratio and largest gain reduction | none; at most 2:1; at most 4 dB; error | [V S57]; [V S98] | R1 |
 | `mix.space_count` (new) | number of returns; which tracks send to the room | at most 2; every instrument except a voice; warn | [R S1]| R2 |
 | `mix.returns_filtered` | return high-pass and low-pass | at least 200 Hz; a low-pass present; warn | [V S57]; [V S98] | R2, shared R10 |
-| `clarity.noise_bed` | see [palette.md](palette.md), per section; plus: the tap is not the loudest stem | at least 12 dB; at most 30%; error | [R S12]| R3 |
+| `clarity.noise_bed` | see [palette.md](palette.md), per section; plus: the tap is not the loudest stem | at least 12 dB; error; at most 30%: warn | [R S12]| R3 |
 | `mix.lead_level` | lead stem minus comp stem; voice lead minus the sum of the rest | 6-10 dB; +1 to +3 dB; warn | [B S100]; [R S19; hand-tuned]| R4, shared R7 |
 | `clarity.kick_under_bass` | kick stem against bass stem at 40-120 Hz, every section | at least 6 dB under; warn | [R S1]; hand-tuned | R5 |
 | `mix.level_budget` (new) | per track and section: change of track gain plus section automation against the mix's starting balance | at most 3 dB unless named; error | the control brief; [R S13]| R6 |

@@ -716,6 +716,23 @@
    "what": "Spearman of declared energy vs section loudness; loudest minus quietest (on the premaster; at the master step on the release master once it exists)",
    "primary": "rho"
   },
+  "form.near_twins": {
+   "steps": [
+    "form",
+    "mix"
+   ],
+   "severity": "warn",
+   "params": {
+    "band_db": 0.8,
+    "lufs": 0.8,
+    "onsets_per_s": 0.5
+   },
+   "source": "hand-tuned: the limits of the ear's 'sounds almost identical' line (engine/ear.py TWINS)",
+   "rules": [
+    "form.general.R21"
+   ],
+   "what": "two sections in a row that sound almost identical and are not declared a repeat"
+  },
   "seams.unprepared_swap": {
    "steps": [
     "form",
@@ -1321,7 +1338,7 @@
    "rules": [
     "mix.general.R13"
    ],
-   "what": "largest static EQ gain or cut per band per track",
+   "what": "largest static EQ gain or cut per track: per band, and the peak of its bands and shelves together",
    "primary": "max_db"
   },
   "mix.trial_master": {
@@ -2215,7 +2232,7 @@
    },
    "source": "measured on 023; line hand-tuned",
    "rules": [],
-   "what": "sweep stem level under the lead per section; the tap never the loudest stem (mix)",
+   "what": "kits with brushes: sweep stem level under the lead per section; the tap never the loudest stem (mix); the share of frames a noise stem is the loudest above 3 kHz, in the section where the brushes stand nearest the lead",
    "genre_check": true,
    "primary": "min_db_under"
   },

@@ -879,6 +879,7 @@ def trial(x, genre, strand=None, closed_runs=TRIAL_CLOSED_RUNS, **overrides):
 # ceiling was trimmed, so 028's MP3 shipped at -1.005 dBTP against -1.0, a margin of 0.005 dB.
 MP3_MARGIN_DB = 0.05
 MP3_MAX_TRIM_DB = 1.0
+MP3_LATE_STEP_DB = 0.05   # hand-tuned: the least trim added per encode once the first four missed (at most 20 more)
 
 
 def mp3_next_trim(tp_mp3, trim, ceiling, margin=MP3_MARGIN_DB, max_trim=MP3_MAX_TRIM_DB):
@@ -892,20 +893,36 @@ def mp3_next_trim(tp_mp3, trim, ceiling, margin=MP3_MARGIN_DB, max_trim=MP3_MAX_
 
 def encode_mp3(wav, mp3, ceiling, margin=MP3_MARGIN_DB, tries=4):
     """Encode `wav` to a 320 kbps `mp3`, decode the file that ships, measure its true peak (4x) and, while it is not
-    `margin` under `ceiling`, trim the encoder's input by the excess and encode again (at most `tries` encodes, at
-    most MP3_MAX_TRIM_DB). The WAV is untouched. Returns (true peak of the shipped MP3 in dBTP, trim in dB)."""
+    `margin` under `ceiling`, trim the encoder's input by the excess and encode again (at most MP3_MAX_TRIM_DB). The
+    overshoot changes with the trim, so after `tries` encodes the margin is given up but not the ceiling: the search
+    goes on in steps of at least MP3_LATE_STEP_DB until the MP3 is at or under it or the trim is used up (041: four
+    encodes ended at -0.961 against -1.0). The file kept is the last encode when it is under the ceiling, else the
+    one with the lowest peak, with a printed WARN. The WAV is untouched. Returns (true peak of the shipped MP3 in
+    dBTP, trim in dB)."""
     import subprocess
-    trim, nxt = 0.0, 0.0
-    for _ in range(tries):
-        trim = nxt
+    trim, nxt, n, best = 0.0, 0.0, 0, None
+    while True:
+        trim, n = nxt, n + 1
         af = ["-af", f"volume={-trim:.3f}dB"] if trim else []
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav] + af + ["-b:a", "320k", mp3], check=True)
         dec = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", mp3, "-f", "f32le", "-ac", "2", "-"],
                              capture_output=True, check=True).stdout
         tp_mp3 = true_peak_db(np.frombuffer(dec, dtype=np.float32).reshape(-1, 2).T.astype(np.float64))
         nxt = mp3_next_trim(tp_mp3, trim, ceiling, margin)
-        if nxt is None:
+        if nxt is None or (n >= tries and tp_mp3 <= ceiling):
             break
+        if best is None or tp_mp3 < best[0]:
+            with open(mp3, "rb") as f:
+                best = (tp_mp3, trim, f.read())
+        if n >= tries:
+            nxt = round(min(MP3_MAX_TRIM_DB, max(nxt, trim + MP3_LATE_STEP_DB)), 3)
+    if tp_mp3 > ceiling:
+        if best is not None and best[0] < tp_mp3:
+            tp_mp3, trim = best[0], best[1]
+            with open(mp3, "wb") as f:
+                f.write(best[2])
+        print(f"WARN: the MP3's true peak is {tp_mp3:.3f} dBTP, over the {ceiling:g} dBTP ceiling after {n} encodes and "
+              f"{trim:g} dB of trim (at most {MP3_MAX_TRIM_DB:g}): lower the master's ceiling (--tp)")
     return round(float(tp_mp3), 3), round(float(trim), 3)
 
 

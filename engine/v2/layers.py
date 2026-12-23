@@ -508,7 +508,10 @@ def validate(layers, tempo_layer=None, bass=None, complete=False):
     errs += le
     warns += lw
     if tempo and not any(k in layers.get(tempo, {}) for k in ("bpm",)):
-        if "bpm" not in (layers.get("brief", {}).get("proposed") or {}):
+        br = layers.get("brief", {})
+        # brief.general.R1's `tempo_proposed` answers the warning (041); it is not merged (it may count another beat,
+        # a 6/8 carol's dotted quarter), so a finished project still needs the bpm itself
+        if "bpm" not in (br.get("proposed") or {}) and (complete or br.get("tempo_proposed") in (None, "")):
             (errs if complete else warns).append(f"no bpm yet: neither {tempo} nor brief.proposed sets it")
     return errs, warns
 

@@ -212,6 +212,7 @@ def read_note(x, sr, midi, dur, attack_s=ATTACK_S, settle_s=SETTLE_S):
     if a.any():
         out["attack"] = round(float(np.median(c[a])), 2)
         ref = out["settled"] if out["settled"] is not None else out["heard"]
+        ref = 0.0 if ref is None else ref   # a short scoop that never comes near its pitch: read from the written one
         ca = c[a]
         out["attack_extreme"] = round(float(ca[int(np.argmax(np.abs(ca - ref)))]), 2)  # a scoop's or a pluck's depth
     return out

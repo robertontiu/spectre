@@ -205,6 +205,22 @@ def parse_lock(spec):
     return {"text": spec.strip()}
 
 
+def lock_specs(locked):
+    """A block source's `locked` as lock dicts: a string is read as `--lock` reads it (parse_lock; 041: a block file
+    with plain strings crashed), anything else that is not a dict with a text is refused by name."""
+    if locked is not None and not isinstance(locked, list):
+        raise LedgerError(f"'locked' is a list of locks (strings or objects), not {json.dumps(locked)[:80]}")
+    out = []
+    for i, lk in enumerate(locked or []):
+        if isinstance(lk, str):
+            lk = parse_lock(lk)
+        if not isinstance(lk, dict) or not isinstance(lk.get("text"), str):
+            raise LedgerError(f"locked[{i}]: {json.dumps(lk, ensure_ascii=False)[:80]} is not a lock: give "
+                              "\"text@layer:/json/pointer\" or {\"text\", \"layer\", \"path\"}")
+        out.append(lk)
+    return out
+
+
 def new_block(L, step, unit, model, round_, decisions, locked, open_items, render, layers=None, priority=0,
               ruling=None, released=None):
     """A block appended after the existing ones. `locked` is a list of lock dicts (text, optional layer/path/value);
@@ -268,9 +284,16 @@ def latest_block(L, unit):
     return next((b for b in reversed(L["blocks"]) if b.get("unit") == unit and b.get("step") != "resolver"), None)
 
 
+def dropped_lines(old, new):
+    """[(field, line)] of the decisions and open lines of the block `old` that the block replacing it does not hold
+    (`ledger replace` prints them: 040 lost its 'Exposed:' line in a rewrite and failed a review round for it)."""
+    return [(k, x) for k in ("decisions", "open") for x in old.get(k) or [] if x not in (new.get(k) or [])]
+
+
 def carry_over(prev, src, given):
     """A replacing block's source: each field given here, the rest carried from the block it replaces (its locks as
-    specs, their values captured again from the layers now)."""
+    specs, their values captured again from the layers now). A render given without its version (`given` has no
+    `version`) keeps the block's version."""
     out = dict(src)
     for k in SHAPE:
         if given.get(k):
@@ -279,6 +302,9 @@ def carry_over(prev, src, given):
             out[k] = [{x: lk[x] for x in ("text", "layer", "path") if x in lk} for lk in prev.get("locked") or []]
         else:
             out[k] = copy.deepcopy(prev.get(k))
+    r, was = out.get("render"), prev.get("render") or {}
+    if given.get("render") and isinstance(r, dict) and r.get("version") is None and not given.get("version"):
+        out["render"] = dict(r, version=was.get("version"))    # a readout alone keeps the render it reads (040)
     return out
 
 

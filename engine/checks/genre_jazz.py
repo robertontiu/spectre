@@ -60,6 +60,7 @@ from .music import R, skip, na, rnd, passing_keys
 from .genre import (fsec, secs, sec_bars, chorus_of, chorus_form, kind_of, drum_tracks, solo_sections,
                     head_sections, kick_positions, swing8, _fills, _comp_tracks)
 from . import audio as A
+from . import stem_spans as SS
 from .ctx import parse_key, MODES
 
 
@@ -148,7 +149,7 @@ def section_texture(ctx, name):
 def soloist_tracks(ctx, sname):
     s = fsec(ctx, sname, "soloist")
     if s:
-        return [s] if isinstance(s, str) else list(s)
+        return A.soloist_names(ctx, s)
     ld = fsec(ctx, sname, "lead")
     if ld == "comp":
         return _comp_tracks(ctx)
@@ -1476,16 +1477,31 @@ def ensemble_items(ens):
     return out or None
 
 
+_ENS_LABELS = ("lead", "leads", "melody", "rhythm", "rhythm section", "horns", "front line", "comping", "low end")
+
+
+def _instrument(nm):
+    """The instrument an ensemble line names: what stands before its first bracket, dash or colon ('piano (doubles the
+    bass riff)' is a piano, 040); after the colon where a part's name leads ('lead: tenor sax')."""
+    import re
+    head, _, rest = nm.partition(":")
+    if rest.strip() and head.strip() in _ENS_LABELS:
+        nm = rest
+    return re.split(r"[(\[{:\u2013\u2014]|\s-+\s", nm.strip(), maxsplit=1)[0].strip() or nm
+
+
 def _is_bass(nm):
+    nm = _instrument(nm)
     return "bass" in nm and not any(w in nm for w in ("clarinet", "trombone", "sax", "flute", "drum"))
 
 
 def _is_drummer(nm):
+    nm = _instrument(nm)
     return any(w in nm for w in ("drum", "kit")) and "bass drum" not in nm
 
 
 def _family(it):
-    s = f"{it.get('section') or ''} {it['name']}".lower()
+    s = f"{it.get('section') or ''} {_instrument(it['name'])}".lower()
     for fam, words in _FAM_WORDS:
         if any(w in s for w in words):
             if fam == "sax" and "bass" in s and "sax" not in s:
@@ -1774,10 +1790,12 @@ def orn_kind(a):
     return None
 
 
-def _phrases(ns, rest16):
+def _phrases(ns, rest16, by_section=True):
+    """The line cut at every rest of rest16 or more, and at every section change unless by_section is False."""
     out, cur = [], []
     for n in ns:
-        if cur and (n["pos16"] - max(m["pos16"] + m["dur16"] for m in cur) >= rest16 or n["sec"] != cur[-1]["sec"]):
+        if cur and (n["pos16"] - max(m["pos16"] + m["dur16"] for m in cur) >= rest16
+                    or (by_section and n["sec"] != cur[-1]["sec"])):
             out.append(cur)
             cur = []
         cur.append(n)
@@ -1790,7 +1808,8 @@ def _phrases(ns, rest16):
 def ornament_kinds(ctx, step, p):
     """The lead's ornament kinds (note `art`): none outside `allowed` (when given), none in `forbidden`; falls end
     at most fall_phrase_max of the phrases; rough kinds (growl, honk) in at most rough_phrases_max phrases outside
-    sections the form marks `crowd: true`."""
+    sections the form marks `crowd: true`. A rough phrase ends at a rest only, so one slurred over a section line
+    counts once (040 G9); for the falls a phrase also ends with its section."""
     ns = sorted((n for n in ctx.notes("perf", ctx.lead_tracks()) if n["midi"] is not None),
                 key=lambda n: n["pos16"])
     if not ns:
@@ -1818,8 +1837,8 @@ def ornament_kinds(ctx, step, p):
             bad.append(f"falls end {fe} of {len(ph)} phrases ({fe / len(ph):.0%}; at most {p['fall_phrase_max']:.0%})")
     if p.get("rough_phrases_max") is not None:
         rough = set(p.get("rough_kinds") or ["growl", "honk"])
-        rp = [x for x in ph if not fsec(ctx, x[0]["sec"], "crowd") and
-              any(orn_kind(a) in rough for n in x for a in (n.get("art") or []))]
+        rp = [x for x in _phrases(ns, p["rest16"], by_section=False)
+              if any(orn_kind(a) in rough and not fsec(ctx, n["sec"], "crowd") for n in x for a in (n.get("art") or []))]
         val["rough_phrases"] = len(rp)
         if len(rp) > p["rough_phrases_max"]:
             bad.append(f"{len(rp)} phrases with {'/'.join(sorted(rough))} outside crowd sections "
@@ -1888,18 +1907,21 @@ def kick_under_bass(ctx, step, p):
         return na("no kick stem or no bass stem")
     TH = A.third()
     sel = (TH >= p.get("lo_hz", 20)) & (TH < p["sub_hz"])
-    names = [s for s, _, _ in A.section_spans(ctx)] if p.get("sections") == "all" else [None]
+    if p.get("sections") == "all":  # one render of these stems, cut at the sections
+        measured = list(SS.section_bands(ctx, set(kick) | set(bass)).items())
+    else:  # the peak's window, which the other stem checks share
+        sb = A.stem_bands(ctx)
+        measured = [(sb["section"], sb["bands"])]
     out, bad = {}, []
-    for s in names:
-        sb = A.stem_bands(ctx, s)
-        kb = sum(sb["bands"][t][sel].sum() for t in kick if t in sb["bands"])
-        bb = sum(sb["bands"][t][sel].sum() for t in bass if t in sb["bands"])
+    for s, bands in measured:
+        kb = sum(bands[t][sel].sum() for t in kick if t in bands)
+        bb = sum(bands[t][sel].sum() for t in bass if t in bands)
         if kb <= 0 or bb <= 0:
             continue
         d = float(10 * np.log10(bb / kb))
-        out[sb["section"]] = rnd(d, 1)
+        out[s] = rnd(d, 1)
         if d < p["min_db"]:
-            bad.append(f"{sb['section']}: kick {d:.1f} dB under the bass below {p['sub_hz']} Hz (at least {p['min_db']})")
+            bad.append(f"{s}: kick {d:.1f} dB under the bass below {p['sub_hz']} Hz (at least {p['min_db']})")
     if not out:
         return skip("kick or bass silent in the measured sections")
     return R(out, p["min_db"], fail=bool(bad), items=bad)

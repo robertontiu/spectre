@@ -144,7 +144,7 @@ def test_statuses():
         res = {r["id"]: r for r in [CK.run_one(ctx, cid, "s") for cid in base["checks"]]}
         got = {k: v["result"] for k, v in res.items()}
         assert got == {"t.pass": "off", "t.fail": "fail", "t.soft": "warn", "t.skip": "skip", "t.na": "pass",
-                       "t.raise": "fail", "t.audio": "fail", "t.warnfail": "warn"}, got
+                       "t.raise": "error", "t.audio": "fail", "t.warnfail": "warn"}, got
         assert res["t.raise"].get("raised") and "broken" in res["t.raise"]["note"]
         assert "bar 3" in res["t.fail"]["message"]
         r = CK.run_one(ctx, "t.audio", "s", audio=False)
@@ -458,7 +458,7 @@ def test_role_vocabulary():
         L["palette"]["tracks"] = {f"t{i}": {"inst": {"type": "piano"}, "role": r} for i, r in enumerate(roles_)}
         return rd(_ctx(L), "palette", dict(_params("palette.roles_declared"), **p))
     assert not run(["lead", "comp", "bass", "ride"])["fail"] and not run(["lead", "comp"]).get("soft")
-    r = run(["lead", "perc"])                                 # in the vocabulary, no row in the jazz map: a warn
+    r = run(["lead", "strings"])                              # in the vocabulary, no row in the jazz map: a warn
     assert not r["fail"] and r["soft"]
     assert run(["lead", "tenor_sax"])["fail"]                 # a pool slot is not a role
     assert not run(["lead", "horn"], extra=["horn"])["fail"]
@@ -821,7 +821,7 @@ def test_raise_never_passes_and_empty_project_skips_audio():
     fns = dict(_fns(), **{"t.warnraise": _fns()["t.raise"]})
     with Synthetic(base, {"extends": "base"}, fns):
         ctx = Ctx(None, unit="s", steps=["s"], layers={}, genre="g")
-        assert CK.run_one(ctx, "t.warnraise", "s")["result"] == "warn"   # a raise under warn severity is a warn
+        assert CK.run_one(ctx, "t.warnraise", "s")["result"] == "error"   # a tool error, never a pass
         cast = {"palette": {"tracks": {"bass": {"inst": "upright", "role": "bass"}}}}   # Palette: a cast, no notes
         ctx = Ctx(None, unit="s", steps=["s"], layers=cast, genre="g")
         r = CK.run_one(ctx, "t.audio", "s")

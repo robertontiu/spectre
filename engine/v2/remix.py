@@ -167,7 +167,7 @@ def _reopen_writes(sdir, st, wf, unit, kind, units, reason, render, brief, by, e
     Q.setdefault("passes", []).append({"pass": n - 1, "requests": Q["requests"], "items": Q["items"],
                                        "review": Q["review"], "invalidation": Q["invalidation"],
                                        "barred": Q["barred"], "at": _now()})
-    Q.update(requests=[], items=[], review={}, invalidation=[], barred=[], resolver=None,
+    Q.update(requests=[], items=[], review={}, invalidation=[], barred=[], held={}, resolver=None,
              gate={"run": None, "seen": []}, synced=len(st["steps_run"]))
     for u in fill:   # its 'failing checks on the ported composition' items: the unit now runs to answer them
         QU.clear_check_items(Q, u)

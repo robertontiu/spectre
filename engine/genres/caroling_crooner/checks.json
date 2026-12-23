@@ -249,8 +249,8 @@
    ],
    "clarity.noise_bed": [
     "error",
-    null,
-    "palette.md R4; measured on session 023 of the swing combo"
+    {"max_top_share": null},
+    "palette.md R4; measured on session 023 of the swing combo; its rules set no share above 3 kHz"
    ]
   },
   "harmony": {
@@ -349,8 +349,8 @@
    ],
    "clarity.noise_bed": [
     "warn",
-    null,
-    "groove.md R7"
+    {"max_top_share": null},
+    "groove.md R7; its rules set no share above 3 kHz"
    ],
    "clarity.masked_share": [
     "off",
@@ -466,8 +466,8 @@
    ],
    "clarity.noise_bed": [
     "error",
-    null,
-    "mix.md R3"
+    {"max_top_share": null},
+    "mix.md R3; its rules set no share above 3 kHz"
    ],
    "mix.lead_level": [
     "warn",

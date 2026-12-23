@@ -365,7 +365,9 @@ def ring_tone(ctx, step, p):
 @check("seams.unprepared_swap", needs=("render", "listen"), prefetch=("seams",))
 def unprepared_swap(ctx, step, p):
     """listen --seams: section boundaries where a broad swap of sound happens with no preparation; fails on any not
-    intended and not marked a cut (form.marks.sections.<s>.seam)."""
+    intended and not marked a cut (form.marks.sections.<s>.seam). At Form, while Groove or Parts has not written the
+    band yet, such a boundary is only listed (a warn): the render lacks the voices that prepare it, and Mix runs this
+    check on all of them (040 G4)."""
     n = need(ctx)
     if n:
         return n
@@ -377,7 +379,68 @@ def unprepared_swap(ctx, step, p):
         nxt = str(row.get("seam", "")).split(" > ")[-1]
         if row.get("flag") and not row.get("intended") and marks_sec(ctx, nxt, "seam") != "cut":
             bad.append(f"{row.get('seam')} (bar {row.get('bar')}): prep {row.get('prep')}, jumps {row.get('jumps')}")
+    owed = ctx.unwritten_band() if bad and step == "form" else []
+    if owed:
+        return R(len(bad), 0, soft=True, items=bad, note=f"not measurable yet: {', '.join(owed)} still to write the "
+                 "band; the verdict is Mix's")
     return R(len(bad), 0, fail=bool(bad), items=bad)
+
+
+def ear_rows(ctx):
+    """The ear's per-section rows (ear.section_stats: band levels, LUFS, onsets a second) of the render's quick
+    master, the file plain `listen` reads; None when its WAV is gone."""
+    import ear
+    x = audio(ctx, "mix")
+    if x is None:
+        return None
+    secs = (ctx.meta() or {}).get("sections") or []
+    return ctx._once(("ear_rows", ctx.render["wav"]), lambda: ear.section_stats(x, secs, meter()))
+
+
+def repeat_origins(ctx, names):
+    """{section: the section it is a declared repeat of, itself when it declares none}, in form order.
+    form.marks.sections.<s>.repeat: true (the section before it) or a section's name."""
+    out, prev = {}, None
+    for n in names:
+        r = marks_sec(ctx, n, "repeat")
+        src = prev if r is True else r if isinstance(r, str) else None
+        out[n] = out.get(src, n)
+        prev = n
+    return out
+
+
+@check("form.near_twins", needs=("render",))
+def near_twins(ctx, step, p):
+    """The ear's 'sounds almost identical' line as a check: two sections in a row whose mean band difference, loudness
+    and onset rate all differ by less than the limits (band_db, lufs, onsets_per_s; the quick master, as `listen`
+    reads it). Not counted: a pair the form declares a repeat (form.marks.sections.<s>.repeat: true, or the name of
+    the section it repeats) and a section that plays a pattern no layer defines yet. Skips while Groove or Parts has
+    not written the band."""
+    n = need(ctx)
+    if n:
+        return n
+    owed = ctx.unwritten_band()
+    if owed:
+        return skip(f"{', '.join(owed)} still to write the band (Mix runs this)")
+    rows = ear_rows(ctx)
+    if rows is None:
+        return skip(f"the WAV of {ctx.render['ver']} is gone (render again)")
+    import ear
+    org = repeat_origins(ctx, [s for s, _, _ in section_spans(ctx)])
+    bad, declared, pending = [], [], []
+    for a, b in zip(rows, rows[1:]):
+        d = ear.twins(a, b, p["band_db"], p["lufs"], p["onsets_per_s"])
+        if not d:
+            continue
+        pair = f"{b['name']} like {a['name']}"
+        if ctx.pending_plays(a["name"]) or ctx.pending_plays(b["name"]):
+            pending.append(pair)
+        elif org[a["name"]] == org[b["name"]]:
+            declared.append(pair)
+        else:
+            bad.append(f"{pair}: bands {d[0]:.2f} dB, {d[1]:.1f} LU, {d[2]:.1f} onsets/s apart")
+    note = [f"{w}: {', '.join(x)}" for w, x in (("declared repeats", declared), ("parts still unwritten", pending)) if x]
+    return R(len(bad), 0, fail=bool(bad), items=bad, note="; ".join(note) or None)
 
 
 @check("coherence.two_songs", needs=("render", "listen"))
@@ -508,13 +571,25 @@ def masked_share(ctx, step, p):
 LEAD_ALT = __import__("re").compile(r": [^:]*\b(lead|vocal|voice|vox)\b[^:]*$")
 
 
+def soloist_names(ctx, s):
+    """The tracks a `soloist` mark names: a track, a list, or a sentence ("piano, then the tenor alone" -> piano,
+    tenor). A mark that names no track is returned as written, so the checks can say it was not found."""
+    if not isinstance(s, str):
+        return list(s or [])
+    if s in ctx.tracks:
+        return [s]
+    import re
+    words = re.findall(r"[A-Za-z0-9_]+", s)
+    return [w for w in dict.fromkeys(words) if w in ctx.tracks] or [s]
+
+
 def section_soloists(ctx, sec):
-    """The tracks the form gives a section's lead voice to when it is not the head's lead: `soloist` (a track or a
-    list), else `lead` naming `comp`, `bass` or a track. None when the section keeps the head's lead (`lead` absent,
+    """The tracks the form gives a section's lead voice to when it is not the head's lead: `soloist` (a track, a
+    list or a sentence naming them), else `lead` naming `comp`, `bass` or a track. None when the section keeps the head's lead (`lead` absent,
     "lead", "solo" or "none")."""
     s = marks_sec(ctx, sec, "soloist")
     if s:
-        return [s] if isinstance(s, str) else list(s)
+        return soloist_names(ctx, s)
     ld = marks_sec(ctx, sec, "lead")
     if ld == "comp":
         return [t for t in ctx.chord_tracks() if t not in ctx.lead_tracks()]
@@ -893,7 +968,7 @@ def lead_level(ctx, step, p):
     render's K-weighted envelopes (`range_by_kind` {kind: [lo, hi]} by the section's form kind, `range_db` for the
     kinds it does not name; `range_for: "voice"`: only when the lead is a voice). comp_range_db: the lead against
     the comper (the chord tracks that are not the lead), RMS of the stems, in the sections where both sound and the
-    form does not give the section to a soloist."""
+    form does not give the section to a soloist. Each level is compared as it is shown, to 0.1 dB."""
     rng, crng, byk = p.get("range_db"), p.get("comp_range_db"), p.get("range_by_kind")
     if rng is None and crng is None and not byk:
         return skip("needs a genre threshold (checks.json mix.lead_level range_db, range_by_kind or comp_range_db)")
@@ -927,8 +1002,8 @@ def lead_level(ctx, step, p):
         if r is not None and kp is not None:
             xl, yl = gated_lufs(kp[0], kp[2], a, b), gated_lufs(kp[1], kp[2], a, b)
             if xl is not None and yl is not None:
-                d = xl - yl
-                val[name] = rnd(d, 1)
+                d = rnd(xl - yl, 1)   # judged as shown: +10.0 is not over 10 (041 G4)
+                val[name] = d
                 judged.add(tuple(r))
                 if not r[0] <= d <= r[1]:
                     bad.append(f"{name} ({sec_kind(ctx, name)}): {d:+.1f} LU over the rest (range {r[0]:+g} to "
@@ -936,16 +1011,16 @@ def lead_level(ctx, step, p):
         elif r is not None:
             y = env_db(oe, hop, a, b)
             if y is not None:
-                d = x - y
-                val[name] = rnd(d, 1)
+                d = rnd(x - y, 1)
+                val[name] = d
                 judged.add(tuple(r))
                 if not r[0] <= d <= r[1]:
                     bad.append(f"{name}: {d:+.1f} dB over the rest")
         if crng is not None and ce is not None and section_soloists(ctx, name) is None:
             y = env_db(ce, hop, a, b)
             if y is not None and y > -90:
-                d = x - y
-                val[f"{name} vs comp"] = rnd(d, 1)
+                d = rnd(x - y, 1)
+                val[f"{name} vs comp"] = d
                 if not crng[0] <= d <= crng[1]:
                     bad.append(f"{name}: {d:+.1f} dB over the comp ({', '.join(comp)})")
     if rest_on:

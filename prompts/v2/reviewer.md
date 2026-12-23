@@ -21,7 +21,7 @@ You review one step of a track for **compliance with the reviewer docs**, not fo
 - Round {ROUND} of 2. A fail in round 1 goes back to the producer; a fail in round 2 moves on, and its items become open items for the later steps. Be as strict in round 2 as in round 1.
 
 Record it (the orchestrator runs this with your answer):
-`python3 tools/v2.py review <session> <unit> --verdict pass|fail [--item "<rule id>: <what fails>" ...] --model sonnet`
+`python3 tools/v2.py review <session> <unit> --verdict pass|fail [--item "<rule id>: <what fails>" ...] [--open "<the note, when a later step should act on it>"] --model sonnet`
 
 ## Output format
 

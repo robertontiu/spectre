@@ -117,7 +117,7 @@ Settings that worked [R S7, hand-tuned]: sax `breath` 1.5, `vib_depth` 26, `vib_
 | `palette.ensemble_size` (new) | instruments by role in the palette layer | 3-5; one bass, one kit; at most 2 leads, 2 compers; error | [R S1]; hand-tuned | R1 |
 | `palette.no_stacks` (new) | no track has layers or a declared double | none; error | [R S10]| R2 |
 | `palette.static_guard` (new) | filter settings on own-synth brush, hat and ride definitions | sweep LP at most 3000 Hz at 24 dB/oct and HP at least 250 Hz; tap LP at most 6500; hat LP at most 7000; ride LP at most 10000; warn | [R S12]; hand-tuned | R3 |
-| `clarity.noise_bed` (new; also Groove, Mix, Holistic) | sweep stem level against the lead stem; per noise stem, the share of 100 ms frames in which it is the loudest stem above 3 kHz | at least 12 dB under; at most 30%; error | [R S76]; line hand-tuned | R4 |
+| `clarity.noise_bed` (new; also Groove, Mix, Holistic) | sweep stem level against the lead stem; per noise stem, the share of 100 ms frames in which it is the loudest stem above 3 kHz, measured in the section where the brushes stand nearest the lead; not applicable to a kit without brushes | at least 12 dB under; error; at most 30%: warn (three tracks approved by ear measure 38-79%) | [R S76]; line hand-tuned | R4 |
 | `clarity.low_end_owner` | energy below the sub line per stem | sub line 100 Hz; others at least 12 dB down; warn | [R S1]; hand-tuned | R5 |
 | `clarity.kick_under_bass` | kick stem against bass stem below 100 Hz, peak section | at least 6 dB under; warn | [R S1]; hand-tuned | R5 |
 | `clarity.role_empty` | core roles in the audition loop | `lead`, `comp`, `bass`, `ride` or `brush`; error | [R S1]| shared R3 |

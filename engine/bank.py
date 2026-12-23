@@ -1431,14 +1431,21 @@ def fixed_fx(d):
 
 
 def run_player(job):
-    """Render one job in a fresh child process (see the module docstring: determinism) -> (2, n) float32."""
+    """Render one job in a fresh child process (see the module docstring: determinism) -> (2, n) float32. A player that
+    fails is run once more and the retry is said on stderr (039: sfizz failed three times across a night's checks on
+    jobs that render; cause not found); a second failure raises with its exit code and stderr."""
     with tempfile.TemporaryDirectory(prefix="spectre-bank-") as tmp:
         jf, of = os.path.join(tmp, "job.json"), os.path.join(tmp, "out.npy")
         json.dump(job, open(jf, "w"))
-        r = subprocess.run([sys.executable, os.path.abspath(__file__), "_player", jf, of], cwd=tmp,
-                           capture_output=True, text=True)
-        if r.returncode != 0:
-            raise RuntimeError(f"bank player ({job['player']}) failed on {job['path']}:\n{r.stderr.strip()[-2000:]}")
+        for again in (True, False):
+            r = subprocess.run([sys.executable, os.path.abspath(__file__), "_player", jf, of], cwd=tmp,
+                               capture_output=True, text=True)
+            if r.returncode == 0:
+                break
+            why = f"exit {r.returncode}: {r.stderr.strip()[-2000:] or 'no message'}"
+            if not again:
+                raise RuntimeError(f"bank player ({job['player']}) failed twice on {job['path']} ({why})")
+            print(f"bank player ({job['player']}) failed on {job['path']} ({why}); running it once more", file=sys.stderr)
         for line in r.stderr.splitlines():
             if line.startswith("bank:"):
                 print(line, file=sys.stderr)

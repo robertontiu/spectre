@@ -8,7 +8,8 @@ An entry (only `kind` and `at` are always present):
 
   kind      step     a step began or ended (result: begun | pass | fail | aborted)
             check    a mechanical check (id, result pass | fail | warn | off, value, threshold)
-            review   a reviewer verdict (result pass | fail, items: the rule ids it flagged)
+            review   a reviewer verdict (result pass | fail, items: the rule ids it flagged; open: the open items for
+                     later steps it filed with either verdict)
             reopen   a step reopened (from: the requesting unit, reason, lock: the lock it breaks)
             ruling   a resolver ruling (id, note; its locks are in the ledger)
             ownership, ledger   the two checks common to every step (scope.layer_ownership, ledger.block_shape)
@@ -27,7 +28,7 @@ import os
 
 KINDS = ("step", "check", "review", "reopen", "ruling", "ownership", "ledger", "retro", "port")
 FIELDS = ("kind", "at", "step", "unit", "model", "role", "round", "id", "result", "value", "threshold", "items",
-          "note", "from", "reason", "lock", "tokens_in", "tokens_out", "cost_usd", "version", "method", "secs", "cached")
+          "open", "note", "from", "reason", "lock", "tokens_in", "tokens_out", "cost_usd", "version", "method", "secs", "cached")
 ROLES = ("creative", "reviewer", "resolver", "tool")
 
 

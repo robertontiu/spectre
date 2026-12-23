@@ -74,6 +74,17 @@ def section_stats(st, sections, meter):
     return rows
 
 
+TWINS = {"band_db": 0.8, "lufs": 0.8, "onsets_per_s": 0.5}   # hand-tuned; form.near_twins has the same in base.json
+
+
+def twins(a, b, band_db=TWINS["band_db"], lufs=TWINS["lufs"], onsets_per_s=TWINS["onsets_per_s"]):
+    """(mean band difference dB, LU, onsets a second) between two section_stats rows when all three are under the
+    limits (they sound almost identical), else None."""
+    d = (float(np.abs(np.array(b["bands"]) - np.array(a["bands"])).mean()), abs(b["lufs"] - a["lufs"]),
+         abs(b["onsets_per_s"] - a["onsets_per_s"]))
+    return d if d[0] < band_db and d[1] < lufs and d[2] < onsets_per_s else None
+
+
 def lanes(ax, meta, t0=None, t1=None):
     st = meta["stems_rms"]
     hop = meta["rms_hop"]
@@ -222,10 +233,8 @@ def listen(a, renders):
             if not terse:
                 print(f"{rw['name'][:13]:13s}  {rw['bars']:7s} {rw['lufs']:6.1f}  {rw['centroid']:7d}  "
                       f"{rw['onsets_per_s']:7.1f}  {rw['width']:5.2f}   {rw['bands']}")
-            if prev is not None:
-                diff = np.abs(np.array(rw["bands"]) - np.array(prev["bands"])).mean()
-                if diff < 0.8 and abs(rw["lufs"] - prev["lufs"]) < 0.8 and abs(rw["onsets_per_s"] - prev["onsets_per_s"]) < 0.5:
-                    warns.append(f"'{rw['name']}' sounds almost identical to '{prev['name']}' (no contrast)")
+            if prev is not None and twins(prev, rw):
+                warns.append(f"'{rw['name']}' sounds almost identical to '{prev['name']}' (no contrast)")
             prev = rw
             if rw["bands"][0] - rw["bands"][2] > 8:
                 warns.append(f"'{rw['name']}': sub is very dominant vs mids (+{rw['bands'][0] - rw['bands'][2]:.0f} dB)")
