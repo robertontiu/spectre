@@ -224,6 +224,7 @@ def test_clarity_of_several_sections_reads_the_cache_and_matches_the_window_rend
     in the first section, the second identical; the same stems sounding and the same flags)."""
     import clarity as CL
     import soundfile as sf
+    monkeypatch.setenv("SPECTRE_STEM_CACHE_MIN_FREE_GB", "0")    # a fuller disk evicts every entry before the warm run
     d = tempfile.mkdtemp(prefix="stemcache-clarity-")
     try:
         for seeds in ("per-track", "shared"):
